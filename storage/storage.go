@@ -760,6 +760,9 @@ func SignedURL(bucket, object string, opts *SignedURLOptions) (string, error) {
 	if err := validateBucketName(bucket); err != nil {
 		return "", err
 	}
+	if opts != nil {
+		opts = opts.clone()
+	}
 	now := utcNow()
 	if err := validateOptions(opts, now); err != nil {
 		return "", err
