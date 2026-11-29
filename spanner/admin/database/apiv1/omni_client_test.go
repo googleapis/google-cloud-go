@@ -18,11 +18,16 @@ package database
 
 import (
 	"context"
+	"errors"
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"net"
+	"strings"
 	"testing"
 
+	"google.golang.org/api/option"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -67,5 +72,143 @@ func TestNewDatabaseAdminClientWithConfigRejectsNilConfig(t *testing.T) {
 	}
 	if status.Code(err) != codes.InvalidArgument {
 		t.Fatalf("status.Code(err) = %v, want %v", status.Code(err), codes.InvalidArgument)
+	}
+}
+
+type testOmniClientConfig struct {
+	instanceType          string
+	usePlainText          bool
+	caCertificateFile     string
+	clientCertificateFile string
+	clientKeyFile         string
+	username              string
+	password              []byte
+}
+
+func (c testOmniClientConfig) GetInstanceType() string          { return c.instanceType }
+func (c testOmniClientConfig) GetUsePlainText() bool            { return c.usePlainText }
+func (c testOmniClientConfig) GetCaCertificateFile() string     { return c.caCertificateFile }
+func (c testOmniClientConfig) GetClientCertificateFile() string { return c.clientCertificateFile }
+func (c testOmniClientConfig) GetClientKeyFile() string         { return c.clientKeyFile }
+func (c testOmniClientConfig) GetUsername() string              { return c.username }
+func (c testOmniClientConfig) GetPassword() []byte              { return c.password }
+
+func TestNewDatabaseAdminClientWithConfigValidation(t *testing.T) {
+	tests := []struct {
+		name        string
+		config      testOmniClientConfig
+		wantErrPart string
+	}{
+		{
+			name: "non-OMNI with UsePlainText",
+			config: testOmniClientConfig{
+				instanceType: "CLOUD",
+				usePlainText: true,
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "OMNI plaintext with username and password",
+			config: testOmniClientConfig{
+				instanceType: omniInstanceType,
+				usePlainText: true,
+				username:     "admin",
+				password:     []byte("secret"),
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "OMNI plaintext with username only",
+			config: testOmniClientConfig{
+				instanceType: omniInstanceType,
+				usePlainText: true,
+				username:     "admin",
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "OMNI plaintext with password only",
+			config: testOmniClientConfig{
+				instanceType: omniInstanceType,
+				usePlainText: true,
+				password:     []byte("secret"),
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "OMNI TLS with username only",
+			config: testOmniClientConfig{
+				instanceType: omniInstanceType,
+				username:     "admin",
+			},
+			wantErrPart: "both Username and Password must be specified for Omni authentication",
+		},
+		{
+			name: "OMNI TLS with password only",
+			config: testOmniClientConfig{
+				instanceType: omniInstanceType,
+				password:     []byte("secret"),
+			},
+			wantErrPart: "both Username and Password must be specified for Omni authentication",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client, err := NewDatabaseAdminClientWithConfig(context.Background(), tt.config)
+			if err == nil {
+				_ = client.Close()
+				t.Fatalf("NewDatabaseAdminClientWithConfig() err = nil, want error")
+			}
+			if status.Code(err) != codes.InvalidArgument || !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Errorf("NewDatabaseAdminClientWithConfig() err = %v, want code %v containing %q", err, codes.InvalidArgument, tt.wantErrPart)
+			}
+		})
+	}
+}
+
+func TestNewDatabaseAdminClientWithConfigValidatesTLSAuth(t *testing.T) {
+	tests := []struct {
+		name   string
+		config testOmniClientConfig
+	}{
+		{
+			name: "OMNI TLS with username and password",
+			config: testOmniClientConfig{
+				instanceType: omniInstanceType,
+				username:     "admin",
+				password:     []byte("secret"),
+			},
+		},
+		{
+			name: "OMNI plaintext with empty password slice and no username",
+			config: testOmniClientConfig{
+				instanceType: omniInstanceType,
+				usePlainText: true,
+				password:     []byte{},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			t.Cleanup(cancel)
+
+			client, err := NewDatabaseAdminClientWithConfig(
+				ctx,
+				tt.config,
+				option.WithEndpoint("passthrough:///omni-unit-test"),
+				option.WithGRPCDialOption(grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
+					return nil, errors.New("unit test: network disabled")
+				})),
+			)
+			if err != nil {
+				t.Fatalf("NewDatabaseAdminClientWithConfig() unexpected error: %v", err)
+			}
+			if err := client.Close(); err != nil {
+				t.Fatalf("client.Close() unexpected error: %v", err)
+			}
+		})
 	}
 }

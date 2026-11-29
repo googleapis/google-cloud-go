@@ -409,6 +409,7 @@ type ClientConfig struct {
 	Password []byte
 
 	// UsePlainText specifies whether to use plain text for the connection.
+	// Plain text cannot be combined with Username and Password authentication.
 	UsePlainText bool
 
 	// CaCertificateFile is the path to the CA certificate file.
@@ -690,9 +691,29 @@ func createFallbackConnPool(
 	return pool, allOpts, nil
 }
 
+// validateOmniConfig validates Spanner Omni transport and credential settings
+// before any certificate files are read or gRPC channels are dialed.
+func validateOmniConfig(config ClientConfig) error {
+	if config.Type != OMNI {
+		if config.UsePlainText || config.CaCertificateFile != "" || config.ClientCertificateFile != "" || config.ClientKeyFile != "" {
+			return spannerErrorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, and ClientKeyFile can only be set when Type is OMNI")
+		}
+		return nil
+	}
+	hasUsername := config.Username != ""
+	hasPassword := len(config.Password) > 0
+	if config.UsePlainText && (hasUsername || hasPassword) {
+		return spannerErrorf(codes.InvalidArgument, "cannot use plain text with Username and Password authentication")
+	}
+	if hasUsername != hasPassword {
+		return spannerErrorf(codes.InvalidArgument, "both Username and Password must be specified for Omni authentication")
+	}
+	return nil
+}
+
 func newClientWithConfig(ctx context.Context, database string, config ClientConfig, gme *grpcgcp.GCPMultiEndpoint, opts ...option.ClientOption) (c *Client, err error) {
-	if config.Type != OMNI && (config.UsePlainText || config.CaCertificateFile != "" || config.ClientCertificateFile != "" || config.ClientKeyFile != "") {
-		return nil, spannerErrorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, and ClientKeyFile can only be set when Type is OMNI")
+	if err := validateOmniConfig(config); err != nil {
+		return nil, err
 	}
 
 	if config.Type == OMNI {
@@ -702,12 +723,7 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		}
 		opts = append(opts, omniOpts...)
 
-		hasUsername := config.Username != ""
-		hasPassword := len(config.Password) > 0
-		if hasUsername != hasPassword {
-			return nil, spannerErrorf(codes.InvalidArgument, "both Username and Password must be specified for Omni authentication")
-		}
-		if hasUsername && hasPassword {
+		if config.Username != "" && len(config.Password) > 0 {
 			tsOpts := append([]option.ClientOption(nil), opts...)
 			opts = append(opts, option.WithTokenSource(omni.NewTokenSource(ctx, config.Username, config.Password, tsOpts)))
 		} else {
@@ -1018,6 +1034,11 @@ func NewMultiEndpointClient(ctx context.Context, database string, gmeCfg *grpcgc
 // A valid database name has the
 // form projects/PROJECT_ID/instances/INSTANCE_ID/databases/DATABASE_ID.
 func NewMultiEndpointClientWithConfig(ctx context.Context, database string, config ClientConfig, gmeCfg *grpcgcp.GCPMultiEndpointOptions, opts ...option.ClientOption) (c *Client, gme *grpcgcp.GCPMultiEndpoint, err error) {
+	// Validate Omni settings before creating/dialing multi-endpoint channels so
+	// invalid configs fail closed without leaking a GCPMultiEndpoint.
+	if err := validateOmniConfig(config); err != nil {
+		return nil, nil, err
+	}
 	gme, err = createGCPMultiEndpoint(gmeCfg, config, opts...)
 	if err != nil {
 		return nil, nil, err

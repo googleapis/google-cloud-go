@@ -351,8 +351,9 @@ func TestValidDatabaseName(t *testing.T) {
 
 func TestClientConfigValidation(t *testing.T) {
 	tests := []struct {
-		name   string
-		config ClientConfig
+		name        string
+		config      ClientConfig
+		wantErrPart string
 	}{
 		{
 			name: "invalid config - options set on CLOUD type",
@@ -360,12 +361,58 @@ func TestClientConfigValidation(t *testing.T) {
 				Type:         CLOUD,
 				UsePlainText: true,
 			},
+			wantErrPart: "can only be set when Type is OMNI",
 		},
 		{
 			name: "invalid config - options set on unspecified type",
 			config: ClientConfig{
 				CaCertificateFile: "ca.pem",
 			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "invalid config - OMNI plaintext with username and password",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Username:     "admin",
+				Password:     []byte("secret"),
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "invalid config - OMNI plaintext with username only",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Username:     "admin",
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "invalid config - OMNI plaintext with password only",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Password:     []byte("secret"),
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "invalid config - OMNI TLS with username only",
+			config: ClientConfig{
+				Type:     OMNI,
+				Username: "admin",
+			},
+			wantErrPart: "both Username and Password must be specified for Omni authentication",
+		},
+		{
+			name: "invalid config - OMNI TLS with password only",
+			config: ClientConfig{
+				Type:     OMNI,
+				Password: []byte("secret"),
+			},
+			wantErrPart: "both Username and Password must be specified for Omni authentication",
 		},
 	}
 
@@ -375,9 +422,83 @@ func TestClientConfigValidation(t *testing.T) {
 			if err == nil {
 				t.Fatalf("NewClientWithConfig() expected error, got nil")
 			}
-			if ErrCode(err) != codes.InvalidArgument || !strings.Contains(err.Error(), "can only be set when Type is OMNI") {
-				t.Errorf("NewClientWithConfig() unexpected error: %v", err)
+			if ErrCode(err) != codes.InvalidArgument || !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Errorf("NewClientWithConfig() err = %v, want code %v containing %q", err, codes.InvalidArgument, tt.wantErrPart)
 			}
+		})
+	}
+}
+
+func TestClientConfigValidation_MultiEndpoint(t *testing.T) {
+	// Empty GCPMultiEndpointOptions fails in createGCPMultiEndpoint if reached,
+	// so receiving InvalidArgument mentioning plain text proves Omni config
+	// validation runs before creating or dialing multi-endpoint channels.
+	client, gme, err := NewMultiEndpointClientWithConfig(
+		context.Background(),
+		"projects/p/instances/i/databases/d",
+		ClientConfig{
+			Type:         OMNI,
+			UsePlainText: true,
+			Username:     "admin",
+			Password:     []byte("secret"),
+		},
+		&grpcgcp.GCPMultiEndpointOptions{},
+	)
+	if err == nil {
+		if client != nil {
+			client.Close()
+		}
+		t.Fatal("NewMultiEndpointClientWithConfig() expected error, got nil")
+	}
+	if ErrCode(err) != codes.InvalidArgument || !strings.Contains(err.Error(), "plain text") {
+		t.Errorf("NewMultiEndpointClientWithConfig() err = %v, want code %v containing %q", err, codes.InvalidArgument, "plain text")
+	}
+	if gme != nil {
+		t.Errorf("NewMultiEndpointClientWithConfig() gme = %v, want nil", gme)
+	}
+}
+
+func TestClientConfigValidation_ValidOmni(t *testing.T) {
+	tests := []struct {
+		name   string
+		config ClientConfig
+	}{
+		{
+			name: "OMNI TLS with username and password",
+			config: ClientConfig{
+				Type:     OMNI,
+				Username: "admin",
+				Password: []byte("secret"),
+			},
+		},
+		{
+			name: "OMNI plaintext with empty password slice and no username",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Password:     []byte{},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			t.Cleanup(cancel)
+
+			client, err := NewClientWithConfig(
+				ctx,
+				"projects/p/instances/i/databases/d",
+				tt.config,
+				option.WithEndpoint("passthrough:///omni-unit-test"),
+				option.WithGRPCDialOption(grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
+					return nil, errors.New("unit test: network disabled")
+				})),
+			)
+			if err != nil {
+				t.Fatalf("NewClientWithConfig() unexpected error: %v", err)
+			}
+			client.Close()
 		})
 	}
 }
@@ -888,14 +1009,14 @@ func newLocationAwareQueryStreamHarness(t *testing.T) (*locationAwareQueryStream
 	waitForLocationAwareEndpointHealthy(t, client, replicaHarness.ReplicaAddresses[1])
 
 	return &locationAwareQueryStreamHarness{
-			client:         client,
-			replicaHarness: replicaHarness,
-			leaderAddress:  replicaHarness.ReplicaAddresses[0],
-			replicaAddress: replicaHarness.ReplicaAddresses[1],
-		}, func() {
-			client.Close()
-			teardownReplicas()
-		}
+		client:         client,
+		replicaHarness: replicaHarness,
+		leaderAddress:  replicaHarness.ReplicaAddresses[0],
+		replicaAddress: replicaHarness.ReplicaAddresses[1],
+	}, func() {
+		client.Close()
+		teardownReplicas()
+	}
 }
 
 func (h *locationAwareQueryStreamHarness) query(ctx context.Context) *RowIterator {
@@ -974,14 +1095,14 @@ func newLocationAwareReadStreamHarness(t *testing.T) (*locationAwareReadStreamHa
 	waitForLocationAwareEndpointHealthy(t, client, replicaHarness.ReplicaAddresses[1])
 
 	return &locationAwareReadStreamHarness{
-			client:         client,
-			replicaHarness: replicaHarness,
-			leaderAddress:  replicaHarness.ReplicaAddresses[0],
-			replicaAddress: replicaHarness.ReplicaAddresses[1],
-		}, func() {
-			client.Close()
-			teardownReplicas()
-		}
+		client:         client,
+		replicaHarness: replicaHarness,
+		leaderAddress:  replicaHarness.ReplicaAddresses[0],
+		replicaAddress: replicaHarness.ReplicaAddresses[1],
+	}, func() {
+		client.Close()
+		teardownReplicas()
+	}
 }
 
 func (h *locationAwareReadStreamHarness) read(ctx context.Context) *RowIterator {

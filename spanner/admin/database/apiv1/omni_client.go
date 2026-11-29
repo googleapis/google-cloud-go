@@ -52,17 +52,21 @@ func NewDatabaseAdminClientWithConfig(ctx context.Context, config OmniClientConf
 	}
 
 	if config.GetInstanceType() == omniInstanceType {
+		hasUsername := config.GetUsername() != ""
+		hasPassword := len(config.GetPassword()) > 0
+		if config.GetUsePlainText() && (hasUsername || hasPassword) {
+			return nil, status.Errorf(codes.InvalidArgument, "cannot use plain text with Username and Password authentication")
+		}
+		if hasUsername != hasPassword {
+			return nil, status.Errorf(codes.InvalidArgument, "both Username and Password must be specified for Omni authentication")
+		}
+
 		omniOpts, err := omni.ConnectionOptions(config.GetUsePlainText(), config.GetCaCertificateFile(), config.GetClientCertificateFile(), config.GetClientKeyFile())
 		if err != nil {
 			return nil, err
 		}
 		opts = append(opts, omniOpts...)
 
-		hasUsername := config.GetUsername() != ""
-		hasPassword := len(config.GetPassword()) > 0
-		if hasUsername != hasPassword {
-			return nil, status.Errorf(codes.InvalidArgument, "both Username and Password must be specified for Omni authentication")
-		}
 		if hasUsername && hasPassword {
 			tsOpts := append([]option.ClientOption(nil), opts...)
 			opts = append(opts, option.WithTokenSource(omni.NewTokenSource(ctx, config.GetUsername(), config.GetPassword(), tsOpts)))

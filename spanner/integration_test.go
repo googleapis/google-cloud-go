@@ -434,7 +434,7 @@ type spannerOmniTestConfig struct {
 
 func omniConnectionConfig() ClientConfig {
 	usePlainText := omniConfig.usePlainText
-	if !usePlainText && omniConfig.caCertificateFile == "" && omniConfig.clientCertificateFile == "" && omniConfig.clientKeyFile == "" {
+	if !usePlainText && omniConfig.caCertificateFile == "" && omniConfig.clientCertificateFile == "" && omniConfig.clientKeyFile == "" && omniConfig.username == "" && omniConfig.password == "" {
 		usePlainText = true
 	}
 	return ClientConfig{
@@ -446,6 +446,50 @@ func omniConnectionConfig() ClientConfig {
 		Username:              omniConfig.username,
 		Password:              []byte(omniConfig.password),
 	}
+}
+
+func TestOmniConnectionConfig(t *testing.T) {
+	orig := omniConfig
+	t.Cleanup(func() {
+		omniConfig = orig
+	})
+
+	t.Run("unauthenticated without certs defaults to plaintext", func(t *testing.T) {
+		omniConfig = spannerOmniTestConfig{endpoint: "localhost:1234"}
+		cfg := omniConnectionConfig()
+		if cfg.Type != OMNI {
+			t.Errorf("cfg.Type = %q, want %q", cfg.Type, OMNI)
+		}
+		if !cfg.UsePlainText {
+			t.Error("cfg.UsePlainText = false, want true")
+		}
+	})
+
+	t.Run("credentials without certs keeps TLS enabled", func(t *testing.T) {
+		omniConfig = spannerOmniTestConfig{
+			endpoint: "omni.example.com:443",
+			username: "admin",
+			password: "secret",
+		}
+		cfg := omniConnectionConfig()
+		if cfg.UsePlainText {
+			t.Error("cfg.UsePlainText = true, want false when credentials are configured")
+		}
+		if cfg.Username != "admin" || string(cfg.Password) != "secret" {
+			t.Errorf("got credentials (%q, %q), want (admin, secret)", cfg.Username, string(cfg.Password))
+		}
+	})
+
+	t.Run("explicit plaintext flag is preserved", func(t *testing.T) {
+		omniConfig = spannerOmniTestConfig{
+			endpoint:     "localhost:1234",
+			usePlainText: true,
+		}
+		cfg := omniConnectionConfig()
+		if !cfg.UsePlainText {
+			t.Error("cfg.UsePlainText = false, want true")
+		}
+	})
 }
 
 func parseInstanceName(inst string) (project, instance string, err error) {
