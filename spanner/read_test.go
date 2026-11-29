@@ -26,6 +26,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
@@ -2730,3 +2731,324 @@ type errorReceiver struct {
 func (r *errorReceiver) Recv() (*sppb.PartialResultSet, error) { return nil, r.err }
 
 func (r *errorReceiver) Context() context.Context { return context.Background() }
+
+// drainTestStream is a streamingReceiver for testing background drainStream
+// behavior after receiving a PartialResultSet with Last=true.
+type drainTestStream struct {
+	ctx         context.Context
+	prs         []*sppb.PartialResultSet
+	afterLast   func(ctx context.Context) (*sppb.PartialResultSet, error)
+	drainExited chan struct{}
+	drainErr    error
+	recvCount   atomic.Int32
+}
+
+func (s *drainTestStream) Context() context.Context { return s.ctx }
+
+func (s *drainTestStream) Recv() (*sppb.PartialResultSet, error) {
+	n := int(s.recvCount.Add(1))
+	if n <= len(s.prs) {
+		return s.prs[n-1], nil
+	}
+	if n == len(s.prs)+1 {
+		prs, err := s.afterLast(s.ctx)
+		// Record drainErr strictly before closing drainExited so test reads
+		// observe it via channel-close happens-before synchronization.
+		s.drainErr = err
+		close(s.drainExited)
+		return prs, err
+	}
+	<-s.ctx.Done()
+	return nil, s.ctx.Err()
+}
+
+func newDrainTestIterator(parentCtx context.Context, s *drainTestStream) *RowIterator {
+	return stream(
+		parentCtx,
+		nil,
+		nil,
+		func(ctx context.Context, _ []byte, _ ...gax.CallOption) (streamingReceiver, error) {
+			s.ctx = ctx
+			return s, nil
+		},
+		nil,
+		func(error) {},
+		&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
+	)
+}
+
+func singleRowLastPRS() *sppb.PartialResultSet {
+	return &sppb.PartialResultSet{
+		Metadata:    kvMeta,
+		Values:      []*structpb.Value{structpb.NewStringValue(keyStr(0)), structpb.NewStringValue(valStr(0))},
+		ResumeToken: EncodeResumeToken(1),
+		Last:        true,
+	}
+}
+
+func TestRowIteratorDrainTimeoutCancelsStalledStream(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		s := &drainTestStream{
+			prs: []*sppb.PartialResultSet{singleRowLastPRS()},
+			afterLast: func(ctx context.Context) (*sppb.PartialResultSet, error) {
+				<-ctx.Done()
+				return nil, ctx.Err()
+			},
+			drainExited: make(chan struct{}),
+		}
+		iter := newDrainTestIterator(parentCtx, s)
+
+		if _, err := iter.Next(); err != nil {
+			t.Fatalf("first Next() failed: %v", err)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("second Next() = %v, want iterator.Done", err)
+		}
+		iter.Stop()
+
+		// Just before drainStreamTimeout, the drain must still be waiting for trailers.
+		time.Sleep(drainStreamTimeout - time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+		select {
+		case <-s.drainExited:
+			t.Fatal("background drainStream exited before drainStreamTimeout")
+		default:
+		}
+		if err := s.ctx.Err(); err != nil {
+			t.Fatalf("stream context canceled before drainStreamTimeout: %v", err)
+		}
+
+		// Once drainStreamTimeout elapses, the timer cancels the stream context.
+		time.Sleep(time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+		select {
+		case <-s.drainExited:
+		default:
+			t.Fatal("background drainStream did not exit after drainStreamTimeout")
+		}
+		if cause := context.Cause(s.ctx); !errors.Is(cause, errStreamStoppedByReader) {
+			t.Errorf("stream context cause = %v, want %v", cause, errStreamStoppedByReader)
+		}
+		if !errors.Is(s.drainErr, context.Canceled) {
+			t.Errorf("drain Recv() error = %v, want %v", s.drainErr, context.Canceled)
+		}
+		if err := parentCtx.Err(); err != nil {
+			t.Errorf("parent context error = %v, want nil", err)
+		}
+	})
+}
+
+func TestRowIteratorDrainReceivesEOFBeforeTimeout(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		s := &drainTestStream{
+			prs: []*sppb.PartialResultSet{singleRowLastPRS()},
+			afterLast: func(context.Context) (*sppb.PartialResultSet, error) {
+				return nil, io.EOF
+			},
+			drainExited: make(chan struct{}),
+		}
+		iter := newDrainTestIterator(parentCtx, s)
+
+		if _, err := iter.Next(); err != nil {
+			t.Fatalf("first Next() failed: %v", err)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("second Next() = %v, want iterator.Done", err)
+		}
+		iter.Stop()
+		synctest.Wait()
+
+		select {
+		case <-s.drainExited:
+		default:
+			t.Fatal("background drainStream did not exit promptly after io.EOF")
+		}
+		if s.drainErr != io.EOF {
+			t.Errorf("drain Recv() error = %v, want io.EOF", s.drainErr)
+		}
+		if cause := context.Cause(s.ctx); !errors.Is(cause, errStreamStoppedByReader) {
+			t.Errorf("stream context cause = %v, want %v", cause, errStreamStoppedByReader)
+		}
+	})
+}
+
+func TestRowIteratorDrainUnblocksOnParentCancel(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		s := &drainTestStream{
+			prs: []*sppb.PartialResultSet{singleRowLastPRS()},
+			afterLast: func(ctx context.Context) (*sppb.PartialResultSet, error) {
+				<-ctx.Done()
+				return nil, ctx.Err()
+			},
+			drainExited: make(chan struct{}),
+		}
+		iter := newDrainTestIterator(parentCtx, s)
+
+		if _, err := iter.Next(); err != nil {
+			t.Fatalf("first Next() failed: %v", err)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("second Next() = %v, want iterator.Done", err)
+		}
+		iter.Stop()
+		synctest.Wait()
+		select {
+		case <-s.drainExited:
+			t.Fatal("background drainStream exited before parent cancel")
+		default:
+		}
+
+		parentCancel()
+		synctest.Wait()
+
+		select {
+		case <-s.drainExited:
+		default:
+			t.Fatal("background drainStream did not exit promptly on parent cancel")
+		}
+		if !errors.Is(s.drainErr, context.Canceled) {
+			t.Errorf("drain Recv() error = %v, want %v", s.drainErr, context.Canceled)
+		}
+	})
+}
+
+func TestRowIteratorDrainUnblocksOnEarlyStop(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		twoRowLast := &sppb.PartialResultSet{
+			Metadata: kvMeta,
+			Values: []*structpb.Value{
+				structpb.NewStringValue(keyStr(0)), structpb.NewStringValue(valStr(0)),
+				structpb.NewStringValue(keyStr(1)), structpb.NewStringValue(valStr(1)),
+			},
+			ResumeToken: EncodeResumeToken(2),
+			Last:        true,
+		}
+		s := &drainTestStream{
+			prs: []*sppb.PartialResultSet{twoRowLast},
+			afterLast: func(ctx context.Context) (*sppb.PartialResultSet, error) {
+				<-ctx.Done()
+				return nil, ctx.Err()
+			},
+			drainExited: make(chan struct{}),
+		}
+		iter := newDrainTestIterator(parentCtx, s)
+
+		if _, err := iter.Next(); err != nil {
+			t.Fatalf("first Next() failed: %v", err)
+		}
+		iter.Stop()
+		synctest.Wait()
+
+		select {
+		case <-s.drainExited:
+		default:
+			t.Fatal("background drainStream did not exit promptly on early Stop()")
+		}
+		if cause := context.Cause(s.ctx); !errors.Is(cause, errStreamStoppedByReader) {
+			t.Errorf("stream context cause = %v, want %v", cause, errStreamStoppedByReader)
+		}
+	})
+}
+
+func TestRowIteratorDrainStopsAfterExtraMessage(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		s := &drainTestStream{
+			prs: []*sppb.PartialResultSet{singleRowLastPRS()},
+			afterLast: func(context.Context) (*sppb.PartialResultSet, error) {
+				return &sppb.PartialResultSet{}, nil
+			},
+			drainExited: make(chan struct{}),
+		}
+		iter := newDrainTestIterator(parentCtx, s)
+
+		if _, err := iter.Next(); err != nil {
+			t.Fatalf("first Next() failed: %v", err)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("second Next() = %v, want iterator.Done", err)
+		}
+		iter.Stop()
+		synctest.Wait()
+
+		select {
+		case <-s.drainExited:
+		default:
+			t.Fatal("background drainStream did not exit promptly after extra message")
+		}
+		if got := s.recvCount.Load(); got != 2 {
+			t.Errorf("Recv() count = %d, want 2", got)
+		}
+		if s.drainErr != nil {
+			t.Errorf("drain Recv() error = %v, want nil", s.drainErr)
+		}
+		if cause := context.Cause(s.ctx); !errors.Is(cause, errStreamStoppedByReader) {
+			t.Errorf("stream context cause = %v, want %v", cause, errStreamStoppedByReader)
+		}
+	})
+}
+
+func TestRowIteratorDrainReceivesDelayedEOFBeforeTimeout(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		delay := drainStreamTimeout - time.Millisecond
+		s := &drainTestStream{
+			prs: []*sppb.PartialResultSet{singleRowLastPRS()},
+			afterLast: func(ctx context.Context) (*sppb.PartialResultSet, error) {
+				select {
+				case <-ctx.Done():
+					return nil, ctx.Err()
+				case <-time.After(delay):
+					return nil, io.EOF
+				}
+			},
+			drainExited: make(chan struct{}),
+		}
+		iter := newDrainTestIterator(parentCtx, s)
+
+		if _, err := iter.Next(); err != nil {
+			t.Fatalf("first Next() failed: %v", err)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("second Next() = %v, want iterator.Done", err)
+		}
+		iter.Stop()
+
+		time.Sleep(delay) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+
+		select {
+		case <-s.drainExited:
+		default:
+			t.Fatal("background drainStream did not exit after delayed io.EOF")
+		}
+		if s.drainErr != io.EOF {
+			t.Errorf("drain Recv() error = %v, want io.EOF", s.drainErr)
+		}
+		if cause := context.Cause(s.ctx); !errors.Is(cause, errStreamStoppedByReader) {
+			t.Errorf("stream context cause = %v, want %v", cause, errStreamStoppedByReader)
+		}
+	})
+}

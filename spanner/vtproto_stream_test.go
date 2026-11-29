@@ -18,6 +18,7 @@ package spanner
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -26,6 +27,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 	"unsafe"
 
@@ -76,6 +78,9 @@ type codecStream struct {
 	received int
 	// drained is closed when RecvMsg is called after the last message.
 	drained chan struct{}
+	// blockAfterLast makes RecvMsg wait for s.ctx.Done() after the last message
+	// instead of returning immediately.
+	blockAfterLast bool
 	// recvCalled is set if Recv, which receives into a public
 	// PartialResultSet, is called.
 	recvCalled atomic.Bool
@@ -93,6 +98,14 @@ func (s *codecStream) RecvMsg(m any) error {
 		return fmt.Errorf("RecvMsg(%T), want *vtpb.PartialResultSet", m)
 	}
 	if len(s.prs) == 0 {
+		if s.blockAfterLast {
+			<-s.ctx.Done()
+			if s.drained != nil {
+				close(s.drained)
+				s.drained = nil
+			}
+			return s.ctx.Err()
+		}
 		if s.drained != nil {
 			close(s.drained)
 			s.drained = nil
@@ -144,7 +157,14 @@ func codecFromOptions(t *testing.T, opts []gax.CallOption) encoding.CodecV2 {
 // streams, one per stream that it starts.
 func codecStreamIterator(t *testing.T, streams ...*codecStream) *RowIterator {
 	t.Helper()
-	return streamWithTransactionCallbacks(context.Background(), nil, nil,
+	return codecStreamIteratorWithContext(t, context.Background(), streams...)
+}
+
+// codecStreamIteratorWithContext returns a RowIterator bound to ctx that
+// receives from the given streams, one per stream that it starts.
+func codecStreamIteratorWithContext(t *testing.T, ctx context.Context, streams ...*codecStream) *RowIterator {
+	t.Helper()
+	return streamWithTransactionCallbacks(ctx, nil, nil,
 		func(ctx context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error) {
 			if len(streams) == 0 {
 				t.Fatal("the iterator started too many streams")
@@ -516,6 +536,62 @@ func TestVTRowIteratorDrainsWithPrivateMessage(t *testing.T) {
 	if s.recvCalled.Load() {
 		t.Error("the stream was drained with Recv, which builds a public PartialResultSet")
 	}
+}
+
+func TestVTRowIteratorDrainTimeoutCancelsStalledStream(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		drained := make(chan struct{})
+		s := &codecStream{
+			blockAfterLast: true,
+			drained:        drained,
+			prs: []*sppb.PartialResultSet{{
+				Metadata:    kvMeta,
+				Values:      []*structpb.Value{structpb.NewStringValue(keyStr(0)), structpb.NewStringValue(valStr(0))},
+				ResumeToken: EncodeResumeToken(1),
+				Last:        true,
+			}},
+		}
+		iter := codecStreamIteratorWithContext(t, parentCtx, s)
+
+		rows, err := readDetachedRows(iter)
+		if err != nil || len(rows) != 1 {
+			t.Fatalf("got %d rows and error %v, want 1 row", len(rows), err)
+		}
+
+		// Just before drainStreamTimeout, the drain must still be waiting for trailers.
+		time.Sleep(drainStreamTimeout - time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+		select {
+		case <-drained:
+			t.Fatal("background vtproto drainStream exited before drainStreamTimeout")
+		default:
+		}
+		if err := s.ctx.Err(); err != nil {
+			t.Fatalf("stream context canceled before drainStreamTimeout: %v", err)
+		}
+
+		// Once drainStreamTimeout elapses, the timer cancels the stream context.
+		time.Sleep(time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+		select {
+		case <-drained:
+		default:
+			t.Fatal("background vtproto drainStream did not exit after drainStreamTimeout")
+		}
+		if s.recvCalled.Load() {
+			t.Error("the stream was drained with Recv, which builds a public PartialResultSet")
+		}
+		if cause := context.Cause(s.ctx); !errors.Is(cause, errStreamStoppedByReader) {
+			t.Errorf("stream context cause = %v, want %v", cause, errStreamStoppedByReader)
+		}
+		if err := parentCtx.Err(); err != nil {
+			t.Errorf("parent context error = %v, want nil", err)
+		}
+	})
 }
 
 func TestVTRowIteratorNextDoesNotAllocate(t *testing.T) {
