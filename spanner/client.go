@@ -26,6 +26,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"cloud.google.com/go/internal/trace"
@@ -39,6 +40,7 @@ import (
 	otrace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
+	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -297,8 +299,7 @@ type ClientConfig struct {
 	// Unless DCPEnabled is true, the client uses a fixed pool of NumChannels
 	// channels and assigns transactions to them round robin. Set
 	// GOOGLE_SPANNER_ENABLE_LEGACY_STATIC_CHANNEL_POOL=true to use the earlier
-	// static pool instead. Multi-endpoint and GCP fallback clients keep their
-	// own pools.
+	// static pool instead. Multi-endpoint clients keep their own pool.
 	DynamicChannelPoolConfig DynamicChannelPoolConfig
 
 	// SessionLabels for the sessions created by this client.
@@ -388,6 +389,8 @@ type ClientConfig struct {
 
 	// DisableNativeMetrics disables the native Cloud Monitoring export. It does
 	// not affect the caller-owned export configured by ClientMetricsProvider.
+	// Cloud Monitoring export is also disabled when the client is created with
+	// option.WithoutAuthentication(); ClientMetricsProvider is unaffected.
 	//
 	// Default: false
 	DisableNativeMetrics bool
@@ -539,6 +542,23 @@ func isSpannerEmulatorEnabled() bool {
 	return os.Getenv("SPANNER_EMULATOR_HOST") != ""
 }
 
+// isWithoutAuthentication reports whether opts explicitly disable
+// authentication via option.WithoutAuthentication.
+func isWithoutAuthentication(opts []option.ClientOption) (bool, error) {
+	nonNilOpts := make([]option.ClientOption, 0, len(opts))
+	for _, opt := range opts {
+		if opt != nil {
+			nonNilOpts = append(nonNilOpts, opt)
+		}
+	}
+	r, err := internaloption.NewUnsafeResolver(nonNilOpts...)
+	if err != nil {
+		// Propagate resolver errors in case future internaloption versions validate options here.
+		return false, err
+	}
+	return r.ResolvedWithoutAuthentication(), nil
+}
+
 func createDCPConnPool(
 	ctx context.Context,
 	database string,
@@ -546,18 +566,30 @@ func createDCPConnPool(
 	sessionLabels map[string]string,
 	md metadata.MD,
 	metricsTracerFactory *builtinMetricsTracerFactory,
+	directPathFallbackEnabled bool,
 	opts ...option.ClientOption,
 ) (gtransport.ConnPool, *sessionClient, error) {
 	userOpts := append([]option.ClientOption(nil), opts...)
-	dcpPoolCfg := newTransportPoolConfig(config, false, nil)
+	dcpPoolCfg := newTransportPoolConfig(config, false, meterProviderOf(metricsTracerFactory))
 	dcpPoolCfg.NumChannels = 1
 	sc := newSessionClient(nil, database, config.UserAgent, sessionLabels, config.DatabaseRole, config.DisableRouteToLeader, md, config.BatchTimeout, config.Logger, config.CallOptions)
 	sc.metricsTracerFactory = metricsTracerFactory
+	var firstDialed atomic.Pointer[gtransport.ConnPool]
 	dial := func(dialCtx context.Context) (gtransport.ConnPool, error) {
-		return gtransport.DialPool(dialCtx, dcpPoolCfg.ClientOptions(userOpts...)...)
+		pool, err := gtransport.DialPool(dialCtx, dcpPoolCfg.ClientOptions(userOpts...)...)
+		if err == nil {
+			firstDialed.CompareAndSwap(nil, &pool)
+		}
+		return pool, err
 	}
-	dcp, err := newDynamicChannelPool(ctx, sc, config.DynamicChannelPoolConfig, config.OpenTelemetryMeterProvider, dial)
+	fallback := newPoolFallback(directPathFallbackEnabled, dcpPoolCfg, config.Logger, userOpts, func(pool gtransport.ConnPool) bool {
+		first := firstDialed.Load()
+		return first != nil && sameConnPool(pool, *first)
+	})
+	builtinMetricsCfg := newChannelPoolBuiltinMetricsConfig(metricsTracerFactory, transport.ResolveDirectPathEnabled(config.EnableDirectAccess))
+	dcp, err := newDynamicChannelPool(ctx, sc, config.DynamicChannelPoolConfig, config.OpenTelemetryMeterProvider, builtinMetricsCfg, dial, fallback)
 	if err != nil {
+		fallback.close()
 		return nil, nil, err
 	}
 	sc.connPool = dcp
@@ -578,6 +610,13 @@ func newTransportPoolConfig(config ClientConfig, hasNumChannelsConfig bool, mp m
 	}
 }
 
+func meterProviderOf(f *builtinMetricsTracerFactory) metric.MeterProvider {
+	if f == nil {
+		return nil
+	}
+	return f.meterProvider
+}
+
 func wrapPoolDialError(err error) error {
 	var mismatch *transport.PoolSizeMismatchError
 	if errors.As(err, &mismatch) && mismatch != nil {
@@ -596,11 +635,13 @@ func createFixedConnPool(
 	sessionLabels map[string]string,
 	md metadata.MD,
 	metricsTracerFactory *builtinMetricsTracerFactory,
+	directPathFallbackEnabled bool,
 	opts ...option.ClientOption,
 ) (gtransport.ConnPool, *sessionClient, []option.ClientOption, error) {
+	fixedPoolCfg := newTransportPoolConfig(config, hasNumChannelsConfig, meterProviderOf(metricsTracerFactory))
 	dialedPool, allOpts, err := transport.DialStaticPool(
 		ctx,
-		newTransportPoolConfig(config, hasNumChannelsConfig, nil),
+		fixedPoolCfg,
 		opts...,
 	)
 	if err != nil {
@@ -610,10 +651,15 @@ func createFixedConnPool(
 		dialedPool.Close()
 		return nil, nil, nil, spannerError(codes.InvalidArgument, "gRPC connection pool has no connections")
 	}
+	fallback := newPoolFallback(directPathFallbackEnabled, fixedPoolCfg, config.Logger, opts, func(pool gtransport.ConnPool) bool {
+		return sameConnPool(pool, dialedPool)
+	})
 	sc := newSessionClient(nil, database, config.UserAgent, sessionLabels, config.DatabaseRole, config.DisableRouteToLeader, md, config.BatchTimeout, config.Logger, config.CallOptions)
 	sc.metricsTracerFactory = metricsTracerFactory
-	pool, err := newFixedChannelPool(ctx, sc, dialedPool)
+	builtinMetricsCfg := newChannelPoolBuiltinMetricsConfig(metricsTracerFactory, transport.ResolveDirectPathEnabled(config.EnableDirectAccess))
+	pool, err := newFixedChannelPool(ctx, sc, dialedPool, builtinMetricsCfg, fallback)
 	if err != nil {
+		fallback.close()
 		dialedPool.Close()
 		return nil, nil, nil, err
 	}
@@ -703,9 +749,17 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 	if disableNativeMetrics, _ := strconv.ParseBool(os.Getenv("SPANNER_DISABLE_BUILTIN_METRICS")); disableNativeMetrics {
 		config.DisableNativeMetrics = true
 	}
-	if config.DisableNativeMetrics || config.Type == OMNI || config.IsExperimentalHost || emulatorEnabled {
+	if config.DisableNativeMetrics || config.Type == OMNI || config.IsExperimentalHost || emulatorEnabled || (gme != nil && monitoringHostEnv() == "") {
 		// Do not emit native metrics when the Cloud Monitoring sink is unavailable or disabled.
 		metricsProvider = noop.NewMeterProvider()
+	} else {
+		withoutAuth, err := isWithoutAuthentication(opts)
+		if err != nil {
+			return nil, err
+		}
+		if withoutAuth {
+			metricsProvider = noop.NewMeterProvider()
+		}
 	}
 	clientMetricsProvider := config.ClientMetricsProvider
 	if emulatorEnabled {
@@ -739,12 +793,9 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 	var endpointClientOpts []option.ClientOption
 	var sc *sessionClient
 
-	// DirectPath to CloudPath fallback is disabled by default, because the
-	// fallback connection pool does not keep the requests of a read-write
-	// transaction on the same channel. Set GOOGLE_SPANNER_ENABLE_GCP_FALLBACK=true
-	// to enable it. See https://github.com/googleapis/google-cloud-go/pull/14414,
-	// which originally enabled it by default.
-	isFallbackEnabled := transport.ResolveGCPFallbackEnabled()
+	// DirectPath to CloudPath fallback is disabled by default. Set
+	// GOOGLE_SPANNER_ENABLE_GCP_FALLBACK=true to enable it.
+	isFallbackEnabled := transport.ResolveGCPFallbackEnabled() && isDirectPathEnabled
 
 	isLegacyStaticChannelPoolEnabled := false
 	if val, ok := os.LookupEnv("GOOGLE_SPANNER_ENABLE_LEGACY_STATIC_CHANNEL_POOL"); ok {
@@ -781,7 +832,7 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 	}
 
 	if isDCPEnabledForConfig(config, gme) {
-		pool, sc, err = createDCPConnPool(ctx, database, config, sessionLabels, md, metricsTracerFactory, opts...)
+		pool, sc, err = createDCPConnPool(ctx, database, config, sessionLabels, md, metricsTracerFactory, isFallbackEnabled, opts...)
 		if err != nil {
 			return nil, err
 		}
@@ -789,8 +840,8 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		// Use GCPMultiEndpoint if provided.
 		pool = &gmeWrapper{gme}
 		endpointClientOpts = append(endpointClientOpts, opts...)
-	} else if isFallbackEnabled && isDirectPathEnabled {
-		// The fixed-size channel pool does not support DirectPath fallback yet.
+	} else if isLegacyStaticChannelPoolEnabled && isFallbackEnabled {
+		// The legacy static pool keeps grpc-gcp-go's GCPFallback.
 		pool, endpointClientOpts, err = createFallbackConnPool(ctx, config, hasNumChannelsConfig, metricsTracerFactory, opts...)
 		if err != nil {
 			return nil, err
@@ -810,7 +861,8 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		if config.DynamicChannelPoolConfig.DCPEnabled && isExperimentalLocationAPIEnabledForConfig(config) {
 			logf(config.Logger, "spanner: DynamicChannelPoolConfig is ignored with location-aware routing; using a fixed-size channel pool")
 		}
-		pool, sc, endpointClientOpts, err = createFixedConnPool(ctx, database, config, hasNumChannelsConfig, sessionLabels, md, metricsTracerFactory, opts...)
+		// The emulator has no DirectPath to fall back from.
+		pool, sc, endpointClientOpts, err = createFixedConnPool(ctx, database, config, hasNumChannelsConfig, sessionLabels, md, metricsTracerFactory, isFallbackEnabled && !emulatorEnabled, opts...)
 		if err != nil {
 			return nil, err
 		}
@@ -890,7 +942,7 @@ gRPC metrics enabled: %v
 Multiplexed session enabled: true
 -----------------------------`,
 			projectID, config.NumChannels, !config.DisableRouteToLeader, isDirectPathEnabled,
-			config.EnableEndToEndTracing, !config.DisableNativeMetrics, isGRPCBuiltInMetricsEnabled)
+			config.EnableEndToEndTracing, metricsTracerFactory.meterProvider != nil, len(metricsTracerFactory.clientOpts) > 0)
 	}
 	if strings.EqualFold(os.Getenv("SPANNER_DISABLE_AUTO_TAGGING"), "true") {
 		config.EnableAutoTagging = false
@@ -958,6 +1010,10 @@ func NewMultiEndpointClient(ctx context.Context, database string, gmeCfg *grpcgc
 // ChannelPool config in the GRPCgcpConfig.
 //
 // The GCPMultiEndpoint returned can be used to update the endpoints in runtime.
+//
+// Default Cloud Monitoring built-in metrics export is disabled for multi-endpoint
+// clients unless SPANNER_MONITORING_HOST is set. Caller-configured
+// ClientConfig.ClientMetricsProvider export remains enabled.
 //
 // A valid database name has the
 // form projects/PROJECT_ID/instances/INSTANCE_ID/databases/DATABASE_ID.
@@ -1872,12 +1928,12 @@ func (c *Client) BatchWriteWithOptions(ctx context.Context, mgs []*MutationGroup
 
 	// The iterator uses its own context, so that the deferred EndSpan above
 	// ends the BatchWrite span and not the span of the iterator.
-	iterCtx, cancel := context.WithCancel(ctx)
+	iterCtx, cancelCause := context.WithCancelCause(ctx)
 	iterCtx, _ = startSpan(iterCtx, "BatchWriteResponseIterator", c.otConfig.commonTraceStartOptions...)
 	iter := newBatchWriteResponseIterator(iterCtx, mgsPb, rpc, DefaultRetryBackoff)
 	iter.meterTracerFactory = c.metricsTracerFactory
 	iter.release = release
-	iter.cancel = cancel
+	iter.cancel = func() { cancelCause(errStreamStoppedByReader) }
 	return iter
 }
 

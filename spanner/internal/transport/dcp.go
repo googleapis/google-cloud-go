@@ -30,6 +30,7 @@ import (
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
@@ -213,8 +214,8 @@ type DCPMetricsRecorder interface {
 	Close(logger *log.Logger)
 }
 
-// DCPHooks configures the dial, client-construction, priming, metrics, and error
-// sentinel callbacks for NewDynamicChannelPool and NewFixedChannelPool.
+// DCPHooks configures the callbacks, lifecycle hooks, and error sentinels for
+// NewDynamicChannelPool and NewFixedChannelPool.
 type DCPHooks[C DCPClient] struct {
 	// Logger receives scaled-up channel dial/priming failure warnings.
 	// When nil, warnings are written via the standard log.Printf logger.
@@ -223,8 +224,9 @@ type DCPHooks[C DCPClient] struct {
 	// a single-channel gtransport.ConnPool for a new DCPEntry.
 	Dial func(context.Context) (gtransport.ConnPool, error)
 	// NewEntryClient (required) initializes e.Client (and optionally e.Delegate for
-	// use by PrimeRPC) for a newly dialed DCPEntry. Returning nil without setting
-	// e.Client to a non-zero value fails entry creation and closes the entry.
+	// use by PrimeRPC, or wraps e.Pool) for a newly dialed DCPEntry. Returning nil
+	// without setting e.Client to a non-zero value fails entry creation and closes
+	// the entry.
 	NewEntryClient func(ctx context.Context, e *DCPEntry[C]) error
 	// PrimeRPC (required by NewDynamicChannelPool; unused by NewFixedChannelPool)
 	// verifies a scaled-up DCPEntry against sessionID before the entry is published
@@ -239,6 +241,15 @@ type DCPHooks[C DCPClient] struct {
 	// PrimeNotReadyErr overrides the FailedPrecondition error used when priming is
 	// attempted before SetPrimeSession. When nil, a default status error is used.
 	PrimeNotReadyErr error
+	// OnClose optionally runs once, when the pool is closed.
+	OnClose func()
+	// PenaltyEpoch optionally returns a number. An error does not penalize its
+	// entry if the number changed while the operation was in flight.
+	PenaltyEpoch func() uint64
+	// OnCallStart optionally runs when a call starts on an entry, with the
+	// entry's in-flight call count including it. A fixed pool counts its
+	// calls only when OnCallStart is set.
+	OnCallStart func(ctx context.Context, load int32)
 }
 
 // DynamicChannelPool owns the copy-on-write slice of DCP entries and the
@@ -263,6 +274,9 @@ type DynamicChannelPool[C DCPClient] struct {
 	primeRPC         func(ctx context.Context, e *DCPEntry[C], sessionID string) error
 	noEntriesErr     error
 	primeNotReadyErr error
+	onClose          func()
+	penaltyEpoch     func() uint64
+	onCallStart      func(ctx context.Context, load int32)
 
 	rrIndex          atomic.Uint64
 	nextID           atomic.Uint64
@@ -281,15 +295,15 @@ type DynamicChannelPool[C DCPClient] struct {
 	DrainingCount  atomic.Int64
 	DrainIdleFloor time.Duration // DCPDrainIdleFloor when the pool was created
 
-	fixed      bool                // constant round-robin entries; no scaling, priming, or metrics
+	fixed      bool                // constant round-robin entries; no scaling or priming
 	underlying gtransport.ConnPool // owns a fixed pool's connections
 }
 
 // DCPEntry represents one logical DCP slot.
 //
-// Production callers populate Client (and optionally Delegate for PrimeRPC) inside
-// DCPHooks.NewEntryClient and read ID, Pool, Delegate, and Client; remaining fields
-// are exported for in-module white-box tests.
+// Production callers populate Client (and optionally Delegate for PrimeRPC or
+// wrap Pool) inside DCPHooks.NewEntryClient and read ID, Pool, Delegate, and
+// Client; remaining fields are exported for in-module white-box tests.
 type DCPEntry[C DCPClient] struct {
 	ID            uint64
 	Pool          gtransport.ConnPool
@@ -304,7 +318,9 @@ type DCPEntry[C DCPClient] struct {
 	PenaltyExpiry atomic.Int64 // UnixNano penalty expiry; zero means no penalty
 	PenaltyLoad   atomic.Int32 // Accumulated error penalty, capped by config
 	penaltyMu     sync.Mutex   // Serializes rare penalty updates and removal
+	penaltyEpoch  uint64       // Guarded by penaltyMu; epoch of the current penalty
 	Refs          atomic.Int64 // RPCs keeping the channel open; negative once closed
+	countCalls    bool         // Invoke and NewStream count calls; fixed pools with OnCallStart only
 }
 
 // NewDynamicChannelPool creates the initial channel set and starts scale workers.
@@ -338,7 +354,8 @@ func NewDynamicChannelPool[C DCPClient](
 
 // NewFixedChannelPool returns a fixed-mode DynamicChannelPool with one entry
 // per distinct connection in underlying: round-robin selection and no scaling,
-// priming, error penalties, or pool metrics. The pool takes ownership of
+// priming, error penalties, or pool metrics. If hooks.OnCallStart is set, its
+// entries count their in-flight calls for it. The pool takes ownership of
 // underlying and closes it in Close.
 func NewFixedChannelPool[C DCPClient](
 	ctx context.Context,
@@ -403,6 +420,9 @@ func newEmptyDCP[C DCPClient](cfg DCPConfig, hooks DCPHooks[C]) *DynamicChannelP
 		primeRPC:            hooks.PrimeRPC,
 		noEntriesErr:        hooks.NoEntriesErr,
 		primeNotReadyErr:    hooks.PrimeNotReadyErr,
+		onClose:             hooks.OnClose,
+		penaltyEpoch:        hooks.PenaltyEpoch,
+		onCallStart:         hooks.OnCallStart,
 		DrainIdleFloor:      DCPDrainIdleFloor,
 	}
 }
@@ -424,7 +444,7 @@ func (p *DynamicChannelPool[C]) createInitialEntries(ctx context.Context) error 
 }
 
 // IsFixed reports whether this pool runs in fixed mode (constant round-robin
-// entries with no background scaling, priming, or metrics).
+// entries with no background scaling or priming).
 func (p *DynamicChannelPool[C]) IsFixed() bool {
 	return p != nil && p.fixed
 }
@@ -451,6 +471,13 @@ func (p *DynamicChannelPool[C]) primeNotReadyError() error {
 	return defaultDCPPrimeNotReadyErr
 }
 
+func (p *DynamicChannelPool[C]) currentPenaltyEpoch() uint64 {
+	if p.penaltyEpoch == nil {
+		return 0
+	}
+	return p.penaltyEpoch()
+}
+
 // Num returns the number of active channels in the pool.
 func (p *DynamicChannelPool[C]) Num() int { return len(p.GetEntries()) }
 
@@ -470,10 +497,11 @@ func (p *DynamicChannelPool[C]) Invoke(ctx context.Context, method string, args,
 		return err
 	}
 	if p.fixed {
-		return e.Pool.Invoke(ctx, method, args, reply, opts...)
+		return e.Invoke(ctx, method, args, reply, opts...)
 	}
 	e.UnaryLoad.Add(1)
 	p.TotalRPCLoad.Add(1)
+	p.callStarted(ctx, e)
 	p.MaybeSignalScaleUp(e)
 	e.LastActivity.Store(time.Now().UnixNano())
 	defer func() {
@@ -481,8 +509,9 @@ func (p *DynamicChannelPool[C]) Invoke(ctx context.Context, method string, args,
 		p.TotalRPCLoad.Add(-1)
 		e.LastActivity.Store(time.Now().UnixNano())
 	}()
+	epoch := p.currentPenaltyEpoch()
 	err = e.Pool.Invoke(ctx, method, args, reply, opts...)
-	e.ApplyErrorPenalty(err)
+	e.applyErrorPenalty(epoch, err)
 	return err
 }
 
@@ -493,20 +522,22 @@ func (p *DynamicChannelPool[C]) NewStream(ctx context.Context, desc *grpc.Stream
 		return nil, err
 	}
 	if p.fixed {
-		return e.Pool.NewStream(ctx, desc, method, opts...)
+		return e.NewStream(ctx, desc, method, opts...)
 	}
 	e.StreamLoad.Add(1)
 	p.TotalRPCLoad.Add(1)
+	p.callStarted(ctx, e)
 	p.MaybeSignalScaleUp(e)
 	e.LastActivity.Store(time.Now().UnixNano())
+	epoch := p.currentPenaltyEpoch()
 	s, err := e.Pool.NewStream(ctx, desc, method, opts...)
 	if err != nil {
-		e.ApplyErrorPenalty(err)
+		e.applyErrorPenalty(epoch, err)
 		e.StreamLoad.Add(-1)
 		p.TotalRPCLoad.Add(-1)
 		return nil, err
 	}
-	return &DCPConnPoolTrackedStream[C]{ClientStream: s, Entry: e}, nil
+	return &DCPConnPoolTrackedStream[C]{ClientStream: s, Entry: e, penaltyEpoch: epoch}, nil
 }
 
 // Close stops background workers, unregisters metrics, and closes all active entries.
@@ -518,6 +549,9 @@ func (p *DynamicChannelPool[C]) Close() error {
 		if !p.fixed {
 			p.cancel()
 			close(p.done)
+		}
+		if p.onClose != nil {
+			p.onClose()
 		}
 	})
 	p.DialMu.Lock()
@@ -583,7 +617,7 @@ func (p *DynamicChannelPool[C]) newEntry(ctx context.Context, prime bool) (*DCPE
 	if err != nil {
 		return nil, err
 	}
-	e := &DCPEntry[C]{ID: id, Pool: entryPool, Parent: p}
+	e := &DCPEntry[C]{ID: id, Pool: entryPool, Parent: p, countCalls: p.fixed && p.onCallStart != nil}
 	now := time.Now().UnixNano()
 	e.CreatedAt.Store(now)
 	e.LastActivity.Store(now)
@@ -667,8 +701,9 @@ func (p *DynamicChannelPool[C]) MaxActiveRPCPerChannel() int64 {
 // and decrements stream load when the stream finishes.
 type DCPConnPoolTrackedStream[C DCPClient] struct {
 	grpc.ClientStream
-	Entry *DCPEntry[C]
-	once  sync.Once
+	Entry        *DCPEntry[C]
+	penaltyEpoch uint64
+	once         sync.Once
 }
 
 // RecvMsg receives a message and finishes stream tracking on error/EOF.
@@ -692,7 +727,7 @@ func (s *DCPConnPoolTrackedStream[C]) CloseSend() error {
 // Finish records error penalty, decrements stream load, and updates LastActivity once.
 func (s *DCPConnPoolTrackedStream[C]) Finish(err error) {
 	s.once.Do(func() {
-		s.Entry.ApplyErrorPenalty(err)
+		s.Entry.applyErrorPenalty(s.penaltyEpoch, err)
 		s.Entry.StreamLoad.Add(-1)
 		s.Entry.Parent.TotalRPCLoad.Add(-1)
 		s.Entry.LastActivity.Store(time.Now().UnixNano())
@@ -1071,12 +1106,82 @@ func (e *DCPEntry[C]) Close() error { return e.CloseNow() }
 
 // Invoke executes a unary gRPC call on the entry's underlying pool.
 func (e *DCPEntry[C]) Invoke(ctx context.Context, method string, args, reply any, opts ...grpc.CallOption) error {
+	if !e.countCalls {
+		return e.Pool.Invoke(ctx, method, args, reply, opts...)
+	}
+	e.UnaryLoad.Add(1)
+	defer e.UnaryLoad.Add(-1)
+	e.Parent.callStarted(ctx, e)
 	return e.Pool.Invoke(ctx, method, args, reply, opts...)
 }
 
 // NewStream opens a gRPC stream on the entry's underlying pool.
 func (e *DCPEntry[C]) NewStream(ctx context.Context, desc *grpc.StreamDesc, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
-	return e.Pool.NewStream(ctx, desc, method, opts...)
+	if !e.countCalls {
+		return e.Pool.NewStream(ctx, desc, method, opts...)
+	}
+	e.StreamLoad.Add(1)
+	e.Parent.callStarted(ctx, e)
+	s, err := e.Pool.NewStream(ctx, desc, method, opts...)
+	if err != nil {
+		e.StreamLoad.Add(-1)
+		return nil, err
+	}
+	cs := &dcpCountedStream[C]{ClientStream: s, entry: e}
+	if ctx.Done() != nil {
+		cs.stop = context.AfterFunc(ctx, cs.end)
+	}
+	return cs, nil
+}
+
+// dcpCountedStream releases its entry's stream load once: when a stream
+// method returns an error (io.EOF included), or when the stream's context is
+// done.
+type dcpCountedStream[C DCPClient] struct {
+	grpc.ClientStream
+	entry *DCPEntry[C]
+	ended atomic.Bool
+	stop  func() bool
+}
+
+func (s *dcpCountedStream[C]) end() {
+	if s.ended.CompareAndSwap(false, true) {
+		s.entry.StreamLoad.Add(-1)
+	}
+}
+
+func (s *dcpCountedStream[C]) endOnError(err error) {
+	if err == nil {
+		return
+	}
+	if s.stop != nil {
+		s.stop()
+	}
+	s.end()
+}
+
+func (s *dcpCountedStream[C]) Header() (metadata.MD, error) {
+	md, err := s.ClientStream.Header()
+	s.endOnError(err)
+	return md, err
+}
+
+func (s *dcpCountedStream[C]) SendMsg(m any) error {
+	err := s.ClientStream.SendMsg(m)
+	s.endOnError(err)
+	return err
+}
+
+func (s *dcpCountedStream[C]) RecvMsg(m any) error {
+	err := s.ClientStream.RecvMsg(m)
+	s.endOnError(err)
+	return err
+}
+
+func (s *dcpCountedStream[C]) CloseSend() error {
+	err := s.ClientStream.CloseSend()
+	s.endOnError(err)
+	return err
 }
 
 // borrowedConn is a ConnPool over one connection that it does not close.
@@ -1167,6 +1272,10 @@ func (e *DCPEntry[C]) WeightedLoad() int32 { return e.RPCLoad() }
 // Updates are serialized because they are rare and must keep the pool aggregate
 // consistent. The hot pick path remains lock-free while the penalty is active.
 func (e *DCPEntry[C]) ApplyErrorPenalty(err error) {
+	e.applyErrorPenalty(e.Parent.currentPenaltyEpoch(), err)
+}
+
+func (e *DCPEntry[C]) applyErrorPenalty(epoch uint64, err error) {
 	if err == nil || e.Parent.Cfg.DCPErrorPenaltyDuration < 0 {
 		return
 	}
@@ -1179,13 +1288,18 @@ func (e *DCPEntry[C]) ApplyErrorPenalty(err error) {
 	if e.State.Load() != DCPStateActive {
 		return
 	}
+	// Check the epoch under penaltyMu so a late error cannot apply after
+	// ClearStaleErrorPenalties.
+	if e.Parent.currentPenaltyEpoch() != epoch {
+		return
+	}
 	now := time.Now()
 	expiry := e.PenaltyExpiry.Load()
 	current := int32(0)
 	oldContribution := int32(0)
 	if expiry != 0 {
 		oldContribution = e.PenaltyLoad.Load()
-		if now.UnixNano() < expiry {
+		if now.UnixNano() < expiry && e.penaltyEpoch == epoch {
 			current = oldContribution
 		}
 	}
@@ -1198,6 +1312,7 @@ func (e *DCPEntry[C]) ApplyErrorPenalty(err error) {
 			load = current + e.Parent.Cfg.DCPErrorPenaltyStep
 		}
 	}
+	e.penaltyEpoch = epoch
 	e.PenaltyLoad.Store(load)
 	e.PenaltyExpiry.Store(now.Add(e.Parent.Cfg.DCPErrorPenaltyDuration).UnixNano())
 	e.Parent.TotalPenaltyLoad.Add(int64(load - oldContribution))
@@ -1238,17 +1353,38 @@ func (e *DCPEntry[C]) ClearErrorPenalty() {
 	}
 }
 
+// ClearStaleErrorPenalties clears the penalties that active entries earned
+// before the current PenaltyEpoch.
+func (p *DynamicChannelPool[C]) ClearStaleErrorPenalties() {
+	epoch := p.currentPenaltyEpoch()
+	for _, e := range p.GetEntries() {
+		e.penaltyMu.Lock()
+		if e.penaltyEpoch != epoch && e.PenaltyExpiry.Swap(0) != 0 {
+			p.TotalPenaltyLoad.Add(-int64(e.PenaltyLoad.Load()))
+		}
+		e.penaltyMu.Unlock()
+	}
+}
+
+func (p *DynamicChannelPool[C]) callStarted(ctx context.Context, e *DCPEntry[C]) {
+	if p.onCallStart != nil {
+		p.onCallStart(ctx, e.RPCLoad())
+	}
+}
+
 // PickLoad returns the in-flight RPC load plus any active error penalty.
 func (e *DCPEntry[C]) PickLoad() int32 { return e.RPCLoad() + e.CurrentPenalty() }
 
 // StartUnary increments unary load and returns a completion callback.
 func (e *DCPEntry[C]) StartUnary(ctx context.Context) func(error) {
+	epoch := e.Parent.currentPenaltyEpoch()
 	e.UnaryLoad.Add(1)
 	e.Parent.TotalRPCLoad.Add(1)
+	e.Parent.callStarted(ctx, e)
 	e.Parent.MaybeSignalScaleUp(e)
 	e.LastActivity.Store(time.Now().UnixNano())
 	return func(err error) {
-		e.ApplyErrorPenalty(err)
+		e.applyErrorPenalty(epoch, err)
 		e.UnaryLoad.Add(-1)
 		e.Parent.TotalRPCLoad.Add(-1)
 		e.LastActivity.Store(time.Now().UnixNano())
@@ -1257,14 +1393,16 @@ func (e *DCPEntry[C]) StartUnary(ctx context.Context) func(error) {
 
 // StartStream increments stream load and entry reference count, returning a DCPStreamRef.
 func (e *DCPEntry[C]) StartStream(ctx context.Context) *DCPStreamRef {
+	epoch := e.Parent.currentPenaltyEpoch()
 	// A stream outlives the call that starts it, so it holds its own reference.
 	e.Refs.Add(1)
 	e.StreamLoad.Add(1)
 	e.Parent.TotalRPCLoad.Add(1)
+	e.Parent.callStarted(ctx, e)
 	e.Parent.MaybeSignalScaleUp(e)
 	e.LastActivity.Store(time.Now().UnixNano())
 	ref := &DCPStreamRef{finish: func(err error) {
-		e.ApplyErrorPenalty(err)
+		e.applyErrorPenalty(epoch, err)
 		e.StreamLoad.Add(-1)
 		e.Parent.TotalRPCLoad.Add(-1)
 		e.LastActivity.Store(time.Now().UnixNano())
