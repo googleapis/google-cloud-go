@@ -1951,7 +1951,7 @@ func (s *gRPCAppendBidiWriteBufferSender) handleStream(stream storagepb.Storage_
 }
 
 type gRPCAppendTakeoverBidiWriteBufferSender struct {
-	gRPCAppendBidiWriteBufferSender
+	*gRPCAppendBidiWriteBufferSender
 	takeoverReported         bool
 	handleTakeoverCompletion func(gRPCBidiWriteCompletion)
 }
@@ -1968,29 +1968,14 @@ func writeObjectSpecAsAppendObjectSpec(s *storagepb.WriteObjectSpec, gen int64) 
 
 // Use for a takeover of an appendable object.
 func (w *gRPCWriter) newGRPCAppendTakeoverWriteBufferSender() *gRPCAppendTakeoverBidiWriteBufferSender {
+	base := w.newGRPCAppendableObjectBufferSender()
+	base.firstMessage.FirstMessage = &storagepb.BidiWriteObjectRequest_AppendObjectSpec{
+		AppendObjectSpec: writeObjectSpecAsAppendObjectSpec(w.spec, w.appendGen),
+	}
+	base.takeoverWriter = true
 	return &gRPCAppendTakeoverBidiWriteBufferSender{
-		gRPCAppendBidiWriteBufferSender: gRPCAppendBidiWriteBufferSender{
-			raw:    w.c.raw,
-			bucket: w.bucket,
-			firstMessage: &storagepb.BidiWriteObjectRequest{
-				FirstMessage: &storagepb.BidiWriteObjectRequest_AppendObjectSpec{
-					AppendObjectSpec: writeObjectSpecAsAppendObjectSpec(w.spec, w.appendGen),
-				},
-			},
-			finalizeOnClose:     w.finalizeOnClose,
-			takeoverWriter:      true,
-			sendCRC32C:          w.sendCRC32C,
-			disableAutoChecksum: w.disableAutoChecksum,
-			objectAttrs:         w.attrs,
-			fullObjectChecksum: func() *uint32 {
-				if !w.sendAppendFinalCRC32C {
-					return nil
-				}
-				checksum := w.appendFinalCRC32C
-				return &checksum
-			},
-		},
-		takeoverReported: false,
+		gRPCAppendBidiWriteBufferSender: base,
+		takeoverReported:                false,
 		handleTakeoverCompletion: func(c gRPCBidiWriteCompletion) {
 			w.handleCompletion(c)
 			w.setTakeoverOffset(c.flushOffset)
