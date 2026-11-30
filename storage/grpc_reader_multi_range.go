@@ -947,10 +947,20 @@ func (m *multiRangeDownloaderManager) handleAddStreamCmd(ctx context.Context, cm
 		return
 	}
 	m.streams[cmd.id] = cmd.stream
-	if cmd.spec != nil {
-		m.readSpec = cmd.spec
-	}
+	m.updateReadSpec(cmd.spec)
 	m.streamCreating = false
+}
+
+// updateReadSpec replaces m.readSpec with spec, if non-nil.
+func (m *multiRangeDownloaderManager) updateReadSpec(spec *storagepb.BidiReadObjectSpec) {
+	if spec == nil {
+		return
+	}
+	// Keep the pinned generation if spec was copied before it was pinned.
+	if spec.Generation == 0 && m.readSpec.GetGeneration() != 0 {
+		spec.Generation = m.readSpec.GetGeneration()
+	}
+	m.readSpec = spec
 }
 
 func (m *multiRangeDownloaderManager) handleReconnectStreamCmd(ctx context.Context, cmd *reconnectStreamCmd) {
@@ -985,9 +995,7 @@ func (m *multiRangeDownloaderManager) handleReconnectStreamCmd(ctx context.Conte
 	}
 
 	stream.session = cmd.session
-	if cmd.spec != nil {
-		m.readSpec = cmd.spec
-	}
+	m.updateReadSpec(cmd.spec)
 
 	var rangesToResend []*storagepb.ReadRange
 	for _, req := range stream.pendingRanges {
