@@ -3854,7 +3854,13 @@ func TestGRPCWriter_PersistedSizeBeyondSentData(t *testing.T) {
 		if !errors.Is(err, errPersistedSizeTooLarge) {
 			t.Errorf("upload error = %v, want %v", err, errPersistedSizeTooLarge)
 		}
-		assertRotationCalls(t, srv, 1, 2)
+		// The writer may start opening the next stream before the rejection
+		// cancels it, so the server can see one or two streams.
+		srv.mu.Lock()
+		defer srv.mu.Unlock()
+		if srv.queryStatusCalls != 1 {
+			t.Errorf("QueryWriteStatus calls = %d, want 1", srv.queryStatusCalls)
+		}
 	})
 }
 
