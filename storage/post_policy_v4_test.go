@@ -187,3 +187,15 @@ func TestSignedURLAndPostPolicyV4_DoNotMutateOptions(t *testing.T) {
 		}
 	})
 }
+
+func TestGenerateSignedPostPolicyV4_NilOptions(t *testing.T) {
+	t.Parallel()
+
+	_, err := GenerateSignedPostPolicyV4("bucket", "object", nil)
+	if err == nil {
+		t.Fatal("GenerateSignedPostPolicyV4(..., nil) = nil error, want error")
+	}
+	if !strings.Contains(err.Error(), "missing required GoogleAccessID") {
+		t.Errorf("GenerateSignedPostPolicyV4(..., nil) error = %q, want substring %q", err.Error(), "missing required GoogleAccessID")
+	}
+}

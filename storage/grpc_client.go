@@ -1842,6 +1842,17 @@ func (r *gRPCReader) checkAndResetChunkCRC() error {
 	return nil
 }
 
+// setChunkCRC updates the expected chunk CRC state from the received message.
+func (r *gRPCReader) setChunkCRC(msg *storagepb.BidiReadObjectResponse) {
+	if r.disableCRCCheck {
+		return
+	}
+	crc, ok := chunkCRCForReadID(msg, defaultReadID)
+	r.gotChunkCRC = 0
+	r.wantChunkCRC = crc
+	r.chunkCRCPresent = ok
+}
+
 // Read reads bytes into the user's buffer from an open gRPC stream.
 func (r *gRPCReader) Read(p []byte) (int, error) {
 	if r.writeErr != nil {
@@ -1902,14 +1913,7 @@ func (r *gRPCReader) Read(p []byte) (int, error) {
 			// This correctly handles io.EOF, context canceled, and other terminal errors.
 			return 0, err
 		}
-		msg := r.currMsg.msg
-		if !r.disableCRCCheck {
-			if crc, ok := chunkCRCForReadID(msg, defaultReadID); ok {
-				r.gotChunkCRC = 0
-				r.wantChunkCRC = crc
-				r.chunkCRCPresent = true
-			}
-		}
+		r.setChunkCRC(r.currMsg.msg)
 		// The loop will now restart and try to read from the new r.currMsg.
 	}
 }
@@ -1977,14 +1981,7 @@ func (r *gRPCReader) WriteTo(w io.Writer) (int64, error) {
 			}
 			return r.seen - alreadySeen, err
 		}
-		msg := r.currMsg.msg
-		if !r.disableCRCCheck {
-			if crc, ok := chunkCRCForReadID(msg, defaultReadID); ok {
-				r.gotChunkCRC = 0
-				r.wantChunkCRC = crc
-				r.chunkCRCPresent = true
-			}
-		}
+		r.setChunkCRC(r.currMsg.msg)
 		// Continue loop to process the new message.
 	}
 	// Propagate any checksum error.
@@ -2064,7 +2061,9 @@ const (
 // without copying object data. It also has methods to write out the resulting object
 // data to the user application.
 type readResponseDecoder struct {
-	databufs mem.BufferSlice // raw bytes of the message being processed
+	databufs       mem.BufferSlice // raw bytes of the message being processed
+	cachedTotalLen int
+	totalLenSet    bool
 	// Decoding offsets
 	off     uint64 // offset in the messsage relative to the data as a whole
 	currBuf int    // index of the current buffer being processed
@@ -2074,6 +2073,14 @@ type readResponseDecoder struct {
 	dataOffsets map[int64]bufferSliceOffsets      // Map ReadId to the offsets of the object data for that ID in the message.
 	done        bool                              // true if the data has been completely read.
 	crcErrs     map[int64]error                   // Map ReadId to the CRC validation error if it failed.
+}
+
+func (d *readResponseDecoder) totalLen() int {
+	if !d.totalLenSet {
+		d.cachedTotalLen = d.databufs.Len()
+		d.totalLenSet = true
+	}
+	return d.cachedTotalLen
 }
 
 type bufferSliceOffsets struct {
@@ -2122,11 +2129,12 @@ func (d *readResponseDecoder) peek() []byte {
 // Copies up to next n bytes into a new buffer, or fewer if fewer bytes remain in the
 // buffers overall. Does not advance offsets.
 func (d *readResponseDecoder) copyNextBytes(n int) []byte {
-	if n <= 0 || d.currBuf >= len(d.databufs) || d.off >= uint64(d.databufs.Len()) {
+	totalLen := d.totalLen()
+	if n <= 0 || d.currBuf >= len(d.databufs) || d.off >= uint64(totalLen) {
 		return nil
 	}
 	remaining := n
-	if r := d.databufs.Len() - int(d.off); r < remaining {
+	if r := totalLen - int(d.off); r < remaining {
 		remaining = r
 	}
 	currBuf := d.currBuf
@@ -2151,7 +2159,7 @@ func (d *readResponseDecoder) copyNextBytes(n int) []byte {
 // Advance current buffer & byte offset in the decoding by n bytes. Returns an error if we
 // go past the end of the data.
 func (d *readResponseDecoder) advanceOffset(n uint64) error {
-	totalLen := uint64(d.databufs.Len())
+	totalLen := uint64(d.totalLen())
 	if d.off > totalLen || n > totalLen-d.off {
 		return errors.New("decoding: truncated message, cannot advance offset")
 	}
@@ -2456,13 +2464,21 @@ func (d *readResponseDecoder) consumeBytes() (bufferSliceOffsets, error) {
 // used to leverage proto.Unmarshal for small bytes fields (i.e. anything
 // except object data).
 func (d *readResponseDecoder) consumeBytesCopy() ([]byte, error) {
+	return d.consumeBytesCopyBounded(uint64(d.totalLen()))
+}
+
+// consumeBytesCopyBounded consumes a length-delimited bytes field ensuring its
+// length does not exceed endOff (or totalLen) before allocating and copying.
+func (d *readResponseDecoder) consumeBytesCopyBounded(endOff uint64) ([]byte, error) {
 	// m is the length of the bytes data.
 	m, err := d.consumeVarint()
 	if err != nil {
 		return nil, fmt.Errorf("consuming varint: %w", err)
 	}
-	totalLen := uint64(d.databufs.Len())
-	if d.off > totalLen || m > totalLen-d.off {
+	if totalLen := uint64(d.totalLen()); endOff > totalLen {
+		endOff = totalLen
+	}
+	if d.off > endOff || m > endOff-d.off {
 		return nil, errors.New("decoding: truncated message, bytes length exceeds remaining data")
 	}
 	// Copy the data into a buffer and advance the offset.
@@ -2489,7 +2505,8 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 	// Loop over the entire message, extracting fields as we go. This does not
 	// handle field concatenation, in which the contents of a single field
 	// are split across multiple protobuf tags.
-	for d.off < uint64(d.databufs.Len()) {
+	totalLen := uint64(d.totalLen())
+	for d.off < totalLen {
 		fieldNum, fieldType, err := d.consumeTag()
 		if err != nil {
 			return fmt.Errorf("consuming next tag: %w", err)
@@ -2517,7 +2534,6 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 			if err != nil {
 				return fmt.Errorf("consuming bytes: %w", err)
 			}
-			totalLen := uint64(d.databufs.Len())
 			if d.off > totalLen || bytesFieldLen > totalLen-d.off {
 				return errors.New("decoding: truncated message, ObjectRangeData length exceeds remaining data")
 			}
@@ -2526,6 +2542,9 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 				gotNum, gotTyp, err := d.consumeTag()
 				if err != nil {
 					return fmt.Errorf("consuming objectRangeData tag: %w", err)
+				}
+				if d.off >= contentEndOff {
+					return errors.New("decoding: ObjectRangeData field exceeded submessage boundary")
 				}
 
 				switch {
@@ -2542,6 +2561,9 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 						gotNum, gotTyp, err := d.consumeTag()
 						if err != nil {
 							return fmt.Errorf("consuming checksummedData tag: %w", err)
+						}
+						if d.off >= checksummedDataEndOff {
+							return errors.New("decoding: ChecksummedData field exceeded submessage boundary")
 						}
 						switch {
 						case gotNum == checksummedDataContentField && gotTyp == protowire.BytesType:
@@ -2569,7 +2591,7 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 						return errors.New("decoding: ChecksummedData field exceeded submessage boundary")
 					}
 				case gotNum == readRangeField && gotTyp == protowire.BytesType:
-					buf, err := d.consumeBytesCopy()
+					buf, err := d.consumeBytesCopyBounded(contentEndOff)
 					if err != nil {
 						return fmt.Errorf("invalid ObjectDataRange.ReadRange: %w", err)
 					}

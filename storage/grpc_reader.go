@@ -584,7 +584,9 @@ const (
 // without copying object data. It also has methods to write out the resulting object
 // data to the user application.
 type readObjectResponseDecoder struct {
-	databufs mem.BufferSlice // raw bytes of the message being processed
+	databufs       mem.BufferSlice // raw bytes of the message being processed
+	cachedTotalLen int
+	totalLenSet    bool
 	// Decoding offsets
 	off     uint64 // offset in the messsage relative to the data as a whole
 	currBuf int    // index of the current buffer being processed
@@ -593,6 +595,14 @@ type readObjectResponseDecoder struct {
 	msg         *storagepb.ReadObjectResponse // processed response message with all fields other than object data populated
 	dataOffsets bufferSliceOffsetsReadObject  // offsets of the object data in the message.
 	done        bool                          // true if the data has been completely read.
+}
+
+func (d *readObjectResponseDecoder) totalLen() int {
+	if !d.totalLenSet {
+		d.cachedTotalLen = d.databufs.Len()
+		d.totalLenSet = true
+	}
+	return d.cachedTotalLen
 }
 
 type bufferSliceOffsetsReadObject struct {
@@ -630,11 +640,12 @@ func (d *readObjectResponseDecoder) peek() []byte {
 // Copies up to next n bytes into a new buffer, or fewer if fewer bytes remain in the
 // buffers overall. Does not advance offsets.
 func (d *readObjectResponseDecoder) copyNextBytes(n int) []byte {
-	if n <= 0 || d.currBuf >= len(d.databufs) || d.off >= uint64(d.databufs.Len()) {
+	totalLen := d.totalLen()
+	if n <= 0 || d.currBuf >= len(d.databufs) || d.off >= uint64(totalLen) {
 		return nil
 	}
 	remaining := n
-	if r := d.databufs.Len() - int(d.off); r < remaining {
+	if r := totalLen - int(d.off); r < remaining {
 		remaining = r
 	}
 	currBuf := d.currBuf
@@ -659,7 +670,7 @@ func (d *readObjectResponseDecoder) copyNextBytes(n int) []byte {
 // Advance current buffer & byte offset in the decoding by n bytes. Returns an error if we
 // go past the end of the data.
 func (d *readObjectResponseDecoder) advanceOffset(n uint64) error {
-	totalLen := uint64(d.databufs.Len())
+	totalLen := uint64(d.totalLen())
 	if d.off > totalLen || n > totalLen-d.off {
 		return errors.New("decoding: truncated message, cannot advance offset")
 	}
@@ -897,7 +908,7 @@ func (d *readObjectResponseDecoder) consumeBytesCopy() ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("consuming varint: %w", err)
 	}
-	totalLen := uint64(d.databufs.Len())
+	totalLen := uint64(d.totalLen())
 	if d.off > totalLen || m > totalLen-d.off {
 		return nil, errors.New("decoding: truncated message, bytes length exceeds remaining data")
 	}
@@ -922,7 +933,8 @@ func (d *readObjectResponseDecoder) readFullObjectResponse() error {
 	// Loop over the entire message, extracting fields as we go. This does not
 	// handle field concatenation, in which the contents of a single field
 	// are split across multiple protobuf tags.
-	for d.off < uint64(d.databufs.Len()) {
+	totalLen := uint64(d.totalLen())
+	for d.off < totalLen {
 		fieldNum, fieldType, err := d.consumeTag()
 		if err != nil {
 			return fmt.Errorf("consuming next tag: %w", err)
@@ -939,7 +951,6 @@ func (d *readObjectResponseDecoder) readFullObjectResponse() error {
 			if err != nil {
 				return fmt.Errorf("consuming bytes: %w", err)
 			}
-			totalLen := uint64(d.databufs.Len())
 			if d.off > totalLen || bytesFieldLen > totalLen-d.off {
 				return errors.New("decoding: truncated message, ChecksummedData length exceeds remaining data")
 			}
@@ -949,6 +960,9 @@ func (d *readObjectResponseDecoder) readFullObjectResponse() error {
 				gotNum, gotTyp, err := d.consumeTag()
 				if err != nil {
 					return fmt.Errorf("consuming checksummedData tag: %w", err)
+				}
+				if d.off >= contentEndOff {
+					return errors.New("decoding: ChecksummedData field exceeded submessage boundary")
 				}
 
 				switch {

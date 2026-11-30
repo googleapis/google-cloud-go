@@ -1950,6 +1950,9 @@ func TestGRPCReadReopenPinsGeneration(t *testing.T) {
 }
 
 func TestDefaultGRPCOptions_EmulatorEnvAndCustomEndpoint(t *testing.T) {
+	// hasGRPCDialOpt relies on defaultGRPCOptions emitting at most one
+	// WithGRPCDialOption (the insecure transport credentials option for
+	// non-TLS emulator hosts).
 	hasGRPCDialOpt := func(opts []option.ClientOption) bool {
 		wantType := reflect.TypeOf(option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())))
 		for _, o := range opts {
@@ -1987,6 +1990,9 @@ func TestDefaultGRPCOptions_EmulatorEnvAndCustomEndpoint(t *testing.T) {
 		}
 		if ep, err := res.ResolvedGRPCEndpoint(); err != nil || ep != "emulator.example.com:443" {
 			t.Errorf("ResolvedGRPCEndpoint = (%q, %v), want (%q, nil)", ep, err, "emulator.example.com:443")
+		}
+		if !res.ResolvedWithoutAuthentication() {
+			t.Error("ResolvedWithoutAuthentication = false, want true")
 		}
 		if hasGRPCDialOpt(opts) {
 			t.Error("unexpected insecure gRPC dial option for https:// emulator host")
@@ -2029,6 +2035,30 @@ func TestDefaultGRPCOptions_EmulatorEnvAndCustomEndpoint(t *testing.T) {
 			t.Error("unexpected insecure gRPC dial option when custom gRPC conn is set")
 		}
 	})
+
+	t.Run("endpoint_resolution_error_fails_closed", func(t *testing.T) {
+		t.Setenv("STORAGE_EMULATOR_HOST_GRPC", "http://localhost:9000")
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "always")
+		userOpts := []option.ClientOption{option.WithUniverseDomain("custom.example.com")}
+		userRes, err := internaloption.NewUnsafeResolver(userOpts...)
+		if err != nil {
+			t.Fatalf("NewUnsafeResolver(userOpts): %v", err)
+		}
+		if _, err := userRes.ResolvedGRPCEndpoint(); err == nil {
+			t.Fatal("expected ResolvedGRPCEndpoint to fail for mTLS + custom universe domain")
+		}
+		defaults := defaultGRPCOptions(userOpts)
+		res, err := internaloption.NewUnsafeResolver(defaults...)
+		if err != nil {
+			t.Fatalf("NewUnsafeResolver(defaults): %v", err)
+		}
+		if res.ResolvedWithoutAuthentication() {
+			t.Error("ResolvedWithoutAuthentication = true, want false when endpoint resolution fails")
+		}
+		if hasGRPCDialOpt(defaults) {
+			t.Error("unexpected insecure gRPC dial option when endpoint resolution fails")
+		}
+	})
 }
 
 func TestReadDecoders_MalformedPayloadsReturnError(t *testing.T) {
@@ -2037,6 +2067,16 @@ func TestReadDecoders_MalformedPayloadsReturnError(t *testing.T) {
 		b = protowire.AppendTag(b, num, protowire.BytesType)
 		b = protowire.AppendVarint(b, length)
 		return append(b, payload...)
+	}
+
+	// Helper to split a wire payload into 1-byte BufferSlice chunks so tag/varint
+	// peeking, copying, and offset advancement cross buffer boundaries.
+	splitWire := func(wire []byte) mem.BufferSlice {
+		bufs := make(mem.BufferSlice, 0, len(wire))
+		for i := range wire {
+			bufs = append(bufs, mem.SliceBuffer(wire[i:i+1]))
+		}
+		return bufs
 	}
 
 	bidiCases := []struct {
@@ -2089,7 +2129,18 @@ func TestReadDecoders_MalformedPayloadsReturnError(t *testing.T) {
 			wantErr: "ChecksummedData field exceeded submessage boundary",
 		},
 		{
-			name: "object_range_data_overruns_submessage_into_trailing_bytes",
+			name: "checksummed_data_tag_at_submessage_boundary",
+			wire: func() []byte {
+				// A lone tag byte inside ChecksummedData with no value bytes before endOff.
+				tagOnly := protowire.AppendTag(nil, checksummedDataContentField, protowire.BytesType)
+				cd := appendRawLenField(nil, checksummedDataField, uint64(len(tagOnly)), tagOnly)
+				ord := appendRawLenField(nil, objectRangeDataField, uint64(len(cd)), cd)
+				return append(ord, []byte("trailing")...)
+			}(),
+			wantErr: "ChecksummedData field exceeded submessage boundary",
+		},
+		{
+			name: "object_range_data_read_range_exceeds_submessage",
 			wire: func() []byte {
 				// ReadRange claims 6 bytes while ObjectRangeData submessage is only 4 bytes;
 				// trailing bytes exist in the outer buffer so databufs.Len() check alone would pass.
@@ -2097,21 +2148,59 @@ func TestReadDecoders_MalformedPayloadsReturnError(t *testing.T) {
 				ord := appendRawLenField(nil, objectRangeDataField, uint64(len(rr)), rr)
 				return append(ord, []byte{0x18, 0x02, 0x18, 0x03, 0x18, 0x04}...)
 			}(),
+			wantErr: "invalid ObjectDataRange.ReadRange",
+		},
+		{
+			name: "object_range_data_overruns_submessage_into_trailing_bytes",
+			wire: func() []byte {
+				// Unknown bytes field claims 6 bytes while ObjectRangeData submessage is only 4 bytes.
+				unk := appendRawLenField(nil, 99, 6, []byte{0x01, 0x02})
+				ord := appendRawLenField(nil, objectRangeDataField, uint64(len(unk)), unk)
+				return append(ord, []byte("trailing")...)
+			}(),
 			wantErr: "ObjectRangeData field exceeded submessage boundary",
+		},
+		{
+			name: "object_range_data_tag_at_submessage_boundary",
+			wire: func() []byte {
+				// A lone tag byte inside ObjectRangeData with no value bytes before endOff.
+				tagOnly := protowire.AppendTag(nil, rangeEndField, protowire.VarintType)
+				ord := appendRawLenField(nil, objectRangeDataField, uint64(len(tagOnly)), tagOnly)
+				return append(ord, []byte("trailing")...)
+			}(),
+			wantErr: "ObjectRangeData field exceeded submessage boundary",
+		},
+		{
+			name: "invalid_unknown_field_in_object_range_data",
+			wire: func() []byte {
+				// Unsupported wire type (StartGroupType) inside ObjectRangeData.
+				ord := protowire.AppendTag(nil, 99, protowire.StartGroupType)
+				ord = append(ord, 0x00)
+				return appendRawLenField(nil, objectRangeDataField, uint64(len(ord)), ord)
+			}(),
+			wantErr: "invalid field in BidiReadObjectResponse.ObjectDataRange",
 		},
 	}
 
 	for _, tc := range bidiCases {
-		t.Run("bidi/"+tc.name, func(t *testing.T) {
-			dec := &readResponseDecoder{databufs: mem.BufferSlice{mem.SliceBuffer(tc.wire)}}
-			err := dec.readFullObjectResponse()
-			if err == nil {
-				t.Fatalf("readFullObjectResponse() = nil, want error containing %q", tc.wantErr)
-			}
-			if !strings.Contains(err.Error(), tc.wantErr) {
-				t.Errorf("readFullObjectResponse() error = %q, want substring %q", err.Error(), tc.wantErr)
-			}
-		})
+		for _, mode := range []struct {
+			name string
+			bufs func([]byte) mem.BufferSlice
+		}{
+			{"single", func(w []byte) mem.BufferSlice { return mem.BufferSlice{mem.SliceBuffer(w)} }},
+			{"split", splitWire},
+		} {
+			t.Run("bidi/"+mode.name+"/"+tc.name, func(t *testing.T) {
+				dec := &readResponseDecoder{databufs: mode.bufs(tc.wire)}
+				err := dec.readFullObjectResponse()
+				if err == nil {
+					t.Fatalf("readFullObjectResponse() = nil, want error containing %q", tc.wantErr)
+				}
+				if !strings.Contains(err.Error(), tc.wantErr) {
+					t.Errorf("readFullObjectResponse() error = %q, want substring %q", err.Error(), tc.wantErr)
+				}
+			})
+		}
 	}
 
 	readObjCases := []struct {
@@ -2151,39 +2240,119 @@ func TestReadDecoders_MalformedPayloadsReturnError(t *testing.T) {
 			}(),
 			wantErr: "ChecksummedData field exceeded submessage boundary",
 		},
+		{
+			name: "checksummed_data_tag_at_submessage_boundary",
+			wire: func() []byte {
+				tagOnly := protowire.AppendTag(nil, checksummedDataContentFieldReadObject, protowire.BytesType)
+				cd := appendRawLenField(nil, checksummedDataFieldReadObject, uint64(len(tagOnly)), tagOnly)
+				return append(cd, []byte("trailing")...)
+			}(),
+			wantErr: "ChecksummedData field exceeded submessage boundary",
+		},
 	}
 
 	for _, tc := range readObjCases {
-		t.Run("read_object/"+tc.name, func(t *testing.T) {
-			dec := &readObjectResponseDecoder{databufs: mem.BufferSlice{mem.SliceBuffer(tc.wire)}}
-			err := dec.readFullObjectResponse()
-			if err == nil {
-				t.Fatalf("readFullObjectResponse() = nil, want error containing %q", tc.wantErr)
-			}
-			if !strings.Contains(err.Error(), tc.wantErr) {
-				t.Errorf("readFullObjectResponse() error = %q, want substring %q", err.Error(), tc.wantErr)
-			}
-		})
+		for _, mode := range []struct {
+			name string
+			bufs func([]byte) mem.BufferSlice
+		}{
+			{"single", func(w []byte) mem.BufferSlice { return mem.BufferSlice{mem.SliceBuffer(w)} }},
+			{"split", splitWire},
+		} {
+			t.Run("read_object/"+mode.name+"/"+tc.name, func(t *testing.T) {
+				dec := &readObjectResponseDecoder{databufs: mode.bufs(tc.wire)}
+				err := dec.readFullObjectResponse()
+				if err == nil {
+					t.Fatalf("readFullObjectResponse() = nil, want error containing %q", tc.wantErr)
+				}
+				if !strings.Contains(err.Error(), tc.wantErr) {
+					t.Errorf("readFullObjectResponse() error = %q, want substring %q", err.Error(), tc.wantErr)
+				}
+			})
+		}
 	}
 
-	t.Run("bidi/unknown_field_in_object_range_data_skipped", func(t *testing.T) {
-		var ord []byte
-		ord = protowire.AppendTag(ord, 99, protowire.VarintType)
-		ord = protowire.AppendVarint(ord, 42)
-		var rr []byte
-		rr = protowire.AppendTag(rr, 3, protowire.VarintType)
-		rr = protowire.AppendVarint(rr, defaultReadID)
-		ord = protowire.AppendTag(ord, readRangeField, protowire.BytesType)
-		ord = protowire.AppendBytes(ord, rr)
-		var wire []byte
-		wire = protowire.AppendTag(wire, objectRangeDataField, protowire.BytesType)
-		wire = protowire.AppendBytes(wire, ord)
+	t.Run("bounds_guards", func(t *testing.T) {
+		bufs := splitWire([]byte("abcd"))
 
-		dec := &readResponseDecoder{databufs: mem.BufferSlice{mem.SliceBuffer(wire)}}
-		if err := dec.readFullObjectResponse(); err != nil {
-			t.Fatalf("readFullObjectResponse() err = %v, want nil", err)
+		bidi := &readResponseDecoder{databufs: bufs}
+		if got := bidi.copyNextBytes(0); got != nil {
+			t.Errorf("bidi.copyNextBytes(0) = %v, want nil", got)
+		}
+		if got := bidi.copyNextBytes(-1); got != nil {
+			t.Errorf("bidi.copyNextBytes(-1) = %v, want nil", got)
+		}
+		if got := bidi.copyNextBytes(10); string(got) != "abcd" {
+			t.Errorf("bidi.copyNextBytes(10) = %q, want %q", got, "abcd")
+		}
+		if err := bidi.advanceOffset(math.MaxUint64); err == nil {
+			t.Error("bidi.advanceOffset(MaxUint64) = nil, want error")
+		}
+		if err := bidi.advanceOffset(4); err != nil {
+			t.Fatalf("bidi.advanceOffset(4) = %v, want nil", err)
+		}
+		if got := bidi.peek(); got != nil {
+			t.Errorf("bidi.peek() at EOF = %v, want nil", got)
+		}
+		if got := bidi.copyNextBytes(1); got != nil {
+			t.Errorf("bidi.copyNextBytes(1) at EOF = %v, want nil", got)
+		}
+		if err := bidi.advanceOffset(1); err == nil {
+			t.Error("bidi.advanceOffset(1) at EOF = nil, want error")
+		}
+
+		readObj := &readObjectResponseDecoder{databufs: bufs}
+		if got := readObj.copyNextBytes(0); got != nil {
+			t.Errorf("readObj.copyNextBytes(0) = %v, want nil", got)
+		}
+		if got := readObj.copyNextBytes(-1); got != nil {
+			t.Errorf("readObj.copyNextBytes(-1) = %v, want nil", got)
+		}
+		if got := readObj.copyNextBytes(10); string(got) != "abcd" {
+			t.Errorf("readObj.copyNextBytes(10) = %q, want %q", got, "abcd")
+		}
+		if err := readObj.advanceOffset(math.MaxUint64); err == nil {
+			t.Error("readObj.advanceOffset(MaxUint64) = nil, want error")
+		}
+		if err := readObj.advanceOffset(4); err != nil {
+			t.Fatalf("readObj.advanceOffset(4) = %v, want nil", err)
+		}
+		if got := readObj.peek(); got != nil {
+			t.Errorf("readObj.peek() at EOF = %v, want nil", got)
+		}
+		if got := readObj.copyNextBytes(1); got != nil {
+			t.Errorf("readObj.copyNextBytes(1) at EOF = %v, want nil", got)
+		}
+		if err := readObj.advanceOffset(1); err == nil {
+			t.Error("readObj.advanceOffset(1) at EOF = nil, want error")
 		}
 	})
+}
+
+func TestReadResponseDecoder_UnknownFieldInObjectRangeDataSkipped(t *testing.T) {
+	var ord []byte
+	ord = protowire.AppendTag(ord, 99, protowire.VarintType)
+	ord = protowire.AppendVarint(ord, 42)
+	var rr []byte
+	rr = protowire.AppendTag(rr, 3, protowire.VarintType)
+	rr = protowire.AppendVarint(rr, defaultReadID)
+	ord = protowire.AppendTag(ord, readRangeField, protowire.BytesType)
+	ord = protowire.AppendBytes(ord, rr)
+	var wire []byte
+	wire = protowire.AppendTag(wire, objectRangeDataField, protowire.BytesType)
+	wire = protowire.AppendBytes(wire, ord)
+
+	dec := &readResponseDecoder{databufs: mem.BufferSlice{mem.SliceBuffer(wire)}}
+	if err := dec.readFullObjectResponse(); err != nil {
+		t.Fatalf("readFullObjectResponse() err = %v, want nil", err)
+	}
+	ranges := dec.msg.GetObjectDataRanges()
+	if len(ranges) != 1 {
+		t.Fatalf("len(ObjectDataRanges) = %d, want 1", len(ranges))
+	}
+	if got := ranges[0].GetReadRange().GetReadId(); got != defaultReadID {
+		t.Errorf("ReadRange.ReadId = %d, want %d", got, defaultReadID)
+	}
 }
 
 func TestReadResponseDecoder_DuplicateReadIDReturnsError(t *testing.T) {
@@ -2579,13 +2748,30 @@ func TestChunkCRCForReadID(t *testing.T) {
 				ReadRange:       &storagepb.ReadRange{ReadId: defaultReadID},
 				ChecksummedData: &storagepb.ChecksummedData{Crc32C: &crc1},
 			},
+			{
+				ReadRange:       &storagepb.ReadRange{ReadId: 3},
+				ChecksummedData: nil,
+			},
+			{
+				ReadRange:       &storagepb.ReadRange{ReadId: 4},
+				ChecksummedData: &storagepb.ChecksummedData{Crc32C: nil},
+			},
 		},
 	}
 	got, ok := chunkCRCForReadID(msg, defaultReadID)
 	if !ok || got != crc1 {
 		t.Fatalf("chunkCRCForReadID = (%d, %v), want (%d, true)", got, ok, crc1)
 	}
+	if _, ok := chunkCRCForReadID(msg, 3); ok {
+		t.Fatal("chunkCRCForReadID(nil ChecksummedData) = true, want false")
+	}
+	if _, ok := chunkCRCForReadID(msg, 4); ok {
+		t.Fatal("chunkCRCForReadID(nil Crc32C) = true, want false")
+	}
 	if _, ok := chunkCRCForReadID(msg, 99); ok {
 		t.Fatal("chunkCRCForReadID(99) = true, want false")
+	}
+	if _, ok := chunkCRCForReadID(nil, defaultReadID); ok {
+		t.Fatal("chunkCRCForReadID(nil msg) = true, want false")
 	}
 }
