@@ -4418,7 +4418,23 @@ func TestDecodeInterval(t *testing.T) {
 	}
 }
 
+func intervalsEqual(a, b Interval) bool {
+	if a.Months != b.Months || a.Days != b.Days {
+		return false
+	}
+	if a.Nanos == nil || b.Nanos == nil {
+		return a.Nanos == b.Nanos
+	}
+	return a.Nanos.Cmp(b.Nanos) == 0
+}
+
+func nullIntervalsEqual(a, b NullInterval) bool {
+	return a.Valid == b.Valid && intervalsEqual(a.Interval, b.Interval)
+}
+
 func TestParseIntervalBoundsAndEdgeCases(t *testing.T) {
+	t.Parallel()
+
 	maxNanos := mustParseBigInt("316224000000000000000")
 	minNanos := mustParseBigInt("-316224000000000000000")
 
@@ -4594,40 +4610,69 @@ func TestParseIntervalBoundsAndEdgeCases(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.desc, func(t *testing.T) {
+			t.Parallel()
+
 			interval, err := ParseInterval(tc.input)
 			if err != nil {
-				t.Fatalf("ParseInterval(%q) failed: %v", tc.input, err)
+				t.Fatalf("ParseInterval(%q) unexpected error\n Got: %v\nWant: nil", tc.input, err)
 			}
-			if interval.Months != tc.months {
-				t.Errorf("ParseInterval(%q).Months = %d, want %d", tc.input, interval.Months, tc.months)
+			if g, w := interval.Months, tc.months; g != w {
+				t.Errorf("ParseInterval(%q).Months mismatch\n Got: %d\nWant: %d", tc.input, g, w)
 			}
-			if interval.Days != tc.days {
-				t.Errorf("ParseInterval(%q).Days = %d, want %d", tc.input, interval.Days, tc.days)
+			if g, w := interval.Days, tc.days; g != w {
+				t.Errorf("ParseInterval(%q).Days mismatch\n Got: %d\nWant: %d", tc.input, g, w)
 			}
-			if interval.Nanos.Cmp(tc.nanos) != 0 {
-				t.Errorf("ParseInterval(%q).Nanos = %v, want %v", tc.input, interval.Nanos, tc.nanos)
+			if g, w := interval.Nanos, tc.nanos; g.Cmp(w) != 0 {
+				t.Errorf("ParseInterval(%q).Nanos mismatch\n Got: %v\nWant: %v", tc.input, g, w)
 			}
 		})
 	}
+}
 
-	t.Run("round-trip at max and min bounds", func(t *testing.T) {
-		for _, want := range []Interval{
-			{Months: 120000, Days: 3660000, Nanos: new(big.Int).Set(maxNanos)},
-			{Months: -120000, Days: -3660000, Nanos: new(big.Int).Set(minNanos)},
-		} {
-			encoded := want.String()
+func TestParseIntervalRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		desc string
+		want Interval
+	}{
+		{
+			desc: "max bounds",
+			want: Interval{
+				Months: 120000,
+				Days:   3660000,
+				Nanos:  mustParseBigInt("316224000000000000000"),
+			},
+		},
+		{
+			desc: "min bounds",
+			want: Interval{
+				Months: -120000,
+				Days:   -3660000,
+				Nanos:  mustParseBigInt("-316224000000000000000"),
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.desc, func(t *testing.T) {
+			t.Parallel()
+
+			encoded := tc.want.String()
 			got, err := ParseInterval(encoded)
 			if err != nil {
-				t.Fatalf("ParseInterval(%q) failed: %v", encoded, err)
+				t.Fatalf("ParseInterval(%q) unexpected error\n Got: %v\nWant: nil", encoded, err)
 			}
-			if got.Months != want.Months || got.Days != want.Days || got.Nanos.Cmp(want.Nanos) != 0 {
-				t.Errorf("round-trip(%q) = %+v, want %+v", encoded, got, want)
+			if g, w := got, tc.want; !intervalsEqual(g, w) {
+				t.Errorf("ParseInterval(%q) round-trip mismatch\n Got: %+v\nWant: %+v", encoded, g, w)
 			}
-		}
-	})
+		})
+	}
 }
 
 func TestParseIntervalOutOfRange(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		desc      string
 		input     string
@@ -4664,21 +4709,25 @@ func TestParseIntervalOutOfRange(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.desc, func(t *testing.T) {
+			t.Parallel()
+
 			interval, err := ParseInterval(tc.input)
 			if err == nil {
-				t.Fatalf("ParseInterval(%q) succeeded with %+v, want out-of-range error", tc.input, interval)
+				t.Fatalf("ParseInterval(%q) error mismatch\n Got: nil (interval=%+v)\nWant: out-of-range %s error", tc.input, interval, tc.wantField)
 			}
-			if !strings.Contains(err.Error(), "out of range") || !strings.Contains(err.Error(), tc.wantField) {
-				t.Errorf("ParseInterval(%q) error = %q, want substrings %q and %q", tc.input, err.Error(), "out of range", tc.wantField)
+			if g, w := err.Error(), tc.wantField; !strings.Contains(g, "out of range") || !strings.Contains(g, w) {
+				t.Errorf("ParseInterval(%q) error mismatch\n Got: %q\nWant: error containing %q and %q", tc.input, g, "out of range", w)
 			}
-			if interval.Months != 0 || interval.Days != 0 || interval.Nanos != nil {
-				t.Errorf("ParseInterval(%q) returned non-zero Interval %+v on error", tc.input, interval)
+			if g, w := interval, (Interval{}); !intervalsEqual(g, w) {
+				t.Errorf("ParseInterval(%q) interval on error mismatch\n Got: %+v\nWant: %+v", tc.input, g, w)
 			}
 		})
 	}
 }
 
 func TestParseIntervalComponentOverflow(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		desc  string
 		input string
@@ -4699,123 +4748,227 @@ func TestParseIntervalComponentOverflow(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.desc, func(t *testing.T) {
+			t.Parallel()
+
 			interval, err := ParseInterval(tc.input)
 			if err == nil {
-				t.Fatalf("ParseInterval(%q) succeeded with %+v, want ErrRange", tc.input, interval)
+				t.Fatalf("ParseInterval(%q) error mismatch\n Got: nil (interval=%+v)\nWant: %v", tc.input, interval, strconv.ErrRange)
 			}
-			if !errors.Is(err, strconv.ErrRange) {
-				t.Errorf("ParseInterval(%q) error = %v, want errors.Is(err, strconv.ErrRange)", tc.input, err)
+			if g, w := err, strconv.ErrRange; !errors.Is(g, w) {
+				t.Errorf("ParseInterval(%q) error mismatch\n Got: %v\nWant: errors.Is(..., %v)", tc.input, g, w)
 			}
-			if interval.Months != 0 || interval.Days != 0 || interval.Nanos != nil {
-				t.Errorf("ParseInterval(%q) returned non-zero Interval %+v on error", tc.input, interval)
+			if g, w := interval, (Interval{}); !intervalsEqual(g, w) {
+				t.Errorf("ParseInterval(%q) interval on error mismatch\n Got: %+v\nWant: %+v", tc.input, g, w)
 			}
 		})
 	}
 }
 
-func TestParseIntervalCallersErrorAndNonMutation(t *testing.T) {
-	initial := Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}
-	initialNull := NullInterval{Interval: initial, Valid: true}
+func TestNullIntervalUnmarshalJSONError(t *testing.T) {
+	t.Parallel()
 
-	t.Run("NullInterval.UnmarshalJSON preserves receiver on error", func(t *testing.T) {
-		got := initialNull
-		err := json.Unmarshal([]byte(`"P4294967296M"`), &got)
-		if err == nil || !strings.Contains(err.Error(), "out of range") || !strings.Contains(err.Error(), "months") {
-			t.Fatalf("UnmarshalJSON(out-of-range) err = %v, want out-of-range months error", err)
-		}
-		if got.Valid != initialNull.Valid || got.Interval.Months != initial.Months || got.Interval.Days != initial.Days || got.Interval.Nanos.Cmp(initial.Nanos) != 0 {
-			t.Errorf("UnmarshalJSON mutated receiver on out-of-range error: got %+v, want %+v", got, initialNull)
-		}
+	tests := []struct {
+		desc       string
+		payload    string
+		wantSubstr []string
+		wantIs     error
+	}{
+		{
+			desc:       "out-of-range months preserves receiver",
+			payload:    `"P4294967296M"`,
+			wantSubstr: []string{"out of range", "months"},
+		},
+		{
+			desc:    "component overflow preserves receiver",
+			payload: `"P99999999999999999999Y"`,
+			wantIs:  strconv.ErrRange,
+		},
+		{
+			desc:       "marshaled out-of-range interval rejected on unmarshal",
+			payload:    `"P16666Y8M"`,
+			wantSubstr: []string{"out of range", "months"},
+		},
+	}
 
-		err = json.Unmarshal([]byte(`"P99999999999999999999Y"`), &got)
-		if !errors.Is(err, strconv.ErrRange) {
-			t.Fatalf("UnmarshalJSON(ErrRange) err = %v, want errors.Is(err, strconv.ErrRange)", err)
-		}
-		if got.Valid != initialNull.Valid || got.Interval.Months != initial.Months || got.Interval.Days != initial.Days || got.Interval.Nanos.Cmp(initial.Nanos) != 0 {
-			t.Errorf("UnmarshalJSON mutated receiver on ErrRange error: got %+v, want %+v", got, initialNull)
-		}
-	})
+	for _, tc := range tests {
+		t.Run(tc.desc, func(t *testing.T) {
+			t.Parallel()
 
-	t.Run("NullInterval.Scan preserves receiver on error", func(t *testing.T) {
-		got := initialNull
-		err := got.Scan("P3660001D")
-		if err == nil || !strings.Contains(err.Error(), "out of range") || !strings.Contains(err.Error(), "days") {
-			t.Fatalf("Scan(out-of-range) err = %v, want out-of-range days error", err)
-		}
-		if got.Valid != initialNull.Valid || got.Interval.Months != initial.Months || got.Interval.Days != initial.Days || got.Interval.Nanos.Cmp(initial.Nanos) != 0 {
-			t.Errorf("Scan mutated receiver on out-of-range error: got %+v, want %+v", got, initialNull)
-		}
+			want := NullInterval{Interval: Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}, Valid: true}
+			got := NullInterval{Interval: Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}, Valid: true}
 
-		err = got.Scan("PT99999999999999999999S")
-		if !errors.Is(err, strconv.ErrRange) {
-			t.Fatalf("Scan(ErrRange) err = %v, want errors.Is(err, strconv.ErrRange)", err)
-		}
-		if got.Valid != initialNull.Valid || got.Interval.Months != initial.Months || got.Interval.Days != initial.Days || got.Interval.Nanos.Cmp(initial.Nanos) != 0 {
-			t.Errorf("Scan mutated receiver on ErrRange error: got %+v, want %+v", got, initialNull)
-		}
-	})
+			err := json.Unmarshal([]byte(tc.payload), &got)
+			if err == nil {
+				t.Fatalf("json.Unmarshal(%s) error mismatch\n Got: nil\nWant: non-nil error", tc.payload)
+			}
+			if tc.wantIs != nil {
+				if g, w := err, tc.wantIs; !errors.Is(g, w) {
+					t.Errorf("json.Unmarshal(%s) error mismatch\n Got: %v\nWant: errors.Is(..., %v)", tc.payload, g, w)
+				}
+			}
+			for _, substr := range tc.wantSubstr {
+				if g, w := err.Error(), substr; !strings.Contains(g, w) {
+					t.Errorf("json.Unmarshal(%s) error mismatch\n Got: %q\nWant: error containing %q", tc.payload, g, w)
+				}
+			}
+			if g, w := got, want; !nullIntervalsEqual(g, w) {
+				t.Errorf("json.Unmarshal(%s) receiver mutated on error\n Got: %+v\nWant: %+v", tc.payload, g, w)
+			}
+		})
+	}
+}
 
-	t.Run("decodeValue preserves destination on error", func(t *testing.T) {
-		outOfRangeVal := &proto3.Value{Kind: &proto3.Value_StringValue{StringValue: "P4294967296M"}}
-		overflowVal := &proto3.Value{Kind: &proto3.Value_StringValue{StringValue: "PT99999999999999999999H"}}
+func TestNullIntervalScanError(t *testing.T) {
+	t.Parallel()
 
-		gotInterval := initial
-		if err := decodeValue(outOfRangeVal, intervalType(), &gotInterval); err == nil || !strings.Contains(err.Error(), "out of range") {
-			t.Fatalf("decodeValue(*Interval) err = %v, want out-of-range error", err)
-		}
-		if gotInterval.Months != initial.Months || gotInterval.Days != initial.Days || gotInterval.Nanos.Cmp(initial.Nanos) != 0 {
-			t.Errorf("decodeValue(*Interval) mutated destination: got %+v, want %+v", gotInterval, initial)
-		}
+	tests := []struct {
+		desc       string
+		input      string
+		wantSubstr []string
+		wantIs     error
+	}{
+		{
+			desc:       "out-of-range days preserves receiver",
+			input:      "P3660001D",
+			wantSubstr: []string{"out of range", "days"},
+		},
+		{
+			desc:   "component overflow preserves receiver",
+			input:  "PT99999999999999999999S",
+			wantIs: strconv.ErrRange,
+		},
+		{
+			desc:       "encoded out-of-range interval rejected on scan",
+			input:      "P16666Y8M",
+			wantSubstr: []string{"out of range", "months"},
+		},
+	}
 
-		gotNull := initialNull
-		if err := decodeValue(overflowVal, intervalType(), &gotNull); err == nil || !strings.Contains(err.Error(), "value out of range") {
-			t.Fatalf("decodeValue(*NullInterval) err = %v, want value out of range error", err)
-		}
-		if gotNull.Valid != initialNull.Valid || gotNull.Interval.Months != initial.Months || gotNull.Interval.Days != initial.Days || gotNull.Interval.Nanos.Cmp(initial.Nanos) != 0 {
-			t.Errorf("decodeValue(*NullInterval) mutated destination: got %+v, want %+v", gotNull, initialNull)
-		}
+	for _, tc := range tests {
+		t.Run(tc.desc, func(t *testing.T) {
+			t.Parallel()
 
-		gotSlice := []Interval{initial}
-		listVal := &proto3.Value{
-			Kind: &proto3.Value_ListValue{
-				ListValue: &proto3.ListValue{Values: []*proto3.Value{outOfRangeVal}},
+			want := NullInterval{Interval: Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}, Valid: true}
+			got := NullInterval{Interval: Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}, Valid: true}
+
+			err := got.Scan(tc.input)
+			if err == nil {
+				t.Fatalf("Scan(%q) error mismatch\n Got: nil\nWant: non-nil error", tc.input)
+			}
+			if tc.wantIs != nil {
+				if g, w := err, tc.wantIs; !errors.Is(g, w) {
+					t.Errorf("Scan(%q) error mismatch\n Got: %v\nWant: errors.Is(..., %v)", tc.input, g, w)
+				}
+			}
+			for _, substr := range tc.wantSubstr {
+				if g, w := err.Error(), substr; !strings.Contains(g, w) {
+					t.Errorf("Scan(%q) error mismatch\n Got: %q\nWant: error containing %q", tc.input, g, w)
+				}
+			}
+			if g, w := got, want; !nullIntervalsEqual(g, w) {
+				t.Errorf("Scan(%q) receiver mutated on error\n Got: %+v\nWant: %+v", tc.input, g, w)
+			}
+		})
+	}
+}
+
+func TestDecodeValueIntervalError(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		desc       string
+		wantSubstr string
+		run        func(t *testing.T) error
+	}{
+		{
+			desc:       "*Interval out of range preserves destination",
+			wantSubstr: "out of range",
+			run: func(t *testing.T) error {
+				want := Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}
+				got := Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}
+				val := &proto3.Value{Kind: &proto3.Value_StringValue{StringValue: "P4294967296M"}}
+				err := decodeValue(val, intervalType(), &got)
+				if g, w := got, want; !intervalsEqual(g, w) {
+					t.Errorf("decodeValue(*Interval) destination mutated on error\n Got: %+v\nWant: %+v", g, w)
+				}
+				return err
 			},
-		}
-		if err := decodeValue(listVal, listType(intervalType()), &gotSlice); err == nil || !strings.Contains(err.Error(), "out of range") {
-			t.Fatalf("decodeValue(*[]Interval) err = %v, want out-of-range error", err)
-		}
-		if len(gotSlice) != 1 || gotSlice[0].Months != initial.Months || gotSlice[0].Days != initial.Days || gotSlice[0].Nanos.Cmp(initial.Nanos) != 0 {
-			t.Errorf("decodeValue(*[]Interval) mutated destination: got %+v, want [%+v]", gotSlice, initial)
-		}
-	})
+		},
+		{
+			desc:       "*NullInterval component overflow preserves destination",
+			wantSubstr: "value out of range",
+			run: func(t *testing.T) error {
+				want := NullInterval{Interval: Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}, Valid: true}
+				got := NullInterval{Interval: Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}, Valid: true}
+				val := &proto3.Value{Kind: &proto3.Value_StringValue{StringValue: "PT99999999999999999999H"}}
+				err := decodeValue(val, intervalType(), &got)
+				if g, w := got, want; !nullIntervalsEqual(g, w) {
+					t.Errorf("decodeValue(*NullInterval) destination mutated on error\n Got: %+v\nWant: %+v", g, w)
+				}
+				return err
+			},
+		},
+		{
+			desc:       "*[]Interval out of range preserves destination",
+			wantSubstr: "out of range",
+			run: func(t *testing.T) error {
+				want := Interval{Months: 5, Days: 2, Nanos: big.NewInt(100)}
+				got := []Interval{{Months: 5, Days: 2, Nanos: big.NewInt(100)}}
+				listVal := &proto3.Value{
+					Kind: &proto3.Value_ListValue{
+						ListValue: &proto3.ListValue{
+							Values: []*proto3.Value{
+								{Kind: &proto3.Value_StringValue{StringValue: "P4294967296M"}},
+							},
+						},
+					},
+				}
+				err := decodeValue(listVal, listType(intervalType()), &got)
+				if g, w := len(got), 1; g != w {
+					t.Errorf("decodeValue(*[]Interval) slice length mutated on error\n Got: %d\nWant: %d", g, w)
+				} else if g, w := got[0], want; !intervalsEqual(g, w) {
+					t.Errorf("decodeValue(*[]Interval) element mutated on error\n Got: %+v\nWant: %+v", g, w)
+				}
+				return err
+			},
+		},
+	}
 
-	t.Run("out-of-range user-built NullInterval encode succeeds while parse rejects", func(t *testing.T) {
-		outOfRange := NullInterval{Interval: Interval{Months: 200000}, Valid: true}
+	for _, tc := range tests {
+		t.Run(tc.desc, func(t *testing.T) {
+			t.Parallel()
 
-		b, err := json.Marshal(outOfRange)
-		if err != nil {
-			t.Fatalf("MarshalJSON(out-of-range) unexpected error: %v", err)
-		}
-		if string(b) != `"P16666Y8M"` {
-			t.Fatalf("MarshalJSON(out-of-range) = %s, want %q", b, `"P16666Y8M"`)
-		}
-		var unmarshaled NullInterval
-		if err := json.Unmarshal(b, &unmarshaled); err == nil || !strings.Contains(err.Error(), "out of range") || !strings.Contains(err.Error(), "months") {
-			t.Errorf("UnmarshalJSON(%s) err = %v, want out-of-range months error", b, err)
-		}
+			err := tc.run(t)
+			if err == nil {
+				t.Fatalf("decodeValue error mismatch\n Got: nil\nWant: error containing %q", tc.wantSubstr)
+			}
+			if g, w := err.Error(), tc.wantSubstr; !strings.Contains(g, w) {
+				t.Errorf("decodeValue error mismatch\n Got: %q\nWant: error containing %q", g, w)
+			}
+		})
+	}
+}
 
-		v, err := outOfRange.Value()
-		if err != nil {
-			t.Fatalf("Value(out-of-range) unexpected error: %v", err)
-		}
-		if v != "P16666Y8M" {
-			t.Fatalf("Value(out-of-range) = %v, want %q", v, "P16666Y8M")
-		}
-		var scanned NullInterval
-		if err := scanned.Scan(v); err == nil || !strings.Contains(err.Error(), "out of range") || !strings.Contains(err.Error(), "months") {
-			t.Errorf("Scan(%v) err = %v, want out-of-range months error", v, err)
-		}
-	})
+func TestNullIntervalOutOfRangeEncode(t *testing.T) {
+	t.Parallel()
+
+	outOfRange := NullInterval{Interval: Interval{Months: 200000}, Valid: true}
+
+	b, err := json.Marshal(outOfRange)
+	if err != nil {
+		t.Fatalf("MarshalJSON(out-of-range) unexpected error\n Got: %v\nWant: nil", err)
+	}
+	if g, w := string(b), `"P16666Y8M"`; g != w {
+		t.Errorf("MarshalJSON(out-of-range) mismatch\n Got: %s\nWant: %s", g, w)
+	}
+
+	v, err := outOfRange.Value()
+	if err != nil {
+		t.Fatalf("Value(out-of-range) unexpected error\n Got: %v\nWant: nil", err)
+	}
+	if g, w := v, "P16666Y8M"; g != w {
+		t.Errorf("Value(out-of-range) mismatch\n Got: %v\nWant: %q", g, w)
+	}
 }
 
 func BenchmarkParseInterval(b *testing.B) {
@@ -4830,7 +4983,7 @@ func BenchmarkParseInterval(b *testing.B) {
 	for _, tc := range cases {
 		b.Run(tc.name, func(b *testing.B) {
 			b.ReportAllocs()
-			for i := 0; i < b.N; i++ {
+			for b.Loop() {
 				if _, err := ParseInterval(tc.input); err != nil {
 					b.Fatal(err)
 				}
