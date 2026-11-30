@@ -43,6 +43,8 @@ type generationServer struct {
 	failFirst bool
 	// notFoundOnRetry makes every stream after the first fail with NotFound.
 	notFoundOnRetry bool
+	// notFoundOnOpen makes every bidi stream fail with NotFound.
+	notFoundOnOpen bool
 	// waitForSecondStream makes the first bidi stream hold back range data
 	// until a second stream has been opened.
 	waitForSecondStream bool
@@ -104,7 +106,7 @@ func (s *generationServer) BidiReadObject(stream storagepb.Storage_BidiReadObjec
 		return err
 	}
 	n := s.recordStream(req.GetReadObjectSpec().GetGeneration())
-	if n > 1 && s.notFoundOnRetry {
+	if s.notFoundOnOpen || (n > 1 && s.notFoundOnRetry) {
 		return status.Error(codes.NotFound, "object not found")
 	}
 	if err := stream.Send(&storagepb.BidiReadObjectResponse{
@@ -259,24 +261,29 @@ func TestGRPCReadReopenPinsGeneration(t *testing.T) {
 	}
 }
 
-// TestGRPCReadReopenNotFound checks that a NotFound error when reopening a
-// read is reported as ErrObjectNotExist.
+// TestGRPCReadReopenNotFound checks that a NotFound error when opening or
+// reopening a read is reported as ErrObjectNotExist.
 func TestGRPCReadReopenNotFound(t *testing.T) {
 	data := []byte("0123456789abcdef0123456789abcdef")
 
 	for _, tc := range []struct {
 		name string
 		bidi bool
-		read func(ctx context.Context, o *ObjectHandle) ([]byte, error)
+		// onOpen fails the first stream with NotFound instead of the
+		// reopened one.
+		onOpen bool
+		read   func(ctx context.Context, o *ObjectHandle) ([]byte, error)
 	}{
 		{name: "ReadObject", read: readObject},
 		{name: "BidiReadObject", bidi: true, read: readObject},
 		{name: "MultiRangeDownloader", bidi: true, read: readWithMRD()},
+		{name: "MultiRangeDownloaderOpen", bidi: true, onOpen: true, read: readWithMRD()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			srv := newGenerationServer(data)
-			srv.failFirst = true
-			srv.notFoundOnRetry = true
+			srv.failFirst = !tc.onOpen
+			srv.notFoundOnRetry = !tc.onOpen
+			srv.notFoundOnOpen = tc.onOpen
 			client := newBufconnGRPCClient(t, srv)
 			client.tc.(*grpcStorageClient).config.grpcBidiReads = tc.bidi
 			client.SetRetry(WithBackoff(gax.Backoff{Initial: 10 * time.Millisecond}))

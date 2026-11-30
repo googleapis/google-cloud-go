@@ -1174,7 +1174,6 @@ func (m *multiRangeDownloaderManager) handleStreamEnd(result mrdSessionResult, s
 	} else if m.settings.retry != nil && m.settings.retry.runShouldRetry(err, nil) {
 		m.ensureSession(m.ctx, stream)
 	} else {
-		err = formatObjectErr(err)
 		m.failStream(stream, err)
 		if len(m.streams) == 0 && !m.streamCreating {
 			err := fmt.Errorf("no streams available. Last observed error: %w", err)
@@ -1424,6 +1423,10 @@ func (s *bidiReadStreamSession) receiveLoop() {
 				return
 			}
 
+			// Format here so that every path that reads this error sees
+			// ErrObjectNotExist. The gRPC status is kept, so retry checks
+			// still work.
+			err = formatObjectErr(err)
 			redirectErr, isRedirect := isRedirectError(err)
 			result := mrdSessionResult{
 				err:     err,
