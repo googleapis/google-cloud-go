@@ -1047,17 +1047,17 @@ func TestGRPCAppendBidiWriteBufferSender_ConcurrentFirstMessageUpdate(t *testing
 
 	for _, tc := range []struct {
 		name   string
-		update func(s *gRPCAppendBidiWriteBufferSender)
+		update func(t *testing.T, s *gRPCAppendBidiWriteBufferSender)
 	}{
 		{
 			name: "write handle in response",
-			update: func(s *gRPCAppendBidiWriteBufferSender) {
+			update: func(t *testing.T, s *gRPCAppendBidiWriteBufferSender) {
 				s.maybeUpdateFirstMessage(&storagepb.BidiWriteObjectResponse{WriteHandle: handle})
 			},
 		},
 		{
 			name: "redirect error with write handle",
-			update: func(s *gRPCAppendBidiWriteBufferSender) {
+			update: func(t *testing.T, s *gRPCAppendBidiWriteBufferSender) {
 				err := s.maybeHandleRedirectionError(redirect.Err())
 				var rerr bidiWriteObjectRedirectionError
 				if !errors.As(err, &rerr) {
@@ -1078,22 +1078,38 @@ func TestGRPCAppendBidiWriteBufferSender_ConcurrentFirstMessageUpdate(t *testing
 				disableAutoChecksum: true,
 			}
 
+			// Loop each goroutine so -race is more likely to see the accesses overlap.
+			const n = 100
 			var wg sync.WaitGroup
-			wg.Add(2)
+			wg.Add(3)
 			go func() {
 				defer wg.Done()
-				if err := s.send(discardBidiWriteStream{}, []byte("data"), 0, false, false, true); err != nil {
-					t.Errorf("send: %v", err)
+				for range n {
+					if err := s.send(discardBidiWriteStream{}, []byte("data"), 0, false, false, true); err != nil {
+						t.Errorf("send: %v", err)
+						return
+					}
 				}
 			}()
 			go func() {
 				defer wg.Done()
-				tc.update(s)
+				for range n {
+					s.canResumeSession()
+				}
+			}()
+			go func() {
+				defer wg.Done()
+				for range n {
+					tc.update(t, s)
+				}
 			}()
 			wg.Wait()
 
 			if got := s.firstMessage.GetAppendObjectSpec().GetWriteHandle(); !proto.Equal(got, handle) {
 				t.Errorf("firstMessage write handle = %v, want %v", got, handle)
+			}
+			if !s.canResumeSession() {
+				t.Error("canResumeSession() = false, want true")
 			}
 		})
 	}
