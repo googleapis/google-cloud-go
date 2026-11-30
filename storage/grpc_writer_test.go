@@ -16,6 +16,7 @@ package storage
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -1025,12 +1026,102 @@ func TestGRPCWriter_CanResumeSession(t *testing.T) {
 	}
 
 	takeover := &gRPCAppendTakeoverBidiWriteBufferSender{
-		gRPCAppendBidiWriteBufferSender: gRPCAppendBidiWriteBufferSender{
+		gRPCAppendBidiWriteBufferSender: &gRPCAppendBidiWriteBufferSender{
 			takeoverWriter: true,
 		},
 	}
 	if !takeover.canResumeSession() {
 		t.Errorf("append takeover sender should report canResumeSession() == true")
+	}
+}
+
+// discardBidiWriteStream accepts and drops every request sent on it.
+type discardBidiWriteStream struct {
+	storagepb.Storage_BidiWriteObjectClient
+}
+
+func (discardBidiWriteStream) Send(*storagepb.BidiWriteObjectRequest) error { return nil }
+
+// Run with -race to catch unsynchronized firstMessage access between the send
+// and receive goroutines.
+func TestGRPCAppendBidiWriteBufferSender_ConcurrentFirstMessageUpdate(t *testing.T) {
+	handle := &storagepb.BidiWriteHandle{Handle: []byte("handle-1")}
+	redirect, err := status.New(codes.Aborted, "redirect").WithDetails(&storagepb.BidiWriteObjectRedirectedError{
+		RoutingToken: proto.String("token"),
+		WriteHandle:  handle,
+		Generation:   proto.Int64(5),
+	})
+	if err != nil {
+		t.Fatalf("WithDetails: %v", err)
+	}
+
+	for _, tc := range []struct {
+		name   string
+		update func(t *testing.T, s *gRPCAppendBidiWriteBufferSender)
+	}{
+		{
+			name: "write handle in response",
+			update: func(t *testing.T, s *gRPCAppendBidiWriteBufferSender) {
+				s.maybeUpdateFirstMessage(&storagepb.BidiWriteObjectResponse{WriteHandle: handle})
+			},
+		},
+		{
+			name: "redirect error with write handle",
+			update: func(t *testing.T, s *gRPCAppendBidiWriteBufferSender) {
+				err := s.maybeHandleRedirectionError(redirect.Err())
+				var rerr bidiWriteObjectRedirectionError
+				if !errors.As(err, &rerr) {
+					t.Errorf("maybeHandleRedirectionError() = %v, want bidiWriteObjectRedirectionError", err)
+				}
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := &gRPCAppendBidiWriteBufferSender{
+				firstMessage: &storagepb.BidiWriteObjectRequest{
+					FirstMessage: &storagepb.BidiWriteObjectRequest_WriteObjectSpec{
+						WriteObjectSpec: &storagepb.WriteObjectSpec{
+							Resource: &storagepb.Object{Bucket: "bucket", Name: "object"},
+						},
+					},
+				},
+				disableAutoChecksum: true,
+			}
+
+			// Loop each goroutine so -race is more likely to see the accesses overlap.
+			const n = 100
+			var wg sync.WaitGroup
+			wg.Add(3)
+			go func() {
+				defer wg.Done()
+				for range n {
+					if err := s.send(discardBidiWriteStream{}, []byte("data"), 0, false, false, true); err != nil {
+						t.Errorf("send: %v", err)
+						return
+					}
+				}
+			}()
+			go func() {
+				defer wg.Done()
+				for range n {
+					s.canResumeSession()
+				}
+			}()
+			go func() {
+				defer wg.Done()
+				for range n {
+					tc.update(t, s)
+				}
+			}()
+			wg.Wait()
+
+			if got := s.firstMessage.GetAppendObjectSpec().GetWriteHandle(); !proto.Equal(got, handle) {
+				t.Errorf("firstMessage write handle = %v, want %v", got, handle)
+			}
+			if !s.canResumeSession() {
+				t.Error("canResumeSession() = false, want true")
+			}
+		})
 	}
 }
 
@@ -3953,4 +4044,94 @@ func TestGRPCResumableBidiWriteBufferSender_AdaptiveStreamRotation(t *testing.T)
 		assertRotationCalls(t, srv, 1, 2)
 		assertReceivedOffsets(t, srv, []int64{0, 100, 100, 200, 300})
 	})
+}
+
+// takeoverFirstMessageServer records the first request of every
+// BidiWriteObject stream. If redirectFirst is set, it fails the first stream
+// with a redirect error; otherwise it acknowledges with a persisted size so
+// takeover can complete.
+type takeoverFirstMessageServer struct {
+	storagepb.UnimplementedStorageServer
+
+	redirectFirst bool
+
+	mu     sync.Mutex
+	firsts []*storagepb.BidiWriteObjectRequest
+}
+
+func (s *takeoverFirstMessageServer) BidiWriteObject(stream storagepb.Storage_BidiWriteObjectServer) error {
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	s.firsts = append(s.firsts, req)
+	n := len(s.firsts)
+	s.mu.Unlock()
+	if s.redirectFirst && n == 1 {
+		st, err := status.New(codes.Aborted, "redirect").WithDetails(&storagepb.BidiWriteObjectRedirectedError{
+			RoutingToken: proto.String("token"),
+		})
+		if err != nil {
+			return err
+		}
+		return st.Err()
+	}
+	if err := stream.Send(&storagepb.BidiWriteObjectResponse{
+		WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: 0},
+	}); err != nil {
+		return err
+	}
+	<-stream.Context().Done()
+	return stream.Context().Err()
+}
+
+func TestNewWriterFromAppendableObject_SendsEncryptionKey(t *testing.T) {
+	keySHA := sha256.Sum256(testEncryptionKey)
+	withKey := &storagepb.CommonObjectRequestParams{
+		EncryptionAlgorithm:      "AES256",
+		EncryptionKeyBytes:       testEncryptionKey,
+		EncryptionKeySha256Bytes: keySHA[:],
+	}
+	for _, tc := range []struct {
+		name        string
+		key         []byte
+		redirect    bool
+		wantStreams int
+		want        *storagepb.CommonObjectRequestParams
+	}{
+		{name: "with key", key: testEncryptionKey, wantStreams: 1, want: withKey},
+		{name: "without key", wantStreams: 1},
+		{name: "with key after redirect", key: testEncryptionKey, redirect: true, wantStreams: 2, want: withKey},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &takeoverFirstMessageServer{redirectFirst: tc.redirect}
+			client := newBufconnGRPCClient(t, srv)
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+
+			obj := client.Bucket("b").Object("obj").Generation(1)
+			if tc.key != nil {
+				obj = obj.Key(tc.key)
+			}
+			if _, _, err := obj.NewWriterFromAppendableObject(ctx, &AppendableWriterOpts{}); err != nil {
+				t.Fatalf("NewWriterFromAppendableObject() failed: %v", err)
+			}
+
+			srv.mu.Lock()
+			firsts := srv.firsts
+			srv.mu.Unlock()
+			if len(firsts) != tc.wantStreams {
+				t.Fatalf("server saw %d streams, want %d", len(firsts), tc.wantStreams)
+			}
+			for i, req := range firsts {
+				if req.GetAppendObjectSpec() == nil {
+					t.Errorf("stream %d: first message has no AppendObjectSpec: %v", i, req)
+				}
+				if got := req.GetCommonObjectRequestParams(); !proto.Equal(got, tc.want) {
+					t.Errorf("stream %d: first message CommonObjectRequestParams = %v, want %v", i, got, tc.want)
+				}
+			}
+		})
+	}
 }
