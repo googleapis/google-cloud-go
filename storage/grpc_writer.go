@@ -840,7 +840,7 @@ Loop:
 			return err
 		}
 		confirmedOffset := w.bufBaseOffset + int64(w.bufFlushedIdx)
-		if confirmedOffset < finalOffset {
+		if confirmedOffset < finalOffset && !(w.append && finalizes && w.gotResource && confirmedOffset == 0) {
 			return fmt.Errorf("storage: write stream ended before all bytes were acknowledged (%d of %d): %w", confirmedOffset, finalOffset, io.ErrUnexpectedEOF)
 		}
 		if finalizes && !w.gotResource {
