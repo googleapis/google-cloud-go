@@ -37,6 +37,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func TestGetObjectChecksums(t *testing.T) {
@@ -2832,6 +2833,22 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 			finalizeOnClose: true,
 			completions:     []gRPCBidiWriteCompletion{{flushOffset: size, resource: obj}},
 		},
+		{
+			name:            "finalized append ack with finalized object without size",
+			append:          true,
+			finalizeOnClose: true,
+			completions: []gRPCBidiWriteCompletion{{resource: &storagepb.Object{
+				Name:         "obj",
+				FinalizeTime: timestamppb.Now(),
+			}}},
+		},
+		{
+			name:            "finalized append ack with unfinalized object without size",
+			append:          true,
+			finalizeOnClose: true,
+			completions:     []gRPCBidiWriteCompletion{{resource: &storagepb.Object{Name: "obj"}}},
+			wantErr:         true,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -2934,7 +2951,9 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 				if !errors.Is(err, io.ErrUnexpectedEOF) {
 					t.Fatalf("writeLoop() error = %v, wantErr %v", err, io.ErrUnexpectedEOF)
 				}
-				if gotObj != nil {
+				// Only an object returned by GCS may set the attrs.
+				sentObj := slices.ContainsFunc(tc.completions, func(c gRPCBidiWriteCompletion) bool { return c.resource != nil })
+				if gotObj != nil && !sentObj {
 					t.Errorf("writeLoop() failed but set object attrs %+v", gotObj)
 				}
 				// The interrupted command must stay current so that a retry

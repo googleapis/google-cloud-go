@@ -791,8 +791,12 @@ Loop:
 	for c := range completions {
 		w.handleCompletion(c)
 		// Once every byte is acknowledged and, if the close finalizes, the
-		// object has been returned, only stream teardown remains.
-		if c.flushOffset >= finalOffset && (c.resource != nil || !finalizes) {
+		// object has been returned, only stream teardown remains. A finalized
+		// object also confirms the close, even if it does not report the
+		// final size.
+		acked := c.flushOffset >= finalOffset && (c.resource != nil || !finalizes)
+		finalized := finalizes && c.resource.GetFinalizeTime() != nil
+		if acked || finalized {
 			finalAcked = true
 			if w.watchdog != nil {
 				w.watchdog.pause()
