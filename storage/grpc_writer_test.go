@@ -1017,7 +1017,7 @@ func TestGRPCWriter_CanResumeSession(t *testing.T) {
 	}
 
 	takeover := &gRPCAppendTakeoverBidiWriteBufferSender{
-		gRPCAppendBidiWriteBufferSender: gRPCAppendBidiWriteBufferSender{
+		gRPCAppendBidiWriteBufferSender: &gRPCAppendBidiWriteBufferSender{
 			takeoverWriter: true,
 		},
 	}
