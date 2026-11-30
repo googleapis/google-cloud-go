@@ -27,6 +27,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -2139,26 +2140,146 @@ func TestGRPCNetworkMetricsDialOptionsRespectsProxy(t *testing.T) {
 		t.Fatalf("initMetrics: %v", err)
 	}
 
+	tests := []struct {
+		name       string
+		target     string
+		httpsProxy string
+		httpProxy  string
+		noProxy    string
+		noProxyLow string
+		wantOpts   int
+	}{
+		{
+			name:     "no proxy",
+			target:   "storage.googleapis.com:443",
+			wantOpts: 2,
+		},
+		{
+			name:       "HTTPS_PROXY enabled",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			wantOpts:   1,
+		},
+		{
+			name:       "NO_PROXY matches domain",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "NO_PROXY does not match",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "example.com",
+			wantOpts:   1,
+		},
+		{
+			name:       "port-scoped NO_PROXY matches port",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage.googleapis.com:443",
+			wantOpts:   2,
+		},
+		{
+			name:       "port-scoped NO_PROXY mismatches port",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage.googleapis.com:8443",
+			wantOpts:   1,
+		},
+		{
+			name:       "NO_PROXY wildcard",
+			target:     "dns:///storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "*",
+			wantOpts:   2,
+		},
+		{
+			name:       "lowercase no_proxy matches",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxyLow: "googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "empty host",
+			target:     "",
+			httpsProxy: "http://proxy.example.com:8080",
+			wantOpts:   2,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("HTTPS_PROXY", tc.httpsProxy)
+			t.Setenv("https_proxy", "")
+			t.Setenv("HTTP_PROXY", tc.httpProxy)
+			t.Setenv("http_proxy", "")
+			t.Setenv("NO_PROXY", tc.noProxy)
+			t.Setenv("no_proxy", tc.noProxyLow)
+
+			got := grpcNetworkMetricsRawDialOptions(tc.target, cm)
+			if len(got) != tc.wantOpts {
+				t.Fatalf("grpcNetworkMetricsRawDialOptions(%q): got %d dial options, want %d", tc.target, len(got), tc.wantOpts)
+			}
+		})
+	}
+}
+
+func TestGRPCClientCustomDialerPrecedenceWithDebugMetrics(t *testing.T) {
 	t.Setenv("HTTPS_PROXY", "")
 	t.Setenv("https_proxy", "")
 	t.Setenv("HTTP_PROXY", "")
 	t.Setenv("http_proxy", "")
-	optsNoProxy := grpcNetworkMetricsRawDialOptions("storage.googleapis.com:443", cm)
-	if len(optsNoProxy) != 2 {
-		t.Fatalf("without proxy: got %d dial options, want 2 (dialer + stats handler)", len(optsNoProxy))
-	}
-
-	t.Setenv("HTTPS_PROXY", "http://proxy.example.com:8080")
 	t.Setenv("NO_PROXY", "")
 	t.Setenv("no_proxy", "")
-	optsWithProxy := grpcNetworkMetricsRawDialOptions("storage.googleapis.com:443", cm)
-	if len(optsWithProxy) != 1 {
-		t.Fatalf("with HTTPS_PROXY: got %d dial options, want 1 (stats handler only)", len(optsWithProxy))
+	t.Setenv("STORAGE_EMULATOR_HOST_GRPC", "")
+	t.Setenv(directPathDisableEnvVar, "true")
+	t.Setenv(envOtelDebugMetrics, "true")
+
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen: %v", err)
+	}
+	srv := grpc.NewServer()
+	go srv.Serve(lis)
+	t.Cleanup(srv.Stop)
+
+	ctx := context.Background()
+	mr := sdkmetric.NewManualReader()
+	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+	defer provider.Shutdown(ctx)
+
+	var customDialerCalled atomic.Bool
+	customDialer := func(ctx context.Context, addr string) (net.Conn, error) {
+		customDialerCalled.Store(true)
+		var d net.Dialer
+		return d.DialContext(ctx, "tcp", lis.Addr().String())
 	}
 
-	t.Setenv("NO_PROXY", "googleapis.com")
-	optsWithNoProxy := grpcNetworkMetricsRawDialOptions("storage.googleapis.com:443", cm)
-	if len(optsWithNoProxy) != 2 {
-		t.Fatalf("with NO_PROXY matching host: got %d dial options, want 2 (dialer + stats handler)", len(optsWithNoProxy))
+	c, err := NewGRPCClient(ctx,
+		option.WithEndpoint("passthrough:///"+lis.Addr().String()),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+		option.WithGRPCDialOption(grpc.WithContextDialer(customDialer)),
+		withMeterProvider(provider),
+	)
+	if err != nil {
+		t.Fatalf("NewGRPCClient: %v", err)
+	}
+	defer c.Close()
+
+	mc, ok := c.tc.(*metricsStorageClient)
+	if !ok || mc.metrics == nil || mc.metrics.tcpConnectDuration == nil {
+		t.Fatalf("expected debug client metrics to be active on gRPC client")
+	}
+
+	callCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	_, _ = c.Bucket("test-bucket").Retryer(WithPolicy(RetryNever)).Attrs(callCtx)
+
+	if !customDialerCalled.Load() {
+		t.Fatal("caller-supplied grpc.WithContextDialer was not invoked; metrics dialer overrode it")
 	}
 }

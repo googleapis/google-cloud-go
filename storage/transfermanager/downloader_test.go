@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -58,12 +59,13 @@ func TestWaitAndClose(t *testing.T) {
 func TestNumShards(t *testing.T) {
 	t.Parallel()
 	for _, test := range []struct {
-		desc       string
-		objRange   *DownloadRange
-		objSize    int64
-		partSize   int64
-		transcoded bool
-		want       int
+		desc         string
+		objRange     *DownloadRange
+		objSize      int64
+		partSize     int64
+		transcoded   bool
+		decompressed bool
+		want         int64
 	}{
 		{
 			desc:     "nil range",
@@ -222,10 +224,46 @@ func TestNumShards(t *testing.T) {
 			transcoded: true,
 			want:       1,
 		},
+		{
+			desc:         "decompressed",
+			objSize:      2000,
+			partSize:     100,
+			decompressed: true,
+			want:         1,
+		},
+		{
+			desc:     "unknown size (-1)",
+			objSize:  -1,
+			partSize: 100,
+			want:     1,
+		},
+		{
+			desc:     "empty object (0)",
+			objSize:  0,
+			partSize: 100,
+			want:     1,
+		},
+		{
+			desc:     "max int64 object size without overflow",
+			objSize:  math.MaxInt64,
+			partSize: 1,
+			want:     math.MaxInt64,
+		},
+		{
+			desc: "max int64 object size with large range without overflow",
+			objRange: &DownloadRange{
+				Offset: 100,
+				Length: math.MaxInt64,
+			},
+			objSize:  math.MaxInt64,
+			partSize: 1,
+			want:     math.MaxInt64 - 100,
+		},
 	} {
 		t.Run(test.desc, func(t *testing.T) {
 			attrs := &storage.ReaderObjectAttrs{
-				Size: test.objSize,
+				Size:         test.objSize,
+				Decompressed: test.decompressed,
 			}
 
 			if test.transcoded {

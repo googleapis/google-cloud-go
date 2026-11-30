@@ -47,6 +47,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/metric/exemplar"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/resource"
+	"golang.org/x/net/http/httpproxy"
 	"golang.org/x/oauth2/google"
 
 	"google.golang.org/api/googleapi"
@@ -2119,7 +2120,7 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics) []grp
 
 	// Installing a custom grpc.WithContextDialer disables gRPC's built-in HTTP
 	// proxy handling, so omit it when a proxy is configured for the target host.
-	if hasProxyForHost(cleanHost) {
+	if hasProxyForTarget(host) {
 		return []grpc.DialOption{grpc.WithStatsHandler(sh)}
 	}
 
@@ -2129,56 +2130,21 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics) []grp
 	}
 }
 
-func hasProxyForHost(host string) bool {
-	if host == "" {
+func hasProxyForTarget(target string) bool {
+	if _, rest, ok := strings.Cut(target, "://"); ok {
+		target = rest
+		if _, afterSlash, ok := strings.Cut(target, "/"); ok {
+			target = afterSlash
+		}
+	}
+	if target == "" {
 		return false
 	}
-	// Check proxy environment variables directly (http.ProxyFromEnvironment
-	// caches env vars via sync.Once) while respecting NO_PROXY / no_proxy.
-	hasProxyEnv := os.Getenv("HTTPS_PROXY") != "" || os.Getenv("https_proxy") != "" || os.Getenv("HTTP_PROXY") != "" || os.Getenv("http_proxy") != ""
-	if hasProxyEnv {
-		noProxy := os.Getenv("NO_PROXY")
-		if noProxy == "" {
-			noProxy = os.Getenv("no_proxy")
-		}
-		if matchesNoProxy(host, noProxy) {
-			return false
-		}
-		return true
-	}
-	u := &url.URL{Scheme: "https", Host: host}
-	proxyURL, err := http.ProxyFromEnvironment(&http.Request{URL: u})
+	proxyURL, err := httpproxy.FromEnvironment().ProxyFunc()(&url.URL{
+		Scheme: "https",
+		Host:   target,
+	})
 	return err == nil && proxyURL != nil
-}
-
-func matchesNoProxy(host, noProxy string) bool {
-	if noProxy == "" {
-		return false
-	}
-	h := strings.ToLower(strings.TrimSuffix(stripPort(host), "."))
-	for _, entry := range strings.Split(noProxy, ",") {
-		p := strings.ToLower(strings.TrimSpace(entry))
-		if p == "" {
-			continue
-		}
-		if p == "*" {
-			return true
-		}
-		p = strings.TrimSuffix(stripPort(p), ".")
-		if p == "" {
-			continue
-		}
-		if strings.HasPrefix(p, ".") {
-			if strings.HasSuffix(h, p) || h == p[1:] {
-				return true
-			}
-			continue
-		}
-		if h == p || strings.HasSuffix(h, "."+p) {
-			return true
-		}
-	}
-	return false
 }
 
 // metricsTokenProvider wraps an auth.TokenProvider and records

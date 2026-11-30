@@ -189,7 +189,8 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 
 	metricsEnabled := isOtelMetricsEnabled(&config) || isOtelDebugMetricsEnabled(&config)
 	tracingEnabled := isOTelTracingDevEnabled()
-	authCreds, googleCreds, project := resolveGRPCAuthCredentials(ctx, s)
+	needProject := !config.disableClientMetrics || metricsEnabled || tracingEnabled
+	authCreds, googleCreds, project := resolveGRPCAuthCredentials(ctx, s, needProject)
 	rawAuthCreds := authCreds
 	var exportOK bool
 	if !config.disableClientMetrics || tracingEnabled {
@@ -234,9 +235,9 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 		if tracingEnabled {
 			authCreds = wrapAuthCredentialsForTracing(authCreds)
 		}
-		if authCreds != nil {
-			s.clientOption = append(s.clientOption, option.WithAuthCredentials(authCreds))
-		}
+	}
+	if authCreds != nil {
+		s.clientOption = append(s.clientOption, option.WithAuthCredentials(authCreds))
 	}
 
 	if metricsCleanup != nil {
@@ -299,7 +300,7 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 	return c, nil
 }
 
-func resolveGRPCAuthCredentials(ctx context.Context, s *settings) (*auth.Credentials, *google.Credentials, string) {
+func resolveGRPCAuthCredentials(ctx context.Context, s *settings, needProject bool) (*auth.Credentials, *google.Credentials, string) {
 	if res, err := internaloption.NewUnsafeResolver(s.clientOption...); err == nil {
 		if res.ResolvedGRPCConnIsCustom() || res.ResolvedWithoutAuthentication() || res.ResolvedWithAPIKeyIsCustom() {
 			return nil, nil, ""
@@ -313,11 +314,19 @@ func resolveGRPCAuthCredentials(ctx context.Context, s *settings) (*auth.Credent
 		internaloption.EnableNewAuthLibrary(),
 	}, s.clientOption...)
 	if c, err := internaloption.AuthCreds(ctx, credsOpts); err == nil && c != nil {
-		project, _ := c.ProjectID(ctx)
-		return c, nil, project
+		// Clone so that credential wrapping never mutates caller-owned
+		// credentials passed via WithAuthCredentials.
+		clone := *c
+		var project string
+		if needProject {
+			project, _ = clone.ProjectID(ctx)
+		}
+		return &clone, nil, project
 	}
-	if c, err := transport.Creds(ctx, credsOpts...); err == nil && c != nil {
-		return nil, c, c.ProjectID
+	if needProject {
+		if c, err := transport.Creds(ctx, credsOpts...); err == nil && c != nil {
+			return nil, c, c.ProjectID
+		}
 	}
 	return nil, nil, ""
 }

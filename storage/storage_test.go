@@ -2948,7 +2948,9 @@ func isZeroValue(v reflect.Value) (bool, error) {
 }
 
 func TestGRPCClientSignedURLUsesClientCredentials(t *testing.T) {
-	t.Parallel()
+	t.Setenv("STORAGE_EMULATOR_HOST", "")
+	t.Setenv("STORAGE_EMULATOR_HOST_GRPC", "")
+	t.Setenv(directPathDisableEnvVar, "true")
 
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
@@ -2981,15 +2983,44 @@ func TestGRPCClientSignedURLUsesClientCredentials(t *testing.T) {
 		t.Fatal("NewGRPCClient did not populate Client.creds")
 	}
 
-	u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
-		Scheme:  SigningSchemeV4,
-		Method:  "GET",
-		Expires: time.Now().Add(15 * time.Minute),
+	t.Run("SignedURL", func(t *testing.T) {
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		if !strings.Contains(u, "grpc-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email grpc-signer@example.iam.gserviceaccount.com", u)
+		}
 	})
-	if err != nil {
-		t.Fatalf("Bucket.SignedURL: %v", err)
-	}
-	if !strings.Contains(u, "grpc-signer%40example.iam.gserviceaccount.com") {
-		t.Errorf("SignedURL = %q, want credential email grpc-signer@example.iam.gserviceaccount.com", u)
-	}
+
+	t.Run("GenerateSignedPostPolicyV4", func(t *testing.T) {
+		p, err := c.Bucket("test-bucket").GenerateSignedPostPolicyV4("test-obj", &PostPolicyV4Options{
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.GenerateSignedPostPolicyV4: %v", err)
+		}
+		if cred := p.Fields["x-goog-credential"]; !strings.Contains(cred, "grpc-signer@example.iam.gserviceaccount.com") {
+			t.Errorf("x-goog-credential = %q, want credential email grpc-signer@example.iam.gserviceaccount.com", cred)
+		}
+	})
+
+	t.Run("WithoutAuthentication", func(t *testing.T) {
+		unauth, err := NewGRPCClient(context.Background(),
+			option.WithoutAuthentication(),
+			WithDisabledClientMetrics(),
+		)
+		if err != nil {
+			t.Fatalf("NewGRPCClient(WithoutAuthentication): %v", err)
+		}
+		defer unauth.Close()
+
+		if unauth.creds != nil {
+			t.Errorf("NewGRPCClient(WithoutAuthentication) populated Client.creds = %v, want nil", unauth.creds)
+		}
+	})
 }
