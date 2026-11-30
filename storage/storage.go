@@ -749,8 +749,8 @@ func v4SanitizeHeaders(hdrs []string) []string {
 // If initializing a Storage Client, instead use the Bucket.SignedURL method
 // which uses the Client's credentials to handle authentication.
 func SignedURL(bucket, object string, opts *SignedURLOptions) (string, error) {
-	if strings.Contains(bucket, "/") {
-		return "", errors.New("storage: bucket must not contain '/'")
+	if err := validateBucketName(bucket); err != nil {
+		return "", err
 	}
 	now := utcNow()
 	if err := validateOptions(opts, now); err != nil {
@@ -1440,21 +1440,38 @@ func (opts *AppendableWriterOpts) apply(w *Writer) {
 	w.SendCRC32C = opts.SendCRC32C
 }
 
-func (o *ObjectHandle) validate() error {
-	if o.bucket == "" {
-		return errors.New("storage: bucket name is empty")
+func validateBucketName(bucket string) error {
+	if bucket == "" {
+		return errors.New("storage: bucket must be non-empty")
 	}
-	if o.object == "" {
-		return errors.New("storage: object name is empty")
+	if strings.Contains(bucket, "/") {
+		return errors.New("storage: bucket must not contain '/'")
 	}
-	if !utf8.ValidString(o.object) {
-		return fmt.Errorf("storage: object name %q is not valid UTF-8", o.object)
-	}
-	// Names . and .. are not valid; see https://cloud.google.com/storage/docs/objects#naming
-	if o.object == "." || o.object == ".." {
-		return fmt.Errorf("storage: object name %q is not valid", o.object)
+	if bucket == "." || bucket == ".." {
+		return fmt.Errorf("storage: bucket name %q is not valid", bucket)
 	}
 	return nil
+}
+
+func validateObject(bucket, object string) error {
+	if bucket == "" {
+		return errors.New("storage: bucket name is empty")
+	}
+	if object == "" {
+		return errors.New("storage: object name is empty")
+	}
+	if !utf8.ValidString(object) {
+		return fmt.Errorf("storage: object name %q is not valid UTF-8", object)
+	}
+	// Names . and .. are not valid; see https://cloud.google.com/storage/docs/objects#naming
+	if object == "." || object == ".." {
+		return fmt.Errorf("storage: object name %q is not valid", object)
+	}
+	return nil
+}
+
+func (o *ObjectHandle) validate() error {
+	return validateObject(o.bucket, o.object)
 }
 
 // parseKey converts the binary contents of a private key file to an

@@ -93,18 +93,33 @@ func TestConditionContentLengthRange_ZeroRangeIncluded(t *testing.T) {
 	}
 }
 
-func TestGenerateSignedPostPolicyV4_RejectsSlashInBucket(t *testing.T) {
+func TestGenerateSignedPostPolicyV4_RejectsInvalidBucket(t *testing.T) {
 	t.Parallel()
 
-	_, err := GenerateSignedPostPolicyV4("other-bucket/prefix", "my-object", &PostPolicyV4Options{
-		GoogleAccessID: "xxx@clientid",
-		SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
-		Expires:        time.Now().Add(time.Hour),
-	})
-	if err == nil {
-		t.Fatal("GenerateSignedPostPolicyV4() = nil, want error for bucket containing '/'")
+	tests := []struct {
+		name    string
+		bucket  string
+		wantErr string
+	}{
+		{name: "empty", bucket: "", wantErr: "bucket must be non-empty"},
+		{name: "slash", bucket: "other-bucket/prefix", wantErr: "must not contain '/'"},
+		{name: "dot", bucket: ".", wantErr: `bucket name "." is not valid`},
+		{name: "dotdot", bucket: "..", wantErr: `bucket name ".." is not valid`},
 	}
-	if !strings.Contains(err.Error(), "must not contain '/'") {
-		t.Errorf("GenerateSignedPostPolicyV4() err = %q, want substring %q", err.Error(), "must not contain '/'")
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := GenerateSignedPostPolicyV4(tc.bucket, "my-object", &PostPolicyV4Options{
+				GoogleAccessID: "xxx@clientid",
+				SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+				Expires:        time.Now().Add(time.Hour),
+			})
+			if err == nil {
+				t.Fatalf("GenerateSignedPostPolicyV4(%q) = nil, want error", tc.bucket)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("GenerateSignedPostPolicyV4(%q) err = %q, want substring %q", tc.bucket, err.Error(), tc.wantErr)
+			}
+		})
 	}
 }

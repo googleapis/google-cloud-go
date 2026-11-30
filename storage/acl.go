@@ -16,7 +16,6 @@ package storage
 
 import (
 	"context"
-	"errors"
 
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	raw "google.golang.org/api/storage/v1"
@@ -81,9 +80,9 @@ func (a *ACLHandle) Delete(ctx context.Context, entity ACLEntity) (err error) {
 	ctx, _ = startSpanWithObject(ctx, a.c, a.bucket, a.object, "ACL.Delete")
 	defer func() { endSpan(ctx, err) }()
 
-	if a.isObject || a.object != "" {
-		if a.object == "" {
-			return errors.New("storage: object name is empty")
+	if a.isObject {
+		if err := validateObject(a.bucket, a.object); err != nil {
+			return err
 		}
 		return a.objectDelete(ctx, entity)
 	}
@@ -98,9 +97,9 @@ func (a *ACLHandle) Set(ctx context.Context, entity ACLEntity, role ACLRole) (er
 	ctx, _ = startSpanWithObject(ctx, a.c, a.bucket, a.object, "ACL.Set")
 	defer func() { endSpan(ctx, err) }()
 
-	if a.isObject || a.object != "" {
-		if a.object == "" {
-			return errors.New("storage: object name is empty")
+	if a.isObject {
+		if err := validateObject(a.bucket, a.object); err != nil {
+			return err
 		}
 		return a.objectSet(ctx, entity, role, false)
 	}
@@ -115,9 +114,9 @@ func (a *ACLHandle) List(ctx context.Context) (rules []ACLRule, err error) {
 	ctx, _ = startSpanWithObject(ctx, a.c, a.bucket, a.object, "ACL.List")
 	defer func() { endSpan(ctx, err) }()
 
-	if a.isObject || a.object != "" {
-		if a.object == "" {
-			return nil, errors.New("storage: object name is empty")
+	if a.isObject {
+		if err := validateObject(a.bucket, a.object); err != nil {
+			return nil, err
 		}
 		return a.objectList(ctx)
 	}

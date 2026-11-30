@@ -638,25 +638,38 @@ func TestSignedURL_UniverseDomain(t *testing.T) {
 	})
 }
 
-func TestSignedURL_RejectsSlashInBucket(t *testing.T) {
+func TestSignedURL_RejectsInvalidBucket(t *testing.T) {
 	t.Parallel()
 
+	bucketCases := []struct {
+		name    string
+		bucket  string
+		wantErr string
+	}{
+		{name: "empty", bucket: "", wantErr: "bucket must be non-empty"},
+		{name: "slash", bucket: "other-bucket/prefix", wantErr: "must not contain '/'"},
+		{name: "dot", bucket: ".", wantErr: `bucket name "." is not valid`},
+		{name: "dotdot", bucket: "..", wantErr: `bucket name ".." is not valid`},
+	}
+
 	for _, scheme := range []SigningScheme{SigningSchemeV2, SigningSchemeV4} {
-		t.Run(fmt.Sprintf("scheme_%d", scheme), func(t *testing.T) {
-			_, err := SignedURL("other-bucket/prefix", "obj", &SignedURLOptions{
-				GoogleAccessID: "xxx@clientid",
-				SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
-				Method:         "GET",
-				Expires:        time.Now().Add(time.Hour),
-				Scheme:         scheme,
+		for _, bc := range bucketCases {
+			t.Run(fmt.Sprintf("scheme_%d/%s", scheme, bc.name), func(t *testing.T) {
+				_, err := SignedURL(bc.bucket, "obj", &SignedURLOptions{
+					GoogleAccessID: "xxx@clientid",
+					SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+					Method:         "GET",
+					Expires:        time.Now().Add(time.Hour),
+					Scheme:         scheme,
+				})
+				if err == nil {
+					t.Fatalf("SignedURL(%q) = nil, want error", bc.bucket)
+				}
+				if !strings.Contains(err.Error(), bc.wantErr) {
+					t.Errorf("SignedURL(%q) err = %q, want substring %q", bc.bucket, err.Error(), bc.wantErr)
+				}
 			})
-			if err == nil {
-				t.Fatal("SignedURL() = nil, want error for bucket containing '/'")
-			}
-			if !strings.Contains(err.Error(), "must not contain '/'") {
-				t.Errorf("SignedURL() err = %q, want substring %q", err.Error(), "must not contain '/'")
-			}
-		})
+		}
 	}
 }
 
