@@ -16,6 +16,7 @@ package transfermanager
 
 import (
 	"errors"
+	"math"
 	"sync"
 )
 
@@ -43,6 +44,9 @@ type DownloadBuffer struct {
 func (db *DownloadBuffer) WriteAt(p []byte, off int64) (n int, err error) {
 	if off < 0 {
 		return 0, errors.New("transfermanager: negative offset")
+	}
+	if off > int64(math.MaxInt)-int64(len(p)) {
+		return 0, errors.New("transfermanager: offset overflow")
 	}
 	requiredLength := int64(len(p)) + off
 

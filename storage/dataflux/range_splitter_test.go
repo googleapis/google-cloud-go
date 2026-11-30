@@ -365,12 +365,16 @@ func TestSplitRangeConcurrent(t *testing.T) {
 			end := fmt.Sprintf("z%c9", 'a'+rune((i+13)%26))
 			splits, err := rs.splitRange(start, end, 2)
 			if err != nil {
-				t.Errorf("splitRange(%q, %q): %v", start, end, err)
+				t.Errorf("rs.splitRange(%q, %q, 2): %v", start, end, err)
+				return
+			}
+			if len(splits) != 2 {
+				t.Errorf("rs.splitRange(%q, %q, 2) returned %d splits, want 2", start, end, len(splits))
 				return
 			}
 			for _, sp := range splits {
 				if sp <= start || sp >= end {
-					t.Errorf("split point %q outside (%q, %q)", sp, start, end)
+					t.Errorf("rs.splitRange(%q, %q, 2) returned split point %q outside (%q, %q)", start, end, sp, start, end)
 				}
 			}
 		}()

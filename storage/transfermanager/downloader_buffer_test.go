@@ -18,6 +18,7 @@ import (
 	"bytes"
 	crand "crypto/rand"
 	"io"
+	"math"
 	"math/rand"
 	"sync"
 	"testing"
@@ -192,5 +193,43 @@ func TestDownloadBufferNegativeOffset(t *testing.T) {
 	}
 	if n != 0 {
 		t.Errorf("b.WriteAt with negative offset: got n=%d, want 0", n)
+	}
+}
+
+func TestDownloadBufferOffsetOverflow(t *testing.T) {
+	t.Parallel()
+
+	for _, off := range []int64{math.MaxInt, math.MaxInt64} {
+		b := NewDownloadBuffer(nil)
+		n, err := b.WriteAt([]byte("abc"), off)
+		if err == nil {
+			t.Errorf("b.WriteAt with offset %d: got nil error, want error", off)
+		}
+		if n != 0 {
+			t.Errorf("b.WriteAt with offset %d: got n=%d, want 0", off, n)
+		}
+	}
+}
+
+func TestDownloadBufferResliceWithinCapacity(t *testing.T) {
+	t.Parallel()
+
+	b := NewDownloadBuffer(make([]byte, 0, 16))
+	data := []byte("hello")
+	n, err := b.WriteAt(data, 4)
+	if err != nil {
+		t.Fatalf("b.WriteAt: %v", err)
+	}
+	if n != len(data) {
+		t.Fatalf("b.WriteAt = %d, want %d", n, len(data))
+	}
+
+	want := []byte{0, 0, 0, 0, 'h', 'e', 'l', 'l', 'o'}
+	got := b.Bytes()
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Errorf("b.Bytes() diff got(-) vs. want(+): %v", diff)
+	}
+	if cap(got) != 16 {
+		t.Errorf("cap(b.Bytes()) = %d, want 16", cap(got))
 	}
 }
