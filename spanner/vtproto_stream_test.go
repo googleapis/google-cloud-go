@@ -540,6 +540,7 @@ func TestVTRowIteratorDrainsWithPrivateMessage(t *testing.T) {
 
 func TestVTRowIteratorDrainTimeoutCancelsStalledStream(t *testing.T) {
 	t.Parallel()
+
 	synctest.Test(t, func(t *testing.T) {
 		parentCtx, parentCancel := context.WithCancel(context.Background())
 		defer parentCancel()
