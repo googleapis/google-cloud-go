@@ -175,13 +175,9 @@ func DetectDefault(opts *DetectOptions) (*auth.Credentials, error) {
 		}
 
 		tp := computeTokenProvider(opts, metadataClient)
-		gceConfigProvider := regionalaccessboundary.NewGCEConfigProvider(gceUniverseDomainProvider, opts.logger())
-		wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), gceConfigProvider, opts.logger(), tp)
-		if err != nil {
-			opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
-		} else {
-			tp = wrappedTP
-		}
+		tp = wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+			return regionalaccessboundary.NewGCEConfigProvider(gceUniverseDomainProvider, opts.logger()), nil
+		})
 		return auth.NewCredentials(&auth.CredentialsOptions{
 			TokenProvider: tp,
 			ProjectIDProvider: auth.CredentialsPropertyFunc(func(ctx context.Context) (string, error) {

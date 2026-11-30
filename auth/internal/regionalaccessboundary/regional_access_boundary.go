@@ -16,7 +16,6 @@ package regionalaccessboundary
 
 import (
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -28,17 +27,14 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"strconv"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
 
-	"regexp"
-
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/internal"
 	"cloud.google.com/go/auth/internal/retry"
-	"cloud.google.com/go/auth/internal/transport/cert"
 	"cloud.google.com/go/compute/metadata"
 	"github.com/googleapis/gax-go/v2/internallog"
 )
@@ -49,8 +45,6 @@ const ProviderKey = "regionalaccessboundary.ProviderKey"
 const (
 	// serviceAccountAllowedLocationsEndpoint is the URL for fetching allowed locations for a given service account email.
 	serviceAccountAllowedLocationsEndpoint = "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s/allowedLocations"
-	// serviceAccountAllowedLocationsMTLSEndpoint is the mTLS URL for fetching allowed locations for a given service account email.
-	serviceAccountAllowedLocationsMTLSEndpoint = "https://iamcredentials.mtls.googleapis.com/v1/projects/-/serviceAccounts/%s/allowedLocations"
 
 	// cacheTTL is the duration cached RAB data remains valid before hard expiry.
 	cacheTTL = 6 * time.Hour
@@ -73,26 +67,26 @@ var (
 	// should be permanently skipped for this instance or credential.
 	ErrSkipRegionalAccessBoundary = errors.New("regionalaccessboundary: skip lookup")
 
-	emailRegexp = regexp.MustCompile(`^[^@]+@[^@]+\.[^@]+$`)
+	// serviceAccountEmailRegexp matches Google service account emails. GCE
+	// identities that do not match (for example GKE workload identity pools
+	// or non-service-account principals) skip the lookup.
+	serviceAccountEmailRegexp = regexp.MustCompile(`(?i)^[^@]+@[^@]+\.gserviceaccount\.com$`)
 )
 
-// hasClientCert determines if the given *http.Client uses a transport with a client certificate.
-func hasClientCert(c *http.Client) bool {
-	if c == nil || c.Transport == nil {
-		return false
-	}
-	if tr, ok := c.Transport.(*http.Transport); ok {
-		if tr.TLSClientConfig != nil && tr.TLSClientConfig.GetClientCertificate != nil {
-			return true
-		}
-	}
-	return false
+// IsEnabled reports whether the Regional Access Boundary feature is enabled
+// via the GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED environment variable.
+//
+// If the environment variable is not set or empty, it is considered false.
+// Case-insensitive "true" and "1" are considered true; all other values are false.
+func IsEnabled() bool {
+	val := strings.ToLower(os.Getenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED"))
+	return val == "true" || val == "1"
 }
 
 // ConfigProvider provides specific configuration for Regional Access Boundary lookups.
 type ConfigProvider interface {
 	// GetRegionalAccessBoundaryEndpoint returns the endpoint URL for the Regional Access Boundary lookup.
-	GetRegionalAccessBoundaryEndpoint(ctx context.Context, clientCertProvided bool) (url string, err error)
+	GetRegionalAccessBoundaryEndpoint(ctx context.Context) (url string, err error)
 	// GetUniverseDomain returns the universe domain associated with the credential.
 	// It may return an error if the universe domain cannot be determined.
 	GetUniverseDomain(ctx context.Context) (string, error)
@@ -253,6 +247,40 @@ func (p *DataProvider) Token(ctx context.Context) (*auth.Token, error) {
 	return &newToken, nil
 }
 
+// skipHosts are IAM and STS endpoints that do not require RAB headers.
+var skipHosts = map[string]bool{
+	"iam.googleapis.com":                 true,
+	"iam.mtls.googleapis.com":            true,
+	"iamcredentials.googleapis.com":      true,
+	"iamcredentials.mtls.googleapis.com": true,
+	"sts.googleapis.com":                 true,
+	"sts.mtls.googleapis.com":            true,
+}
+
+// regionalDomains are the domains of regional endpoints, which do not require
+// RAB headers. A host matches if it equals the domain or is a subdomain of it.
+var regionalDomains = []string{
+	"rep.googleapis.com",
+	"rep.sandbox.googleapis.com",
+	"rep.mtls.googleapis.com",
+	"rep.mtls.sandbox.googleapis.com",
+}
+
+// shouldSkipHost reports whether requests to host should skip the RAB lookup.
+// The comparison is case-insensitive and ignores a trailing dot.
+func shouldSkipHost(host string) bool {
+	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	if skipHosts[host] {
+		return true
+	}
+	for _, d := range regionalDomains {
+		if host == d || strings.HasSuffix(host, "."+d) {
+			return true
+		}
+	}
+	return false
+}
+
 // GetHeaderValue immediately returns a valid header if it's cached, or kicks off a background fetch
 // if it is unpopulated or expired.
 func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, accessToken *auth.Token) string {
@@ -277,26 +305,9 @@ func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, access
 		if h, _, err := net.SplitHostPort(host); err == nil {
 			host = h
 		}
-		// Skip lookup for regional endpoints.
-		if host == "rep.googleapis.com" || strings.HasSuffix(host, ".rep.googleapis.com") ||
-			host == "rep.sandbox.googleapis.com" || strings.HasSuffix(host, ".rep.sandbox.googleapis.com") {
+		if shouldSkipHost(host) {
 			return ""
 		}
-		// Skip lookup for IAM and STS endpoints as they do not require RAB headers.
-		if host == "iam.googleapis.com" || host == "iamcredentials.googleapis.com" ||
-			host == "sts.googleapis.com" {
-			return ""
-		}
-	}
-
-	// Skip lookup for non-default universe domains.
-	uniDomain, err := p.configProvider.GetUniverseDomain(ctx)
-	if err != nil {
-		p.logger.WarnContext(ctx, "regionalaccessboundary: error getting universe domain", "error", err)
-		return ""
-	}
-	if uniDomain != "" && uniDomain != internal.DefaultUniverseDomain {
-		return ""
 	}
 
 	now := time.Now()
@@ -335,21 +346,32 @@ func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, access
 // fetchAsync performs the background lookup for Regional Access Boundary data.
 // It updates the provider's state based on the result (success or failure).
 func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) {
-	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
+	ctx, cancel := context.WithTimeout(ctx, 1*time.Minute)
 	defer cancel()
 
-	var cloned bool
-	var fetchClient *http.Client
 	defer func() {
 		p.mu.Lock()
 		p.isFetching = false
 		p.mu.Unlock()
-		if cloned && fetchClient != nil {
-			fetchClient.CloseIdleConnections()
-		}
 	}()
 
-	url, err := p.configProvider.GetRegionalAccessBoundaryEndpoint(ctx, hasClientCert(p.client))
+	// Only call the lookup endpoint when the credential is confirmed to belong
+	// to the default universe. Sending the token from another universe to the
+	// googleapis.com lookup endpoint would leak it.
+	uniDomain, err := p.configProvider.GetUniverseDomain(ctx)
+	if err != nil {
+		p.logger.WarnContext(ctx, "regionalaccessboundary: error getting universe domain", "error", err)
+		p.handleFetchFailure(ctx)
+		return
+	}
+	if uniDomain != internal.DefaultUniverseDomain {
+		p.mu.Lock()
+		p.skipLookup = true
+		p.mu.Unlock()
+		return
+	}
+
+	url, err := p.configProvider.GetRegionalAccessBoundaryEndpoint(ctx)
 	if errors.Is(err, ErrSkipRegionalAccessBoundary) {
 		// If the compute environment or identity does not support Regional Access Boundary
 		// lookups, permanently disable subsequent attempts to avoid redundant retries.
@@ -364,17 +386,7 @@ func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) 
 		return
 	}
 
-	fetchClient = p.client
-	if strings.Contains(url, ".mtls.") {
-		if provider, err := cert.DefaultProvider(); err == nil && provider != nil {
-			clonedClient := maybeCloneClientWithMTLS(p.client, provider)
-			if clonedClient != p.client {
-				fetchClient = clonedClient
-				cloned = true
-			}
-		}
-	}
-	newData, fetchErr := fetchRegionalAccessBoundaryData(ctx, fetchClient, url, accessToken, p.logger)
+	newData, fetchErr := fetchRegionalAccessBoundaryData(ctx, p.client, url, accessToken, p.logger)
 
 	if fetchErr != nil {
 		p.logger.WarnContext(ctx, "regionalaccessboundary: async fetch failed", "error", fetchErr)
@@ -412,104 +424,6 @@ func (p *DataProvider) handleFetchFailure(ctx context.Context) {
 	p.cooldownDuration = nextCooldown
 }
 
-func resolveLocalMTLSEndpoint(base, mtls string, clientCertProvided bool) (string, error) {
-	mode := strings.ToLower(os.Getenv("GOOGLE_API_USE_MTLS_ENDPOINT"))
-	if mode == "" {
-		mode = strings.ToLower(os.Getenv("GOOGLE_API_USE_MTLS")) // Deprecated.
-	}
-	if mode == "always" {
-		return mtls, nil
-	}
-	if mode == "never" {
-		return base, nil
-	}
-	if mode != "" && mode != "auto" {
-		return base, nil
-	}
-
-	// Honor explicit client certificate suppression matching transport.isClientCertificateEnabled.
-	// We ignore parsing errors to default to false, matching the behavior in cba.go.
-	if val, ok := os.LookupEnv("GOOGLE_API_USE_CLIENT_CERTIFICATE"); ok {
-		b, _ := strconv.ParseBool(val)
-		if !b {
-			return base, nil
-		}
-	}
-
-	if clientCertProvided {
-		return mtls, nil
-	}
-
-	// Check if a client certificate is available. If an error occurs (e.g., malformed
-	// certificate configuration file), propagate the error up to trigger cooldown.
-	provider, err := cert.DefaultProvider()
-	if err != nil {
-		return "", err
-	}
-	if provider != nil {
-		return mtls, nil
-	}
-	return base, nil
-}
-
-type cloneableTransport interface {
-	Clone() *http.Transport
-}
-
-// maybeCloneClientWithMTLS returns a clone of client configured to use the client
-// certificate provider if the client's transport is cloneable. If the transport
-// cannot be cloned, it returns the original client unmodified.
-func maybeCloneClientWithMTLS(client *http.Client, provider cert.Provider) *http.Client {
-	if client == nil {
-		return nil
-	}
-	c := *client
-	var trans *http.Transport
-	if client.Transport == nil {
-		if defaultTrans, ok := http.DefaultTransport.(cloneableTransport); ok {
-			trans = defaultTrans.Clone()
-		} else {
-			// Fallback to a clean transport configured with standard timeouts
-			// and ForceAttemptHTTP2 enabled.
-			trans = &http.Transport{
-				Proxy: http.ProxyFromEnvironment,
-				DialContext: (&net.Dialer{
-					Timeout:   30 * time.Second,
-					KeepAlive: 30 * time.Second,
-				}).DialContext,
-				ForceAttemptHTTP2:     true,
-				MaxIdleConns:          100,
-				IdleConnTimeout:       90 * time.Second,
-				TLSHandshakeTimeout:   10 * time.Second,
-				ExpectContinueTimeout: 1 * time.Second,
-			}
-		}
-	} else if cloneable, ok := client.Transport.(cloneableTransport); ok {
-		trans = cloneable.Clone()
-		if trans == nil {
-			return client
-		}
-	} else {
-		// If transport is not cloneable (e.g. custom wrapper), we return the client unmodified.
-		return client
-	}
-
-	if trans.TLSClientConfig == nil {
-		trans.TLSClientConfig = &tls.Config{}
-	} else {
-		trans.TLSClientConfig = trans.TLSClientConfig.Clone()
-	}
-
-	// Only set GetClientCertificate if the user has not already configured
-	// client certificates on this transport.
-	if trans.TLSClientConfig.GetClientCertificate == nil && len(trans.TLSClientConfig.Certificates) == 0 {
-		trans.TLSClientConfig.GetClientCertificate = provider
-	}
-
-	c.Transport = trans
-	return &c
-}
-
 // serviceAccountConfig holds configuration for SA Regional Access Boundary lookups.
 // It implements the ConfigProvider interface.
 type serviceAccountConfig struct {
@@ -527,13 +441,11 @@ func NewServiceAccountConfigProvider(saEmail, universeDomain string) ConfigProvi
 
 // GetRegionalAccessBoundaryEndpoint returns the formatted URL for fetching allowed locations
 // for the configured service account.
-func (sac *serviceAccountConfig) GetRegionalAccessBoundaryEndpoint(ctx context.Context, clientCertProvided bool) (url string, err error) {
+func (sac *serviceAccountConfig) GetRegionalAccessBoundaryEndpoint(ctx context.Context) (url string, err error) {
 	if sac.ServiceAccountEmail == "" {
 		return "", errors.New("regionalaccessboundary: service account email cannot be empty for config")
 	}
-	base := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, sac.ServiceAccountEmail)
-	mtls := fmt.Sprintf(serviceAccountAllowedLocationsMTLSEndpoint, sac.ServiceAccountEmail)
-	return resolveLocalMTLSEndpoint(base, mtls, clientCertProvided)
+	return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, sac.ServiceAccountEmail), nil
 }
 
 // GetUniverseDomain returns the configured universe domain, defaulting to
@@ -590,7 +502,7 @@ func (g *GCEConfigProvider) fetchSA(ctx context.Context) (string, error) {
 
 // GetRegionalAccessBoundaryEndpoint constructs the Regional Access Boundary lookup URL for a GCE environment.
 // It uses cached service account email after the first call.
-func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Context, clientCertProvided bool) (string, error) {
+func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Context) (string, error) {
 	// Check if we already have a cached service account email.
 	g.saMu.Lock()
 	if g.skipLookup {
@@ -600,9 +512,7 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 	if g.saEmail != "" {
 		email := g.saEmail
 		g.saMu.Unlock()
-		base := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, email)
-		mtls := fmt.Sprintf(serviceAccountAllowedLocationsMTLSEndpoint, email)
-		return resolveLocalMTLSEndpoint(base, mtls, clientCertProvided)
+		return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, email), nil
 	}
 	g.saMu.Unlock()
 
@@ -619,8 +529,8 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 	}
 	email = strings.TrimSpace(email)
 
-	if !emailRegexp.MatchString(email) {
-		// If the metadata server response does not look like a standard email (e.g.,
+	if !serviceAccountEmailRegexp.MatchString(email) {
+		// If the metadata server response is not a service account email (e.g.,
 		// a GKE Workload Identity pool ID or principal), permanently skip RAB lookups.
 		g.saMu.Lock()
 		alreadySkipped := g.skipLookup
@@ -637,9 +547,7 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 	g.saEmail = email
 	g.saMu.Unlock()
 
-	base := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, email)
-	mtls := fmt.Sprintf(serviceAccountAllowedLocationsMTLSEndpoint, email)
-	return resolveLocalMTLSEndpoint(base, mtls, clientCertProvided)
+	return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, email), nil
 }
 
 // GetUniverseDomain retrieves the universe domain from the GCE metadata server.

@@ -129,6 +129,26 @@ func resolveUniverseDomain(optsUniverseDomain, fileUniverseDomain string) string
 	return fileUniverseDomain
 }
 
+// wrapWithRAB wraps tp with a Regional Access Boundary provider when the
+// feature is enabled. If config creation or provider initialization fails, it
+// logs a warning and falls back to tp.
+func wrapWithRAB(opts *DetectOptions, tp auth.TokenProvider, newConfig func() (regionalaccessboundary.ConfigProvider, error)) auth.TokenProvider {
+	if !regionalaccessboundary.IsEnabled() {
+		return tp
+	}
+	configProvider, err := newConfig()
+	if err != nil {
+		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
+		return tp
+	}
+	wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), configProvider, opts.logger(), tp)
+	if err != nil {
+		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
+		return tp
+	}
+	return wrappedTP
+}
+
 func handleServiceAccount(f *credsfile.ServiceAccountFile, opts *DetectOptions) (auth.TokenProvider, error) {
 	ud := resolveUniverseDomain(opts.UniverseDomain, f.UniverseDomain)
 	// Determine if we should use self-signed JWT.
@@ -138,7 +158,6 @@ func handleServiceAccount(f *credsfile.ServiceAccountFile, opts *DetectOptions) 
 	var tp auth.TokenProvider
 	var err error
 	if useSelfSigned {
-		opts.UseSelfSignedJWT = true
 		tp, err = configureSelfSignedJWT(f, opts)
 	} else {
 		opts2LO := &auth.Options2LO{
@@ -160,13 +179,9 @@ func handleServiceAccount(f *credsfile.ServiceAccountFile, opts *DetectOptions) 
 	if err != nil {
 		return nil, err
 	}
-	saConfig := regionalaccessboundary.NewServiceAccountConfigProvider(f.ClientEmail, ud)
-	wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), saConfig, opts.logger(), tp)
-	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
-		return tp, nil
-	}
-	return wrappedTP, nil
+	return wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+		return regionalaccessboundary.NewServiceAccountConfigProvider(f.ClientEmail, ud), nil
+	}), nil
 }
 
 func handleUserCredential(f *credsfile.UserCredentialsFile, opts *DetectOptions) (auth.TokenProvider, error) {
@@ -210,32 +225,19 @@ func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions
 		return nil, err
 	}
 	ud := resolveUniverseDomain(opts.UniverseDomain, f.UniverseDomain)
-	var configProvider regionalaccessboundary.ConfigProvider
-
-	if f.ServiceAccountImpersonationURL == "" {
-		// No impersonation, this is a direct external account credential.
-		// The Regional Access Boundary is based on the workload/workforce pool.
-		configProvider, err = regionalaccessboundary.NewExternalAccountConfigProvider(f.Audience, ud)
-	} else {
-		// Impersonation is used. The Regional Access Boundary is based on the target service account.
-		var targetSAEmail string
-		targetSAEmail, err = impersonate.ExtractServiceAccountEmail(f.ServiceAccountImpersonationURL)
-		if err == nil {
-			configProvider = regionalaccessboundary.NewServiceAccountConfigProvider(targetSAEmail, ud)
+	return wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+		if f.ServiceAccountImpersonationURL == "" {
+			// No impersonation, this is a direct external account credential.
+			// The Regional Access Boundary is based on the workload/workforce pool.
+			return regionalaccessboundary.NewExternalAccountConfigProvider(f.Audience, ud)
 		}
-	}
-
-	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
-		return tp, nil
-	}
-
-	wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), configProvider, opts.logger(), tp)
-	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
-		return tp, nil
-	}
-	return wrappedTP, nil
+		// Impersonation is used. The Regional Access Boundary is based on the target service account.
+		targetSAEmail, err := impersonate.ExtractServiceAccountEmail(f.ServiceAccountImpersonationURL)
+		if err != nil {
+			return nil, err
+		}
+		return regionalaccessboundary.NewServiceAccountConfigProvider(targetSAEmail, ud), nil
+	}), nil
 }
 
 func handleExternalAccountAuthorizedUser(f *credsfile.ExternalAccountAuthorizedUserFile, opts *DetectOptions) (auth.TokenProvider, error) {
@@ -255,17 +257,9 @@ func handleExternalAccountAuthorizedUser(f *credsfile.ExternalAccountAuthorizedU
 		return nil, err
 	}
 	ud := resolveUniverseDomain(opts.UniverseDomain, f.UniverseDomain)
-	configProvider, err := regionalaccessboundary.NewExternalAccountConfigProvider(f.Audience, ud)
-	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
-		return tp, nil
-	}
-	wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), configProvider, opts.logger(), tp)
-	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
-		return tp, nil
-	}
-	return wrappedTP, nil
+	return wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+		return regionalaccessboundary.NewExternalAccountConfigProvider(f.Audience, ud)
+	}), nil
 }
 
 func handleImpersonatedServiceAccount(f *credsfile.ImpersonatedServiceAccountFile, opts *DetectOptions) (auth.TokenProvider, error) {
@@ -301,18 +295,13 @@ func handleImpersonatedServiceAccount(f *credsfile.ImpersonatedServiceAccountFil
 	if err != nil {
 		return nil, err
 	}
-	targetSAEmail, err := impersonate.ExtractServiceAccountEmail(f.ServiceAccountImpersonationURL)
-	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
-		return tp, nil
-	}
-	targetSAConfig := regionalaccessboundary.NewServiceAccountConfigProvider(targetSAEmail, ud)
-	wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), targetSAConfig, opts.logger(), tp)
-	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
-		return tp, nil
-	}
-	return wrappedTP, nil
+	return wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+		targetSAEmail, err := impersonate.ExtractServiceAccountEmail(f.ServiceAccountImpersonationURL)
+		if err != nil {
+			return nil, err
+		}
+		return regionalaccessboundary.NewServiceAccountConfigProvider(targetSAEmail, ud), nil
+	}), nil
 }
 func handleGDCHServiceAccount(f *credsfile.GDCHServiceAccountFile, opts *DetectOptions) (auth.TokenProvider, error) {
 	return gdch.NewTokenProvider(f, &gdch.Options{

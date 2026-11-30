@@ -17,7 +17,6 @@ package regionalaccessboundary
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -34,7 +33,6 @@ import (
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/internal"
 	"cloud.google.com/go/auth/internal/retry"
-	"cloud.google.com/go/auth/internal/transport/cert"
 	"cloud.google.com/go/compute/metadata"
 )
 
@@ -232,8 +230,61 @@ func TestFetchRegionalAccessBoundaryData(t *testing.T) {
 	}
 }
 
+func TestIsEnabled(t *testing.T) {
+	const envVar = "GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED"
+
+	tests := []struct {
+		name   string
+		envVal string
+		want   bool
+	}{
+		{
+			name:   "env empty/unset",
+			envVal: "",
+			want:   false,
+		},
+		{
+			name:   "env true",
+			envVal: "true",
+			want:   true,
+		},
+		{
+			name:   "env 1",
+			envVal: "1",
+			want:   true,
+		},
+		{
+			name:   "env false",
+			envVal: "false",
+			want:   false,
+		},
+		{
+			name:   "env 0",
+			envVal: "0",
+			want:   false,
+		},
+		{
+			name:   "env invalid",
+			envVal: "invalid",
+			want:   false,
+		},
+		{
+			name:   "env uppercase TRUE",
+			envVal: "TRUE",
+			want:   true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(envVar, tt.envVal)
+			if got := IsEnabled(); got != tt.want {
+				t.Errorf("IsEnabled() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestServiceAccountConfig(t *testing.T) {
-	t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
 	saEmail := "test-sa@example.iam.gserviceaccount.com"
 	ud := "example.com"
 
@@ -275,7 +326,7 @@ func TestServiceAccountConfig(t *testing.T) {
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
 				cfg := NewServiceAccountConfigProvider(tt.saEmail, tt.ud)
-				url, err := cfg.GetRegionalAccessBoundaryEndpoint(context.Background(), false)
+				url, err := cfg.GetRegionalAccessBoundaryEndpoint(context.Background())
 				if (err != nil && err.Error() != tt.wantErr) || (err == nil && tt.wantErr != "") {
 					t.Errorf("GetRegionalAccessBoundaryEndpoint() error = %v, wantErr %q", err, tt.wantErr)
 					return
@@ -320,7 +371,6 @@ func TestServiceAccountConfig(t *testing.T) {
 }
 
 func TestGCEConfigProvider(t *testing.T) {
-	t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
 	defaultTestEmail := "test-sa@example.iam.gserviceaccount.com"
 	defaultTestUD := "example.com"
 	defaultExpectedEndpoint := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, defaultTestEmail)
@@ -465,7 +515,7 @@ func TestGCEConfigProvider(t *testing.T) {
 				provider = NewGCEConfigProvider(tt.gceUDP, nil)
 			}
 
-			endpoint, err := provider.GetRegionalAccessBoundaryEndpoint(ctx, false)
+			endpoint, err := provider.GetRegionalAccessBoundaryEndpoint(ctx)
 			if tt.wantErrEndpoint != "" {
 				if err == nil {
 					t.Errorf("GetRegionalAccessBoundaryEndpoint() error = nil, want  %q", tt.wantErrEndpoint)
@@ -501,7 +551,7 @@ func TestGCEConfigProvider_CachesResults(t *testing.T) {
 		requestCount.Add(1)
 		switch r.URL.Path {
 		case "/computeMetadata/v1/instance/service-accounts/default/email":
-			w.Write([]byte("test-sa@example.com"))
+			w.Write([]byte("test-sa@example.iam.gserviceaccount.com"))
 		case "/computeMetadata/v1/universe/universe-domain":
 			w.Write([]byte("example.com"))
 		default:
@@ -518,7 +568,7 @@ func TestGCEConfigProvider_CachesResults(t *testing.T) {
 
 	for i := 0; i < 5; i++ {
 		t.Run(fmt.Sprintf("call-%d", i+1), func(t *testing.T) {
-			provider.GetRegionalAccessBoundaryEndpoint(context.Background(), false)
+			provider.GetRegionalAccessBoundaryEndpoint(context.Background())
 			provider.GetUniverseDomain(context.Background())
 			// The actual number of requests to the metadata server is 2 (one for email, one for UD)
 			if m := requestCount.Load(); m > 2 {
@@ -529,7 +579,6 @@ func TestGCEConfigProvider_CachesResults(t *testing.T) {
 }
 
 func TestGCEConfigProvider_TransientFailure(t *testing.T) {
-	t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
 	var failMDS atomic.Bool
 	failMDS.Store(true)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -539,7 +588,7 @@ func TestGCEConfigProvider_TransientFailure(t *testing.T) {
 		}
 		switch r.URL.Path {
 		case "/computeMetadata/v1/instance/service-accounts/default/email":
-			w.Write([]byte("test-sa@example.com"))
+			w.Write([]byte("test-sa@example.iam.gserviceaccount.com"))
 		default:
 			http.NotFound(w, r)
 		}
@@ -555,7 +604,7 @@ func TestGCEConfigProvider_TransientFailure(t *testing.T) {
 	ctx := context.Background()
 
 	// First call should fail (MDS down)
-	_, err := provider.GetRegionalAccessBoundaryEndpoint(ctx, false)
+	_, err := provider.GetRegionalAccessBoundaryEndpoint(ctx)
 	if err == nil {
 		t.Fatal("GetRegionalAccessBoundaryEndpoint() expected error on first call, got nil")
 	}
@@ -564,12 +613,12 @@ func TestGCEConfigProvider_TransientFailure(t *testing.T) {
 	failMDS.Store(false)
 
 	// Second call should succeed (MDS up)
-	endpoint, err := provider.GetRegionalAccessBoundaryEndpoint(ctx, false)
+	endpoint, err := provider.GetRegionalAccessBoundaryEndpoint(ctx)
 	if err != nil {
 		t.Fatalf("GetRegionalAccessBoundaryEndpoint() unexpected error on second call: %v", err)
 	}
 
-	want := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, "test-sa@example.com")
+	want := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, "test-sa@example.iam.gserviceaccount.com")
 	if endpoint != want {
 		t.Errorf("GetRegionalAccessBoundaryEndpoint() = %q, want %q", endpoint, want)
 	}
@@ -586,7 +635,7 @@ type mockConfigProvider struct {
 	endpointCallCh      chan struct{}
 }
 
-func (m *mockConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Context, clientCertProvided bool) (string, error) {
+func (m *mockConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Context) (string, error) {
 	m.mu.Lock()
 	m.endpointCallCount++
 	m.mu.Unlock()
@@ -673,6 +722,41 @@ func TestDataProvider_Token(t *testing.T) {
 	}
 }
 
+func TestShouldSkipHost(t *testing.T) {
+	tests := []struct {
+		host string
+		want bool
+	}{
+		{"iam.googleapis.com", true},
+		{"iam.mtls.googleapis.com", true},
+		{"iamcredentials.googleapis.com", true},
+		{"iamcredentials.mtls.googleapis.com", true},
+		{"sts.googleapis.com", true},
+		{"sts.mtls.googleapis.com", true},
+		{"IAMCredentials.GoogleAPIs.com", true},
+		{"STS.MTLS.GOOGLEAPIS.COM", true},
+		{"sts.googleapis.com.", true},
+		{"rep.googleapis.com", true},
+		{"us-central1.rep.googleapis.com", true},
+		{"pubsub.us-central1.rep.sandbox.googleapis.com", true},
+		{"pubsub.us-central1.rep.mtls.googleapis.com", true},
+		{"pubsub.us-central1.rep.mtls.sandbox.googleapis.com", true},
+		{"US-CENTRAL1.REP.GOOGLEAPIS.COM", true},
+		{"pubsub.googleapis.com", false},
+		{"pubsub.mtls.googleapis.com", false},
+		{"myrep.googleapis.com", false},
+		{"iam.googleapis.com.evil.com", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.host, func(t *testing.T) {
+			if got := shouldSkipHost(tt.host); got != tt.want {
+				t.Errorf("shouldSkipHost(%q) = %v, want %v", tt.host, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestDataProvider_GetHeaderValue(t *testing.T) {
 	ctx := context.Background()
 
@@ -685,7 +769,13 @@ func TestDataProvider_GetHeaderValue(t *testing.T) {
 			{"Standard Regional URL", "https://us-central1.rep.googleapis.com/v1/...", false},
 			{"Regional Host Only", "us-central1.rep.googleapis.com", false},
 			{"Regional with Port", "us-central1.rep.googleapis.com:443", false},
+			{"Uppercase Regional URL", "https://US-CENTRAL1.REP.GOOGLEAPIS.COM/v1/...", false},
+			{"Regional mTLS URL", "https://pubsub.us-central1.rep.mtls.googleapis.com/v1/...", false},
+			{"Uppercase IAM URL", "https://IAM.googleapis.com/v1/...", false},
+			{"IAM Credentials mTLS URL", "https://iamcredentials.mtls.googleapis.com/v1/...", false},
+			{"STS trailing dot URL", "https://sts.googleapis.com./v1/token", false},
 			{"Injected Query Param", "https://pubsub.googleapis.com/v1/...?tracking=rep.googleapis.com", true},
+			{"Non-IAM mTLS URL", "https://pubsub.mtls.googleapis.com/v1/...", true},
 		}
 
 		for _, tt := range tests {
@@ -807,6 +897,7 @@ func TestDataProvider_GetHeaderValue(t *testing.T) {
 
 	t.Run("Endpoint_fetch_failure_sets_cooldown", func(t *testing.T) {
 		configProvider := &mockConfigProvider{
+			universeToReturn:    internal.DefaultUniverseDomain,
 			endpointErrToReturn: errors.New("endpoint error"),
 		}
 		provider, err := NewProvider(http.DefaultClient, configProvider, nil, nil)
@@ -870,7 +961,7 @@ func TestGCEConfigProvider_NonGSAIdentity_BypassesLookup(t *testing.T) {
 	gceConfig := NewGCEConfigProvider(udp, logger)
 
 	// Fetch endpoint first time - should log and return error
-	endpoint, err := gceConfig.GetRegionalAccessBoundaryEndpoint(ctx, false)
+	endpoint, err := gceConfig.GetRegionalAccessBoundaryEndpoint(ctx)
 	if !errors.Is(err, ErrSkipRegionalAccessBoundary) {
 		t.Fatalf("expected ErrSkipRegionalAccessBoundary, got %v", err)
 	}
@@ -888,7 +979,7 @@ func TestGCEConfigProvider_NonGSAIdentity_BypassesLookup(t *testing.T) {
 	logBuf.Reset()
 
 	// Fetch endpoint second time - should silently return SkipRegionalAccessBoundary without logging again
-	endpoint2, err2 := gceConfig.GetRegionalAccessBoundaryEndpoint(ctx, false)
+	endpoint2, err2 := gceConfig.GetRegionalAccessBoundaryEndpoint(ctx)
 	if !errors.Is(err2, ErrSkipRegionalAccessBoundary) {
 		t.Fatalf("second call: expected ErrSkipRegionalAccessBoundary, got %v", err2)
 	}
@@ -1040,281 +1131,110 @@ func TestDataProvider_GetHeaderValue_BypassesMissingSA(t *testing.T) {
 	}
 }
 
-func TestResolveLocalMTLSEndpoint(t *testing.T) {
-	base := "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/foo/allowedLocations"
-	mtls := "https://iamcredentials.mtls.googleapis.com/v1/projects/-/serviceAccounts/foo/allowedLocations"
-
-	defaultProvider, _ := cert.DefaultProvider()
-	hasClientCert := defaultProvider != nil
-
+func TestDataProvider_FetchAsync_UniverseDomainGate(t *testing.T) {
 	tests := []struct {
-		name               string
-		envUseMTLSEndpoint string
-		envUseMTLS         string
-		envUseClientCert   string
-		want               string
+		name         string
+		universe     string
+		universeErr  error
+		wantSkip     bool
+		wantCooldown bool
 	}{
 		{
-			name:               "always env var forces mtls",
-			envUseMTLSEndpoint: "always",
-			want:               mtls,
+			name:     "non-default universe permanently skips lookup",
+			universe: "custom-universe.com",
+			wantSkip: true,
 		},
 		{
-			name:               "never env var forces base",
-			envUseMTLSEndpoint: "never",
-			want:               base,
+			name:     "empty universe permanently skips lookup",
+			universe: "",
+			wantSkip: true,
 		},
 		{
-			name:       "always legacy env var forces mtls",
-			envUseMTLS: "always",
-			want:       mtls,
-		},
-		{
-			name:             "client cert disabled env var forces base",
-			envUseClientCert: "false",
-			want:             base,
-		},
-		{
-			name:             "client cert enabled env var checks client cert availability",
-			envUseClientCert: "true",
-			want: func() string {
-				if hasClientCert {
-					return mtls
-				}
-				return base
-			}(),
-		},
-		{
-			name:             "client cert invalid env var forces base",
-			envUseClientCert: "invalid",
-			want:             base,
-		},
-		{
-			name:               "auto env var checks client cert availability",
-			envUseMTLSEndpoint: "auto",
-			want: func() string {
-				if hasClientCert {
-					return mtls
-				}
-				return base
-			}(),
-		},
-		{
-			name:               "MTLSEndpoint env var takes precedence over legacy MTLS env var",
-			envUseMTLSEndpoint: "never",
-			envUseMTLS:         "always",
-			want:               base,
-		},
-		{
-			name:               "invalid env var value forces base (never)",
-			envUseMTLSEndpoint: "invalid_value",
-			want:               base,
-		},
-		{
-			name: "default when no env vars checks client cert availability",
-			want: func() string {
-				if hasClientCert {
-					return mtls
-				}
-				return base
-			}(),
+			name:         "universe domain error sets cooldown",
+			universeErr:  errors.New("mds unavailable"),
+			wantCooldown: true,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if tt.envUseMTLSEndpoint != "" {
-				t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", tt.envUseMTLSEndpoint)
+			mockConfig := &mockConfigProvider{
+				universeToReturn:    tt.universe,
+				universeErrToReturn: tt.universeErr,
+				endpointCallCh:      make(chan struct{}, 1),
 			}
-			if tt.envUseMTLS != "" {
-				t.Setenv("GOOGLE_API_USE_MTLS", tt.envUseMTLS)
-			}
-			if tt.envUseClientCert != "" {
-				t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", tt.envUseClientCert)
+			token := &auth.Token{Value: "base-token"}
+			provider, err := NewProvider(http.DefaultClient, mockConfig, nil, &mockTokenProvider{TokenToReturn: token})
+			if err != nil {
+				t.Fatalf("NewProvider() failed: %v", err)
 			}
 
-			got, err := resolveLocalMTLSEndpoint(base, mtls)
-			if err != nil {
-				t.Fatalf("resolveLocalMTLSEndpoint() unexpected error: %v", err)
+			provider.fetchAsync(context.Background(), token)
+
+			select {
+			case <-mockConfig.endpointCallCh:
+				t.Error("fetchAsync requested the lookup endpoint without a confirmed default universe")
+			default:
 			}
-			if got != tt.want {
-				t.Errorf("resolveLocalMTLSEndpoint() = %q, want %q", got, tt.want)
+
+			provider.mu.RLock()
+			gotSkip := provider.skipLookup
+			gotCooldown := !provider.cooldownExpiry.IsZero()
+			provider.mu.RUnlock()
+			if gotSkip != tt.wantSkip {
+				t.Errorf("skipLookup = %v, want %v", gotSkip, tt.wantSkip)
+			}
+			if gotCooldown != tt.wantCooldown {
+				t.Errorf("cooldown set = %v, want %v", gotCooldown, tt.wantCooldown)
 			}
 		})
 	}
 }
 
-func TestDataProvider_GetHeaderValue_BypassesNonDefaultUniverse(t *testing.T) {
-	ctx := context.Background()
-	mockConfig := &mockConfigProvider{
-		universeToReturn: "custom-universe.com",
-		endpointCallCh:   make(chan struct{}, 1),
-	}
+func TestDataProvider_GetHeaderValue_CachedDataSkipsUniverseDomainLookup(t *testing.T) {
+	mockConfig := &mockConfigProvider{universeToReturn: internal.DefaultUniverseDomain}
 	token := &auth.Token{Value: "base-token"}
 	provider, err := NewProvider(http.DefaultClient, mockConfig, nil, &mockTokenProvider{TokenToReturn: token})
 	if err != nil {
 		t.Fatalf("NewProvider() failed: %v", err)
 	}
+	provider.handleFetchSuccess(internal.NewRegionalAccessBoundaryData([]string{"us-central1"}, "0xABC"))
 
-	val := provider.GetHeaderValue(ctx, "https://example.com/v1", token)
-	if val != "" {
-		t.Errorf("expected empty header for non-default universe, got %q", val)
+	for i := 0; i < 3; i++ {
+		if got := provider.GetHeaderValue(context.Background(), "https://example.com/v1", token); got != "0xABC" {
+			t.Errorf("GetHeaderValue() = %q, want %q", got, "0xABC")
+		}
 	}
 
-	// Verify that the endpoint builder was never called to trigger background fetch
-	select {
-	case <-mockConfig.endpointCallCh:
-		t.Error("GetHeaderValue triggered Allowed Locations fetch on non-default universe domain, want skip")
-	case <-time.After(100 * time.Millisecond):
-		// Success: no fetch was initiated
+	mockConfig.mu.Lock()
+	calls := mockConfig.universeCallCount
+	mockConfig.mu.Unlock()
+	if calls != 0 {
+		t.Errorf("GetUniverseDomain called %d times on the request path, want 0", calls)
 	}
 }
 
-func TestMaybeCloneClientWithMTLS(t *testing.T) {
-	fakeProvider := func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
-		return nil, nil
+func TestServiceAccountEmailRegexp(t *testing.T) {
+	tests := []struct {
+		email string
+		want  bool
+	}{
+		{"test-sa@my-project.iam.gserviceaccount.com", true},
+		{"123456-compute@developer.gserviceaccount.com", true},
+		{"Test-SA@My-Project.IAM.GServiceAccount.COM", true},
+		{"user@example.com", false},
+		{"user@gmail.com", false},
+		{"principal://iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/subject/user@example.com", false},
+		{"project.svc.id.goog", false},
+		{"project.svc.id.goog[ns/sa]", false},
+		{"sa@project.iam.gserviceaccount.com.evil.com", false},
+		{"", false},
 	}
-
-	t.Run("nil transport", func(t *testing.T) {
-		client := &http.Client{}
-		cloned := maybeCloneClientWithMTLS(client, fakeProvider)
-		if cloned == nil {
-			t.Fatal("expected non-nil client")
-		}
-		if cloned == client {
-			t.Error("expected a new client pointer, got the same")
-		}
-		trans, ok := cloned.Transport.(*http.Transport)
-		if !ok {
-			t.Fatalf("expected cloned transport to be *http.Transport, got %T", cloned.Transport)
-		}
-		if trans.TLSClientConfig == nil {
-			t.Fatal("expected non-nil TLSClientConfig")
-		}
-		if reflect.ValueOf(trans.TLSClientConfig.GetClientCertificate).Pointer() != reflect.ValueOf(fakeProvider).Pointer() {
-			t.Error("provider callback did not match")
-		}
-	})
-
-	t.Run("existing http.Transport", func(t *testing.T) {
-		originalTrans := &http.Transport{
-			ForceAttemptHTTP2: true,
-			TLSClientConfig: &tls.Config{
-				ServerName: "original",
-			},
-		}
-		client := &http.Client{Transport: originalTrans}
-		cloned := maybeCloneClientWithMTLS(client, fakeProvider)
-		if cloned == nil {
-			t.Fatal("expected non-nil client")
-		}
-		if cloned == client {
-			t.Error("expected a new client pointer, got the same")
-		}
-		trans, ok := cloned.Transport.(*http.Transport)
-		if !ok {
-			t.Fatalf("expected cloned transport to be *http.Transport, got %T", cloned.Transport)
-		}
-		if trans == originalTrans {
-			t.Error("expected a cloned transport pointer, got the same")
-		}
-		if trans.TLSClientConfig.ServerName != "original" {
-			t.Errorf("expected ServerName to be preserved as 'original', got %q", trans.TLSClientConfig.ServerName)
-		}
-		if reflect.ValueOf(trans.TLSClientConfig.GetClientCertificate).Pointer() != reflect.ValueOf(fakeProvider).Pointer() {
-			t.Error("provider callback did not match")
-		}
-	})
-
-	t.Run("pre-configured client certs are preserved", func(t *testing.T) {
-		existingProvider := func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
-			return &tls.Certificate{}, nil
-		}
-		originalTrans := &http.Transport{
-			TLSClientConfig: &tls.Config{
-				GetClientCertificate: existingProvider,
-			},
-		}
-		client := &http.Client{Transport: originalTrans}
-		cloned := maybeCloneClientWithMTLS(client, fakeProvider)
-		trans := cloned.Transport.(*http.Transport)
-		if reflect.ValueOf(trans.TLSClientConfig.GetClientCertificate).Pointer() != reflect.ValueOf(existingProvider).Pointer() {
-			t.Error("expected existing client cert provider to be preserved, but it was overwritten")
-		}
-	})
-
-	t.Run("pre-configured Certificates are preserved", func(t *testing.T) {
-		originalTrans := &http.Transport{
-			TLSClientConfig: &tls.Config{
-				Certificates: []tls.Certificate{{}},
-			},
-		}
-		client := &http.Client{Transport: originalTrans}
-		cloned := maybeCloneClientWithMTLS(client, fakeProvider)
-		trans := cloned.Transport.(*http.Transport)
-		if trans.TLSClientConfig.GetClientCertificate != nil {
-			t.Error("expected GetClientCertificate to remain nil when Certificates are pre-configured")
-		}
-	})
-
-	t.Run("custom RoundTripper is returned as-is", func(t *testing.T) {
-		customTrans := &fakeRoundTripper{}
-		client := &http.Client{Transport: customTrans}
-		cloned := maybeCloneClientWithMTLS(client, fakeProvider)
-		if cloned != client {
-			t.Error("expected client to be returned unmodified for custom RoundTripper")
-		}
-	})
-
-	t.Run("nil transport with non-cloneable default transport", func(t *testing.T) {
-		oldDefault := http.DefaultTransport
-		defer func() { http.DefaultTransport = oldDefault }()
-		http.DefaultTransport = &fakeRoundTripper{}
-
-		client := &http.Client{}
-		cloned := maybeCloneClientWithMTLS(client, fakeProvider)
-		trans, ok := cloned.Transport.(*http.Transport)
-		if !ok {
-			t.Fatalf("expected cloned transport to be *http.Transport, got %T", cloned.Transport)
-		}
-		if trans.TLSClientConfig == nil {
-			t.Fatal("expected non-nil TLSClientConfig")
-		}
-		if reflect.ValueOf(trans.TLSClientConfig.GetClientCertificate).Pointer() != reflect.ValueOf(fakeProvider).Pointer() {
-			t.Error("provider callback did not match")
-		}
-	})
-
-	t.Run("nil client input", func(t *testing.T) {
-		cloned := maybeCloneClientWithMTLS(nil, fakeProvider)
-		if cloned != nil {
-			t.Errorf("expected nil client, got %v", cloned)
-		}
-	})
-
-	t.Run("clone returns nil", func(t *testing.T) {
-		client := &http.Client{Transport: &fakeCloneableTransport{clone: nil}}
-		cloned := maybeCloneClientWithMTLS(client, fakeProvider)
-		if cloned != client {
-			t.Error("expected client to be returned unmodified when clone is nil")
-		}
-	})
-}
-
-type fakeRoundTripper struct{}
-
-func (f *fakeRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
-	return nil, nil
-}
-
-type fakeCloneableTransport struct {
-	clone *http.Transport
-}
-
-func (f *fakeCloneableTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	return nil, nil
-}
-
-func (f *fakeCloneableTransport) Clone() *http.Transport {
-	return f.clone
+	for _, tt := range tests {
+		t.Run(tt.email, func(t *testing.T) {
+			if got := serviceAccountEmailRegexp.MatchString(tt.email); got != tt.want {
+				t.Errorf("serviceAccountEmailRegexp.MatchString(%q) = %v, want %v", tt.email, got, tt.want)
+			}
+		})
+	}
 }
