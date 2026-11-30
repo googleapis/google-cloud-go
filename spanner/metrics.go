@@ -460,9 +460,8 @@ func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression str
 
 	emulatorEnabled := isSpannerEmulatorEnabled()
 	useDefaultMonitoringExporter := !emulatorEnabled && metricsProvider == nil && shouldEnableDefaultMonitoringExporter(opts...)
-	// Non-nil, non-noop metricsProvider is only injected by unit tests;
-	// newClientWithConfig only passes nil (use default exporter) or
-	// noop.NewMeterProvider() (native export disabled).
+	// metricsProvider == nil selects the default Cloud Monitoring exporter when eligible;
+	// a non-noop provider injects a custom native sink, and a noop provider disables it.
 	useNativeMetricsProvider := !emulatorEnabled && metricsProvider != nil && !isNoopMeterProvider(metricsProvider)
 	useClientMetricsProvider := !emulatorEnabled && clientMetricsProvider != nil && !isNoopMeterProvider(clientMetricsProvider)
 
