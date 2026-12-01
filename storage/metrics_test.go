@@ -29,21 +29,21 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"cloud.google.com/go/auth"
 	gcemetadata "cloud.google.com/go/compute/metadata"
+	"cloud.google.com/go/storage/experimental"
 	"cloud.google.com/go/storage/internal"
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	"github.com/google/uuid"
 
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
-	"go.opentelemetry.io/otel/sdk/resource"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	"google.golang.org/api/googleapi"
@@ -245,52 +245,55 @@ func TestComputeURLTemplate(t *testing.T) {
 	}
 }
 
-func TestHTTPMetricsRecording(t *testing.T) {
+func newTestMetrics(t *testing.T, debug bool) (*clientMetrics, *sdkmetric.ManualReader) {
+	t.Helper()
 	ctx := context.Background()
-	ctx = context.WithValue(ctx, apiMethodKey{}, "storage.Object.Read")
 	mr := sdkmetric.NewManualReader()
-
-	// Create a resource with static attributes so that we can test resource propagation.
-	res, err := resource.New(ctx,
-		resource.WithAttributes(
-			attribute.String("gcp.client.service", "storage"),
-			attribute.String("gcp.client.artifact", "cloud.google.com/go/storage"),
-		),
-	)
-	if err != nil {
-		t.Fatalf("resource.New: %v", err)
-	}
-
-	provider := sdkmetric.NewMeterProvider(
-		sdkmetric.WithReader(mr),
-		sdkmetric.WithResource(res),
-	)
-	defer provider.Shutdown(ctx)
-
-	cfg := storageConfig{
+	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+	t.Cleanup(func() { _ = provider.Shutdown(ctx) })
+	cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
 		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: true,
+		enableOtelDebugMetrics: debug,
 		meterProvider:          provider,
-	}
-
-	cm, _, err := initMetrics(ctx, "project-id", &cfg)
+	})
 	if err != nil {
 		t.Fatalf("initMetrics: %v", err)
 	}
+	return cm, mr
+}
 
-	// Create a mock HTTP server to respond to requests.
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func collectMetrics(t *testing.T, mr *sdkmetric.ManualReader) map[string]metricdata.Metrics {
+	t.Helper()
+	var rm metricdata.ResourceMetrics
+	if err := mr.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("Collect: %v", err)
+	}
+	got := make(map[string]metricdata.Metrics)
+	for _, sm := range rm.ScopeMetrics {
+		for _, m := range sm.Metrics {
+			got[m.Name] = m
+		}
+	}
+	return got
+}
+
+func TestHTTPMetricsRecording(t *testing.T) {
+	ctx := context.Background()
+	ctx = context.WithValue(ctx, apiMethodKey{}, "storage.Object.Read")
+	cm, mr := newTestMetrics(t, true)
+
+	// Create a mock TLS HTTP server to exercise both TCP and TLS handshake metrics.
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Goog-Gfe-Service-Time", "150")
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("hello world"))
 	}))
 	defer server.Close()
 
-	client := &http.Client{
-		Transport: &metricsRoundTripper{
-			base:    http.DefaultTransport,
-			metrics: cm,
-		},
+	client := server.Client()
+	client.Transport = &metricsRoundTripper{
+		base:    client.Transport,
+		metrics: cm,
 	}
 
 	// Make a request.
@@ -314,126 +317,139 @@ func TestHTTPMetricsRecording(t *testing.T) {
 	}
 	resp.Body.Close()
 
-	// Collect metrics.
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(ctx, &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
-	}
+	metrics := collectMetrics(t, mr)
 
-	found := false
-	foundAttempts := false
-	foundServerDuration := false
-	foundTTFB := false
-	foundActive := false
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			if m.Name == "http.client.request.duration" {
-				found = true
-				hist, ok := m.Data.(metricdata.Histogram[float64])
-				if !ok {
-					t.Fatalf("expected Histogram data, got %T", m.Data)
-				}
-				if len(hist.DataPoints) != 1 {
-					t.Fatalf("expected 1 datapoint, got %d", len(hist.DataPoints))
-				}
-				dp := hist.DataPoints[0]
-
-				assertExactAttrKeys(t, m.Name, dp.Attributes,
-					"error.type", "http.request.method", "http.response.status_code", "rpc.system.name", "server.address", "url.template")
-				if got := getHistAttr(dp, "rpc.system.name"); got != "http" {
-					t.Errorf("expected rpc.system.name http, got %q", got)
-				}
-				if got := getHistAttr(dp, "http.request.method"); got != "GET" {
-					t.Errorf("expected GET, got %q", got)
-				}
-				if got := getHistAttr(dp, "url.template"); got != "/storage/v1/b/{bucket}/o/{object}" {
-					t.Errorf("expected template /storage/v1/b/{bucket}/o/{object}, got %q", got)
-				}
-				if got := getHistAttr(dp, "http.response.status_code"); got != "200" {
-					t.Errorf("expected status_code 200, got %q", got)
-				}
-				if got := getHistAttr(dp, "error.type"); got != "OK" {
-					t.Errorf("expected error.type OK, got %q", got)
-				}
-			}
-
-			if m.Name == "gcp.storage.client.attempts" {
-				foundAttempts = true
-				sum, ok := m.Data.(metricdata.Sum[int64])
-				if !ok {
-					t.Fatalf("expected Sum data for attempts, got %T", m.Data)
-				}
-				if len(sum.DataPoints) != 1 {
-					t.Fatalf("expected 1 attempts datapoint, got %d", len(sum.DataPoints))
-				}
-				assertExactAttrKeys(t, m.Name, sum.DataPoints[0].Attributes,
-					"error.type", "gcp.storage.operation", "http.response.status_code", "rpc.system.name", "server.address")
-				if got := getAttr(sum.DataPoints[0], "gcp.storage.operation"); got != "Unknown" {
-					t.Errorf("attempts gcp.storage.operation = %q, want Unknown", got)
-				}
-			}
-
-			if m.Name == "gcp.storage.client.server.duration" {
-				foundServerDuration = true
-				hist, ok := m.Data.(metricdata.Histogram[float64])
-				if ok && len(hist.DataPoints) > 0 {
-					assertExactAttrKeys(t, m.Name, hist.DataPoints[0].Attributes,
-						"gcp.storage.operation", "rpc.system.name", "server.address")
-					if hist.DataPoints[0].Sum != 0.15 {
-						t.Errorf("expected server.duration 0.15s, got %v", hist.DataPoints[0].Sum)
-					}
-					if got := getHistAttr(hist.DataPoints[0], "gcp.storage.operation"); got != "Unknown" {
-						t.Errorf("server.duration gcp.storage.operation = %q, want Unknown", got)
-					}
-				} else {
-					t.Errorf("expected server.duration datapoints")
-				}
-			}
-
-			if m.Name == "gcp.storage.client.ttfb" {
-				foundTTFB = true
-				hist, ok := m.Data.(metricdata.Histogram[float64])
-				if !ok || len(hist.DataPoints) != 1 {
-					t.Fatalf("ttfb: got %T (len=%d), want 1 Histogram datapoint", m.Data, len(hist.DataPoints))
-				}
-				assertExactAttrKeys(t, m.Name, hist.DataPoints[0].Attributes,
-					"gcp.storage.operation", "rpc.system.name", "server.address")
-			}
-
-			if m.Name == "gcp.storage.client.request.active" {
-				foundActive = true
-				sum, ok := m.Data.(metricdata.Sum[int64])
-				if !ok || len(sum.DataPoints) != 1 {
-					t.Fatalf("request.active: got %T (len=%d), want 1 Sum datapoint", m.Data, len(sum.DataPoints))
-				}
-				assertExactAttrKeys(t, m.Name, sum.DataPoints[0].Attributes,
-					"gcp.storage.operation", "rpc.system.name", "server.address")
-				if sum.DataPoints[0].Value != 0 {
-					t.Errorf("request.active final value = %d, want 0", sum.DataPoints[0].Value)
-				}
-			}
+	if m, ok := metrics["http.client.request.duration"]; !ok {
+		t.Errorf("metric http.client.request.duration not found")
+	} else {
+		hist, ok := m.Data.(metricdata.Histogram[float64])
+		if !ok {
+			t.Fatalf("expected Histogram data, got %T", m.Data)
+		}
+		if len(hist.DataPoints) != 1 {
+			t.Fatalf("expected 1 datapoint, got %d", len(hist.DataPoints))
+		}
+		dp := hist.DataPoints[0]
+		assertExactAttrKeys(t, m.Name, dp.Attributes,
+			"error.type", "http.request.method", "http.response.status_code", "network.path", "rpc.system.name", "server.address", "url.template")
+		if got := getHistAttr(dp, "rpc.system.name"); got != "http" {
+			t.Errorf("expected rpc.system.name http, got %q", got)
+		}
+		if got := getHistAttr(dp, "http.request.method"); got != "GET" {
+			t.Errorf("expected GET, got %q", got)
+		}
+		if got := getHistAttr(dp, "url.template"); got != "/storage/v1/b/{bucket}/o/{object}" {
+			t.Errorf("expected template /storage/v1/b/{bucket}/o/{object}, got %q", got)
+		}
+		if got := getHistAttr(dp, "http.response.status_code"); got != "200" {
+			t.Errorf("expected status_code 200, got %q", got)
+		}
+		if got := getHistAttr(dp, "error.type"); got != "OK" {
+			t.Errorf("expected error.type OK, got %q", got)
+		}
+		if got := getHistAttr(dp, "network.path"); got != networkPathCloud {
+			t.Errorf("http.client.request.duration network.path = %q, want %q", got, networkPathCloud)
 		}
 	}
 
-	if !found {
-		t.Errorf("metric http.client.request.duration not found")
-	}
-	if !foundAttempts {
+	if m, ok := metrics["gcp.storage.client.attempts"]; !ok {
 		t.Errorf("metric gcp.storage.client.attempts not found")
+	} else {
+		sum, ok := m.Data.(metricdata.Sum[int64])
+		if !ok {
+			t.Fatalf("expected Sum data for attempts, got %T", m.Data)
+		}
+		if len(sum.DataPoints) != 1 {
+			t.Fatalf("expected 1 attempts datapoint, got %d", len(sum.DataPoints))
+		}
+		assertExactAttrKeys(t, m.Name, sum.DataPoints[0].Attributes,
+			"error.type", "gcp.storage.operation", "http.response.status_code", "network.path", "rpc.system.name", "server.address")
+		if got := getAttr(sum.DataPoints[0], "gcp.storage.operation"); got != "Unknown" {
+			t.Errorf("attempts gcp.storage.operation = %q, want Unknown", got)
+		}
+		if got := getAttr(sum.DataPoints[0], "network.path"); got != networkPathCloud {
+			t.Errorf("attempts network.path = %q, want %q", got, networkPathCloud)
+		}
 	}
-	if !foundServerDuration {
+
+	if m, ok := metrics["gcp.storage.client.server.duration"]; !ok {
 		t.Errorf("metric gcp.storage.client.server.duration not found")
+	} else if hist, ok := m.Data.(metricdata.Histogram[float64]); !ok || len(hist.DataPoints) == 0 {
+		t.Errorf("expected server.duration datapoints")
+	} else {
+		assertExactAttrKeys(t, m.Name, hist.DataPoints[0].Attributes,
+			"gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+		if hist.DataPoints[0].Sum != 0.15 {
+			t.Errorf("expected server.duration 0.15s, got %v", hist.DataPoints[0].Sum)
+		}
+		if got := getHistAttr(hist.DataPoints[0], "gcp.storage.operation"); got != "Unknown" {
+			t.Errorf("server.duration gcp.storage.operation = %q, want Unknown", got)
+		}
+		if got := getHistAttr(hist.DataPoints[0], "network.path"); got != networkPathCloud {
+			t.Errorf("server.duration network.path = %q, want %q", got, networkPathCloud)
+		}
 	}
-	if !foundTTFB {
+
+	if m, ok := metrics["gcp.storage.client.ttfb"]; !ok {
 		t.Errorf("metric gcp.storage.client.ttfb not found")
+	} else {
+		hist, ok := m.Data.(metricdata.Histogram[float64])
+		if !ok || len(hist.DataPoints) != 1 {
+			t.Fatalf("ttfb: got %T (len=%d), want 1 Histogram datapoint", m.Data, len(hist.DataPoints))
+		}
+		assertExactAttrKeys(t, m.Name, hist.DataPoints[0].Attributes,
+			"gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+		if got := getHistAttr(hist.DataPoints[0], "network.path"); got != networkPathCloud {
+			t.Errorf("ttfb network.path = %q, want %q", got, networkPathCloud)
+		}
 	}
-	if !foundActive {
+
+	if m, ok := metrics["gcp.storage.client.network.tcp.connect.duration"]; !ok {
+		t.Errorf("metric gcp.storage.client.network.tcp.connect.duration not found")
+	} else {
+		hist, ok := m.Data.(metricdata.Histogram[float64])
+		if !ok || len(hist.DataPoints) == 0 {
+			t.Fatalf("tcp.connect.duration: got %T (len=%d), want Histogram datapoints", m.Data, len(hist.DataPoints))
+		}
+		assertExactAttrKeys(t, m.Name, hist.DataPoints[0].Attributes,
+			"network.path", "rpc.system.name", "server.address")
+		if got := getHistAttr(hist.DataPoints[0], "network.path"); got != networkPathCloud {
+			t.Errorf("tcp.connect.duration network.path = %q, want %q", got, networkPathCloud)
+		}
+	}
+
+	if m, ok := metrics["gcp.storage.client.network.tls.handshake.duration"]; !ok {
+		t.Errorf("metric gcp.storage.client.network.tls.handshake.duration not found")
+	} else {
+		hist, ok := m.Data.(metricdata.Histogram[float64])
+		if !ok || len(hist.DataPoints) != 1 {
+			t.Fatalf("tls.handshake.duration: got %T (len=%d), want 1 Histogram datapoint", m.Data, len(hist.DataPoints))
+		}
+		assertExactAttrKeys(t, m.Name, hist.DataPoints[0].Attributes,
+			"network.path", "rpc.system.name", "server.address")
+		if got := getHistAttr(hist.DataPoints[0], "network.path"); got != networkPathCloud {
+			t.Errorf("tls.handshake.duration network.path = %q, want %q", got, networkPathCloud)
+		}
+	}
+
+	if m, ok := metrics["gcp.storage.client.request.active"]; !ok {
 		t.Errorf("metric gcp.storage.client.request.active not found")
+	} else {
+		sum, ok := m.Data.(metricdata.Sum[int64])
+		if !ok || len(sum.DataPoints) != 1 {
+			t.Fatalf("request.active: got %T (len=%d), want 1 Sum datapoint", m.Data, len(sum.DataPoints))
+		}
+		assertExactAttrKeys(t, m.Name, sum.DataPoints[0].Attributes,
+			"gcp.storage.operation", "rpc.system.name", "server.address")
+		if sum.DataPoints[0].Value != 0 {
+			t.Errorf("request.active final value = %d, want 0", sum.DataPoints[0].Value)
+		}
 	}
 }
 
 type mockClientStream struct {
 	grpc.ClientStream
+	ctx     context.Context
 	recvErr error
 }
 
@@ -454,40 +470,38 @@ func (m *mockClientStream) Trailer() metadata.MD {
 }
 
 func (m *mockClientStream) Context() context.Context {
+	if m.ctx != nil {
+		return m.ctx
+	}
 	return context.Background()
 }
 
 func TestGRPCMetricsRecording(t *testing.T) {
 	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cfg := storageConfig{
-		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: true,
-		meterProvider:          provider,
-	}
-
-	cm, _, err := initMetrics(ctx, "project-id", &cfg)
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, mr := newTestMetrics(t, true)
 
 	unaryInt, streamInt := metricsInterceptors(cm)
 
+	dpPeer := &peer.Peer{Addr: &net.TCPAddr{IP: net.ParseIP("34.126.0.10"), Port: 443}}
+	cpPeerCtx := peer.NewContext(ctx, &peer.Peer{Addr: &net.TCPAddr{IP: net.ParseIP("142.250.1.1"), Port: 443}})
+
 	invoker := func(ctx context.Context, method string, req, reply interface{}, cc *grpc.ClientConn, opts ...grpc.CallOption) error {
+		for _, o := range opts {
+			if p, ok := o.(grpc.PeerCallOption); ok {
+				*p.PeerAddr = *dpPeer
+			}
+		}
 		return status.Error(codes.NotFound, "not found")
 	}
 
-	err = unaryInt(ctx, "/google.storage.v2.Storage/GetObject", nil, nil, nil, invoker)
+	err := unaryInt(ctx, "/google.storage.v2.Storage/GetObject", nil, nil, nil, invoker)
 	if err == nil || status.Code(err) != codes.NotFound {
 		t.Errorf("unexpected unary error: %v", err)
 	}
 
 	// Test Server-Streaming call (ReadObject).
 	streamer := func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
-		return &mockClientStream{recvErr: io.EOF}, nil
+		return &mockClientStream{ctx: cpPeerCtx, recvErr: io.EOF}, nil
 	}
 
 	descRead := &grpc.StreamDesc{
@@ -506,7 +520,7 @@ func TestGRPCMetricsRecording(t *testing.T) {
 
 	// Test Client-Streaming call (WriteObject).
 	streamerWrite := func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
-		return &mockClientStream{recvErr: nil}, nil
+		return &mockClientStream{ctx: cpPeerCtx, recvErr: nil}, nil
 	}
 
 	descWrite := &grpc.StreamDesc{
@@ -529,7 +543,7 @@ func TestGRPCMetricsRecording(t *testing.T) {
 		ClientStreams: true,
 	}
 	streamerBidi := func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
-		return &mockClientStream{recvErr: nil}, nil
+		return &mockClientStream{ctx: cpPeerCtx, recvErr: nil}, nil
 	}
 	clientStreamBidi, err := streamInt(ctx, descBidi, nil, "/google.storage.v2.Storage/BidiWriteObject", streamerBidi)
 	if err != nil {
@@ -544,113 +558,121 @@ func TestGRPCMetricsRecording(t *testing.T) {
 	clientStreamBidi.(*wrappedClientStream).record(fmt.Errorf("bidi stream done: %w", io.EOF))
 
 	// Collect metrics.
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(ctx, &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
-	}
 
 	rpcDps := make(map[string]metricdata.HistogramDataPoint[float64])
 	var foundAttempts, foundErrors, foundServerDuration, foundTTFB, foundActive bool
 
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			switch m.Name {
-			case "rpc.client.call.duration":
-				hist, ok := m.Data.(metricdata.Histogram[float64])
-				if !ok {
-					t.Fatalf("expected Histogram data, got %T", m.Data)
-				}
+	for _, m := range collectMetrics(t, mr) {
+		switch m.Name {
+		case "rpc.client.call.duration":
+			hist, ok := m.Data.(metricdata.Histogram[float64])
+			if !ok {
+				t.Fatalf("expected Histogram data, got %T", m.Data)
+			}
+			for _, dp := range hist.DataPoints {
+				assertExactAttrKeys(t, m.Name, dp.Attributes,
+					"error.type", "network.path", "rpc.method", "rpc.response.status_code", "rpc.system.name", "server.address")
+				rpcDps[getHistAttr(dp, "rpc.method")] = dp
+			}
+
+		case "gcp.storage.client.attempts":
+			foundAttempts = true
+			sum, ok := m.Data.(metricdata.Sum[int64])
+			if !ok {
+				t.Fatalf("attempts: got %T, want Sum[int64]", m.Data)
+			}
+			if len(sum.DataPoints) != 3 {
+				t.Fatalf("expected 3 attempts datapoints, got %d", len(sum.DataPoints))
+			}
+			ops := make(map[string]int64)
+			statusByOp := make(map[string]string)
+			pathByOp := make(map[string]string)
+			for _, dp := range sum.DataPoints {
+				assertExactAttrKeys(t, m.Name, dp.Attributes,
+					"error.type", "gcp.storage.operation", "network.path", "rpc.response.status_code", "rpc.system.name", "server.address")
+				op := getAttr(dp, "gcp.storage.operation")
+				ops[op] += dp.Value
+				statusByOp[op] = getAttr(dp, "rpc.response.status_code")
+				pathByOp[op] = getAttr(dp, "network.path")
+			}
+			if ops["GetObject"] != 1 || ops["ReadObject"] != 1 || ops["WriteObject"] != 2 {
+				t.Errorf("unexpected attempts by gcp.storage.operation: %v", ops)
+			}
+			if statusByOp["GetObject"] != "NOT_FOUND" || statusByOp["ReadObject"] != "OK" || statusByOp["WriteObject"] != "OK" {
+				t.Errorf("unexpected rpc.response.status_code on attempts: %v", statusByOp)
+			}
+			if pathByOp["GetObject"] != networkPathDirect || pathByOp["ReadObject"] != networkPathCloud || pathByOp["WriteObject"] != networkPathCloud {
+				t.Errorf("unexpected network.path on attempts: %v", pathByOp)
+			}
+
+		case "gcp.storage.client.errors":
+			foundErrors = true
+			sum, ok := m.Data.(metricdata.Sum[int64])
+			if !ok {
+				t.Fatalf("errors: got %T, want Sum[int64]", m.Data)
+			}
+			if len(sum.DataPoints) != 1 {
+				t.Fatalf("expected 1 errors datapoint, got %d", len(sum.DataPoints))
+			}
+			assertExactAttrKeys(t, m.Name, sum.DataPoints[0].Attributes,
+				"error.type", "gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+			if got := getAttr(sum.DataPoints[0], "gcp.storage.operation"); got != "GetObject" {
+				t.Errorf("errors gcp.storage.operation = %q, want GetObject", got)
+			}
+			if got := getAttr(sum.DataPoints[0], "network.path"); got != networkPathDirect {
+				t.Errorf("errors network.path = %q, want %q", got, networkPathDirect)
+			}
+
+		case "gcp.storage.client.server.duration":
+			foundServerDuration = true
+			hist, ok := m.Data.(metricdata.Histogram[float64])
+			if ok && len(hist.DataPoints) > 0 {
+				foundVal := false
 				for _, dp := range hist.DataPoints {
 					assertExactAttrKeys(t, m.Name, dp.Attributes,
-						"error.type", "rpc.method", "rpc.response.status_code", "rpc.system.name", "server.address")
-					rpcDps[getHistAttr(dp, "rpc.method")] = dp
-				}
-
-			case "gcp.storage.client.attempts":
-				foundAttempts = true
-				sum, ok := m.Data.(metricdata.Sum[int64])
-				if !ok {
-					t.Fatalf("attempts: got %T, want Sum[int64]", m.Data)
-				}
-				if len(sum.DataPoints) != 3 {
-					t.Fatalf("expected 3 attempts datapoints, got %d", len(sum.DataPoints))
-				}
-				ops := make(map[string]int64)
-				statusByOp := make(map[string]string)
-				for _, dp := range sum.DataPoints {
-					assertExactAttrKeys(t, m.Name, dp.Attributes,
-						"error.type", "gcp.storage.operation", "rpc.response.status_code", "rpc.system.name", "server.address")
-					op := getAttr(dp, "gcp.storage.operation")
-					ops[op] += dp.Value
-					statusByOp[op] = getAttr(dp, "rpc.response.status_code")
-				}
-				if ops["GetObject"] != 1 || ops["ReadObject"] != 1 || ops["WriteObject"] != 2 {
-					t.Errorf("unexpected attempts by gcp.storage.operation: %v", ops)
-				}
-				if statusByOp["GetObject"] != "NOT_FOUND" || statusByOp["ReadObject"] != "OK" || statusByOp["WriteObject"] != "OK" {
-					t.Errorf("unexpected rpc.response.status_code on attempts: %v", statusByOp)
-				}
-
-			case "gcp.storage.client.errors":
-				foundErrors = true
-				sum, ok := m.Data.(metricdata.Sum[int64])
-				if !ok {
-					t.Fatalf("errors: got %T, want Sum[int64]", m.Data)
-				}
-				if len(sum.DataPoints) != 1 {
-					t.Fatalf("expected 1 errors datapoint, got %d", len(sum.DataPoints))
-				}
-				assertExactAttrKeys(t, m.Name, sum.DataPoints[0].Attributes,
-					"error.type", "gcp.storage.operation", "rpc.system.name", "server.address")
-				if got := getAttr(sum.DataPoints[0], "gcp.storage.operation"); got != "GetObject" {
-					t.Errorf("errors gcp.storage.operation = %q, want GetObject", got)
-				}
-
-			case "gcp.storage.client.server.duration":
-				foundServerDuration = true
-				hist, ok := m.Data.(metricdata.Histogram[float64])
-				if ok && len(hist.DataPoints) > 0 {
-					foundVal := false
-					for _, dp := range hist.DataPoints {
-						assertExactAttrKeys(t, m.Name, dp.Attributes,
-							"gcp.storage.operation", "rpc.system.name", "server.address")
-						if dp.Sum == 0.12 {
-							foundVal = true
-						}
-						if got := getHistAttr(dp, "gcp.storage.operation"); got == "" {
-							t.Errorf("expected gcp.storage.operation on server.duration")
-						}
+						"gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+					if dp.Sum == 0.12 {
+						foundVal = true
 					}
-					if !foundVal {
-						t.Errorf("expected server.duration 0.12s from stream")
+					if got := getHistAttr(dp, "gcp.storage.operation"); got == "" {
+						t.Errorf("expected gcp.storage.operation on server.duration")
 					}
-				} else {
-					t.Errorf("expected server.duration datapoints")
-				}
-
-			case "gcp.storage.client.ttfb":
-				foundTTFB = true
-				hist, ok := m.Data.(metricdata.Histogram[float64])
-				if !ok || len(hist.DataPoints) == 0 {
-					t.Fatalf("expected ttfb Histogram datapoints")
-				}
-				for _, dp := range hist.DataPoints {
-					assertExactAttrKeys(t, m.Name, dp.Attributes,
-						"gcp.storage.operation", "rpc.system.name", "server.address")
-				}
-
-			case "gcp.storage.client.request.active":
-				foundActive = true
-				sum, ok := m.Data.(metricdata.Sum[int64])
-				if !ok || len(sum.DataPoints) == 0 {
-					t.Fatalf("expected request.active Sum datapoints")
-				}
-				for _, dp := range sum.DataPoints {
-					assertExactAttrKeys(t, m.Name, dp.Attributes,
-						"gcp.storage.operation", "rpc.system.name", "server.address")
-					if dp.Value != 0 {
-						t.Errorf("request.active (%s) = %d, want 0", getAttr(dp, "gcp.storage.operation"), dp.Value)
+					if got := getHistAttr(dp, "network.path"); got != networkPathCloud {
+						t.Errorf("server.duration network.path = %q, want %q", got, networkPathCloud)
 					}
+				}
+				if !foundVal {
+					t.Errorf("expected server.duration 0.12s from stream")
+				}
+			} else {
+				t.Errorf("expected server.duration datapoints")
+			}
+
+		case "gcp.storage.client.ttfb":
+			foundTTFB = true
+			hist, ok := m.Data.(metricdata.Histogram[float64])
+			if !ok || len(hist.DataPoints) == 0 {
+				t.Fatalf("expected ttfb Histogram datapoints")
+			}
+			for _, dp := range hist.DataPoints {
+				assertExactAttrKeys(t, m.Name, dp.Attributes,
+					"gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+				if got := getHistAttr(dp, "network.path"); got != networkPathCloud {
+					t.Errorf("ttfb network.path = %q, want %q", got, networkPathCloud)
+				}
+			}
+
+		case "gcp.storage.client.request.active":
+			foundActive = true
+			sum, ok := m.Data.(metricdata.Sum[int64])
+			if !ok || len(sum.DataPoints) == 0 {
+				t.Fatalf("expected request.active Sum datapoints")
+			}
+			for _, dp := range sum.DataPoints {
+				assertExactAttrKeys(t, m.Name, dp.Attributes,
+					"gcp.storage.operation", "rpc.system.name", "server.address")
+				if dp.Value != 0 {
+					t.Errorf("request.active (%s) = %d, want 0", getAttr(dp, "gcp.storage.operation"), dp.Value)
 				}
 			}
 		}
@@ -675,11 +697,12 @@ func TestGRPCMetricsRecording(t *testing.T) {
 	for _, tc := range []struct {
 		method     string
 		wantStatus string
+		wantPath   string
 	}{
-		{method: "google.storage.v2.Storage/GetObject", wantStatus: "NOT_FOUND"},
-		{method: "google.storage.v2.Storage/ReadObject", wantStatus: "OK"},
-		{method: "google.storage.v2.Storage/WriteObject", wantStatus: "OK"},
-		{method: "google.storage.v2.Storage/BidiWriteObject", wantStatus: "OK"},
+		{method: "google.storage.v2.Storage/GetObject", wantStatus: "NOT_FOUND", wantPath: networkPathDirect},
+		{method: "google.storage.v2.Storage/ReadObject", wantStatus: "OK", wantPath: networkPathCloud},
+		{method: "google.storage.v2.Storage/WriteObject", wantStatus: "OK", wantPath: networkPathCloud},
+		{method: "google.storage.v2.Storage/BidiWriteObject", wantStatus: "OK", wantPath: networkPathCloud},
 	} {
 		dp, ok := rpcDps[tc.method]
 		if !ok {
@@ -697,6 +720,9 @@ func TestGRPCMetricsRecording(t *testing.T) {
 		}
 		if got := getHistAttr(dp, "error.type"); got != tc.wantStatus {
 			t.Errorf("%s error.type = %q, want %q", tc.method, got, tc.wantStatus)
+		}
+		if got := getHistAttr(dp, "network.path"); got != tc.wantPath {
+			t.Errorf("%s network.path = %q, want %q", tc.method, got, tc.wantPath)
 		}
 	}
 }
@@ -772,19 +798,7 @@ func (m *mockInternalWriter) Close() error {
 
 func TestStandardMetricsRecording(t *testing.T) {
 	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cfg := storageConfig{
-		enableOtelMetrics: true,
-		meterProvider:     provider,
-	}
-
-	cm, _, err := initMetrics(ctx, "project-id", &cfg)
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, mr := newTestMetrics(t, false)
 
 	// Create mock storageClient.
 	mock := &mockStorageClient{}
@@ -802,7 +816,7 @@ func TestStandardMetricsRecording(t *testing.T) {
 	mock.getObjectFn = func(ctx context.Context, params *getObjectParams, opts ...storageOption) (*ObjectAttrs, error) {
 		return &ObjectAttrs{Name: params.object}, nil
 	}
-	_, err = client.Bucket("my-bucket").Object("my-object").Attrs(ctx)
+	_, err := client.Bucket("my-bucket").Object("my-object").Attrs(ctx)
 	if err != nil {
 		t.Fatalf("Attrs: %v", err)
 	}
@@ -888,19 +902,8 @@ func TestStandardMetricsRecording(t *testing.T) {
 		t.Fatalf("mrd.Close: %v", err)
 	}
 
-	// Collect metrics.
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(ctx, &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
-	}
-
 	// Verify the metrics.
-	metricsMap := make(map[string]metricdata.Metrics)
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			metricsMap[m.Name] = m
-		}
-	}
+	metricsMap := collectMetrics(t, mr)
 
 	// Check gcp.client.request.duration.
 	if m, ok := metricsMap["gcp.client.request.duration"]; !ok {
@@ -1029,53 +1032,37 @@ func TestGetLogicalMethod(t *testing.T) {
 
 func TestOperationDuration_HTTPRPCMethodFallback(t *testing.T) {
 	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
-		enableOtelMetrics: true,
-		meterProvider:     provider,
-	})
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, mr := newTestMetrics(t, false)
 
 	// An HTTP operation without an operation span falls back to the v2-qualified
 	// rpc.method and defaultClientMethods for gcp.client.method.
 	_, record := cm.startOperation(ctx, "GetHMACKey", true)
 	record(nil)
 
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(ctx, &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
-	}
 	found := false
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			if m.Name != "gcp.client.request.duration" {
-				continue
-			}
-			found = true
-			hist, ok := m.Data.(metricdata.Histogram[float64])
-			if !ok {
-				t.Fatalf("expected Histogram data, got %T", m.Data)
-			}
-			if len(hist.DataPoints) != 1 {
-				t.Fatalf("expected 1 datapoint, got %d", len(hist.DataPoints))
-			}
-			dp := hist.DataPoints[0]
-			assertExactAttrKeys(t, m.Name, dp.Attributes,
-				"error.type", "gcp.client.method", "gcp.storage.operation", "rpc.method", "rpc.system.name", "server.address")
-			for key, want := range map[string]string{
-				"rpc.system.name":       "http",
-				"gcp.storage.operation": "GetHMACKey",
-				"gcp.client.method":     "HMACKey.Get",
-				"rpc.method":            "google.storage.v2.Storage/GetHMACKey",
-			} {
-				if got := getHistAttr(dp, key); got != want {
-					t.Errorf("%s = %q, want %q", key, got, want)
-				}
+	for _, m := range collectMetrics(t, mr) {
+		if m.Name != "gcp.client.request.duration" {
+			continue
+		}
+		found = true
+		hist, ok := m.Data.(metricdata.Histogram[float64])
+		if !ok {
+			t.Fatalf("expected Histogram data, got %T", m.Data)
+		}
+		if len(hist.DataPoints) != 1 {
+			t.Fatalf("expected 1 datapoint, got %d", len(hist.DataPoints))
+		}
+		dp := hist.DataPoints[0]
+		assertExactAttrKeys(t, m.Name, dp.Attributes,
+			"error.type", "gcp.client.method", "gcp.storage.operation", "rpc.method", "rpc.system.name", "server.address")
+		for key, want := range map[string]string{
+			"rpc.system.name":       "http",
+			"gcp.storage.operation": "GetHMACKey",
+			"gcp.client.method":     "HMACKey.Get",
+			"rpc.method":            "google.storage.v2.Storage/GetHMACKey",
+		} {
+			if got := getHistAttr(dp, key); got != want {
+				t.Errorf("%s = %q, want %q", key, got, want)
 			}
 		}
 	}
@@ -1091,17 +1078,7 @@ func TestRecordTTFB_MetadataOnly(t *testing.T) {
 	} {
 		t.Run(method, func(t *testing.T) {
 			ctx := context.Background()
-			mr := sdkmetric.NewManualReader()
-			provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-			defer provider.Shutdown(ctx)
-
-			cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
-				enableOtelMetrics: true,
-				meterProvider:     provider,
-			})
-			if err != nil {
-				t.Fatalf("initMetrics: %v", err)
-			}
+			cm, mr := newTestMetrics(t, false)
 
 			w := &wrappedClientStream{
 				metrics:   cm,
@@ -1117,25 +1094,19 @@ func TestRecordTTFB_MetadataOnly(t *testing.T) {
 				t.Errorf("maybeRecordTTFB did not trigger TTFB for metadata-only ReadObjectResponse")
 			}
 
-			var rm metricdata.ResourceMetrics
-			if err := mr.Collect(ctx, &rm); err != nil {
-				t.Fatalf("Collect: %v", err)
-			}
 			foundTTFB := false
-			for _, sm := range rm.ScopeMetrics {
-				for _, m := range sm.Metrics {
-					if m.Name == "gcp.storage.client.ttfb" {
-						hist, ok := m.Data.(metricdata.Histogram[float64])
-						if !ok {
-							t.Fatalf("ttfb: got %T, want Histogram[float64]", m.Data)
-						}
-						if len(hist.DataPoints) == 1 {
-							foundTTFB = true
-							assertExactAttrKeys(t, m.Name, hist.DataPoints[0].Attributes,
-								"gcp.storage.operation", "rpc.system.name", "server.address")
-							if got := getHistAttr(hist.DataPoints[0], "gcp.storage.operation"); got != "ReadObject" {
-								t.Errorf("ttfb gcp.storage.operation = %q, want ReadObject", got)
-							}
+			for _, m := range collectMetrics(t, mr) {
+				if m.Name == "gcp.storage.client.ttfb" {
+					hist, ok := m.Data.(metricdata.Histogram[float64])
+					if !ok {
+						t.Fatalf("ttfb: got %T, want Histogram[float64]", m.Data)
+					}
+					if len(hist.DataPoints) == 1 {
+						foundTTFB = true
+						assertExactAttrKeys(t, m.Name, hist.DataPoints[0].Attributes,
+							"gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+						if got := getHistAttr(hist.DataPoints[0], "gcp.storage.operation"); got != "ReadObject" {
+							t.Errorf("ttfb gcp.storage.operation = %q, want ReadObject", got)
 						}
 					}
 				}
@@ -1186,15 +1157,9 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 
 	collectTTFB := func(t *testing.T, ctx context.Context, mr *sdkmetric.ManualReader) []metricdata.HistogramDataPoint[float64] {
 		t.Helper()
-		var rm metricdata.ResourceMetrics
-		if err := mr.Collect(ctx, &rm); err != nil {
-			t.Fatalf("Collect: %v", err)
-		}
-		for _, sm := range rm.ScopeMetrics {
-			for _, m := range sm.Metrics {
-				if m.Name == "gcp.storage.client.ttfb" {
-					return m.Data.(metricdata.Histogram[float64]).DataPoints
-				}
+		for _, m := range collectMetrics(t, mr) {
+			if m.Name == "gcp.storage.client.ttfb" {
+				return m.Data.(metricdata.Histogram[float64]).DataPoints
 			}
 		}
 		return nil
@@ -1893,17 +1858,7 @@ func TestComputeErrorType(t *testing.T) {
 
 func TestExecuteWithReadStallTimeout_RecordsTimeoutMetric(t *testing.T) {
 	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
-		enableOtelMetrics: true,
-		meterProvider:     provider,
-	})
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, mr := newTestMetrics(t, false)
 
 	unblock := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1937,32 +1892,29 @@ func TestExecuteWithReadStallTimeout_RecordsTimeoutMetric(t *testing.T) {
 		t.Fatalf("executeWithReadStallTimeout err = %v, want context.DeadlineExceeded", err)
 	}
 
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(ctx, &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
-	}
 	seen := make(map[string]bool)
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			switch m.Name {
-			case "gcp.storage.client.attempts", "gcp.storage.client.errors":
-				seen[m.Name] = true
-				dps := m.Data.(metricdata.Sum[int64]).DataPoints
-				if len(dps) != 1 {
-					t.Fatalf("%s: got %d data points, want 1", m.Name, len(dps))
-				}
-				if got := getAttr(dps[0], "error.type"); got != "TIMEOUT" {
-					t.Errorf("%s error.type = %q, want TIMEOUT", m.Name, got)
-				}
-			case "http.client.request.duration":
-				seen[m.Name] = true
-				dps := m.Data.(metricdata.Histogram[float64]).DataPoints
-				if len(dps) != 1 {
-					t.Fatalf("%s: got %d data points, want 1", m.Name, len(dps))
-				}
-				if got := getHistAttr(dps[0], "error.type"); got != "TIMEOUT" {
-					t.Errorf("%s error.type = %q, want TIMEOUT", m.Name, got)
-				}
+	for _, m := range collectMetrics(t, mr) {
+		switch m.Name {
+		case "gcp.storage.client.attempts", "gcp.storage.client.errors":
+			seen[m.Name] = true
+			dps := m.Data.(metricdata.Sum[int64]).DataPoints
+			if len(dps) != 1 {
+				t.Fatalf("%s: got %d data points, want 1", m.Name, len(dps))
+			}
+			if got := getAttr(dps[0], "error.type"); got != "TIMEOUT" {
+				t.Errorf("%s error.type = %q, want TIMEOUT", m.Name, got)
+			}
+			if got := getAttr(dps[0], "network.path"); got != networkPathCloud {
+				t.Errorf("%s network.path = %q, want %q", m.Name, got, networkPathCloud)
+			}
+		case "http.client.request.duration":
+			seen[m.Name] = true
+			dps := m.Data.(metricdata.Histogram[float64]).DataPoints
+			if len(dps) != 1 {
+				t.Fatalf("%s: got %d data points, want 1", m.Name, len(dps))
+			}
+			if got := getHistAttr(dps[0], "error.type"); got != "TIMEOUT" {
+				t.Errorf("%s error.type = %q, want TIMEOUT", m.Name, got)
 			}
 		}
 	}
@@ -2023,62 +1975,117 @@ func TestStripPort(t *testing.T) {
 
 func TestGRPCMetricsStatsHandler(t *testing.T) {
 	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
+	cm, mr := newTestMetrics(t, true)
 
-	cfg := storageConfig{
-		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: true,
-		meterProvider:          provider,
+	var dialTimes sync.Map
+	localAddr := &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 50000}
+	remoteAddr := &net.TCPAddr{IP: net.IPv4(34, 126, 10, 53), Port: 443}
+	connKey := dialConnKey(localAddr, remoteAddr)
+	dialTimes.Store(connKey, dialInfo{
+		doneTime:    time.Now().Add(-5 * time.Millisecond),
+		host:        "storage.googleapis.com",
+		networkPath: networkPathOfAddr(remoteAddr),
+	})
+
+	h := &grpcMetricsStatsHandler{metrics: cm, dialTimes: &dialTimes}
+	connCtx := h.TagConn(ctx, &stats.ConnTagInfo{LocalAddr: localAddr, RemoteAddr: remoteAddr})
+	if _, ok := dialTimes.Load(connKey); ok {
+		t.Errorf("expected TagConn to delete dialTimes entry")
 	}
+	h.HandleConn(connCtx, &stats.ConnBegin{})
 
-	cm, _, err := initMetrics(ctx, "project-id", &cfg)
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
+	var foundTLS bool
+	for _, m := range collectMetrics(t, mr) {
+		if m.Name == "gcp.storage.client.network.tls.handshake.duration" {
+			foundTLS = true
+			dps := m.Data.(metricdata.Histogram[float64]).DataPoints
+			if len(dps) != 1 {
+				t.Fatalf("tls.handshake.duration datapoints = %d, want 1", len(dps))
+			}
+			assertExactAttrKeys(t, m.Name, dps[0].Attributes,
+				"network.path", "rpc.system.name", "server.address")
+			if got := getHistAttr(dps[0], "network.path"); got != networkPathDirect {
+				t.Errorf("tls.handshake.duration network.path = %q, want %q", got, networkPathDirect)
+			}
+		}
 	}
+	if !foundTLS {
+		t.Errorf("expected gcp.storage.client.network.tls.handshake.duration to be recorded")
+	}
+}
 
-	h := &grpcMetricsStatsHandler{metrics: cm}
+func TestCountingConn(t *testing.T) {
+	cm, mr := newTestMetrics(t, true)
 
-	// Mock TagRPC
-	info := &stats.RPCTagInfo{FullMethodName: "/google.storage.v2.Storage/ReadObject"}
-	ctx = h.TagRPC(ctx, info)
+	// Test countingConn records socket-level gcp.storage.client.network.io with
+	// network.path and invokes onClose once to clean up dialTimes.
+	c1, c2 := net.Pipe()
+	defer c2.Close()
 
-	// Mock InPayload
-	h.HandleRPC(ctx, &stats.InPayload{WireLength: 1024})
-	// Mock OutPayload
-	h.HandleRPC(ctx, &stats.OutPayload{WireLength: 512})
+	var dialTimes sync.Map
+	dialTimes.Store("local-1", dialInfo{doneTime: time.Now(), host: "storage.googleapis.com"})
+	var closeCalls int
+	cc := newCountingConn(c1, cm.networkIO, "storage.googleapis.com", networkPathDirect, func() {
+		closeCalls++
+		dialTimes.Delete("local-1")
+	})
 
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(ctx, &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
+	done := make(chan error, 1)
+	go func() {
+		buf := make([]byte, 16)
+		if _, err := cc.Read(buf); err != nil {
+			done <- err
+			return
+		}
+		_, err := cc.Write([]byte("ping"))
+		done <- err
+	}()
+	if _, err := c2.Write([]byte("0123456789abcdef")); err != nil {
+		t.Fatalf("pipe write: %v", err)
+	}
+	reply := make([]byte, 4)
+	if _, err := io.ReadFull(c2, reply); err != nil {
+		t.Fatalf("pipe read: %v", err)
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("countingConn I/O: %v", err)
+	}
+	if err := cc.Close(); err != nil {
+		t.Fatalf("countingConn.Close: %v", err)
+	}
+	_ = cc.Close()
+	if closeCalls != 1 {
+		t.Errorf("onClose called %d times, want 1", closeCalls)
+	}
+	if _, ok := dialTimes.Load("local-1"); ok {
+		t.Errorf("expected countingConn.Close to delete dialTimes entry")
 	}
 
 	var ingress, egress int64
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			if m.Name == "gcp.storage.client.network.bytes.received" {
-				sum := m.Data.(metricdata.Sum[int64])
-				ingress = sum.DataPoints[0].Value
-				if getAttr(sum.DataPoints[0], "rpc.method") != "ReadObject" {
-					t.Errorf("expected rpc.method ReadObject")
+	for _, m := range collectMetrics(t, mr) {
+		if m.Name == "gcp.storage.client.network.io" {
+			sum := m.Data.(metricdata.Sum[int64])
+			for _, dp := range sum.DataPoints {
+				assertExactAttrKeys(t, m.Name, dp.Attributes,
+					"network.io.direction", "network.path", "rpc.system.name", "server.address")
+				if got := getAttr(dp, "network.path"); got != networkPathDirect {
+					t.Errorf("network.path = %q, want %q", got, networkPathDirect)
 				}
-			}
-			if m.Name == "gcp.storage.client.network.bytes.sent" {
-				sum := m.Data.(metricdata.Sum[int64])
-				egress = sum.DataPoints[0].Value
-				if getAttr(sum.DataPoints[0], "rpc.method") != "ReadObject" {
-					t.Errorf("expected rpc.method ReadObject")
+				switch getAttr(dp, "network.io.direction") {
+				case networkIOReceive:
+					ingress += dp.Value
+				case networkIOTransmit:
+					egress += dp.Value
 				}
 			}
 		}
 	}
 
-	if ingress != 1024 {
-		t.Errorf("expected ingress 1024, got %v", ingress)
+	if ingress != 16 {
+		t.Errorf("expected ingress 16, got %v", ingress)
 	}
-	if egress != 512 {
-		t.Errorf("expected egress 512, got %v", egress)
+	if egress != 4 {
+		t.Errorf("expected egress 4, got %v", egress)
 	}
 }
 
@@ -2115,20 +2122,7 @@ func getHistAttr(dp metricdata.HistogramDataPoint[float64], key string) string {
 
 func TestRecordCredentialRefreshDuration(t *testing.T) {
 	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cfg := storageConfig{
-		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: true,
-		meterProvider:          provider,
-	}
-
-	cm, _, err := initMetrics(ctx, "project-id", &cfg)
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, mr := newTestMetrics(t, true)
 
 	tok1 := &auth.Token{Value: "tok-1", Expiry: time.Unix(1000, 0)}
 	tok2 := &auth.Token{Value: "tok-2", Expiry: time.Unix(2000, 0)}
@@ -2157,28 +2151,21 @@ func TestRecordCredentialRefreshDuration(t *testing.T) {
 		_, _ = creds.TokenProvider.Token(ctx)
 	}
 
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(ctx, &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
-	}
-
 	found := false
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			if m.Name == "gcp.storage.client.auth.credential_refresh.duration" {
-				found = true
-				hist := m.Data.(metricdata.Histogram[float64])
-				byType := make(map[string]metricdata.HistogramDataPoint[float64])
-				for _, dp := range hist.DataPoints {
-					byType[getHistAttr(dp, "error.type")] = dp
-				}
-				if dp, ok := byType["OK"]; !ok || dp.Count != 2 {
-					t.Errorf("expected 2 OK datapoints (initial + rotated token, excluding cache hit), got %+v", dp)
-				}
-				for _, wantType := range []string{"AUTHENTICATION_ERROR", "TIMEOUT", "CANCELLED"} {
-					if dp, ok := byType[wantType]; !ok || dp.Count != 1 {
-						t.Errorf("missing or unexpected %s datapoint: %+v", wantType, dp)
-					}
+	for _, m := range collectMetrics(t, mr) {
+		if m.Name == "gcp.storage.client.auth.credential_refresh.duration" {
+			found = true
+			hist := m.Data.(metricdata.Histogram[float64])
+			byType := make(map[string]metricdata.HistogramDataPoint[float64])
+			for _, dp := range hist.DataPoints {
+				byType[getHistAttr(dp, "error.type")] = dp
+			}
+			if dp, ok := byType["OK"]; !ok || dp.Count != 2 {
+				t.Errorf("expected 2 OK datapoints (initial + rotated token, excluding cache hit), got %+v", dp)
+			}
+			for _, wantType := range []string{"AUTHENTICATION_ERROR", "TIMEOUT", "CANCELLED"} {
+				if dp, ok := byType[wantType]; !ok || dp.Count != 1 {
+					t.Errorf("missing or unexpected %s datapoint: %+v", wantType, dp)
 				}
 			}
 		}
@@ -2322,19 +2309,13 @@ func TestNewClient_DebugMetricsOnly(t *testing.T) {
 				t.Fatalf("Attrs: %v", err)
 			}
 
-			var rm metricdata.ResourceMetrics
-			if err := mr.Collect(ctx, &rm); err != nil {
-				t.Fatalf("Collect: %v", err)
-			}
 			seen := make(map[string]uint64)
-			for _, sm := range rm.ScopeMetrics {
-				for _, m := range sm.Metrics {
-					if standard[m.Name] {
-						t.Errorf("standard metric %s emitted with only debug metrics enabled", m.Name)
-					}
-					if hist, ok := m.Data.(metricdata.Histogram[float64]); ok && len(hist.DataPoints) > 0 {
-						seen[m.Name] = hist.DataPoints[0].Count
-					}
+			for _, m := range collectMetrics(t, mr) {
+				if standard[m.Name] {
+					t.Errorf("standard metric %s emitted with only debug metrics enabled", m.Name)
+				}
+				if hist, ok := m.Data.(metricdata.Histogram[float64]); ok && len(hist.DataPoints) > 0 {
+					seen[m.Name] = hist.DataPoints[0].Count
 				}
 			}
 			for _, name := range tc.wantDebug {
@@ -2385,7 +2366,7 @@ func TestRecordStallDuration_BidiWriteObject(t *testing.T) {
 			name: "gRPC BidiWriteObject with DirectPath OutHeader",
 			run: func(ctx context.Context, cm *clientMetrics) {
 				dpCtx, _ := cm.startOperation(ctx, "WriteObject", false)
-				(&grpcMetricsStatsHandler{metrics: cm, host: "storage.googleapis.com"}).HandleRPC(dpCtx, &stats.OutHeader{RemoteAddr: dpAddr})
+				(&grpcMetricsStatsHandler{metrics: cm}).HandleRPC(dpCtx, &stats.OutHeader{RemoteAddr: dpAddr})
 				cm.recordStallDuration(dpCtx, 2*time.Second, rpcBidiWriteObject, "grpc", "storage.googleapis.com")
 			},
 			wantSystem: "grpc", wantOperation: "WriteObject", wantMethod: "google.storage.v2.Storage/BidiWriteObject", wantPath: "directpath", wantSum: 2.0,
@@ -2394,7 +2375,7 @@ func TestRecordStallDuration_BidiWriteObject(t *testing.T) {
 			name: "gRPC StartResumableWrite with CloudPath OutHeader",
 			run: func(ctx context.Context, cm *clientMetrics) {
 				cpCtx, _ := cm.startOperation(ctx, "WriteObject", false)
-				(&grpcMetricsStatsHandler{metrics: cm, host: "storage.googleapis.com"}).HandleRPC(cpCtx, &stats.OutHeader{RemoteAddr: cpAddr})
+				(&grpcMetricsStatsHandler{metrics: cm}).HandleRPC(cpCtx, &stats.OutHeader{RemoteAddr: cpAddr})
 				cm.recordStallDuration(cpCtx, 1500*time.Millisecond, rpcStartResumableWrite, "grpc", "storage.googleapis.com")
 			},
 			wantSystem: "grpc", wantOperation: "WriteObject", wantMethod: "google.storage.v2.Storage/StartResumableWrite", wantPath: "cloudpath", wantSum: 1.5,
@@ -2418,49 +2399,32 @@ func TestRecordStallDuration_BidiWriteObject(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := context.Background()
-			mr := sdkmetric.NewManualReader()
-			provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-			defer provider.Shutdown(ctx)
-
-			cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
-				enableOtelMetrics:      true,
-				enableOtelDebugMetrics: true,
-				meterProvider:          provider,
-			})
-			if err != nil {
-				t.Fatalf("initMetrics: %v", err)
-			}
+			cm, mr := newTestMetrics(t, true)
 			tc.run(ctx, cm)
 
-			var rm metricdata.ResourceMetrics
-			if err := mr.Collect(ctx, &rm); err != nil {
-				t.Fatalf("Collect: %v", err)
-			}
 			var found bool
-			for _, sm := range rm.ScopeMetrics {
-				for _, m := range sm.Metrics {
-					if m.Name != "gcp.storage.client.stall.duration" {
-						continue
-					}
-					found = true
-					dps := m.Data.(metricdata.Histogram[float64]).DataPoints
-					if len(dps) != 1 {
-						t.Fatalf("got %d data points, want 1", len(dps))
-					}
-					dp := dps[0]
-					if dp.Sum != tc.wantSum {
-						t.Errorf("sum = %v, want %v", dp.Sum, tc.wantSum)
-					}
-					for k, want := range map[string]string{
-						"rpc.system.name":       tc.wantSystem,
-						"gcp.storage.operation": tc.wantOperation,
-						"rpc.method":            tc.wantMethod,
-						"network.path":          tc.wantPath,
-						"server.address":        "storage.googleapis.com",
-					} {
-						if got := getHistAttr(dp, k); got != want {
-							t.Errorf("%s = %q, want %q", k, got, want)
-						}
+			for _, m := range collectMetrics(t, mr) {
+				if m.Name != "gcp.storage.client.stall.duration" {
+					continue
+				}
+				found = true
+				dps := m.Data.(metricdata.Histogram[float64]).DataPoints
+				if len(dps) != 1 {
+					t.Fatalf("got %d data points, want 1", len(dps))
+				}
+				dp := dps[0]
+				if dp.Sum != tc.wantSum {
+					t.Errorf("sum = %v, want %v", dp.Sum, tc.wantSum)
+				}
+				for k, want := range map[string]string{
+					"rpc.system.name":       tc.wantSystem,
+					"gcp.storage.operation": tc.wantOperation,
+					"rpc.method":            tc.wantMethod,
+					"network.path":          tc.wantPath,
+					"server.address":        "storage.googleapis.com",
+				} {
+					if got := getHistAttr(dp, k); got != want {
+						t.Errorf("%s = %q, want %q", k, got, want)
 					}
 				}
 			}
@@ -2473,18 +2437,7 @@ func TestRecordStallDuration_BidiWriteObject(t *testing.T) {
 
 func TestGRPCNetworkMetricsDialOptions_DNSLookup(t *testing.T) {
 	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
-		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: true,
-		meterProvider:          provider,
-	})
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, mr := newTestMetrics(t, true)
 
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -2511,7 +2464,7 @@ func TestGRPCNetworkMetricsDialOptions_DNSLookup(t *testing.T) {
 	currentTime := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	dnsNow = func() time.Time { return currentTime }
 
-	dialOpts := append(grpcNetworkMetricsRawDialOptions("storage.us-central1.rep.googleapis.com:443", cm), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	dialOpts := append(grpcNetworkMetricsRawDialOptions("storage.us-central1.rep.googleapis.com:443", cm, nil), grpc.WithTransportCredentials(insecure.NewCredentials()))
 
 	dialOnce := func() {
 		conn, err := grpc.NewClient("passthrough:///"+lis.Addr().String(), dialOpts...)
@@ -2532,17 +2485,11 @@ func TestGRPCNetworkMetricsDialOptions_DNSLookup(t *testing.T) {
 	waitDNSCount := func(want uint64) metricdata.HistogramDataPoint[float64] {
 		deadline := time.Now().Add(2 * time.Second)
 		for {
-			var rm metricdata.ResourceMetrics
-			if err := mr.Collect(ctx, &rm); err != nil {
-				t.Fatalf("Collect: %v", err)
-			}
-			for _, sm := range rm.ScopeMetrics {
-				for _, m := range sm.Metrics {
-					if m.Name == "gcp.storage.client.network.dns.lookup.duration" {
-						dps := m.Data.(metricdata.Histogram[float64]).DataPoints
-						if len(dps) == 1 && dps[0].Count == want {
-							return dps[0]
-						}
+			for _, m := range collectMetrics(t, mr) {
+				if m.Name == "gcp.storage.client.network.dns.lookup.duration" {
+					dps := m.Data.(metricdata.Histogram[float64]).DataPoints
+					if len(dps) == 1 && dps[0].Count == want {
+						return dps[0]
 					}
 				}
 			}
@@ -2571,6 +2518,32 @@ func TestGRPCNetworkMetricsDialOptions_DNSLookup(t *testing.T) {
 		if got := getHistAttr(dp, k); got != want {
 			t.Errorf("%s = %q, want %q", k, got, want)
 		}
+	}
+
+	var foundTCP, foundIO bool
+	for _, m := range collectMetrics(t, mr) {
+		switch m.Name {
+		case "gcp.storage.client.network.tcp.connect.duration":
+			foundTCP = true
+			for _, tdp := range m.Data.(metricdata.Histogram[float64]).DataPoints {
+				if got := getHistAttr(tdp, "network.path"); got != networkPathCloud {
+					t.Errorf("tcp.connect.duration network.path = %q, want %q", got, networkPathCloud)
+				}
+			}
+		case "gcp.storage.client.network.io":
+			foundIO = true
+			for _, idp := range m.Data.(metricdata.Sum[int64]).DataPoints {
+				if got := getAttr(idp, "network.path"); got != networkPathCloud {
+					t.Errorf("network.io network.path = %q, want %q", got, networkPathCloud)
+				}
+			}
+		}
+	}
+	if !foundTCP {
+		t.Errorf("expected gcp.storage.client.network.tcp.connect.duration to be recorded")
+	}
+	if !foundIO {
+		t.Errorf("expected gcp.storage.client.network.io to be recorded through dialer")
 	}
 }
 
@@ -2627,19 +2600,7 @@ func TestMetricBaseLabels(t *testing.T) {
 }
 
 func TestInitMetrics_StandardTier(t *testing.T) {
-	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
-		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: false,
-		meterProvider:          provider,
-	})
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, _ := newTestMetrics(t, false)
 	if cm.serverUnreached == nil {
 		t.Fatalf("expected server.unreached instrument to be initialized under standard metrics")
 	}
@@ -2647,14 +2608,7 @@ func TestInitMetrics_StandardTier(t *testing.T) {
 		t.Errorf("expected server.duration to remain disabled when debug metrics are off")
 	}
 
-	cmDebug, _, err := initMetrics(ctx, "project-id", &storageConfig{
-		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: true,
-		meterProvider:          provider,
-	})
-	if err != nil {
-		t.Fatalf("initMetrics(debug): %v", err)
-	}
+	cmDebug, _ := newTestMetrics(t, true)
 	if cmDebug.serverUnreached == nil || cmDebug.serverDuration == nil {
 		t.Fatalf("expected both server.unreached and server.duration to be initialized when debug metrics are on")
 	}
@@ -2666,37 +2620,34 @@ func TestRecordServerMetrics(t *testing.T) {
 	trailerWithStats := metadata.Pairs("grpc-server-stats-bin", string(statsBuf[:]))
 	dpPeer := &peer.Peer{Addr: &net.TCPAddr{IP: net.ParseIP("34.126.0.10"), Port: 443}}
 	cpPeer := &peer.Peer{Addr: &net.TCPAddr{IP: net.ParseIP("142.250.1.1"), Port: 443}}
-	rpcAttrs := metric.WithAttributes(
-		attribute.String("gcp.storage.operation", "GetObject"),
-		attribute.String("rpc.system.name", "grpc"),
-		attribute.String("server.address", "storage.googleapis.com"),
-	)
 
 	httpRespWithUploadID := &http.Response{Header: make(http.Header)}
 	httpRespWithUploadID.Header.Set(uploadIDHeader, "upload-123")
 	httpRespWithUploadID.Header.Set("X-Goog-Gfe-Service-Time", "bad-float")
 
 	for _, tc := range []struct {
-		name          string
-		debug         bool
-		run           func(ctx context.Context, cm *clientMetrics)
-		wantUnreached int64
-		wantDuration  float64
+		name            string
+		debug           bool
+		run             func(ctx context.Context, cm *clientMetrics)
+		wantUnreached   int64
+		wantDuration    float64
+		wantNetworkPath string
 	}{
 		{
 			name:  "DirectPath with grpc-server-stats-bin",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, trailerWithStats, nil, "GetObject", "storage.googleapis.com", rpcAttrs, dpPeer)
+				cm.recordServerMetrics(ctx, nil, trailerWithStats, nil, "GetObject", "storage.googleapis.com", dpPeer)
 			},
-			wantUnreached: 0,
-			wantDuration:  0.042,
+			wantUnreached:   0,
+			wantDuration:    0.042,
+			wantNetworkPath: networkPathDirect,
 		},
 		{
 			name:  "DirectPath success without headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, nil, "GetObject", "storage.googleapis.com", rpcAttrs, dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, nil, "GetObject", "storage.googleapis.com", dpPeer)
 			},
 			wantUnreached: 0,
 		},
@@ -2704,15 +2655,16 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath pre-response connection error",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", rpcAttrs, dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", dpPeer)
 			},
-			wantUnreached: 1,
+			wantUnreached:   1,
+			wantNetworkPath: networkPathDirect,
 		},
 		{
 			name:  "DirectPath ambiguous client timeout",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", rpcAttrs, dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", dpPeer)
 			},
 			wantUnreached: 0,
 		},
@@ -2720,7 +2672,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath unavailable without metadata skipped as ambiguous",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.Unavailable, "transport is closing"), "GetObject", "storage.googleapis.com", rpcAttrs, dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.Unavailable, "transport is closing"), "GetObject", "storage.googleapis.com", dpPeer)
 			},
 			wantUnreached: 0,
 		},
@@ -2728,7 +2680,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath ambiguous client timeout",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", rpcAttrs, cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", cpPeer)
 			},
 			wantUnreached: 0,
 		},
@@ -2736,7 +2688,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath service deadline exceeded",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "Deadline exceeded."), "GetObject", "storage.googleapis.com", rpcAttrs, cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "Deadline exceeded."), "GetObject", "storage.googleapis.com", cpPeer)
 			},
 			wantUnreached: 0,
 		},
@@ -2744,7 +2696,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath with upload ID and malformed GFE/stats headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, metadata.Pairs(uploadIDHeader, "abc", "x-goog-gfe-service-time", "not-a-number"), metadata.Pairs("grpc-server-stats-bin", "short"), nil, "GetObject", "storage.googleapis.com", rpcAttrs, cpPeer)
+				cm.recordServerMetrics(ctx, metadata.Pairs(uploadIDHeader, "abc", "x-goog-gfe-service-time", "not-a-number"), metadata.Pairs("grpc-server-stats-bin", "short"), nil, "GetObject", "storage.googleapis.com", cpPeer)
 			},
 			wantUnreached: 0,
 		},
@@ -2752,15 +2704,25 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath failure without headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", rpcAttrs, cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", cpPeer)
 			},
-			wantUnreached: 1,
+			wantUnreached:   1,
+			wantNetworkPath: networkPathCloud,
+		},
+		{
+			name:  "Nil peer failure without headers",
+			debug: true,
+			run: func(ctx context.Context, cm *clientMetrics) {
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", nil)
+			},
+			wantUnreached:   1,
+			wantNetworkPath: networkPathUnknown,
 		},
 		{
 			name:  "HTTP with upload ID and malformed GFE header",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordHTTPServerMetrics(ctx, httpRespWithUploadID, "GetObject", "storage.googleapis.com", "OK", rpcAttrs)
+				cm.recordHTTPServerMetrics(ctx, httpRespWithUploadID, "GetObject", "storage.googleapis.com", "OK")
 			},
 			wantUnreached: 0,
 		},
@@ -2768,71 +2730,69 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "HTTP response without headers and debug off",
 			debug: false,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordHTTPServerMetrics(ctx, &http.Response{Header: make(http.Header)}, "GetObject", "storage.googleapis.com", "UNAVAILABLE", nil)
+				cm.recordHTTPServerMetrics(ctx, &http.Response{Header: make(http.Header)}, "GetObject", "storage.googleapis.com", "UNAVAILABLE")
 			},
-			wantUnreached: 1,
+			wantUnreached:   1,
+			wantNetworkPath: networkPathCloud,
 		},
 		{
 			name:  "HTTP 504 response without GFE headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordHTTPServerMetrics(ctx, &http.Response{StatusCode: http.StatusGatewayTimeout, Header: make(http.Header)}, "GetObject", "storage.googleapis.com", "DEADLINE_EXCEEDED", rpcAttrs)
+				cm.recordHTTPServerMetrics(ctx, &http.Response{StatusCode: http.StatusGatewayTimeout, Header: make(http.Header)}, "GetObject", "storage.googleapis.com", "DEADLINE_EXCEEDED")
 			},
-			wantUnreached: 1,
+			wantUnreached:   1,
+			wantNetworkPath: networkPathCloud,
 		},
 		{
 			name:  "HTTP nil response connection error",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordHTTPServerMetrics(ctx, nil, "GetObject", "storage.googleapis.com", "CONNECTION_ERROR", rpcAttrs)
+				cm.recordHTTPServerMetrics(ctx, nil, "GetObject", "storage.googleapis.com", "CONNECTION_ERROR")
 			},
-			wantUnreached: 1,
+			wantUnreached:   1,
+			wantNetworkPath: networkPathCloud,
 		},
 		{
 			name:  "HTTP nil response ambiguous client cancel",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordHTTPServerMetrics(ctx, nil, "GetObject", "storage.googleapis.com", "CANCELLED", rpcAttrs)
+				cm.recordHTTPServerMetrics(ctx, nil, "GetObject", "storage.googleapis.com", "CANCELLED")
 			},
 			wantUnreached: 0,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := context.Background()
-			mr := sdkmetric.NewManualReader()
-			provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-			defer provider.Shutdown(ctx)
-
-			cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
-				enableOtelMetrics:      true,
-				enableOtelDebugMetrics: tc.debug,
-				meterProvider:          provider,
-			})
-			if err != nil {
-				t.Fatalf("initMetrics: %v", err)
-			}
+			cm, mr := newTestMetrics(t, tc.debug)
 			tc.run(ctx, cm)
 
-			var rm metricdata.ResourceMetrics
-			if err := mr.Collect(ctx, &rm); err != nil {
-				t.Fatalf("Collect: %v", err)
-			}
 			var gotUnreached int64
 			var gotDuration float64
 			var gotDurationCount uint64
-			for _, sm := range rm.ScopeMetrics {
-				for _, m := range sm.Metrics {
-					if m.Name == "gcp.storage.client.server.unreached" {
-						for _, dp := range m.Data.(metricdata.Sum[int64]).DataPoints {
-							assertExactAttrKeys(t, m.Name, dp.Attributes,
-								"error.type", "gcp.storage.operation", "rpc.system.name", "server.address")
-							gotUnreached += dp.Value
+			for _, m := range collectMetrics(t, mr) {
+				if m.Name == "gcp.storage.client.server.unreached" {
+					for _, dp := range m.Data.(metricdata.Sum[int64]).DataPoints {
+						gotUnreached += dp.Value
+						assertExactAttrKeys(t, m.Name, dp.Attributes,
+							"error.type", "gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+						if tc.wantNetworkPath != "" {
+							if got := getAttr(dp, "network.path"); got != tc.wantNetworkPath {
+								t.Errorf("server.unreached network.path = %q, want %q", got, tc.wantNetworkPath)
+							}
 						}
 					}
-					if m.Name == "gcp.storage.client.server.duration" {
-						for _, dp := range m.Data.(metricdata.Histogram[float64]).DataPoints {
-							gotDurationCount += dp.Count
-							gotDuration += dp.Sum
+				}
+				if m.Name == "gcp.storage.client.server.duration" {
+					for _, dp := range m.Data.(metricdata.Histogram[float64]).DataPoints {
+						gotDurationCount += dp.Count
+						gotDuration += dp.Sum
+						assertExactAttrKeys(t, m.Name, dp.Attributes,
+							"gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+						if tc.wantNetworkPath != "" {
+							if got := getHistAttr(dp, "network.path"); got != tc.wantNetworkPath {
+								t.Errorf("server.duration network.path = %q, want %q", got, tc.wantNetworkPath)
+							}
 						}
 					}
 				}
@@ -2852,33 +2812,16 @@ func TestRecordServerMetrics(t *testing.T) {
 
 func TestMetricUnits(t *testing.T) {
 	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
-		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: true,
-		meterProvider:          provider,
-	})
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, mr := newTestMetrics(t, true)
 	cm.operations.Add(ctx, 1)
 	cm.attempts.Add(ctx, 1)
 	cm.errors.Add(ctx, 1)
 	cm.serverUnreached.Add(ctx, 1)
 	cm.activeRequests.Add(ctx, 1)
 
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(ctx, &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
-	}
 	units := make(map[string]string)
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			units[m.Name] = m.Unit
-		}
+	for _, m := range collectMetrics(t, mr) {
+		units[m.Name] = m.Unit
 	}
 	for name, wantUnit := range map[string]string{
 		"gcp.storage.client.operations":       "{operation}",
@@ -3060,20 +3003,7 @@ func TestNewClient_PreservesDefaultHTTPMonitoringOptions(t *testing.T) {
 }
 
 func TestGRPCNetworkMetricsDialOptionsRespectsProxy(t *testing.T) {
-	ctx := context.Background()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	defer provider.Shutdown(ctx)
-
-	cfg := storageConfig{
-		enableOtelMetrics:      true,
-		enableOtelDebugMetrics: true,
-		meterProvider:          provider,
-	}
-	cm, _, err := initMetrics(ctx, "project-id", &cfg)
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
+	cm, _ := newTestMetrics(t, true)
 
 	tests := []struct {
 		name       string
@@ -3166,7 +3096,7 @@ func TestGRPCNetworkMetricsDialOptionsRespectsProxy(t *testing.T) {
 			t.Setenv("NO_PROXY", tc.noProxy)
 			t.Setenv("no_proxy", tc.noProxyLow)
 
-			got := grpcNetworkMetricsRawDialOptions(tc.target, cm)
+			got := grpcNetworkMetricsRawDialOptions(tc.target, cm, nil)
 			if len(got) != tc.wantOpts {
 				t.Fatalf("grpcNetworkMetricsRawDialOptions(%q): got %d dial options, want %d", tc.target, len(got), tc.wantOpts)
 			}
@@ -3228,5 +3158,51 @@ func TestGRPCClientCustomDialerPrecedenceWithDebugMetrics(t *testing.T) {
 
 	if !customDialerCalled.Load() {
 		t.Fatal("caller-supplied grpc.WithContextDialer was not invoked; metrics dialer overrode it")
+	}
+}
+
+type stringAddr string
+
+func (a stringAddr) Network() string { return "tcp" }
+func (a stringAddr) String() string  { return string(a) }
+
+func TestNetworkPathOfAddr(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		addr net.Addr
+		want string
+	}{
+		{name: "nil addr", addr: nil, want: networkPathUnknown},
+		{name: "tcp ipv4 directpath", addr: &net.TCPAddr{IP: net.IPv4(34, 126, 10, 53), Port: 443}, want: networkPathDirect},
+		{name: "tcp ipv4-mapped ipv6 directpath", addr: &net.TCPAddr{IP: net.ParseIP("::ffff:34.126.1.1"), Port: 443}, want: networkPathDirect},
+		{name: "tcp ipv6 directpath", addr: &net.TCPAddr{IP: net.ParseIP("2001:4860:8040::1"), Port: 443}, want: networkPathDirect},
+		{name: "tcp cloudpath", addr: &net.TCPAddr{IP: net.IPv4(74, 125, 126, 207), Port: 443}, want: networkPathCloud},
+		{name: "non-tcp directpath", addr: stringAddr("34.126.0.1:443"), want: networkPathDirect},
+		{name: "non-tcp cloudpath", addr: stringAddr("74.125.126.207:443"), want: networkPathCloud},
+		{name: "non-ip hostname", addr: stringAddr("storage.googleapis.com:443"), want: networkPathUnknown},
+		{name: "unix socket", addr: &net.UnixAddr{Name: "/tmp/test.sock", Net: "unix"}, want: networkPathUnknown},
+	} {
+		if got := networkPathOfAddr(tc.addr); got != tc.want {
+			t.Errorf("%s: networkPathOfAddr(%v) = %q, want %q", tc.name, tc.addr, got, tc.want)
+		}
+	}
+}
+
+func TestResolveGRPCTCPUserTimeout(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		kp   *experimental.GRPCKeepaliveConfig
+		path string
+		want time.Duration
+	}{
+		{name: "custom keepalive timeout", kp: &experimental.GRPCKeepaliveConfig{Timeout: 60 * time.Second}, path: networkPathCloud, want: 60 * time.Second},
+		{name: "keepalive with zero timeout defaults to 20s", kp: &experimental.GRPCKeepaliveConfig{Time: 30 * time.Second}, path: networkPathCloud, want: 20 * time.Second},
+		{name: "nil keepalive on directpath defaults to 20s", kp: nil, path: networkPathDirect, want: 20 * time.Second},
+		{name: "nil keepalive on cloudpath leaves unset", kp: nil, path: networkPathCloud, want: 0},
+		{name: "nil keepalive on unknown path leaves unset", kp: nil, path: networkPathUnknown, want: 0},
+	} {
+		if got := resolveGRPCTCPUserTimeout(tc.kp, tc.path); got != tc.want {
+			t.Errorf("%s: resolveGRPCTCPUserTimeout(%+v, %q) = %v, want %v", tc.name, tc.kp, tc.path, got, tc.want)
+		}
 	}
 }
