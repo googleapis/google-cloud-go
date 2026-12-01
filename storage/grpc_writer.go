@@ -328,9 +328,8 @@ type gRPCWriter struct {
 	// gotResource is true once GCS has returned the object resource. Outside
 	// of appends, GCS only returns it once the upload is finalized.
 	gotResource bool
-	// resourceSizeMatches reports whether the last object returned by GCS
-	// holds exactly the bytes written when it arrived.
-	resourceSizeMatches bool
+	// resourceSize is the size of the last object resource returned by GCS.
+	resourceSize int64
 
 	budget               chunkRetryBudget
 	chunkTransferTimeout time.Duration
@@ -521,9 +520,11 @@ func (w *gRPCWriter) isActive() bool {
 func (w *gRPCWriter) handleCompletion(c gRPCBidiWriteCompletion) {
 	if c.resource != nil {
 		w.gotResource = true
-		// Compare before this completion moves bufBaseOffset.
-		w.resourceSizeMatches = c.resource.GetSize() == w.bufBaseOffset+int64(len(w.buf))
+		w.resourceSize = c.resource.GetSize()
 		w.setObj(newObjectFromProto(c.resource))
+		if !w.append && w.resourceSize != w.bufBaseOffset+int64(len(w.buf)) {
+			return
+		}
 	}
 
 	// prevConfirmed is the highest offset GCS had confirmed before this
@@ -621,6 +622,8 @@ func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
 	} else {
 		w.budget.stop()
 	}
+	w.gotResource = false
+	w.resourceSize = 0
 	// Allow each request in w.buf to be sent and result in a completion without
 	// blocking.
 	requests := make(chan gRPCBidiWriteRequest, w.sendableUnits)
@@ -697,18 +700,20 @@ Loop:
 		w.bufFlushedIdx = 0
 	}
 
-	// Send any full quantum in w.buf, possibly including a flush
-	sentOffset, ok := w.sendBufferToTarget(chcs, w.buf, w.bufBaseOffset, cap(w.buf),
-		w.handleCompletion)
-	if !ok {
-		return w.streamEndErr()
-	}
-	w.bufUnsentIdx = int(sentOffset - w.bufBaseOffset)
-	// We may have observed a completion that is after all of w.buf if we also
-	// have a write command in w.currentCommand which sent a flush, but failed
-	// before the completion could be delivered.
-	if w.bufUnsentIdx < 0 {
-		w.bufUnsentIdx = 0
+	if w.append || !w.gotResource {
+		// Send any full quantum in w.buf, possibly including a flush
+		sentOffset, ok := w.sendBufferToTarget(chcs, w.buf, w.bufBaseOffset, cap(w.buf),
+			w.handleCompletion)
+		if !ok {
+			return w.streamEndErr()
+		}
+		w.bufUnsentIdx = int(sentOffset - w.bufBaseOffset)
+		// We may have observed a completion that is after all of w.buf if we also
+		// have a write command in w.currentCommand which sent a flush, but failed
+		// before the completion could be delivered.
+		if w.bufUnsentIdx < 0 {
+			w.bufUnsentIdx = 0
+		}
 	}
 
 	err := func() error {
@@ -754,16 +759,18 @@ Loop:
 	// committed is true if an earlier attempt already finalized the upload
 	// and only its ack was lost, so QueryWriteStatus returned the object.
 	var committed bool
-	if closeErr.err == nil {
+	shutdownErr := closeErr.err
+	if shutdownErr == nil {
 		finalOffset = w.bufBaseOffset + int64(len(w.buf))
 		if !w.append && w.gotResource {
-			if !w.resourceSizeMatches {
-				return errors.New("storage.Writer: upload was finalized with a different size than was written")
+			if w.resourceSize != finalOffset {
+				shutdownErr = errors.New("storage.Writer: upload was finalized with a different size than was written")
+			} else {
+				committed = true
 			}
-			committed = true
 		}
 	}
-	if closeErr.err != nil || committed {
+	if shutdownErr != nil || committed {
 		// Unclean shutdown, or nothing left to send. Cancel the context so we
 		// clean up expeditiously.
 		attemptCancel(nil)
@@ -791,11 +798,13 @@ Loop:
 	for c := range completions {
 		w.handleCompletion(c)
 		// Once every byte is acknowledged and, if the close finalizes, the
-		// object has been returned, only stream teardown remains. A finalized
-		// object also confirms the close, even if it does not report the
-		// final size.
-		acked := c.flushOffset >= finalOffset && (c.resource != nil || !finalizes)
-		finalized := finalizes && c.resource.GetFinalizeTime() != nil
+		// finalized object has been returned, only stream teardown remains. A
+		// finalized object with size 0 also confirms the close, while a
+		// non-zero smaller size does not.
+		hasFinalObj := c.resource != nil && (!w.append || c.resource.GetFinalizeTime() != nil)
+		acked := c.flushOffset >= finalOffset && (!finalizes || hasFinalObj)
+		finalized := finalizes && c.resource.GetFinalizeTime() != nil &&
+			(c.resource.GetSize() == 0 || c.resource.GetSize() >= finalOffset)
 		if acked || finalized {
 			finalAcked = true
 			if w.watchdog != nil {
@@ -803,8 +812,8 @@ Loop:
 			}
 		}
 	}
-	if closeErr.err != nil {
-		return closeErr.err
+	if shutdownErr != nil {
+		return shutdownErr
 	}
 	if committed {
 		return nil
@@ -821,7 +830,7 @@ Loop:
 // ended cleanly before GCS confirmed the upload, it returns an error wrapping
 // io.ErrUnexpectedEOF so that the attempt can be retried.
 func (w *gRPCWriter) streamEndErr() error {
-	if err := w.streamSender.err(); err != nil {
+	if err := w.streamSender.err(); err != nil && !errors.Is(err, io.EOF) {
 		return err
 	}
 	confirmed := w.bufBaseOffset + int64(w.bufFlushedIdx)
@@ -1702,6 +1711,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 		}
 		s.upid = upres.GetUploadId()
 		s.startWriteRequest = nil
+		recordUploadID(ctx, s.upid)
 	} else {
 		q, err := s.raw.QueryWriteStatus(ctx, &storagepb.QueryWriteStatusRequest{UploadId: s.upid}, opts...)
 		if err != nil {
@@ -1709,16 +1719,25 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 			close(cs.completions)
 			return
 		}
-		c := gRPCBidiWriteCompletion{flushOffset: q.GetPersistedSize()}
+		recordUploadID(ctx, s.upid)
 		// An upload finalized on an earlier attempt reports the object
-		// instead of a persisted size.
+		// instead of a persisted size; no BidiWriteObject stream is needed.
 		if r := q.GetResource(); r != nil {
-			c = gRPCBidiWriteCompletion{flushOffset: r.GetSize(), resource: r}
+			cs.completions <- gRPCBidiWriteCompletion{flushOffset: r.GetSize(), resource: r}
+			go func() {
+				defer close(cs.completions)
+				select {
+				case _, ok := <-cs.requests:
+					if ok {
+						s.streamErr = errors.New("storage.Writer: upload already finalized")
+					}
+				case <-ctx.Done():
+				}
+			}()
+			return
 		}
-		cs.completions <- c
+		cs.completions <- gRPCBidiWriteCompletion{flushOffset: q.GetPersistedSize()}
 	}
-	// Record the upload ID for both new and resumed uploads.
-	recordUploadID(ctx, s.upid)
 
 	// rotate is set by either goroutine when the current stream looks slow
 	// and consumed by the sender at the next chunk boundary.
