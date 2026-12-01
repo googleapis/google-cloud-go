@@ -289,6 +289,12 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 // You may configure the client by passing in options from the [google.golang.org/api/option]
 // package.
 func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, error) {
+	ur, err := internaloption.NewUnsafeResolver(opts...)
+	if err != nil {
+		return nil, fmt.Errorf("storage: %w", err)
+	}
+	universeDomain := ur.ResolvedUniverseDomain()
+
 	tc, err := newGRPCStorageClient(ctx, withClientOptions(opts...))
 	if err != nil {
 		return nil, err
@@ -303,6 +309,8 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c := &Client{
 		tc:                    tcWrapped,
+		creds:                 tc.creds,
+		universeDomain:        universeDomain,
 		grpcAppendableUploads: tc.config.grpcAppendableUploads,
 		rpcSystem:             rpcSystemGRPC,
 	}

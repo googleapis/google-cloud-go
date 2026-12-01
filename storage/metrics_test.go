@@ -29,6 +29,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -3055,5 +3056,177 @@ func TestNewClient_PreservesDefaultHTTPMonitoringOptions(t *testing.T) {
 	defer func() { _ = customHC.Close() }()
 	if _, wrapped := customHC.tc.(*metricsStorageClient); wrapped {
 		t.Error("expected default OTel metrics to be skipped when caller supplies option.WithHTTPClient")
+	}
+}
+
+func TestGRPCNetworkMetricsDialOptionsRespectsProxy(t *testing.T) {
+	ctx := context.Background()
+	mr := sdkmetric.NewManualReader()
+	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+	defer provider.Shutdown(ctx)
+
+	cfg := storageConfig{
+		enableOtelMetrics:      true,
+		enableOtelDebugMetrics: true,
+		meterProvider:          provider,
+	}
+	cm, _, err := initMetrics(ctx, "project-id", &cfg)
+	if err != nil {
+		t.Fatalf("initMetrics: %v", err)
+	}
+
+	tests := []struct {
+		name       string
+		target     string
+		httpsProxy string
+		httpProxy  string
+		noProxy    string
+		noProxyLow string
+		wantOpts   int
+	}{
+		{
+			name:     "no_proxy",
+			target:   "storage.googleapis.com:443",
+			wantOpts: 2,
+		},
+		{
+			name:       "https_proxy_enabled",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			wantOpts:   1,
+		},
+		{
+			name:      "http_proxy_only",
+			target:    "storage.googleapis.com:443",
+			httpProxy: "http://proxy.example.com:8080",
+			wantOpts:  2,
+		},
+		{
+			name:       "no_proxy_matches_domain",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "no_proxy_does_not_match",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "example.com",
+			wantOpts:   1,
+		},
+		{
+			name:       "port_scoped_no_proxy_matches_port",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage.googleapis.com:443",
+			wantOpts:   2,
+		},
+		{
+			name:       "port_scoped_no_proxy_mismatches_port",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage.googleapis.com:8443",
+			wantOpts:   1,
+		},
+		{
+			name:       "no_proxy_wildcard",
+			target:     "dns:///storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "*",
+			wantOpts:   2,
+		},
+		{
+			name:       "lowercase_no_proxy_matches",
+			target:     "storage.googleapis.com:443",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxyLow: "googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "empty_host",
+			target:     "",
+			httpsProxy: "http://proxy.example.com:8080",
+			wantOpts:   2,
+		},
+		{
+			name:       "unix_target",
+			target:     "unix:///var/run/storage.sock",
+			httpsProxy: "http://proxy.example.com:8080",
+			wantOpts:   2,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("HTTPS_PROXY", tc.httpsProxy)
+			t.Setenv("https_proxy", "")
+			t.Setenv("HTTP_PROXY", tc.httpProxy)
+			t.Setenv("http_proxy", "")
+			t.Setenv("NO_PROXY", tc.noProxy)
+			t.Setenv("no_proxy", tc.noProxyLow)
+
+			got := grpcNetworkMetricsRawDialOptions(tc.target, cm)
+			if len(got) != tc.wantOpts {
+				t.Fatalf("grpcNetworkMetricsRawDialOptions(%q): got %d dial options, want %d", tc.target, len(got), tc.wantOpts)
+			}
+		})
+	}
+}
+
+func TestGRPCClientCustomDialerPrecedenceWithDebugMetrics(t *testing.T) {
+	t.Setenv("HTTPS_PROXY", "")
+	t.Setenv("https_proxy", "")
+	t.Setenv("HTTP_PROXY", "")
+	t.Setenv("http_proxy", "")
+	t.Setenv("NO_PROXY", "")
+	t.Setenv("no_proxy", "")
+	t.Setenv("STORAGE_EMULATOR_HOST_GRPC", "")
+	t.Setenv(directPathDisableEnvVar, "true")
+	t.Setenv(envOtelDebugMetrics, "true")
+
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen: %v", err)
+	}
+	srv := grpc.NewServer()
+	go srv.Serve(lis)
+	t.Cleanup(srv.Stop)
+
+	ctx := context.Background()
+	mr := sdkmetric.NewManualReader()
+	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+	defer provider.Shutdown(ctx)
+
+	var customDialerCalled atomic.Bool
+	customDialer := func(ctx context.Context, addr string) (net.Conn, error) {
+		customDialerCalled.Store(true)
+		var d net.Dialer
+		return d.DialContext(ctx, "tcp", lis.Addr().String())
+	}
+
+	c, err := NewGRPCClient(ctx,
+		option.WithEndpoint("passthrough:///"+lis.Addr().String()),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+		option.WithGRPCDialOption(grpc.WithContextDialer(customDialer)),
+		withMeterProvider(provider),
+	)
+	if err != nil {
+		t.Fatalf("NewGRPCClient: %v", err)
+	}
+	defer c.Close()
+
+	mc, ok := c.tc.(*metricsStorageClient)
+	if !ok || mc.metrics == nil || mc.metrics.tcpConnectDuration == nil {
+		t.Fatalf("expected debug client metrics to be active on gRPC client")
+	}
+
+	callCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	_, _ = c.Bucket("test-bucket").Retryer(WithPolicy(RetryNever)).Attrs(callCtx)
+
+	if !customDialerCalled.Load() {
+		t.Fatal("caller-supplied grpc.WithContextDialer was not invoked; metrics dialer overrode it")
 	}
 }

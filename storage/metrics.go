@@ -49,6 +49,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/metric/exemplar"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/resource"
+	"golang.org/x/net/http/httpproxy"
 	"golang.org/x/oauth2/google"
 
 	"google.golang.org/api/googleapi"
@@ -963,16 +964,24 @@ func computeURLTemplate(path, host string) string {
 	return prefix + "{bucket}/" + oRest
 }
 
+// stripTargetScheme removes the scheme and optional authority prefix from a
+// gRPC target (e.g. "dns:///host:port", "google-c2p:///host",
+// "dns://authority/host").
+func stripTargetScheme(target string) string {
+	if _, rest, ok := strings.Cut(target, "://"); ok {
+		target = rest
+		if _, afterSlash, ok := strings.Cut(target, "/"); ok {
+			target = afterSlash
+		}
+	}
+	return target
+}
+
 // stripPort returns the host name of an HTTP host ("host:port") or a gRPC
 // target ("dns:///host:port", "google-c2p:///host", "dns://authority/host"),
 // without scheme, authority or port, for use as the server.address attribute.
 func stripPort(host string) string {
-	if _, rest, ok := strings.Cut(host, "://"); ok {
-		host = rest
-		if _, afterSlash, ok := strings.Cut(host, "/"); ok {
-			host = afterSlash
-		}
-	}
+	host = stripTargetScheme(host)
 	if h, _, err := net.SplitHostPort(host); err == nil {
 		return h
 	}
@@ -2333,10 +2342,31 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics) []grp
 		host:      cleanHost,
 	}
 
+	// Installing a custom grpc.WithContextDialer disables gRPC's built-in HTTP
+	// proxy handling, so omit it when a proxy is configured for the target host.
+	if hasProxyForTarget(host) {
+		return []grpc.DialOption{grpc.WithStatsHandler(sh)}
+	}
+
 	return []grpc.DialOption{
 		grpc.WithContextDialer(dialer),
 		grpc.WithStatsHandler(sh),
 	}
+}
+
+func hasProxyForTarget(target string) bool {
+	if strings.HasPrefix(target, "unix:") {
+		return false
+	}
+	target = stripTargetScheme(target)
+	if target == "" {
+		return false
+	}
+	proxyURL, err := httpproxy.FromEnvironment().ProxyFunc()(&url.URL{
+		Scheme: "https",
+		Host:   target,
+	})
+	return err == nil && proxyURL != nil
 }
 
 // metricsTokenProvider wraps an auth.TokenProvider and records

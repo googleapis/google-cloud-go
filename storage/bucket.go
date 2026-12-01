@@ -331,7 +331,13 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 	return func(in []byte) ([]byte, error) {
 		ctx := context.Background()
 
-		opts := []option.ClientOption{option.WithHTTPClient(b.c.hc)}
+		var opts []option.ClientOption
+		if b.c.hc != nil {
+			opts = append(opts, option.WithHTTPClient(b.c.hc))
+		} else if b.c.creds != nil {
+			credsCopy := *b.c.creds
+			opts = append(opts, option.WithAuthCredentials(&credsCopy))
+		}
 
 		universeDomain := b.c.universeDomain
 		if universeDomain == "" {
@@ -348,8 +354,9 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 		}
 		opts = append(opts, option.WithUniverseDomain(universeDomain))
 
-		// It's ok to recreate this service per call since we pass in the http client,
-		// circumventing the cost of recreating the auth/transport layer
+		// Recreate the iamcredentials service per call. HTTP clients reuse b.c.hc
+		// to avoid recreating the transport layer; gRPC clients (where b.c.hc is nil)
+		// pass a copy of b.c.creds.
 		svc, err := iamcredentials.NewService(ctx, opts...)
 		if err != nil {
 			return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)
