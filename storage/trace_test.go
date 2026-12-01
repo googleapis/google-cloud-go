@@ -3808,14 +3808,14 @@ func TestBucketObjectsColdCacheDestination(t *testing.T) {
 				continue
 			}
 			for _, dp := range sum.DataPoints {
-				if v, ok := dp.Attributes.Value("rpc.method"); ok && v.AsString() == "ListObjects" {
+				if v, ok := dp.Attributes.Value(storageOperationAttr); ok && v.AsString() == "ListObjects" {
 					listAttempts += dp.Value
 				}
 			}
 		}
 	}
 	if want := int64(len(listSpans)); listAttempts != want {
-		t.Errorf("gcp.storage.client.attempts{rpc.method=ListObjects} = %d, want %d", listAttempts, want)
+		t.Errorf("gcp.storage.client.attempts{%s=ListObjects} = %d, want %d", storageOperationAttr, listAttempts, want)
 	}
 }
 

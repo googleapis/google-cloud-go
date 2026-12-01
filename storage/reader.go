@@ -102,7 +102,7 @@ type ReaderObjectAttrs struct {
 // operations, which all use JSON. JSON will become the default in a future
 // release.
 func (o *ObjectHandle) NewReader(ctx context.Context, opts ...ReaderOption) (*Reader, error) {
-	return o.NewRangeReader(ctx, 0, -1, opts...)
+	return o.NewRangeReader(withAPIMethod(ctx, "Object.NewReader"), 0, -1, opts...)
 }
 
 // NewRangeReader reads part of an object, reading at most length bytes
@@ -272,6 +272,9 @@ func WithDisableReaderChecksum() ReaderOption {
 //
 // This uses the gRPC-specific bi-directional read API. The option
 // [WithGRPCBidiReads] must be selected in order to use this API.
+//
+// Preconditions set via [ObjectHandle.If] are sent on every stream the
+// downloader opens, including reconnects and additional connections.
 func (o *ObjectHandle) NewMultiRangeDownloader(ctx context.Context, opts ...MRDOption) (mrd *MultiRangeDownloader, err error) {
 	// This span covers the life of the MRD. It is closed via the context
 	// in MultiRangeDownloader.Close.
@@ -421,7 +424,7 @@ func (r *Reader) Close() error {
 	if r.metricsState != nil {
 		if r.metricsState.metrics != nil {
 			if total := atomic.SwapInt64(&r.bytesRead, 0); total > 0 {
-				r.metricsState.metrics.responseBodySize.Record(r.ctx, total, metric.WithAttributes(attribute.String("rpc.system.name", r.metricsState.getSystemName()), attribute.String("rpc.method", "ReadObject"), attribute.String("server.address", stripPort(r.metricsState.getTarget()))))
+				r.metricsState.metrics.responseBodySize.Record(r.ctx, total, metric.WithAttributes(r.metricsState.bodySizeAttrs(r.ctx, "ReadObject")...))
 			}
 		}
 		if r.metricsState.record != nil {
@@ -587,27 +590,32 @@ func (mrd *MultiRangeDownloader) Add(output io.Writer, offset, length int64, cal
 //
 // If the downloader is in a permanent error state, this will return an error.
 //
+// Close waits for in-flight callbacks to finish.
+//
 // This must not be called from the callback sent into Add command otherwise
 // it could lead to a deadlock.
 func (mrd *MultiRangeDownloader) Close() error {
 	err := mrd.impl.close(nil)
-	if state := metricsStateFromContext(mrd.impl.getSpanCtx()); state != nil {
+	spanCtx := mrd.impl.getSpanCtx()
+	if state := metricsStateFromContext(spanCtx); state != nil {
 		if state.metrics != nil {
 			if total := mrd.impl.getBytesRead(); total > 0 {
-				state.metrics.responseBodySize.Record(mrd.impl.getSpanCtx(), total, metric.WithAttributes(attribute.String("rpc.system.name", state.getSystemName()), attribute.String("rpc.method", "ReadObject"), attribute.String("server.address", stripPort(state.getTarget()))))
+				state.metrics.responseBodySize.Record(spanCtx, total, metric.WithAttributes(state.bodySizeAttrs(spanCtx, "ReadObject")...))
 			}
 		}
 		if state.record != nil {
 			state.record(err)
 		}
 	}
-	endSpan(mrd.impl.getSpanCtx(), err)
+	endSpan(spanCtx, err)
 	return err
 }
 
 // Wait for all the responses to process on the stream.
-// Adding new ranges after this has been called will cause an error.
-// Wait will wait for all callbacks to finish.
+// Wait also waits for in-flight callbacks to finish.
+//
+// Wait must not be called from a callback passed to Add, otherwise it will
+// deadlock.
 func (mrd *MultiRangeDownloader) Wait() {
 	mrd.impl.wait()
 }

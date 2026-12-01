@@ -5,9 +5,9 @@
         ":disableDependencyDashboard",
         "docker:disable"
     ],
-    "semanticCommits": false,
+    "semanticCommits": "disabled",
     "postUpdateOptions": [
-        "gomodTidy"
+        "gomodTidyAll"
     ],
     "commitMessagePrefix": "chore(all): ",
     "commitMessageAction": "update",
@@ -16,7 +16,9 @@
         "google.golang.org/genproto"
     ],
     "ignorePaths": [
-        "**/snippets/**"
+        ".github/workflows/librarian_tidy.yml",
+        ".github/workflows/generation_check.yaml",
+	".github/workflows/vet.yml"
     ],
     "packageRules": [
     	{
@@ -25,13 +27,14 @@
             "constraintsFiltering": "strict"
     	},
         {
-            "matchPackagePatterns": [
-                "^github.com/google/go-github/v",
-                "^github.com/apache/arrow/go/v",
-                "^github.com/cloudprober/cloudprober",
-                "^go.einride.tech/aip"
-            ],
-            "enabled": false
+            "enabled": false,
+            "matchPackageNames": [
+                "/^github.com/google/go-github/v/",
+                "/^github.com/apache/arrow/go/v/",
+                "/^github.com/cloudprober/cloudprober/",
+                "/^github.com/planetscale/vtprotobuf/",
+                "/^go.einride.tech/aip/"
+            ]
         },
         {
           "matchPackageNames": ["cloud.google.com/go/pubsub"],
