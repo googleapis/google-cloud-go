@@ -132,19 +132,19 @@ func resolveUniverseDomain(optsUniverseDomain, fileUniverseDomain string) string
 
 // wrapWithRAB wraps tp with a Regional Access Boundary provider when the
 // feature is enabled. If config creation or provider initialization fails, it
-// logs a warning and falls back to tp.
+// logs at debug level and falls back to tp.
 func wrapWithRAB(opts *DetectOptions, tp auth.TokenProvider, newConfig func() (regionalaccessboundary.ConfigProvider, error)) auth.TokenProvider {
 	if !regionalaccessboundary.IsEnabled() {
 		return tp
 	}
 	configProvider, err := newConfig()
 	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
+		opts.logger().Debug("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
 		return tp
 	}
 	wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), configProvider, opts.logger(), tp)
 	if err != nil {
-		opts.logger().Warn("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
+		opts.logger().Debug("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
 		return tp
 	}
 	return wrappedTP

@@ -360,7 +360,7 @@ func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) 
 	// googleapis.com lookup endpoint would leak it.
 	uniDomain, err := p.configProvider.GetUniverseDomain(ctx)
 	if err != nil {
-		p.logger.WarnContext(ctx, "regionalaccessboundary: error getting universe domain", "error", err)
+		p.logger.DebugContext(ctx, "regionalaccessboundary: error getting universe domain", "error", err)
 		p.handleFetchFailure(ctx)
 		return
 	}
@@ -381,7 +381,7 @@ func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) 
 		return
 	}
 	if err != nil {
-		p.logger.WarnContext(ctx, "regionalaccessboundary: error getting the lookup endpoint", "error", err)
+		p.logger.DebugContext(ctx, "regionalaccessboundary: error getting the lookup endpoint", "error", err)
 		p.handleFetchFailure(ctx)
 		return
 	}
@@ -389,7 +389,7 @@ func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) 
 	newData, fetchErr := fetchRegionalAccessBoundaryData(ctx, p.client, url, accessToken, p.logger)
 
 	if fetchErr != nil {
-		p.logger.WarnContext(ctx, "regionalaccessboundary: async fetch failed", "error", fetchErr)
+		p.logger.DebugContext(ctx, "regionalaccessboundary: async fetch failed", "error", fetchErr)
 		p.handleFetchFailure(ctx)
 		return
 	}
@@ -537,7 +537,7 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 		g.skipLookup = true
 		g.saMu.Unlock()
 		if !alreadySkipped && g.logger != nil {
-			g.logger.InfoContext(ctx, "regionalaccessboundary: RAB lookup is skipped for this instance", "response", email)
+			g.logger.DebugContext(ctx, "regionalaccessboundary: RAB lookup is skipped for this instance", "response", email)
 		}
 		return "", ErrSkipRegionalAccessBoundary
 	}

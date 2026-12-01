@@ -955,7 +955,7 @@ func TestGCEConfigProvider_NonGSAIdentity_BypassesLookup(t *testing.T) {
 
 	var logBuf bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logBuf, &slog.HandlerOptions{
-		Level: slog.LevelInfo,
+		Level: slog.LevelDebug,
 	}))
 
 	gceConfig := NewGCEConfigProvider(udp, logger)
@@ -969,7 +969,7 @@ func TestGCEConfigProvider_NonGSAIdentity_BypassesLookup(t *testing.T) {
 		t.Errorf("expected empty endpoint, got %q", endpoint)
 	}
 
-	// Verify that the INFO log message was logged
+	// Verify that the debug log message was logged
 	logStr := logBuf.String()
 	if !strings.Contains(logStr, "RAB lookup is skipped for this instance") {
 		t.Errorf("expected log buffer to contain 'RAB lookup is skipped for this instance', got:\n%s", logStr)
