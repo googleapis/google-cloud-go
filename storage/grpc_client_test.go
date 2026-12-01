@@ -2079,11 +2079,37 @@ func TestReadDecoders_MalformedPayloadsReturnError(t *testing.T) {
 		return bufs
 	}
 
-	bidiCases := []struct {
+	type malformedCase struct {
 		name    string
 		wire    []byte
 		wantErr string
+	}
+
+	modes := []struct {
+		name string
+		bufs func([]byte) mem.BufferSlice
 	}{
+		{"single", func(w []byte) mem.BufferSlice { return mem.BufferSlice{mem.SliceBuffer(w)} }},
+		{"split", splitWire},
+	}
+
+	runMalformedCases := func(prefix string, cases []malformedCase, decode func(mem.BufferSlice) error) {
+		for _, tc := range cases {
+			for _, mode := range modes {
+				t.Run(prefix+"/"+mode.name+"/"+tc.name, func(t *testing.T) {
+					err := decode(mode.bufs(tc.wire))
+					if err == nil {
+						t.Fatalf("readFullObjectResponse() = nil, want error containing %q", tc.wantErr)
+					}
+					if !strings.Contains(err.Error(), tc.wantErr) {
+						t.Errorf("readFullObjectResponse() error = %q, want substring %q", err.Error(), tc.wantErr)
+					}
+				})
+			}
+		}
+	}
+
+	bidiCases := []malformedCase{
 		{
 			name:    "overflow_object_range_data_length",
 			wire:    appendRawLenField(nil, objectRangeDataField, math.MaxUint64, []byte{1, 2}),
@@ -2182,32 +2208,11 @@ func TestReadDecoders_MalformedPayloadsReturnError(t *testing.T) {
 		},
 	}
 
-	for _, tc := range bidiCases {
-		for _, mode := range []struct {
-			name string
-			bufs func([]byte) mem.BufferSlice
-		}{
-			{"single", func(w []byte) mem.BufferSlice { return mem.BufferSlice{mem.SliceBuffer(w)} }},
-			{"split", splitWire},
-		} {
-			t.Run("bidi/"+mode.name+"/"+tc.name, func(t *testing.T) {
-				dec := &readResponseDecoder{databufs: mode.bufs(tc.wire)}
-				err := dec.readFullObjectResponse()
-				if err == nil {
-					t.Fatalf("readFullObjectResponse() = nil, want error containing %q", tc.wantErr)
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("readFullObjectResponse() error = %q, want substring %q", err.Error(), tc.wantErr)
-				}
-			})
-		}
-	}
+	runMalformedCases("bidi", bidiCases, func(bufs mem.BufferSlice) error {
+		return (&readResponseDecoder{databufs: bufs}).readFullObjectResponse()
+	})
 
-	readObjCases := []struct {
-		name    string
-		wire    []byte
-		wantErr string
-	}{
+	readObjCases := []malformedCase{
 		{
 			name:    "overflow_checksummed_data_length",
 			wire:    appendRawLenField(nil, checksummedDataFieldReadObject, math.MaxUint64, []byte{1, 2}),
@@ -2251,80 +2256,51 @@ func TestReadDecoders_MalformedPayloadsReturnError(t *testing.T) {
 		},
 	}
 
-	for _, tc := range readObjCases {
-		for _, mode := range []struct {
-			name string
-			bufs func([]byte) mem.BufferSlice
-		}{
-			{"single", func(w []byte) mem.BufferSlice { return mem.BufferSlice{mem.SliceBuffer(w)} }},
-			{"split", splitWire},
-		} {
-			t.Run("read_object/"+mode.name+"/"+tc.name, func(t *testing.T) {
-				dec := &readObjectResponseDecoder{databufs: mode.bufs(tc.wire)}
-				err := dec.readFullObjectResponse()
-				if err == nil {
-					t.Fatalf("readFullObjectResponse() = nil, want error containing %q", tc.wantErr)
-				}
-				if !strings.Contains(err.Error(), tc.wantErr) {
-					t.Errorf("readFullObjectResponse() error = %q, want substring %q", err.Error(), tc.wantErr)
-				}
-			})
-		}
-	}
+	runMalformedCases("read_object", readObjCases, func(bufs mem.BufferSlice) error {
+		return (&readObjectResponseDecoder{databufs: bufs}).readFullObjectResponse()
+	})
 
 	t.Run("bounds_guards", func(t *testing.T) {
+		type boundsDecoder interface {
+			peek() []byte
+			copyNextBytes(int) []byte
+			advanceOffset(uint64) error
+		}
 		bufs := splitWire([]byte("abcd"))
-
-		bidi := &readResponseDecoder{databufs: bufs}
-		if got := bidi.copyNextBytes(0); got != nil {
-			t.Errorf("bidi.copyNextBytes(0) = %v, want nil", got)
+		decoders := []struct {
+			name string
+			dec  boundsDecoder
+		}{
+			{"bidi", &readResponseDecoder{databufs: bufs}},
+			{"read_object", &readObjectResponseDecoder{databufs: bufs}},
 		}
-		if got := bidi.copyNextBytes(-1); got != nil {
-			t.Errorf("bidi.copyNextBytes(-1) = %v, want nil", got)
-		}
-		if got := bidi.copyNextBytes(10); string(got) != "abcd" {
-			t.Errorf("bidi.copyNextBytes(10) = %q, want %q", got, "abcd")
-		}
-		if err := bidi.advanceOffset(math.MaxUint64); err == nil {
-			t.Error("bidi.advanceOffset(MaxUint64) = nil, want error")
-		}
-		if err := bidi.advanceOffset(4); err != nil {
-			t.Fatalf("bidi.advanceOffset(4) = %v, want nil", err)
-		}
-		if got := bidi.peek(); got != nil {
-			t.Errorf("bidi.peek() at EOF = %v, want nil", got)
-		}
-		if got := bidi.copyNextBytes(1); got != nil {
-			t.Errorf("bidi.copyNextBytes(1) at EOF = %v, want nil", got)
-		}
-		if err := bidi.advanceOffset(1); err == nil {
-			t.Error("bidi.advanceOffset(1) at EOF = nil, want error")
-		}
-
-		readObj := &readObjectResponseDecoder{databufs: bufs}
-		if got := readObj.copyNextBytes(0); got != nil {
-			t.Errorf("readObj.copyNextBytes(0) = %v, want nil", got)
-		}
-		if got := readObj.copyNextBytes(-1); got != nil {
-			t.Errorf("readObj.copyNextBytes(-1) = %v, want nil", got)
-		}
-		if got := readObj.copyNextBytes(10); string(got) != "abcd" {
-			t.Errorf("readObj.copyNextBytes(10) = %q, want %q", got, "abcd")
-		}
-		if err := readObj.advanceOffset(math.MaxUint64); err == nil {
-			t.Error("readObj.advanceOffset(MaxUint64) = nil, want error")
-		}
-		if err := readObj.advanceOffset(4); err != nil {
-			t.Fatalf("readObj.advanceOffset(4) = %v, want nil", err)
-		}
-		if got := readObj.peek(); got != nil {
-			t.Errorf("readObj.peek() at EOF = %v, want nil", got)
-		}
-		if got := readObj.copyNextBytes(1); got != nil {
-			t.Errorf("readObj.copyNextBytes(1) at EOF = %v, want nil", got)
-		}
-		if err := readObj.advanceOffset(1); err == nil {
-			t.Error("readObj.advanceOffset(1) at EOF = nil, want error")
+		for _, d := range decoders {
+			t.Run(d.name, func(t *testing.T) {
+				if got := d.dec.copyNextBytes(0); got != nil {
+					t.Errorf("copyNextBytes(0) = %v, want nil", got)
+				}
+				if got := d.dec.copyNextBytes(-1); got != nil {
+					t.Errorf("copyNextBytes(-1) = %v, want nil", got)
+				}
+				if got := d.dec.copyNextBytes(10); string(got) != "abcd" {
+					t.Errorf("copyNextBytes(10) = %q, want %q", got, "abcd")
+				}
+				if err := d.dec.advanceOffset(math.MaxUint64); err == nil {
+					t.Error("advanceOffset(MaxUint64) = nil, want error")
+				}
+				if err := d.dec.advanceOffset(4); err != nil {
+					t.Fatalf("advanceOffset(4) = %v, want nil", err)
+				}
+				if got := d.dec.peek(); got != nil {
+					t.Errorf("peek() at EOF = %v, want nil", got)
+				}
+				if got := d.dec.copyNextBytes(1); got != nil {
+					t.Errorf("copyNextBytes(1) at EOF = %v, want nil", got)
+				}
+				if err := d.dec.advanceOffset(1); err == nil {
+					t.Error("advanceOffset(1) at EOF = nil, want error")
+				}
+			})
 		}
 	})
 }
@@ -2760,18 +2736,18 @@ func TestChunkCRCForReadID(t *testing.T) {
 	}
 	got, ok := chunkCRCForReadID(msg, defaultReadID)
 	if !ok || got != crc1 {
-		t.Fatalf("chunkCRCForReadID = (%d, %v), want (%d, true)", got, ok, crc1)
+		t.Errorf("chunkCRCForReadID(msg, %d) = (%d, %v), want (%d, true)", defaultReadID, got, ok, crc1)
 	}
 	if _, ok := chunkCRCForReadID(msg, 3); ok {
-		t.Fatal("chunkCRCForReadID(nil ChecksummedData) = true, want false")
+		t.Errorf("chunkCRCForReadID(msg, 3) (nil ChecksummedData) = true, want false")
 	}
 	if _, ok := chunkCRCForReadID(msg, 4); ok {
-		t.Fatal("chunkCRCForReadID(nil Crc32C) = true, want false")
+		t.Errorf("chunkCRCForReadID(msg, 4) (nil Crc32C) = true, want false")
 	}
 	if _, ok := chunkCRCForReadID(msg, 99); ok {
-		t.Fatal("chunkCRCForReadID(99) = true, want false")
+		t.Errorf("chunkCRCForReadID(msg, 99) = true, want false")
 	}
 	if _, ok := chunkCRCForReadID(nil, defaultReadID); ok {
-		t.Fatal("chunkCRCForReadID(nil msg) = true, want false")
+		t.Errorf("chunkCRCForReadID(nil, %d) = true, want false", defaultReadID)
 	}
 }

@@ -2459,25 +2459,17 @@ func (d *readResponseDecoder) consumeBytes() (bufferSliceOffsets, error) {
 	return offsets, nil
 }
 
-// Consume a bytes field from the input and copy into a new buffer if
-// necessary (if the data is split across buffers in databuf).  This can be
-// used to leverage proto.Unmarshal for small bytes fields (i.e. anything
-// except object data).
-func (d *readResponseDecoder) consumeBytesCopy() ([]byte, error) {
-	return d.consumeBytesCopyBounded(uint64(d.totalLen()))
-}
-
-// consumeBytesCopyBounded consumes a length-delimited bytes field ensuring its
-// length does not exceed endOff (or totalLen) before allocating and copying.
-func (d *readResponseDecoder) consumeBytesCopyBounded(endOff uint64) ([]byte, error) {
+// consumeBytesCopy consumes a length-delimited bytes field from the input and
+// copies it into a new buffer, ensuring its length does not exceed endOff (or
+// totalLen) before allocating and copying. This can be used to leverage
+// proto.Unmarshal for small bytes fields (i.e. anything except object data).
+func (d *readResponseDecoder) consumeBytesCopy(endOff uint64) ([]byte, error) {
 	// m is the length of the bytes data.
 	m, err := d.consumeVarint()
 	if err != nil {
 		return nil, fmt.Errorf("consuming varint: %w", err)
 	}
-	if totalLen := uint64(d.totalLen()); endOff > totalLen {
-		endOff = totalLen
-	}
+	endOff = min(endOff, uint64(d.totalLen()))
 	if d.off > endOff || m > endOff-d.off {
 		return nil, errors.New("decoding: truncated message, bytes length exceeds remaining data")
 	}
@@ -2487,6 +2479,100 @@ func (d *readResponseDecoder) consumeBytesCopyBounded(endOff uint64) ([]byte, er
 		return nil, fmt.Errorf("advancing offset: %w", err)
 	}
 	return b, nil
+}
+
+// decodeObjectRangeData decodes a single ObjectRangeData submessage bounded by
+// totalLen, returning the decoded range, content buffer offsets, and whether
+// content was present.
+func (d *readResponseDecoder) decodeObjectRangeData(totalLen uint64) (*storagepb.ObjectRangeData, bufferSliceOffsets, bool, error) {
+	currentRange := &storagepb.ObjectRangeData{ChecksummedData: &storagepb.ChecksummedData{}, ReadRange: &storagepb.ReadRange{}}
+	var contentOffsets bufferSliceOffsets
+	var hasContent bool
+
+	bytesFieldLen, err := d.consumeVarint()
+	if err != nil {
+		return nil, bufferSliceOffsets{}, false, fmt.Errorf("consuming bytes: %w", err)
+	}
+	if d.off > totalLen || bytesFieldLen > totalLen-d.off {
+		return nil, bufferSliceOffsets{}, false, errors.New("decoding: truncated message, ObjectRangeData length exceeds remaining data")
+	}
+	contentEndOff := d.off + bytesFieldLen
+	for d.off < contentEndOff {
+		gotNum, gotTyp, err := d.consumeTag()
+		if err != nil {
+			return nil, bufferSliceOffsets{}, false, fmt.Errorf("consuming objectRangeData tag: %w", err)
+		}
+		if d.off >= contentEndOff {
+			return nil, bufferSliceOffsets{}, false, errors.New("decoding: ObjectRangeData field exceeded submessage boundary")
+		}
+
+		switch {
+		case gotNum == checksummedDataField && gotTyp == protowire.BytesType:
+			checksummedDataFieldLen, err := d.consumeVarint()
+			if err != nil {
+				return nil, bufferSliceOffsets{}, false, fmt.Errorf("consuming bytes: %w", err)
+			}
+			if d.off > contentEndOff || checksummedDataFieldLen > contentEndOff-d.off {
+				return nil, bufferSliceOffsets{}, false, errors.New("decoding: truncated message, ChecksummedData length exceeds ObjectRangeData")
+			}
+			checksummedDataEndOff := d.off + checksummedDataFieldLen
+			for d.off < checksummedDataEndOff {
+				gotNum, gotTyp, err := d.consumeTag()
+				if err != nil {
+					return nil, bufferSliceOffsets{}, false, fmt.Errorf("consuming checksummedData tag: %w", err)
+				}
+				if d.off >= checksummedDataEndOff {
+					return nil, bufferSliceOffsets{}, false, errors.New("decoding: ChecksummedData field exceeded submessage boundary")
+				}
+				switch {
+				case gotNum == checksummedDataContentField && gotTyp == protowire.BytesType:
+					// Get the offsets of the content bytes.
+					contentOffsets, err = d.consumeBytes()
+					if err != nil {
+						return nil, bufferSliceOffsets{}, false, fmt.Errorf("invalid BidiReadObjectResponse.ChecksummedData.Content: %w", err)
+					}
+					hasContent = true
+
+				case gotNum == checksummedDataCRC32CField && gotTyp == protowire.Fixed32Type:
+					v, err := d.consumeFixed32()
+					if err != nil {
+						return nil, bufferSliceOffsets{}, false, fmt.Errorf("invalid BidiReadObjectResponse.ChecksummedData.Crc32C: %w", err)
+					}
+					currentRange.ChecksummedData.Crc32C = &v
+				default:
+					if err := d.consumeFieldValue(gotNum, gotTyp); err != nil {
+						return nil, bufferSliceOffsets{}, false, fmt.Errorf("invalid field in BidiReadObjectResponse.ChecksummedData: %w", err)
+					}
+				}
+			}
+			if d.off != checksummedDataEndOff {
+				return nil, bufferSliceOffsets{}, false, errors.New("decoding: ChecksummedData field exceeded submessage boundary")
+			}
+		case gotNum == readRangeField && gotTyp == protowire.BytesType:
+			buf, err := d.consumeBytesCopy(contentEndOff)
+			if err != nil {
+				return nil, bufferSliceOffsets{}, false, fmt.Errorf("invalid ObjectDataRange.ReadRange: %w", err)
+			}
+
+			if err := proto.Unmarshal(buf, currentRange.ReadRange); err != nil {
+				return nil, bufferSliceOffsets{}, false, err
+			}
+		case gotNum == rangeEndField && gotTyp == protowire.VarintType: // proto encodes bool as int32
+			b, err := d.consumeVarint()
+			if err != nil {
+				return nil, bufferSliceOffsets{}, false, fmt.Errorf("invalid ObjectDataRange.RangeEnd: %w", err)
+			}
+			currentRange.RangeEnd = protowire.DecodeBool(b)
+		default:
+			if err := d.consumeFieldValue(gotNum, gotTyp); err != nil {
+				return nil, bufferSliceOffsets{}, false, fmt.Errorf("invalid field in BidiReadObjectResponse.ObjectDataRange: %w", err)
+			}
+		}
+	}
+	if d.off != contentEndOff {
+		return nil, bufferSliceOffsets{}, false, errors.New("decoding: ObjectRangeData field exceeded submessage boundary")
+	}
+	return currentRange, contentOffsets, hasContent, nil
 }
 
 // readFullObjectResponse returns the BidiReadObjectResponse that is encoded in the
@@ -2521,100 +2607,11 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 		// See https://protobuf.dev/programming-guides/encoding/#optional
 		// TODO: support multiple ranges once integrated with MultiRangeDownloader.
 		case fieldNum == objectRangeDataField && fieldType == protowire.BytesType:
-			// The object data field was found. Initialize the data ranges assuming
-			// exactly one range in the message.
-			// Create a new ObjectRangeData for each instance of this repeated field.
-			currentRange := &storagepb.ObjectRangeData{ChecksummedData: &storagepb.ChecksummedData{}, ReadRange: &storagepb.ReadRange{}}
-			msg.ObjectDataRanges = append(msg.ObjectDataRanges, currentRange)
-			// This variable will temporarily hold the data offsets until the ReadId is known.
-			var contentOffsets bufferSliceOffsets
-			var hasContent bool
-
-			bytesFieldLen, err := d.consumeVarint()
+			currentRange, contentOffsets, hasContent, err := d.decodeObjectRangeData(totalLen)
 			if err != nil {
-				return fmt.Errorf("consuming bytes: %w", err)
+				return err
 			}
-			if d.off > totalLen || bytesFieldLen > totalLen-d.off {
-				return errors.New("decoding: truncated message, ObjectRangeData length exceeds remaining data")
-			}
-			var contentEndOff = d.off + bytesFieldLen
-			for d.off < contentEndOff {
-				gotNum, gotTyp, err := d.consumeTag()
-				if err != nil {
-					return fmt.Errorf("consuming objectRangeData tag: %w", err)
-				}
-				if d.off >= contentEndOff {
-					return errors.New("decoding: ObjectRangeData field exceeded submessage boundary")
-				}
-
-				switch {
-				case gotNum == checksummedDataField && gotTyp == protowire.BytesType:
-					checksummedDataFieldLen, err := d.consumeVarint()
-					if err != nil {
-						return fmt.Errorf("consuming bytes: %w", err)
-					}
-					if d.off > contentEndOff || checksummedDataFieldLen > contentEndOff-d.off {
-						return errors.New("decoding: truncated message, ChecksummedData length exceeds ObjectRangeData")
-					}
-					var checksummedDataEndOff = d.off + checksummedDataFieldLen
-					for d.off < checksummedDataEndOff {
-						gotNum, gotTyp, err := d.consumeTag()
-						if err != nil {
-							return fmt.Errorf("consuming checksummedData tag: %w", err)
-						}
-						if d.off >= checksummedDataEndOff {
-							return errors.New("decoding: ChecksummedData field exceeded submessage boundary")
-						}
-						switch {
-						case gotNum == checksummedDataContentField && gotTyp == protowire.BytesType:
-							// Get the offsets of the content bytes.
-							contentOffsets, err = d.consumeBytes()
-							if err != nil {
-								return fmt.Errorf("invalid BidiReadObjectResponse.ChecksummedData.Content: %w", err)
-							}
-							hasContent = true
-
-						case gotNum == checksummedDataCRC32CField && gotTyp == protowire.Fixed32Type:
-							v, err := d.consumeFixed32()
-							if err != nil {
-								return fmt.Errorf("invalid BidiReadObjectResponse.ChecksummedData.Crc32C: %w", err)
-							}
-							currentRange.ChecksummedData.Crc32C = &v
-						default:
-							err := d.consumeFieldValue(gotNum, gotTyp)
-							if err != nil {
-								return fmt.Errorf("invalid field in BidiReadObjectResponse.ChecksummedData: %w", err)
-							}
-						}
-					}
-					if d.off != checksummedDataEndOff {
-						return errors.New("decoding: ChecksummedData field exceeded submessage boundary")
-					}
-				case gotNum == readRangeField && gotTyp == protowire.BytesType:
-					buf, err := d.consumeBytesCopyBounded(contentEndOff)
-					if err != nil {
-						return fmt.Errorf("invalid ObjectDataRange.ReadRange: %w", err)
-					}
-
-					if err := proto.Unmarshal(buf, currentRange.ReadRange); err != nil {
-						return err
-					}
-				case gotNum == rangeEndField && gotTyp == protowire.VarintType: // proto encodes bool as int32
-					b, err := d.consumeVarint()
-					if err != nil {
-						return fmt.Errorf("invalid ObjectDataRange.RangeEnd: %w", err)
-					}
-					currentRange.RangeEnd = protowire.DecodeBool(b)
-				default:
-					if err := d.consumeFieldValue(gotNum, gotTyp); err != nil {
-						return fmt.Errorf("invalid field in BidiReadObjectResponse.ObjectDataRange: %w", err)
-					}
-				}
-
-			}
-			if d.off != contentEndOff {
-				return errors.New("decoding: ObjectRangeData field exceeded submessage boundary")
-			}
+			msg.ObjectDataRanges = append(msg.ObjectDataRanges, currentRange)
 			readID := currentRange.ReadRange.GetReadId()
 			if _, exists := seenReadIDs[readID]; exists {
 				return fmt.Errorf("decoding: duplicate read_id %d in BidiReadObjectResponse", readID)
@@ -2626,7 +2623,7 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 			}
 		case fieldNum == metadataField && fieldType == protowire.BytesType:
 			msg.Metadata = &storagepb.Object{}
-			buf, err := d.consumeBytesCopy()
+			buf, err := d.consumeBytesCopy(totalLen)
 			if err != nil {
 				return fmt.Errorf("invalid BidiReadObjectResponse.Metadata: %w", err)
 			}
@@ -2636,7 +2633,7 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 			}
 		case fieldNum == readHandleField && fieldType == protowire.BytesType:
 			msg.ReadHandle = &storagepb.BidiReadHandle{}
-			buf, err := d.consumeBytesCopy()
+			buf, err := d.consumeBytesCopy(totalLen)
 			if err != nil {
 				return fmt.Errorf("invalid BidiReadObjectResponse.ReadHandle: %w", err)
 			}

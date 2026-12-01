@@ -123,6 +123,8 @@ func TestGenerateSignedPostPolicyV4_RejectsInvalidBucket(t *testing.T) {
 			}
 		})
 	}
+}
+
 func TestSignedURLAndPostPolicyV4_DoNotMutateOptions(t *testing.T) {
 	t.Parallel()
 
