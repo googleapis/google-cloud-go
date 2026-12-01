@@ -39,7 +39,7 @@ func TestDecodeStructArrayNilStructType(t *testing.T) {
 		{
 			// ARRAY<STRUCT> with non-null struct element and nil StructType.
 			in:      listProto(listProto(intProto(1), floatProto(2.0), stringProto("3"))).GetListValue(),
-			wantErr: errDecodeArrayElement(0, listProto(intProto(1), floatProto(2.0), stringProto("3")), "STRUCT", errNilSpannerStructType()),
+			wantErr: errDecodeArrayElement(0, "STRUCT", errNilSpannerStructType()),
 		},
 	} {
 		var got []*struct {
@@ -72,7 +72,7 @@ func TestDecodeValueStructArrayNilStructType(t *testing.T) {
 		{
 			// ARRAY<STRUCT> with non-null struct element and nil StructType.
 			in:      listProto(listProto(intProto(1), floatProto(2.0), stringProto("3"))),
-			wantErr: errDecodeArrayElement(0, listProto(intProto(1), floatProto(2.0), stringProto("3")), "STRUCT", errNilSpannerStructType()),
+			wantErr: errDecodeArrayElement(0, "STRUCT", errNilSpannerStructType()),
 		},
 	} {
 		var got []*struct {

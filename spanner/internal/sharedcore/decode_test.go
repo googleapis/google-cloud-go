@@ -726,3 +726,75 @@ func TestTimestampBoundaries_CalendarBranches_RaggedRows_ManyCols_AndOutlierRow0
 		t.Fatalf("expected outlier Row 0 arena capacity to be capped at %d, got %d err=%v", maxPooledArenaBytes, cap(outlierArena), err)
 	}
 }
+
+func TestDecodeErrorsRedactCellValues(t *testing.T) {
+	const secret = "SECRET-SHAREDCORE-987654321"
+
+	cases := []struct {
+		name     string
+		typ      *sppb.Type
+		val      *proto3.Value
+		wantText string
+	}{
+		{
+			name:     "invalid FLOAT64 string",
+			typ:      &sppb.Type{Code: sppb.TypeCode_FLOAT64},
+			val:      proto3.NewStringValue(secret),
+			wantText: "FLOAT64",
+		},
+		{
+			name:     "invalid FLOAT32 string",
+			typ:      &sppb.Type{Code: sppb.TypeCode_FLOAT32},
+			val:      proto3.NewStringValue(secret),
+			wantText: "FLOAT32",
+		},
+		{
+			name:     "invalid TIMESTAMP string",
+			typ:      &sppb.Type{Code: sppb.TypeCode_TIMESTAMP},
+			val:      proto3.NewStringValue(secret),
+			wantText: "invalid RFC3339Nano timestamp",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			fields := []*sppb.StructType_Field{{Name: "sensitive_col", Type: tc.typ}}
+			rows := [][]*proto3.Value{{tc.val}}
+
+			checkErr := func(caller string, err error) {
+				t.Helper()
+				if err == nil {
+					t.Fatalf("%s: expected error, got nil", caller)
+				}
+				msg := err.Error()
+				if strings.Contains(msg, secret) {
+					t.Errorf("%s: error leaked raw cell value %q: %s", caller, secret, msg)
+				}
+				if !strings.Contains(msg, tc.wantText) {
+					t.Errorf("%s: error %q missing expected context %q", caller, msg, tc.wantText)
+				}
+			}
+
+			_, err := DecodeCellValue(tc.val, tc.typ)
+			checkErr("DecodeCellValue", err)
+
+			_, err = DecodeRows(rows, fields)
+			checkErr("DecodeRows", err)
+			if err != nil && !strings.Contains(err.Error(), `row 0, col 0 ("sensitive_col")`) {
+				t.Errorf("DecodeRows: missing row/col context in %q", err.Error())
+			}
+
+			_, _, _, _, err = PackRowsIntoArena(rows, fields)
+			checkErr("PackRowsIntoArena", err)
+			if err != nil && !strings.Contains(err.Error(), `row 0, col 0 ("sensitive_col")`) {
+				t.Errorf("PackRowsIntoArena: missing row/col context in %q", err.Error())
+			}
+
+			_, _, _, _, _, err = packRowsIntoArenaInternal(rows, fields, true)
+			checkErr("packRowsIntoArenaInternal(pooled)", err)
+			if err != nil && !strings.Contains(err.Error(), `row 0, col 0 ("sensitive_col")`) {
+				t.Errorf("packRowsIntoArenaInternal(pooled): missing row/col context in %q", err.Error())
+			}
+		})
+	}
+}

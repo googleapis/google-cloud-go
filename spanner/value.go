@@ -180,7 +180,7 @@ type Encoder interface {
 //	func (cf *customField) DecodeSpanner(val interface{}) (err error) {
 //	    strVal, ok := val.(string)
 //	    if !ok {
-//	        return fmt.Errorf("failed to decode customField: %v", val)
+//	        return fmt.Errorf("failed to decode customField: unexpected type %T", val)
 //	    }
 //	    s := strings.Split(strVal, "-")
 //	    if len(s) > 1 {
@@ -1012,7 +1012,7 @@ func (n *NullNumeric) Scan(value interface{}) error {
 	case string:
 		y, ok := (&big.Rat{}).SetString(p)
 		if !ok {
-			return errUnexpectedNumericStr(p)
+			return errUnexpectedNumericStr()
 		}
 		n.Numeric = *y
 		n.Valid = true
@@ -1023,7 +1023,7 @@ func (n *NullNumeric) Scan(value interface{}) error {
 		}
 		y, ok := (&big.Rat{}).SetString(*p)
 		if !ok {
-			return errUnexpectedNumericStr(*p)
+			return errUnexpectedNumericStr()
 		}
 		n.Numeric = *y
 		n.Valid = true
@@ -1574,9 +1574,37 @@ func errDstNotForNull(dst interface{}) error {
 	return spannerErrorf(codes.InvalidArgument, "destination %T cannot support NULL SQL values", dst)
 }
 
-// errBadEncoding returns error for decoding wrongly encoded types.
+// safeBadEncodingReason returns a value-free description of why decoding failed.
+// It uses a strict fail-closed allowlist so wrapped parser errors (such as
+// *strconv.NumError, *time.ParseError, *json.SyntaxError, or ParseInterval
+// errors) can never echo raw cell contents into logs or telemetry.
+func safeBadEncodingReason(err error) string {
+	if err == nil {
+		return "invalid encoding"
+	}
+	var numErr *strconv.NumError
+	if errors.As(err, &numErr) && (errors.Is(numErr.Err, strconv.ErrSyntax) || errors.Is(numErr.Err, strconv.ErrRange)) {
+		return fmt.Sprintf("strconv.%s: %v", numErr.Func, numErr.Err)
+	}
+	var timeErr *time.ParseError
+	if errors.As(err, &timeErr) {
+		return "invalid time format"
+	}
+	var b64Err base64.CorruptInputError
+	if errors.As(err, &b64Err) {
+		return b64Err.Error()
+	}
+	var syntaxErr *json.SyntaxError
+	if errors.As(err, &syntaxErr) {
+		return fmt.Sprintf("invalid JSON at offset %d", syntaxErr.Offset)
+	}
+	return "invalid encoding"
+}
+
+// errBadEncoding returns error for decoding wrongly encoded types without
+// exposing raw cell values or unredacted parser errors.
 func errBadEncoding(v *proto3.Value, err error) error {
-	return spannerErrorf(codes.FailedPrecondition, "%v wasn't correctly encoded: <%v>", v, err)
+	return spannerErrorf(codes.FailedPrecondition, "value(Kind: %T) wasn't correctly encoded: <%s>", v.GetKind(), safeBadEncodingReason(err))
 }
 
 // errNotAPointer returns error for decoding a non pointer type.
@@ -2235,7 +2263,7 @@ func decodeValue(v *proto3.Value, t *sppb.Type, ptr interface{}, opts ...DecodeO
 		x := v.GetStringValue()
 		y, ok := (&big.Rat{}).SetString(x)
 		if !ok {
-			return errUnexpectedNumericStr(x)
+			return errUnexpectedNumericStr()
 		}
 		*p = *y
 	case *NullJSON:
@@ -2267,7 +2295,7 @@ func decodeValue(v *proto3.Value, t *sppb.Type, ptr interface{}, opts ...DecodeO
 			var y interface{}
 			err := jsonUnmarshal([]byte(x), &y)
 			if err != nil {
-				return err
+				return errBadEncoding(v, err)
 			}
 			*p = NullJSON{y, true}
 		}
@@ -2305,7 +2333,7 @@ func decodeValue(v *proto3.Value, t *sppb.Type, ptr interface{}, opts ...DecodeO
 		x := v.GetStringValue()
 		y, ok := (&big.Rat{}).SetString(x)
 		if !ok {
-			return errUnexpectedNumericStr(x)
+			return errUnexpectedNumericStr()
 		}
 		*p = NullNumeric{*y, true}
 	case **big.Rat:
@@ -2322,7 +2350,7 @@ func decodeValue(v *proto3.Value, t *sppb.Type, ptr interface{}, opts ...DecodeO
 		x := v.GetStringValue()
 		y, ok := (&big.Rat{}).SetString(x)
 		if !ok {
-			return errUnexpectedNumericStr(x)
+			return errUnexpectedNumericStr()
 		}
 		*p = y
 	case *[]NullNumeric, *[]*big.Rat:
@@ -2426,7 +2454,7 @@ func decodeValue(v *proto3.Value, t *sppb.Type, ptr interface{}, opts ...DecodeO
 		var y interface{}
 		err := jsonUnmarshal([]byte(x), &y)
 		if err != nil {
-			return err
+			return errBadEncoding(v, err)
 		}
 		*p = PGJsonB{Value: y, Valid: true}
 	case *[]PGJsonB:
@@ -3463,7 +3491,7 @@ func (dsc decodableSpannerType) decodeValueToCustomType(v *proto3.Value, t *sppb
 		x := v.GetStringValue()
 		y, ok := (&big.Rat{}).SetString(x)
 		if !ok {
-			return errUnexpectedNumericStr(x)
+			return errUnexpectedNumericStr()
 		}
 		if dsc == spannerTypeNonNullNumeric {
 			result = y
@@ -3491,7 +3519,7 @@ func (dsc decodableSpannerType) decodeValueToCustomType(v *proto3.Value, t *sppb
 		var y interface{}
 		err := jsonUnmarshal([]byte(x), &y)
 		if err != nil {
-			return err
+			return errBadEncoding(v, err)
 		}
 		result = &NullJSON{y, true}
 	case spannerTypePGJsonB:
@@ -3506,7 +3534,7 @@ func (dsc decodableSpannerType) decodeValueToCustomType(v *proto3.Value, t *sppb
 		var y interface{}
 		err := jsonUnmarshal([]byte(x), &y)
 		if err != nil {
-			return err
+			return errBadEncoding(v, err)
 		}
 		result = &PGJsonB{Value: y, Valid: true}
 	case spannerTypeNonNullTime, spannerTypeNullTime:
@@ -3789,10 +3817,10 @@ func (dsc decodableSpannerType) decodeValueToCustomType(v *proto3.Value, t *sppb
 	return nil
 }
 
-// errSrvVal returns an error for getting a wrong source protobuf value in decoding.
+// errSrcVal returns an error for getting a wrong source protobuf value in decoding.
 func errSrcVal(v *proto3.Value, want string) error {
-	return spannerErrorf(codes.FailedPrecondition, "cannot use %v(Kind: %T) as %s Value",
-		v, v.GetKind(), want)
+	return spannerErrorf(codes.FailedPrecondition, "cannot use value(Kind: %T) as %s Value",
+		v.GetKind(), want)
 }
 
 // getIntegerFromStringValue returns the integer value of the string value encoded in proto3.Value v
@@ -3884,14 +3912,14 @@ func getTypedNil(t *sppb.Type) (interface{}, error) {
 
 // errUnexpectedNumericStr returns error for decoder getting an unexpected
 // string for representing special numeric values.
-func errUnexpectedNumericStr(s string) error {
-	return spannerErrorf(codes.FailedPrecondition, "unexpected string value %q for numeric number", s)
+func errUnexpectedNumericStr() error {
+	return spannerErrorf(codes.FailedPrecondition, "unexpected string value for numeric number")
 }
 
 // errUnexpectedFloat64Str returns error for decoder getting an unexpected
 // string for representing special float values.
-func errUnexpectedFloat64Str(s string) error {
-	return spannerErrorf(codes.FailedPrecondition, "unexpected string value %q for float64 number", s)
+func errUnexpectedFloat64Str() error {
+	return spannerErrorf(codes.FailedPrecondition, "unexpected string value for float64 number")
 }
 
 // getFloat64Value returns the float64 value encoded in proto3.Value v whose
@@ -3916,7 +3944,7 @@ func getFloat64Value(v *proto3.Value) (float64, error) {
 		case "-Infinity":
 			return math.Inf(-1), nil
 		default:
-			return 0, errUnexpectedFloat64Str(x.StringValue)
+			return 0, errUnexpectedFloat64Str()
 		}
 	}
 	return 0, errSrcVal(v, "Number")
@@ -3924,8 +3952,8 @@ func getFloat64Value(v *proto3.Value) (float64, error) {
 
 // errUnexpectedFloat32Str returns error for decoder getting an unexpected
 // string for representing special float values.
-func errUnexpectedFloat32Str(s string) error {
-	return spannerErrorf(codes.FailedPrecondition, "unexpected string value %q for float32 number", s)
+func errUnexpectedFloat32Str() error {
+	return spannerErrorf(codes.FailedPrecondition, "unexpected string value for float32 number")
 }
 
 // getFloat32Value returns the float32 value encoded in proto3.Value v whose
@@ -3950,7 +3978,7 @@ func getFloat32Value(v *proto3.Value) (float32, error) {
 		case "-Infinity":
 			return float32(math.Inf(-1)), nil
 		default:
-			return 0, errUnexpectedFloat32Str(x.StringValue)
+			return 0, errUnexpectedFloat32Str()
 		}
 	}
 	return 0, errSrcVal(v, "Number")
@@ -3976,13 +4004,13 @@ func errNilListValue(sqlType string) error {
 }
 
 // errDecodeArrayElement returns error for failure in decoding single array element.
-func errDecodeArrayElement(i int, v proto.Message, sqlType string, err error) error {
+func errDecodeArrayElement(i int, sqlType string, err error) error {
 	var se *Error
 	if !errors.As(err, &se) {
 		return spannerErrorf(codes.Unknown,
-			"cannot decode %v(array element %v) as %v, error = <%v>", v, i, sqlType, err)
+			"cannot decode array element %v as %v, error = <%v>", i, sqlType, err)
 	}
-	se.decorate(fmt.Sprintf("cannot decode %v(array element %v) as %v", v, i, sqlType))
+	se.decorate(fmt.Sprintf("cannot decode array element %v as %v", i, sqlType))
 	return se
 }
 
@@ -3995,7 +4023,7 @@ func decodeGenericArray(tp reflect.Type, pb *proto3.ListValue, t *sppb.Type, sql
 	a := reflect.MakeSlice(tp, len(pb.Values), len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, t, a.Index(i).Addr().Interface()); err != nil {
-			return nil, errDecodeArrayElement(i, v, "STRING", err)
+			return nil, errDecodeArrayElement(i, "STRING", err)
 		}
 	}
 	return a.Interface(), nil
@@ -4009,7 +4037,7 @@ func decodeNullStringArray(pb *proto3.ListValue) ([]NullString, error) {
 	a := make([]NullString, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, stringType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "STRING", err)
+			return nil, errDecodeArrayElement(i, "STRING", err)
 		}
 	}
 	return a, nil
@@ -4023,7 +4051,7 @@ func decodeStringPointerArray(pb *proto3.ListValue) ([]*string, error) {
 	a := make([]*string, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, stringType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "STRING", err)
+			return nil, errDecodeArrayElement(i, "STRING", err)
 		}
 	}
 	return a, nil
@@ -4038,7 +4066,7 @@ func decodeStringArray(pb *proto3.ListValue) ([]string, error) {
 	st := stringType()
 	for i, v := range pb.Values {
 		if err := decodeValue(v, st, &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "STRING", err)
+			return nil, errDecodeArrayElement(i, "STRING", err)
 		}
 	}
 	return a, nil
@@ -4052,7 +4080,7 @@ func decodeNullInt64Array(pb *proto3.ListValue) ([]NullInt64, error) {
 	a := make([]NullInt64, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, intType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "INT64", err)
+			return nil, errDecodeArrayElement(i, "INT64", err)
 		}
 	}
 	return a, nil
@@ -4066,7 +4094,7 @@ func decodeInt64PointerArray(pb *proto3.ListValue) ([]*int64, error) {
 	a := make([]*int64, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, intType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "INT64", err)
+			return nil, errDecodeArrayElement(i, "INT64", err)
 		}
 	}
 	return a, nil
@@ -4080,7 +4108,7 @@ func decodeInt64Array(pb *proto3.ListValue) ([]int64, error) {
 	a := make([]int64, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, intType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "INT64", err)
+			return nil, errDecodeArrayElement(i, "INT64", err)
 		}
 	}
 	return a, nil
@@ -4094,7 +4122,7 @@ func decodeNullBoolArray(pb *proto3.ListValue) ([]NullBool, error) {
 	a := make([]NullBool, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, boolType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "BOOL", err)
+			return nil, errDecodeArrayElement(i, "BOOL", err)
 		}
 	}
 	return a, nil
@@ -4108,7 +4136,7 @@ func decodeBoolPointerArray(pb *proto3.ListValue) ([]*bool, error) {
 	a := make([]*bool, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, boolType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "BOOL", err)
+			return nil, errDecodeArrayElement(i, "BOOL", err)
 		}
 	}
 	return a, nil
@@ -4122,7 +4150,7 @@ func decodeBoolArray(pb *proto3.ListValue) ([]bool, error) {
 	a := make([]bool, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, boolType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "BOOL", err)
+			return nil, errDecodeArrayElement(i, "BOOL", err)
 		}
 	}
 	return a, nil
@@ -4136,7 +4164,7 @@ func decodeNullFloat64Array(pb *proto3.ListValue) ([]NullFloat64, error) {
 	a := make([]NullFloat64, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, floatType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "FLOAT64", err)
+			return nil, errDecodeArrayElement(i, "FLOAT64", err)
 		}
 	}
 	return a, nil
@@ -4150,7 +4178,7 @@ func decodeFloat64PointerArray(pb *proto3.ListValue) ([]*float64, error) {
 	a := make([]*float64, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, floatType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "FLOAT64", err)
+			return nil, errDecodeArrayElement(i, "FLOAT64", err)
 		}
 	}
 	return a, nil
@@ -4164,7 +4192,7 @@ func decodeFloat64Array(pb *proto3.ListValue) ([]float64, error) {
 	a := make([]float64, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, floatType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "FLOAT64", err)
+			return nil, errDecodeArrayElement(i, "FLOAT64", err)
 		}
 	}
 	return a, nil
@@ -4178,7 +4206,7 @@ func decodeNullFloat32Array(pb *proto3.ListValue) ([]NullFloat32, error) {
 	a := make([]NullFloat32, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, float32Type(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "FLOAT32", err)
+			return nil, errDecodeArrayElement(i, "FLOAT32", err)
 		}
 	}
 	return a, nil
@@ -4192,7 +4220,7 @@ func decodeFloat32PointerArray(pb *proto3.ListValue) ([]*float32, error) {
 	a := make([]*float32, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, float32Type(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "FLOAT32", err)
+			return nil, errDecodeArrayElement(i, "FLOAT32", err)
 		}
 	}
 	return a, nil
@@ -4206,7 +4234,7 @@ func decodeFloat32Array(pb *proto3.ListValue) ([]float32, error) {
 	a := make([]float32, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, float32Type(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "FLOAT32", err)
+			return nil, errDecodeArrayElement(i, "FLOAT32", err)
 		}
 	}
 	return a, nil
@@ -4220,7 +4248,7 @@ func decodeNullNumericArray(pb *proto3.ListValue) ([]NullNumeric, error) {
 	a := make([]NullNumeric, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, numericType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "NUMERIC", err)
+			return nil, errDecodeArrayElement(i, "NUMERIC", err)
 		}
 	}
 	return a, nil
@@ -4234,7 +4262,7 @@ func decodeNullJSONArray(pb *proto3.ListValue) ([]NullJSON, error) {
 	a := make([]NullJSON, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, jsonType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "JSON", err)
+			return nil, errDecodeArrayElement(i, "JSON", err)
 		}
 	}
 	return a, nil
@@ -4248,7 +4276,7 @@ func decodePGJsonBArray(pb *proto3.ListValue) ([]PGJsonB, error) {
 	a := make([]PGJsonB, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, pgJsonbType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "PGJSONB", err)
+			return nil, errDecodeArrayElement(i, "PGJSONB", err)
 		}
 	}
 	return a, nil
@@ -4271,7 +4299,7 @@ func decodeNullJSONArrayToNullJSON(pb *proto3.ListValue) (*NullJSON, error) {
 	var y interface{}
 	err := jsonUnmarshal([]byte(s), &y)
 	if err != nil {
-		return nil, err
+		return nil, errBadEncoding(&proto3.Value{Kind: &proto3.Value_ListValue{ListValue: pb}}, err)
 	}
 	return &NullJSON{y, true}, nil
 }
@@ -4284,7 +4312,7 @@ func decodeNumericPointerArray(pb *proto3.ListValue) ([]*big.Rat, error) {
 	a := make([]*big.Rat, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, numericType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "NUMERIC", err)
+			return nil, errDecodeArrayElement(i, "NUMERIC", err)
 		}
 	}
 	return a, nil
@@ -4298,7 +4326,7 @@ func decodeNumericArray(pb *proto3.ListValue) ([]big.Rat, error) {
 	a := make([]big.Rat, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, numericType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "NUMERIC", err)
+			return nil, errDecodeArrayElement(i, "NUMERIC", err)
 		}
 	}
 	return a, nil
@@ -4312,7 +4340,7 @@ func decodePGNumericArray(pb *proto3.ListValue) ([]PGNumeric, error) {
 	a := make([]PGNumeric, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, pgNumericType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "PGNUMERIC", err)
+			return nil, errDecodeArrayElement(i, "PGNUMERIC", err)
 		}
 	}
 	return a, nil
@@ -4326,7 +4354,7 @@ func decodeByteArray(pb *proto3.ListValue) ([][]byte, error) {
 	a := make([][]byte, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, bytesType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "BYTES", err)
+			return nil, errDecodeArrayElement(i, "BYTES", err)
 		}
 	}
 	return a, nil
@@ -4349,7 +4377,7 @@ func decodeProtoMessagePtrArray(pb *proto3.ListValue, t *sppb.Type, rv reflect.V
 		}
 		msg := reflect.New(etyp).Interface().(proto.Message)
 		if err := decodeValue(v, t, msg); err != nil {
-			return errDecodeArrayElement(i, v, "PROTO", err)
+			return errDecodeArrayElement(i, "PROTO", err)
 		}
 		a.Index(i).Set(reflect.ValueOf(msg))
 	}
@@ -4371,7 +4399,7 @@ func decodeProtoEnumPtrArray(pb *proto3.ListValue, t *sppb.Type, rv reflect.Valu
 		}
 		enum := reflect.New(etyp).Interface().(protoreflect.Enum)
 		if err := decodeValue(v, t, enum); err != nil {
-			return errDecodeArrayElement(i, v, "ENUM", err)
+			return errDecodeArrayElement(i, "ENUM", err)
 		}
 		a.Index(i).Set(reflect.ValueOf(enum))
 	}
@@ -4417,7 +4445,7 @@ func decodeNullTimeArray(pb *proto3.ListValue) ([]NullTime, error) {
 	a := make([]NullTime, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, timeType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "TIMESTAMP", err)
+			return nil, errDecodeArrayElement(i, "TIMESTAMP", err)
 		}
 	}
 	return a, nil
@@ -4431,7 +4459,7 @@ func decodeTimePointerArray(pb *proto3.ListValue) ([]*time.Time, error) {
 	a := make([]*time.Time, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, timeType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "TIMESTAMP", err)
+			return nil, errDecodeArrayElement(i, "TIMESTAMP", err)
 		}
 	}
 	return a, nil
@@ -4445,7 +4473,7 @@ func decodeTimeArray(pb *proto3.ListValue) ([]time.Time, error) {
 	a := make([]time.Time, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, timeType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "TIMESTAMP", err)
+			return nil, errDecodeArrayElement(i, "TIMESTAMP", err)
 		}
 	}
 	return a, nil
@@ -4459,7 +4487,7 @@ func decodeNullDateArray(pb *proto3.ListValue) ([]NullDate, error) {
 	a := make([]NullDate, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, dateType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "DATE", err)
+			return nil, errDecodeArrayElement(i, "DATE", err)
 		}
 	}
 	return a, nil
@@ -4473,7 +4501,7 @@ func decodeDatePointerArray(pb *proto3.ListValue) ([]*civil.Date, error) {
 	a := make([]*civil.Date, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, dateType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "DATE", err)
+			return nil, errDecodeArrayElement(i, "DATE", err)
 		}
 	}
 	return a, nil
@@ -4487,7 +4515,7 @@ func decodeDateArray(pb *proto3.ListValue) ([]civil.Date, error) {
 	a := make([]civil.Date, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, dateType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "DATE", err)
+			return nil, errDecodeArrayElement(i, "DATE", err)
 		}
 	}
 	return a, nil
@@ -4501,7 +4529,7 @@ func decodeNullUUIDArray(pb *proto3.ListValue) ([]NullUUID, error) {
 	a := make([]NullUUID, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, uuidType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "UUID", err)
+			return nil, errDecodeArrayElement(i, "UUID", err)
 		}
 	}
 	return a, nil
@@ -4515,7 +4543,7 @@ func decodeUUIDPointerArray(pb *proto3.ListValue) ([]*uuid.UUID, error) {
 	a := make([]*uuid.UUID, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, uuidType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "UUID", err)
+			return nil, errDecodeArrayElement(i, "UUID", err)
 		}
 	}
 	return a, nil
@@ -4529,15 +4557,15 @@ func decodeUUIDArray(pb *proto3.ListValue) ([]uuid.UUID, error) {
 	a := make([]uuid.UUID, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, uuidType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "UUID", err)
+			return nil, errDecodeArrayElement(i, "UUID", err)
 		}
 	}
 	return a, nil
 }
 
 func errNotStructElement(i int, v *proto3.Value) error {
-	return errDecodeArrayElement(i, v, "STRUCT",
-		spannerErrorf(codes.FailedPrecondition, "%v(type: %T) doesn't encode Cloud Spanner STRUCT", v, v))
+	return errDecodeArrayElement(i, "STRUCT",
+		spannerErrorf(codes.FailedPrecondition, "value(Kind: %T) doesn't encode Cloud Spanner STRUCT", v.GetKind()))
 }
 
 // decodeRowArray decodes proto3.ListValue pb into a NullRow slice according to
@@ -4577,9 +4605,9 @@ func errNilSpannerStructType() error {
 	return spannerErrorf(codes.FailedPrecondition, "unexpected nil StructType in decoding Cloud Spanner STRUCT")
 }
 
-// errDupGoField returns error for duplicated Go STRUCT field names
-func errDupGoField(s interface{}, name string) error {
-	return spannerErrorf(codes.InvalidArgument, "Go struct %+v(type %T) has duplicate fields for GO STRUCT field %s", s, s, name)
+// errDupGoField returns error for duplicated Go STRUCT field names.
+func errDupGoField(t reflect.Type, name string) error {
+	return spannerErrorf(codes.InvalidArgument, "Go struct (type %v) has duplicate fields for GO STRUCT field %s", t, name)
 }
 
 // errUnnamedField returns error for decoding a Cloud Spanner STRUCT with
@@ -4591,8 +4619,8 @@ func errUnnamedField(ty *sppb.StructType, i int) error {
 // errNoOrDupGoField returns error for decoding a Cloud Spanner
 // STRUCT into a Go struct which is either missing a field, or has duplicate
 // fields.
-func errNoOrDupGoField(s interface{}, f string) error {
-	return spannerErrorf(codes.InvalidArgument, "Go struct %+v(type %T) has no or duplicate fields for Cloud Spanner STRUCT field %v", s, s, f)
+func errNoOrDupGoField(t reflect.Type, f string) error {
+	return spannerErrorf(codes.InvalidArgument, "Go struct (type %v) has no or duplicate fields for Cloud Spanner STRUCT field %v", t, f)
 }
 
 // errDupColNames returns error for duplicated Cloud Spanner STRUCT field names
@@ -4671,7 +4699,7 @@ func decodeStruct(ty *sppb.StructType, pb *proto3.ListValue, ptr interface{}, le
 		fieldNames := getAllFieldNames(v)
 		for _, f := range fieldNames {
 			if fields.Match(f) == nil {
-				return errDupGoField(ptr, f)
+				return errDupGoField(reflect.TypeOf(ptr), f)
 			}
 		}
 	}
@@ -4685,7 +4713,7 @@ func decodeStruct(ty *sppb.StructType, pb *proto3.ListValue, ptr interface{}, le
 			if lenient {
 				continue
 			}
-			return errNoOrDupGoField(ptr, f.Name)
+			return errNoOrDupGoField(reflect.TypeOf(ptr), f.Name)
 		}
 		if seen[f.Name] {
 			// We don't allow duplicated field name.
@@ -4727,7 +4755,7 @@ func decodeStructArray(ty *sppb.StructType, pb *proto3.ListValue, ptr interface{
 			if _, isNull := pv.Kind.(*proto3.Value_NullValue); isNull {
 				continue
 			}
-			return errDecodeArrayElement(i, pv, "STRUCT", errNilSpannerStructType())
+			return errDecodeArrayElement(i, "STRUCT", errNilSpannerStructType())
 		}
 		return errNilSpannerStructType()
 	}
@@ -4750,11 +4778,11 @@ func decodeStructArray(ty *sppb.StructType, pb *proto3.ListValue, ptr interface{
 		// Get proto3.ListValue l from proto3.Value pv.
 		l, err := getListValue(pv)
 		if err != nil {
-			return errDecodeArrayElement(i, pv, "STRUCT", err)
+			return errDecodeArrayElement(i, "STRUCT", err)
 		}
 		// Decode proto3.ListValue l into struct referenced by s.Interface().
 		if err = decodeStruct(ty, l, s.Interface(), lenient); err != nil {
-			return errDecodeArrayElement(i, pv, "STRUCT", err)
+			return errDecodeArrayElement(i, "STRUCT", err)
 		}
 		// Append the decoded struct back into the slice.
 		v.Set(reflect.Append(v, s))
@@ -6164,7 +6192,7 @@ func decodeIntervalArray(pb *proto3.ListValue) ([]Interval, error) {
 	a := make([]Interval, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, intervalType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "INTERVAL", err)
+			return nil, errDecodeArrayElement(i, "INTERVAL", err)
 		}
 	}
 	return a, nil
@@ -6178,7 +6206,7 @@ func decodeNullIntervalArray(pb *proto3.ListValue) ([]NullInterval, error) {
 	a := make([]NullInterval, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, intervalType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "INTERVAL", err)
+			return nil, errDecodeArrayElement(i, "INTERVAL", err)
 		}
 	}
 	return a, nil
@@ -6192,7 +6220,7 @@ func decodeIntervalPointerArray(pb *proto3.ListValue) ([]*Interval, error) {
 	a := make([]*Interval, len(pb.Values))
 	for i, v := range pb.Values {
 		if err := decodeValue(v, intervalType(), &a[i]); err != nil {
-			return nil, errDecodeArrayElement(i, v, "INTERVAL", err)
+			return nil, errDecodeArrayElement(i, "INTERVAL", err)
 		}
 	}
 	return a, nil
