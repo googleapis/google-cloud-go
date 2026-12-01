@@ -449,23 +449,26 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 	// entire data is written.
 	for {
 		if r.currMsg != nil && !r.currMsg.done {
+			// TODO: Determine if we need to capture incremental CRC32C for this
+			// chunk. The Object CRC32C checksum is captured when directed to read
+			// the entire Object. If directed to read a range, we may need to
+			// calculate the range's checksum for verification if the checksum is
+			// present in the response here.
+			// TODO: Figure out if we need to support decompressive transcoding
+			// https://cloud.google.com/storage/docs/transcoding.
 			written, err := r.currMsg.writeToAndUpdateCRC(w, func(b []byte) {
 				r.updateCRC(b)
 			})
 			r.seen += written
 			if err != nil {
-				if !r.currMsg.done {
-					r.currMsg.databufs.Free()
-				}
+				r.currMsg.databufs.Free()
 				r.currMsg = nil
 				r.writeErr = err
 				return r.seen - alreadySeen, err
 			}
-			if r.currMsg.done {
-				r.currMsg = nil
-				if err := r.checkAndResetChunkCRC(); err != nil {
-					return r.seen - alreadySeen, err
-				}
+			r.currMsg = nil
+			if err := r.checkAndResetChunkCRC(); err != nil {
+				return r.seen - alreadySeen, err
 			}
 		}
 
@@ -488,13 +491,6 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 			r.wantChunkCRC = *msg.ChecksummedData.Crc32C
 			r.chunkCRCPresent = true
 		}
-		// TODO: Determine if we need to capture incremental CRC32C for this
-		// chunk. The Object CRC32C checksum is captured when directed to read
-		// the entire Object. If directed to read a range, we may need to
-		// calculate the range's checksum for verification if the checksum is
-		// present in the response here.
-		// TODO: Figure out if we need to support decompressive transcoding
-		// https://cloud.google.com/storage/docs/transcoding.
 	}
 }
 
