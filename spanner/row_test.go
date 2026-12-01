@@ -2960,6 +2960,8 @@ type redactSelectAllRow struct {
 }
 
 func TestDecodeErrorsRedactRawCellValues(t *testing.T) {
+	t.Parallel()
+
 	const (
 		secret      = "SECRET-CELL-TOKEN-987654321"
 		rangeSecret = "999999999999999999999999999999999"
@@ -3021,6 +3023,30 @@ func TestDecodeErrorsRedactRawCellValues(t *testing.T) {
 			wantCode:       codes.FailedPrecondition,
 			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid encoding"},
 			forbid:         []string{secret},
+		},
+		{
+			name:           "INTERVAL months out of range",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intervalType()}}, []*proto3.Value{stringProto("P4294967296M")}},
+			dst:            new(Interval),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "value out of range"},
+			forbid:         []string{"P4294967296M", "4294967296"},
+		},
+		{
+			name:           "INTERVAL days out of range",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intervalType()}}, []*proto3.Value{stringProto("P9999999D")}},
+			dst:            new(Interval),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "value out of range"},
+			forbid:         []string{"P9999999D", "9999999"},
+		},
+		{
+			name:           "INTERVAL nanoseconds out of range",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intervalType()}}, []*proto3.Value{stringProto("PT99999999H")}},
+			dst:            new(Interval),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "value out of range"},
+			forbid:         []string{"PT99999999H", "99999999"},
 		},
 		{
 			name:           "UUID parse error",
@@ -3214,96 +3240,94 @@ func TestDecodeErrorsRedactRawCellValues(t *testing.T) {
 		}
 	})
 
-	t.Run("numeric destination variants", func(t *testing.T) {
-		r := &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}}
-		for _, tc := range []struct {
-			name string
-			dst  interface{}
-		}{
-			{"NullNumeric", new(NullNumeric)},
-			{"*big.Rat", new(*big.Rat)},
-			{"customNumericAlias", new(customNumericAlias)},
-		} {
-			t.Run(tc.name, func(t *testing.T) {
-				err := r.Column(0, tc.dst)
-				if err == nil {
-					t.Fatal("Row.Column(0) returned nil error")
-				}
-				if got := ErrCode(err); got != codes.FailedPrecondition {
-					t.Errorf("ErrCode(err) = %v, want FailedPrecondition", got)
-				}
-				if strings.Contains(err.Error(), secret) {
-					t.Errorf("error leaked secret %q: %s", secret, err.Error())
-				}
-				if !strings.Contains(err.Error(), "unexpected string value for numeric number") {
-					t.Errorf("error %q missing expected message", err.Error())
-				}
-			})
-		}
-	})
+	numericRow := &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}}
+	for _, tc := range []struct {
+		name string
+		dst  interface{}
+	}{
+		{"NullNumeric", new(NullNumeric)},
+		{"*big.Rat", new(*big.Rat)},
+		{"customNumericAlias", new(customNumericAlias)},
+	} {
+		t.Run("numeric destination/"+tc.name, func(t *testing.T) {
+			err := numericRow.Column(0, tc.dst)
+			if err == nil {
+				t.Fatal("Row.Column(0) returned nil error")
+			}
+			if got := ErrCode(err); got != codes.FailedPrecondition {
+				t.Errorf("ErrCode(err) = %v, want FailedPrecondition", got)
+			}
+			if strings.Contains(err.Error(), secret) {
+				t.Errorf("error leaked secret %q: %s", secret, err.Error())
+			}
+			if !strings.Contains(err.Error(), "unexpected string value for numeric number") {
+				t.Errorf("error %q missing expected message", err.Error())
+			}
+		})
+	}
 
-	t.Run("typed array decoder variants", func(t *testing.T) {
-		for _, tc := range []struct {
-			name        string
-			spannerType *sppb.Type
-			element     *proto3.Value
-			dst         interface{}
-			wantSQLType string
-			wantCode    codes.Code
-		}{
-			{"[]*string", listType(stringType()), listProto(stringProto(secret)), new([]*string), "STRING", codes.FailedPrecondition},
-			{"[]string", listType(stringType()), listProto(stringProto(secret)), new([]string), "STRING", codes.FailedPrecondition},
-			{"[]*int64", listType(intType()), stringProto(secret), new([]*int64), "INT64", codes.FailedPrecondition},
-			{"[]*bool", listType(boolType()), stringProto(secret), new([]*bool), "BOOL", codes.FailedPrecondition},
-			{"[]bool", listType(boolType()), stringProto(secret), new([]bool), "BOOL", codes.FailedPrecondition},
-			{"[]*float64", listType(floatType()), stringProto(secret), new([]*float64), "FLOAT64", codes.FailedPrecondition},
-			{"[]float64", listType(floatType()), stringProto(secret), new([]float64), "FLOAT64", codes.FailedPrecondition},
-			{"[]NullFloat32", listType(float32Type()), stringProto(secret), new([]NullFloat32), "FLOAT32", codes.FailedPrecondition},
-			{"[]*float32", listType(float32Type()), stringProto(secret), new([]*float32), "FLOAT32", codes.FailedPrecondition},
-			{"[]float32", listType(float32Type()), stringProto(secret), new([]float32), "FLOAT32", codes.FailedPrecondition},
-			{"[]NullNumeric", listType(numericType()), stringProto(secret), new([]NullNumeric), "NUMERIC", codes.FailedPrecondition},
-			{"[]*big.Rat", listType(numericType()), stringProto(secret), new([]*big.Rat), "NUMERIC", codes.FailedPrecondition},
-			{"[]big.Rat", listType(numericType()), stringProto(secret), new([]big.Rat), "NUMERIC", codes.FailedPrecondition},
-			{"[]PGNumeric", listType(pgNumericType()), nil, new([]PGNumeric), "PGNUMERIC", codes.FailedPrecondition},
-			{"[]*pb.SingerInfo", listType(protoMessageType("examples.spanner.music.SingerInfo")), stringProto("!" + secret), new([]*pb.SingerInfo), "PROTO", codes.FailedPrecondition},
-			{"[]*pb.Genre", listType(protoEnumType("examples.spanner.music.Genre")), stringProto(secret), new([]*pb.Genre), "ENUM", codes.FailedPrecondition},
-			{"[]*time.Time", listType(timeType()), stringProto(secret), new([]*time.Time), "TIMESTAMP", codes.FailedPrecondition},
-			{"[]time.Time", listType(timeType()), stringProto(secret), new([]time.Time), "TIMESTAMP", codes.FailedPrecondition},
-			{"[]*civil.Date", listType(dateType()), stringProto(secret), new([]*civil.Date), "DATE", codes.FailedPrecondition},
-			{"[]civil.Date", listType(dateType()), stringProto(secret), new([]civil.Date), "DATE", codes.FailedPrecondition},
-			{"[]*uuid.UUID", listType(uuidType()), stringProto(secret), new([]*uuid.UUID), "UUID", codes.FailedPrecondition},
-			{"[]uuid.UUID", listType(uuidType()), stringProto(secret), new([]uuid.UUID), "UUID", codes.FailedPrecondition},
-			{"[]Interval", listType(intervalType()), stringProto(secret), new([]Interval), "INTERVAL", codes.FailedPrecondition},
-			{"[]NullInterval", listType(intervalType()), stringProto(secret), new([]NullInterval), "INTERVAL", codes.FailedPrecondition},
-			// InvalidArgument: pre-existing decodeIntervalPointerArray passes **Interval, which decodeValue currently rejects as a type mismatch.
-			{"[]*Interval", listType(intervalType()), stringProto(secret), new([]*Interval), "INTERVAL", codes.InvalidArgument},
-		} {
-			t.Run(tc.name, func(t *testing.T) {
-				r := &Row{
-					fields: []*sppb.StructType_Field{{Name: "Col0", Type: tc.spannerType}},
-					vals:   []*proto3.Value{listProto(tc.element)},
-				}
-				err := r.Column(0, tc.dst)
-				if err == nil {
-					t.Fatalf("Row.Column(0) returned nil error")
-				}
-				if got := ErrCode(err); got != tc.wantCode {
-					t.Errorf("ErrCode(err) = %v, want %v (err = %v)", got, tc.wantCode, err)
-				}
-				msg := err.Error()
-				wantPrefix := "cannot decode array element 0 as " + tc.wantSQLType
-				if !strings.Contains(msg, wantPrefix) {
-					t.Errorf("error %q missing expected %q", msg, wantPrefix)
-				}
-				if strings.Contains(msg, secret) {
-					t.Errorf("error leaked secret %q: %s", secret, msg)
-				}
-			})
-		}
-	})
+	for _, tc := range []struct {
+		name        string
+		spannerType *sppb.Type
+		element     *proto3.Value
+		dst         interface{}
+		wantSQLType string
+		wantCode    codes.Code
+	}{
+		{"[]*string", listType(stringType()), listProto(stringProto(secret)), new([]*string), "STRING", codes.FailedPrecondition},
+		{"[]string", listType(stringType()), listProto(stringProto(secret)), new([]string), "STRING", codes.FailedPrecondition},
+		{"[]*int64", listType(intType()), stringProto(secret), new([]*int64), "INT64", codes.FailedPrecondition},
+		{"[]*bool", listType(boolType()), stringProto(secret), new([]*bool), "BOOL", codes.FailedPrecondition},
+		{"[]bool", listType(boolType()), stringProto(secret), new([]bool), "BOOL", codes.FailedPrecondition},
+		{"[]*float64", listType(floatType()), stringProto(secret), new([]*float64), "FLOAT64", codes.FailedPrecondition},
+		{"[]float64", listType(floatType()), stringProto(secret), new([]float64), "FLOAT64", codes.FailedPrecondition},
+		{"[]NullFloat32", listType(float32Type()), stringProto(secret), new([]NullFloat32), "FLOAT32", codes.FailedPrecondition},
+		{"[]*float32", listType(float32Type()), stringProto(secret), new([]*float32), "FLOAT32", codes.FailedPrecondition},
+		{"[]float32", listType(float32Type()), stringProto(secret), new([]float32), "FLOAT32", codes.FailedPrecondition},
+		{"[]NullNumeric", listType(numericType()), stringProto(secret), new([]NullNumeric), "NUMERIC", codes.FailedPrecondition},
+		{"[]*big.Rat", listType(numericType()), stringProto(secret), new([]*big.Rat), "NUMERIC", codes.FailedPrecondition},
+		{"[]big.Rat", listType(numericType()), stringProto(secret), new([]big.Rat), "NUMERIC", codes.FailedPrecondition},
+		{"[]PGNumeric", listType(pgNumericType()), nil, new([]PGNumeric), "PGNUMERIC", codes.FailedPrecondition},
+		{"[]*pb.SingerInfo", listType(protoMessageType("examples.spanner.music.SingerInfo")), stringProto("!" + secret), new([]*pb.SingerInfo), "PROTO", codes.FailedPrecondition},
+		{"[]*pb.Genre", listType(protoEnumType("examples.spanner.music.Genre")), stringProto(secret), new([]*pb.Genre), "ENUM", codes.FailedPrecondition},
+		{"[]*time.Time", listType(timeType()), stringProto(secret), new([]*time.Time), "TIMESTAMP", codes.FailedPrecondition},
+		{"[]time.Time", listType(timeType()), stringProto(secret), new([]time.Time), "TIMESTAMP", codes.FailedPrecondition},
+		{"[]*civil.Date", listType(dateType()), stringProto(secret), new([]*civil.Date), "DATE", codes.FailedPrecondition},
+		{"[]civil.Date", listType(dateType()), stringProto(secret), new([]civil.Date), "DATE", codes.FailedPrecondition},
+		{"[]*uuid.UUID", listType(uuidType()), stringProto(secret), new([]*uuid.UUID), "UUID", codes.FailedPrecondition},
+		{"[]uuid.UUID", listType(uuidType()), stringProto(secret), new([]uuid.UUID), "UUID", codes.FailedPrecondition},
+		{"[]Interval", listType(intervalType()), stringProto(secret), new([]Interval), "INTERVAL", codes.FailedPrecondition},
+		{"[]NullInterval", listType(intervalType()), stringProto(secret), new([]NullInterval), "INTERVAL", codes.FailedPrecondition},
+		// InvalidArgument: pre-existing decodeIntervalPointerArray passes **Interval, which decodeValue currently rejects as a type mismatch.
+		{"[]*Interval", listType(intervalType()), stringProto(secret), new([]*Interval), "INTERVAL", codes.InvalidArgument},
+	} {
+		t.Run("typed array decoder/"+tc.name, func(t *testing.T) {
+			r := &Row{
+				fields: []*sppb.StructType_Field{{Name: "Col0", Type: tc.spannerType}},
+				vals:   []*proto3.Value{listProto(tc.element)},
+			}
+			err := r.Column(0, tc.dst)
+			if err == nil {
+				t.Fatalf("Row.Column(0) returned nil error")
+			}
+			if got := ErrCode(err); got != tc.wantCode {
+				t.Errorf("ErrCode(err) = %v, want %v (err = %v)", got, tc.wantCode, err)
+			}
+			msg := err.Error()
+			wantPrefix := "cannot decode array element 0 as " + tc.wantSQLType
+			if !strings.Contains(msg, wantPrefix) {
+				t.Errorf("error %q missing expected %q", msg, wantPrefix)
+			}
+			if strings.Contains(msg, secret) {
+				t.Errorf("error leaked secret %q: %s", secret, msg)
+			}
+		})
+	}
 }
 
 func TestDecodeErrorsRedactGoStructValues(t *testing.T) {
+	t.Parallel()
+
 	const secret = "SECRET-STRUCT-SSN-987654321"
 
 	t.Run("Row.ToStruct redacts already-decoded field", func(t *testing.T) {
@@ -3431,6 +3455,8 @@ func TestDecodeErrorsRedactGoStructValues(t *testing.T) {
 }
 
 func TestDecodeErrorHelperEdgeCases(t *testing.T) {
+	t.Parallel()
+
 	const secret = "SECRET-EDGE-TOKEN-123456"
 
 	cases := []struct {
@@ -3505,6 +3531,8 @@ func TestDecodeErrorHelperEdgeCases(t *testing.T) {
 }
 
 func TestDecodeErrorsRedactInEndSpan(t *testing.T) {
+	t.Parallel()
+
 	const secret = "SECRET-TRACE-SPAN-987654321"
 
 	recorder := tracetest.NewSpanRecorder()

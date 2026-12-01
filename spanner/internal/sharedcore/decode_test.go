@@ -728,6 +728,8 @@ func TestTimestampBoundaries_CalendarBranches_RaggedRows_ManyCols_AndOutlierRow0
 }
 
 func TestDecodeErrorsRedactCellValues(t *testing.T) {
+	t.Parallel()
+
 	const secret = "SECRET-SHAREDCORE-987654321"
 
 	cases := []struct {

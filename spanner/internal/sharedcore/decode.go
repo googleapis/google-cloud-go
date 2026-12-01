@@ -741,7 +741,6 @@ func parseRFC3339NanoFast(s string) (int64, int32, error) {
 	}
 	parsed, err := time.Parse(time.RFC3339Nano, s)
 	if err != nil {
-		// Omit raw timestamp text and *time.ParseError to prevent leaking cell values.
 		return 0, 0, errors.New("invalid RFC3339Nano timestamp")
 	}
 	return parsed.Unix(), int32(parsed.Nanosecond()), nil

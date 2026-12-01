@@ -1598,6 +1598,9 @@ func safeBadEncodingReason(err error) string {
 	if errors.As(err, &syntaxErr) {
 		return fmt.Sprintf("invalid JSON at offset %d", syntaxErr.Offset)
 	}
+	if errors.Is(err, errIntervalOutOfRange) {
+		return "value out of range"
+	}
 	return "invalid encoding"
 }
 
@@ -6085,6 +6088,11 @@ var (
 	// Spanner INTERVAL nanoseconds range: +/- 316224000000000000000 (+/- 87840000 hours).
 	intervalMaxNanos = new(big.Int).Mul(big.NewInt(87840000), bigNanosPerHour)
 	intervalMinNanos = new(big.Int).Neg(intervalMaxNanos)
+
+	// errIntervalOutOfRange is wrapped via %w in ParseInterval bounds errors so
+	// safeBadEncodingReason can classify them without inspecting raw error text.
+	// Keep its message as "out of range" because ParseInterval embeds it verbatim.
+	errIntervalOutOfRange = errors.New("out of range")
 )
 
 // parseIntervalInt64 parses an optional ISO8601 duration component (e.g. "12Y") into an int64.
@@ -6134,7 +6142,7 @@ func ParseInterval(s string) (Interval, error) {
 	totalMonths := new(big.Int).Mul(big.NewInt(years), bigMonthsPerYear)
 	totalMonths.Add(totalMonths, big.NewInt(months))
 	if totalMonths.Cmp(intervalMinMonthsBig) < 0 || totalMonths.Cmp(intervalMaxMonthsBig) > 0 {
-		return Interval{}, fmt.Errorf("invalid interval: months %s out of range [%d, %d]: %s", totalMonths.String(), intervalMinMonths, intervalMaxMonths, s)
+		return Interval{}, fmt.Errorf("invalid interval: months %s %w [%d, %d]: %s", totalMonths.String(), errIntervalOutOfRange, intervalMinMonths, intervalMaxMonths, s)
 	}
 
 	days, err := parseIntervalInt64(parts[3], "D")
@@ -6142,7 +6150,7 @@ func ParseInterval(s string) (Interval, error) {
 		return Interval{}, fmt.Errorf("invalid interval days %q: %w", parts[3], err)
 	}
 	if days < intervalMinDays || days > intervalMaxDays {
-		return Interval{}, fmt.Errorf("invalid interval: days %d out of range [%d, %d]: %s", days, intervalMinDays, intervalMaxDays, s)
+		return Interval{}, fmt.Errorf("invalid interval: days %d %w [%d, %d]: %s", days, errIntervalOutOfRange, intervalMinDays, intervalMaxDays, s)
 	}
 
 	interval := Interval{
@@ -6198,7 +6206,7 @@ func ParseInterval(s string) (Interval, error) {
 		}
 
 		if interval.Nanos.Cmp(intervalMinNanos) < 0 || interval.Nanos.Cmp(intervalMaxNanos) > 0 {
-			return Interval{}, fmt.Errorf("invalid interval: nanoseconds %s out of range [%s, %s]: %s", interval.Nanos.String(), intervalMinNanos.String(), intervalMaxNanos.String(), s)
+			return Interval{}, fmt.Errorf("invalid interval: nanoseconds %s %w [%s, %s]: %s", interval.Nanos.String(), errIntervalOutOfRange, intervalMinNanos.String(), intervalMaxNanos.String(), s)
 		}
 	}
 
