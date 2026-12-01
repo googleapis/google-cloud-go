@@ -638,6 +638,37 @@ func TestSignedURL_UniverseDomain(t *testing.T) {
 	})
 }
 
+func TestSignedURL_RejectsInvalidBucket(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name    string
+		bucket  string
+		wantErr string
+	}{
+		{name: "empty", bucket: "", wantErr: "bucket must be non-empty"},
+		{name: "slash", bucket: "other-bucket/prefix", wantErr: "must not contain '/'"},
+		{name: "dot", bucket: ".", wantErr: `bucket name "." is not valid`},
+		{name: "dotdot", bucket: "..", wantErr: `bucket name ".." is not valid`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := SignedURL(tc.bucket, "obj", &SignedURLOptions{
+				GoogleAccessID: "xxx@clientid",
+				SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+				Method:         "GET",
+				Expires:        time.Now().Add(time.Hour),
+				Scheme:         SigningSchemeV4,
+			})
+			if err == nil {
+				t.Fatalf("SignedURL(%q) = nil, want error", tc.bucket)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("SignedURL(%q) err = %q, want substring %q", tc.bucket, err.Error(), tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestSignedURL_MissingOptions(t *testing.T) {
 	now, _ := time.Parse(time.RFC3339, "2002-10-01T00:00:00-05:00")
 	expires, _ := time.Parse(time.RFC3339, "2002-10-15T00:00:00-05:00")
