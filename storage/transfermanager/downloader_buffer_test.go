@@ -183,31 +183,30 @@ func TestDownloadBufferParallelGrow(t *testing.T) {
 	}
 }
 
-func TestDownloadBufferNegativeOffset(t *testing.T) {
+func TestDownloadBufferInvalidOffset(t *testing.T) {
 	t.Parallel()
 
-	b := NewDownloadBuffer(nil)
-	n, err := b.WriteAt([]byte("abc"), -1)
-	if err == nil {
-		t.Fatal("b.WriteAt with negative offset: got nil error, want error")
-	}
-	if n != 0 {
-		t.Errorf("b.WriteAt with negative offset: got n=%d, want 0", n)
-	}
-}
+	for _, tc := range []struct {
+		name string
+		off  int64
+	}{
+		{name: "negative", off: -1},
+		{name: "max_int", off: math.MaxInt},
+		{name: "max_int64", off: math.MaxInt64},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 
-func TestDownloadBufferOffsetOverflow(t *testing.T) {
-	t.Parallel()
-
-	for _, off := range []int64{math.MaxInt, math.MaxInt64} {
-		b := NewDownloadBuffer(nil)
-		n, err := b.WriteAt([]byte("abc"), off)
-		if err == nil {
-			t.Errorf("b.WriteAt with offset %d: got nil error, want error", off)
-		}
-		if n != 0 {
-			t.Errorf("b.WriteAt with offset %d: got n=%d, want 0", off, n)
-		}
+			b := NewDownloadBuffer(nil)
+			data := []byte("abc")
+			n, err := b.WriteAt(data, tc.off)
+			if err == nil {
+				t.Errorf("b.WriteAt(%q, %d): got nil error, want error", data, tc.off)
+			}
+			if n != 0 {
+				t.Errorf("b.WriteAt(%q, %d) = %d, want 0", data, tc.off, n)
+			}
+		})
 	}
 }
 
@@ -218,10 +217,10 @@ func TestDownloadBufferResliceWithinCapacity(t *testing.T) {
 	data := []byte("hello")
 	n, err := b.WriteAt(data, 4)
 	if err != nil {
-		t.Fatalf("b.WriteAt: %v", err)
+		t.Fatalf("b.WriteAt(%q, 4): %v", data, err)
 	}
 	if n != len(data) {
-		t.Fatalf("b.WriteAt = %d, want %d", n, len(data))
+		t.Errorf("b.WriteAt(%q, 4) = %d, want %d", data, n, len(data))
 	}
 
 	want := []byte{0, 0, 0, 0, 'h', 'e', 'l', 'l', 'o'}
