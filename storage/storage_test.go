@@ -16,8 +16,12 @@ package storage
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/rsa"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -502,6 +506,168 @@ func TestSignedURL_EmulatorHost(t *testing.T) {
 
 			if got != test.want {
 				s.Fatalf("\n\tgot:\t%v\n\twant:\t%v", got, test.want)
+			}
+		})
+	}
+}
+
+func TestSignedURL_UniverseDomain(t *testing.T) {
+	expires := time.Now().Add(time.Hour)
+	key := dummyKey("rsa")
+
+	t.Run("SignedURL", func(t *testing.T) {
+		tests := []struct {
+			desc        string
+			universeEnv string
+			emulatorEnv string
+			hostname    string
+			style       URLStyle
+			scheme      SigningScheme
+			wantHost    string
+		}{
+			{
+				desc:        "path style V4 honors GOOGLE_CLOUD_UNIVERSE_DOMAIN",
+				universeEnv: "universe.example.com",
+				style:       PathStyle(),
+				scheme:      SigningSchemeV4,
+				wantHost:    "storage.universe.example.com",
+			},
+			{
+				desc:        "path style V2 honors GOOGLE_CLOUD_UNIVERSE_DOMAIN",
+				universeEnv: "universe.example.com",
+				style:       PathStyle(),
+				scheme:      SigningSchemeV2,
+				wantHost:    "storage.universe.example.com",
+			},
+			{
+				desc:        "virtual hosted style honors GOOGLE_CLOUD_UNIVERSE_DOMAIN",
+				universeEnv: "universe.example.com",
+				style:       VirtualHostedStyle(),
+				scheme:      SigningSchemeV4,
+				wantHost:    "bucket-name.storage.universe.example.com",
+			},
+			{
+				desc:        "emulator host overrides GOOGLE_CLOUD_UNIVERSE_DOMAIN",
+				universeEnv: "universe.example.com",
+				emulatorEnv: "localhost:9000",
+				style:       PathStyle(),
+				scheme:      SigningSchemeV4,
+				wantHost:    "localhost:9000",
+			},
+			{
+				desc:        "explicit Hostname overrides emulator and universe domain",
+				universeEnv: "universe.example.com",
+				emulatorEnv: "localhost:9000",
+				hostname:    "custom.example.com",
+				style:       PathStyle(),
+				scheme:      SigningSchemeV4,
+				wantHost:    "custom.example.com",
+			},
+			{
+				desc:     "defaults to storage.googleapis.com when unset",
+				style:    PathStyle(),
+				scheme:   SigningSchemeV4,
+				wantHost: "storage.googleapis.com",
+			},
+		}
+		for _, tc := range tests {
+			t.Run(tc.desc, func(t *testing.T) {
+				t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", tc.universeEnv)
+				t.Setenv("STORAGE_EMULATOR_HOST", tc.emulatorEnv)
+				got, err := SignedURL("bucket-name", "obj-name", &SignedURLOptions{
+					GoogleAccessID: "xxx@clientid",
+					PrivateKey:     key,
+					Method:         "GET",
+					Expires:        expires,
+					Scheme:         tc.scheme,
+					Style:          tc.style,
+					Hostname:       tc.hostname,
+				})
+				if err != nil {
+					t.Fatalf("SignedURL: %v", err)
+				}
+				u, err := url.Parse(got)
+				if err != nil {
+					t.Fatalf("url.Parse(%q): %v", got, err)
+				}
+				if u.Host != tc.wantHost {
+					t.Errorf("SignedURL host = %q, want %q (url=%q)", u.Host, tc.wantHost, got)
+				}
+			})
+		}
+	})
+
+	t.Run("GenerateSignedPostPolicyV4", func(t *testing.T) {
+		tests := []struct {
+			desc        string
+			universeEnv string
+			style       URLStyle
+			wantHost    string
+		}{
+			{
+				desc:        "path style honors GOOGLE_CLOUD_UNIVERSE_DOMAIN",
+				universeEnv: "universe.example.com",
+				style:       PathStyle(),
+				wantHost:    "storage.universe.example.com",
+			},
+			{
+				desc:        "virtual hosted style honors GOOGLE_CLOUD_UNIVERSE_DOMAIN",
+				universeEnv: "universe.example.com",
+				style:       VirtualHostedStyle(),
+				wantHost:    "bucket-name.storage.universe.example.com",
+			},
+		}
+		for _, tc := range tests {
+			t.Run(tc.desc, func(t *testing.T) {
+				t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", tc.universeEnv)
+				t.Setenv("STORAGE_EMULATOR_HOST", "")
+				policy, err := GenerateSignedPostPolicyV4("bucket-name", "obj-name", &PostPolicyV4Options{
+					GoogleAccessID: "xxx@clientid",
+					PrivateKey:     key,
+					Expires:        expires,
+					Style:          tc.style,
+				})
+				if err != nil {
+					t.Fatalf("GenerateSignedPostPolicyV4: %v", err)
+				}
+				u, err := url.Parse(policy.URL)
+				if err != nil {
+					t.Fatalf("url.Parse(%q): %v", policy.URL, err)
+				}
+				if u.Host != tc.wantHost {
+					t.Errorf("PostPolicyV4 URL host = %q, want %q (url=%q)", u.Host, tc.wantHost, policy.URL)
+				}
+			})
+		}
+	})
+}
+
+func TestSignedURL_RejectsInvalidBucket(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name    string
+		bucket  string
+		wantErr string
+	}{
+		{name: "empty", bucket: "", wantErr: "bucket must be non-empty"},
+		{name: "slash", bucket: "other-bucket/prefix", wantErr: "must not contain '/'"},
+		{name: "dot", bucket: ".", wantErr: `bucket name "." is not valid`},
+		{name: "dotdot", bucket: "..", wantErr: `bucket name ".." is not valid`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := SignedURL(tc.bucket, "obj", &SignedURLOptions{
+				GoogleAccessID: "xxx@clientid",
+				SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+				Method:         "GET",
+				Expires:        time.Now().Add(time.Hour),
+				Scheme:         SigningSchemeV4,
+			})
+			if err == nil {
+				t.Fatalf("SignedURL(%q) = nil, want error", tc.bucket)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("SignedURL(%q) err = %q, want substring %q", tc.bucket, err.Error(), tc.wantErr)
 			}
 		})
 	}
@@ -2809,5 +2975,83 @@ func isZeroValue(v reflect.Value) (bool, error) {
 		return true, nil
 	default:
 		return false, fmt.Errorf("unable to check kind %s", v.Kind())
+	}
+}
+
+func TestGRPCClientSignedURLUsesClientCredentials(t *testing.T) {
+	t.Setenv("STORAGE_EMULATOR_HOST", "")
+	t.Setenv("STORAGE_EMULATOR_HOST_GRPC", "")
+	t.Setenv(directPathDisableEnvVar, "true")
+
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatalf("rsa.GenerateKey: %v", err)
+	}
+	pemKey := pem.EncodeToMemory(&pem.Block{
+		Type:  "RSA PRIVATE KEY",
+		Bytes: x509.MarshalPKCS1PrivateKey(key),
+	})
+	saJSON, err := json.Marshal(map[string]string{
+		"type":         "service_account",
+		"client_email": "grpc-signer@example.iam.gserviceaccount.com",
+		"private_key":  string(pemKey),
+		"token_uri":    "https://oauth2.googleapis.com/token",
+	})
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+
+	c, err := NewGRPCClient(context.Background(),
+		option.WithAuthCredentialsJSON(option.ServiceAccount, saJSON),
+		WithDisabledClientMetrics(),
+	)
+	if err != nil {
+		t.Fatalf("NewGRPCClient: %v", err)
+	}
+	defer c.Close()
+
+	if c.creds == nil {
+		t.Fatal("NewGRPCClient did not populate Client.creds")
+	}
+
+	t.Run("SignedURL", func(t *testing.T) {
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		if !strings.Contains(u, "grpc-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email grpc-signer@example.iam.gserviceaccount.com", u)
+		}
+	})
+
+	t.Run("GenerateSignedPostPolicyV4", func(t *testing.T) {
+		p, err := c.Bucket("test-bucket").GenerateSignedPostPolicyV4("test-obj", &PostPolicyV4Options{
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.GenerateSignedPostPolicyV4: %v", err)
+		}
+		if cred := p.Fields["x-goog-credential"]; !strings.Contains(cred, "grpc-signer@example.iam.gserviceaccount.com") {
+			t.Errorf("x-goog-credential = %q, want credential email grpc-signer@example.iam.gserviceaccount.com", cred)
+		}
+	})
+}
+
+func TestGRPCClientWithoutAuthenticationCredsNil(t *testing.T) {
+	unauth, err := NewGRPCClient(context.Background(),
+		option.WithoutAuthentication(),
+		WithDisabledClientMetrics(),
+	)
+	if err != nil {
+		t.Fatalf("NewGRPCClient(WithoutAuthentication): %v", err)
+	}
+	defer unauth.Close()
+
+	if unauth.creds != nil {
+		t.Errorf("NewGRPCClient(WithoutAuthentication) populated Client.creds = %v, want nil", unauth.creds)
 	}
 }
