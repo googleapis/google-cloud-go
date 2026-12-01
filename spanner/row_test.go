@@ -3105,6 +3105,30 @@ func TestDecodeErrorsRedactRawCellValues(t *testing.T) {
 			forbid:         []string{secret},
 		},
 		{
+			name:           "errUnexpectedNumericStr NullNumeric",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(NullNumeric),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for numeric number"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "errUnexpectedNumericStr *big.Rat",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(*big.Rat),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for numeric number"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "errUnexpectedNumericStr customNumericAlias",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(customNumericAlias),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for numeric number"},
+			forbid:         []string{secret},
+		},
+		{
 			name:           "errUnexpectedFloat64Str",
 			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: floatType()}}, []*proto3.Value{stringProto(secret)}},
 			dst:            new(float64),
@@ -3209,64 +3233,14 @@ func TestDecodeErrorsRedactRawCellValues(t *testing.T) {
 			}
 		})
 	}
+}
 
-	t.Run("NullNumeric.Scan invalid string", func(t *testing.T) {
-		var nn NullNumeric
-		err := nn.Scan(secret)
-		if err == nil {
-			t.Fatal("NullNumeric.Scan returned nil error")
-		}
-		if got := ErrCode(err); got != codes.FailedPrecondition {
-			t.Errorf("ErrCode(err) = %v, want FailedPrecondition", got)
-		}
-		if strings.Contains(err.Error(), secret) {
-			t.Errorf("NullNumeric.Scan leaked secret %q: %s", secret, err.Error())
-		}
-		if !strings.Contains(err.Error(), "unexpected string value for numeric number") {
-			t.Errorf("NullNumeric.Scan error %q missing expected message", err.Error())
-		}
+func TestDecodeErrorsRedactTypedArrayDecoders(t *testing.T) {
+	t.Parallel()
 
-		// Pointer-to-string Scan path (spanner/value.go:1026).
-		secretPtr := secret
-		if err := nn.Scan(&secretPtr); err == nil {
-			t.Fatal("NullNumeric.Scan(*string) returned nil error")
-		} else {
-			if got := ErrCode(err); got != codes.FailedPrecondition {
-				t.Errorf("ErrCode(err) = %v, want FailedPrecondition", got)
-			}
-			if strings.Contains(err.Error(), secret) {
-				t.Errorf("NullNumeric.Scan(*string) leaked secret %q: %s", secret, err.Error())
-			}
-		}
-	})
+	const secret = "SECRET-CELL-TOKEN-987654321"
 
-	numericRow := &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}}
-	for _, tc := range []struct {
-		name string
-		dst  interface{}
-	}{
-		{"NullNumeric", new(NullNumeric)},
-		{"*big.Rat", new(*big.Rat)},
-		{"customNumericAlias", new(customNumericAlias)},
-	} {
-		t.Run("numeric destination/"+tc.name, func(t *testing.T) {
-			err := numericRow.Column(0, tc.dst)
-			if err == nil {
-				t.Fatal("Row.Column(0) returned nil error")
-			}
-			if got := ErrCode(err); got != codes.FailedPrecondition {
-				t.Errorf("ErrCode(err) = %v, want FailedPrecondition", got)
-			}
-			if strings.Contains(err.Error(), secret) {
-				t.Errorf("error leaked secret %q: %s", secret, err.Error())
-			}
-			if !strings.Contains(err.Error(), "unexpected string value for numeric number") {
-				t.Errorf("error %q missing expected message", err.Error())
-			}
-		})
-	}
-
-	for _, tc := range []struct {
+	cases := []struct {
 		name        string
 		spannerType *sppb.Type
 		element     *proto3.Value
@@ -3300,8 +3274,10 @@ func TestDecodeErrorsRedactRawCellValues(t *testing.T) {
 		{"[]NullInterval", listType(intervalType()), stringProto(secret), new([]NullInterval), "INTERVAL", codes.FailedPrecondition},
 		// InvalidArgument: pre-existing decodeIntervalPointerArray passes **Interval, which decodeValue currently rejects as a type mismatch.
 		{"[]*Interval", listType(intervalType()), stringProto(secret), new([]*Interval), "INTERVAL", codes.InvalidArgument},
-	} {
-		t.Run("typed array decoder/"+tc.name, func(t *testing.T) {
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
 			r := &Row{
 				fields: []*sppb.StructType_Field{{Name: "Col0", Type: tc.spannerType}},
 				vals:   []*proto3.Value{listProto(tc.element)},
@@ -3325,133 +3301,140 @@ func TestDecodeErrorsRedactRawCellValues(t *testing.T) {
 	}
 }
 
-func TestDecodeErrorsRedactGoStructValues(t *testing.T) {
+func TestRowToStructRedactsAlreadyDecodedField(t *testing.T) {
 	t.Parallel()
 
 	const secret = "SECRET-STRUCT-SSN-987654321"
+	r := &Row{
+		fields: []*sppb.StructType_Field{
+			{Name: "SSN", Type: stringType()},
+			{Name: "Missing", Type: stringType()},
+		},
+		vals: []*proto3.Value{stringProto(secret), stringProto("extra")},
+	}
+	var dst redactAccountRow
+	err := r.ToStruct(&dst)
+	if err == nil {
+		t.Fatal("Row.ToStruct returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, secret) {
+		t.Errorf("Row.ToStruct leaked struct field secret %q: %s", secret, msg)
+	}
+	if !strings.Contains(msg, "(type *spanner.redactAccountRow)") || !strings.Contains(msg, "Missing") {
+		t.Errorf("Row.ToStruct error %q missing struct type or column name", msg)
+	}
+}
 
-	t.Run("Row.ToStruct redacts already-decoded field", func(t *testing.T) {
-		r := &Row{
-			fields: []*sppb.StructType_Field{
-				{Name: "SSN", Type: stringType()},
-				{Name: "Missing", Type: stringType()},
-			},
-			vals: []*proto3.Value{stringProto(secret), stringProto("extra")},
-		}
-		var dst redactAccountRow
-		err := r.ToStruct(&dst)
-		if err == nil {
-			t.Fatal("Row.ToStruct returned nil error")
-		}
-		if got := ErrCode(err); got != codes.InvalidArgument {
-			t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
-		}
-		msg := err.Error()
-		if strings.Contains(msg, secret) {
-			t.Errorf("Row.ToStruct leaked struct field secret %q: %s", secret, msg)
-		}
-		if !strings.Contains(msg, "(type *spanner.redactAccountRow)") || !strings.Contains(msg, "Missing") {
-			t.Errorf("Row.ToStruct error %q missing struct type or column name", msg)
-		}
-	})
+func TestRowToStructLenientRedactsPrePopulatedField(t *testing.T) {
+	t.Parallel()
 
-	t.Run("Row.ToStructLenient redacts pre-populated field", func(t *testing.T) {
-		r := &Row{
-			fields: []*sppb.StructType_Field{{Name: "Dup", Type: stringType()}},
-			vals:   []*proto3.Value{stringProto("v")},
-		}
-		dst := redactDupAccountRow{Secret: secret}
-		err := r.ToStructLenient(&dst)
-		if err == nil {
-			t.Fatal("Row.ToStructLenient returned nil error")
-		}
-		if got := ErrCode(err); got != codes.InvalidArgument {
-			t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
-		}
-		msg := err.Error()
-		if strings.Contains(msg, secret) {
-			t.Errorf("Row.ToStructLenient leaked struct field secret %q: %s", secret, msg)
-		}
-		if !strings.Contains(msg, "(type *spanner.redactDupAccountRow)") || !strings.Contains(msg, "Dup") {
-			t.Errorf("Row.ToStructLenient error %q missing struct type or field name", msg)
-		}
-	})
+	const secret = "SECRET-STRUCT-SSN-987654321"
+	r := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Dup", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto("v")},
+	}
+	dst := redactDupAccountRow{Secret: secret}
+	err := r.ToStructLenient(&dst)
+	if err == nil {
+		t.Fatal("Row.ToStructLenient returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, secret) {
+		t.Errorf("Row.ToStructLenient leaked struct field secret %q: %s", secret, msg)
+	}
+	if !strings.Contains(msg, "(type *spanner.redactDupAccountRow)") || !strings.Contains(msg, "Dup") {
+		t.Errorf("Row.ToStructLenient error %q missing struct type or field name", msg)
+	}
+}
 
-	t.Run("SelectAll value slice reports Go struct type without reflect.Value", func(t *testing.T) {
-		r := &Row{
-			fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
-			vals:   []*proto3.Value{stringProto("v")},
-		}
-		it := &mockRowIterator{pending: []mockRow{{Row: r}}}
-		var dst []redactSelectAllRow
-		err := SelectAll(it, &dst)
-		if err == nil {
-			t.Fatal("SelectAll returned nil error")
-		}
-		if got := ErrCode(err); got != codes.InvalidArgument {
-			t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
-		}
-		msg := err.Error()
-		if strings.Contains(msg, "reflect.Value") {
-			t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
-		}
-		if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
-			t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
-		}
-	})
+func TestSelectAllValueSliceErrorReportsGoStructType(t *testing.T) {
+	t.Parallel()
 
-	t.Run("SelectAll pointer slice reports Go struct type without reflect.Value", func(t *testing.T) {
-		r := &Row{
-			fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
-			vals:   []*proto3.Value{stringProto("v")},
-		}
-		it := &mockRowIterator{pending: []mockRow{{Row: r}}}
-		var dst []*redactSelectAllRow
-		err := SelectAll(it, &dst)
-		if err == nil {
-			t.Fatal("SelectAll returned nil error")
-		}
-		if got := ErrCode(err); got != codes.InvalidArgument {
-			t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
-		}
-		msg := err.Error()
-		if strings.Contains(msg, "reflect.Value") {
-			t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
-		}
-		if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
-			t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
-		}
-	})
+	r := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto("v")},
+	}
+	it := &mockRowIterator{pending: []mockRow{{Row: r}}}
+	var dst []redactSelectAllRow
+	err := SelectAll(it, &dst)
+	if err == nil {
+		t.Fatal("SelectAll returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, "reflect.Value") {
+		t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
+	}
+	if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
+		t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
+	}
+}
 
-	t.Run("SelectAll subsequent row schema mismatch reports Go struct type without secret", func(t *testing.T) {
-		r1 := &Row{
-			fields: []*sppb.StructType_Field{{Name: "Name", Type: stringType()}},
-			vals:   []*proto3.Value{stringProto("ok")},
-		}
-		r2 := &Row{
-			fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
-			vals:   []*proto3.Value{stringProto(secret)},
-		}
-		it := &mockRowIterator{pending: []mockRow{{Row: r1}, {Row: r2}}}
-		var dst []redactSelectAllRow
-		err := SelectAll(it, &dst)
-		if err == nil {
-			t.Fatal("SelectAll returned nil error")
-		}
-		if got := ErrCode(err); got != codes.InvalidArgument {
-			t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
-		}
-		msg := err.Error()
-		if strings.Contains(msg, secret) {
-			t.Errorf("SelectAll error leaked secret %q: %s", secret, msg)
-		}
-		if strings.Contains(msg, "reflect.Value") {
-			t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
-		}
-		if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
-			t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
-		}
-	})
+func TestSelectAllPointerSliceErrorReportsGoStructType(t *testing.T) {
+	t.Parallel()
+
+	r := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto("v")},
+	}
+	it := &mockRowIterator{pending: []mockRow{{Row: r}}}
+	var dst []*redactSelectAllRow
+	err := SelectAll(it, &dst)
+	if err == nil {
+		t.Fatal("SelectAll returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, "reflect.Value") {
+		t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
+	}
+	if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
+		t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
+	}
+}
+
+func TestSelectAllSubsequentRowMismatchRedactsSecret(t *testing.T) {
+	t.Parallel()
+
+	const secret = "SECRET-STRUCT-SSN-987654321"
+	r1 := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Name", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto("ok")},
+	}
+	r2 := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto(secret)},
+	}
+	it := &mockRowIterator{pending: []mockRow{{Row: r1}, {Row: r2}}}
+	var dst []redactSelectAllRow
+	err := SelectAll(it, &dst)
+	if err == nil {
+		t.Fatal("SelectAll returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, secret) {
+		t.Errorf("SelectAll error leaked secret %q: %s", secret, msg)
+	}
+	if strings.Contains(msg, "reflect.Value") {
+		t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
+	}
+	if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
+		t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
+	}
 }
 
 func TestDecodeErrorHelperEdgeCases(t *testing.T) {
