@@ -119,7 +119,7 @@ type ImageAnnotatorClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *ImageAnnotatorClient) Close() error {
 	return c.internalClient.Close()
@@ -217,6 +217,33 @@ func NewImageAnnotatorClient(ctx context.Context, opts ...option.ClientOption) (
 
 		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1p1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1p1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -242,7 +269,7 @@ func (c *imageAnnotatorGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *imageAnnotatorGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -310,6 +337,33 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 
 		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1p1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1p1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientLogging(logging))
+	}
 
 	return &ImageAnnotatorClient{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -337,7 +391,7 @@ func (c *imageAnnotatorRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *imageAnnotatorRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.

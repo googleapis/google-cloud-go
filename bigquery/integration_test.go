@@ -137,7 +137,7 @@ func initIntegrationTest() func() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		connectionsClient, err = connection.NewClient(ctx, option.WithHTTPClient(hc))
+		connectionsClient, err = connection.NewClient(ctx)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -249,8 +249,6 @@ func initTestState(client *Client, t time.Time) func() {
 	modelIDs = uid.NewSpace("model", opts)
 	routineIDs = uid.NewSpace("routine", opts)
 	testTableExpiration = t.Add(2 * time.Hour).Round(time.Second)
-	// For replayability, seed the random source with t.
-	Seed(t.UnixNano())
 
 	prefixes := []string{
 		"dataset_",                    // bigquery package tests
@@ -904,7 +902,22 @@ func TestIntegration_SimpleRowResults(t *testing.T) {
 			})
 		}
 	})
-
+	t.Run("query_override", func(t *testing.T) {
+		client.customConfig.jobCreationMode = JobCreationModeRequired
+		for _, tc := range testCases {
+			curCase := tc
+			t.Run(curCase.description, func(t *testing.T) {
+				t.Parallel()
+				q := client.Query(curCase.query)
+				q.JobCreationMode = JobCreationModeOptional
+				it, err := q.Read(ctx)
+				if err != nil {
+					t.Fatalf("%s read error: %v", curCase.description, err)
+				}
+				checkReadAndTotalRows(t, curCase.description, it, curCase.want)
+			})
+		}
+	})
 }
 
 func TestIntegration_QueryIterationPager(t *testing.T) {
@@ -2226,7 +2239,7 @@ type queryParameterTestCase struct {
 	query      string
 	parameters []QueryParameter
 	wantRow    []Value
-	wantConfig interface{}
+	wantConfig any
 }
 
 var (
@@ -2323,7 +2336,7 @@ func initQueryParameterTestCases() {
 			"SELECT @val",
 			[]QueryParameter{{Name: "val", Value: []time.Time{ts, ts}}},
 			[]Value{[]Value{ts, ts}},
-			[]interface{}{ts, ts},
+			[]any{ts, ts},
 		},
 		{
 			"DatetimeParam",
@@ -2426,20 +2439,20 @@ func initQueryParameterTestCases() {
 				},
 			},
 			[]Value{[]Value{rangeTimestamp1, rangeTimestamp2}},
-			[]interface{}{rangeTimestamp1, rangeTimestamp2},
+			[]any{rangeTimestamp1, rangeTimestamp2},
 		},
 		{
 			"NestedStructParam",
 			"SELECT @val",
 			[]QueryParameter{{Name: "val", Value: s{ts, []string{"a", "b"}, ss{"c"}, []ss{{"d"}, {"e"}}}}},
 			[]Value{[]Value{ts, []Value{"a", "b"}, []Value{"c"}, []Value{[]Value{"d"}, []Value{"e"}}}},
-			map[string]interface{}{
+			map[string]any{
 				"Timestamp":   ts,
-				"StringArray": []interface{}{"a", "b"},
-				"SubStruct":   map[string]interface{}{"String": "c"},
-				"SubStructArray": []interface{}{
-					map[string]interface{}{"String": "d"},
-					map[string]interface{}{"String": "e"},
+				"StringArray": []any{"a", "b"},
+				"SubStruct":   map[string]any{"String": "c"},
+				"SubStructArray": []any{
+					map[string]any{"String": "d"},
+					map[string]any{"String": "e"},
 				},
 			},
 		},
@@ -2448,9 +2461,9 @@ func initQueryParameterTestCases() {
 			"SELECT @val.Timestamp, @val.SubStruct.String",
 			[]QueryParameter{{Name: "val", Value: s{Timestamp: ts, SubStruct: ss{"a"}}}},
 			[]Value{ts, "a"},
-			map[string]interface{}{
+			map[string]any{
 				"Timestamp":      ts,
-				"SubStruct":      map[string]interface{}{"String": "a"},
+				"SubStruct":      map[string]any{"String": "a"},
 				"StringArray":    nil,
 				"SubStructArray": nil,
 			},
@@ -2492,7 +2505,7 @@ func initQueryParameterTestCases() {
 				},
 			},
 			[]Value{[]Value{"a", "b"}},
-			[]interface{}{"a", "b"},
+			[]any{"a", "b"},
 		},
 		{
 			"StructExplicitParam",
@@ -2589,14 +2602,14 @@ func initQueryParameterTestCases() {
 				},
 			},
 			[]Value{[]Value{ts, []Value{bigRat, rat}, []Value{[]Value{int64(42)}, []Value{int64(43)}}, []Value{"c"}}},
-			map[string]interface{}{
+			map[string]any{
 				"Timestamp":       ts,
-				"BigNumericArray": []interface{}{bigRat, rat},
-				"ArraySingleValueStruct": []interface{}{
-					map[string]interface{}{"Number": int64(42)},
-					map[string]interface{}{"Number": int64(43)},
+				"BigNumericArray": []any{bigRat, rat},
+				"ArraySingleValueStruct": []any{
+					map[string]any{"Number": int64(42)},
+					map[string]any{"Number": int64(43)},
 				},
-				"SubStruct": map[string]interface{}{"String": "c"},
+				"SubStruct": map[string]any{"String": "c"},
 			},
 		},
 	}
@@ -2685,7 +2698,7 @@ func TestIntegration_TimestampFormat(t *testing.T) {
 		query      string
 		parameters []*bq.QueryParameter
 		wantRow    []Value
-		wantConfig interface{}
+		wantConfig any
 	}{
 		{
 			"Literal",

@@ -32,6 +32,7 @@ import (
 	videointelligencepb "cloud.google.com/go/videointelligence/apiv1beta2/videointelligencepb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
@@ -126,7 +127,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -236,6 +237,33 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 		client.CallOptions.AnnotateVideo = append(client.CallOptions.AnnotateVideo, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "videointelligence",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/videointelligence/apiv1beta2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "videointelligence.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.AnnotateVideo = append(client.CallOptions.AnnotateVideo, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "videointelligence",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/videointelligence/apiv1beta2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "videointelligence.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.AnnotateVideo = append(client.CallOptions.AnnotateVideo, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -272,7 +300,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -343,6 +371,33 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 
 		callOpts.AnnotateVideo = append(callOpts.AnnotateVideo, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "videointelligence",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/videointelligence/apiv1beta2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "videointelligence.googleapis.com",
+			}),
+		)
+
+		callOpts.AnnotateVideo = append(callOpts.AnnotateVideo, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "videointelligence",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/videointelligence/apiv1beta2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "videointelligence.googleapis.com",
+			}),
+		)
+
+		callOpts.AnnotateVideo = append(callOpts.AnnotateVideo, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -380,7 +435,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -409,8 +464,12 @@ func (c *gRPCClient) AnnotateVideo(ctx context.Context, req *videointelligencepb
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*videointelligence.AnnotateVideoOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AnnotateVideoOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -471,8 +530,12 @@ func (c *restClient) AnnotateVideo(ctx context.Context, req *videointelligencepb
 	}
 
 	override := fmt.Sprintf("/v1beta2/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*videointelligence.AnnotateVideoOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AnnotateVideoOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -481,7 +544,7 @@ func (c *restClient) AnnotateVideo(ctx context.Context, req *videointelligencepb
 // The name must be that of a previously created AnnotateVideoOperation, possibly from a different process.
 func (c *gRPCClient) AnnotateVideoOperation(name string) *AnnotateVideoOperation {
 	return &AnnotateVideoOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*videointelligence.AnnotateVideoOperation"),
 	}
 }
 
@@ -490,7 +553,7 @@ func (c *gRPCClient) AnnotateVideoOperation(name string) *AnnotateVideoOperation
 func (c *restClient) AnnotateVideoOperation(name string) *AnnotateVideoOperation {
 	override := fmt.Sprintf("/v1beta2/%s", name)
 	return &AnnotateVideoOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*videointelligence.AnnotateVideoOperation"),
 		pollPath: override,
 	}
 }

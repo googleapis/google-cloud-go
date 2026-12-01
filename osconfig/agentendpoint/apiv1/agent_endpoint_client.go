@@ -180,7 +180,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -313,6 +313,45 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ReportInventory = append(client.CallOptions.ReportInventory, gax.WithClientMetrics(metrics))
 		client.CallOptions.ReportVmInventory = append(client.CallOptions.ReportVmInventory, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "osconfig",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/osconfig/agentendpoint/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "osconfig.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ReceiveTaskNotification = append(client.CallOptions.ReceiveTaskNotification, gax.WithClientTracing(tracing))
+		client.CallOptions.StartNextTask = append(client.CallOptions.StartNextTask, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportTaskProgress = append(client.CallOptions.ReportTaskProgress, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportTaskComplete = append(client.CallOptions.ReportTaskComplete, gax.WithClientTracing(tracing))
+		client.CallOptions.RegisterAgent = append(client.CallOptions.RegisterAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportInventory = append(client.CallOptions.ReportInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportVmInventory = append(client.CallOptions.ReportVmInventory, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "osconfig",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/osconfig/agentendpoint/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "osconfig.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ReceiveTaskNotification = append(client.CallOptions.ReceiveTaskNotification, gax.WithClientLogging(logging))
+		client.CallOptions.StartNextTask = append(client.CallOptions.StartNextTask, gax.WithClientLogging(logging))
+		client.CallOptions.ReportTaskProgress = append(client.CallOptions.ReportTaskProgress, gax.WithClientLogging(logging))
+		client.CallOptions.ReportTaskComplete = append(client.CallOptions.ReportTaskComplete, gax.WithClientLogging(logging))
+		client.CallOptions.RegisterAgent = append(client.CallOptions.RegisterAgent, gax.WithClientLogging(logging))
+		client.CallOptions.ReportInventory = append(client.CallOptions.ReportInventory, gax.WithClientLogging(logging))
+		client.CallOptions.ReportVmInventory = append(client.CallOptions.ReportVmInventory, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -338,7 +377,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()

@@ -80,7 +80,7 @@ type SpeechTranslationClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *SpeechTranslationClient) Close() error {
 	return c.internalClient.Close()
@@ -177,6 +177,33 @@ func NewSpeechTranslationClient(ctx context.Context, opts ...option.ClientOption
 
 		client.CallOptions.StreamingTranslateSpeech = append(client.CallOptions.StreamingTranslateSpeech, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "mediatranslation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/mediatranslation/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "mediatranslation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StreamingTranslateSpeech = append(client.CallOptions.StreamingTranslateSpeech, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "mediatranslation",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/mediatranslation/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "mediatranslation.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StreamingTranslateSpeech = append(client.CallOptions.StreamingTranslateSpeech, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -202,7 +229,7 @@ func (c *speechTranslationGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *speechTranslationGRPCClient) Close() error {
 	return c.connPool.Close()

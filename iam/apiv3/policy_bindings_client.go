@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -229,7 +230,7 @@ type PolicyBindingsClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *PolicyBindingsClient) Close() error {
 	return c.internalClient.Close()
@@ -252,7 +253,7 @@ func (c *PolicyBindingsClient) Connection() *grpc.ClientConn {
 
 // CreatePolicyBinding creates a policy binding and returns a long-running operation.
 // Callers will need the IAM permissions on both the policy and target.
-// Once the binding is created, the policy is applied to the target.
+// After the binding is created, the policy is applied to the target.
 func (c *PolicyBindingsClient) CreatePolicyBinding(ctx context.Context, req *iampb.CreatePolicyBindingRequest, opts ...gax.CallOption) (*CreatePolicyBindingOperation, error) {
 	return c.internalClient.CreatePolicyBinding(ctx, req, opts...)
 }
@@ -270,9 +271,7 @@ func (c *PolicyBindingsClient) GetPolicyBinding(ctx context.Context, req *iampb.
 
 // UpdatePolicyBinding updates a policy binding and returns a long-running operation.
 // Callers will need the IAM permissions on the policy and target in the
-// binding to update, and the IAM permission to remove the existing policy
-// from the binding. Target is immutable and cannot be updated. Once the
-// binding is updated, the new policy is applied to the target.
+// binding to update. Target and policy are immutable and cannot be updated.
 func (c *PolicyBindingsClient) UpdatePolicyBinding(ctx context.Context, req *iampb.UpdatePolicyBindingRequest, opts ...gax.CallOption) (*UpdatePolicyBindingOperation, error) {
 	return c.internalClient.UpdatePolicyBinding(ctx, req, opts...)
 }
@@ -285,7 +284,7 @@ func (c *PolicyBindingsClient) UpdatePolicyBindingOperation(name string) *Update
 
 // DeletePolicyBinding deletes a policy binding and returns a long-running operation.
 // Callers will need the IAM permissions on both the policy and target.
-// Once the binding is deleted, the policy no longer applies to the target.
+// After the binding is deleted, the policy no longer applies to the target.
 func (c *PolicyBindingsClient) DeletePolicyBinding(ctx context.Context, req *iampb.DeletePolicyBindingRequest, opts ...gax.CallOption) (*DeletePolicyBindingOperation, error) {
 	return c.internalClient.DeletePolicyBinding(ctx, req, opts...)
 }
@@ -397,6 +396,45 @@ func NewPolicyBindingsClient(ctx context.Context, opts ...option.ClientOption) (
 		client.CallOptions.SearchTargetPolicyBindings = append(client.CallOptions.SearchTargetPolicyBindings, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "iam",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/apiv3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "iam.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreatePolicyBinding = append(client.CallOptions.CreatePolicyBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPolicyBinding = append(client.CallOptions.GetPolicyBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePolicyBinding = append(client.CallOptions.UpdatePolicyBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePolicyBinding = append(client.CallOptions.DeletePolicyBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPolicyBindings = append(client.CallOptions.ListPolicyBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchTargetPolicyBindings = append(client.CallOptions.SearchTargetPolicyBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "iam",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/apiv3",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "iam.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreatePolicyBinding = append(client.CallOptions.CreatePolicyBinding, gax.WithClientLogging(logging))
+		client.CallOptions.GetPolicyBinding = append(client.CallOptions.GetPolicyBinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePolicyBinding = append(client.CallOptions.UpdatePolicyBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePolicyBinding = append(client.CallOptions.DeletePolicyBinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListPolicyBindings = append(client.CallOptions.ListPolicyBindings, gax.WithClientLogging(logging))
+		client.CallOptions.SearchTargetPolicyBindings = append(client.CallOptions.SearchTargetPolicyBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -433,7 +471,7 @@ func (c *policyBindingsGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *policyBindingsGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -511,6 +549,45 @@ func NewPolicyBindingsRESTClient(ctx context.Context, opts ...option.ClientOptio
 		callOpts.SearchTargetPolicyBindings = append(callOpts.SearchTargetPolicyBindings, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "iam",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/apiv3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "iam.googleapis.com",
+			}),
+		)
+
+		callOpts.CreatePolicyBinding = append(callOpts.CreatePolicyBinding, gax.WithClientTracing(tracing))
+		callOpts.GetPolicyBinding = append(callOpts.GetPolicyBinding, gax.WithClientTracing(tracing))
+		callOpts.UpdatePolicyBinding = append(callOpts.UpdatePolicyBinding, gax.WithClientTracing(tracing))
+		callOpts.DeletePolicyBinding = append(callOpts.DeletePolicyBinding, gax.WithClientTracing(tracing))
+		callOpts.ListPolicyBindings = append(callOpts.ListPolicyBindings, gax.WithClientTracing(tracing))
+		callOpts.SearchTargetPolicyBindings = append(callOpts.SearchTargetPolicyBindings, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "iam",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/iam/apiv3",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "iam.googleapis.com",
+			}),
+		)
+
+		callOpts.CreatePolicyBinding = append(callOpts.CreatePolicyBinding, gax.WithClientLogging(logging))
+		callOpts.GetPolicyBinding = append(callOpts.GetPolicyBinding, gax.WithClientLogging(logging))
+		callOpts.UpdatePolicyBinding = append(callOpts.UpdatePolicyBinding, gax.WithClientLogging(logging))
+		callOpts.DeletePolicyBinding = append(callOpts.DeletePolicyBinding, gax.WithClientLogging(logging))
+		callOpts.ListPolicyBindings = append(callOpts.ListPolicyBindings, gax.WithClientLogging(logging))
+		callOpts.SearchTargetPolicyBindings = append(callOpts.SearchTargetPolicyBindings, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -548,7 +625,7 @@ func (c *policyBindingsRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *policyBindingsRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -567,9 +644,6 @@ func (c *policyBindingsGRPCClient) CreatePolicyBinding(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PolicyBindings/CreatePolicyBinding")
 	}
@@ -583,8 +657,12 @@ func (c *policyBindingsGRPCClient) CreatePolicyBinding(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*iam.CreatePolicyBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePolicyBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -593,9 +671,6 @@ func (c *policyBindingsGRPCClient) GetPolicyBinding(ctx context.Context, req *ia
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PolicyBindings/GetPolicyBinding")
 	}
@@ -630,8 +705,12 @@ func (c *policyBindingsGRPCClient) UpdatePolicyBinding(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*iam.UpdatePolicyBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdatePolicyBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -640,9 +719,6 @@ func (c *policyBindingsGRPCClient) DeletePolicyBinding(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PolicyBindings/DeletePolicyBinding")
 	}
@@ -656,8 +732,12 @@ func (c *policyBindingsGRPCClient) DeletePolicyBinding(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*iam.DeletePolicyBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeletePolicyBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -666,9 +746,6 @@ func (c *policyBindingsGRPCClient) ListPolicyBindings(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PolicyBindings/ListPolicyBindings")
 	}
@@ -718,9 +795,6 @@ func (c *policyBindingsGRPCClient) SearchTargetPolicyBindings(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PolicyBindings/SearchTargetPolicyBindings")
 	}
@@ -788,7 +862,7 @@ func (c *policyBindingsGRPCClient) GetOperation(ctx context.Context, req *longru
 
 // CreatePolicyBinding creates a policy binding and returns a long-running operation.
 // Callers will need the IAM permissions on both the policy and target.
-// Once the binding is created, the policy is applied to the target.
+// After the binding is created, the policy is applied to the target.
 func (c *policyBindingsRESTClient) CreatePolicyBinding(ctx context.Context, req *iampb.CreatePolicyBindingRequest, opts ...gax.CallOption) (*CreatePolicyBindingOperation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetPolicyBinding()
@@ -799,6 +873,11 @@ func (c *policyBindingsRESTClient) CreatePolicyBinding(ctx context.Context, req 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v/policyBindings", req.GetParent())
@@ -818,9 +897,6 @@ func (c *policyBindingsRESTClient) CreatePolicyBinding(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PolicyBindings/CreatePolicyBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*}/policyBindings")
@@ -853,8 +929,12 @@ func (c *policyBindingsRESTClient) CreatePolicyBinding(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/v3/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*iam.CreatePolicyBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePolicyBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -863,6 +943,11 @@ func (c *policyBindingsRESTClient) CreatePolicyBinding(ctx context.Context, req 
 func (c *policyBindingsRESTClient) GetPolicyBinding(ctx context.Context, req *iampb.GetPolicyBindingRequest, opts ...gax.CallOption) (*iampb.PolicyBinding, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
@@ -878,9 +963,6 @@ func (c *policyBindingsRESTClient) GetPolicyBinding(ctx context.Context, req *ia
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PolicyBindings/GetPolicyBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/policyBindings/*}")
@@ -918,9 +1000,7 @@ func (c *policyBindingsRESTClient) GetPolicyBinding(ctx context.Context, req *ia
 
 // UpdatePolicyBinding updates a policy binding and returns a long-running operation.
 // Callers will need the IAM permissions on the policy and target in the
-// binding to update, and the IAM permission to remove the existing policy
-// from the binding. Target is immutable and cannot be updated. Once the
-// binding is updated, the new policy is applied to the target.
+// binding to update. Target and policy are immutable and cannot be updated.
 func (c *policyBindingsRESTClient) UpdatePolicyBinding(ctx context.Context, req *iampb.UpdatePolicyBindingRequest, opts ...gax.CallOption) (*UpdatePolicyBindingOperation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetPolicyBinding()
@@ -931,6 +1011,11 @@ func (c *policyBindingsRESTClient) UpdatePolicyBinding(ctx context.Context, req 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPolicyBinding().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetPolicyBinding().GetName())
@@ -988,18 +1073,27 @@ func (c *policyBindingsRESTClient) UpdatePolicyBinding(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/v3/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*iam.UpdatePolicyBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdatePolicyBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
 
 // DeletePolicyBinding deletes a policy binding and returns a long-running operation.
 // Callers will need the IAM permissions on both the policy and target.
-// Once the binding is deleted, the policy no longer applies to the target.
+// After the binding is deleted, the policy no longer applies to the target.
 func (c *policyBindingsRESTClient) DeletePolicyBinding(ctx context.Context, req *iampb.DeletePolicyBindingRequest, opts ...gax.CallOption) (*DeletePolicyBindingOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
@@ -1021,9 +1115,6 @@ func (c *policyBindingsRESTClient) DeletePolicyBinding(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v3.PolicyBindings/DeletePolicyBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/policyBindings/*}")
@@ -1056,8 +1147,12 @@ func (c *policyBindingsRESTClient) DeletePolicyBinding(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/v3/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*iam.DeletePolicyBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeletePolicyBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1079,6 +1174,11 @@ func (c *policyBindingsRESTClient) ListPolicyBindings(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/policyBindings", req.GetParent())
@@ -1163,10 +1263,18 @@ func (c *policyBindingsRESTClient) SearchTargetPolicyBindings(ctx context.Contex
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v3/%v/policyBindings:searchTargetPolicyBindings", req.GetParent())
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
 		}
@@ -1229,6 +1337,11 @@ func (c *policyBindingsRESTClient) GetOperation(ctx context.Context, req *longru
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v3/%v", req.GetName())
 
 	params := url.Values{}
@@ -1281,7 +1394,7 @@ func (c *policyBindingsRESTClient) GetOperation(ctx context.Context, req *longru
 // The name must be that of a previously created CreatePolicyBindingOperation, possibly from a different process.
 func (c *policyBindingsGRPCClient) CreatePolicyBindingOperation(name string) *CreatePolicyBindingOperation {
 	return &CreatePolicyBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*iam.CreatePolicyBindingOperation"),
 	}
 }
 
@@ -1290,7 +1403,7 @@ func (c *policyBindingsGRPCClient) CreatePolicyBindingOperation(name string) *Cr
 func (c *policyBindingsRESTClient) CreatePolicyBindingOperation(name string) *CreatePolicyBindingOperation {
 	override := fmt.Sprintf("/v3/%s", name)
 	return &CreatePolicyBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*iam.CreatePolicyBindingOperation"),
 		pollPath: override,
 	}
 }
@@ -1299,7 +1412,7 @@ func (c *policyBindingsRESTClient) CreatePolicyBindingOperation(name string) *Cr
 // The name must be that of a previously created DeletePolicyBindingOperation, possibly from a different process.
 func (c *policyBindingsGRPCClient) DeletePolicyBindingOperation(name string) *DeletePolicyBindingOperation {
 	return &DeletePolicyBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*iam.DeletePolicyBindingOperation"),
 	}
 }
 
@@ -1308,7 +1421,7 @@ func (c *policyBindingsGRPCClient) DeletePolicyBindingOperation(name string) *De
 func (c *policyBindingsRESTClient) DeletePolicyBindingOperation(name string) *DeletePolicyBindingOperation {
 	override := fmt.Sprintf("/v3/%s", name)
 	return &DeletePolicyBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*iam.DeletePolicyBindingOperation"),
 		pollPath: override,
 	}
 }
@@ -1317,7 +1430,7 @@ func (c *policyBindingsRESTClient) DeletePolicyBindingOperation(name string) *De
 // The name must be that of a previously created UpdatePolicyBindingOperation, possibly from a different process.
 func (c *policyBindingsGRPCClient) UpdatePolicyBindingOperation(name string) *UpdatePolicyBindingOperation {
 	return &UpdatePolicyBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*iam.UpdatePolicyBindingOperation"),
 	}
 }
 
@@ -1326,7 +1439,7 @@ func (c *policyBindingsGRPCClient) UpdatePolicyBindingOperation(name string) *Up
 func (c *policyBindingsRESTClient) UpdatePolicyBindingOperation(name string) *UpdatePolicyBindingOperation {
 	override := fmt.Sprintf("/v3/%s", name)
 	return &UpdatePolicyBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*iam.UpdatePolicyBindingOperation"),
 		pollPath: override,
 	}
 }

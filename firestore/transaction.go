@@ -94,6 +94,22 @@ func (r *CommitResponse) CommitTime() time.Time {
 	return r.response.CommitTime.AsTime()
 }
 
+// WriteResults returns the write results from the commit response.
+func (r *CommitResponse) WriteResults() ([]*WriteResult, error) {
+	if r == nil || r.response == nil {
+		return nil, nil
+	}
+	wrs := make([]*WriteResult, len(r.response.WriteResults))
+	for i, pwr := range r.response.WriteResults {
+		wr, err := writeResultFromProto(pwr)
+		if err != nil {
+			return nil, err
+		}
+		wrs[i] = wr
+	}
+	return wrs, nil
+}
+
 // commitResponse is the TransactionOption to record a commit response.
 type commitResponse struct {
 	responseTo *CommitResponse
@@ -166,7 +182,7 @@ func (c *Client) RunTransaction(ctx context.Context, f func(context.Context, *Tr
 	db := c.path()
 	t := &Transaction{
 		c:            c,
-		ctx:          withResourceHeader(ctx, db),
+		ctx:          withResourceHeader(withTransactionHeader(ctx), db),
 		maxAttempts:  DefaultTransactionMaxAttempts,
 		readSettings: &readSettings{},
 	}
@@ -271,7 +287,12 @@ func (c *Client) RunTransaction(ctx context.Context, f func(context.Context, *Tr
 }
 
 func (t *Transaction) rollback() {
-	_ = t.c.c.Rollback(t.ctx, &pb.RollbackRequest{
+	// Use a background context with a timeout to ensure rollback completes
+	// even if the transaction context (t.ctx) is cancelled.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(t.ctx), 5*time.Second)
+	defer cancel()
+	ctx = withResourceHeader(ctx, t.c.path())
+	_ = t.c.c.Rollback(ctx, &pb.RollbackRequest{
 		Database:    t.c.path(),
 		Transaction: t.id,
 	})

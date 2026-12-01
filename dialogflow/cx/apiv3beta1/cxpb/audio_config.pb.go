@@ -284,7 +284,9 @@ const (
 	// Audio content returned as LINEAR16 also contains a WAV header.
 	// LINT: LEGACY_NAMES
 	OutputAudioEncoding_OUTPUT_AUDIO_ENCODING_LINEAR_16 OutputAudioEncoding = 1
-	// MP3 audio at 32kbps.
+	// MP3 audio at 64kbps.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/dialogflow/cx/v3beta1/audio_config.proto.
 	OutputAudioEncoding_OUTPUT_AUDIO_ENCODING_MP3 OutputAudioEncoding = 2
 	// MP3 audio at 64kbps.
 	// LINT: LEGACY_NAMES
@@ -966,9 +968,9 @@ const file_google_cloud_dialogflow_cx_v3beta1_audio_config_proto_rawDesc = "" +
 	"confidence\"\x9d\x01\n" +
 	"\rBargeInConfig\x12J\n" +
 	"\x14no_barge_in_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x11noBargeInDuration\x12@\n" +
-	"\x0etotal_duration\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\rtotalDuration\"\xad\x04\n" +
-	"\x10InputAudioConfig\x12]\n" +
-	"\x0eaudio_encoding\x18\x01 \x01(\x0e21.google.cloud.dialogflow.cx.v3beta1.AudioEncodingB\x03\xe0A\x02R\raudioEncoding\x12*\n" +
+	"\x0etotal_duration\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\rtotalDuration\"\xae\x04\n" +
+	"\x10InputAudioConfig\x12^\n" +
+	"\x0eaudio_encoding\x18\x01 \x01(\x0e21.google.cloud.dialogflow.cx.v3beta1.AudioEncodingB\x04\xe2A\x01\x02R\raudioEncoding\x12*\n" +
 	"\x11sample_rate_hertz\x18\x02 \x01(\x05R\x0fsampleRateHertz\x12(\n" +
 	"\x10enable_word_info\x18\r \x01(\bR\x0eenableWordInfo\x12!\n" +
 	"\fphrase_hints\x18\x04 \x03(\tR\vphraseHints\x12\x14\n" +
@@ -987,9 +989,9 @@ const file_google_cloud_dialogflow_cx_v3beta1_audio_config_proto_rawDesc = "" +
 	"\x05pitch\x18\x02 \x01(\x01R\x05pitch\x12$\n" +
 	"\x0evolume_gain_db\x18\x03 \x01(\x01R\fvolumeGainDb\x12,\n" +
 	"\x12effects_profile_id\x18\x05 \x03(\tR\x10effectsProfileId\x12N\n" +
-	"\x05voice\x18\x04 \x01(\v28.google.cloud.dialogflow.cx.v3beta1.VoiceSelectionParamsR\x05voice\"\x9a\x02\n" +
-	"\x11OutputAudioConfig\x12c\n" +
-	"\x0eaudio_encoding\x18\x01 \x01(\x0e27.google.cloud.dialogflow.cx.v3beta1.OutputAudioEncodingB\x03\xe0A\x02R\raudioEncoding\x12*\n" +
+	"\x05voice\x18\x04 \x01(\v28.google.cloud.dialogflow.cx.v3beta1.VoiceSelectionParamsR\x05voice\"\x9b\x02\n" +
+	"\x11OutputAudioConfig\x12d\n" +
+	"\x0eaudio_encoding\x18\x01 \x01(\x0e27.google.cloud.dialogflow.cx.v3beta1.OutputAudioEncodingB\x04\xe2A\x01\x02R\raudioEncoding\x12*\n" +
 	"\x11sample_rate_hertz\x18\x02 \x01(\x05R\x0fsampleRateHertz\x12t\n" +
 	"\x18synthesize_speech_config\x18\x03 \x01(\v2:.google.cloud.dialogflow.cx.v3beta1.SynthesizeSpeechConfigR\x16synthesizeSpeechConfig\"\xb3\x02\n" +
 	"\x14TextToSpeechSettings\x12\x91\x01\n" +
@@ -1016,11 +1018,11 @@ const file_google_cloud_dialogflow_cx_v3beta1_audio_config_proto_rawDesc = "" +
 	"\x1dSSML_VOICE_GENDER_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16SSML_VOICE_GENDER_MALE\x10\x01\x12\x1c\n" +
 	"\x18SSML_VOICE_GENDER_FEMALE\x10\x02\x12\x1d\n" +
-	"\x19SSML_VOICE_GENDER_NEUTRAL\x10\x03*\x8c\x02\n" +
+	"\x19SSML_VOICE_GENDER_NEUTRAL\x10\x03*\x90\x02\n" +
 	"\x13OutputAudioEncoding\x12%\n" +
 	"!OUTPUT_AUDIO_ENCODING_UNSPECIFIED\x10\x00\x12#\n" +
-	"\x1fOUTPUT_AUDIO_ENCODING_LINEAR_16\x10\x01\x12\x1d\n" +
-	"\x19OUTPUT_AUDIO_ENCODING_MP3\x10\x02\x12%\n" +
+	"\x1fOUTPUT_AUDIO_ENCODING_LINEAR_16\x10\x01\x12!\n" +
+	"\x19OUTPUT_AUDIO_ENCODING_MP3\x10\x02\x1a\x02\b\x01\x12%\n" +
 	"!OUTPUT_AUDIO_ENCODING_MP3_64_KBPS\x10\x04\x12\"\n" +
 	"\x1eOUTPUT_AUDIO_ENCODING_OGG_OPUS\x10\x03\x12\x1f\n" +
 	"\x1bOUTPUT_AUDIO_ENCODING_MULAW\x10\x05\x12\x1e\n" +

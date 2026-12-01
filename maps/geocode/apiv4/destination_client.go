@@ -120,7 +120,7 @@ type DestinationClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *DestinationClient) Close() error {
 	return c.internalClient.Close()
@@ -222,6 +222,33 @@ func NewDestinationClient(ctx context.Context, opts ...option.ClientOption) (*De
 
 		client.CallOptions.SearchDestinations = append(client.CallOptions.SearchDestinations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "geocoding-backend",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/geocode/apiv4",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "geocoding-backend.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchDestinations = append(client.CallOptions.SearchDestinations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "geocoding-backend",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/geocode/apiv4",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "geocoding-backend.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.SearchDestinations = append(client.CallOptions.SearchDestinations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -247,7 +274,7 @@ func (c *destinationGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *destinationGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -318,6 +345,33 @@ func NewDestinationRESTClient(ctx context.Context, opts ...option.ClientOption) 
 
 		callOpts.SearchDestinations = append(callOpts.SearchDestinations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "geocoding-backend",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/geocode/apiv4",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "geocoding-backend.googleapis.com",
+			}),
+		)
+
+		callOpts.SearchDestinations = append(callOpts.SearchDestinations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "geocoding-backend",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/geocode/apiv4",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "geocoding-backend.googleapis.com",
+			}),
+		)
+
+		callOpts.SearchDestinations = append(callOpts.SearchDestinations, gax.WithClientLogging(logging))
+	}
 
 	return &DestinationClient{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -345,7 +399,7 @@ func (c *destinationRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *destinationRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.

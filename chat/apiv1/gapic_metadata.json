@@ -30,6 +30,11 @@
                 "CreateMessage"
               ]
             },
+            "CreateMessagePin": {
+              "methods": [
+                "CreateMessagePin"
+              ]
+            },
             "CreateReaction": {
               "methods": [
                 "CreateReaction"
@@ -60,6 +65,11 @@
                 "DeleteMessage"
               ]
             },
+            "DeleteMessagePin": {
+              "methods": [
+                "DeleteMessagePin"
+              ]
+            },
             "DeleteReaction": {
               "methods": [
                 "DeleteReaction"
@@ -88,6 +98,11 @@
             "GetAttachment": {
               "methods": [
                 "GetAttachment"
+              ]
+            },
+            "GetAvailability": {
+              "methods": [
+                "GetAvailability"
               ]
             },
             "GetCustomEmoji": {
@@ -140,6 +155,11 @@
                 "ListMemberships"
               ]
             },
+            "ListMessagePins": {
+              "methods": [
+                "ListMessagePins"
+              ]
+            },
             "ListMessages": {
               "methods": [
                 "ListMessages"
@@ -170,6 +190,21 @@
                 "ListSpaces"
               ]
             },
+            "MarkAsActive": {
+              "methods": [
+                "MarkAsActive"
+              ]
+            },
+            "MarkAsAway": {
+              "methods": [
+                "MarkAsAway"
+              ]
+            },
+            "MarkAsDoNotDisturb": {
+              "methods": [
+                "MarkAsDoNotDisturb"
+              ]
+            },
             "MoveSectionItem": {
               "methods": [
                 "MoveSectionItem"
@@ -180,6 +215,16 @@
                 "PositionSection"
               ]
             },
+            "ReplaceMessageCards": {
+              "methods": [
+                "ReplaceMessageCards"
+              ]
+            },
+            "SearchMessages": {
+              "methods": [
+                "SearchMessages"
+              ]
+            },
             "SearchSpaces": {
               "methods": [
                 "SearchSpaces"
@@ -188,6 +233,11 @@
             "SetUpSpace": {
               "methods": [
                 "SetUpSpace"
+              ]
+            },
+            "UpdateAvailability": {
+              "methods": [
+                "UpdateAvailability"
               ]
             },
             "UpdateMembership": {
@@ -250,6 +300,11 @@
                 "CreateMessage"
               ]
             },
+            "CreateMessagePin": {
+              "methods": [
+                "CreateMessagePin"
+              ]
+            },
             "CreateReaction": {
               "methods": [
                 "CreateReaction"
@@ -280,6 +335,11 @@
                 "DeleteMessage"
               ]
             },
+            "DeleteMessagePin": {
+              "methods": [
+                "DeleteMessagePin"
+              ]
+            },
             "DeleteReaction": {
               "methods": [
                 "DeleteReaction"
@@ -308,6 +368,11 @@
             "GetAttachment": {
               "methods": [
                 "GetAttachment"
+              ]
+            },
+            "GetAvailability": {
+              "methods": [
+                "GetAvailability"
               ]
             },
             "GetCustomEmoji": {
@@ -360,6 +425,11 @@
                 "ListMemberships"
               ]
             },
+            "ListMessagePins": {
+              "methods": [
+                "ListMessagePins"
+              ]
+            },
             "ListMessages": {
               "methods": [
                 "ListMessages"
@@ -390,6 +460,21 @@
                 "ListSpaces"
               ]
             },
+            "MarkAsActive": {
+              "methods": [
+                "MarkAsActive"
+              ]
+            },
+            "MarkAsAway": {
+              "methods": [
+                "MarkAsAway"
+              ]
+            },
+            "MarkAsDoNotDisturb": {
+              "methods": [
+                "MarkAsDoNotDisturb"
+              ]
+            },
             "MoveSectionItem": {
               "methods": [
                 "MoveSectionItem"
@@ -400,6 +485,16 @@
                 "PositionSection"
               ]
             },
+            "ReplaceMessageCards": {
+              "methods": [
+                "ReplaceMessageCards"
+              ]
+            },
+            "SearchMessages": {
+              "methods": [
+                "SearchMessages"
+              ]
+            },
             "SearchSpaces": {
               "methods": [
                 "SearchSpaces"
@@ -408,6 +503,11 @@
             "SetUpSpace": {
               "methods": [
                 "SetUpSpace"
+              ]
+            },
+            "UpdateAvailability": {
+              "methods": [
+                "UpdateAvailability"
               ]
             },
             "UpdateMembership": {

@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -163,7 +163,7 @@ func (x MaintenanceWindow_MaintenanceWindowPreference) Number() protoreflect.Enu
 
 // Deprecated: Use MaintenanceWindow_MaintenanceWindowPreference.Descriptor instead.
 func (MaintenanceWindow_MaintenanceWindowPreference) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP(), []int{2, 0}
+	return file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP(), []int{3, 0}
 }
 
 // Patching mode.
@@ -217,7 +217,7 @@ func (x MaintenanceWindow_PatchingMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MaintenanceWindow_PatchingMode.Descriptor instead.
 func (MaintenanceWindow_PatchingMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP(), []int{2, 1}
+	return file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP(), []int{3, 1}
 }
 
 // Represents CloudExadataInfrastructure resource.
@@ -396,12 +396,14 @@ type CloudExadataInfrastructureProperties struct {
 	MonthlyDbServerVersion string `protobuf:"bytes,27,opt,name=monthly_db_server_version,json=monthlyDbServerVersion,proto3" json:"monthly_db_server_version,omitempty"`
 	// Output only. The compute model of the Exadata Infrastructure.
 	ComputeModel ComputeModel `protobuf:"varint,31,opt,name=compute_model,json=computeModel,proto3,enum=google.cloud.oracledatabase.v1.ComputeModel" json:"compute_model,omitempty"`
-	// Output only. The database server type of the Exadata Infrastructure.
+	// Optional. The database server type of the Exadata Infrastructure.
 	DatabaseServerType string `protobuf:"bytes,29,opt,name=database_server_type,json=databaseServerType,proto3" json:"database_server_type,omitempty"`
-	// Output only. The storage server type of the Exadata Infrastructure.
+	// Optional. The storage server type of the Exadata Infrastructure.
 	StorageServerType string `protobuf:"bytes,30,opt,name=storage_server_type,json=storageServerType,proto3" json:"storage_server_type,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Output only. The Exascale configuration for the Exadata Infrastructure.
+	ExascaleConfig *ExascaleConfig `protobuf:"bytes,32,opt,name=exascale_config,json=exascaleConfig,proto3" json:"exascale_config,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CloudExadataInfrastructureProperties) Reset() {
@@ -644,6 +646,86 @@ func (x *CloudExadataInfrastructureProperties) GetStorageServerType() string {
 	return ""
 }
 
+func (x *CloudExadataInfrastructureProperties) GetExascaleConfig() *ExascaleConfig {
+	if x != nil {
+		return x.ExascaleConfig
+	}
+	return nil
+}
+
+// Details of the Exascale configuration for the Exadata Infrastructure.
+type ExascaleConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Total storage size needed for Exascale in GBs.
+	TotalStorageSizeGb int32 `protobuf:"varint,1,opt,name=total_storage_size_gb,json=totalStorageSizeGb,proto3" json:"total_storage_size_gb,omitempty"`
+	// Output only. Available storage size for Exascale in GBs.
+	AvailableStorageSizeGb int32 `protobuf:"varint,2,opt,name=available_storage_size_gb,json=availableStorageSizeGb,proto3" json:"available_storage_size_gb,omitempty"`
+	// Output only. Storage size needed for VM storage on Exascale in GBs.
+	TotalVmStorageSizeGb int32 `protobuf:"varint,3,opt,name=total_vm_storage_size_gb,json=totalVmStorageSizeGb,proto3" json:"total_vm_storage_size_gb,omitempty"`
+	// Output only. Available storage size for VM storage on Exascale in GBs.
+	AvailableVmStorageSizeGb int32 `protobuf:"varint,4,opt,name=available_vm_storage_size_gb,json=availableVmStorageSizeGb,proto3" json:"available_vm_storage_size_gb,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *ExascaleConfig) Reset() {
+	*x = ExascaleConfig{}
+	mi := &file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExascaleConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExascaleConfig) ProtoMessage() {}
+
+func (x *ExascaleConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExascaleConfig.ProtoReflect.Descriptor instead.
+func (*ExascaleConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ExascaleConfig) GetTotalStorageSizeGb() int32 {
+	if x != nil {
+		return x.TotalStorageSizeGb
+	}
+	return 0
+}
+
+func (x *ExascaleConfig) GetAvailableStorageSizeGb() int32 {
+	if x != nil {
+		return x.AvailableStorageSizeGb
+	}
+	return 0
+}
+
+func (x *ExascaleConfig) GetTotalVmStorageSizeGb() int32 {
+	if x != nil {
+		return x.TotalVmStorageSizeGb
+	}
+	return 0
+}
+
+func (x *ExascaleConfig) GetAvailableVmStorageSizeGb() int32 {
+	if x != nil {
+		return x.AvailableVmStorageSizeGb
+	}
+	return 0
+}
+
 // Maintenance window as defined by Oracle.
 // https://docs.oracle.com/en-us/iaas/api/#/en/database/20160918/datatypes/MaintenanceWindow
 type MaintenanceWindow struct {
@@ -688,7 +770,7 @@ type MaintenanceWindow struct {
 
 func (x *MaintenanceWindow) Reset() {
 	*x = MaintenanceWindow{}
-	mi := &file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes[2]
+	mi := &file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -700,7 +782,7 @@ func (x *MaintenanceWindow) String() string {
 func (*MaintenanceWindow) ProtoMessage() {}
 
 func (x *MaintenanceWindow) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes[2]
+	mi := &file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -713,7 +795,7 @@ func (x *MaintenanceWindow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MaintenanceWindow.ProtoReflect.Descriptor instead.
 func (*MaintenanceWindow) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP(), []int{2}
+	return file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *MaintenanceWindow) GetPreference() MaintenanceWindow_MaintenanceWindowPreference {
@@ -779,58 +861,134 @@ func (x *MaintenanceWindow) GetIsCustomActionTimeoutEnabled() bool {
 	return false
 }
 
+// The request for `CloudExadataInfrastructure.ConfigureExascale`.
+type ConfigureExascaleCloudExadataInfrastructureRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the Cloud Exadata Infrastructure in the following
+	// format:
+	// projects/{project}/locations/{location}/cloudExadataInfrastructures/{cloud_exadata_infrastructure}.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. The total storage to be allocated to Exascale in GBs.
+	TotalStorageSizeGb int32 `protobuf:"varint,2,opt,name=total_storage_size_gb,json=totalStorageSizeGb,proto3" json:"total_storage_size_gb,omitempty"`
+	// Optional. Storage size needed for VM storage on Exascale in GBs.
+	TotalVmStorageSizeGb int32 `protobuf:"varint,4,opt,name=total_vm_storage_size_gb,json=totalVmStorageSizeGb,proto3" json:"total_vm_storage_size_gb,omitempty"`
+	// Optional. An optional ID to identify the request.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigureExascaleCloudExadataInfrastructureRequest) Reset() {
+	*x = ConfigureExascaleCloudExadataInfrastructureRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigureExascaleCloudExadataInfrastructureRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigureExascaleCloudExadataInfrastructureRequest) ProtoMessage() {}
+
+func (x *ConfigureExascaleCloudExadataInfrastructureRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigureExascaleCloudExadataInfrastructureRequest.ProtoReflect.Descriptor instead.
+func (*ConfigureExascaleCloudExadataInfrastructureRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ConfigureExascaleCloudExadataInfrastructureRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConfigureExascaleCloudExadataInfrastructureRequest) GetTotalStorageSizeGb() int32 {
+	if x != nil {
+		return x.TotalStorageSizeGb
+	}
+	return 0
+}
+
+func (x *ConfigureExascaleCloudExadataInfrastructureRequest) GetTotalVmStorageSizeGb() int32 {
+	if x != nil {
+		return x.TotalVmStorageSizeGb
+	}
+	return 0
+}
+
+func (x *ConfigureExascaleCloudExadataInfrastructureRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 var File_google_cloud_oracledatabase_v1_exadata_infra_proto protoreflect.FileDescriptor
 
 const file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDesc = "" +
 	"\n" +
-	"2google/cloud/oracledatabase/v1/exadata_infra.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x17google/type/month.proto\"\xe1\x05\n" +
-	"\x1aCloudExadataInfrastructure\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x01R\vdisplayName\x12+\n" +
-	"\x0fgcp_oracle_zone\x18\b \x01(\tB\x03\xe0A\x01R\rgcpOracleZone\x12*\n" +
-	"\x0eentitlement_id\x18\x04 \x01(\tB\x03\xe0A\x03R\rentitlementId\x12i\n" +
+	"2google/cloud/oracledatabase/v1/exadata_infra.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x17google/type/month.proto\"\xe8\x05\n" +
+	"\x1aCloudExadataInfrastructure\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12,\n" +
+	"\x0fgcp_oracle_zone\x18\b \x01(\tB\x04\xe2A\x01\x01R\rgcpOracleZone\x12+\n" +
+	"\x0eentitlement_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12j\n" +
 	"\n" +
-	"properties\x18\x05 \x01(\v2D.google.cloud.oracledatabase.v1.CloudExadataInfrastructurePropertiesB\x03\xe0A\x01R\n" +
-	"properties\x12c\n" +
-	"\x06labels\x18\x06 \x03(\v2F.google.cloud.oracledatabase.v1.CloudExadataInfrastructure.LabelsEntryB\x03\xe0A\x01R\x06labels\x12@\n" +
-	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"properties\x18\x05 \x01(\v2D.google.cloud.oracledatabase.v1.CloudExadataInfrastructurePropertiesB\x04\xe2A\x01\x01R\n" +
+	"properties\x12d\n" +
+	"\x06labels\x18\x06 \x03(\v2F.google.cloud.oracledatabase.v1.CloudExadataInfrastructure.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12A\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xdb\x01\xeaA\xd7\x01\n" +
-	"8oracledatabase.googleapis.com/CloudExadataInfrastructure\x12bprojects/{project}/locations/{location}/cloudExadataInfrastructures/{cloud_exadata_infrastructure}*\x1bcloudExadataInfrastructures2\x1acloudExadataInfrastructure\"\xd0\x0f\n" +
-	"$CloudExadataInfrastructureProperties\x12\x17\n" +
-	"\x04ocid\x18\x01 \x01(\tB\x03\xe0A\x03R\x04ocid\x12(\n" +
-	"\rcompute_count\x18\x02 \x01(\x05B\x03\xe0A\x01R\fcomputeCount\x12(\n" +
-	"\rstorage_count\x18\x03 \x01(\x05B\x03\xe0A\x01R\fstorageCount\x126\n" +
-	"\x15total_storage_size_gb\x18\x04 \x01(\x05B\x03\xe0A\x01R\x12totalStorageSizeGb\x12>\n" +
-	"\x19available_storage_size_gb\x18\x05 \x01(\x05B\x03\xe0A\x03R\x16availableStorageSizeGb\x12e\n" +
-	"\x12maintenance_window\x18\x06 \x01(\v21.google.cloud.oracledatabase.v1.MaintenanceWindowB\x03\xe0A\x01R\x11maintenanceWindow\x12e\n" +
-	"\x05state\x18\a \x01(\x0e2J.google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.StateB\x03\xe0A\x03R\x05state\x12\x19\n" +
-	"\x05shape\x18\b \x01(\tB\x03\xe0A\x02R\x05shape\x12\x1c\n" +
-	"\aoci_url\x18\t \x01(\tB\x03\xe0A\x03R\x06ociUrl\x12 \n" +
+	"8oracledatabase.googleapis.com/CloudExadataInfrastructure\x12bprojects/{project}/locations/{location}/cloudExadataInfrastructures/{cloud_exadata_infrastructure}*\x1bcloudExadataInfrastructures2\x1acloudExadataInfrastructure\"\xcd\x10\n" +
+	"$CloudExadataInfrastructureProperties\x12\x18\n" +
+	"\x04ocid\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04ocid\x12)\n" +
+	"\rcompute_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\fcomputeCount\x12)\n" +
+	"\rstorage_count\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\fstorageCount\x127\n" +
+	"\x15total_storage_size_gb\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\x12totalStorageSizeGb\x12?\n" +
+	"\x19available_storage_size_gb\x18\x05 \x01(\x05B\x04\xe2A\x01\x03R\x16availableStorageSizeGb\x12f\n" +
+	"\x12maintenance_window\x18\x06 \x01(\v21.google.cloud.oracledatabase.v1.MaintenanceWindowB\x04\xe2A\x01\x01R\x11maintenanceWindow\x12f\n" +
+	"\x05state\x18\a \x01(\x0e2J.google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.StateB\x04\xe2A\x01\x03R\x05state\x12\x1a\n" +
+	"\x05shape\x18\b \x01(\tB\x04\xe2A\x01\x02R\x05shape\x12\x1d\n" +
+	"\aoci_url\x18\t \x01(\tB\x04\xe2A\x01\x03R\x06ociUrl\x12!\n" +
 	"\tcpu_count\x18\n" +
-	" \x01(\x05B\x03\xe0A\x03R\bcpuCount\x12'\n" +
-	"\rmax_cpu_count\x18\v \x01(\x05B\x03\xe0A\x03R\vmaxCpuCount\x12)\n" +
-	"\x0ememory_size_gb\x18\f \x01(\x05B\x03\xe0A\x03R\fmemorySizeGb\x12'\n" +
-	"\rmax_memory_gb\x18\r \x01(\x05B\x03\xe0A\x03R\vmaxMemoryGb\x129\n" +
-	"\x17db_node_storage_size_gb\x18\x0e \x01(\x05B\x03\xe0A\x03R\x13dbNodeStorageSizeGb\x12@\n" +
-	"\x1bmax_db_node_storage_size_gb\x18\x0f \x01(\x05B\x03\xe0A\x03R\x16maxDbNodeStorageSizeGb\x124\n" +
-	"\x14data_storage_size_tb\x18\x10 \x01(\x01B\x03\xe0A\x03R\x11dataStorageSizeTb\x122\n" +
-	"\x13max_data_storage_tb\x18\x11 \x01(\x01B\x03\xe0A\x03R\x10maxDataStorageTb\x12;\n" +
-	"\x17activated_storage_count\x18\x12 \x01(\x05B\x03\xe0A\x03R\x15activatedStorageCount\x12=\n" +
-	"\x18additional_storage_count\x18\x13 \x01(\x05B\x03\xe0A\x03R\x16additionalStorageCount\x12/\n" +
-	"\x11db_server_version\x18\x14 \x01(\tB\x03\xe0A\x03R\x0fdbServerVersion\x129\n" +
-	"\x16storage_server_version\x18\x15 \x01(\tB\x03\xe0A\x03R\x14storageServerVersion\x12:\n" +
-	"\x17next_maintenance_run_id\x18\x16 \x01(\tB\x03\xe0A\x03R\x14nextMaintenanceRunId\x12Z\n" +
-	"\x19next_maintenance_run_time\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x16nextMaintenanceRunTime\x12k\n" +
-	"\"next_security_maintenance_run_time\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x1enextSecurityMaintenanceRunTime\x12a\n" +
-	"\x11customer_contacts\x18\x19 \x03(\v2/.google.cloud.oracledatabase.v1.CustomerContactB\x03\xe0A\x01R\x10customerContacts\x12H\n" +
-	"\x1emonthly_storage_server_version\x18\x1a \x01(\tB\x03\xe0A\x03R\x1bmonthlyStorageServerVersion\x12>\n" +
-	"\x19monthly_db_server_version\x18\x1b \x01(\tB\x03\xe0A\x03R\x16monthlyDbServerVersion\x12V\n" +
-	"\rcompute_model\x18\x1f \x01(\x0e2,.google.cloud.oracledatabase.v1.ComputeModelB\x03\xe0A\x03R\fcomputeModel\x125\n" +
-	"\x14database_server_type\x18\x1d \x01(\tB\x03\xe0A\x03R\x12databaseServerType\x123\n" +
-	"\x13storage_server_type\x18\x1e \x01(\tB\x03\xe0A\x03R\x11storageServerType\"\x97\x01\n" +
+	" \x01(\x05B\x04\xe2A\x01\x03R\bcpuCount\x12(\n" +
+	"\rmax_cpu_count\x18\v \x01(\x05B\x04\xe2A\x01\x03R\vmaxCpuCount\x12*\n" +
+	"\x0ememory_size_gb\x18\f \x01(\x05B\x04\xe2A\x01\x03R\fmemorySizeGb\x12(\n" +
+	"\rmax_memory_gb\x18\r \x01(\x05B\x04\xe2A\x01\x03R\vmaxMemoryGb\x12:\n" +
+	"\x17db_node_storage_size_gb\x18\x0e \x01(\x05B\x04\xe2A\x01\x03R\x13dbNodeStorageSizeGb\x12A\n" +
+	"\x1bmax_db_node_storage_size_gb\x18\x0f \x01(\x05B\x04\xe2A\x01\x03R\x16maxDbNodeStorageSizeGb\x125\n" +
+	"\x14data_storage_size_tb\x18\x10 \x01(\x01B\x04\xe2A\x01\x03R\x11dataStorageSizeTb\x123\n" +
+	"\x13max_data_storage_tb\x18\x11 \x01(\x01B\x04\xe2A\x01\x03R\x10maxDataStorageTb\x12<\n" +
+	"\x17activated_storage_count\x18\x12 \x01(\x05B\x04\xe2A\x01\x03R\x15activatedStorageCount\x12>\n" +
+	"\x18additional_storage_count\x18\x13 \x01(\x05B\x04\xe2A\x01\x03R\x16additionalStorageCount\x120\n" +
+	"\x11db_server_version\x18\x14 \x01(\tB\x04\xe2A\x01\x03R\x0fdbServerVersion\x12:\n" +
+	"\x16storage_server_version\x18\x15 \x01(\tB\x04\xe2A\x01\x03R\x14storageServerVersion\x12;\n" +
+	"\x17next_maintenance_run_id\x18\x16 \x01(\tB\x04\xe2A\x01\x03R\x14nextMaintenanceRunId\x12[\n" +
+	"\x19next_maintenance_run_time\x18\x17 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x16nextMaintenanceRunTime\x12l\n" +
+	"\"next_security_maintenance_run_time\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x1enextSecurityMaintenanceRunTime\x12b\n" +
+	"\x11customer_contacts\x18\x19 \x03(\v2/.google.cloud.oracledatabase.v1.CustomerContactB\x04\xe2A\x01\x01R\x10customerContacts\x12I\n" +
+	"\x1emonthly_storage_server_version\x18\x1a \x01(\tB\x04\xe2A\x01\x03R\x1bmonthlyStorageServerVersion\x12?\n" +
+	"\x19monthly_db_server_version\x18\x1b \x01(\tB\x04\xe2A\x01\x03R\x16monthlyDbServerVersion\x12W\n" +
+	"\rcompute_model\x18\x1f \x01(\x0e2,.google.cloud.oracledatabase.v1.ComputeModelB\x04\xe2A\x01\x03R\fcomputeModel\x126\n" +
+	"\x14database_server_type\x18\x1d \x01(\tB\x04\xe2A\x01\x01R\x12databaseServerType\x124\n" +
+	"\x13storage_server_type\x18\x1e \x01(\tB\x04\xe2A\x01\x01R\x11storageServerType\x12]\n" +
+	"\x0fexascale_config\x18  \x01(\v2..google.cloud.oracledatabase.v1.ExascaleConfigB\x04\xe2A\x01\x03R\x0eexascaleConfig\"\x97\x01\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fPROVISIONING\x10\x01\x12\r\n" +
@@ -841,21 +999,26 @@ const file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDesc = "" +
 	"TERMINATED\x10\x05\x12\n" +
 	"\n" +
 	"\x06FAILED\x10\x06\x12\x1b\n" +
-	"\x17MAINTENANCE_IN_PROGRESS\x10\a\"\xb2\x06\n" +
-	"\x11MaintenanceWindow\x12r\n" +
+	"\x17MAINTENANCE_IN_PROGRESS\x10\a\"\x8e\x02\n" +
+	"\x0eExascaleConfig\x127\n" +
+	"\x15total_storage_size_gb\x18\x01 \x01(\x05B\x04\xe2A\x01\x03R\x12totalStorageSizeGb\x12?\n" +
+	"\x19available_storage_size_gb\x18\x02 \x01(\x05B\x04\xe2A\x01\x03R\x16availableStorageSizeGb\x12<\n" +
+	"\x18total_vm_storage_size_gb\x18\x03 \x01(\x05B\x04\xe2A\x01\x03R\x14totalVmStorageSizeGb\x12D\n" +
+	"\x1cavailable_vm_storage_size_gb\x18\x04 \x01(\x05B\x04\xe2A\x01\x03R\x18availableVmStorageSizeGb\"\xbb\x06\n" +
+	"\x11MaintenanceWindow\x12s\n" +
 	"\n" +
-	"preference\x18\x01 \x01(\x0e2M.google.cloud.oracledatabase.v1.MaintenanceWindow.MaintenanceWindowPreferenceB\x03\xe0A\x01R\n" +
-	"preference\x12/\n" +
-	"\x06months\x18\x02 \x03(\x0e2\x12.google.type.MonthB\x03\xe0A\x01R\x06months\x12)\n" +
-	"\x0eweeks_of_month\x18\x03 \x03(\x05B\x03\xe0A\x01R\fweeksOfMonth\x12=\n" +
-	"\fdays_of_week\x18\x04 \x03(\x0e2\x16.google.type.DayOfWeekB\x03\xe0A\x01R\n" +
-	"daysOfWeek\x12%\n" +
-	"\fhours_of_day\x18\x05 \x03(\x05B\x03\xe0A\x01R\n" +
-	"hoursOfDay\x12)\n" +
-	"\x0elead_time_week\x18\x06 \x01(\x05B\x03\xe0A\x01R\fleadTimeWeek\x12h\n" +
-	"\rpatching_mode\x18\a \x01(\x0e2>.google.cloud.oracledatabase.v1.MaintenanceWindow.PatchingModeB\x03\xe0A\x01R\fpatchingMode\x12@\n" +
-	"\x1acustom_action_timeout_mins\x18\b \x01(\x05B\x03\xe0A\x01R\x17customActionTimeoutMins\x12K\n" +
-	" is_custom_action_timeout_enabled\x18\t \x01(\bB\x03\xe0A\x01R\x1cisCustomActionTimeoutEnabled\"v\n" +
+	"preference\x18\x01 \x01(\x0e2M.google.cloud.oracledatabase.v1.MaintenanceWindow.MaintenanceWindowPreferenceB\x04\xe2A\x01\x01R\n" +
+	"preference\x120\n" +
+	"\x06months\x18\x02 \x03(\x0e2\x12.google.type.MonthB\x04\xe2A\x01\x01R\x06months\x12*\n" +
+	"\x0eweeks_of_month\x18\x03 \x03(\x05B\x04\xe2A\x01\x01R\fweeksOfMonth\x12>\n" +
+	"\fdays_of_week\x18\x04 \x03(\x0e2\x16.google.type.DayOfWeekB\x04\xe2A\x01\x01R\n" +
+	"daysOfWeek\x12&\n" +
+	"\fhours_of_day\x18\x05 \x03(\x05B\x04\xe2A\x01\x01R\n" +
+	"hoursOfDay\x12*\n" +
+	"\x0elead_time_week\x18\x06 \x01(\x05B\x04\xe2A\x01\x01R\fleadTimeWeek\x12i\n" +
+	"\rpatching_mode\x18\a \x01(\x0e2>.google.cloud.oracledatabase.v1.MaintenanceWindow.PatchingModeB\x04\xe2A\x01\x01R\fpatchingMode\x12A\n" +
+	"\x1acustom_action_timeout_mins\x18\b \x01(\x05B\x04\xe2A\x01\x01R\x17customActionTimeoutMins\x12L\n" +
+	" is_custom_action_timeout_enabled\x18\t \x01(\bB\x04\xe2A\x01\x01R\x1cisCustomActionTimeoutEnabled\"v\n" +
 	"\x1bMaintenanceWindowPreference\x12-\n" +
 	")MAINTENANCE_WINDOW_PREFERENCE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11CUSTOM_PREFERENCE\x10\x01\x12\x11\n" +
@@ -863,7 +1026,14 @@ const file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDesc = "" +
 	"\fPatchingMode\x12\x1d\n" +
 	"\x19PATCHING_MODE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aROLLING\x10\x01\x12\x0f\n" +
-	"\vNON_ROLLING\x10\x02B\xf9\x01\n" +
+	"\vNON_ROLLING\x10\x02\"\xaf\x02\n" +
+	"2ConfigureExascaleCloudExadataInfrastructureRequest\x12U\n" +
+	"\x04name\x18\x01 \x01(\tBA\xe2A\x01\x02\xfaA:\n" +
+	"8oracledatabase.googleapis.com/CloudExadataInfrastructureR\x04name\x127\n" +
+	"\x15total_storage_size_gb\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\x12totalStorageSizeGb\x12<\n" +
+	"\x18total_vm_storage_size_gb\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\x14totalVmStorageSizeGb\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestIdB\xf9\x01\n" +
 	"\"com.google.cloud.oracledatabase.v1B\x1fCloudExadataInfrastructureProtoP\x01ZJcloud.google.com/go/oracledatabase/apiv1/oracledatabasepb;oracledatabasepb\xaa\x02\x1eGoogle.Cloud.OracleDatabase.V1\xca\x02\x1eGoogle\\Cloud\\OracleDatabase\\V1\xea\x02!Google::Cloud::OracleDatabase::V1b\x06proto3"
 
 var (
@@ -879,40 +1049,43 @@ func file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDescGZIP() []byt
 }
 
 var file_google_cloud_oracledatabase_v1_exadata_infra_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_google_cloud_oracledatabase_v1_exadata_infra_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_google_cloud_oracledatabase_v1_exadata_infra_proto_goTypes = []any{
-	(CloudExadataInfrastructureProperties_State)(0),    // 0: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.State
-	(MaintenanceWindow_MaintenanceWindowPreference)(0), // 1: google.cloud.oracledatabase.v1.MaintenanceWindow.MaintenanceWindowPreference
-	(MaintenanceWindow_PatchingMode)(0),                // 2: google.cloud.oracledatabase.v1.MaintenanceWindow.PatchingMode
-	(*CloudExadataInfrastructure)(nil),                 // 3: google.cloud.oracledatabase.v1.CloudExadataInfrastructure
-	(*CloudExadataInfrastructureProperties)(nil),       // 4: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties
-	(*MaintenanceWindow)(nil),                          // 5: google.cloud.oracledatabase.v1.MaintenanceWindow
-	nil,                                                // 6: google.cloud.oracledatabase.v1.CloudExadataInfrastructure.LabelsEntry
-	(*timestamppb.Timestamp)(nil),                      // 7: google.protobuf.Timestamp
-	(*CustomerContact)(nil),                            // 8: google.cloud.oracledatabase.v1.CustomerContact
-	(ComputeModel)(0),                                  // 9: google.cloud.oracledatabase.v1.ComputeModel
-	(month.Month)(0),                                   // 10: google.type.Month
-	(dayofweek.DayOfWeek)(0),                           // 11: google.type.DayOfWeek
+	(CloudExadataInfrastructureProperties_State)(0),            // 0: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.State
+	(MaintenanceWindow_MaintenanceWindowPreference)(0),         // 1: google.cloud.oracledatabase.v1.MaintenanceWindow.MaintenanceWindowPreference
+	(MaintenanceWindow_PatchingMode)(0),                        // 2: google.cloud.oracledatabase.v1.MaintenanceWindow.PatchingMode
+	(*CloudExadataInfrastructure)(nil),                         // 3: google.cloud.oracledatabase.v1.CloudExadataInfrastructure
+	(*CloudExadataInfrastructureProperties)(nil),               // 4: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties
+	(*ExascaleConfig)(nil),                                     // 5: google.cloud.oracledatabase.v1.ExascaleConfig
+	(*MaintenanceWindow)(nil),                                  // 6: google.cloud.oracledatabase.v1.MaintenanceWindow
+	(*ConfigureExascaleCloudExadataInfrastructureRequest)(nil), // 7: google.cloud.oracledatabase.v1.ConfigureExascaleCloudExadataInfrastructureRequest
+	nil,                           // 8: google.cloud.oracledatabase.v1.CloudExadataInfrastructure.LabelsEntry
+	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(*CustomerContact)(nil),       // 10: google.cloud.oracledatabase.v1.CustomerContact
+	(ComputeModel)(0),             // 11: google.cloud.oracledatabase.v1.ComputeModel
+	(month.Month)(0),              // 12: google.type.Month
+	(dayofweek.DayOfWeek)(0),      // 13: google.type.DayOfWeek
 }
 var file_google_cloud_oracledatabase_v1_exadata_infra_proto_depIdxs = []int32{
 	4,  // 0: google.cloud.oracledatabase.v1.CloudExadataInfrastructure.properties:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties
-	6,  // 1: google.cloud.oracledatabase.v1.CloudExadataInfrastructure.labels:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure.LabelsEntry
-	7,  // 2: google.cloud.oracledatabase.v1.CloudExadataInfrastructure.create_time:type_name -> google.protobuf.Timestamp
-	5,  // 3: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.maintenance_window:type_name -> google.cloud.oracledatabase.v1.MaintenanceWindow
+	8,  // 1: google.cloud.oracledatabase.v1.CloudExadataInfrastructure.labels:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure.LabelsEntry
+	9,  // 2: google.cloud.oracledatabase.v1.CloudExadataInfrastructure.create_time:type_name -> google.protobuf.Timestamp
+	6,  // 3: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.maintenance_window:type_name -> google.cloud.oracledatabase.v1.MaintenanceWindow
 	0,  // 4: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.state:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.State
-	7,  // 5: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.next_maintenance_run_time:type_name -> google.protobuf.Timestamp
-	7,  // 6: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.next_security_maintenance_run_time:type_name -> google.protobuf.Timestamp
-	8,  // 7: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.customer_contacts:type_name -> google.cloud.oracledatabase.v1.CustomerContact
-	9,  // 8: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.compute_model:type_name -> google.cloud.oracledatabase.v1.ComputeModel
-	1,  // 9: google.cloud.oracledatabase.v1.MaintenanceWindow.preference:type_name -> google.cloud.oracledatabase.v1.MaintenanceWindow.MaintenanceWindowPreference
-	10, // 10: google.cloud.oracledatabase.v1.MaintenanceWindow.months:type_name -> google.type.Month
-	11, // 11: google.cloud.oracledatabase.v1.MaintenanceWindow.days_of_week:type_name -> google.type.DayOfWeek
-	2,  // 12: google.cloud.oracledatabase.v1.MaintenanceWindow.patching_mode:type_name -> google.cloud.oracledatabase.v1.MaintenanceWindow.PatchingMode
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	9,  // 5: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.next_maintenance_run_time:type_name -> google.protobuf.Timestamp
+	9,  // 6: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.next_security_maintenance_run_time:type_name -> google.protobuf.Timestamp
+	10, // 7: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.customer_contacts:type_name -> google.cloud.oracledatabase.v1.CustomerContact
+	11, // 8: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.compute_model:type_name -> google.cloud.oracledatabase.v1.ComputeModel
+	5,  // 9: google.cloud.oracledatabase.v1.CloudExadataInfrastructureProperties.exascale_config:type_name -> google.cloud.oracledatabase.v1.ExascaleConfig
+	1,  // 10: google.cloud.oracledatabase.v1.MaintenanceWindow.preference:type_name -> google.cloud.oracledatabase.v1.MaintenanceWindow.MaintenanceWindowPreference
+	12, // 11: google.cloud.oracledatabase.v1.MaintenanceWindow.months:type_name -> google.type.Month
+	13, // 12: google.cloud.oracledatabase.v1.MaintenanceWindow.days_of_week:type_name -> google.type.DayOfWeek
+	2,  // 13: google.cloud.oracledatabase.v1.MaintenanceWindow.patching_mode:type_name -> google.cloud.oracledatabase.v1.MaintenanceWindow.PatchingMode
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_exadata_infra_proto_init() }
@@ -927,7 +1100,7 @@ func file_google_cloud_oracledatabase_v1_exadata_infra_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   4,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

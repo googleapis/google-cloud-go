@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
@@ -132,7 +133,7 @@ type ApplicationsClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *ApplicationsClient) Close() error {
 	return c.internalClient.Close()
@@ -292,6 +293,39 @@ func NewApplicationsClient(ctx context.Context, opts ...option.ClientOption) (*A
 		client.CallOptions.UpdateApplication = append(client.CallOptions.UpdateApplication, gax.WithClientMetrics(metrics))
 		client.CallOptions.RepairApplication = append(client.CallOptions.RepairApplication, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetApplication = append(client.CallOptions.GetApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApplication = append(client.CallOptions.CreateApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApplication = append(client.CallOptions.UpdateApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.RepairApplication = append(client.CallOptions.RepairApplication, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetApplication = append(client.CallOptions.GetApplication, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApplication = append(client.CallOptions.CreateApplication, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApplication = append(client.CallOptions.UpdateApplication, gax.WithClientLogging(logging))
+		client.CallOptions.RepairApplication = append(client.CallOptions.RepairApplication, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -328,7 +362,7 @@ func (c *applicationsGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *applicationsGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -402,6 +436,39 @@ func NewApplicationsRESTClient(ctx context.Context, opts ...option.ClientOption)
 		callOpts.UpdateApplication = append(callOpts.UpdateApplication, gax.WithClientMetrics(metrics))
 		callOpts.RepairApplication = append(callOpts.RepairApplication, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		callOpts.GetApplication = append(callOpts.GetApplication, gax.WithClientTracing(tracing))
+		callOpts.CreateApplication = append(callOpts.CreateApplication, gax.WithClientTracing(tracing))
+		callOpts.UpdateApplication = append(callOpts.UpdateApplication, gax.WithClientTracing(tracing))
+		callOpts.RepairApplication = append(callOpts.RepairApplication, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		callOpts.GetApplication = append(callOpts.GetApplication, gax.WithClientLogging(logging))
+		callOpts.CreateApplication = append(callOpts.CreateApplication, gax.WithClientLogging(logging))
+		callOpts.UpdateApplication = append(callOpts.UpdateApplication, gax.WithClientLogging(logging))
+		callOpts.RepairApplication = append(callOpts.RepairApplication, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -439,7 +506,7 @@ func (c *applicationsRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *applicationsRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -489,8 +556,12 @@ func (c *applicationsGRPCClient) CreateApplication(ctx context.Context, req *app
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.CreateApplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateApplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -512,8 +583,12 @@ func (c *applicationsGRPCClient) UpdateApplication(ctx context.Context, req *app
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.UpdateApplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateApplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -535,8 +610,12 @@ func (c *applicationsGRPCClient) RepairApplication(ctx context.Context, req *app
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.RepairApplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RepairApplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -544,6 +623,11 @@ func (c *applicationsGRPCClient) RepairApplication(ctx context.Context, req *app
 func (c *applicationsRESTClient) GetApplication(ctx context.Context, req *appenginepb.GetApplicationRequest, opts ...gax.CallOption) (*appenginepb.Application, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -656,8 +740,12 @@ func (c *applicationsRESTClient) CreateApplication(ctx context.Context, req *app
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.CreateApplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateApplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -680,6 +768,11 @@ func (c *applicationsRESTClient) UpdateApplication(ctx context.Context, req *app
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -734,8 +827,12 @@ func (c *applicationsRESTClient) UpdateApplication(ctx context.Context, req *app
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.UpdateApplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateApplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -759,6 +856,11 @@ func (c *applicationsRESTClient) RepairApplication(ctx context.Context, req *app
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:repair", req.GetName())
@@ -806,8 +908,12 @@ func (c *applicationsRESTClient) RepairApplication(ctx context.Context, req *app
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.RepairApplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RepairApplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -816,7 +922,7 @@ func (c *applicationsRESTClient) RepairApplication(ctx context.Context, req *app
 // The name must be that of a previously created CreateApplicationOperation, possibly from a different process.
 func (c *applicationsGRPCClient) CreateApplicationOperation(name string) *CreateApplicationOperation {
 	return &CreateApplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.CreateApplicationOperation"),
 	}
 }
 
@@ -825,7 +931,7 @@ func (c *applicationsGRPCClient) CreateApplicationOperation(name string) *Create
 func (c *applicationsRESTClient) CreateApplicationOperation(name string) *CreateApplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateApplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.CreateApplicationOperation"),
 		pollPath: override,
 	}
 }
@@ -834,7 +940,7 @@ func (c *applicationsRESTClient) CreateApplicationOperation(name string) *Create
 // The name must be that of a previously created RepairApplicationOperation, possibly from a different process.
 func (c *applicationsGRPCClient) RepairApplicationOperation(name string) *RepairApplicationOperation {
 	return &RepairApplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.RepairApplicationOperation"),
 	}
 }
 
@@ -843,7 +949,7 @@ func (c *applicationsGRPCClient) RepairApplicationOperation(name string) *Repair
 func (c *applicationsRESTClient) RepairApplicationOperation(name string) *RepairApplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &RepairApplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.RepairApplicationOperation"),
 		pollPath: override,
 	}
 }
@@ -852,7 +958,7 @@ func (c *applicationsRESTClient) RepairApplicationOperation(name string) *Repair
 // The name must be that of a previously created UpdateApplicationOperation, possibly from a different process.
 func (c *applicationsGRPCClient) UpdateApplicationOperation(name string) *UpdateApplicationOperation {
 	return &UpdateApplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.UpdateApplicationOperation"),
 	}
 }
 
@@ -861,7 +967,7 @@ func (c *applicationsGRPCClient) UpdateApplicationOperation(name string) *Update
 func (c *applicationsRESTClient) UpdateApplicationOperation(name string) *UpdateApplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateApplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.UpdateApplicationOperation"),
 		pollPath: override,
 	}
 }

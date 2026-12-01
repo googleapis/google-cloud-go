@@ -80,7 +80,8 @@ type Copier struct {
 
 // Run performs the copy.
 func (c *Copier) Run(ctx context.Context) (attrs *ObjectAttrs, err error) {
-	ctx, _ = startSpan(ctx, "Copier.Run")
+	// Record the destination bucket and object on the span, consistent with gcp.resource.destination.*.
+	ctx, _ = startSpanWithObject(ctx, c.dst.c, c.dst.bucket, c.dst.object, "Copier.Run")
 	defer func() { endSpan(ctx, err) }()
 
 	if err := c.src.validate(); err != nil {
@@ -172,17 +173,25 @@ type Composer struct {
 	// the checksum, the compose will be rejected.
 	SendCRC32C bool
 
+	// DeleteSourceObjects specifies whether to delete the source objects after a
+	// successful composition.
+	DeleteSourceObjects bool
+
 	dst  *ObjectHandle
 	srcs []*ObjectHandle
 }
 
 // Run performs the compose operation.
 func (c *Composer) Run(ctx context.Context) (attrs *ObjectAttrs, err error) {
-	ctx, _ = startSpan(ctx, "Composer.Run")
+	// Record the destination bucket and object on the span, consistent with gcp.resource.destination.*.
+	ctx, _ = startSpanWithObject(ctx, c.dst.c, c.dst.bucket, c.dst.object, "Composer.Run")
 	defer func() { endSpan(ctx, err) }()
 
 	if err := c.dst.validate(); err != nil {
 		return nil, err
+	}
+	if c.KMSKeyName != "" && c.dst.encryptionKey != nil {
+		return nil, errors.New("storage: cannot use KMSKeyName with a customer-supplied encryption key")
 	}
 	if c.dst.gen != defaultGen {
 		return nil, fmt.Errorf("storage: generation cannot be specified on compose destination, got %v", c.dst.gen)
@@ -204,9 +213,10 @@ func (c *Composer) Run(ctx context.Context) (attrs *ObjectAttrs, err error) {
 	}
 
 	req := &composeObjectRequest{
-		dstBucket:     c.dst.bucket,
-		predefinedACL: c.PredefinedACL,
-		sendCRC32C:    c.SendCRC32C,
+		dstBucket:           c.dst.bucket,
+		predefinedACL:       c.PredefinedACL,
+		sendCRC32C:          c.SendCRC32C,
+		deleteSourceObjects: c.DeleteSourceObjects,
 	}
 	req.dstObject = destinationObject{
 		name:          c.dst.object,

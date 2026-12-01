@@ -32,6 +32,7 @@ import (
 	networksecuritypb "cloud.google.com/go/networksecurity/apiv1/networksecuritypb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -182,7 +183,7 @@ type OrganizationSecurityProfileGroupClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *OrganizationSecurityProfileGroupClient) Close() error {
 	return c.internalClient.Close()
@@ -462,6 +463,69 @@ func NewOrganizationSecurityProfileGroupClient(ctx context.Context, opts ...opti
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListSecurityProfileGroups = append(client.CallOptions.ListSecurityProfileGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecurityProfileGroup = append(client.CallOptions.GetSecurityProfileGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSecurityProfileGroup = append(client.CallOptions.CreateSecurityProfileGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityProfileGroup = append(client.CallOptions.UpdateSecurityProfileGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSecurityProfileGroup = append(client.CallOptions.DeleteSecurityProfileGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSecurityProfiles = append(client.CallOptions.ListSecurityProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecurityProfile = append(client.CallOptions.GetSecurityProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSecurityProfile = append(client.CallOptions.CreateSecurityProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityProfile = append(client.CallOptions.UpdateSecurityProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSecurityProfile = append(client.CallOptions.DeleteSecurityProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListSecurityProfileGroups = append(client.CallOptions.ListSecurityProfileGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecurityProfileGroup = append(client.CallOptions.GetSecurityProfileGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSecurityProfileGroup = append(client.CallOptions.CreateSecurityProfileGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityProfileGroup = append(client.CallOptions.UpdateSecurityProfileGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSecurityProfileGroup = append(client.CallOptions.DeleteSecurityProfileGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListSecurityProfiles = append(client.CallOptions.ListSecurityProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecurityProfile = append(client.CallOptions.GetSecurityProfile, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSecurityProfile = append(client.CallOptions.CreateSecurityProfile, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityProfile = append(client.CallOptions.UpdateSecurityProfile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSecurityProfile = append(client.CallOptions.DeleteSecurityProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -498,7 +562,7 @@ func (c *organizationSecurityProfileGroupGRPCClient) setGoogleClientInfo(keyval 
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *organizationSecurityProfileGroupGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -587,6 +651,69 @@ func NewOrganizationSecurityProfileGroupRESTClient(ctx context.Context, opts ...
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		callOpts.ListSecurityProfileGroups = append(callOpts.ListSecurityProfileGroups, gax.WithClientTracing(tracing))
+		callOpts.GetSecurityProfileGroup = append(callOpts.GetSecurityProfileGroup, gax.WithClientTracing(tracing))
+		callOpts.CreateSecurityProfileGroup = append(callOpts.CreateSecurityProfileGroup, gax.WithClientTracing(tracing))
+		callOpts.UpdateSecurityProfileGroup = append(callOpts.UpdateSecurityProfileGroup, gax.WithClientTracing(tracing))
+		callOpts.DeleteSecurityProfileGroup = append(callOpts.DeleteSecurityProfileGroup, gax.WithClientTracing(tracing))
+		callOpts.ListSecurityProfiles = append(callOpts.ListSecurityProfiles, gax.WithClientTracing(tracing))
+		callOpts.GetSecurityProfile = append(callOpts.GetSecurityProfile, gax.WithClientTracing(tracing))
+		callOpts.CreateSecurityProfile = append(callOpts.CreateSecurityProfile, gax.WithClientTracing(tracing))
+		callOpts.UpdateSecurityProfile = append(callOpts.UpdateSecurityProfile, gax.WithClientTracing(tracing))
+		callOpts.DeleteSecurityProfile = append(callOpts.DeleteSecurityProfile, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "networksecurity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networksecurity/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "networksecurity.googleapis.com",
+			}),
+		)
+
+		callOpts.ListSecurityProfileGroups = append(callOpts.ListSecurityProfileGroups, gax.WithClientLogging(logging))
+		callOpts.GetSecurityProfileGroup = append(callOpts.GetSecurityProfileGroup, gax.WithClientLogging(logging))
+		callOpts.CreateSecurityProfileGroup = append(callOpts.CreateSecurityProfileGroup, gax.WithClientLogging(logging))
+		callOpts.UpdateSecurityProfileGroup = append(callOpts.UpdateSecurityProfileGroup, gax.WithClientLogging(logging))
+		callOpts.DeleteSecurityProfileGroup = append(callOpts.DeleteSecurityProfileGroup, gax.WithClientLogging(logging))
+		callOpts.ListSecurityProfiles = append(callOpts.ListSecurityProfiles, gax.WithClientLogging(logging))
+		callOpts.GetSecurityProfile = append(callOpts.GetSecurityProfile, gax.WithClientLogging(logging))
+		callOpts.CreateSecurityProfile = append(callOpts.CreateSecurityProfile, gax.WithClientLogging(logging))
+		callOpts.UpdateSecurityProfile = append(callOpts.UpdateSecurityProfile, gax.WithClientLogging(logging))
+		callOpts.DeleteSecurityProfile = append(callOpts.DeleteSecurityProfile, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -624,7 +751,7 @@ func (c *organizationSecurityProfileGroupRESTClient) setGoogleClientInfo(keyval 
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *organizationSecurityProfileGroupRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -643,9 +770,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) ListSecurityProfileGroups(c
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/ListSecurityProfileGroups")
 	}
@@ -695,9 +819,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) GetSecurityProfileGroup(ctx
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/GetSecurityProfileGroup")
 	}
@@ -719,9 +840,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) CreateSecurityProfileGroup(
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/CreateSecurityProfileGroup")
 	}
@@ -735,8 +853,12 @@ func (c *organizationSecurityProfileGroupGRPCClient) CreateSecurityProfileGroup(
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.CreateSecurityProfileGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSecurityProfileGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -758,8 +880,12 @@ func (c *organizationSecurityProfileGroupGRPCClient) UpdateSecurityProfileGroup(
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.UpdateSecurityProfileGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSecurityProfileGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -768,9 +894,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) DeleteSecurityProfileGroup(
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/DeleteSecurityProfileGroup")
 	}
@@ -784,8 +907,12 @@ func (c *organizationSecurityProfileGroupGRPCClient) DeleteSecurityProfileGroup(
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.DeleteSecurityProfileGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSecurityProfileGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -794,9 +921,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) ListSecurityProfiles(ctx co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/ListSecurityProfiles")
 	}
@@ -846,9 +970,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) GetSecurityProfile(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/GetSecurityProfile")
 	}
@@ -870,9 +991,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) CreateSecurityProfile(ctx c
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/CreateSecurityProfile")
 	}
@@ -886,8 +1004,12 @@ func (c *organizationSecurityProfileGroupGRPCClient) CreateSecurityProfile(ctx c
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.CreateSecurityProfileOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSecurityProfileOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -909,8 +1031,12 @@ func (c *organizationSecurityProfileGroupGRPCClient) UpdateSecurityProfile(ctx c
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.UpdateSecurityProfileOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSecurityProfileOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -919,9 +1045,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) DeleteSecurityProfile(ctx c
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/DeleteSecurityProfile")
 	}
@@ -935,8 +1058,12 @@ func (c *organizationSecurityProfileGroupGRPCClient) DeleteSecurityProfile(ctx c
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.DeleteSecurityProfileOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSecurityProfileOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1015,9 +1142,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) GetIamPolicy(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1039,9 +1163,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) SetIamPolicy(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1063,9 +1184,6 @@ func (c *organizationSecurityProfileGroupGRPCClient) TestIamPermissions(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1205,6 +1323,11 @@ func (c *organizationSecurityProfileGroupRESTClient) ListSecurityProfileGroups(c
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/securityProfileGroups", req.GetParent())
 
 		params := url.Values{}
@@ -1270,6 +1393,11 @@ func (c *organizationSecurityProfileGroupRESTClient) GetSecurityProfileGroup(ctx
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1283,9 +1411,6 @@ func (c *organizationSecurityProfileGroupRESTClient) GetSecurityProfileGroup(ctx
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/GetSecurityProfileGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/securityProfileGroups/*}")
@@ -1334,6 +1459,11 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfileGroup(
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/securityProfileGroups", req.GetParent())
 
 	params := url.Values{}
@@ -1348,9 +1478,6 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfileGroup(
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/CreateSecurityProfileGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/securityProfileGroups")
@@ -1383,8 +1510,12 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfileGroup(
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.CreateSecurityProfileGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSecurityProfileGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1400,6 +1531,11 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfileGroup(
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSecurityProfileGroup().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSecurityProfileGroup().GetName())
@@ -1454,8 +1590,12 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfileGroup(
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.UpdateSecurityProfileGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSecurityProfileGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1464,6 +1604,11 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfileGroup(
 func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileGroup(ctx context.Context, req *networksecuritypb.DeleteSecurityProfileGroupRequest, opts ...gax.CallOption) (*DeleteSecurityProfileGroupOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1482,9 +1627,6 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileGroup(
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/DeleteSecurityProfileGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/securityProfileGroups/*}")
@@ -1517,8 +1659,12 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileGroup(
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.DeleteSecurityProfileGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSecurityProfileGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1540,6 +1686,11 @@ func (c *organizationSecurityProfileGroupRESTClient) ListSecurityProfiles(ctx co
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/securityProfiles", req.GetParent())
@@ -1607,6 +1758,11 @@ func (c *organizationSecurityProfileGroupRESTClient) GetSecurityProfile(ctx cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1620,9 +1776,6 @@ func (c *organizationSecurityProfileGroupRESTClient) GetSecurityProfile(ctx cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/GetSecurityProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/securityProfiles/*}")
@@ -1671,6 +1824,11 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfile(ctx c
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/securityProfiles", req.GetParent())
 
 	params := url.Values{}
@@ -1685,9 +1843,6 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfile(ctx c
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/CreateSecurityProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/securityProfiles")
@@ -1720,8 +1875,12 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfile(ctx c
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.CreateSecurityProfileOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSecurityProfileOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1737,6 +1896,11 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfile(ctx c
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSecurityProfile().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSecurityProfile().GetName())
@@ -1791,8 +1955,12 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfile(ctx c
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.UpdateSecurityProfileOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSecurityProfileOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1801,6 +1969,11 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfile(ctx c
 func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfile(ctx context.Context, req *networksecuritypb.DeleteSecurityProfileRequest, opts ...gax.CallOption) (*DeleteSecurityProfileOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1819,9 +1992,6 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfile(ctx c
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networksecurity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/DeleteSecurityProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/securityProfiles/*}")
@@ -1854,8 +2024,12 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfile(ctx c
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networksecurity.DeleteSecurityProfileOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSecurityProfileOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1864,6 +2038,11 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfile(ctx c
 func (c *organizationSecurityProfileGroupRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1948,6 +2127,11 @@ func (c *organizationSecurityProfileGroupRESTClient) ListLocations(ctx context.C
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
 
 		params := url.Values{}
@@ -2017,6 +2201,11 @@ func (c *organizationSecurityProfileGroupRESTClient) GetIamPolicy(ctx context.Co
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -2033,9 +2222,6 @@ func (c *organizationSecurityProfileGroupRESTClient) GetIamPolicy(ctx context.Co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:getIamPolicy")
@@ -2087,6 +2273,11 @@ func (c *organizationSecurityProfileGroupRESTClient) SetIamPolicy(ctx context.Co
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -2100,9 +2291,6 @@ func (c *organizationSecurityProfileGroupRESTClient) SetIamPolicy(ctx context.Co
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:setIamPolicy")
@@ -2156,6 +2344,11 @@ func (c *organizationSecurityProfileGroupRESTClient) TestIamPermissions(ctx cont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -2169,9 +2362,6 @@ func (c *organizationSecurityProfileGroupRESTClient) TestIamPermissions(ctx cont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/addressGroups/*}:testIamPermissions")
@@ -2219,6 +2409,11 @@ func (c *organizationSecurityProfileGroupRESTClient) CancelOperation(ctx context
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2258,6 +2453,11 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteOperation(ctx context
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2295,6 +2495,11 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteOperation(ctx context
 func (c *organizationSecurityProfileGroupRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2362,6 +2567,11 @@ func (c *organizationSecurityProfileGroupRESTClient) ListOperations(ctx context.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -2433,7 +2643,7 @@ func (c *organizationSecurityProfileGroupRESTClient) ListOperations(ctx context.
 // The name must be that of a previously created CreateSecurityProfileOperation, possibly from a different process.
 func (c *organizationSecurityProfileGroupGRPCClient) CreateSecurityProfileOperation(name string) *CreateSecurityProfileOperation {
 	return &CreateSecurityProfileOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.CreateSecurityProfileOperation"),
 	}
 }
 
@@ -2442,7 +2652,7 @@ func (c *organizationSecurityProfileGroupGRPCClient) CreateSecurityProfileOperat
 func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfileOperation(name string) *CreateSecurityProfileOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateSecurityProfileOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.CreateSecurityProfileOperation"),
 		pollPath: override,
 	}
 }
@@ -2451,7 +2661,7 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfileOperat
 // The name must be that of a previously created CreateSecurityProfileGroupOperation, possibly from a different process.
 func (c *organizationSecurityProfileGroupGRPCClient) CreateSecurityProfileGroupOperation(name string) *CreateSecurityProfileGroupOperation {
 	return &CreateSecurityProfileGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.CreateSecurityProfileGroupOperation"),
 	}
 }
 
@@ -2460,7 +2670,7 @@ func (c *organizationSecurityProfileGroupGRPCClient) CreateSecurityProfileGroupO
 func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfileGroupOperation(name string) *CreateSecurityProfileGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateSecurityProfileGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.CreateSecurityProfileGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -2469,7 +2679,7 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfileGroupO
 // The name must be that of a previously created DeleteSecurityProfileOperation, possibly from a different process.
 func (c *organizationSecurityProfileGroupGRPCClient) DeleteSecurityProfileOperation(name string) *DeleteSecurityProfileOperation {
 	return &DeleteSecurityProfileOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.DeleteSecurityProfileOperation"),
 	}
 }
 
@@ -2478,7 +2688,7 @@ func (c *organizationSecurityProfileGroupGRPCClient) DeleteSecurityProfileOperat
 func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileOperation(name string) *DeleteSecurityProfileOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteSecurityProfileOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.DeleteSecurityProfileOperation"),
 		pollPath: override,
 	}
 }
@@ -2487,7 +2697,7 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileOperat
 // The name must be that of a previously created DeleteSecurityProfileGroupOperation, possibly from a different process.
 func (c *organizationSecurityProfileGroupGRPCClient) DeleteSecurityProfileGroupOperation(name string) *DeleteSecurityProfileGroupOperation {
 	return &DeleteSecurityProfileGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.DeleteSecurityProfileGroupOperation"),
 	}
 }
 
@@ -2496,7 +2706,7 @@ func (c *organizationSecurityProfileGroupGRPCClient) DeleteSecurityProfileGroupO
 func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileGroupOperation(name string) *DeleteSecurityProfileGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteSecurityProfileGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.DeleteSecurityProfileGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -2505,7 +2715,7 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileGroupO
 // The name must be that of a previously created UpdateSecurityProfileOperation, possibly from a different process.
 func (c *organizationSecurityProfileGroupGRPCClient) UpdateSecurityProfileOperation(name string) *UpdateSecurityProfileOperation {
 	return &UpdateSecurityProfileOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.UpdateSecurityProfileOperation"),
 	}
 }
 
@@ -2514,7 +2724,7 @@ func (c *organizationSecurityProfileGroupGRPCClient) UpdateSecurityProfileOperat
 func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfileOperation(name string) *UpdateSecurityProfileOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateSecurityProfileOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.UpdateSecurityProfileOperation"),
 		pollPath: override,
 	}
 }
@@ -2523,7 +2733,7 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfileOperat
 // The name must be that of a previously created UpdateSecurityProfileGroupOperation, possibly from a different process.
 func (c *organizationSecurityProfileGroupGRPCClient) UpdateSecurityProfileGroupOperation(name string) *UpdateSecurityProfileGroupOperation {
 	return &UpdateSecurityProfileGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.UpdateSecurityProfileGroupOperation"),
 	}
 }
 
@@ -2532,7 +2742,7 @@ func (c *organizationSecurityProfileGroupGRPCClient) UpdateSecurityProfileGroupO
 func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfileGroupOperation(name string) *UpdateSecurityProfileGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateSecurityProfileGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networksecurity.UpdateSecurityProfileGroupOperation"),
 		pollPath: override,
 	}
 }

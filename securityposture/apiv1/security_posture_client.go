@@ -32,6 +32,7 @@ import (
 	securityposturepb "cloud.google.com/go/securityposture/apiv1/securityposturepb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -482,7 +483,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -781,6 +782,71 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "securityposture",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/securityposture/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "securityposture.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListPostures = append(client.CallOptions.ListPostures, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPostureRevisions = append(client.CallOptions.ListPostureRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPosture = append(client.CallOptions.GetPosture, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePosture = append(client.CallOptions.CreatePosture, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePosture = append(client.CallOptions.UpdatePosture, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePosture = append(client.CallOptions.DeletePosture, gax.WithClientTracing(tracing))
+		client.CallOptions.ExtractPosture = append(client.CallOptions.ExtractPosture, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPostureDeployments = append(client.CallOptions.ListPostureDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPostureDeployment = append(client.CallOptions.GetPostureDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePostureDeployment = append(client.CallOptions.CreatePostureDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePostureDeployment = append(client.CallOptions.UpdatePostureDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePostureDeployment = append(client.CallOptions.DeletePostureDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPostureTemplates = append(client.CallOptions.ListPostureTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPostureTemplate = append(client.CallOptions.GetPostureTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "securityposture",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/securityposture/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "securityposture.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListPostures = append(client.CallOptions.ListPostures, gax.WithClientLogging(logging))
+		client.CallOptions.ListPostureRevisions = append(client.CallOptions.ListPostureRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.GetPosture = append(client.CallOptions.GetPosture, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePosture = append(client.CallOptions.CreatePosture, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePosture = append(client.CallOptions.UpdatePosture, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePosture = append(client.CallOptions.DeletePosture, gax.WithClientLogging(logging))
+		client.CallOptions.ExtractPosture = append(client.CallOptions.ExtractPosture, gax.WithClientLogging(logging))
+		client.CallOptions.ListPostureDeployments = append(client.CallOptions.ListPostureDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.GetPostureDeployment = append(client.CallOptions.GetPostureDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePostureDeployment = append(client.CallOptions.CreatePostureDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePostureDeployment = append(client.CallOptions.UpdatePostureDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePostureDeployment = append(client.CallOptions.DeletePostureDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListPostureTemplates = append(client.CallOptions.ListPostureTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.GetPostureTemplate = append(client.CallOptions.GetPostureTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -817,7 +883,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -907,6 +973,71 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "securityposture",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/securityposture/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "securityposture.googleapis.com",
+			}),
+		)
+
+		callOpts.ListPostures = append(callOpts.ListPostures, gax.WithClientTracing(tracing))
+		callOpts.ListPostureRevisions = append(callOpts.ListPostureRevisions, gax.WithClientTracing(tracing))
+		callOpts.GetPosture = append(callOpts.GetPosture, gax.WithClientTracing(tracing))
+		callOpts.CreatePosture = append(callOpts.CreatePosture, gax.WithClientTracing(tracing))
+		callOpts.UpdatePosture = append(callOpts.UpdatePosture, gax.WithClientTracing(tracing))
+		callOpts.DeletePosture = append(callOpts.DeletePosture, gax.WithClientTracing(tracing))
+		callOpts.ExtractPosture = append(callOpts.ExtractPosture, gax.WithClientTracing(tracing))
+		callOpts.ListPostureDeployments = append(callOpts.ListPostureDeployments, gax.WithClientTracing(tracing))
+		callOpts.GetPostureDeployment = append(callOpts.GetPostureDeployment, gax.WithClientTracing(tracing))
+		callOpts.CreatePostureDeployment = append(callOpts.CreatePostureDeployment, gax.WithClientTracing(tracing))
+		callOpts.UpdatePostureDeployment = append(callOpts.UpdatePostureDeployment, gax.WithClientTracing(tracing))
+		callOpts.DeletePostureDeployment = append(callOpts.DeletePostureDeployment, gax.WithClientTracing(tracing))
+		callOpts.ListPostureTemplates = append(callOpts.ListPostureTemplates, gax.WithClientTracing(tracing))
+		callOpts.GetPostureTemplate = append(callOpts.GetPostureTemplate, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "securityposture",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/securityposture/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "securityposture.googleapis.com",
+			}),
+		)
+
+		callOpts.ListPostures = append(callOpts.ListPostures, gax.WithClientLogging(logging))
+		callOpts.ListPostureRevisions = append(callOpts.ListPostureRevisions, gax.WithClientLogging(logging))
+		callOpts.GetPosture = append(callOpts.GetPosture, gax.WithClientLogging(logging))
+		callOpts.CreatePosture = append(callOpts.CreatePosture, gax.WithClientLogging(logging))
+		callOpts.UpdatePosture = append(callOpts.UpdatePosture, gax.WithClientLogging(logging))
+		callOpts.DeletePosture = append(callOpts.DeletePosture, gax.WithClientLogging(logging))
+		callOpts.ExtractPosture = append(callOpts.ExtractPosture, gax.WithClientLogging(logging))
+		callOpts.ListPostureDeployments = append(callOpts.ListPostureDeployments, gax.WithClientLogging(logging))
+		callOpts.GetPostureDeployment = append(callOpts.GetPostureDeployment, gax.WithClientLogging(logging))
+		callOpts.CreatePostureDeployment = append(callOpts.CreatePostureDeployment, gax.WithClientLogging(logging))
+		callOpts.UpdatePostureDeployment = append(callOpts.UpdatePostureDeployment, gax.WithClientLogging(logging))
+		callOpts.DeletePostureDeployment = append(callOpts.DeletePostureDeployment, gax.WithClientLogging(logging))
+		callOpts.ListPostureTemplates = append(callOpts.ListPostureTemplates, gax.WithClientLogging(logging))
+		callOpts.GetPostureTemplate = append(callOpts.GetPostureTemplate, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -944,7 +1075,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -963,9 +1094,6 @@ func (c *gRPCClient) ListPostures(ctx context.Context, req *securityposturepb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ListPostures")
 	}
@@ -1015,9 +1143,6 @@ func (c *gRPCClient) ListPostureRevisions(ctx context.Context, req *securitypost
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ListPostureRevisions")
 	}
@@ -1067,9 +1192,6 @@ func (c *gRPCClient) GetPosture(ctx context.Context, req *securityposturepb.GetP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/GetPosture")
 	}
@@ -1091,9 +1213,6 @@ func (c *gRPCClient) CreatePosture(ctx context.Context, req *securityposturepb.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/CreatePosture")
 	}
@@ -1107,8 +1226,12 @@ func (c *gRPCClient) CreatePosture(ctx context.Context, req *securityposturepb.C
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.CreatePostureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePostureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1130,8 +1253,12 @@ func (c *gRPCClient) UpdatePosture(ctx context.Context, req *securityposturepb.U
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.UpdatePostureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdatePostureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1140,9 +1267,6 @@ func (c *gRPCClient) DeletePosture(ctx context.Context, req *securityposturepb.D
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/DeletePosture")
 	}
@@ -1156,8 +1280,12 @@ func (c *gRPCClient) DeletePosture(ctx context.Context, req *securityposturepb.D
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.DeletePostureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeletePostureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1166,9 +1294,6 @@ func (c *gRPCClient) ExtractPosture(ctx context.Context, req *securityposturepb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ExtractPosture")
 	}
@@ -1182,8 +1307,12 @@ func (c *gRPCClient) ExtractPosture(ctx context.Context, req *securityposturepb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.ExtractPostureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ExtractPostureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1192,9 +1321,6 @@ func (c *gRPCClient) ListPostureDeployments(ctx context.Context, req *securitypo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ListPostureDeployments")
 	}
@@ -1244,9 +1370,6 @@ func (c *gRPCClient) GetPostureDeployment(ctx context.Context, req *securitypost
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/GetPostureDeployment")
 	}
@@ -1268,9 +1391,6 @@ func (c *gRPCClient) CreatePostureDeployment(ctx context.Context, req *securityp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/CreatePostureDeployment")
 	}
@@ -1284,8 +1404,12 @@ func (c *gRPCClient) CreatePostureDeployment(ctx context.Context, req *securityp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.CreatePostureDeploymentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePostureDeploymentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1307,8 +1431,12 @@ func (c *gRPCClient) UpdatePostureDeployment(ctx context.Context, req *securityp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.UpdatePostureDeploymentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdatePostureDeploymentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1317,9 +1445,6 @@ func (c *gRPCClient) DeletePostureDeployment(ctx context.Context, req *securityp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/DeletePostureDeployment")
 	}
@@ -1333,8 +1458,12 @@ func (c *gRPCClient) DeletePostureDeployment(ctx context.Context, req *securityp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.DeletePostureDeploymentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeletePostureDeploymentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1343,9 +1472,6 @@ func (c *gRPCClient) ListPostureTemplates(ctx context.Context, req *securitypost
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ListPostureTemplates")
 	}
@@ -1395,9 +1521,6 @@ func (c *gRPCClient) GetPostureTemplate(ctx context.Context, req *securitypostur
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/GetPostureTemplate")
 	}
@@ -1613,6 +1736,11 @@ func (c *restClient) ListPostures(ctx context.Context, req *securityposturepb.Li
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/postures", req.GetParent())
 
 		params := url.Values{}
@@ -1691,6 +1819,11 @@ func (c *restClient) ListPostureRevisions(ctx context.Context, req *securitypost
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:listRevisions", req.GetName())
 
 		params := url.Values{}
@@ -1761,6 +1894,11 @@ func (c *restClient) GetPosture(ctx context.Context, req *securityposturepb.GetP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1777,9 +1915,6 @@ func (c *restClient) GetPosture(ctx context.Context, req *securityposturepb.GetP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/GetPosture")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/postures/*}")
@@ -1831,6 +1966,11 @@ func (c *restClient) CreatePosture(ctx context.Context, req *securityposturepb.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/postures", req.GetParent())
 
 	params := url.Values{}
@@ -1845,9 +1985,6 @@ func (c *restClient) CreatePosture(ctx context.Context, req *securityposturepb.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/CreatePosture")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postures")
@@ -1880,8 +2017,12 @@ func (c *restClient) CreatePosture(ctx context.Context, req *securityposturepb.C
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.CreatePostureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePostureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1908,6 +2049,11 @@ func (c *restClient) UpdatePosture(ctx context.Context, req *securityposturepb.U
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPosture().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetPosture().GetName())
@@ -1963,8 +2109,12 @@ func (c *restClient) UpdatePosture(ctx context.Context, req *securityposturepb.U
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.UpdatePostureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdatePostureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1975,6 +2125,11 @@ func (c *restClient) UpdatePosture(ctx context.Context, req *securityposturepb.U
 func (c *restClient) DeletePosture(ctx context.Context, req *securityposturepb.DeletePostureRequest, opts ...gax.CallOption) (*DeletePostureOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1993,9 +2148,6 @@ func (c *restClient) DeletePosture(ctx context.Context, req *securityposturepb.D
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/DeletePosture")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/postures/*}")
@@ -2028,8 +2180,12 @@ func (c *restClient) DeletePosture(ctx context.Context, req *securityposturepb.D
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.DeletePostureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeletePostureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2048,6 +2204,11 @@ func (c *restClient) ExtractPosture(ctx context.Context, req *securityposturepb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/postures:extract", req.GetParent())
 
 	params := url.Values{}
@@ -2061,9 +2222,6 @@ func (c *restClient) ExtractPosture(ctx context.Context, req *securityposturepb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ExtractPosture")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postures:extract")
@@ -2096,8 +2254,12 @@ func (c *restClient) ExtractPosture(ctx context.Context, req *securityposturepb.
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.ExtractPostureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ExtractPostureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2120,6 +2282,11 @@ func (c *restClient) ListPostureDeployments(ctx context.Context, req *securitypo
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/postureDeployments", req.GetParent())
@@ -2190,6 +2357,11 @@ func (c *restClient) GetPostureDeployment(ctx context.Context, req *securitypost
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2203,9 +2375,6 @@ func (c *restClient) GetPostureDeployment(ctx context.Context, req *securitypost
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/GetPostureDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/postureDeployments/*}")
@@ -2254,6 +2423,11 @@ func (c *restClient) CreatePostureDeployment(ctx context.Context, req *securityp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/postureDeployments", req.GetParent())
 
 	params := url.Values{}
@@ -2268,9 +2442,6 @@ func (c *restClient) CreatePostureDeployment(ctx context.Context, req *securityp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/CreatePostureDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postureDeployments")
@@ -2303,8 +2474,12 @@ func (c *restClient) CreatePostureDeployment(ctx context.Context, req *securityp
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.CreatePostureDeploymentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePostureDeploymentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2320,6 +2495,11 @@ func (c *restClient) UpdatePostureDeployment(ctx context.Context, req *securityp
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPostureDeployment().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetPostureDeployment().GetName())
@@ -2374,8 +2554,12 @@ func (c *restClient) UpdatePostureDeployment(ctx context.Context, req *securityp
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.UpdatePostureDeploymentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdatePostureDeploymentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2384,6 +2568,11 @@ func (c *restClient) UpdatePostureDeployment(ctx context.Context, req *securityp
 func (c *restClient) DeletePostureDeployment(ctx context.Context, req *securityposturepb.DeletePostureDeploymentRequest, opts ...gax.CallOption) (*DeletePostureDeploymentOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2402,9 +2591,6 @@ func (c *restClient) DeletePostureDeployment(ctx context.Context, req *securityp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/DeletePostureDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/postureDeployments/*}")
@@ -2437,8 +2623,12 @@ func (c *restClient) DeletePostureDeployment(ctx context.Context, req *securityp
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*securityposture.DeletePostureDeploymentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeletePostureDeploymentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2461,6 +2651,11 @@ func (c *restClient) ListPostureTemplates(ctx context.Context, req *securitypost
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/postureTemplates", req.GetParent())
@@ -2536,6 +2731,11 @@ func (c *restClient) GetPostureTemplate(ctx context.Context, req *securitypostur
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2552,9 +2752,6 @@ func (c *restClient) GetPostureTemplate(ctx context.Context, req *securitypostur
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//securityposture.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/GetPostureTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/postureTemplates/*}")
@@ -2594,6 +2791,11 @@ func (c *restClient) GetPostureTemplate(ctx context.Context, req *securitypostur
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2661,6 +2863,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -2737,6 +2944,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2776,6 +2988,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2813,6 +3030,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2880,6 +3102,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -2951,7 +3178,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created CreatePostureOperation, possibly from a different process.
 func (c *gRPCClient) CreatePostureOperation(name string) *CreatePostureOperation {
 	return &CreatePostureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.CreatePostureOperation"),
 	}
 }
 
@@ -2960,7 +3187,7 @@ func (c *gRPCClient) CreatePostureOperation(name string) *CreatePostureOperation
 func (c *restClient) CreatePostureOperation(name string) *CreatePostureOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreatePostureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.CreatePostureOperation"),
 		pollPath: override,
 	}
 }
@@ -2969,7 +3196,7 @@ func (c *restClient) CreatePostureOperation(name string) *CreatePostureOperation
 // The name must be that of a previously created CreatePostureDeploymentOperation, possibly from a different process.
 func (c *gRPCClient) CreatePostureDeploymentOperation(name string) *CreatePostureDeploymentOperation {
 	return &CreatePostureDeploymentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.CreatePostureDeploymentOperation"),
 	}
 }
 
@@ -2978,7 +3205,7 @@ func (c *gRPCClient) CreatePostureDeploymentOperation(name string) *CreatePostur
 func (c *restClient) CreatePostureDeploymentOperation(name string) *CreatePostureDeploymentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreatePostureDeploymentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.CreatePostureDeploymentOperation"),
 		pollPath: override,
 	}
 }
@@ -2987,7 +3214,7 @@ func (c *restClient) CreatePostureDeploymentOperation(name string) *CreatePostur
 // The name must be that of a previously created DeletePostureOperation, possibly from a different process.
 func (c *gRPCClient) DeletePostureOperation(name string) *DeletePostureOperation {
 	return &DeletePostureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.DeletePostureOperation"),
 	}
 }
 
@@ -2996,7 +3223,7 @@ func (c *gRPCClient) DeletePostureOperation(name string) *DeletePostureOperation
 func (c *restClient) DeletePostureOperation(name string) *DeletePostureOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeletePostureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.DeletePostureOperation"),
 		pollPath: override,
 	}
 }
@@ -3005,7 +3232,7 @@ func (c *restClient) DeletePostureOperation(name string) *DeletePostureOperation
 // The name must be that of a previously created DeletePostureDeploymentOperation, possibly from a different process.
 func (c *gRPCClient) DeletePostureDeploymentOperation(name string) *DeletePostureDeploymentOperation {
 	return &DeletePostureDeploymentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.DeletePostureDeploymentOperation"),
 	}
 }
 
@@ -3014,7 +3241,7 @@ func (c *gRPCClient) DeletePostureDeploymentOperation(name string) *DeletePostur
 func (c *restClient) DeletePostureDeploymentOperation(name string) *DeletePostureDeploymentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeletePostureDeploymentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.DeletePostureDeploymentOperation"),
 		pollPath: override,
 	}
 }
@@ -3023,7 +3250,7 @@ func (c *restClient) DeletePostureDeploymentOperation(name string) *DeletePostur
 // The name must be that of a previously created ExtractPostureOperation, possibly from a different process.
 func (c *gRPCClient) ExtractPostureOperation(name string) *ExtractPostureOperation {
 	return &ExtractPostureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.ExtractPostureOperation"),
 	}
 }
 
@@ -3032,7 +3259,7 @@ func (c *gRPCClient) ExtractPostureOperation(name string) *ExtractPostureOperati
 func (c *restClient) ExtractPostureOperation(name string) *ExtractPostureOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ExtractPostureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.ExtractPostureOperation"),
 		pollPath: override,
 	}
 }
@@ -3041,7 +3268,7 @@ func (c *restClient) ExtractPostureOperation(name string) *ExtractPostureOperati
 // The name must be that of a previously created UpdatePostureOperation, possibly from a different process.
 func (c *gRPCClient) UpdatePostureOperation(name string) *UpdatePostureOperation {
 	return &UpdatePostureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.UpdatePostureOperation"),
 	}
 }
 
@@ -3050,7 +3277,7 @@ func (c *gRPCClient) UpdatePostureOperation(name string) *UpdatePostureOperation
 func (c *restClient) UpdatePostureOperation(name string) *UpdatePostureOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdatePostureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.UpdatePostureOperation"),
 		pollPath: override,
 	}
 }
@@ -3059,7 +3286,7 @@ func (c *restClient) UpdatePostureOperation(name string) *UpdatePostureOperation
 // The name must be that of a previously created UpdatePostureDeploymentOperation, possibly from a different process.
 func (c *gRPCClient) UpdatePostureDeploymentOperation(name string) *UpdatePostureDeploymentOperation {
 	return &UpdatePostureDeploymentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.UpdatePostureDeploymentOperation"),
 	}
 }
 
@@ -3068,7 +3295,7 @@ func (c *gRPCClient) UpdatePostureDeploymentOperation(name string) *UpdatePostur
 func (c *restClient) UpdatePostureDeploymentOperation(name string) *UpdatePostureDeploymentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdatePostureDeploymentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*securityposture.UpdatePostureDeploymentOperation"),
 		pollPath: override,
 	}
 }

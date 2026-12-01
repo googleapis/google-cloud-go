@@ -30,6 +30,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -43,21 +44,22 @@ var newClientHook clientHook
 
 // CallOptions contains the retry settings for each method of Client.
 type CallOptions struct {
-	ListAppConnectors  []gax.CallOption
-	GetAppConnector    []gax.CallOption
-	CreateAppConnector []gax.CallOption
-	UpdateAppConnector []gax.CallOption
-	DeleteAppConnector []gax.CallOption
-	ReportStatus       []gax.CallOption
-	GetLocation        []gax.CallOption
-	ListLocations      []gax.CallOption
-	GetIamPolicy       []gax.CallOption
-	SetIamPolicy       []gax.CallOption
-	TestIamPermissions []gax.CallOption
-	CancelOperation    []gax.CallOption
-	DeleteOperation    []gax.CallOption
-	GetOperation       []gax.CallOption
-	ListOperations     []gax.CallOption
+	ListAppConnectors     []gax.CallOption
+	GetAppConnector       []gax.CallOption
+	CreateAppConnector    []gax.CallOption
+	UpdateAppConnector    []gax.CallOption
+	DeleteAppConnector    []gax.CallOption
+	ResolveInstanceConfig []gax.CallOption
+	ReportStatus          []gax.CallOption
+	GetLocation           []gax.CallOption
+	ListLocations         []gax.CallOption
+	GetIamPolicy          []gax.CallOption
+	SetIamPolicy          []gax.CallOption
+	TestIamPermissions    []gax.CallOption
+	CancelOperation       []gax.CallOption
+	DeleteOperation       []gax.CallOption
+	GetOperation          []gax.CallOption
+	ListOperations        []gax.CallOption
 }
 
 func defaultGRPCClientOptions() []option.ClientOption {
@@ -77,21 +79,22 @@ func defaultGRPCClientOptions() []option.ClientOption {
 
 func defaultCallOptions() *CallOptions {
 	return &CallOptions{
-		ListAppConnectors:  []gax.CallOption{},
-		GetAppConnector:    []gax.CallOption{},
-		CreateAppConnector: []gax.CallOption{},
-		UpdateAppConnector: []gax.CallOption{},
-		DeleteAppConnector: []gax.CallOption{},
-		ReportStatus:       []gax.CallOption{},
-		GetLocation:        []gax.CallOption{},
-		ListLocations:      []gax.CallOption{},
-		GetIamPolicy:       []gax.CallOption{},
-		SetIamPolicy:       []gax.CallOption{},
-		TestIamPermissions: []gax.CallOption{},
-		CancelOperation:    []gax.CallOption{},
-		DeleteOperation:    []gax.CallOption{},
-		GetOperation:       []gax.CallOption{},
-		ListOperations:     []gax.CallOption{},
+		ListAppConnectors:     []gax.CallOption{},
+		GetAppConnector:       []gax.CallOption{},
+		CreateAppConnector:    []gax.CallOption{},
+		UpdateAppConnector:    []gax.CallOption{},
+		DeleteAppConnector:    []gax.CallOption{},
+		ResolveInstanceConfig: []gax.CallOption{},
+		ReportStatus:          []gax.CallOption{},
+		GetLocation:           []gax.CallOption{},
+		ListLocations:         []gax.CallOption{},
+		GetIamPolicy:          []gax.CallOption{},
+		SetIamPolicy:          []gax.CallOption{},
+		TestIamPermissions:    []gax.CallOption{},
+		CancelOperation:       []gax.CallOption{},
+		DeleteOperation:       []gax.CallOption{},
+		GetOperation:          []gax.CallOption{},
+		ListOperations:        []gax.CallOption{},
 	}
 }
 
@@ -108,6 +111,7 @@ type internalClient interface {
 	UpdateAppConnectorOperation(name string) *UpdateAppConnectorOperation
 	DeleteAppConnector(context.Context, *appconnectorspb.DeleteAppConnectorRequest, ...gax.CallOption) (*DeleteAppConnectorOperation, error)
 	DeleteAppConnectorOperation(name string) *DeleteAppConnectorOperation
+	ResolveInstanceConfig(context.Context, *appconnectorspb.ResolveInstanceConfigRequest, ...gax.CallOption) (*appconnectorspb.ResolveInstanceConfigResponse, error)
 	ReportStatus(context.Context, *appconnectorspb.ReportStatusRequest, ...gax.CallOption) (*ReportStatusOperation, error)
 	ReportStatusOperation(name string) *ReportStatusOperation
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
@@ -138,6 +142,11 @@ type internalClient interface {
 //
 // The AppConnectorsService provides methods to manage
 // (create/read/update/delete) BeyondCorp AppConnectors.
+//
+// Deprecated: App Connector is deprecated and creation of new App Connector
+// resources is no longer permitted. Use Security Gateway instead.
+//
+// Deprecated: AppConnectorsService may be removed in a future version.
 type Client struct {
 	// The internal transport-dependent client.
 	internalClient internalClient
@@ -153,7 +162,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -175,16 +184,22 @@ func (c *Client) Connection() *grpc.ClientConn {
 }
 
 // ListAppConnectors lists AppConnectors in a given project and location.
+//
+// Deprecated: ListAppConnectors may be removed in a future version.
 func (c *Client) ListAppConnectors(ctx context.Context, req *appconnectorspb.ListAppConnectorsRequest, opts ...gax.CallOption) *AppConnectorIterator {
 	return c.internalClient.ListAppConnectors(ctx, req, opts...)
 }
 
 // GetAppConnector gets details of a single AppConnector.
+//
+// Deprecated: GetAppConnector may be removed in a future version.
 func (c *Client) GetAppConnector(ctx context.Context, req *appconnectorspb.GetAppConnectorRequest, opts ...gax.CallOption) (*appconnectorspb.AppConnector, error) {
 	return c.internalClient.GetAppConnector(ctx, req, opts...)
 }
 
 // CreateAppConnector creates a new AppConnector in a given project and location.
+//
+// Deprecated: CreateAppConnector may be removed in a future version.
 func (c *Client) CreateAppConnector(ctx context.Context, req *appconnectorspb.CreateAppConnectorRequest, opts ...gax.CallOption) (*CreateAppConnectorOperation, error) {
 	return c.internalClient.CreateAppConnector(ctx, req, opts...)
 }
@@ -196,6 +211,8 @@ func (c *Client) CreateAppConnectorOperation(name string) *CreateAppConnectorOpe
 }
 
 // UpdateAppConnector updates the parameters of a single AppConnector.
+//
+// Deprecated: UpdateAppConnector may be removed in a future version.
 func (c *Client) UpdateAppConnector(ctx context.Context, req *appconnectorspb.UpdateAppConnectorRequest, opts ...gax.CallOption) (*UpdateAppConnectorOperation, error) {
 	return c.internalClient.UpdateAppConnector(ctx, req, opts...)
 }
@@ -207,6 +224,8 @@ func (c *Client) UpdateAppConnectorOperation(name string) *UpdateAppConnectorOpe
 }
 
 // DeleteAppConnector deletes a single AppConnector.
+//
+// Deprecated: DeleteAppConnector may be removed in a future version.
 func (c *Client) DeleteAppConnector(ctx context.Context, req *appconnectorspb.DeleteAppConnectorRequest, opts ...gax.CallOption) (*DeleteAppConnectorOperation, error) {
 	return c.internalClient.DeleteAppConnector(ctx, req, opts...)
 }
@@ -217,7 +236,17 @@ func (c *Client) DeleteAppConnectorOperation(name string) *DeleteAppConnectorOpe
 	return c.internalClient.DeleteAppConnectorOperation(name)
 }
 
+// ResolveInstanceConfig gets instance configuration for a given AppConnector.
+// An internal method called by a AppConnector to get its container config.
+//
+// Deprecated: ResolveInstanceConfig may be removed in a future version.
+func (c *Client) ResolveInstanceConfig(ctx context.Context, req *appconnectorspb.ResolveInstanceConfigRequest, opts ...gax.CallOption) (*appconnectorspb.ResolveInstanceConfigResponse, error) {
+	return c.internalClient.ResolveInstanceConfig(ctx, req, opts...)
+}
+
 // ReportStatus report status for a given connector.
+//
+// Deprecated: ReportStatus may be removed in a future version.
 func (c *Client) ReportStatus(ctx context.Context, req *appconnectorspb.ReportStatusRequest, opts ...gax.CallOption) (*ReportStatusOperation, error) {
 	return c.internalClient.ReportStatus(ctx, req, opts...)
 }
@@ -234,6 +263,21 @@ func (c *Client) GetLocation(ctx context.Context, req *locationpb.GetLocationReq
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *Client) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	return c.internalClient.ListLocations(ctx, req, opts...)
 }
@@ -331,6 +375,11 @@ type gRPCClient struct {
 //
 // The AppConnectorsService provides methods to manage
 // (create/read/update/delete) BeyondCorp AppConnectors.
+//
+// Deprecated: App Connector is deprecated and creation of new App Connector
+// resources is no longer permitted. Use Security Gateway instead.
+//
+// Deprecated: AppConnectorsService may be removed in a future version.
 func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error) {
 	clientOpts := defaultGRPCClientOptions()
 	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
@@ -384,6 +433,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.CreateAppConnector = append(client.CallOptions.CreateAppConnector, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateAppConnector = append(client.CallOptions.UpdateAppConnector, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteAppConnector = append(client.CallOptions.DeleteAppConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResolveInstanceConfig = append(client.CallOptions.ResolveInstanceConfig, gax.WithClientMetrics(metrics))
 		client.CallOptions.ReportStatus = append(client.CallOptions.ReportStatus, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
@@ -394,6 +444,63 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "beyondcorp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/beyondcorp/appconnectors/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "beyondcorp.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAppConnectors = append(client.CallOptions.ListAppConnectors, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAppConnector = append(client.CallOptions.GetAppConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAppConnector = append(client.CallOptions.CreateAppConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAppConnector = append(client.CallOptions.UpdateAppConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAppConnector = append(client.CallOptions.DeleteAppConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.ResolveInstanceConfig = append(client.CallOptions.ResolveInstanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportStatus = append(client.CallOptions.ReportStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "beyondcorp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/beyondcorp/appconnectors/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "beyondcorp.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAppConnectors = append(client.CallOptions.ListAppConnectors, gax.WithClientLogging(logging))
+		client.CallOptions.GetAppConnector = append(client.CallOptions.GetAppConnector, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAppConnector = append(client.CallOptions.CreateAppConnector, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAppConnector = append(client.CallOptions.UpdateAppConnector, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAppConnector = append(client.CallOptions.DeleteAppConnector, gax.WithClientLogging(logging))
+		client.CallOptions.ResolveInstanceConfig = append(client.CallOptions.ResolveInstanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ReportStatus = append(client.CallOptions.ReportStatus, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
@@ -431,7 +538,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -442,9 +549,6 @@ func (c *gRPCClient) ListAppConnectors(ctx context.Context, req *appconnectorspb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//beyondcorp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.beyondcorp.appconnectors.v1.AppConnectorsService/ListAppConnectors")
 	}
@@ -494,9 +598,6 @@ func (c *gRPCClient) GetAppConnector(ctx context.Context, req *appconnectorspb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//beyondcorp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.beyondcorp.appconnectors.v1.AppConnectorsService/GetAppConnector")
 	}
@@ -518,9 +619,6 @@ func (c *gRPCClient) CreateAppConnector(ctx context.Context, req *appconnectorsp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//beyondcorp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.beyondcorp.appconnectors.v1.AppConnectorsService/CreateAppConnector")
 	}
@@ -534,8 +632,12 @@ func (c *gRPCClient) CreateAppConnector(ctx context.Context, req *appconnectorsp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appconnectors.CreateAppConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateAppConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -557,8 +659,12 @@ func (c *gRPCClient) UpdateAppConnector(ctx context.Context, req *appconnectorsp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appconnectors.UpdateAppConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateAppConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -567,9 +673,6 @@ func (c *gRPCClient) DeleteAppConnector(ctx context.Context, req *appconnectorsp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//beyondcorp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.beyondcorp.appconnectors.v1.AppConnectorsService/DeleteAppConnector")
 	}
@@ -583,9 +686,34 @@ func (c *gRPCClient) DeleteAppConnector(ctx context.Context, req *appconnectorsp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appconnectors.DeleteAppConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteAppConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
+}
+
+func (c *gRPCClient) ResolveInstanceConfig(ctx context.Context, req *appconnectorspb.ResolveInstanceConfigRequest, opts ...gax.CallOption) (*appconnectorspb.ResolveInstanceConfigResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "app_connector", url.QueryEscape(req.GetAppConnector()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.beyondcorp.appconnectors.v1.AppConnectorsService/ResolveInstanceConfig")
+	}
+	opts = append((*c.CallOptions).ResolveInstanceConfig[0:len((*c.CallOptions).ResolveInstanceConfig):len((*c.CallOptions).ResolveInstanceConfig)], opts...)
+	var resp *appconnectorspb.ResolveInstanceConfigResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.ResolveInstanceConfig, req, settings.GRPC, c.logger, "ResolveInstanceConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
 }
 
 func (c *gRPCClient) ReportStatus(ctx context.Context, req *appconnectorspb.ReportStatusRequest, opts ...gax.CallOption) (*ReportStatusOperation, error) {
@@ -593,9 +721,6 @@ func (c *gRPCClient) ReportStatus(ctx context.Context, req *appconnectorspb.Repo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//beyondcorp.googleapis.com/%v", req.GetAppConnector()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.beyondcorp.appconnectors.v1.AppConnectorsService/ReportStatus")
 	}
@@ -609,8 +734,12 @@ func (c *gRPCClient) ReportStatus(ctx context.Context, req *appconnectorspb.Repo
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appconnectors.ReportStatusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReportStatusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -689,9 +818,6 @@ func (c *gRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -713,9 +839,6 @@ func (c *gRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -737,9 +860,6 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -864,7 +984,7 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created CreateAppConnectorOperation, possibly from a different process.
 func (c *gRPCClient) CreateAppConnectorOperation(name string) *CreateAppConnectorOperation {
 	return &CreateAppConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appconnectors.CreateAppConnectorOperation"),
 	}
 }
 
@@ -872,7 +992,7 @@ func (c *gRPCClient) CreateAppConnectorOperation(name string) *CreateAppConnecto
 // The name must be that of a previously created DeleteAppConnectorOperation, possibly from a different process.
 func (c *gRPCClient) DeleteAppConnectorOperation(name string) *DeleteAppConnectorOperation {
 	return &DeleteAppConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appconnectors.DeleteAppConnectorOperation"),
 	}
 }
 
@@ -880,7 +1000,7 @@ func (c *gRPCClient) DeleteAppConnectorOperation(name string) *DeleteAppConnecto
 // The name must be that of a previously created ReportStatusOperation, possibly from a different process.
 func (c *gRPCClient) ReportStatusOperation(name string) *ReportStatusOperation {
 	return &ReportStatusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appconnectors.ReportStatusOperation"),
 	}
 }
 
@@ -888,6 +1008,6 @@ func (c *gRPCClient) ReportStatusOperation(name string) *ReportStatusOperation {
 // The name must be that of a previously created UpdateAppConnectorOperation, possibly from a different process.
 func (c *gRPCClient) UpdateAppConnectorOperation(name string) *UpdateAppConnectorOperation {
 	return &UpdateAppConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appconnectors.UpdateAppConnectorOperation"),
 	}
 }

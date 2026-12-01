@@ -32,6 +32,7 @@ import (
 	policysimulatorpb "cloud.google.com/go/policysimulator/apiv1/policysimulatorpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -178,7 +179,7 @@ type SimulatorClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *SimulatorClient) Close() error {
 	return c.internalClient.Close()
@@ -326,6 +327,41 @@ func NewSimulatorClient(ctx context.Context, opts ...option.ClientOption) (*Simu
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "policysimulator",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policysimulator/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "policysimulator.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetReplay = append(client.CallOptions.GetReplay, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReplay = append(client.CallOptions.CreateReplay, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReplayResults = append(client.CallOptions.ListReplayResults, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "policysimulator",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policysimulator/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "policysimulator.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetReplay = append(client.CallOptions.GetReplay, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReplay = append(client.CallOptions.CreateReplay, gax.WithClientLogging(logging))
+		client.CallOptions.ListReplayResults = append(client.CallOptions.ListReplayResults, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -362,7 +398,7 @@ func (c *simulatorGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *simulatorGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -448,6 +484,41 @@ func NewSimulatorRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "policysimulator",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policysimulator/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "policysimulator.googleapis.com",
+			}),
+		)
+
+		callOpts.GetReplay = append(callOpts.GetReplay, gax.WithClientTracing(tracing))
+		callOpts.CreateReplay = append(callOpts.CreateReplay, gax.WithClientTracing(tracing))
+		callOpts.ListReplayResults = append(callOpts.ListReplayResults, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "policysimulator",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policysimulator/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "policysimulator.googleapis.com",
+			}),
+		)
+
+		callOpts.GetReplay = append(callOpts.GetReplay, gax.WithClientLogging(logging))
+		callOpts.CreateReplay = append(callOpts.CreateReplay, gax.WithClientLogging(logging))
+		callOpts.ListReplayResults = append(callOpts.ListReplayResults, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -485,7 +556,7 @@ func (c *simulatorRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *simulatorRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -504,9 +575,6 @@ func (c *simulatorGRPCClient) GetReplay(ctx context.Context, req *policysimulato
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.Simulator/GetReplay")
 	}
@@ -541,8 +609,12 @@ func (c *simulatorGRPCClient) CreateReplay(ctx context.Context, req *policysimul
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*policysimulator.CreateReplayOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateReplayOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -551,9 +623,6 @@ func (c *simulatorGRPCClient) ListReplayResults(ctx context.Context, req *policy
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.Simulator/ListReplayResults")
 	}
@@ -675,6 +744,11 @@ func (c *simulatorRESTClient) GetReplay(ctx context.Context, req *policysimulato
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -688,9 +762,6 @@ func (c *simulatorRESTClient) GetReplay(ctx context.Context, req *policysimulato
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.Simulator/GetReplay")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/replays/*}")
@@ -740,6 +811,11 @@ func (c *simulatorRESTClient) CreateReplay(ctx context.Context, req *policysimul
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/replays", req.GetParent())
 
 	params := url.Values{}
@@ -785,8 +861,12 @@ func (c *simulatorRESTClient) CreateReplay(ctx context.Context, req *policysimul
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*policysimulator.CreateReplayOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateReplayOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -809,6 +889,11 @@ func (c *simulatorRESTClient) ListReplayResults(ctx context.Context, req *policy
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/results", req.GetParent())
@@ -876,6 +961,11 @@ func (c *simulatorRESTClient) GetOperation(ctx context.Context, req *longrunning
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -941,6 +1031,11 @@ func (c *simulatorRESTClient) ListOperations(ctx context.Context, req *longrunni
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1012,7 +1107,7 @@ func (c *simulatorRESTClient) ListOperations(ctx context.Context, req *longrunni
 // The name must be that of a previously created CreateReplayOperation, possibly from a different process.
 func (c *simulatorGRPCClient) CreateReplayOperation(name string) *CreateReplayOperation {
 	return &CreateReplayOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*policysimulator.CreateReplayOperation"),
 	}
 }
 
@@ -1021,7 +1116,7 @@ func (c *simulatorGRPCClient) CreateReplayOperation(name string) *CreateReplayOp
 func (c *simulatorRESTClient) CreateReplayOperation(name string) *CreateReplayOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateReplayOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*policysimulator.CreateReplayOperation"),
 		pollPath: override,
 	}
 }

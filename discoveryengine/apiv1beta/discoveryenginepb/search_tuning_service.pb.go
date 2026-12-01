@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -499,17 +499,17 @@ var File_google_cloud_discoveryengine_v1beta_search_tuning_service_proto protore
 
 const file_google_cloud_discoveryengine_v1beta_search_tuning_service_proto_rawDesc = "" +
 	"\n" +
-	"?google/cloud/discoveryengine/v1beta/search_tuning_service.proto\x12#google.cloud.discoveryengine.v1beta\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a=google/cloud/discoveryengine/v1beta/custom_tuning_model.proto\x1a7google/cloud/discoveryengine/v1beta/import_config.proto\x1a#google/longrunning/operations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"j\n" +
-	"\x17ListCustomModelsRequest\x12O\n" +
+	"?google/cloud/discoveryengine/v1beta/search_tuning_service.proto\x12#google.cloud.discoveryengine.v1beta\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a=google/cloud/discoveryengine/v1beta/custom_tuning_model.proto\x1a7google/cloud/discoveryengine/v1beta/import_config.proto\x1a#google/longrunning/operations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"k\n" +
+	"\x17ListCustomModelsRequest\x12P\n" +
 	"\n" +
-	"data_store\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"data_store\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(discoveryengine.googleapis.com/DataStoreR\tdataStore\"j\n" +
 	"\x18ListCustomModelsResponse\x12N\n" +
-	"\x06models\x18\x01 \x03(\v26.google.cloud.discoveryengine.v1beta.CustomTuningModelR\x06models\"\xc5\x04\n" +
+	"\x06models\x18\x01 \x03(\v26.google.cloud.discoveryengine.v1beta.CustomTuningModelR\x06models\"\xc6\x04\n" +
 	"\x17TrainCustomModelRequest\x12}\n" +
-	"\x12gcs_training_input\x18\x02 \x01(\v2M.google.cloud.discoveryengine.v1beta.TrainCustomModelRequest.GcsTrainingInputH\x00R\x10gcsTrainingInput\x12O\n" +
+	"\x12gcs_training_input\x18\x02 \x01(\v2M.google.cloud.discoveryengine.v1beta.TrainCustomModelRequest.GcsTrainingInputH\x00R\x10gcsTrainingInput\x12P\n" +
 	"\n" +
-	"data_store\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"data_store\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(discoveryengine.googleapis.com/DataStoreR\tdataStore\x12\x1d\n" +
 	"\n" +
 	"model_type\x18\x03 \x01(\tR\tmodelType\x12Y\n" +
@@ -535,11 +535,11 @@ const file_google_cloud_discoveryengine_v1beta_search_tuning_service_proto_rawDe
 	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12;\n" +
 	"\vupdate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"updateTime2\xae\x05\n" +
+	"updateTime2\xac\x06\n" +
 	"\x13SearchTuningService\x12\xd3\x02\n" +
 	"\x10TrainCustomModel\x12<.google.cloud.discoveryengine.v1beta.TrainCustomModelRequest\x1a\x1d.google.longrunning.Operation\"\xe1\x01\xcaA|\n" +
 	"<google.cloud.discoveryengine.v1beta.TrainCustomModelResponse\x12<google.cloud.discoveryengine.v1beta.TrainCustomModelMetadata\x82\xd3\xe4\x93\x02\\:\x01*\"W/v1beta/{data_store=projects/*/locations/*/collections/*/dataStores/*}:trainCustomModel\x12\xec\x01\n" +
-	"\x10ListCustomModels\x12<.google.cloud.discoveryengine.v1beta.ListCustomModelsRequest\x1a=.google.cloud.discoveryengine.v1beta.ListCustomModelsResponse\"[\x82\xd3\xe4\x93\x02U\x12S/v1beta/{data_store=projects/*/locations/*/collections/*/dataStores/*}/customModels\x1aR\xcaA\x1ediscoveryengine.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\x9f\x02\n" +
+	"\x10ListCustomModels\x12<.google.cloud.discoveryengine.v1beta.ListCustomModelsRequest\x1a=.google.cloud.discoveryengine.v1beta.ListCustomModelsResponse\"[\x82\xd3\xe4\x93\x02U\x12S/v1beta/{data_store=projects/*/locations/*/collections/*/dataStores/*}/customModels\x1a\xcf\x01\xcaA\x1ediscoveryengine.googleapis.com\xd2A\xaa\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/discoveryengine.readwrite,https://www.googleapis.com/auth/discoveryengine.serving.readwriteB\x9f\x02\n" +
 	"'com.google.cloud.discoveryengine.v1betaB\x18SearchTuningServiceProtoP\x01ZQcloud.google.com/go/discoveryengine/apiv1beta/discoveryenginepb;discoveryenginepb\xa2\x02\x0fDISCOVERYENGINE\xaa\x02#Google.Cloud.DiscoveryEngine.V1Beta\xca\x02#Google\\Cloud\\DiscoveryEngine\\V1beta\xea\x02&Google::Cloud::DiscoveryEngine::V1betab\x06proto3"
 
 var (

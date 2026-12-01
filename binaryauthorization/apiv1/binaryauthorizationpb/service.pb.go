@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// The enum returned in the "result" field.
+// The enum returned in the `result` field.
 type ValidateAttestationOccurrenceResponse_Result int32
 
 const (
@@ -92,11 +92,13 @@ func (ValidateAttestationOccurrenceResponse_Result) EnumDescriptor() ([]byte, []
 	return file_google_cloud_binaryauthorization_v1_service_proto_rawDescGZIP(), []int{10, 0}
 }
 
-// Request message for [BinauthzManagementService.GetPolicy][].
+// Request message for
+// [BinauthzManagementServiceV1.GetPolicy][google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1.GetPolicy].
 type GetPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the [policy][google.cloud.binaryauthorization.v1.Policy] to retrieve,
-	// in the format `projects/*/policy`.
+	// Required. The resource name of the
+	// [policy][google.cloud.binaryauthorization.v1.Policy] to retrieve, in the
+	// format `projects/*/policy`.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -139,12 +141,15 @@ func (x *GetPolicyRequest) GetName() string {
 	return ""
 }
 
-// Request message for [BinauthzManagementService.UpdatePolicy][].
+// Request message for
+// [BinauthzManagementServiceV1.UpdatePolicy][google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1.UpdatePolicy].
 type UpdatePolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. A new or updated [policy][google.cloud.binaryauthorization.v1.Policy] value. The service will
-	// overwrite the [policy name][google.cloud.binaryauthorization.v1.Policy.name] field with the resource name in
-	// the request URL, in the format `projects/*/policy`.
+	// Required. A new or updated
+	// [policy][google.cloud.binaryauthorization.v1.Policy] value. The service
+	// will overwrite the [policy
+	// name][google.cloud.binaryauthorization.v1.Policy.name] field with the
+	// resource name in the request URL, in the format `projects/*/policy`.
 	Policy        *Policy `protobuf:"bytes,1,opt,name=policy,proto3" json:"policy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -187,16 +192,20 @@ func (x *UpdatePolicyRequest) GetPolicy() *Policy {
 	return nil
 }
 
-// Request message for [BinauthzManagementService.CreateAttestor][].
+// Request message for
+// [BinauthzManagementServiceV1.CreateAttestor][google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1.CreateAttestor].
 type CreateAttestorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The parent of this [attestor][google.cloud.binaryauthorization.v1.Attestor].
+	// Required. The parent of this
+	// [attestor][google.cloud.binaryauthorization.v1.Attestor].
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The [attestors][google.cloud.binaryauthorization.v1.Attestor] ID.
 	AttestorId string `protobuf:"bytes,2,opt,name=attestor_id,json=attestorId,proto3" json:"attestor_id,omitempty"`
-	// Required. The initial [attestor][google.cloud.binaryauthorization.v1.Attestor] value. The service will
-	// overwrite the [attestor name][google.cloud.binaryauthorization.v1.Attestor.name] field with the resource name,
-	// in the format `projects/*/attestors/*`.
+	// Required. The initial
+	// [attestor][google.cloud.binaryauthorization.v1.Attestor] value. The service
+	// will overwrite the [attestor
+	// name][google.cloud.binaryauthorization.v1.Attestor.name] field with the
+	// resource name, in the format `projects/*/attestors/*`.
 	Attestor      *Attestor `protobuf:"bytes,3,opt,name=attestor,proto3" json:"attestor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -253,11 +262,13 @@ func (x *CreateAttestorRequest) GetAttestor() *Attestor {
 	return nil
 }
 
-// Request message for [BinauthzManagementService.GetAttestor][].
+// Request message for
+// [BinauthzManagementServiceV1.GetAttestor][google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1.GetAttestor].
 type GetAttestorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The name of the [attestor][google.cloud.binaryauthorization.v1.Attestor] to retrieve, in the format
-	// `projects/*/attestors/*`.
+	// Required. The name of the
+	// [attestor][google.cloud.binaryauthorization.v1.Attestor] to retrieve, in
+	// the format `projects/*/attestors/*`.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -300,12 +311,15 @@ func (x *GetAttestorRequest) GetName() string {
 	return ""
 }
 
-// Request message for [BinauthzManagementService.UpdateAttestor][].
+// Request message for
+// [BinauthzManagementServiceV1.UpdateAttestor][google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1.UpdateAttestor].
 type UpdateAttestorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The updated [attestor][google.cloud.binaryauthorization.v1.Attestor] value. The service will
-	// overwrite the [attestor name][google.cloud.binaryauthorization.v1.Attestor.name] field with the resource name
-	// in the request URL, in the format `projects/*/attestors/*`.
+	// Required. The updated
+	// [attestor][google.cloud.binaryauthorization.v1.Attestor] value. The service
+	// will overwrite the [attestor
+	// name][google.cloud.binaryauthorization.v1.Attestor.name] field with the
+	// resource name in the request URL, in the format `projects/*/attestors/*`.
 	Attestor      *Attestor `protobuf:"bytes,1,opt,name=attestor,proto3" json:"attestor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -348,18 +362,21 @@ func (x *UpdateAttestorRequest) GetAttestor() *Attestor {
 	return nil
 }
 
-// Request message for [BinauthzManagementService.ListAttestors][].
+// Request message for
+// [BinauthzManagementServiceV1.ListAttestors][google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1.ListAttestors].
 type ListAttestorsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the project associated with the
-	// [attestors][google.cloud.binaryauthorization.v1.Attestor], in the format `projects/*`.
+	// [attestors][google.cloud.binaryauthorization.v1.Attestor], in the format
+	// `projects/*`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Requested page size. The server may return fewer results than requested. If
 	// unspecified, the server will pick an appropriate default.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// A token identifying a page of results the server should return. Typically,
-	// this is the value of [ListAttestorsResponse.next_page_token][google.cloud.binaryauthorization.v1.ListAttestorsResponse.next_page_token] returned
-	// from the previous call to the `ListAttestors` method.
+	// this is the value of
+	// [ListAttestorsResponse.next_page_token][google.cloud.binaryauthorization.v1.ListAttestorsResponse.next_page_token]
+	// returned from the previous call to the `ListAttestors` method.
 	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -416,14 +433,16 @@ func (x *ListAttestorsRequest) GetPageToken() string {
 	return ""
 }
 
-// Response message for [BinauthzManagementService.ListAttestors][].
+// Response message for
+// [BinauthzManagementServiceV1.ListAttestors][google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1.ListAttestors].
 type ListAttestorsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The list of [attestors][google.cloud.binaryauthorization.v1.Attestor].
 	Attestors []*Attestor `protobuf:"bytes,1,rep,name=attestors,proto3" json:"attestors,omitempty"`
 	// A token to retrieve the next page of results. Pass this value in the
-	// [ListAttestorsRequest.page_token][google.cloud.binaryauthorization.v1.ListAttestorsRequest.page_token] field in the subsequent call to the
-	// `ListAttestors` method to retrieve the next page of results.
+	// [ListAttestorsRequest.page_token][google.cloud.binaryauthorization.v1.ListAttestorsRequest.page_token]
+	// field in the subsequent call to the `ListAttestors` method to retrieve the
+	// next page of results.
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -473,11 +492,13 @@ func (x *ListAttestorsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// Request message for [BinauthzManagementService.DeleteAttestor][].
+// Request message for
+// [BinauthzManagementServiceV1.DeleteAttestor][google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1.DeleteAttestor].
 type DeleteAttestorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The name of the [attestors][google.cloud.binaryauthorization.v1.Attestor] to delete, in the format
-	// `projects/*/attestors/*`.
+	// Required. The name of the
+	// [attestors][google.cloud.binaryauthorization.v1.Attestor] to delete, in the
+	// format `projects/*/attestors/*`.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -571,14 +592,15 @@ func (x *GetSystemPolicyRequest) GetName() string {
 // [ValidationHelperV1.ValidateAttestationOccurrence][google.cloud.binaryauthorization.v1.ValidationHelperV1.ValidateAttestationOccurrence].
 type ValidateAttestationOccurrenceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the [Attestor][google.cloud.binaryauthorization.v1.Attestor] of the
+	// Required. The resource name of the
+	// [Attestor][google.cloud.binaryauthorization.v1.Attestor] of the
 	// [occurrence][grafeas.v1.Occurrence], in the format
 	// `projects/*/attestors/*`.
 	Attestor string `protobuf:"bytes,1,opt,name=attestor,proto3" json:"attestor,omitempty"`
 	// Required. An [AttestationOccurrence][grafeas.v1.AttestationOccurrence] to
-	// be checked that it can be verified by the Attestor. It does not have to be
-	// an existing entity in Container Analysis. It must otherwise be a valid
-	// AttestationOccurrence.
+	// be checked that it can be verified by the `Attestor`. It does not have to
+	// be an existing entity in Container Analysis. It must otherwise be a valid
+	// `AttestationOccurrence`.
 	Attestation *v1.AttestationOccurrence `protobuf:"bytes,2,opt,name=attestation,proto3" json:"attestation,omitempty"`
 	// Required. The resource name of the [Note][grafeas.v1.Note] to which the
 	// containing [Occurrence][grafeas.v1.Occurrence] is associated.
@@ -708,43 +730,43 @@ var File_google_cloud_binaryauthorization_v1_service_proto protoreflect.FileDesc
 
 const file_google_cloud_binaryauthorization_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/binaryauthorization/v1/service.proto\x12#google.cloud.binaryauthorization.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/binaryauthorization/v1/resources.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgrafeas/v1/attestation.proto\"Y\n" +
-	"\x10GetPolicyRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")binaryauthorization.googleapis.com/PolicyR\x04name\"_\n" +
-	"\x13UpdatePolicyRequest\x12H\n" +
-	"\x06policy\x18\x01 \x01(\v2+.google.cloud.binaryauthorization.v1.PolicyB\x03\xe0A\x02R\x06policy\"\xda\x01\n" +
-	"\x15CreateAttestorRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+cloudresourcemanager.googleapis.com/ProjectR\x06parent\x12$\n" +
-	"\vattestor_id\x18\x02 \x01(\tB\x03\xe0A\x02R\n" +
-	"attestorId\x12N\n" +
-	"\battestor\x18\x03 \x01(\v2-.google.cloud.binaryauthorization.v1.AttestorB\x03\xe0A\x02R\battestor\"]\n" +
-	"\x12GetAttestorRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+binaryauthorization.googleapis.com/AttestorR\x04name\"g\n" +
-	"\x15UpdateAttestorRequest\x12N\n" +
-	"\battestor\x18\x01 \x01(\v2-.google.cloud.binaryauthorization.v1.AttestorB\x03\xe0A\x02R\battestor\"\x9f\x01\n" +
-	"\x14ListAttestorsRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
+	"1google/cloud/binaryauthorization/v1/service.proto\x12#google.cloud.binaryauthorization.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/binaryauthorization/v1/resources.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgrafeas/v1/attestation.proto\"Z\n" +
+	"\x10GetPolicyRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")binaryauthorization.googleapis.com/PolicyR\x04name\"`\n" +
+	"\x13UpdatePolicyRequest\x12I\n" +
+	"\x06policy\x18\x01 \x01(\v2+.google.cloud.binaryauthorization.v1.PolicyB\x04\xe2A\x01\x02R\x06policy\"\xdd\x01\n" +
+	"\x15CreateAttestorRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+cloudresourcemanager.googleapis.com/ProjectR\x06parent\x12%\n" +
+	"\vattestor_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"attestorId\x12O\n" +
+	"\battestor\x18\x03 \x01(\v2-.google.cloud.binaryauthorization.v1.AttestorB\x04\xe2A\x01\x02R\battestor\"^\n" +
+	"\x12GetAttestorRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+binaryauthorization.googleapis.com/AttestorR\x04name\"h\n" +
+	"\x15UpdateAttestorRequest\x12O\n" +
+	"\battestor\x18\x01 \x01(\v2-.google.cloud.binaryauthorization.v1.AttestorB\x04\xe2A\x01\x02R\battestor\"\xa0\x01\n" +
+	"\x14ListAttestorsRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
 	"+cloudresourcemanager.googleapis.com/ProjectR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x8c\x01\n" +
 	"\x15ListAttestorsResponse\x12K\n" +
 	"\tattestors\x18\x01 \x03(\v2-.google.cloud.binaryauthorization.v1.AttestorR\tattestors\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"`\n" +
-	"\x15DeleteAttestorRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+binaryauthorization.googleapis.com/AttestorR\x04name\"_\n" +
-	"\x16GetSystemPolicyRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")binaryauthorization.googleapis.com/PolicyR\x04name\"\xfc\x01\n" +
-	"$ValidateAttestationOccurrenceRequest\x12\x1f\n" +
-	"\battestor\x18\x01 \x01(\tB\x03\xe0A\x02R\battestor\x12H\n" +
-	"\vattestation\x18\x02 \x01(\v2!.grafeas.v1.AttestationOccurrenceB\x03\xe0A\x02R\vattestation\x12,\n" +
-	"\x0foccurrence_note\x18\x03 \x01(\tB\x03\xe0A\x02R\x0eoccurrenceNote\x12;\n" +
-	"\x17occurrence_resource_uri\x18\x04 \x01(\tB\x03\xe0A\x02R\x15occurrenceResourceUri\"\x87\x02\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"a\n" +
+	"\x15DeleteAttestorRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+binaryauthorization.googleapis.com/AttestorR\x04name\"`\n" +
+	"\x16GetSystemPolicyRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")binaryauthorization.googleapis.com/PolicyR\x04name\"\x80\x02\n" +
+	"$ValidateAttestationOccurrenceRequest\x12 \n" +
+	"\battestor\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\battestor\x12I\n" +
+	"\vattestation\x18\x02 \x01(\v2!.grafeas.v1.AttestationOccurrenceB\x04\xe2A\x01\x02R\vattestation\x12-\n" +
+	"\x0foccurrence_note\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x0eoccurrenceNote\x12<\n" +
+	"\x17occurrence_resource_uri\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\x15occurrenceResourceUri\"\x87\x02\n" +
 	"%ValidateAttestationOccurrenceResponse\x12i\n" +
 	"\x06result\x18\x01 \x01(\x0e2Q.google.cloud.binaryauthorization.v1.ValidateAttestationOccurrenceResponse.ResultR\x06result\x12#\n" +
 	"\rdenial_reason\x18\x02 \x01(\tR\fdenialReason\"N\n" +
@@ -764,8 +786,8 @@ const file_google_cloud_binaryauthorization_v1_service_proto_rawDesc = "" +
 	"\x0eSystemPolicyV1\x12\xa9\x01\n" +
 	"\x0fGetSystemPolicy\x12;.google.cloud.binaryauthorization.v1.GetSystemPolicyRequest\x1a+.google.cloud.binaryauthorization.v1.Policy\",\xdaA\x04name\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/{name=locations/*/policy}\x1aV\xcaA\"binaryauthorization.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platform2\xf5\x02\n" +
 	"\x12ValidationHelperV1\x12\x86\x02\n" +
-	"\x1dValidateAttestationOccurrence\x12I.google.cloud.binaryauthorization.v1.ValidateAttestationOccurrenceRequest\x1aJ.google.cloud.binaryauthorization.v1.ValidateAttestationOccurrenceResponse\"N\x82\xd3\xe4\x93\x02H:\x01*\"C/v1/{attestor=projects/*/attestors/*}:validateAttestationOccurrence\x1aV\xcaA\"binaryauthorization.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\x8c\x02\n" +
-	"5com.google.protos.google.cloud.binaryauthorization.v1P\x00ZYcloud.google.com/go/binaryauthorization/apiv1/binaryauthorizationpb;binaryauthorizationpb\xf8\x01\x01\xaa\x02#Google.Cloud.BinaryAuthorization.V1\xca\x02#Google\\Cloud\\BinaryAuthorization\\V1\xea\x02&Google::Cloud::BinaryAuthorization::V1b\x06proto3"
+	"\x1dValidateAttestationOccurrence\x12I.google.cloud.binaryauthorization.v1.ValidateAttestationOccurrenceRequest\x1aJ.google.cloud.binaryauthorization.v1.ValidateAttestationOccurrenceResponse\"N\x82\xd3\xe4\x93\x02H:\x01*\"C/v1/{attestor=projects/*/attestors/*}:validateAttestationOccurrence\x1aV\xcaA\"binaryauthorization.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\x89\x02\n" +
+	"5com.google.protos.google.cloud.binaryauthorization.v1P\x00ZYcloud.google.com/go/binaryauthorization/apiv1/binaryauthorizationpb;binaryauthorizationpb\xaa\x02#Google.Cloud.BinaryAuthorization.V1\xca\x02#Google\\Cloud\\BinaryAuthorization\\V1\xea\x02&Google::Cloud::BinaryAuthorization::V1b\x06proto3"
 
 var (
 	file_google_cloud_binaryauthorization_v1_service_proto_rawDescOnce sync.Once

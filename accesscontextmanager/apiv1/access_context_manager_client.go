@@ -33,6 +33,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -337,7 +338,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -832,6 +833,85 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "accesscontextmanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/accesscontextmanager/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "accesscontextmanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAccessPolicies = append(client.CallOptions.ListAccessPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessPolicy = append(client.CallOptions.GetAccessPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAccessPolicy = append(client.CallOptions.CreateAccessPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccessPolicy = append(client.CallOptions.UpdateAccessPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccessPolicy = append(client.CallOptions.DeleteAccessPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccessLevels = append(client.CallOptions.ListAccessLevels, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessLevel = append(client.CallOptions.GetAccessLevel, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAccessLevel = append(client.CallOptions.CreateAccessLevel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccessLevel = append(client.CallOptions.UpdateAccessLevel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccessLevel = append(client.CallOptions.DeleteAccessLevel, gax.WithClientTracing(tracing))
+		client.CallOptions.ReplaceAccessLevels = append(client.CallOptions.ReplaceAccessLevels, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServicePerimeters = append(client.CallOptions.ListServicePerimeters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServicePerimeter = append(client.CallOptions.GetServicePerimeter, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateServicePerimeter = append(client.CallOptions.CreateServicePerimeter, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateServicePerimeter = append(client.CallOptions.UpdateServicePerimeter, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteServicePerimeter = append(client.CallOptions.DeleteServicePerimeter, gax.WithClientTracing(tracing))
+		client.CallOptions.ReplaceServicePerimeters = append(client.CallOptions.ReplaceServicePerimeters, gax.WithClientTracing(tracing))
+		client.CallOptions.CommitServicePerimeters = append(client.CallOptions.CommitServicePerimeters, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGcpUserAccessBindings = append(client.CallOptions.ListGcpUserAccessBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGcpUserAccessBinding = append(client.CallOptions.GetGcpUserAccessBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGcpUserAccessBinding = append(client.CallOptions.CreateGcpUserAccessBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGcpUserAccessBinding = append(client.CallOptions.UpdateGcpUserAccessBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGcpUserAccessBinding = append(client.CallOptions.DeleteGcpUserAccessBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "accesscontextmanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/accesscontextmanager/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "accesscontextmanager.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAccessPolicies = append(client.CallOptions.ListAccessPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessPolicy = append(client.CallOptions.GetAccessPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAccessPolicy = append(client.CallOptions.CreateAccessPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccessPolicy = append(client.CallOptions.UpdateAccessPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccessPolicy = append(client.CallOptions.DeleteAccessPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccessLevels = append(client.CallOptions.ListAccessLevels, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessLevel = append(client.CallOptions.GetAccessLevel, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAccessLevel = append(client.CallOptions.CreateAccessLevel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccessLevel = append(client.CallOptions.UpdateAccessLevel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccessLevel = append(client.CallOptions.DeleteAccessLevel, gax.WithClientLogging(logging))
+		client.CallOptions.ReplaceAccessLevels = append(client.CallOptions.ReplaceAccessLevels, gax.WithClientLogging(logging))
+		client.CallOptions.ListServicePerimeters = append(client.CallOptions.ListServicePerimeters, gax.WithClientLogging(logging))
+		client.CallOptions.GetServicePerimeter = append(client.CallOptions.GetServicePerimeter, gax.WithClientLogging(logging))
+		client.CallOptions.CreateServicePerimeter = append(client.CallOptions.CreateServicePerimeter, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateServicePerimeter = append(client.CallOptions.UpdateServicePerimeter, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteServicePerimeter = append(client.CallOptions.DeleteServicePerimeter, gax.WithClientLogging(logging))
+		client.CallOptions.ReplaceServicePerimeters = append(client.CallOptions.ReplaceServicePerimeters, gax.WithClientLogging(logging))
+		client.CallOptions.CommitServicePerimeters = append(client.CallOptions.CommitServicePerimeters, gax.WithClientLogging(logging))
+		client.CallOptions.ListGcpUserAccessBindings = append(client.CallOptions.ListGcpUserAccessBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetGcpUserAccessBinding = append(client.CallOptions.GetGcpUserAccessBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGcpUserAccessBinding = append(client.CallOptions.CreateGcpUserAccessBinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGcpUserAccessBinding = append(client.CallOptions.UpdateGcpUserAccessBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGcpUserAccessBinding = append(client.CallOptions.DeleteGcpUserAccessBinding, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -868,7 +948,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -975,6 +1055,85 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "accesscontextmanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/accesscontextmanager/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "accesscontextmanager.googleapis.com",
+			}),
+		)
+
+		callOpts.ListAccessPolicies = append(callOpts.ListAccessPolicies, gax.WithClientTracing(tracing))
+		callOpts.GetAccessPolicy = append(callOpts.GetAccessPolicy, gax.WithClientTracing(tracing))
+		callOpts.CreateAccessPolicy = append(callOpts.CreateAccessPolicy, gax.WithClientTracing(tracing))
+		callOpts.UpdateAccessPolicy = append(callOpts.UpdateAccessPolicy, gax.WithClientTracing(tracing))
+		callOpts.DeleteAccessPolicy = append(callOpts.DeleteAccessPolicy, gax.WithClientTracing(tracing))
+		callOpts.ListAccessLevels = append(callOpts.ListAccessLevels, gax.WithClientTracing(tracing))
+		callOpts.GetAccessLevel = append(callOpts.GetAccessLevel, gax.WithClientTracing(tracing))
+		callOpts.CreateAccessLevel = append(callOpts.CreateAccessLevel, gax.WithClientTracing(tracing))
+		callOpts.UpdateAccessLevel = append(callOpts.UpdateAccessLevel, gax.WithClientTracing(tracing))
+		callOpts.DeleteAccessLevel = append(callOpts.DeleteAccessLevel, gax.WithClientTracing(tracing))
+		callOpts.ReplaceAccessLevels = append(callOpts.ReplaceAccessLevels, gax.WithClientTracing(tracing))
+		callOpts.ListServicePerimeters = append(callOpts.ListServicePerimeters, gax.WithClientTracing(tracing))
+		callOpts.GetServicePerimeter = append(callOpts.GetServicePerimeter, gax.WithClientTracing(tracing))
+		callOpts.CreateServicePerimeter = append(callOpts.CreateServicePerimeter, gax.WithClientTracing(tracing))
+		callOpts.UpdateServicePerimeter = append(callOpts.UpdateServicePerimeter, gax.WithClientTracing(tracing))
+		callOpts.DeleteServicePerimeter = append(callOpts.DeleteServicePerimeter, gax.WithClientTracing(tracing))
+		callOpts.ReplaceServicePerimeters = append(callOpts.ReplaceServicePerimeters, gax.WithClientTracing(tracing))
+		callOpts.CommitServicePerimeters = append(callOpts.CommitServicePerimeters, gax.WithClientTracing(tracing))
+		callOpts.ListGcpUserAccessBindings = append(callOpts.ListGcpUserAccessBindings, gax.WithClientTracing(tracing))
+		callOpts.GetGcpUserAccessBinding = append(callOpts.GetGcpUserAccessBinding, gax.WithClientTracing(tracing))
+		callOpts.CreateGcpUserAccessBinding = append(callOpts.CreateGcpUserAccessBinding, gax.WithClientTracing(tracing))
+		callOpts.UpdateGcpUserAccessBinding = append(callOpts.UpdateGcpUserAccessBinding, gax.WithClientTracing(tracing))
+		callOpts.DeleteGcpUserAccessBinding = append(callOpts.DeleteGcpUserAccessBinding, gax.WithClientTracing(tracing))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "accesscontextmanager",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/accesscontextmanager/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "accesscontextmanager.googleapis.com",
+			}),
+		)
+
+		callOpts.ListAccessPolicies = append(callOpts.ListAccessPolicies, gax.WithClientLogging(logging))
+		callOpts.GetAccessPolicy = append(callOpts.GetAccessPolicy, gax.WithClientLogging(logging))
+		callOpts.CreateAccessPolicy = append(callOpts.CreateAccessPolicy, gax.WithClientLogging(logging))
+		callOpts.UpdateAccessPolicy = append(callOpts.UpdateAccessPolicy, gax.WithClientLogging(logging))
+		callOpts.DeleteAccessPolicy = append(callOpts.DeleteAccessPolicy, gax.WithClientLogging(logging))
+		callOpts.ListAccessLevels = append(callOpts.ListAccessLevels, gax.WithClientLogging(logging))
+		callOpts.GetAccessLevel = append(callOpts.GetAccessLevel, gax.WithClientLogging(logging))
+		callOpts.CreateAccessLevel = append(callOpts.CreateAccessLevel, gax.WithClientLogging(logging))
+		callOpts.UpdateAccessLevel = append(callOpts.UpdateAccessLevel, gax.WithClientLogging(logging))
+		callOpts.DeleteAccessLevel = append(callOpts.DeleteAccessLevel, gax.WithClientLogging(logging))
+		callOpts.ReplaceAccessLevels = append(callOpts.ReplaceAccessLevels, gax.WithClientLogging(logging))
+		callOpts.ListServicePerimeters = append(callOpts.ListServicePerimeters, gax.WithClientLogging(logging))
+		callOpts.GetServicePerimeter = append(callOpts.GetServicePerimeter, gax.WithClientLogging(logging))
+		callOpts.CreateServicePerimeter = append(callOpts.CreateServicePerimeter, gax.WithClientLogging(logging))
+		callOpts.UpdateServicePerimeter = append(callOpts.UpdateServicePerimeter, gax.WithClientLogging(logging))
+		callOpts.DeleteServicePerimeter = append(callOpts.DeleteServicePerimeter, gax.WithClientLogging(logging))
+		callOpts.ReplaceServicePerimeters = append(callOpts.ReplaceServicePerimeters, gax.WithClientLogging(logging))
+		callOpts.CommitServicePerimeters = append(callOpts.CommitServicePerimeters, gax.WithClientLogging(logging))
+		callOpts.ListGcpUserAccessBindings = append(callOpts.ListGcpUserAccessBindings, gax.WithClientLogging(logging))
+		callOpts.GetGcpUserAccessBinding = append(callOpts.GetGcpUserAccessBinding, gax.WithClientLogging(logging))
+		callOpts.CreateGcpUserAccessBinding = append(callOpts.CreateGcpUserAccessBinding, gax.WithClientLogging(logging))
+		callOpts.UpdateGcpUserAccessBinding = append(callOpts.UpdateGcpUserAccessBinding, gax.WithClientLogging(logging))
+		callOpts.DeleteGcpUserAccessBinding = append(callOpts.DeleteGcpUserAccessBinding, gax.WithClientLogging(logging))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -1012,7 +1171,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -1077,9 +1236,6 @@ func (c *gRPCClient) GetAccessPolicy(ctx context.Context, req *accesscontextmana
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetAccessPolicy")
 	}
@@ -1111,8 +1267,12 @@ func (c *gRPCClient) CreateAccessPolicy(ctx context.Context, req *accesscontextm
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CreateAccessPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateAccessPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1134,8 +1294,12 @@ func (c *gRPCClient) UpdateAccessPolicy(ctx context.Context, req *accesscontextm
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.UpdateAccessPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateAccessPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1144,9 +1308,6 @@ func (c *gRPCClient) DeleteAccessPolicy(ctx context.Context, req *accesscontextm
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/DeleteAccessPolicy")
 	}
@@ -1160,8 +1321,12 @@ func (c *gRPCClient) DeleteAccessPolicy(ctx context.Context, req *accesscontextm
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.DeleteAccessPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteAccessPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1170,9 +1335,6 @@ func (c *gRPCClient) ListAccessLevels(ctx context.Context, req *accesscontextman
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/ListAccessLevels")
 	}
@@ -1222,9 +1384,6 @@ func (c *gRPCClient) GetAccessLevel(ctx context.Context, req *accesscontextmanag
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetAccessLevel")
 	}
@@ -1246,9 +1405,6 @@ func (c *gRPCClient) CreateAccessLevel(ctx context.Context, req *accesscontextma
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/CreateAccessLevel")
 	}
@@ -1262,8 +1418,12 @@ func (c *gRPCClient) CreateAccessLevel(ctx context.Context, req *accesscontextma
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CreateAccessLevelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateAccessLevelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1285,8 +1445,12 @@ func (c *gRPCClient) UpdateAccessLevel(ctx context.Context, req *accesscontextma
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.UpdateAccessLevelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateAccessLevelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1295,9 +1459,6 @@ func (c *gRPCClient) DeleteAccessLevel(ctx context.Context, req *accesscontextma
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/DeleteAccessLevel")
 	}
@@ -1311,8 +1472,12 @@ func (c *gRPCClient) DeleteAccessLevel(ctx context.Context, req *accesscontextma
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.DeleteAccessLevelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteAccessLevelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1321,9 +1486,6 @@ func (c *gRPCClient) ReplaceAccessLevels(ctx context.Context, req *accesscontext
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/ReplaceAccessLevels")
 	}
@@ -1337,8 +1499,12 @@ func (c *gRPCClient) ReplaceAccessLevels(ctx context.Context, req *accesscontext
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.ReplaceAccessLevelsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReplaceAccessLevelsOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1347,9 +1513,6 @@ func (c *gRPCClient) ListServicePerimeters(ctx context.Context, req *accessconte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/ListServicePerimeters")
 	}
@@ -1399,9 +1562,6 @@ func (c *gRPCClient) GetServicePerimeter(ctx context.Context, req *accesscontext
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetServicePerimeter")
 	}
@@ -1423,9 +1583,6 @@ func (c *gRPCClient) CreateServicePerimeter(ctx context.Context, req *accesscont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/CreateServicePerimeter")
 	}
@@ -1439,8 +1596,12 @@ func (c *gRPCClient) CreateServicePerimeter(ctx context.Context, req *accesscont
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CreateServicePerimeterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateServicePerimeterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1462,8 +1623,12 @@ func (c *gRPCClient) UpdateServicePerimeter(ctx context.Context, req *accesscont
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.UpdateServicePerimeterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateServicePerimeterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1472,9 +1637,6 @@ func (c *gRPCClient) DeleteServicePerimeter(ctx context.Context, req *accesscont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/DeleteServicePerimeter")
 	}
@@ -1488,8 +1650,12 @@ func (c *gRPCClient) DeleteServicePerimeter(ctx context.Context, req *accesscont
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.DeleteServicePerimeterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteServicePerimeterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1498,9 +1664,6 @@ func (c *gRPCClient) ReplaceServicePerimeters(ctx context.Context, req *accessco
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/ReplaceServicePerimeters")
 	}
@@ -1514,8 +1677,12 @@ func (c *gRPCClient) ReplaceServicePerimeters(ctx context.Context, req *accessco
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.ReplaceServicePerimetersOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReplaceServicePerimetersOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1524,9 +1691,6 @@ func (c *gRPCClient) CommitServicePerimeters(ctx context.Context, req *accesscon
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/CommitServicePerimeters")
 	}
@@ -1540,8 +1704,12 @@ func (c *gRPCClient) CommitServicePerimeters(ctx context.Context, req *accesscon
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CommitServicePerimetersOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CommitServicePerimetersOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1550,9 +1718,6 @@ func (c *gRPCClient) ListGcpUserAccessBindings(ctx context.Context, req *accessc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/ListGcpUserAccessBindings")
 	}
@@ -1602,9 +1767,6 @@ func (c *gRPCClient) GetGcpUserAccessBinding(ctx context.Context, req *accesscon
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetGcpUserAccessBinding")
 	}
@@ -1626,9 +1788,6 @@ func (c *gRPCClient) CreateGcpUserAccessBinding(ctx context.Context, req *access
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/CreateGcpUserAccessBinding")
 	}
@@ -1642,8 +1801,12 @@ func (c *gRPCClient) CreateGcpUserAccessBinding(ctx context.Context, req *access
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CreateGcpUserAccessBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateGcpUserAccessBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1665,8 +1828,12 @@ func (c *gRPCClient) UpdateGcpUserAccessBinding(ctx context.Context, req *access
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.UpdateGcpUserAccessBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateGcpUserAccessBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1675,9 +1842,6 @@ func (c *gRPCClient) DeleteGcpUserAccessBinding(ctx context.Context, req *access
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/DeleteGcpUserAccessBinding")
 	}
@@ -1691,8 +1855,12 @@ func (c *gRPCClient) DeleteGcpUserAccessBinding(ctx context.Context, req *access
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.DeleteGcpUserAccessBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteGcpUserAccessBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1701,9 +1869,6 @@ func (c *gRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/SetIamPolicy")
 	}
@@ -1725,9 +1890,6 @@ func (c *gRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetIamPolicy")
 	}
@@ -1749,9 +1911,6 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/TestIamPermissions")
 	}
@@ -1877,6 +2036,11 @@ func (c *restClient) GetAccessPolicy(ctx context.Context, req *accesscontextmana
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1890,9 +2054,6 @@ func (c *restClient) GetAccessPolicy(ctx context.Context, req *accesscontextmana
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetAccessPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accessPolicies/*}")
@@ -1986,8 +2147,12 @@ func (c *restClient) CreateAccessPolicy(ctx context.Context, req *accesscontextm
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CreateAccessPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateAccessPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2008,6 +2173,11 @@ func (c *restClient) UpdateAccessPolicy(ctx context.Context, req *accesscontextm
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPolicy().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetPolicy().GetName())
@@ -2062,8 +2232,12 @@ func (c *restClient) UpdateAccessPolicy(ctx context.Context, req *accesscontextm
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.UpdateAccessPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateAccessPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2076,6 +2250,11 @@ func (c *restClient) UpdateAccessPolicy(ctx context.Context, req *accesscontextm
 func (c *restClient) DeleteAccessPolicy(ctx context.Context, req *accesscontextmanagerpb.DeleteAccessPolicyRequest, opts ...gax.CallOption) (*DeleteAccessPolicyOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2091,9 +2270,6 @@ func (c *restClient) DeleteAccessPolicy(ctx context.Context, req *accesscontextm
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/DeleteAccessPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accessPolicies/*}")
@@ -2126,8 +2302,12 @@ func (c *restClient) DeleteAccessPolicy(ctx context.Context, req *accesscontextm
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.DeleteAccessPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteAccessPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2151,6 +2331,11 @@ func (c *restClient) ListAccessLevels(ctx context.Context, req *accesscontextman
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/accessLevels", req.GetParent())
@@ -2223,6 +2408,11 @@ func (c *restClient) GetAccessLevel(ctx context.Context, req *accesscontextmanag
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2239,9 +2429,6 @@ func (c *restClient) GetAccessLevel(ctx context.Context, req *accesscontextmanag
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetAccessLevel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accessPolicies/*/accessLevels/*}")
@@ -2296,6 +2483,11 @@ func (c *restClient) CreateAccessLevel(ctx context.Context, req *accesscontextma
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/accessLevels", req.GetParent())
 
 	params := url.Values{}
@@ -2309,9 +2501,6 @@ func (c *restClient) CreateAccessLevel(ctx context.Context, req *accesscontextma
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/CreateAccessLevel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accessPolicies/*}/accessLevels")
@@ -2344,8 +2533,12 @@ func (c *restClient) CreateAccessLevel(ctx context.Context, req *accesscontextma
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CreateAccessLevelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateAccessLevelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2368,6 +2561,11 @@ func (c *restClient) UpdateAccessLevel(ctx context.Context, req *accesscontextma
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAccessLevel().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetAccessLevel().GetName())
@@ -2422,8 +2620,12 @@ func (c *restClient) UpdateAccessLevel(ctx context.Context, req *accesscontextma
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.UpdateAccessLevelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateAccessLevelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2439,6 +2641,11 @@ func (c *restClient) DeleteAccessLevel(ctx context.Context, req *accesscontextma
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2452,9 +2659,6 @@ func (c *restClient) DeleteAccessLevel(ctx context.Context, req *accesscontextma
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/DeleteAccessLevel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accessPolicies/*/accessLevels/*}")
@@ -2487,8 +2691,12 @@ func (c *restClient) DeleteAccessLevel(ctx context.Context, req *accesscontextma
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.DeleteAccessLevelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteAccessLevelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2521,6 +2729,11 @@ func (c *restClient) ReplaceAccessLevels(ctx context.Context, req *accesscontext
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/accessLevels:replaceAll", req.GetParent())
 
 	params := url.Values{}
@@ -2534,9 +2747,6 @@ func (c *restClient) ReplaceAccessLevels(ctx context.Context, req *accesscontext
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/ReplaceAccessLevels")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accessPolicies/*}/accessLevels:replaceAll")
@@ -2569,8 +2779,12 @@ func (c *restClient) ReplaceAccessLevels(ctx context.Context, req *accesscontext
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.ReplaceAccessLevelsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReplaceAccessLevelsOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2594,6 +2808,11 @@ func (c *restClient) ListServicePerimeters(ctx context.Context, req *accessconte
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/servicePerimeters", req.GetParent())
@@ -2663,6 +2882,11 @@ func (c *restClient) GetServicePerimeter(ctx context.Context, req *accesscontext
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2676,9 +2900,6 @@ func (c *restClient) GetServicePerimeter(ctx context.Context, req *accesscontext
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetServicePerimeter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accessPolicies/*/servicePerimeters/*}")
@@ -2734,6 +2955,11 @@ func (c *restClient) CreateServicePerimeter(ctx context.Context, req *accesscont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/servicePerimeters", req.GetParent())
 
 	params := url.Values{}
@@ -2747,9 +2973,6 @@ func (c *restClient) CreateServicePerimeter(ctx context.Context, req *accesscont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/CreateServicePerimeter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accessPolicies/*}/servicePerimeters")
@@ -2782,8 +3005,12 @@ func (c *restClient) CreateServicePerimeter(ctx context.Context, req *accesscont
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CreateServicePerimeterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateServicePerimeterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2806,6 +3033,11 @@ func (c *restClient) UpdateServicePerimeter(ctx context.Context, req *accesscont
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetServicePerimeter().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetServicePerimeter().GetName())
@@ -2860,8 +3092,12 @@ func (c *restClient) UpdateServicePerimeter(ctx context.Context, req *accesscont
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.UpdateServicePerimeterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateServicePerimeterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2877,6 +3113,11 @@ func (c *restClient) DeleteServicePerimeter(ctx context.Context, req *accesscont
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2890,9 +3131,6 @@ func (c *restClient) DeleteServicePerimeter(ctx context.Context, req *accesscont
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/DeleteServicePerimeter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accessPolicies/*/servicePerimeters/*}")
@@ -2925,8 +3163,12 @@ func (c *restClient) DeleteServicePerimeter(ctx context.Context, req *accesscont
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.DeleteServicePerimeterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteServicePerimeterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2955,6 +3197,11 @@ func (c *restClient) ReplaceServicePerimeters(ctx context.Context, req *accessco
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/servicePerimeters:replaceAll", req.GetParent())
 
 	params := url.Values{}
@@ -2968,9 +3215,6 @@ func (c *restClient) ReplaceServicePerimeters(ctx context.Context, req *accessco
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/ReplaceServicePerimeters")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accessPolicies/*}/servicePerimeters:replaceAll")
@@ -3003,8 +3247,12 @@ func (c *restClient) ReplaceServicePerimeters(ctx context.Context, req *accessco
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.ReplaceServicePerimetersOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReplaceServicePerimetersOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3035,6 +3283,11 @@ func (c *restClient) CommitServicePerimeters(ctx context.Context, req *accesscon
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/servicePerimeters:commit", req.GetParent())
 
 	params := url.Values{}
@@ -3048,9 +3301,6 @@ func (c *restClient) CommitServicePerimeters(ctx context.Context, req *accesscon
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/CommitServicePerimeters")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accessPolicies/*}/servicePerimeters:commit")
@@ -3083,8 +3333,12 @@ func (c *restClient) CommitServicePerimeters(ctx context.Context, req *accesscon
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CommitServicePerimetersOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CommitServicePerimetersOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3108,6 +3362,11 @@ func (c *restClient) ListGcpUserAccessBindings(ctx context.Context, req *accessc
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/gcpUserAccessBindings", req.GetParent())
@@ -3177,6 +3436,11 @@ func (c *restClient) GetGcpUserAccessBinding(ctx context.Context, req *accesscon
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3190,9 +3454,6 @@ func (c *restClient) GetGcpUserAccessBinding(ctx context.Context, req *accesscon
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetGcpUserAccessBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/gcpUserAccessBindings/*}")
@@ -3250,6 +3511,11 @@ func (c *restClient) CreateGcpUserAccessBinding(ctx context.Context, req *access
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/gcpUserAccessBindings", req.GetParent())
 
 	params := url.Values{}
@@ -3263,9 +3529,6 @@ func (c *restClient) CreateGcpUserAccessBinding(ctx context.Context, req *access
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/CreateGcpUserAccessBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*}/gcpUserAccessBindings")
@@ -3298,8 +3561,12 @@ func (c *restClient) CreateGcpUserAccessBinding(ctx context.Context, req *access
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.CreateGcpUserAccessBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateGcpUserAccessBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3319,6 +3586,11 @@ func (c *restClient) UpdateGcpUserAccessBinding(ctx context.Context, req *access
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGcpUserAccessBinding().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGcpUserAccessBinding().GetName())
@@ -3373,8 +3645,12 @@ func (c *restClient) UpdateGcpUserAccessBinding(ctx context.Context, req *access
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.UpdateGcpUserAccessBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateGcpUserAccessBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3387,6 +3663,11 @@ func (c *restClient) UpdateGcpUserAccessBinding(ctx context.Context, req *access
 func (c *restClient) DeleteGcpUserAccessBinding(ctx context.Context, req *accesscontextmanagerpb.DeleteGcpUserAccessBindingRequest, opts ...gax.CallOption) (*DeleteGcpUserAccessBindingOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3402,9 +3683,6 @@ func (c *restClient) DeleteGcpUserAccessBinding(ctx context.Context, req *access
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/DeleteGcpUserAccessBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/gcpUserAccessBindings/*}")
@@ -3437,8 +3715,12 @@ func (c *restClient) DeleteGcpUserAccessBinding(ctx context.Context, req *access
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*accesscontextmanager.DeleteGcpUserAccessBindingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteGcpUserAccessBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3460,6 +3742,11 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3473,9 +3760,6 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=accessPolicies/*}:setIamPolicy")
@@ -3524,6 +3808,11 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3537,9 +3826,6 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=accessPolicies/*}:getIamPolicy")
@@ -3592,6 +3878,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -3605,9 +3896,6 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//accesscontextmanager.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.identity.accesscontextmanager.v1.AccessContextManager/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=accessPolicies/*}:testIamPermissions")
@@ -3647,6 +3935,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3701,7 +3994,7 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 // The name must be that of a previously created CommitServicePerimetersOperation, possibly from a different process.
 func (c *gRPCClient) CommitServicePerimetersOperation(name string) *CommitServicePerimetersOperation {
 	return &CommitServicePerimetersOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CommitServicePerimetersOperation"),
 	}
 }
 
@@ -3710,7 +4003,7 @@ func (c *gRPCClient) CommitServicePerimetersOperation(name string) *CommitServic
 func (c *restClient) CommitServicePerimetersOperation(name string) *CommitServicePerimetersOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CommitServicePerimetersOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CommitServicePerimetersOperation"),
 		pollPath: override,
 	}
 }
@@ -3719,7 +4012,7 @@ func (c *restClient) CommitServicePerimetersOperation(name string) *CommitServic
 // The name must be that of a previously created CreateAccessLevelOperation, possibly from a different process.
 func (c *gRPCClient) CreateAccessLevelOperation(name string) *CreateAccessLevelOperation {
 	return &CreateAccessLevelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CreateAccessLevelOperation"),
 	}
 }
 
@@ -3728,7 +4021,7 @@ func (c *gRPCClient) CreateAccessLevelOperation(name string) *CreateAccessLevelO
 func (c *restClient) CreateAccessLevelOperation(name string) *CreateAccessLevelOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateAccessLevelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CreateAccessLevelOperation"),
 		pollPath: override,
 	}
 }
@@ -3737,7 +4030,7 @@ func (c *restClient) CreateAccessLevelOperation(name string) *CreateAccessLevelO
 // The name must be that of a previously created CreateAccessPolicyOperation, possibly from a different process.
 func (c *gRPCClient) CreateAccessPolicyOperation(name string) *CreateAccessPolicyOperation {
 	return &CreateAccessPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CreateAccessPolicyOperation"),
 	}
 }
 
@@ -3746,7 +4039,7 @@ func (c *gRPCClient) CreateAccessPolicyOperation(name string) *CreateAccessPolic
 func (c *restClient) CreateAccessPolicyOperation(name string) *CreateAccessPolicyOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateAccessPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CreateAccessPolicyOperation"),
 		pollPath: override,
 	}
 }
@@ -3755,7 +4048,7 @@ func (c *restClient) CreateAccessPolicyOperation(name string) *CreateAccessPolic
 // The name must be that of a previously created CreateGcpUserAccessBindingOperation, possibly from a different process.
 func (c *gRPCClient) CreateGcpUserAccessBindingOperation(name string) *CreateGcpUserAccessBindingOperation {
 	return &CreateGcpUserAccessBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CreateGcpUserAccessBindingOperation"),
 	}
 }
 
@@ -3764,7 +4057,7 @@ func (c *gRPCClient) CreateGcpUserAccessBindingOperation(name string) *CreateGcp
 func (c *restClient) CreateGcpUserAccessBindingOperation(name string) *CreateGcpUserAccessBindingOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateGcpUserAccessBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CreateGcpUserAccessBindingOperation"),
 		pollPath: override,
 	}
 }
@@ -3773,7 +4066,7 @@ func (c *restClient) CreateGcpUserAccessBindingOperation(name string) *CreateGcp
 // The name must be that of a previously created CreateServicePerimeterOperation, possibly from a different process.
 func (c *gRPCClient) CreateServicePerimeterOperation(name string) *CreateServicePerimeterOperation {
 	return &CreateServicePerimeterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CreateServicePerimeterOperation"),
 	}
 }
 
@@ -3782,7 +4075,7 @@ func (c *gRPCClient) CreateServicePerimeterOperation(name string) *CreateService
 func (c *restClient) CreateServicePerimeterOperation(name string) *CreateServicePerimeterOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateServicePerimeterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.CreateServicePerimeterOperation"),
 		pollPath: override,
 	}
 }
@@ -3791,7 +4084,7 @@ func (c *restClient) CreateServicePerimeterOperation(name string) *CreateService
 // The name must be that of a previously created DeleteAccessLevelOperation, possibly from a different process.
 func (c *gRPCClient) DeleteAccessLevelOperation(name string) *DeleteAccessLevelOperation {
 	return &DeleteAccessLevelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.DeleteAccessLevelOperation"),
 	}
 }
 
@@ -3800,7 +4093,7 @@ func (c *gRPCClient) DeleteAccessLevelOperation(name string) *DeleteAccessLevelO
 func (c *restClient) DeleteAccessLevelOperation(name string) *DeleteAccessLevelOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteAccessLevelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.DeleteAccessLevelOperation"),
 		pollPath: override,
 	}
 }
@@ -3809,7 +4102,7 @@ func (c *restClient) DeleteAccessLevelOperation(name string) *DeleteAccessLevelO
 // The name must be that of a previously created DeleteAccessPolicyOperation, possibly from a different process.
 func (c *gRPCClient) DeleteAccessPolicyOperation(name string) *DeleteAccessPolicyOperation {
 	return &DeleteAccessPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.DeleteAccessPolicyOperation"),
 	}
 }
 
@@ -3818,7 +4111,7 @@ func (c *gRPCClient) DeleteAccessPolicyOperation(name string) *DeleteAccessPolic
 func (c *restClient) DeleteAccessPolicyOperation(name string) *DeleteAccessPolicyOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteAccessPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.DeleteAccessPolicyOperation"),
 		pollPath: override,
 	}
 }
@@ -3827,7 +4120,7 @@ func (c *restClient) DeleteAccessPolicyOperation(name string) *DeleteAccessPolic
 // The name must be that of a previously created DeleteGcpUserAccessBindingOperation, possibly from a different process.
 func (c *gRPCClient) DeleteGcpUserAccessBindingOperation(name string) *DeleteGcpUserAccessBindingOperation {
 	return &DeleteGcpUserAccessBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.DeleteGcpUserAccessBindingOperation"),
 	}
 }
 
@@ -3836,7 +4129,7 @@ func (c *gRPCClient) DeleteGcpUserAccessBindingOperation(name string) *DeleteGcp
 func (c *restClient) DeleteGcpUserAccessBindingOperation(name string) *DeleteGcpUserAccessBindingOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteGcpUserAccessBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.DeleteGcpUserAccessBindingOperation"),
 		pollPath: override,
 	}
 }
@@ -3845,7 +4138,7 @@ func (c *restClient) DeleteGcpUserAccessBindingOperation(name string) *DeleteGcp
 // The name must be that of a previously created DeleteServicePerimeterOperation, possibly from a different process.
 func (c *gRPCClient) DeleteServicePerimeterOperation(name string) *DeleteServicePerimeterOperation {
 	return &DeleteServicePerimeterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.DeleteServicePerimeterOperation"),
 	}
 }
 
@@ -3854,7 +4147,7 @@ func (c *gRPCClient) DeleteServicePerimeterOperation(name string) *DeleteService
 func (c *restClient) DeleteServicePerimeterOperation(name string) *DeleteServicePerimeterOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteServicePerimeterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.DeleteServicePerimeterOperation"),
 		pollPath: override,
 	}
 }
@@ -3863,7 +4156,7 @@ func (c *restClient) DeleteServicePerimeterOperation(name string) *DeleteService
 // The name must be that of a previously created ReplaceAccessLevelsOperation, possibly from a different process.
 func (c *gRPCClient) ReplaceAccessLevelsOperation(name string) *ReplaceAccessLevelsOperation {
 	return &ReplaceAccessLevelsOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.ReplaceAccessLevelsOperation"),
 	}
 }
 
@@ -3872,7 +4165,7 @@ func (c *gRPCClient) ReplaceAccessLevelsOperation(name string) *ReplaceAccessLev
 func (c *restClient) ReplaceAccessLevelsOperation(name string) *ReplaceAccessLevelsOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ReplaceAccessLevelsOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.ReplaceAccessLevelsOperation"),
 		pollPath: override,
 	}
 }
@@ -3881,7 +4174,7 @@ func (c *restClient) ReplaceAccessLevelsOperation(name string) *ReplaceAccessLev
 // The name must be that of a previously created ReplaceServicePerimetersOperation, possibly from a different process.
 func (c *gRPCClient) ReplaceServicePerimetersOperation(name string) *ReplaceServicePerimetersOperation {
 	return &ReplaceServicePerimetersOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.ReplaceServicePerimetersOperation"),
 	}
 }
 
@@ -3890,7 +4183,7 @@ func (c *gRPCClient) ReplaceServicePerimetersOperation(name string) *ReplaceServ
 func (c *restClient) ReplaceServicePerimetersOperation(name string) *ReplaceServicePerimetersOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ReplaceServicePerimetersOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.ReplaceServicePerimetersOperation"),
 		pollPath: override,
 	}
 }
@@ -3899,7 +4192,7 @@ func (c *restClient) ReplaceServicePerimetersOperation(name string) *ReplaceServ
 // The name must be that of a previously created UpdateAccessLevelOperation, possibly from a different process.
 func (c *gRPCClient) UpdateAccessLevelOperation(name string) *UpdateAccessLevelOperation {
 	return &UpdateAccessLevelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.UpdateAccessLevelOperation"),
 	}
 }
 
@@ -3908,7 +4201,7 @@ func (c *gRPCClient) UpdateAccessLevelOperation(name string) *UpdateAccessLevelO
 func (c *restClient) UpdateAccessLevelOperation(name string) *UpdateAccessLevelOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateAccessLevelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.UpdateAccessLevelOperation"),
 		pollPath: override,
 	}
 }
@@ -3917,7 +4210,7 @@ func (c *restClient) UpdateAccessLevelOperation(name string) *UpdateAccessLevelO
 // The name must be that of a previously created UpdateAccessPolicyOperation, possibly from a different process.
 func (c *gRPCClient) UpdateAccessPolicyOperation(name string) *UpdateAccessPolicyOperation {
 	return &UpdateAccessPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.UpdateAccessPolicyOperation"),
 	}
 }
 
@@ -3926,7 +4219,7 @@ func (c *gRPCClient) UpdateAccessPolicyOperation(name string) *UpdateAccessPolic
 func (c *restClient) UpdateAccessPolicyOperation(name string) *UpdateAccessPolicyOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateAccessPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.UpdateAccessPolicyOperation"),
 		pollPath: override,
 	}
 }
@@ -3935,7 +4228,7 @@ func (c *restClient) UpdateAccessPolicyOperation(name string) *UpdateAccessPolic
 // The name must be that of a previously created UpdateGcpUserAccessBindingOperation, possibly from a different process.
 func (c *gRPCClient) UpdateGcpUserAccessBindingOperation(name string) *UpdateGcpUserAccessBindingOperation {
 	return &UpdateGcpUserAccessBindingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.UpdateGcpUserAccessBindingOperation"),
 	}
 }
 
@@ -3944,7 +4237,7 @@ func (c *gRPCClient) UpdateGcpUserAccessBindingOperation(name string) *UpdateGcp
 func (c *restClient) UpdateGcpUserAccessBindingOperation(name string) *UpdateGcpUserAccessBindingOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateGcpUserAccessBindingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.UpdateGcpUserAccessBindingOperation"),
 		pollPath: override,
 	}
 }
@@ -3953,7 +4246,7 @@ func (c *restClient) UpdateGcpUserAccessBindingOperation(name string) *UpdateGcp
 // The name must be that of a previously created UpdateServicePerimeterOperation, possibly from a different process.
 func (c *gRPCClient) UpdateServicePerimeterOperation(name string) *UpdateServicePerimeterOperation {
 	return &UpdateServicePerimeterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.UpdateServicePerimeterOperation"),
 	}
 }
 
@@ -3962,7 +4255,7 @@ func (c *gRPCClient) UpdateServicePerimeterOperation(name string) *UpdateService
 func (c *restClient) UpdateServicePerimeterOperation(name string) *UpdateServicePerimeterOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateServicePerimeterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*accesscontextmanager.UpdateServicePerimeterOperation"),
 		pollPath: override,
 	}
 }

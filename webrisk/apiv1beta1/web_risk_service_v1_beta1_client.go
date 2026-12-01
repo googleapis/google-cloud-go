@@ -171,7 +171,7 @@ type WebRiskServiceV1Beta1Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *WebRiskServiceV1Beta1Client) Close() error {
 	return c.internalClient.Close()
@@ -284,6 +284,37 @@ func NewWebRiskServiceV1Beta1Client(ctx context.Context, opts ...option.ClientOp
 		client.CallOptions.SearchUris = append(client.CallOptions.SearchUris, gax.WithClientMetrics(metrics))
 		client.CallOptions.SearchHashes = append(client.CallOptions.SearchHashes, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "webrisk",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/webrisk/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "webrisk.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeThreatListDiff = append(client.CallOptions.ComputeThreatListDiff, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchUris = append(client.CallOptions.SearchUris, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchHashes = append(client.CallOptions.SearchHashes, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "webrisk",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/webrisk/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "webrisk.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeThreatListDiff = append(client.CallOptions.ComputeThreatListDiff, gax.WithClientLogging(logging))
+		client.CallOptions.SearchUris = append(client.CallOptions.SearchUris, gax.WithClientLogging(logging))
+		client.CallOptions.SearchHashes = append(client.CallOptions.SearchHashes, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -309,7 +340,7 @@ func (c *webRiskServiceV1Beta1GRPCClient) setGoogleClientInfo(keyval ...string) 
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *webRiskServiceV1Beta1GRPCClient) Close() error {
 	return c.connPool.Close()
@@ -378,6 +409,37 @@ func NewWebRiskServiceV1Beta1RESTClient(ctx context.Context, opts ...option.Clie
 		callOpts.SearchUris = append(callOpts.SearchUris, gax.WithClientMetrics(metrics))
 		callOpts.SearchHashes = append(callOpts.SearchHashes, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "webrisk",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/webrisk/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "webrisk.googleapis.com",
+			}),
+		)
+
+		callOpts.ComputeThreatListDiff = append(callOpts.ComputeThreatListDiff, gax.WithClientTracing(tracing))
+		callOpts.SearchUris = append(callOpts.SearchUris, gax.WithClientTracing(tracing))
+		callOpts.SearchHashes = append(callOpts.SearchHashes, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "webrisk",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/webrisk/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "webrisk.googleapis.com",
+			}),
+		)
+
+		callOpts.ComputeThreatListDiff = append(callOpts.ComputeThreatListDiff, gax.WithClientLogging(logging))
+		callOpts.SearchUris = append(callOpts.SearchUris, gax.WithClientLogging(logging))
+		callOpts.SearchHashes = append(callOpts.SearchHashes, gax.WithClientLogging(logging))
+	}
 
 	return &WebRiskServiceV1Beta1Client{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -405,7 +467,7 @@ func (c *webRiskServiceV1Beta1RESTClient) setGoogleClientInfo(keyval ...string) 
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *webRiskServiceV1Beta1RESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.

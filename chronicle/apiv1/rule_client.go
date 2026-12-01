@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -52,6 +53,7 @@ type RuleCallOptions struct {
 	ListRules            []gax.CallOption
 	UpdateRule           []gax.CallOption
 	DeleteRule           []gax.CallOption
+	VerifyRuleText       []gax.CallOption
 	ListRuleRevisions    []gax.CallOption
 	CreateRetrohunt      []gax.CallOption
 	GetRetrohunt         []gax.CallOption
@@ -114,6 +116,18 @@ func defaultRuleCallOptions() *RuleCallOptions {
 		},
 		DeleteRule: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		VerifyRuleText: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        60000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
 		},
 		ListRuleRevisions: []gax.CallOption{
 			gax.WithTimeout(600000 * time.Millisecond),
@@ -221,6 +235,17 @@ func defaultRuleRESTCallOptions() *RuleCallOptions {
 		DeleteRule: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		VerifyRuleText: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        60000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
 		ListRuleRevisions: []gax.CallOption{
 			gax.WithTimeout(600000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
@@ -299,6 +324,7 @@ type internalRuleClient interface {
 	ListRules(context.Context, *chroniclepb.ListRulesRequest, ...gax.CallOption) *RuleIterator
 	UpdateRule(context.Context, *chroniclepb.UpdateRuleRequest, ...gax.CallOption) (*chroniclepb.Rule, error)
 	DeleteRule(context.Context, *chroniclepb.DeleteRuleRequest, ...gax.CallOption) error
+	VerifyRuleText(context.Context, *chroniclepb.VerifyRuleTextRequest, ...gax.CallOption) (*chroniclepb.VerifyRuleTextResponse, error)
 	ListRuleRevisions(context.Context, *chroniclepb.ListRuleRevisionsRequest, ...gax.CallOption) *RuleIterator
 	CreateRetrohunt(context.Context, *chroniclepb.CreateRetrohuntRequest, ...gax.CallOption) (*CreateRetrohuntOperation, error)
 	CreateRetrohuntOperation(name string) *CreateRetrohuntOperation
@@ -332,7 +358,7 @@ type RuleClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *RuleClient) Close() error {
 	return c.internalClient.Close()
@@ -376,6 +402,11 @@ func (c *RuleClient) UpdateRule(ctx context.Context, req *chroniclepb.UpdateRule
 // DeleteRule deletes a Rule.
 func (c *RuleClient) DeleteRule(ctx context.Context, req *chroniclepb.DeleteRuleRequest, opts ...gax.CallOption) error {
 	return c.internalClient.DeleteRule(ctx, req, opts...)
+}
+
+// VerifyRuleText verifies the given rule text.
+func (c *RuleClient) VerifyRuleText(ctx context.Context, req *chroniclepb.VerifyRuleTextRequest, opts ...gax.CallOption) (*chroniclepb.VerifyRuleTextResponse, error) {
+	return c.internalClient.VerifyRuleText(ctx, req, opts...)
 }
 
 // ListRuleRevisions lists all revisions of the rule.
@@ -523,6 +554,7 @@ func NewRuleClient(ctx context.Context, opts ...option.ClientOption) (*RuleClien
 		client.CallOptions.ListRules = append(client.CallOptions.ListRules, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateRule = append(client.CallOptions.UpdateRule, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteRule = append(client.CallOptions.DeleteRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.VerifyRuleText = append(client.CallOptions.VerifyRuleText, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListRuleRevisions = append(client.CallOptions.ListRuleRevisions, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateRetrohunt = append(client.CallOptions.CreateRetrohunt, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetRetrohunt = append(client.CallOptions.GetRetrohunt, gax.WithClientMetrics(metrics))
@@ -534,6 +566,65 @@ func NewRuleClient(ctx context.Context, opts ...option.ClientOption) (*RuleClien
 		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "chronicle",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/chronicle/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "chronicle.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateRule = append(client.CallOptions.CreateRule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRule = append(client.CallOptions.GetRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRules = append(client.CallOptions.ListRules, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRule = append(client.CallOptions.UpdateRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRule = append(client.CallOptions.DeleteRule, gax.WithClientTracing(tracing))
+		client.CallOptions.VerifyRuleText = append(client.CallOptions.VerifyRuleText, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRuleRevisions = append(client.CallOptions.ListRuleRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRetrohunt = append(client.CallOptions.CreateRetrohunt, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRetrohunt = append(client.CallOptions.GetRetrohunt, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRetrohunts = append(client.CallOptions.ListRetrohunts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRuleDeployment = append(client.CallOptions.GetRuleDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRuleDeployments = append(client.CallOptions.ListRuleDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRuleDeployment = append(client.CallOptions.UpdateRuleDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "chronicle",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/chronicle/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "chronicle.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateRule = append(client.CallOptions.CreateRule, gax.WithClientLogging(logging))
+		client.CallOptions.GetRule = append(client.CallOptions.GetRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListRules = append(client.CallOptions.ListRules, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRule = append(client.CallOptions.UpdateRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRule = append(client.CallOptions.DeleteRule, gax.WithClientLogging(logging))
+		client.CallOptions.VerifyRuleText = append(client.CallOptions.VerifyRuleText, gax.WithClientLogging(logging))
+		client.CallOptions.ListRuleRevisions = append(client.CallOptions.ListRuleRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRetrohunt = append(client.CallOptions.CreateRetrohunt, gax.WithClientLogging(logging))
+		client.CallOptions.GetRetrohunt = append(client.CallOptions.GetRetrohunt, gax.WithClientLogging(logging))
+		client.CallOptions.ListRetrohunts = append(client.CallOptions.ListRetrohunts, gax.WithClientLogging(logging))
+		client.CallOptions.GetRuleDeployment = append(client.CallOptions.GetRuleDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListRuleDeployments = append(client.CallOptions.ListRuleDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRuleDeployment = append(client.CallOptions.UpdateRuleDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
@@ -571,7 +662,7 @@ func (c *ruleGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *ruleGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -645,6 +736,7 @@ func NewRuleRESTClient(ctx context.Context, opts ...option.ClientOption) (*RuleC
 		callOpts.ListRules = append(callOpts.ListRules, gax.WithClientMetrics(metrics))
 		callOpts.UpdateRule = append(callOpts.UpdateRule, gax.WithClientMetrics(metrics))
 		callOpts.DeleteRule = append(callOpts.DeleteRule, gax.WithClientMetrics(metrics))
+		callOpts.VerifyRuleText = append(callOpts.VerifyRuleText, gax.WithClientMetrics(metrics))
 		callOpts.ListRuleRevisions = append(callOpts.ListRuleRevisions, gax.WithClientMetrics(metrics))
 		callOpts.CreateRetrohunt = append(callOpts.CreateRetrohunt, gax.WithClientMetrics(metrics))
 		callOpts.GetRetrohunt = append(callOpts.GetRetrohunt, gax.WithClientMetrics(metrics))
@@ -656,6 +748,65 @@ func NewRuleRESTClient(ctx context.Context, opts ...option.ClientOption) (*RuleC
 		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "chronicle",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/chronicle/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "chronicle.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateRule = append(callOpts.CreateRule, gax.WithClientTracing(tracing))
+		callOpts.GetRule = append(callOpts.GetRule, gax.WithClientTracing(tracing))
+		callOpts.ListRules = append(callOpts.ListRules, gax.WithClientTracing(tracing))
+		callOpts.UpdateRule = append(callOpts.UpdateRule, gax.WithClientTracing(tracing))
+		callOpts.DeleteRule = append(callOpts.DeleteRule, gax.WithClientTracing(tracing))
+		callOpts.VerifyRuleText = append(callOpts.VerifyRuleText, gax.WithClientTracing(tracing))
+		callOpts.ListRuleRevisions = append(callOpts.ListRuleRevisions, gax.WithClientTracing(tracing))
+		callOpts.CreateRetrohunt = append(callOpts.CreateRetrohunt, gax.WithClientTracing(tracing))
+		callOpts.GetRetrohunt = append(callOpts.GetRetrohunt, gax.WithClientTracing(tracing))
+		callOpts.ListRetrohunts = append(callOpts.ListRetrohunts, gax.WithClientTracing(tracing))
+		callOpts.GetRuleDeployment = append(callOpts.GetRuleDeployment, gax.WithClientTracing(tracing))
+		callOpts.ListRuleDeployments = append(callOpts.ListRuleDeployments, gax.WithClientTracing(tracing))
+		callOpts.UpdateRuleDeployment = append(callOpts.UpdateRuleDeployment, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "chronicle",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/chronicle/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "chronicle.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateRule = append(callOpts.CreateRule, gax.WithClientLogging(logging))
+		callOpts.GetRule = append(callOpts.GetRule, gax.WithClientLogging(logging))
+		callOpts.ListRules = append(callOpts.ListRules, gax.WithClientLogging(logging))
+		callOpts.UpdateRule = append(callOpts.UpdateRule, gax.WithClientLogging(logging))
+		callOpts.DeleteRule = append(callOpts.DeleteRule, gax.WithClientLogging(logging))
+		callOpts.VerifyRuleText = append(callOpts.VerifyRuleText, gax.WithClientLogging(logging))
+		callOpts.ListRuleRevisions = append(callOpts.ListRuleRevisions, gax.WithClientLogging(logging))
+		callOpts.CreateRetrohunt = append(callOpts.CreateRetrohunt, gax.WithClientLogging(logging))
+		callOpts.GetRetrohunt = append(callOpts.GetRetrohunt, gax.WithClientLogging(logging))
+		callOpts.ListRetrohunts = append(callOpts.ListRetrohunts, gax.WithClientLogging(logging))
+		callOpts.GetRuleDeployment = append(callOpts.GetRuleDeployment, gax.WithClientLogging(logging))
+		callOpts.ListRuleDeployments = append(callOpts.ListRuleDeployments, gax.WithClientLogging(logging))
+		callOpts.UpdateRuleDeployment = append(callOpts.UpdateRuleDeployment, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -694,7 +845,7 @@ func (c *ruleRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *ruleRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -713,9 +864,6 @@ func (c *ruleGRPCClient) CreateRule(ctx context.Context, req *chroniclepb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/CreateRule")
 	}
@@ -737,9 +885,6 @@ func (c *ruleGRPCClient) GetRule(ctx context.Context, req *chroniclepb.GetRuleRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/GetRule")
 	}
@@ -761,9 +906,6 @@ func (c *ruleGRPCClient) ListRules(ctx context.Context, req *chroniclepb.ListRul
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/ListRules")
 	}
@@ -834,9 +976,6 @@ func (c *ruleGRPCClient) DeleteRule(ctx context.Context, req *chroniclepb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/DeleteRule")
 	}
@@ -849,14 +988,32 @@ func (c *ruleGRPCClient) DeleteRule(ctx context.Context, req *chroniclepb.Delete
 	return err
 }
 
+func (c *ruleGRPCClient) VerifyRuleText(ctx context.Context, req *chroniclepb.VerifyRuleTextRequest, opts ...gax.CallOption) (*chroniclepb.VerifyRuleTextResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "instance", url.QueryEscape(req.GetInstance()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/VerifyRuleText")
+	}
+	opts = append((*c.CallOptions).VerifyRuleText[0:len((*c.CallOptions).VerifyRuleText):len((*c.CallOptions).VerifyRuleText)], opts...)
+	var resp *chroniclepb.VerifyRuleTextResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.ruleClient.VerifyRuleText, req, settings.GRPC, c.logger, "VerifyRuleText")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 func (c *ruleGRPCClient) ListRuleRevisions(ctx context.Context, req *chroniclepb.ListRuleRevisionsRequest, opts ...gax.CallOption) *RuleIterator {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/ListRuleRevisions")
 	}
@@ -906,9 +1063,6 @@ func (c *ruleGRPCClient) CreateRetrohunt(ctx context.Context, req *chroniclepb.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/CreateRetrohunt")
 	}
@@ -922,8 +1076,12 @@ func (c *ruleGRPCClient) CreateRetrohunt(ctx context.Context, req *chroniclepb.C
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*chronicle.CreateRetrohuntOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateRetrohuntOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -932,9 +1090,6 @@ func (c *ruleGRPCClient) GetRetrohunt(ctx context.Context, req *chroniclepb.GetR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/GetRetrohunt")
 	}
@@ -956,9 +1111,6 @@ func (c *ruleGRPCClient) ListRetrohunts(ctx context.Context, req *chroniclepb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/ListRetrohunts")
 	}
@@ -1008,9 +1160,6 @@ func (c *ruleGRPCClient) GetRuleDeployment(ctx context.Context, req *chroniclepb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/GetRuleDeployment")
 	}
@@ -1032,9 +1181,6 @@ func (c *ruleGRPCClient) ListRuleDeployments(ctx context.Context, req *chronicle
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/ListRuleDeployments")
 	}
@@ -1217,6 +1363,11 @@ func (c *ruleRESTClient) CreateRule(ctx context.Context, req *chroniclepb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/rules", req.GetParent())
 
 	params := url.Values{}
@@ -1230,9 +1381,6 @@ func (c *ruleRESTClient) CreateRule(ctx context.Context, req *chroniclepb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/CreateRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/rules")
@@ -1274,6 +1422,11 @@ func (c *ruleRESTClient) GetRule(ctx context.Context, req *chroniclepb.GetRuleRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1290,9 +1443,6 @@ func (c *ruleRESTClient) GetRule(ctx context.Context, req *chroniclepb.GetRuleRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/GetRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/rules/*}")
@@ -1345,6 +1495,11 @@ func (c *ruleRESTClient) ListRules(ctx context.Context, req *chroniclepb.ListRul
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/rules", req.GetParent())
@@ -1425,6 +1580,11 @@ func (c *ruleRESTClient) UpdateRule(ctx context.Context, req *chroniclepb.Update
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRule().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetRule().GetName())
 
 	params := url.Values{}
@@ -1486,6 +1646,11 @@ func (c *ruleRESTClient) DeleteRule(ctx context.Context, req *chroniclepb.Delete
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1502,9 +1667,6 @@ func (c *ruleRESTClient) DeleteRule(ctx context.Context, req *chroniclepb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/DeleteRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/rules/*}")
@@ -1525,6 +1687,71 @@ func (c *ruleRESTClient) DeleteRule(ctx context.Context, req *chroniclepb.Delete
 	}, opts...)
 }
 
+// VerifyRuleText verifies the given rule text.
+func (c *ruleRESTClient) VerifyRuleText(ctx context.Context, req *chroniclepb.VerifyRuleTextRequest, opts ...gax.CallOption) (*chroniclepb.VerifyRuleTextResponse, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetInstance(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:verifyRuleText", req.GetInstance())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "instance", url.QueryEscape(req.GetInstance()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/VerifyRuleText")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{instance=projects/*/locations/*/instances/*}:verifyRuleText")
+	}
+	opts = append((*c.CallOptions).VerifyRuleText[0:len((*c.CallOptions).VerifyRuleText):len((*c.CallOptions).VerifyRuleText)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &chroniclepb.VerifyRuleTextResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "VerifyRuleText")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
 // ListRuleRevisions lists all revisions of the rule.
 func (c *ruleRESTClient) ListRuleRevisions(ctx context.Context, req *chroniclepb.ListRuleRevisionsRequest, opts ...gax.CallOption) *RuleIterator {
 	it := &RuleIterator{}
@@ -1542,6 +1769,11 @@ func (c *ruleRESTClient) ListRuleRevisions(ctx context.Context, req *chroniclepb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:listRevisions", req.GetName())
@@ -1619,6 +1851,11 @@ func (c *ruleRESTClient) CreateRetrohunt(ctx context.Context, req *chroniclepb.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/retrohunts", req.GetParent())
 
 	params := url.Values{}
@@ -1632,9 +1869,6 @@ func (c *ruleRESTClient) CreateRetrohunt(ctx context.Context, req *chroniclepb.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/CreateRetrohunt")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts")
@@ -1667,8 +1901,12 @@ func (c *ruleRESTClient) CreateRetrohunt(ctx context.Context, req *chroniclepb.C
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*chronicle.CreateRetrohuntOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateRetrohuntOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1677,6 +1915,11 @@ func (c *ruleRESTClient) CreateRetrohunt(ctx context.Context, req *chroniclepb.C
 func (c *ruleRESTClient) GetRetrohunt(ctx context.Context, req *chroniclepb.GetRetrohuntRequest, opts ...gax.CallOption) (*chroniclepb.Retrohunt, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1692,9 +1935,6 @@ func (c *ruleRESTClient) GetRetrohunt(ctx context.Context, req *chroniclepb.GetR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/GetRetrohunt")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/rules/*/retrohunts/*}")
@@ -1747,6 +1987,11 @@ func (c *ruleRESTClient) ListRetrohunts(ctx context.Context, req *chroniclepb.Li
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/retrohunts", req.GetParent())
@@ -1817,6 +2062,11 @@ func (c *ruleRESTClient) GetRuleDeployment(ctx context.Context, req *chroniclepb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1830,9 +2080,6 @@ func (c *ruleRESTClient) GetRuleDeployment(ctx context.Context, req *chroniclepb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//chronicle.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.RuleService/GetRuleDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/rules/*/deployment}")
@@ -1885,6 +2132,11 @@ func (c *ruleRESTClient) ListRuleDeployments(ctx context.Context, req *chronicle
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/deployments", req.GetParent())
@@ -1965,6 +2217,11 @@ func (c *ruleRESTClient) UpdateRuleDeployment(ctx context.Context, req *chronicl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRuleDeployment().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetRuleDeployment().GetName())
 
 	params := url.Values{}
@@ -2032,6 +2289,11 @@ func (c *ruleRESTClient) CancelOperation(ctx context.Context, req *longrunningpb
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2071,6 +2333,11 @@ func (c *ruleRESTClient) DeleteOperation(ctx context.Context, req *longrunningpb
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2108,6 +2375,11 @@ func (c *ruleRESTClient) DeleteOperation(ctx context.Context, req *longrunningpb
 func (c *ruleRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2175,6 +2447,11 @@ func (c *ruleRESTClient) ListOperations(ctx context.Context, req *longrunningpb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -2246,7 +2523,7 @@ func (c *ruleRESTClient) ListOperations(ctx context.Context, req *longrunningpb.
 // The name must be that of a previously created CreateRetrohuntOperation, possibly from a different process.
 func (c *ruleGRPCClient) CreateRetrohuntOperation(name string) *CreateRetrohuntOperation {
 	return &CreateRetrohuntOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*chronicle.CreateRetrohuntOperation"),
 	}
 }
 
@@ -2255,7 +2532,7 @@ func (c *ruleGRPCClient) CreateRetrohuntOperation(name string) *CreateRetrohuntO
 func (c *ruleRESTClient) CreateRetrohuntOperation(name string) *CreateRetrohuntOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateRetrohuntOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*chronicle.CreateRetrohuntOperation"),
 		pollPath: override,
 	}
 }

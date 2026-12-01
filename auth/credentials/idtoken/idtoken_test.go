@@ -26,6 +26,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"cloud.google.com/go/auth/credentials"
 	"cloud.google.com/go/auth/credentials/internal/impersonate"
@@ -111,6 +112,9 @@ func TestNewCredentials_ServiceAccount(t *testing.T) {
 	if tok.Value != wantTok {
 		t.Errorf("got %q, want %q", tok.Value, wantTok)
 	}
+	if wantExp := time.Unix(expiry, 0); !tok.Expiry.Equal(wantExp) {
+		t.Errorf("tok.Expiry = %v, want %v", tok.Expiry, wantExp)
+	}
 	if got, _ := creds.UniverseDomain(ctx); got != internal.DefaultUniverseDomain {
 		t.Errorf("got %q, want %q", got, internal.DefaultUniverseDomain)
 	}
@@ -120,7 +124,7 @@ func TestNewCredentials_ServiceAccount_UniverseDomain(t *testing.T) {
 	wantAudience := "aud"
 	wantClientEmail := "gopher@fake_project.iam.gserviceaccount.com"
 	wantUniverseDomain := "example.com"
-	wantTok := "id-token"
+	wantTok, _ := createRS256JWT(t)
 	client := &http.Client{
 		Transport: RoundTripFn(func(req *http.Request) *http.Response {
 			defer req.Body.Close()
@@ -179,6 +183,9 @@ func TestNewCredentials_ServiceAccount_UniverseDomain(t *testing.T) {
 	}
 	if tok.Value != wantTok {
 		t.Errorf("got %q, want %q", tok.Value, wantTok)
+	}
+	if wantExp := time.Unix(expiry, 0); !tok.Expiry.Equal(wantExp) {
+		t.Errorf("tok.Expiry = %v, want %v", tok.Expiry, wantExp)
 	}
 	if got, _ := creds.UniverseDomain(ctx); got != wantUniverseDomain {
 		t.Errorf("got %q, want %q", got, wantUniverseDomain)
@@ -275,6 +282,9 @@ func TestNewCredentials_ImpersonatedAndExternal(t *testing.T) {
 			if tok.Value != wantTok {
 				t.Errorf("got %q, want %q", tok.Value, wantTok)
 			}
+			if wantExp := time.Unix(expiry, 0); !tok.Expiry.Equal(wantExp) {
+				t.Errorf("tok.Expiry = %v, want %v", tok.Expiry, wantExp)
+			}
 			// Assertions for JSON and UniverseDomain propagation
 			if len(creds.JSON()) == 0 {
 				t.Error("expected non-empty JSON from credentials")
@@ -369,4 +379,19 @@ func readTestFile(t *testing.T, filename string) []byte {
 		t.Fatalf("os.ReadFile(%q) = %v", filename, err)
 	}
 	return b
+}
+
+func TestNewCredentials_UserCredentials_ADC_Unsupported(t *testing.T) {
+	t.Setenv(credsfile.GoogleAppCredsEnvVar, "../../internal/testdata/user.json")
+	opts := &Options{
+		Audience: "aud",
+	}
+	_, err := NewCredentials(opts)
+	if err == nil {
+		t.Fatal("expected error, got nil")
+	}
+	wantErrMsg := "idtoken: unsupported credentials type: authorized_user"
+	if !strings.Contains(err.Error(), wantErrMsg) {
+		t.Errorf("got error message %q, want error message containing %q", err.Error(), wantErrMsg)
+	}
 }

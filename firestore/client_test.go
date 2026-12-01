@@ -16,12 +16,22 @@ package firestore
 
 import (
 	"context"
+	"fmt"
+	"io"
+	"net"
 	"os"
+	"sync"
+	"syscall"
 	"testing"
 	"time"
 
 	pb "cloud.google.com/go/firestore/apiv1/firestorepb"
+	"cloud.google.com/go/internal/testutil"
+	"google.golang.org/api/option"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	tspb "google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -489,13 +499,15 @@ func TestGetAllErrors(t *testing.T) {
 	}
 
 	// Internal server error.
-	srv.addRPC(
-		&pb.BatchGetDocumentsRequest{
-			Database:  dbPath,
-			Documents: []string{docPath},
-		},
-		[]interface{}{status.Errorf(codes.Internal, "")},
-	)
+	for range 5 {
+		srv.addRPC(
+			&pb.BatchGetDocumentsRequest{
+				Database:  dbPath,
+				Documents: []string{docPath},
+			},
+			[]interface{}{status.Errorf(codes.Internal, "")},
+		)
+	}
 	_, err := c.GetAll(ctx, []*DocumentRef{c.Doc("C/a")})
 	codeEq(t, "GetAll #1", codes.Internal, err)
 
@@ -555,7 +567,11 @@ func TestClient_WithReadOptions(t *testing.T) {
 		&pb.BatchGetDocumentsResponse{
 			ReadTime: &tspb.Timestamp{Seconds: tm.Unix()},
 			Result: &pb.BatchGetDocumentsResponse_Found{
-				Found: &pb.Document{},
+				Found: &pb.Document{
+					Name:       docPath,
+					CreateTime: aTimestamp,
+					UpdateTime: aTimestamp,
+				},
 			},
 		},
 	})
@@ -582,5 +598,233 @@ func TestClient_UsesEmulator(t *testing.T) {
 	defer cleanup()
 	if !c.UsesEmulator {
 		t.Error("got false, want true")
+	}
+}
+
+func TestNormalizeEmulatorAddress(t *testing.T) {
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{"localhost:8080", "passthrough:///localhost:8080"},
+		{"http://localhost:8080", "passthrough:///localhost:8080"},
+		{"https://localhost:8080", "passthrough:///localhost:8080"},
+		{"passthrough:///localhost:8080", "passthrough:///localhost:8080"},
+		{"unix:///var/run/emulator.sock", "unix:///var/run/emulator.sock"},
+		{"custom:///localhost:8080", "custom:///localhost:8080"},
+	}
+
+	for _, tc := range tests {
+		got := normalizeEmulatorAddress(tc.input)
+		if got != tc.want {
+			t.Errorf("normalizeEmulatorAddress(%q) = %q; want %q", tc.input, got, tc.want)
+		}
+	}
+}
+
+func TestGetAllRetry(t *testing.T) {
+	c, srv, cleanup := newMock(t)
+	defer cleanup()
+
+	const dbPath = "projects/projectID/databases/(default)"
+
+	coll := c.Collection("C")
+	drA := coll.Doc("a")
+	drB := coll.Doc("b")
+	drC := coll.Doc("c")
+	drs := []*DocumentRef{drA, drB, drC}
+
+	pbDocA := &pb.Document{
+		Name:       dbPath + "/documents/C/a",
+		CreateTime: aTimestamp,
+		UpdateTime: aTimestamp,
+		Fields:     map[string]*pb.Value{"f": intval(1)},
+	}
+	pbDocB := &pb.Document{
+		Name:       dbPath + "/documents/C/b",
+		CreateTime: aTimestamp,
+		UpdateTime: aTimestamp,
+		Fields:     map[string]*pb.Value{"f": intval(2)},
+	}
+	pbDocC := &pb.Document{
+		Name:       dbPath + "/documents/C/c",
+		CreateTime: aTimestamp,
+		UpdateTime: aTimestamp,
+		Fields:     map[string]*pb.Value{"f": intval(3)},
+	}
+
+	// First request: all docs
+	req1 := &pb.BatchGetDocumentsRequest{
+		Database:  dbPath,
+		Documents: []string{drA.Path, drB.Path, drC.Path},
+	}
+	// First response: returns docA, then fails with UNAVAILABLE
+	srv.addRPC(req1, []interface{}{
+		&pb.BatchGetDocumentsResponse{
+			Result:   &pb.BatchGetDocumentsResponse_Found{Found: pbDocA},
+			ReadTime: aTimestamp,
+		},
+		status.Errorf(codes.Unavailable, "connection closed"),
+	})
+
+	// Second request (retry): only outstanding docs (B and C)
+	req2 := &pb.BatchGetDocumentsRequest{
+		Database:  dbPath,
+		Documents: []string{drB.Path, drC.Path},
+	}
+	// Second response: returns docB and docC
+	srv.addRPC(req2, []interface{}{
+		&pb.BatchGetDocumentsResponse{
+			Result:   &pb.BatchGetDocumentsResponse_Found{Found: pbDocB},
+			ReadTime: aTimestamp,
+		},
+		&pb.BatchGetDocumentsResponse{
+			Result:   &pb.BatchGetDocumentsResponse_Found{Found: pbDocC},
+			ReadTime: aTimestamp,
+		},
+	})
+
+	docs, err := c.GetAll(context.Background(), drs)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := len(docs), 3; got != want {
+		t.Fatalf("got %d docs, want %d", got, want)
+	}
+
+	// Verify snapshots
+	wantSnapA, _ := newDocumentSnapshot(drA, pbDocA, c, aTimestamp)
+	wantSnapB, _ := newDocumentSnapshot(drB, pbDocB, c, aTimestamp)
+	wantSnapC, _ := newDocumentSnapshot(drC, pbDocC, c, aTimestamp)
+
+	if diff := testDiff(docs[0], wantSnapA); diff != "" {
+		t.Errorf("docA diff:\n%s", diff)
+	}
+	if diff := testDiff(docs[1], wantSnapB); diff != "" {
+		t.Errorf("docB diff:\n%s", diff)
+	}
+	if diff := testDiff(docs[2], wantSnapC); diff != "" {
+		t.Errorf("docC diff:\n%s", diff)
+	}
+}
+
+func TestIsRetryableStreamError(t *testing.T) {
+	tests := []struct {
+		err  error
+		want bool
+	}{
+		{nil, false},
+		{status.Errorf(codes.Unavailable, "unavailable"), true},
+		{status.Errorf(codes.Internal, "internal"), true},
+		{status.Errorf(codes.DeadlineExceeded, "deadline exceeded"), true},
+		{status.Errorf(codes.InvalidArgument, "invalid argument"), false},
+		{status.Errorf(codes.ResourceExhausted, "resource exhausted"), false},
+		{syscall.ECONNRESET, true},
+		{syscall.ECONNREFUSED, true},
+		{net.ErrClosed, true},
+		{io.ErrUnexpectedEOF, true},
+		{io.EOF, false},
+		{fmt.Errorf("wrapped: %w", syscall.ECONNRESET), true},
+		{fmt.Errorf("wrapped: %w", status.Errorf(codes.Unavailable, "unavailable")), true},
+		{fmt.Errorf("generic error"), false},
+	}
+
+	for _, tc := range tests {
+		got := isRetryableStreamError(tc.err)
+		if got != tc.want {
+			t.Errorf("isRetryableStreamError(%v) = %t; want %t", tc.err, got, tc.want)
+		}
+	}
+}
+
+func TestTransactionRoutingHeader(t *testing.T) {
+	ctx := withResourceHeader(context.Background(), "projects/p/databases/d")
+	md, _ := metadata.FromOutgoingContext(ctx)
+	if got := md.Get(isTransactionHeader); len(got) != 1 || got[0] != "false" {
+		t.Fatalf("non-transactional context: got %v, want [false]", got)
+	}
+
+	txCtx := withResourceHeader(withTransactionHeader(context.Background()), "projects/p/databases/d")
+	txMD, _ := metadata.FromOutgoingContext(txCtx)
+	if got := txMD.Get(isTransactionHeader); len(got) != 1 || got[0] != "true" {
+		t.Fatalf("transactional context: got %v, want [true]", got)
+	}
+}
+
+// isTransactionHeaderRecorder serves the Firestore API from the embedded
+// mockServer and records the x-goog-is-transaction header received by each
+// BatchGetDocuments call, in call order.
+type isTransactionHeaderRecorder struct {
+	*mockServer
+	mu      sync.Mutex
+	headers [][]string
+}
+
+func (r *isTransactionHeaderRecorder) BatchGetDocuments(req *pb.BatchGetDocumentsRequest, bs pb.Firestore_BatchGetDocumentsServer) error {
+	md, _ := metadata.FromIncomingContext(bs.Context())
+	r.mu.Lock()
+	r.headers = append(r.headers, md.Get(isTransactionHeader))
+	r.mu.Unlock()
+	return r.mockServer.BatchGetDocuments(req, bs)
+}
+
+// TestRunTransaction_IsTransactionHeader verifies on the wire that, inside a
+// RunTransaction callback, only requests that carry the transaction ID are
+// sent with x-goog-is-transaction: true. A non-transactional read issued with
+// the callback context has no transaction on the request and must be sent
+// with x-goog-is-transaction: false.
+func TestRunTransaction_IsTransactionHeader(t *testing.T) {
+	gsrv, err := testutil.NewServer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := &isTransactionHeaderRecorder{mockServer: &mockServer{Addr: gsrv.Addr}}
+	pb.RegisterFirestoreServer(gsrv.Gsrv, rec)
+	gsrv.Start()
+	defer gsrv.Close()
+	conn, err := grpc.Dial(gsrv.Addr, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithBlock())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	c, err := NewClient(context.Background(), "projectID", option.WithGRPCConn(conn))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+
+	const db = "projects/projectID/databases/(default)"
+	tid := []byte{1}
+	docName := db + "/documents/C/a"
+	found := []interface{}{&pb.BatchGetDocumentsResponse{
+		Result:   &pb.BatchGetDocumentsResponse_Found{Found: &pb.Document{Name: docName, CreateTime: aTimestamp, UpdateTime: aTimestamp2}},
+		ReadTime: aTimestamp2,
+	}}
+	rec.addRPC(&pb.BeginTransactionRequest{Database: db}, &pb.BeginTransactionResponse{Transaction: tid})
+	// Non-transactional read issued with the callback context: no transaction on the request.
+	rec.addRPC(&pb.BatchGetDocumentsRequest{Database: db, Documents: []string{docName}}, found)
+	// Transactional read: the request carries the transaction ID.
+	rec.addRPC(&pb.BatchGetDocumentsRequest{
+		Database:            db,
+		Documents:           []string{docName},
+		ConsistencySelector: &pb.BatchGetDocumentsRequest_Transaction{Transaction: tid},
+	}, found)
+	rec.addRPC(&pb.CommitRequest{Database: db, Transaction: tid}, &pb.CommitResponse{CommitTime: aTimestamp3})
+
+	err = c.RunTransaction(context.Background(), func(cbCtx context.Context, tx *Transaction) error {
+		dr := c.Collection("C").Doc("a")
+		if _, err := c.GetAll(cbCtx, []*DocumentRef{dr}); err != nil {
+			return err
+		}
+		_, err := tx.Get(dr)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := [][]string{{"false"}, {"true"}}
+	if !testutil.Equal(rec.headers, want) {
+		t.Errorf("%s per BatchGetDocuments call: got %v, want %v", isTransactionHeader, rec.headers, want)
 	}
 }

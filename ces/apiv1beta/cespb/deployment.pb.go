@@ -38,6 +38,170 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// State of the experiment.
+type ExperimentConfig_State int32
+
+const (
+	// Unspecified state.
+	ExperimentConfig_STATE_UNSPECIFIED ExperimentConfig_State = 0
+	// Deprecated: This state is no longer used.
+	ExperimentConfig_PENDING ExperimentConfig_State = 1
+	// Running state. Experiment is running and valid.
+	ExperimentConfig_RUNNING ExperimentConfig_State = 2
+	// Deprecated: This state is no longer used.
+	ExperimentConfig_DONE ExperimentConfig_State = 3
+	// Deprecated: This state is no longer used.
+	ExperimentConfig_EXPIRED ExperimentConfig_State = 4
+)
+
+// Enum value maps for ExperimentConfig_State.
+var (
+	ExperimentConfig_State_name = map[int32]string{
+		0: "STATE_UNSPECIFIED",
+		1: "PENDING",
+		2: "RUNNING",
+		3: "DONE",
+		4: "EXPIRED",
+	}
+	ExperimentConfig_State_value = map[string]int32{
+		"STATE_UNSPECIFIED": 0,
+		"PENDING":           1,
+		"RUNNING":           2,
+		"DONE":              3,
+		"EXPIRED":           4,
+	}
+)
+
+func (x ExperimentConfig_State) Enum() *ExperimentConfig_State {
+	p := new(ExperimentConfig_State)
+	*p = x
+	return p
+}
+
+func (x ExperimentConfig_State) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ExperimentConfig_State) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_ces_v1beta_deployment_proto_enumTypes[0].Descriptor()
+}
+
+func (ExperimentConfig_State) Type() protoreflect.EnumType {
+	return &file_google_cloud_ces_v1beta_deployment_proto_enumTypes[0]
+}
+
+func (x ExperimentConfig_State) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ExperimentConfig_State.Descriptor instead.
+func (ExperimentConfig_State) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{0, 0}
+}
+
+// The modality of the deployment.
+type Deployment_Modality int32
+
+const (
+	// Unknown modality.
+	Deployment_MODALITY_UNSPECIFIED Deployment_Modality = 0
+	// Text modality.
+	Deployment_MODALITY_TEXT Deployment_Modality = 1
+	// Voice modality.
+	Deployment_MODALITY_VOICE Deployment_Modality = 2
+	// Video modality.
+	Deployment_MODALITY_VIDEO Deployment_Modality = 3
+)
+
+// Enum value maps for Deployment_Modality.
+var (
+	Deployment_Modality_name = map[int32]string{
+		0: "MODALITY_UNSPECIFIED",
+		1: "MODALITY_TEXT",
+		2: "MODALITY_VOICE",
+		3: "MODALITY_VIDEO",
+	}
+	Deployment_Modality_value = map[string]int32{
+		"MODALITY_UNSPECIFIED": 0,
+		"MODALITY_TEXT":        1,
+		"MODALITY_VOICE":       2,
+		"MODALITY_VIDEO":       3,
+	}
+)
+
+func (x Deployment_Modality) Enum() *Deployment_Modality {
+	p := new(Deployment_Modality)
+	*p = x
+	return p
+}
+
+func (x Deployment_Modality) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Deployment_Modality) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_ces_v1beta_deployment_proto_enumTypes[1].Descriptor()
+}
+
+func (Deployment_Modality) Type() protoreflect.EnumType {
+	return &file_google_cloud_ces_v1beta_deployment_proto_enumTypes[1]
+}
+
+func (x Deployment_Modality) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Deployment_Modality.Descriptor instead.
+func (Deployment_Modality) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{1, 0}
+}
+
+// Experiment for the deployment.
+type ExperimentConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Version release for the experiment.
+	VersionRelease *ExperimentConfig_VersionRelease `protobuf:"bytes,1,opt,name=version_release,json=versionRelease,proto3" json:"version_release,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ExperimentConfig) Reset() {
+	*x = ExperimentConfig{}
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExperimentConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExperimentConfig) ProtoMessage() {}
+
+func (x *ExperimentConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExperimentConfig.ProtoReflect.Descriptor instead.
+func (*ExperimentConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ExperimentConfig) GetVersionRelease() *ExperimentConfig_VersionRelease {
+	if x != nil {
+		return x.VersionRelease
+	}
+	return nil
+}
+
 // A deployment represents an immutable, queryable version of the app.
 // It is used to deploy an app version with a specific channel profile.
 type Deployment struct {
@@ -63,14 +227,34 @@ type Deployment struct {
 	// Output only. Etag used to ensure the object hasn't changed during a
 	// read-modify-write operation. If the etag is empty, the update will
 	// overwrite any concurrent changes.
-	Etag          string `protobuf:"bytes,7,opt,name=etag,proto3" json:"etag,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Etag string `protobuf:"bytes,7,opt,name=etag,proto3" json:"etag,omitempty"`
+	// Optional. Experiment configuration for the deployment.
+	ExperimentConfig *ExperimentConfig `protobuf:"bytes,9,opt,name=experiment_config,json=experimentConfig,proto3" json:"experiment_config,omitempty"`
+	// Optional. Input only. Ephemeral WhatsApp credentials required when
+	// configuring a WhatsApp channel profile.
+	WhatsappCredentials *WhatsAppCredentials `protobuf:"bytes,10,opt,name=whatsapp_credentials,json=whatsappCredentials,proto3" json:"whatsapp_credentials,omitempty"`
+	// Optional. Input only. Ephemeral Instagram credentials required when
+	// configuring a Instagram channel profile.
+	InstagramCredentials *InstagramCredentials `protobuf:"bytes,11,opt,name=instagram_credentials,json=instagramCredentials,proto3" json:"instagram_credentials,omitempty"`
+	// Optional. Model settings for the deployment.
+	// Overrides model settings configured at the app/agent levels.
+	// Note: Deployment-level model settings override is gated behind an
+	// allowlist. Contact the CXAS team to enable this field.
+	ModelSettings *ModelSettings `protobuf:"bytes,12,opt,name=model_settings,json=modelSettings,proto3" json:"model_settings,omitempty"`
+	// Optional. The modality of the deployment.
+	// Note: Deployment-level modality override is gated behind an allowlist.
+	// Contact the CXAS team to enable this field.
+	Modality Deployment_Modality `protobuf:"varint,13,opt,name=modality,proto3,enum=google.cloud.ces.v1beta.Deployment_Modality" json:"modality,omitempty"`
+	// Optional. Configuration for deploying this deployment to Agent Registry.
+	// If present, this deployment will be published to Agent Registry.
+	AgentRegistryDeployment *AgentRegistryDeployment `protobuf:"bytes,14,opt,name=agent_registry_deployment,json=agentRegistryDeployment,proto3" json:"agent_registry_deployment,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *Deployment) Reset() {
 	*x = Deployment{}
-	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[0]
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82,7 +266,7 @@ func (x *Deployment) String() string {
 func (*Deployment) ProtoMessage() {}
 
 func (x *Deployment) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[0]
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -95,7 +279,7 @@ func (x *Deployment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Deployment.ProtoReflect.Descriptor instead.
 func (*Deployment) Descriptor() ([]byte, []int) {
-	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{0}
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *Deployment) GetName() string {
@@ -147,26 +331,428 @@ func (x *Deployment) GetEtag() string {
 	return ""
 }
 
+func (x *Deployment) GetExperimentConfig() *ExperimentConfig {
+	if x != nil {
+		return x.ExperimentConfig
+	}
+	return nil
+}
+
+func (x *Deployment) GetWhatsappCredentials() *WhatsAppCredentials {
+	if x != nil {
+		return x.WhatsappCredentials
+	}
+	return nil
+}
+
+func (x *Deployment) GetInstagramCredentials() *InstagramCredentials {
+	if x != nil {
+		return x.InstagramCredentials
+	}
+	return nil
+}
+
+func (x *Deployment) GetModelSettings() *ModelSettings {
+	if x != nil {
+		return x.ModelSettings
+	}
+	return nil
+}
+
+func (x *Deployment) GetModality() Deployment_Modality {
+	if x != nil {
+		return x.Modality
+	}
+	return Deployment_MODALITY_UNSPECIFIED
+}
+
+func (x *Deployment) GetAgentRegistryDeployment() *AgentRegistryDeployment {
+	if x != nil {
+		return x.AgentRegistryDeployment
+	}
+	return nil
+}
+
+// Configuration and status for Agent Registry deployment.
+type AgentRegistryDeployment struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Output only. The resource name of the deployed Agent Registry
+	// service. Format:
+	// `projects/{project}/locations/{location}/services/{service}`
+	AgentRegistryServiceName string `protobuf:"bytes,1,opt,name=agent_registry_service_name,json=agentRegistryServiceName,proto3" json:"agent_registry_service_name,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *AgentRegistryDeployment) Reset() {
+	*x = AgentRegistryDeployment{}
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentRegistryDeployment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentRegistryDeployment) ProtoMessage() {}
+
+func (x *AgentRegistryDeployment) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentRegistryDeployment.ProtoReflect.Descriptor instead.
+func (*AgentRegistryDeployment) Descriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *AgentRegistryDeployment) GetAgentRegistryServiceName() string {
+	if x != nil {
+		return x.AgentRegistryServiceName
+	}
+	return ""
+}
+
+// Ephemeral Meta credentials for WhatsApp native integration.
+type WhatsAppCredentials struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Meta auth code provided by the embedded signup flow.
+	AuthCode string `protobuf:"bytes,1,opt,name=auth_code,json=authCode,proto3" json:"auth_code,omitempty"`
+	// Required. The 6-digit PIN created by the user for two-step verification.
+	Pin string `protobuf:"bytes,2,opt,name=pin,proto3" json:"pin,omitempty"`
+	// Required. The phone number to register with WhatsApp.
+	PhoneNumber string `protobuf:"bytes,3,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"`
+	// Required. The Business Account ID to use for the phone number.
+	BusinessAccountId string `protobuf:"bytes,4,opt,name=business_account_id,json=businessAccountId,proto3" json:"business_account_id,omitempty"`
+	// Required. The WhatsApp Business Account ID.
+	WabaId string `protobuf:"bytes,5,opt,name=waba_id,json=wabaId,proto3" json:"waba_id,omitempty"`
+	// Optional. The Conversation Profile ID to use for the deployment.
+	ConversationProfileId string `protobuf:"bytes,6,opt,name=conversation_profile_id,json=conversationProfileId,proto3" json:"conversation_profile_id,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *WhatsAppCredentials) Reset() {
+	*x = WhatsAppCredentials{}
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WhatsAppCredentials) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WhatsAppCredentials) ProtoMessage() {}
+
+func (x *WhatsAppCredentials) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WhatsAppCredentials.ProtoReflect.Descriptor instead.
+func (*WhatsAppCredentials) Descriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *WhatsAppCredentials) GetAuthCode() string {
+	if x != nil {
+		return x.AuthCode
+	}
+	return ""
+}
+
+func (x *WhatsAppCredentials) GetPin() string {
+	if x != nil {
+		return x.Pin
+	}
+	return ""
+}
+
+func (x *WhatsAppCredentials) GetPhoneNumber() string {
+	if x != nil {
+		return x.PhoneNumber
+	}
+	return ""
+}
+
+func (x *WhatsAppCredentials) GetBusinessAccountId() string {
+	if x != nil {
+		return x.BusinessAccountId
+	}
+	return ""
+}
+
+func (x *WhatsAppCredentials) GetWabaId() string {
+	if x != nil {
+		return x.WabaId
+	}
+	return ""
+}
+
+func (x *WhatsAppCredentials) GetConversationProfileId() string {
+	if x != nil {
+		return x.ConversationProfileId
+	}
+	return ""
+}
+
+// Ephemeral Meta credentials for Instagram native integration.
+type InstagramCredentials struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Meta auth code provided by the embedded signup flow.
+	AuthCode string `protobuf:"bytes,1,opt,name=auth_code,json=authCode,proto3" json:"auth_code,omitempty"`
+	// Optional. The Conversation Profile ID to use for the deployment.
+	ConversationProfileId string `protobuf:"bytes,2,opt,name=conversation_profile_id,json=conversationProfileId,proto3" json:"conversation_profile_id,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *InstagramCredentials) Reset() {
+	*x = InstagramCredentials{}
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstagramCredentials) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstagramCredentials) ProtoMessage() {}
+
+func (x *InstagramCredentials) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstagramCredentials.ProtoReflect.Descriptor instead.
+func (*InstagramCredentials) Descriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *InstagramCredentials) GetAuthCode() string {
+	if x != nil {
+		return x.AuthCode
+	}
+	return ""
+}
+
+func (x *InstagramCredentials) GetConversationProfileId() string {
+	if x != nil {
+		return x.ConversationProfileId
+	}
+	return ""
+}
+
+// Version release for the experiment.
+type ExperimentConfig_VersionRelease struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. State of the version release.
+	State ExperimentConfig_State `protobuf:"varint,1,opt,name=state,proto3,enum=google.cloud.ces.v1beta.ExperimentConfig_State" json:"state,omitempty"`
+	// Optional. Traffic allocations for the version release.
+	TrafficAllocations []*ExperimentConfig_VersionRelease_TrafficAllocation `protobuf:"bytes,2,rep,name=traffic_allocations,json=trafficAllocations,proto3" json:"traffic_allocations,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ExperimentConfig_VersionRelease) Reset() {
+	*x = ExperimentConfig_VersionRelease{}
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExperimentConfig_VersionRelease) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExperimentConfig_VersionRelease) ProtoMessage() {}
+
+func (x *ExperimentConfig_VersionRelease) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExperimentConfig_VersionRelease.ProtoReflect.Descriptor instead.
+func (*ExperimentConfig_VersionRelease) Descriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{0, 0}
+}
+
+func (x *ExperimentConfig_VersionRelease) GetState() ExperimentConfig_State {
+	if x != nil {
+		return x.State
+	}
+	return ExperimentConfig_STATE_UNSPECIFIED
+}
+
+func (x *ExperimentConfig_VersionRelease) GetTrafficAllocations() []*ExperimentConfig_VersionRelease_TrafficAllocation {
+	if x != nil {
+		return x.TrafficAllocations
+	}
+	return nil
+}
+
+// Traffic allocation for the version release.
+type ExperimentConfig_VersionRelease_TrafficAllocation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Id of the traffic allocation.
+	// Free format string, up to 128 characters.
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Optional. Traffic percentage of the traffic allocation.
+	// Must be between 0 and 100.
+	TrafficPercentage int32 `protobuf:"varint,2,opt,name=traffic_percentage,json=trafficPercentage,proto3" json:"traffic_percentage,omitempty"`
+	// Optional. App version of the traffic allocation.
+	// Format:
+	// `projects/{project}/locations/{location}/apps/{app}/versions/{version}`
+	AppVersion    string `protobuf:"bytes,3,opt,name=app_version,json=appVersion,proto3" json:"app_version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExperimentConfig_VersionRelease_TrafficAllocation) Reset() {
+	*x = ExperimentConfig_VersionRelease_TrafficAllocation{}
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExperimentConfig_VersionRelease_TrafficAllocation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExperimentConfig_VersionRelease_TrafficAllocation) ProtoMessage() {}
+
+func (x *ExperimentConfig_VersionRelease_TrafficAllocation) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_ces_v1beta_deployment_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExperimentConfig_VersionRelease_TrafficAllocation.ProtoReflect.Descriptor instead.
+func (*ExperimentConfig_VersionRelease_TrafficAllocation) Descriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP(), []int{0, 0, 0}
+}
+
+func (x *ExperimentConfig_VersionRelease_TrafficAllocation) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ExperimentConfig_VersionRelease_TrafficAllocation) GetTrafficPercentage() int32 {
+	if x != nil {
+		return x.TrafficPercentage
+	}
+	return 0
+}
+
+func (x *ExperimentConfig_VersionRelease_TrafficAllocation) GetAppVersion() string {
+	if x != nil {
+		return x.AppVersion
+	}
+	return ""
+}
+
 var File_google_cloud_ces_v1beta_deployment_proto protoreflect.FileDescriptor
 
 const file_google_cloud_ces_v1beta_deployment_proto_rawDesc = "" +
 	"\n" +
-	"(google/cloud/ces/v1beta/deployment.proto\x12\x17google.cloud.ces.v1beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a$google/cloud/ces/v1beta/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x95\x04\n" +
-	"\n" +
-	"Deployment\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\b \x01(\tB\x03\xe0A\x02R\vdisplayName\x12F\n" +
-	"\vapp_version\x18\x02 \x01(\tB%\xe0A\x01\xfaA\x1f\n" +
+	"(google/cloud/ces/v1beta/deployment.proto\x12\x17google.cloud.ces.v1beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a$google/cloud/ces/v1beta/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xda\x04\n" +
+	"\x10ExperimentConfig\x12g\n" +
+	"\x0fversion_release\x18\x01 \x01(\v28.google.cloud.ces.v1beta.ExperimentConfig.VersionReleaseB\x04\xe2A\x01\x01R\x0eversionRelease\x1a\x8b\x03\n" +
+	"\x0eVersionRelease\x12K\n" +
+	"\x05state\x18\x01 \x01(\x0e2/.google.cloud.ces.v1beta.ExperimentConfig.StateB\x04\xe2A\x01\x01R\x05state\x12\x81\x01\n" +
+	"\x13traffic_allocations\x18\x02 \x03(\v2J.google.cloud.ces.v1beta.ExperimentConfig.VersionRelease.TrafficAllocationB\x04\xe2A\x01\x01R\x12trafficAllocations\x1a\xa7\x01\n" +
+	"\x11TrafficAllocation\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x02id\x123\n" +
+	"\x12traffic_percentage\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\x11trafficPercentage\x12G\n" +
+	"\vapp_version\x18\x03 \x01(\tB&\xe2A\x01\x01\xfaA\x1f\n" +
 	"\x1dces.googleapis.com/AppVersionR\n" +
-	"appVersion\x12U\n" +
-	"\x0fchannel_profile\x18\x03 \x01(\v2'.google.cloud.ces.v1beta.ChannelProfileB\x03\xe0A\x02R\x0echannelProfile\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\a \x01(\tB\x03\xe0A\x03R\x04etag:\x89\x01\xeaA\x85\x01\n" +
+	"appVersion\"O\n" +
+	"\x05State\x12\x15\n" +
+	"\x11STATE_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aPENDING\x10\x01\x12\v\n" +
+	"\aRUNNING\x10\x02\x12\b\n" +
+	"\x04DONE\x10\x03\x12\v\n" +
+	"\aEXPIRED\x10\x04\"\xc7\t\n" +
+	"\n" +
+	"Deployment\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\b \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12G\n" +
+	"\vapp_version\x18\x02 \x01(\tB&\xe2A\x01\x01\xfaA\x1f\n" +
+	"\x1dces.googleapis.com/AppVersionR\n" +
+	"appVersion\x12V\n" +
+	"\x0fchannel_profile\x18\x03 \x01(\v2'.google.cloud.ces.v1beta.ChannelProfileB\x04\xe2A\x01\x02R\x0echannelProfile\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\a \x01(\tB\x04\xe2A\x01\x03R\x04etag\x12\\\n" +
+	"\x11experiment_config\x18\t \x01(\v2).google.cloud.ces.v1beta.ExperimentConfigB\x04\xe2A\x01\x01R\x10experimentConfig\x12f\n" +
+	"\x14whatsapp_credentials\x18\n" +
+	" \x01(\v2,.google.cloud.ces.v1beta.WhatsAppCredentialsB\x05\xe2A\x02\x01\x04R\x13whatsappCredentials\x12i\n" +
+	"\x15instagram_credentials\x18\v \x01(\v2-.google.cloud.ces.v1beta.InstagramCredentialsB\x05\xe2A\x02\x01\x04R\x14instagramCredentials\x12S\n" +
+	"\x0emodel_settings\x18\f \x01(\v2&.google.cloud.ces.v1beta.ModelSettingsB\x04\xe2A\x01\x01R\rmodelSettings\x12N\n" +
+	"\bmodality\x18\r \x01(\x0e2,.google.cloud.ces.v1beta.Deployment.ModalityB\x04\xe2A\x01\x01R\bmodality\x12r\n" +
+	"\x19agent_registry_deployment\x18\x0e \x01(\v20.google.cloud.ces.v1beta.AgentRegistryDeploymentB\x04\xe2A\x01\x01R\x17agentRegistryDeployment\"_\n" +
+	"\bModality\x12\x18\n" +
+	"\x14MODALITY_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rMODALITY_TEXT\x10\x01\x12\x12\n" +
+	"\x0eMODALITY_VOICE\x10\x02\x12\x12\n" +
+	"\x0eMODALITY_VIDEO\x10\x03:\x89\x01\xeaA\x85\x01\n" +
 	"\x1dces.googleapis.com/Deployment\x12Kprojects/{project}/locations/{location}/apps/{app}/deployments/{deployment}*\vdeployments2\n" +
-	"deploymentBc\n" +
+	"deployment\"\x88\x01\n" +
+	"\x17AgentRegistryDeployment\x12m\n" +
+	"\x1bagent_registry_service_name\x18\x01 \x01(\tB.\xe2A\x02\x01\x03\xfaA&\n" +
+	"$agentregistry.googleapis.com/ServiceR\x18agentRegistryServiceName\"\x8c\x02\n" +
+	"\x13WhatsAppCredentials\x12!\n" +
+	"\tauth_code\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bauthCode\x12\x16\n" +
+	"\x03pin\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x03pin\x12'\n" +
+	"\fphone_number\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\vphoneNumber\x124\n" +
+	"\x13business_account_id\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\x11businessAccountId\x12\x1d\n" +
+	"\awaba_id\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\x06wabaId\x12<\n" +
+	"\x17conversation_profile_id\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\x15conversationProfileId\"w\n" +
+	"\x14InstagramCredentials\x12!\n" +
+	"\tauth_code\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bauthCode\x12<\n" +
+	"\x17conversation_profile_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x15conversationProfileIdB\xc8\x01\xeaAb\n" +
+	"$agentregistry.googleapis.com/Service\x12:projects/{project}/locations/{location}/services/{service}\n" +
 	"\x1bcom.google.cloud.ces.v1betaB\x13ChannelProfileProtoP\x01Z-cloud.google.com/go/ces/apiv1beta/cespb;cespbb\x06proto3"
 
 var (
@@ -181,21 +767,40 @@ func file_google_cloud_ces_v1beta_deployment_proto_rawDescGZIP() []byte {
 	return file_google_cloud_ces_v1beta_deployment_proto_rawDescData
 }
 
-var file_google_cloud_ces_v1beta_deployment_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_google_cloud_ces_v1beta_deployment_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_google_cloud_ces_v1beta_deployment_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_google_cloud_ces_v1beta_deployment_proto_goTypes = []any{
-	(*Deployment)(nil),            // 0: google.cloud.ces.v1beta.Deployment
-	(*ChannelProfile)(nil),        // 1: google.cloud.ces.v1beta.ChannelProfile
-	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
+	(ExperimentConfig_State)(0),                               // 0: google.cloud.ces.v1beta.ExperimentConfig.State
+	(Deployment_Modality)(0),                                  // 1: google.cloud.ces.v1beta.Deployment.Modality
+	(*ExperimentConfig)(nil),                                  // 2: google.cloud.ces.v1beta.ExperimentConfig
+	(*Deployment)(nil),                                        // 3: google.cloud.ces.v1beta.Deployment
+	(*AgentRegistryDeployment)(nil),                           // 4: google.cloud.ces.v1beta.AgentRegistryDeployment
+	(*WhatsAppCredentials)(nil),                               // 5: google.cloud.ces.v1beta.WhatsAppCredentials
+	(*InstagramCredentials)(nil),                              // 6: google.cloud.ces.v1beta.InstagramCredentials
+	(*ExperimentConfig_VersionRelease)(nil),                   // 7: google.cloud.ces.v1beta.ExperimentConfig.VersionRelease
+	(*ExperimentConfig_VersionRelease_TrafficAllocation)(nil), // 8: google.cloud.ces.v1beta.ExperimentConfig.VersionRelease.TrafficAllocation
+	(*ChannelProfile)(nil),                                    // 9: google.cloud.ces.v1beta.ChannelProfile
+	(*timestamppb.Timestamp)(nil),                             // 10: google.protobuf.Timestamp
+	(*ModelSettings)(nil),                                     // 11: google.cloud.ces.v1beta.ModelSettings
 }
 var file_google_cloud_ces_v1beta_deployment_proto_depIdxs = []int32{
-	1, // 0: google.cloud.ces.v1beta.Deployment.channel_profile:type_name -> google.cloud.ces.v1beta.ChannelProfile
-	2, // 1: google.cloud.ces.v1beta.Deployment.create_time:type_name -> google.protobuf.Timestamp
-	2, // 2: google.cloud.ces.v1beta.Deployment.update_time:type_name -> google.protobuf.Timestamp
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	7,  // 0: google.cloud.ces.v1beta.ExperimentConfig.version_release:type_name -> google.cloud.ces.v1beta.ExperimentConfig.VersionRelease
+	9,  // 1: google.cloud.ces.v1beta.Deployment.channel_profile:type_name -> google.cloud.ces.v1beta.ChannelProfile
+	10, // 2: google.cloud.ces.v1beta.Deployment.create_time:type_name -> google.protobuf.Timestamp
+	10, // 3: google.cloud.ces.v1beta.Deployment.update_time:type_name -> google.protobuf.Timestamp
+	2,  // 4: google.cloud.ces.v1beta.Deployment.experiment_config:type_name -> google.cloud.ces.v1beta.ExperimentConfig
+	5,  // 5: google.cloud.ces.v1beta.Deployment.whatsapp_credentials:type_name -> google.cloud.ces.v1beta.WhatsAppCredentials
+	6,  // 6: google.cloud.ces.v1beta.Deployment.instagram_credentials:type_name -> google.cloud.ces.v1beta.InstagramCredentials
+	11, // 7: google.cloud.ces.v1beta.Deployment.model_settings:type_name -> google.cloud.ces.v1beta.ModelSettings
+	1,  // 8: google.cloud.ces.v1beta.Deployment.modality:type_name -> google.cloud.ces.v1beta.Deployment.Modality
+	4,  // 9: google.cloud.ces.v1beta.Deployment.agent_registry_deployment:type_name -> google.cloud.ces.v1beta.AgentRegistryDeployment
+	0,  // 10: google.cloud.ces.v1beta.ExperimentConfig.VersionRelease.state:type_name -> google.cloud.ces.v1beta.ExperimentConfig.State
+	8,  // 11: google.cloud.ces.v1beta.ExperimentConfig.VersionRelease.traffic_allocations:type_name -> google.cloud.ces.v1beta.ExperimentConfig.VersionRelease.TrafficAllocation
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_ces_v1beta_deployment_proto_init() }
@@ -209,13 +814,14 @@ func file_google_cloud_ces_v1beta_deployment_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_ces_v1beta_deployment_proto_rawDesc), len(file_google_cloud_ces_v1beta_deployment_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   1,
+			NumEnums:      2,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_google_cloud_ces_v1beta_deployment_proto_goTypes,
 		DependencyIndexes: file_google_cloud_ces_v1beta_deployment_proto_depIdxs,
+		EnumInfos:         file_google_cloud_ces_v1beta_deployment_proto_enumTypes,
 		MessageInfos:      file_google_cloud_ces_v1beta_deployment_proto_msgTypes,
 	}.Build()
 	File_google_cloud_ces_v1beta_deployment_proto = out.File

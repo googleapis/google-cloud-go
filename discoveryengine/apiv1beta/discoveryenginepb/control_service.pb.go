@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -407,38 +407,38 @@ var File_google_cloud_discoveryengine_v1beta_control_service_proto protoreflect.
 
 const file_google_cloud_discoveryengine_v1beta_control_service_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/discoveryengine/v1beta/control_service.proto\x12#google.cloud.discoveryengine.v1beta\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a1google/cloud/discoveryengine/v1beta/control.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xcf\x01\n" +
-	"\x14CreateControlRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&discoveryengine.googleapis.com/ControlR\x06parent\x12K\n" +
-	"\acontrol\x18\x02 \x01(\v2,.google.cloud.discoveryengine.v1beta.ControlB\x03\xe0A\x02R\acontrol\x12\"\n" +
+	"9google/cloud/discoveryengine/v1beta/control_service.proto\x12#google.cloud.discoveryengine.v1beta\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a1google/cloud/discoveryengine/v1beta/control.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xd2\x01\n" +
+	"\x14CreateControlRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&discoveryengine.googleapis.com/ControlR\x06parent\x12L\n" +
+	"\acontrol\x18\x02 \x01(\v2,.google.cloud.discoveryengine.v1beta.ControlB\x04\xe2A\x01\x02R\acontrol\x12#\n" +
 	"\n" +
-	"control_id\x18\x03 \x01(\tB\x03\xe0A\x02R\tcontrolId\"\xa5\x01\n" +
-	"\x14UpdateControlRequest\x12K\n" +
-	"\acontrol\x18\x01 \x01(\v2,.google.cloud.discoveryengine.v1beta.ControlB\x03\xe0A\x02R\acontrol\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\"Z\n" +
-	"\x14DeleteControlRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&discoveryengine.googleapis.com/ControlR\x04name\"W\n" +
-	"\x11GetControlRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&discoveryengine.googleapis.com/ControlR\x04name\"\xc0\x01\n" +
-	"\x13ListControlsRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&discoveryengine.googleapis.com/ControlR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"control_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\tcontrolId\"\xa7\x01\n" +
+	"\x14UpdateControlRequest\x12L\n" +
+	"\acontrol\x18\x01 \x01(\v2,.google.cloud.discoveryengine.v1beta.ControlB\x04\xe2A\x01\x02R\acontrol\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"[\n" +
+	"\x14DeleteControlRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&discoveryengine.googleapis.com/ControlR\x04name\"X\n" +
+	"\x11GetControlRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&discoveryengine.googleapis.com/ControlR\x04name\"\xc4\x01\n" +
+	"\x13ListControlsRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&discoveryengine.googleapis.com/ControlR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\"\x88\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\"\x88\x01\n" +
 	"\x14ListControlsResponse\x12H\n" +
 	"\bcontrols\x18\x01 \x03(\v2,.google.cloud.discoveryengine.v1beta.ControlR\bcontrols\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xc5\x0f\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xc3\x10\n" +
 	"\x0eControlService\x12\x93\x03\n" +
 	"\rCreateControl\x129.google.cloud.discoveryengine.v1beta.CreateControlRequest\x1a,.google.cloud.discoveryengine.v1beta.Control\"\x98\x02\xdaA\x19parent,control,control_id\x82\xd3\xe4\x93\x02\xf5\x01:\acontrolZV:\acontrol\"K/v1beta/{parent=projects/*/locations/*/collections/*/dataStores/*}/controlsZS:\acontrol\"H/v1beta/{parent=projects/*/locations/*/collections/*/engines/*}/controls\"=/v1beta/{parent=projects/*/locations/*/dataStores/*}/controls\x12\xcd\x02\n" +
 	"\rDeleteControl\x129.google.cloud.discoveryengine.v1beta.DeleteControlRequest\x1a\x16.google.protobuf.Empty\"\xe8\x01\xdaA\x04name\x82\xd3\xe4\x93\x02\xda\x01ZM*K/v1beta/{name=projects/*/locations/*/collections/*/dataStores/*/controls/*}ZJ*H/v1beta/{name=projects/*/locations/*/collections/*/engines/*/controls/*}*=/v1beta/{name=projects/*/locations/*/dataStores/*/controls/*}\x12\xa5\x03\n" +
 	"\rUpdateControl\x129.google.cloud.discoveryengine.v1beta.UpdateControlRequest\x1a,.google.cloud.discoveryengine.v1beta.Control\"\xaa\x02\xdaA\x13control,update_mask\x82\xd3\xe4\x93\x02\x8d\x02:\acontrolZ^:\acontrol2S/v1beta/{control.name=projects/*/locations/*/collections/*/dataStores/*/controls/*}Z[:\acontrol2P/v1beta/{control.name=projects/*/locations/*/collections/*/engines/*/controls/*}2E/v1beta/{control.name=projects/*/locations/*/dataStores/*/controls/*}\x12\xdd\x02\n" +
 	"\n" +
 	"GetControl\x126.google.cloud.discoveryengine.v1beta.GetControlRequest\x1a,.google.cloud.discoveryengine.v1beta.Control\"\xe8\x01\xdaA\x04name\x82\xd3\xe4\x93\x02\xda\x01ZM\x12K/v1beta/{name=projects/*/locations/*/collections/*/dataStores/*/controls/*}ZJ\x12H/v1beta/{name=projects/*/locations/*/collections/*/engines/*/controls/*}\x12=/v1beta/{name=projects/*/locations/*/dataStores/*/controls/*}\x12\xf0\x02\n" +
-	"\fListControls\x128.google.cloud.discoveryengine.v1beta.ListControlsRequest\x1a9.google.cloud.discoveryengine.v1beta.ListControlsResponse\"\xea\x01\xdaA\x06parent\x82\xd3\xe4\x93\x02\xda\x01ZM\x12K/v1beta/{parent=projects/*/locations/*/collections/*/dataStores/*}/controlsZJ\x12H/v1beta/{parent=projects/*/locations/*/collections/*/engines/*}/controls\x12=/v1beta/{parent=projects/*/locations/*/dataStores/*}/controls\x1aR\xcaA\x1ediscoveryengine.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\x9a\x02\n" +
+	"\fListControls\x128.google.cloud.discoveryengine.v1beta.ListControlsRequest\x1a9.google.cloud.discoveryengine.v1beta.ListControlsResponse\"\xea\x01\xdaA\x06parent\x82\xd3\xe4\x93\x02\xda\x01ZM\x12K/v1beta/{parent=projects/*/locations/*/collections/*/dataStores/*}/controlsZJ\x12H/v1beta/{parent=projects/*/locations/*/collections/*/engines/*}/controls\x12=/v1beta/{parent=projects/*/locations/*/dataStores/*}/controls\x1a\xcf\x01\xcaA\x1ediscoveryengine.googleapis.com\xd2A\xaa\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/discoveryengine.readwrite,https://www.googleapis.com/auth/discoveryengine.serving.readwriteB\x9a\x02\n" +
 	"'com.google.cloud.discoveryengine.v1betaB\x13ControlServiceProtoP\x01ZQcloud.google.com/go/discoveryengine/apiv1beta/discoveryenginepb;discoveryenginepb\xa2\x02\x0fDISCOVERYENGINE\xaa\x02#Google.Cloud.DiscoveryEngine.V1Beta\xca\x02#Google\\Cloud\\DiscoveryEngine\\V1beta\xea\x02&Google::Cloud::DiscoveryEngine::V1betab\x06proto3"
 
 var (

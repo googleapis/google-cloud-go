@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -26,6 +26,7 @@ import (
 	unsafe "unsafe"
 
 	_ "google.golang.org/genproto/googleapis/api/annotations"
+	date "google.golang.org/genproto/googleapis/type/date"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -391,6 +392,305 @@ func (InvocationResult) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{5}
 }
 
+// Streaming Mode for Sanitize* API.
+type StreamingMode int32
+
+const (
+	// Default value.
+	StreamingMode_STREAMING_MODE_UNSPECIFIED StreamingMode = 0
+	// Buffered Streaming mode.
+	StreamingMode_STREAMING_MODE_BUFFERED StreamingMode = 1
+	// Real Time Streaming mode.
+	StreamingMode_STREAMING_MODE_REALTIME StreamingMode = 2
+)
+
+// Enum value maps for StreamingMode.
+var (
+	StreamingMode_name = map[int32]string{
+		0: "STREAMING_MODE_UNSPECIFIED",
+		1: "STREAMING_MODE_BUFFERED",
+		2: "STREAMING_MODE_REALTIME",
+	}
+	StreamingMode_value = map[string]int32{
+		"STREAMING_MODE_UNSPECIFIED": 0,
+		"STREAMING_MODE_BUFFERED":    1,
+		"STREAMING_MODE_REALTIME":    2,
+	}
+)
+
+func (x StreamingMode) Enum() *StreamingMode {
+	p := new(StreamingMode)
+	*p = x
+	return p
+}
+
+func (x StreamingMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (StreamingMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[6].Descriptor()
+}
+
+func (StreamingMode) Type() protoreflect.EnumType {
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[6]
+}
+
+func (x StreamingMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use StreamingMode.Descriptor instead.
+func (StreamingMode) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{6}
+}
+
+// This enum is used in the TemplateMetadata and FloorSettingMetadata messages
+// to indicate the modality supported for sanitize API calls.
+type Modality int32
+
+const (
+	// Unspecified modality. If specified, all modalities will be sanitized.
+	Modality_MODALITY_UNSPECIFIED Modality = 0
+	// Represents text modality. If specified, it will sanitize text fields, and
+	// text extracted from rich text files (like PDFs, DOCs) and plain text files
+	// (like TXT).
+	Modality_MODALITY_TEXT Modality = 1
+	// Represents image modality. If specified, it will sanitize image files. The
+	// visual content and the text content in the image will be sanitized
+	// depending on the filter configuration.
+	Modality_MODALITY_IMAGE Modality = 2
+)
+
+// Enum value maps for Modality.
+var (
+	Modality_name = map[int32]string{
+		0: "MODALITY_UNSPECIFIED",
+		1: "MODALITY_TEXT",
+		2: "MODALITY_IMAGE",
+	}
+	Modality_value = map[string]int32{
+		"MODALITY_UNSPECIFIED": 0,
+		"MODALITY_TEXT":        1,
+		"MODALITY_IMAGE":       2,
+	}
+)
+
+func (x Modality) Enum() *Modality {
+	p := new(Modality)
+	*p = x
+	return p
+}
+
+func (x Modality) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Modality) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[7].Descriptor()
+}
+
+func (Modality) Type() protoreflect.EnumType {
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[7]
+}
+
+func (x Modality) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Modality.Descriptor instead.
+func (Modality) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{7}
+}
+
+// Enum for Filter Version Aliases.
+// These aliases provide a way to always point to a specific track
+// without needing to update the version in templates.
+type FilterVersionAlias int32
+
+const (
+	// The default value. If used, it will resolve to the `STABLE` alias.
+	FilterVersionAlias_FILTER_VERSION_ALIAS_UNSPECIFIED FilterVersionAlias = 0
+	// `STABLE` alias points to the most recent stable model version.
+	// Using this alias means no code changes are required when a new model
+	// becomes the stable version.
+	FilterVersionAlias_FILTER_VERSION_ALIAS_STABLE FilterVersionAlias = 1
+	// `LATEST` alias points to the newest model version available.
+	// This version is subject to frequent revisions and offers SLO guarantees
+	// but does not assure stability, providing the most current security
+	// protections.
+	FilterVersionAlias_FILTER_VERSION_ALIAS_LATEST FilterVersionAlias = 2
+	// `LEGACY` alias could be used for sanitization operations for a
+	// transition period. New templates cannot be created with this version.
+	FilterVersionAlias_FILTER_VERSION_ALIAS_LEGACY FilterVersionAlias = 3
+	// `RETIRED` alias could be used for versions that are no longer available
+	// to be used. While new templates cannot be created with this alias, any
+	// existing template or request using `RETIRED` version will fall back to
+	// the current `STABLE` version for sanitization operations.
+	FilterVersionAlias_FILTER_VERSION_ALIAS_RETIRED FilterVersionAlias = 4
+)
+
+// Enum value maps for FilterVersionAlias.
+var (
+	FilterVersionAlias_name = map[int32]string{
+		0: "FILTER_VERSION_ALIAS_UNSPECIFIED",
+		1: "FILTER_VERSION_ALIAS_STABLE",
+		2: "FILTER_VERSION_ALIAS_LATEST",
+		3: "FILTER_VERSION_ALIAS_LEGACY",
+		4: "FILTER_VERSION_ALIAS_RETIRED",
+	}
+	FilterVersionAlias_value = map[string]int32{
+		"FILTER_VERSION_ALIAS_UNSPECIFIED": 0,
+		"FILTER_VERSION_ALIAS_STABLE":      1,
+		"FILTER_VERSION_ALIAS_LATEST":      2,
+		"FILTER_VERSION_ALIAS_LEGACY":      3,
+		"FILTER_VERSION_ALIAS_RETIRED":     4,
+	}
+)
+
+func (x FilterVersionAlias) Enum() *FilterVersionAlias {
+	p := new(FilterVersionAlias)
+	*p = x
+	return p
+}
+
+func (x FilterVersionAlias) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (FilterVersionAlias) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[8].Descriptor()
+}
+
+func (FilterVersionAlias) Type() protoreflect.EnumType {
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[8]
+}
+
+func (x FilterVersionAlias) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use FilterVersionAlias.Descriptor instead.
+func (FilterVersionAlias) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{8}
+}
+
+// Defines the scope of the match for a rule.
+//
+// Additional values may be added to this enum in the future.
+type MatchingScope int32
+
+const (
+	// Unspecified matching scope.
+	MatchingScope_MATCHING_SCOPE_UNSPECIFIED MatchingScope = 0
+	// Full match.
+	//
+	// - Dictionary: the dictionary match covers the entire input content
+	// - Regular expression: the regular expression pattern matches the entire
+	// input content
+	MatchingScope_MATCHING_SCOPE_FULL_MATCH MatchingScope = 1
+	// Partial match.
+	//
+	// - Dictionary: at least one of the tokens in the input content matches
+	// - Regular expression: substring of the input content matches the regular
+	// expression pattern
+	MatchingScope_MATCHING_SCOPE_PARTIAL_MATCH MatchingScope = 2
+)
+
+// Enum value maps for MatchingScope.
+var (
+	MatchingScope_name = map[int32]string{
+		0: "MATCHING_SCOPE_UNSPECIFIED",
+		1: "MATCHING_SCOPE_FULL_MATCH",
+		2: "MATCHING_SCOPE_PARTIAL_MATCH",
+	}
+	MatchingScope_value = map[string]int32{
+		"MATCHING_SCOPE_UNSPECIFIED":   0,
+		"MATCHING_SCOPE_FULL_MATCH":    1,
+		"MATCHING_SCOPE_PARTIAL_MATCH": 2,
+	}
+)
+
+func (x MatchingScope) Enum() *MatchingScope {
+	p := new(MatchingScope)
+	*p = x
+	return p
+}
+
+func (x MatchingScope) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MatchingScope) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[9].Descriptor()
+}
+
+func (MatchingScope) Type() protoreflect.EnumType {
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[9]
+}
+
+func (x MatchingScope) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MatchingScope.Descriptor instead.
+func (MatchingScope) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{9}
+}
+
+// Model Armor Filter types supported for rules.
+type RuleFilterType int32
+
+const (
+	// Unspecified filter type.
+	RuleFilterType_RULE_FILTER_TYPE_UNSPECIFIED RuleFilterType = 0
+	// Prompt injection and jailbreak filter.
+	RuleFilterType_PROMPT_INJECTION_AND_JAILBREAK RuleFilterType = 1
+	// Responsible AI filter.
+	RuleFilterType_RESPONSIBLE_AI RuleFilterType = 2
+)
+
+// Enum value maps for RuleFilterType.
+var (
+	RuleFilterType_name = map[int32]string{
+		0: "RULE_FILTER_TYPE_UNSPECIFIED",
+		1: "PROMPT_INJECTION_AND_JAILBREAK",
+		2: "RESPONSIBLE_AI",
+	}
+	RuleFilterType_value = map[string]int32{
+		"RULE_FILTER_TYPE_UNSPECIFIED":   0,
+		"PROMPT_INJECTION_AND_JAILBREAK": 1,
+		"RESPONSIBLE_AI":                 2,
+	}
+)
+
+func (x RuleFilterType) Enum() *RuleFilterType {
+	p := new(RuleFilterType)
+	*p = x
+	return p
+}
+
+func (x RuleFilterType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RuleFilterType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[10].Descriptor()
+}
+
+func (RuleFilterType) Type() protoreflect.EnumType {
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[10]
+}
+
+func (x RuleFilterType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RuleFilterType.Descriptor instead.
+func (RuleFilterType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{10}
+}
+
 // Enforcement type for Model Armor filters.
 type Template_TemplateMetadata_EnforcementType int32
 
@@ -430,11 +730,11 @@ func (x Template_TemplateMetadata_EnforcementType) String() string {
 }
 
 func (Template_TemplateMetadata_EnforcementType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[6].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[11].Descriptor()
 }
 
 func (Template_TemplateMetadata_EnforcementType) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[6]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[11]
 }
 
 func (x Template_TemplateMetadata_EnforcementType) Number() protoreflect.EnumNumber {
@@ -443,7 +743,7 @@ func (x Template_TemplateMetadata_EnforcementType) Number() protoreflect.EnumNum
 
 // Deprecated: Use Template_TemplateMetadata_EnforcementType.Descriptor instead.
 func (Template_TemplateMetadata_EnforcementType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{0, 0, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{1, 0, 0}
 }
 
 // Integrated service for which the floor setting is applicable.
@@ -454,6 +754,8 @@ const (
 	FloorSetting_INTEGRATED_SERVICE_UNSPECIFIED FloorSetting_IntegratedService = 0
 	// AI Platform.
 	FloorSetting_AI_PLATFORM FloorSetting_IntegratedService = 1
+	// Google MCP Server (via Shim Service Extension)
+	FloorSetting_GOOGLE_MCP_SERVER FloorSetting_IntegratedService = 2
 )
 
 // Enum value maps for FloorSetting_IntegratedService.
@@ -461,10 +763,12 @@ var (
 	FloorSetting_IntegratedService_name = map[int32]string{
 		0: "INTEGRATED_SERVICE_UNSPECIFIED",
 		1: "AI_PLATFORM",
+		2: "GOOGLE_MCP_SERVER",
 	}
 	FloorSetting_IntegratedService_value = map[string]int32{
 		"INTEGRATED_SERVICE_UNSPECIFIED": 0,
 		"AI_PLATFORM":                    1,
+		"GOOGLE_MCP_SERVER":              2,
 	}
 )
 
@@ -479,11 +783,11 @@ func (x FloorSetting_IntegratedService) String() string {
 }
 
 func (FloorSetting_IntegratedService) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[7].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[12].Descriptor()
 }
 
 func (FloorSetting_IntegratedService) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[7]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[12]
 }
 
 func (x FloorSetting_IntegratedService) Number() protoreflect.EnumNumber {
@@ -492,7 +796,63 @@ func (x FloorSetting_IntegratedService) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FloorSetting_IntegratedService.Descriptor instead.
 func (FloorSetting_IntegratedService) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{1, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{2, 0}
+}
+
+// Option to specify the enforcement state for the CSAM filter.
+type CsamFilterSettings_CsamFilterEnforcement int32
+
+const (
+	// Unused. Default value. If unspecified, defaults to ENABLED (with HIGH
+	// confidence), except for Data Residency (DRZ) compliant resources in
+	// regions where CSAM detection is unsupported, where it defaults to
+	// DISABLED.
+	CsamFilterSettings_CSAM_FILTER_ENFORCEMENT_UNSPECIFIED CsamFilterSettings_CsamFilterEnforcement = 0
+	// Enables CSAM detection filtering for user prompts and model responses.
+	CsamFilterSettings_ENABLED CsamFilterSettings_CsamFilterEnforcement = 1
+	// Disables CSAM detection filtering for user prompts and model responses.
+	CsamFilterSettings_DISABLED CsamFilterSettings_CsamFilterEnforcement = 2
+)
+
+// Enum value maps for CsamFilterSettings_CsamFilterEnforcement.
+var (
+	CsamFilterSettings_CsamFilterEnforcement_name = map[int32]string{
+		0: "CSAM_FILTER_ENFORCEMENT_UNSPECIFIED",
+		1: "ENABLED",
+		2: "DISABLED",
+	}
+	CsamFilterSettings_CsamFilterEnforcement_value = map[string]int32{
+		"CSAM_FILTER_ENFORCEMENT_UNSPECIFIED": 0,
+		"ENABLED":                             1,
+		"DISABLED":                            2,
+	}
+)
+
+func (x CsamFilterSettings_CsamFilterEnforcement) Enum() *CsamFilterSettings_CsamFilterEnforcement {
+	p := new(CsamFilterSettings_CsamFilterEnforcement)
+	*p = x
+	return p
+}
+
+func (x CsamFilterSettings_CsamFilterEnforcement) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CsamFilterSettings_CsamFilterEnforcement) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[13].Descriptor()
+}
+
+func (CsamFilterSettings_CsamFilterEnforcement) Type() protoreflect.EnumType {
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[13]
+}
+
+func (x CsamFilterSettings_CsamFilterEnforcement) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CsamFilterSettings_CsamFilterEnforcement.Descriptor instead.
+func (CsamFilterSettings_CsamFilterEnforcement) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{14, 0}
 }
 
 // Option to specify the state of Prompt Injection and Jailbreak filter
@@ -504,7 +864,7 @@ const (
 	PiAndJailbreakFilterSettings_PI_AND_JAILBREAK_FILTER_ENFORCEMENT_UNSPECIFIED PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement = 0
 	// Enabled
 	PiAndJailbreakFilterSettings_ENABLED PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement = 1
-	// Enabled
+	// Disabled
 	PiAndJailbreakFilterSettings_DISABLED PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement = 2
 )
 
@@ -533,11 +893,11 @@ func (x PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement) String() s
 }
 
 func (PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[8].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[14].Descriptor()
 }
 
 func (PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[8]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[14]
 }
 
 func (x PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement) Number() protoreflect.EnumNumber {
@@ -546,7 +906,7 @@ func (x PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement) Number() p
 
 // Deprecated: Use PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement.Descriptor instead.
 func (PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{12, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{15, 0}
 }
 
 // Option to specify the state of Malicious URI filter (ENABLED/DISABLED).
@@ -586,11 +946,11 @@ func (x MaliciousUriFilterSettings_MaliciousUriFilterEnforcement) String() strin
 }
 
 func (MaliciousUriFilterSettings_MaliciousUriFilterEnforcement) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[9].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[15].Descriptor()
 }
 
 func (MaliciousUriFilterSettings_MaliciousUriFilterEnforcement) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[9]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[15]
 }
 
 func (x MaliciousUriFilterSettings_MaliciousUriFilterEnforcement) Number() protoreflect.EnumNumber {
@@ -599,7 +959,7 @@ func (x MaliciousUriFilterSettings_MaliciousUriFilterEnforcement) Number() proto
 
 // Deprecated: Use MaliciousUriFilterSettings_MaliciousUriFilterEnforcement.Descriptor instead.
 func (MaliciousUriFilterSettings_MaliciousUriFilterEnforcement) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{13, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{16, 0}
 }
 
 // Option to specify the state of Sensitive Data Protection basic config
@@ -640,11 +1000,11 @@ func (x SdpBasicConfig_SdpBasicConfigEnforcement) String() string {
 }
 
 func (SdpBasicConfig_SdpBasicConfigEnforcement) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[10].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[16].Descriptor()
 }
 
 func (SdpBasicConfig_SdpBasicConfigEnforcement) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[10]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[16]
 }
 
 func (x SdpBasicConfig_SdpBasicConfigEnforcement) Number() protoreflect.EnumNumber {
@@ -653,7 +1013,7 @@ func (x SdpBasicConfig_SdpBasicConfigEnforcement) Number() protoreflect.EnumNumb
 
 // Deprecated: Use SdpBasicConfig_SdpBasicConfigEnforcement.Descriptor instead.
 func (SdpBasicConfig_SdpBasicConfigEnforcement) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{16, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{19, 0}
 }
 
 // Option to specify the type of byte data.
@@ -676,6 +1036,8 @@ const (
 	ByteDataItem_TXT ByteDataItem_ByteItemType = 6
 	// CSV
 	ByteDataItem_CSV ByteDataItem_ByteItemType = 7
+	// IMAGE
+	ByteDataItem_IMAGE ByteDataItem_ByteItemType = 8
 )
 
 // Enum value maps for ByteDataItem_ByteItemType.
@@ -689,6 +1051,7 @@ var (
 		5: "POWERPOINT_DOCUMENT",
 		6: "TXT",
 		7: "CSV",
+		8: "IMAGE",
 	}
 	ByteDataItem_ByteItemType_value = map[string]int32{
 		"BYTE_ITEM_TYPE_UNSPECIFIED": 0,
@@ -699,6 +1062,7 @@ var (
 		"POWERPOINT_DOCUMENT":        5,
 		"TXT":                        6,
 		"CSV":                        7,
+		"IMAGE":                      8,
 	}
 )
 
@@ -713,11 +1077,11 @@ func (x ByteDataItem_ByteItemType) String() string {
 }
 
 func (ByteDataItem_ByteItemType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[11].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[17].Descriptor()
 }
 
 func (ByteDataItem_ByteItemType) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[11]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[17]
 }
 
 func (x ByteDataItem_ByteItemType) Number() protoreflect.EnumNumber {
@@ -726,7 +1090,7 @@ func (x ByteDataItem_ByteItemType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ByteDataItem_ByteItemType.Descriptor instead.
 func (ByteDataItem_ByteItemType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{29, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{33, 0}
 }
 
 // Type of content scanned.
@@ -771,11 +1135,11 @@ func (x VirusScanFilterResult_ScannedContentType) String() string {
 }
 
 func (VirusScanFilterResult_ScannedContentType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[12].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[18].Descriptor()
 }
 
 func (VirusScanFilterResult_ScannedContentType) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[12]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[18]
 }
 
 func (x VirusScanFilterResult_ScannedContentType) Number() protoreflect.EnumNumber {
@@ -784,7 +1148,7 @@ func (x VirusScanFilterResult_ScannedContentType) Number() protoreflect.EnumNumb
 
 // Deprecated: Use VirusScanFilterResult_ScannedContentType.Descriptor instead.
 func (VirusScanFilterResult_ScannedContentType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{34, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{48, 0}
 }
 
 // Defines all the threat types of a virus
@@ -836,11 +1200,11 @@ func (x VirusDetail_ThreatType) String() string {
 }
 
 func (VirusDetail_ThreatType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[13].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[19].Descriptor()
 }
 
 func (VirusDetail_ThreatType) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[13]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[19]
 }
 
 func (x VirusDetail_ThreatType) Number() protoreflect.EnumNumber {
@@ -849,7 +1213,7 @@ func (x VirusDetail_ThreatType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use VirusDetail_ThreatType.Descriptor instead.
 func (VirusDetail_ThreatType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{35, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{49, 0}
 }
 
 // Option to specify the type of message.
@@ -893,11 +1257,11 @@ func (x MessageItem_MessageType) String() string {
 }
 
 func (MessageItem_MessageType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[14].Descriptor()
+	return file_google_cloud_modelarmor_v1_service_proto_enumTypes[20].Descriptor()
 }
 
 func (MessageItem_MessageType) Type() protoreflect.EnumType {
-	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[14]
+	return &file_google_cloud_modelarmor_v1_service_proto_enumTypes[20]
 }
 
 func (x MessageItem_MessageType) Number() protoreflect.EnumNumber {
@@ -906,8 +1270,104 @@ func (x MessageItem_MessageType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MessageItem_MessageType.Descriptor instead.
 func (MessageItem_MessageType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{37, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{51, 0}
 }
+
+// Represents the configuration for selecting a Filter Version.
+// Allows customers to choose to use either a specific version or a predefined
+// alias.
+type FilterVersionSelector struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Specifies whether to use a specific version or an alias.
+	// The 'oneof' ensures that only one of these fields can be set.
+	//
+	// Types that are valid to be assigned to VersionSpec:
+	//
+	//	*FilterVersionSelector_Version
+	//	*FilterVersionSelector_Alias
+	VersionSpec   isFilterVersionSelector_VersionSpec `protobuf_oneof:"version_spec"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FilterVersionSelector) Reset() {
+	*x = FilterVersionSelector{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilterVersionSelector) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilterVersionSelector) ProtoMessage() {}
+
+func (x *FilterVersionSelector) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilterVersionSelector.ProtoReflect.Descriptor instead.
+func (*FilterVersionSelector) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *FilterVersionSelector) GetVersionSpec() isFilterVersionSelector_VersionSpec {
+	if x != nil {
+		return x.VersionSpec
+	}
+	return nil
+}
+
+func (x *FilterVersionSelector) GetVersion() string {
+	if x != nil {
+		if x, ok := x.VersionSpec.(*FilterVersionSelector_Version); ok {
+			return x.Version
+		}
+	}
+	return ""
+}
+
+func (x *FilterVersionSelector) GetAlias() FilterVersionAlias {
+	if x != nil {
+		if x, ok := x.VersionSpec.(*FilterVersionSelector_Alias); ok {
+			return x.Alias
+		}
+	}
+	return FilterVersionAlias_FILTER_VERSION_ALIAS_UNSPECIFIED
+}
+
+type isFilterVersionSelector_VersionSpec interface {
+	isFilterVersionSelector_VersionSpec()
+}
+
+type FilterVersionSelector_Version struct {
+	// Allows customers to pin to a specific, immutable Filter Version.
+	// This provides stability, as this will not change after a version upgrade.
+	// Expected format is a case-sensitive string, e.g., "v1", "v2".
+	// Requests providing an invalid or non-existent version string will be
+	// rejected with an `INVALID_ARGUMENT` error.
+	Version string `protobuf:"bytes,1,opt,name=version,proto3,oneof"`
+}
+
+type FilterVersionSelector_Alias struct {
+	// Allows customers to use a predefined alias that dynamically
+	// points to a specific version based on internal upgrades.
+	// This offers flexibility and reduces the need for template updates.
+	Alias FilterVersionAlias `protobuf:"varint,2,opt,name=alias,proto3,enum=google.cloud.modelarmor.v1.FilterVersionAlias,oneof"`
+}
+
+func (*FilterVersionSelector_Version) isFilterVersionSelector_VersionSpec() {}
+
+func (*FilterVersionSelector_Alias) isFilterVersionSelector_VersionSpec() {}
 
 // Message describing Template resource
 type Template struct {
@@ -930,7 +1390,7 @@ type Template struct {
 
 func (x *Template) Reset() {
 	*x = Template{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[0]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -942,7 +1402,7 @@ func (x *Template) String() string {
 func (*Template) ProtoMessage() {}
 
 func (x *Template) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[0]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -955,7 +1415,7 @@ func (x *Template) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Template.ProtoReflect.Descriptor instead.
 func (*Template) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *Template) GetName() string {
@@ -1020,13 +1480,15 @@ type FloorSetting struct {
 	AiPlatformFloorSetting *AiPlatformFloorSetting `protobuf:"bytes,7,opt,name=ai_platform_floor_setting,json=aiPlatformFloorSetting,proto3,oneof" json:"ai_platform_floor_setting,omitempty"`
 	// Optional. Metadata for FloorSetting
 	FloorSettingMetadata *FloorSetting_FloorSettingMetadata `protobuf:"bytes,8,opt,name=floor_setting_metadata,json=floorSettingMetadata,proto3" json:"floor_setting_metadata,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Optional. Google MCP Server floor setting.
+	GoogleMcpServerFloorSetting *McpServerFloorSetting `protobuf:"bytes,9,opt,name=google_mcp_server_floor_setting,json=googleMcpServerFloorSetting,proto3,oneof" json:"google_mcp_server_floor_setting,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *FloorSetting) Reset() {
 	*x = FloorSetting{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[1]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1038,7 +1500,7 @@ func (x *FloorSetting) String() string {
 func (*FloorSetting) ProtoMessage() {}
 
 func (x *FloorSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[1]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1051,7 +1513,7 @@ func (x *FloorSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FloorSetting.ProtoReflect.Descriptor instead.
 func (*FloorSetting) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{1}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *FloorSetting) GetName() string {
@@ -1110,6 +1572,111 @@ func (x *FloorSetting) GetFloorSettingMetadata() *FloorSetting_FloorSettingMetad
 	return nil
 }
 
+func (x *FloorSetting) GetGoogleMcpServerFloorSetting() *McpServerFloorSetting {
+	if x != nil {
+		return x.GoogleMcpServerFloorSetting
+	}
+	return nil
+}
+
+// Message describing MCP Server Floor Setting.
+type McpServerFloorSetting struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// enforcement type for Model Armor filters.
+	//
+	// Types that are valid to be assigned to EnforcementType:
+	//
+	//	*McpServerFloorSetting_InspectOnly
+	//	*McpServerFloorSetting_InspectAndBlock
+	EnforcementType isMcpServerFloorSetting_EnforcementType `protobuf_oneof:"enforcement_type"`
+	// Optional. If true, log Model Armor filter results to Cloud Logging.
+	EnableCloudLogging bool `protobuf:"varint,3,opt,name=enable_cloud_logging,json=enableCloudLogging,proto3" json:"enable_cloud_logging,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *McpServerFloorSetting) Reset() {
+	*x = McpServerFloorSetting{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *McpServerFloorSetting) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*McpServerFloorSetting) ProtoMessage() {}
+
+func (x *McpServerFloorSetting) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use McpServerFloorSetting.ProtoReflect.Descriptor instead.
+func (*McpServerFloorSetting) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *McpServerFloorSetting) GetEnforcementType() isMcpServerFloorSetting_EnforcementType {
+	if x != nil {
+		return x.EnforcementType
+	}
+	return nil
+}
+
+func (x *McpServerFloorSetting) GetInspectOnly() bool {
+	if x != nil {
+		if x, ok := x.EnforcementType.(*McpServerFloorSetting_InspectOnly); ok {
+			return x.InspectOnly
+		}
+	}
+	return false
+}
+
+func (x *McpServerFloorSetting) GetInspectAndBlock() bool {
+	if x != nil {
+		if x, ok := x.EnforcementType.(*McpServerFloorSetting_InspectAndBlock); ok {
+			return x.InspectAndBlock
+		}
+	}
+	return false
+}
+
+func (x *McpServerFloorSetting) GetEnableCloudLogging() bool {
+	if x != nil {
+		return x.EnableCloudLogging
+	}
+	return false
+}
+
+type isMcpServerFloorSetting_EnforcementType interface {
+	isMcpServerFloorSetting_EnforcementType()
+}
+
+type McpServerFloorSetting_InspectOnly struct {
+	// Optional. If true, Model Armor filters will be run in inspect only mode.
+	// No action will be taken on the request.
+	InspectOnly bool `protobuf:"varint,1,opt,name=inspect_only,json=inspectOnly,proto3,oneof"`
+}
+
+type McpServerFloorSetting_InspectAndBlock struct {
+	// Optional. If true, Model Armor filters will be run in inspect and block
+	// mode. Requests that trip Model Armor filters will be blocked.
+	InspectAndBlock bool `protobuf:"varint,2,opt,name=inspect_and_block,json=inspectAndBlock,proto3,oneof"`
+}
+
+func (*McpServerFloorSetting_InspectOnly) isMcpServerFloorSetting_EnforcementType() {}
+
+func (*McpServerFloorSetting_InspectAndBlock) isMcpServerFloorSetting_EnforcementType() {}
+
 // message describing AiPlatformFloorSetting
 type AiPlatformFloorSetting struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1128,7 +1695,7 @@ type AiPlatformFloorSetting struct {
 
 func (x *AiPlatformFloorSetting) Reset() {
 	*x = AiPlatformFloorSetting{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[2]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1140,7 +1707,7 @@ func (x *AiPlatformFloorSetting) String() string {
 func (*AiPlatformFloorSetting) ProtoMessage() {}
 
 func (x *AiPlatformFloorSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[2]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1153,7 +1720,7 @@ func (x *AiPlatformFloorSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AiPlatformFloorSetting.ProtoReflect.Descriptor instead.
 func (*AiPlatformFloorSetting) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{2}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *AiPlatformFloorSetting) GetEnforcementType() isAiPlatformFloorSetting_EnforcementType {
@@ -1228,7 +1795,7 @@ type ListTemplatesRequest struct {
 
 func (x *ListTemplatesRequest) Reset() {
 	*x = ListTemplatesRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[3]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1240,7 +1807,7 @@ func (x *ListTemplatesRequest) String() string {
 func (*ListTemplatesRequest) ProtoMessage() {}
 
 func (x *ListTemplatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[3]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1253,7 +1820,7 @@ func (x *ListTemplatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTemplatesRequest.ProtoReflect.Descriptor instead.
 func (*ListTemplatesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{3}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListTemplatesRequest) GetParent() string {
@@ -1306,7 +1873,7 @@ type ListTemplatesResponse struct {
 
 func (x *ListTemplatesResponse) Reset() {
 	*x = ListTemplatesResponse{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[4]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1318,7 +1885,7 @@ func (x *ListTemplatesResponse) String() string {
 func (*ListTemplatesResponse) ProtoMessage() {}
 
 func (x *ListTemplatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[4]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1331,7 +1898,7 @@ func (x *ListTemplatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTemplatesResponse.ProtoReflect.Descriptor instead.
 func (*ListTemplatesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{4}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListTemplatesResponse) GetTemplates() []*Template {
@@ -1366,7 +1933,7 @@ type GetTemplateRequest struct {
 
 func (x *GetTemplateRequest) Reset() {
 	*x = GetTemplateRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[5]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1378,7 +1945,7 @@ func (x *GetTemplateRequest) String() string {
 func (*GetTemplateRequest) ProtoMessage() {}
 
 func (x *GetTemplateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[5]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1391,7 +1958,7 @@ func (x *GetTemplateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTemplateRequest.ProtoReflect.Descriptor instead.
 func (*GetTemplateRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{5}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetTemplateRequest) GetName() string {
@@ -1432,7 +1999,7 @@ type CreateTemplateRequest struct {
 
 func (x *CreateTemplateRequest) Reset() {
 	*x = CreateTemplateRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[6]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1444,7 +2011,7 @@ func (x *CreateTemplateRequest) String() string {
 func (*CreateTemplateRequest) ProtoMessage() {}
 
 func (x *CreateTemplateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[6]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1457,7 +2024,7 @@ func (x *CreateTemplateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTemplateRequest.ProtoReflect.Descriptor instead.
 func (*CreateTemplateRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{6}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateTemplateRequest) GetParent() string {
@@ -1519,7 +2086,7 @@ type UpdateTemplateRequest struct {
 
 func (x *UpdateTemplateRequest) Reset() {
 	*x = UpdateTemplateRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[7]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1531,7 +2098,7 @@ func (x *UpdateTemplateRequest) String() string {
 func (*UpdateTemplateRequest) ProtoMessage() {}
 
 func (x *UpdateTemplateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[7]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1544,7 +2111,7 @@ func (x *UpdateTemplateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTemplateRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTemplateRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UpdateTemplateRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -1593,7 +2160,7 @@ type DeleteTemplateRequest struct {
 
 func (x *DeleteTemplateRequest) Reset() {
 	*x = DeleteTemplateRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[8]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1605,7 +2172,7 @@ func (x *DeleteTemplateRequest) String() string {
 func (*DeleteTemplateRequest) ProtoMessage() {}
 
 func (x *DeleteTemplateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[8]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1618,7 +2185,7 @@ func (x *DeleteTemplateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTemplateRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTemplateRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{8}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteTemplateRequest) GetName() string {
@@ -1647,7 +2214,7 @@ type GetFloorSettingRequest struct {
 
 func (x *GetFloorSettingRequest) Reset() {
 	*x = GetFloorSettingRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[9]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1659,7 +2226,7 @@ func (x *GetFloorSettingRequest) String() string {
 func (*GetFloorSettingRequest) ProtoMessage() {}
 
 func (x *GetFloorSettingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[9]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1672,7 +2239,7 @@ func (x *GetFloorSettingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFloorSettingRequest.ProtoReflect.Descriptor instead.
 func (*GetFloorSettingRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetFloorSettingRequest) GetName() string {
@@ -1699,7 +2266,7 @@ type UpdateFloorSettingRequest struct {
 
 func (x *UpdateFloorSettingRequest) Reset() {
 	*x = UpdateFloorSettingRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[10]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1711,7 +2278,7 @@ func (x *UpdateFloorSettingRequest) String() string {
 func (*UpdateFloorSettingRequest) ProtoMessage() {}
 
 func (x *UpdateFloorSettingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[10]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1724,7 +2291,7 @@ func (x *UpdateFloorSettingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFloorSettingRequest.ProtoReflect.Descriptor instead.
 func (*UpdateFloorSettingRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{10}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UpdateFloorSettingRequest) GetFloorSetting() *FloorSetting {
@@ -1752,13 +2319,18 @@ type FilterConfig struct {
 	PiAndJailbreakFilterSettings *PiAndJailbreakFilterSettings `protobuf:"bytes,3,opt,name=pi_and_jailbreak_filter_settings,json=piAndJailbreakFilterSettings,proto3" json:"pi_and_jailbreak_filter_settings,omitempty"`
 	// Optional. Malicious URI filter settings.
 	MaliciousUriFilterSettings *MaliciousUriFilterSettings `protobuf:"bytes,4,opt,name=malicious_uri_filter_settings,json=maliciousUriFilterSettings,proto3" json:"malicious_uri_filter_settings,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	// Optional. Settings for customizing filter rules.
+	// Note: This field is not supported in FloorSetting.
+	FilterRuleSettings *FilterRuleSettings `protobuf:"bytes,7,opt,name=filter_rule_settings,json=filterRuleSettings,proto3" json:"filter_rule_settings,omitempty"`
+	// Optional. Child sexual abuse material (CSAM) filter settings.
+	CsamFilterSettings *CsamFilterSettings `protobuf:"bytes,9,opt,name=csam_filter_settings,json=csamFilterSettings,proto3" json:"csam_filter_settings,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *FilterConfig) Reset() {
 	*x = FilterConfig{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[11]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1770,7 +2342,7 @@ func (x *FilterConfig) String() string {
 func (*FilterConfig) ProtoMessage() {}
 
 func (x *FilterConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[11]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1783,7 +2355,7 @@ func (x *FilterConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FilterConfig.ProtoReflect.Descriptor instead.
 func (*FilterConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{11}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *FilterConfig) GetRaiSettings() *RaiFilterSettings {
@@ -1814,6 +2386,79 @@ func (x *FilterConfig) GetMaliciousUriFilterSettings() *MaliciousUriFilterSettin
 	return nil
 }
 
+func (x *FilterConfig) GetFilterRuleSettings() *FilterRuleSettings {
+	if x != nil {
+		return x.FilterRuleSettings
+	}
+	return nil
+}
+
+func (x *FilterConfig) GetCsamFilterSettings() *CsamFilterSettings {
+	if x != nil {
+		return x.CsamFilterSettings
+	}
+	return nil
+}
+
+// Child sexual abuse material (CSAM) filter settings.
+type CsamFilterSettings struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Specifies whether the CSAM filter is enabled or disabled.
+	FilterEnforcement CsamFilterSettings_CsamFilterEnforcement `protobuf:"varint,1,opt,name=filter_enforcement,json=filterEnforcement,proto3,enum=google.cloud.modelarmor.v1.CsamFilterSettings_CsamFilterEnforcement" json:"filter_enforcement,omitempty"`
+	// Optional. Confidence level for this CSAM filter.
+	// This field is used to determine the threshold for the filter. If
+	// detection confidence is greater than or equal to the specified level, a
+	// positive match is reported. Confidence level will only be used if the
+	// filter is enabled.
+	ConfidenceLevel DetectionConfidenceLevel `protobuf:"varint,2,opt,name=confidence_level,json=confidenceLevel,proto3,enum=google.cloud.modelarmor.v1.DetectionConfidenceLevel" json:"confidence_level,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CsamFilterSettings) Reset() {
+	*x = CsamFilterSettings{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CsamFilterSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CsamFilterSettings) ProtoMessage() {}
+
+func (x *CsamFilterSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CsamFilterSettings.ProtoReflect.Descriptor instead.
+func (*CsamFilterSettings) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CsamFilterSettings) GetFilterEnforcement() CsamFilterSettings_CsamFilterEnforcement {
+	if x != nil {
+		return x.FilterEnforcement
+	}
+	return CsamFilterSettings_CSAM_FILTER_ENFORCEMENT_UNSPECIFIED
+}
+
+func (x *CsamFilterSettings) GetConfidenceLevel() DetectionConfidenceLevel {
+	if x != nil {
+		return x.ConfidenceLevel
+	}
+	return DetectionConfidenceLevel_DETECTION_CONFIDENCE_LEVEL_UNSPECIFIED
+}
+
 // Prompt injection and Jailbreak Filter settings.
 type PiAndJailbreakFilterSettings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1832,7 +2477,7 @@ type PiAndJailbreakFilterSettings struct {
 
 func (x *PiAndJailbreakFilterSettings) Reset() {
 	*x = PiAndJailbreakFilterSettings{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[12]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1844,7 +2489,7 @@ func (x *PiAndJailbreakFilterSettings) String() string {
 func (*PiAndJailbreakFilterSettings) ProtoMessage() {}
 
 func (x *PiAndJailbreakFilterSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[12]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1857,7 +2502,7 @@ func (x *PiAndJailbreakFilterSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiAndJailbreakFilterSettings.ProtoReflect.Descriptor instead.
 func (*PiAndJailbreakFilterSettings) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PiAndJailbreakFilterSettings) GetFilterEnforcement() PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement {
@@ -1885,7 +2530,7 @@ type MaliciousUriFilterSettings struct {
 
 func (x *MaliciousUriFilterSettings) Reset() {
 	*x = MaliciousUriFilterSettings{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[13]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1897,7 +2542,7 @@ func (x *MaliciousUriFilterSettings) String() string {
 func (*MaliciousUriFilterSettings) ProtoMessage() {}
 
 func (x *MaliciousUriFilterSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[13]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1910,7 +2555,7 @@ func (x *MaliciousUriFilterSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MaliciousUriFilterSettings.ProtoReflect.Descriptor instead.
 func (*MaliciousUriFilterSettings) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *MaliciousUriFilterSettings) GetFilterEnforcement() MaliciousUriFilterSettings_MaliciousUriFilterEnforcement {
@@ -1931,7 +2576,7 @@ type RaiFilterSettings struct {
 
 func (x *RaiFilterSettings) Reset() {
 	*x = RaiFilterSettings{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[14]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1943,7 +2588,7 @@ func (x *RaiFilterSettings) String() string {
 func (*RaiFilterSettings) ProtoMessage() {}
 
 func (x *RaiFilterSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[14]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1956,7 +2601,7 @@ func (x *RaiFilterSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RaiFilterSettings.ProtoReflect.Descriptor instead.
 func (*RaiFilterSettings) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RaiFilterSettings) GetRaiFilters() []*RaiFilterSettings_RaiFilter {
@@ -1982,7 +2627,7 @@ type SdpFilterSettings struct {
 
 func (x *SdpFilterSettings) Reset() {
 	*x = SdpFilterSettings{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[15]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1994,7 +2639,7 @@ func (x *SdpFilterSettings) String() string {
 func (*SdpFilterSettings) ProtoMessage() {}
 
 func (x *SdpFilterSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[15]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2007,7 +2652,7 @@ func (x *SdpFilterSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdpFilterSettings.ProtoReflect.Descriptor instead.
 func (*SdpFilterSettings) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SdpFilterSettings) GetSdpConfiguration() isSdpFilterSettings_SdpConfiguration {
@@ -2071,7 +2716,7 @@ type SdpBasicConfig struct {
 
 func (x *SdpBasicConfig) Reset() {
 	*x = SdpBasicConfig{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[16]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2083,7 +2728,7 @@ func (x *SdpBasicConfig) String() string {
 func (*SdpBasicConfig) ProtoMessage() {}
 
 func (x *SdpBasicConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[16]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2096,7 +2741,7 @@ func (x *SdpBasicConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdpBasicConfig.ProtoReflect.Descriptor instead.
 func (*SdpBasicConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SdpBasicConfig) GetFilterEnforcement() SdpBasicConfig_SdpBasicConfigEnforcement {
@@ -2137,7 +2782,7 @@ type SdpAdvancedConfig struct {
 
 func (x *SdpAdvancedConfig) Reset() {
 	*x = SdpAdvancedConfig{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[17]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2149,7 +2794,7 @@ func (x *SdpAdvancedConfig) String() string {
 func (*SdpAdvancedConfig) ProtoMessage() {}
 
 func (x *SdpAdvancedConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[17]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2162,7 +2807,7 @@ func (x *SdpAdvancedConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdpAdvancedConfig.ProtoReflect.Descriptor instead.
 func (*SdpAdvancedConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SdpAdvancedConfig) GetInspectTemplate() string {
@@ -2189,13 +2834,15 @@ type SanitizeUserPromptRequest struct {
 	UserPromptData *DataItem `protobuf:"bytes,2,opt,name=user_prompt_data,json=userPromptData,proto3" json:"user_prompt_data,omitempty"`
 	// Optional. Metadata related to Multi Language Detection.
 	MultiLanguageDetectionMetadata *MultiLanguageDetectionMetadata `protobuf:"bytes,6,opt,name=multi_language_detection_metadata,json=multiLanguageDetectionMetadata,proto3" json:"multi_language_detection_metadata,omitempty"`
-	unknownFields                  protoimpl.UnknownFields
-	sizeCache                      protoimpl.SizeCache
+	// Optional. Streaming Mode for StreamSanitize* API.
+	StreamingMode *StreamingMode `protobuf:"varint,7,opt,name=streaming_mode,json=streamingMode,proto3,enum=google.cloud.modelarmor.v1.StreamingMode,oneof" json:"streaming_mode,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SanitizeUserPromptRequest) Reset() {
 	*x = SanitizeUserPromptRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[18]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2207,7 +2854,7 @@ func (x *SanitizeUserPromptRequest) String() string {
 func (*SanitizeUserPromptRequest) ProtoMessage() {}
 
 func (x *SanitizeUserPromptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[18]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2220,7 +2867,7 @@ func (x *SanitizeUserPromptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SanitizeUserPromptRequest.ProtoReflect.Descriptor instead.
 func (*SanitizeUserPromptRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{18}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SanitizeUserPromptRequest) GetName() string {
@@ -2244,6 +2891,13 @@ func (x *SanitizeUserPromptRequest) GetMultiLanguageDetectionMetadata() *MultiLa
 	return nil
 }
 
+func (x *SanitizeUserPromptRequest) GetStreamingMode() StreamingMode {
+	if x != nil && x.StreamingMode != nil {
+		return *x.StreamingMode
+	}
+	return StreamingMode_STREAMING_MODE_UNSPECIFIED
+}
+
 // Sanitize Model Response request.
 type SanitizeModelResponseRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2256,13 +2910,15 @@ type SanitizeModelResponseRequest struct {
 	UserPrompt string `protobuf:"bytes,4,opt,name=user_prompt,json=userPrompt,proto3" json:"user_prompt,omitempty"`
 	// Optional. Metadata related for multi language detection.
 	MultiLanguageDetectionMetadata *MultiLanguageDetectionMetadata `protobuf:"bytes,7,opt,name=multi_language_detection_metadata,json=multiLanguageDetectionMetadata,proto3" json:"multi_language_detection_metadata,omitempty"`
-	unknownFields                  protoimpl.UnknownFields
-	sizeCache                      protoimpl.SizeCache
+	// Optional. Streaming Mode for StreamSanitize* API.
+	StreamingMode *StreamingMode `protobuf:"varint,8,opt,name=streaming_mode,json=streamingMode,proto3,enum=google.cloud.modelarmor.v1.StreamingMode,oneof" json:"streaming_mode,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SanitizeModelResponseRequest) Reset() {
 	*x = SanitizeModelResponseRequest{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[19]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2274,7 +2930,7 @@ func (x *SanitizeModelResponseRequest) String() string {
 func (*SanitizeModelResponseRequest) ProtoMessage() {}
 
 func (x *SanitizeModelResponseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[19]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2287,7 +2943,7 @@ func (x *SanitizeModelResponseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SanitizeModelResponseRequest.ProtoReflect.Descriptor instead.
 func (*SanitizeModelResponseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{19}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SanitizeModelResponseRequest) GetName() string {
@@ -2318,6 +2974,13 @@ func (x *SanitizeModelResponseRequest) GetMultiLanguageDetectionMetadata() *Mult
 	return nil
 }
 
+func (x *SanitizeModelResponseRequest) GetStreamingMode() StreamingMode {
+	if x != nil && x.StreamingMode != nil {
+		return *x.StreamingMode
+	}
+	return StreamingMode_STREAMING_MODE_UNSPECIFIED
+}
+
 // Sanitized User Prompt Response.
 type SanitizeUserPromptResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2329,7 +2992,7 @@ type SanitizeUserPromptResponse struct {
 
 func (x *SanitizeUserPromptResponse) Reset() {
 	*x = SanitizeUserPromptResponse{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[20]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2341,7 +3004,7 @@ func (x *SanitizeUserPromptResponse) String() string {
 func (*SanitizeUserPromptResponse) ProtoMessage() {}
 
 func (x *SanitizeUserPromptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[20]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2354,7 +3017,7 @@ func (x *SanitizeUserPromptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SanitizeUserPromptResponse.ProtoReflect.Descriptor instead.
 func (*SanitizeUserPromptResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{20}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SanitizeUserPromptResponse) GetSanitizationResult() *SanitizationResult {
@@ -2375,7 +3038,7 @@ type SanitizeModelResponseResponse struct {
 
 func (x *SanitizeModelResponseResponse) Reset() {
 	*x = SanitizeModelResponseResponse{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[21]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2387,7 +3050,7 @@ func (x *SanitizeModelResponseResponse) String() string {
 func (*SanitizeModelResponseResponse) ProtoMessage() {}
 
 func (x *SanitizeModelResponseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[21]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2400,12 +3063,97 @@ func (x *SanitizeModelResponseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SanitizeModelResponseResponse.ProtoReflect.Descriptor instead.
 func (*SanitizeModelResponseResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{21}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SanitizeModelResponseResponse) GetSanitizationResult() *SanitizationResult {
 	if x != nil {
 		return x.SanitizationResult
+	}
+	return nil
+}
+
+// Message describing a Filter Version Configuration.
+type FilterVersionConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. The identifier for this specific version.
+	FilterVersion string `protobuf:"bytes,1,opt,name=filter_version,json=filterVersion,proto3" json:"filter_version,omitempty"`
+	// Output only. The alias associated with this version, if any (e.g.,
+	// "STABLE", "LATEST"). This will be populated if this version is currently
+	// mapped to an alias.
+	FilterVersionAlias *FilterVersionAlias `protobuf:"varint,2,opt,name=filter_version_alias,json=filterVersionAlias,proto3,enum=google.cloud.modelarmor.v1.FilterVersionAlias,oneof" json:"filter_version_alias,omitempty"`
+	// Output only. The date when this version was released.
+	ReleaseDate *date.Date `protobuf:"bytes,3,opt,name=release_date,json=releaseDate,proto3,oneof" json:"release_date,omitempty"`
+	// Output only. The estimated date when this version is projected to be
+	// deprecated.
+	ProjectedDeprecationDate *date.Date `protobuf:"bytes,4,opt,name=projected_deprecation_date,json=projectedDeprecationDate,proto3,oneof" json:"projected_deprecation_date,omitempty"`
+	// Output only. Extra information regarding this filter version
+	MessageItems  []*MessageItem `protobuf:"bytes,5,rep,name=message_items,json=messageItems,proto3" json:"message_items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FilterVersionConfig) Reset() {
+	*x = FilterVersionConfig{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilterVersionConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilterVersionConfig) ProtoMessage() {}
+
+func (x *FilterVersionConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilterVersionConfig.ProtoReflect.Descriptor instead.
+func (*FilterVersionConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *FilterVersionConfig) GetFilterVersion() string {
+	if x != nil {
+		return x.FilterVersion
+	}
+	return ""
+}
+
+func (x *FilterVersionConfig) GetFilterVersionAlias() FilterVersionAlias {
+	if x != nil && x.FilterVersionAlias != nil {
+		return *x.FilterVersionAlias
+	}
+	return FilterVersionAlias_FILTER_VERSION_ALIAS_UNSPECIFIED
+}
+
+func (x *FilterVersionConfig) GetReleaseDate() *date.Date {
+	if x != nil {
+		return x.ReleaseDate
+	}
+	return nil
+}
+
+func (x *FilterVersionConfig) GetProjectedDeprecationDate() *date.Date {
+	if x != nil {
+		return x.ProjectedDeprecationDate
+	}
+	return nil
+}
+
+func (x *FilterVersionConfig) GetMessageItems() []*MessageItem {
+	if x != nil {
+		return x.MessageItems
 	}
 	return nil
 }
@@ -2423,7 +3171,7 @@ type SanitizationResult struct {
 	// In other words, input did not pass one or more filters.
 	FilterMatchState FilterMatchState `protobuf:"varint,1,opt,name=filter_match_state,json=filterMatchState,proto3,enum=google.cloud.modelarmor.v1.FilterMatchState" json:"filter_match_state,omitempty"`
 	// Output only. Results for all filters where the key is the filter name -
-	// either of "csam", "malicious_uris", "rai", "pi_and_jailbreak" ,"sdp".
+	// either of "csam", "malicious_uris", "rai", "pi_and_jailbreak", "sdp".
 	FilterResults map[string]*FilterResult `protobuf:"bytes,2,rep,name=filter_results,json=filterResults,proto3" json:"filter_results,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. A field indicating the outcome of the invocation, irrespective
 	// of match status. It can have the following three values: SUCCESS: All
@@ -2438,7 +3186,7 @@ type SanitizationResult struct {
 
 func (x *SanitizationResult) Reset() {
 	*x = SanitizationResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[22]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2450,7 +3198,7 @@ func (x *SanitizationResult) String() string {
 func (*SanitizationResult) ProtoMessage() {}
 
 func (x *SanitizationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[22]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2463,7 +3211,7 @@ func (x *SanitizationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SanitizationResult.ProtoReflect.Descriptor instead.
 func (*SanitizationResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{22}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SanitizationResult) GetFilterMatchState() FilterMatchState {
@@ -2499,8 +3247,18 @@ type MultiLanguageDetectionMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Optional Source language of the user prompt.
 	//
-	// If multi-language detection is enabled but language is not set in that case
-	// we would automatically detect the source language.
+	// If multi-language detection is enabled and this field is not set, the
+	// source language will be automatically detected. When a source language is
+	// provided, Model Armor uses it to sanitize the input. In that case the
+	// system does not perform auto-detection and relies solely on the specified
+	// language.
+	//
+	// This string field accepts a language code from the ISO-639 standard.
+	// For a list of languages supported by Model Armor, see
+	// [Model Armor supported languages]
+	// (https://cloud.google.com/security-command-center/docs/model-armor-overview#languages-supported).
+	// For a comprehensive list of language codes, see
+	// [ISO-639](https://cloud.google.com/translate/docs/languages#nmt).
 	SourceLanguage string `protobuf:"bytes,1,opt,name=source_language,json=sourceLanguage,proto3" json:"source_language,omitempty"`
 	// Optional. Enable detection of multi-language prompts and responses.
 	EnableMultiLanguageDetection bool `protobuf:"varint,2,opt,name=enable_multi_language_detection,json=enableMultiLanguageDetection,proto3" json:"enable_multi_language_detection,omitempty"`
@@ -2510,7 +3268,7 @@ type MultiLanguageDetectionMetadata struct {
 
 func (x *MultiLanguageDetectionMetadata) Reset() {
 	*x = MultiLanguageDetectionMetadata{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[23]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2522,7 +3280,7 @@ func (x *MultiLanguageDetectionMetadata) String() string {
 func (*MultiLanguageDetectionMetadata) ProtoMessage() {}
 
 func (x *MultiLanguageDetectionMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[23]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2535,7 +3293,7 @@ func (x *MultiLanguageDetectionMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MultiLanguageDetectionMetadata.ProtoReflect.Descriptor instead.
 func (*MultiLanguageDetectionMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{23}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *MultiLanguageDetectionMetadata) GetSourceLanguage() string {
@@ -2574,7 +3332,7 @@ type FilterResult struct {
 
 func (x *FilterResult) Reset() {
 	*x = FilterResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[24]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2586,7 +3344,7 @@ func (x *FilterResult) String() string {
 func (*FilterResult) ProtoMessage() {}
 
 func (x *FilterResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[24]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2599,7 +3357,7 @@ func (x *FilterResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FilterResult.ProtoReflect.Descriptor instead.
 func (*FilterResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{24}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *FilterResult) GetFilterResult() isFilterResult_FilterResult {
@@ -2724,8 +3482,9 @@ type RaiFilterResult struct {
 	// Value is MATCH_FOUND if at least one RAI filter confidence level is
 	// equal to or higher than the confidence level defined in configuration.
 	MatchState FilterMatchState `protobuf:"varint,3,opt,name=match_state,json=matchState,proto3,enum=google.cloud.modelarmor.v1.FilterMatchState" json:"match_state,omitempty"`
-	// The map of RAI filter results where key is RAI filter type - either of
-	// "sexually_explicit", "hate_speech", "harassment", "dangerous".
+	// The map of RAI filter results where the key is the RAI filter type and the
+	// value is the RAI filter's result. Allowed keys are "sexually_explicit",
+	// "hate_speech", "harassment", and "dangerous".
 	RaiFilterTypeResults map[string]*RaiFilterResult_RaiFilterTypeResult `protobuf:"bytes,4,rep,name=rai_filter_type_results,json=raiFilterTypeResults,proto3" json:"rai_filter_type_results,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
@@ -2733,7 +3492,7 @@ type RaiFilterResult struct {
 
 func (x *RaiFilterResult) Reset() {
 	*x = RaiFilterResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[25]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2745,7 +3504,7 @@ func (x *RaiFilterResult) String() string {
 func (*RaiFilterResult) ProtoMessage() {}
 
 func (x *RaiFilterResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[25]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2758,7 +3517,7 @@ func (x *RaiFilterResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RaiFilterResult.ProtoReflect.Descriptor instead.
 func (*RaiFilterResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{25}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *RaiFilterResult) GetExecutionState() FilterExecutionState {
@@ -2798,6 +3557,7 @@ type SdpFilterResult struct {
 	//
 	//	*SdpFilterResult_InspectResult
 	//	*SdpFilterResult_DeidentifyResult
+	//	*SdpFilterResult_RedactResult
 	Result        isSdpFilterResult_Result `protobuf_oneof:"result"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2805,7 +3565,7 @@ type SdpFilterResult struct {
 
 func (x *SdpFilterResult) Reset() {
 	*x = SdpFilterResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[26]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2817,7 +3577,7 @@ func (x *SdpFilterResult) String() string {
 func (*SdpFilterResult) ProtoMessage() {}
 
 func (x *SdpFilterResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[26]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2830,7 +3590,7 @@ func (x *SdpFilterResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdpFilterResult.ProtoReflect.Descriptor instead.
 func (*SdpFilterResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{26}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SdpFilterResult) GetResult() isSdpFilterResult_Result {
@@ -2858,6 +3618,15 @@ func (x *SdpFilterResult) GetDeidentifyResult() *SdpDeidentifyResult {
 	return nil
 }
 
+func (x *SdpFilterResult) GetRedactResult() *SdpRedactResult {
+	if x != nil {
+		if x, ok := x.Result.(*SdpFilterResult_RedactResult); ok {
+			return x.RedactResult
+		}
+	}
+	return nil
+}
+
 type isSdpFilterResult_Result interface {
 	isSdpFilterResult_Result()
 }
@@ -2873,9 +3642,17 @@ type SdpFilterResult_DeidentifyResult struct {
 	DeidentifyResult *SdpDeidentifyResult `protobuf:"bytes,2,opt,name=deidentify_result,json=deidentifyResult,proto3,oneof"`
 }
 
+type SdpFilterResult_RedactResult struct {
+	// Sensitive Data Protection Redaction result if redaction is performed.
+	// This is primarily used for image redaction.
+	RedactResult *SdpRedactResult `protobuf:"bytes,3,opt,name=redact_result,json=redactResult,proto3,oneof"`
+}
+
 func (*SdpFilterResult_InspectResult) isSdpFilterResult_Result() {}
 
 func (*SdpFilterResult_DeidentifyResult) isSdpFilterResult_Result() {}
+
+func (*SdpFilterResult_RedactResult) isSdpFilterResult_Result() {}
 
 // Sensitive Data Protection Inspection Result.
 type SdpInspectResult struct {
@@ -2900,13 +3677,15 @@ type SdpInspectResult struct {
 	// the server reached the maximum amount of resources allowed for a single API
 	// call.
 	FindingsTruncated bool `protobuf:"varint,5,opt,name=findings_truncated,json=findingsTruncated,proto3" json:"findings_truncated,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Contains text extracted from the image, if applicable.
+	ExtractedImageText string `protobuf:"bytes,6,opt,name=extracted_image_text,json=extractedImageText,proto3" json:"extracted_image_text,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *SdpInspectResult) Reset() {
 	*x = SdpInspectResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[27]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2918,7 +3697,7 @@ func (x *SdpInspectResult) String() string {
 func (*SdpInspectResult) ProtoMessage() {}
 
 func (x *SdpInspectResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[27]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2931,7 +3710,7 @@ func (x *SdpInspectResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdpInspectResult.ProtoReflect.Descriptor instead.
 func (*SdpInspectResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{27}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SdpInspectResult) GetExecutionState() FilterExecutionState {
@@ -2969,6 +3748,13 @@ func (x *SdpInspectResult) GetFindingsTruncated() bool {
 	return false
 }
 
+func (x *SdpInspectResult) GetExtractedImageText() string {
+	if x != nil {
+		return x.ExtractedImageText
+	}
+	return ""
+}
+
 // Represents Data item
 type DataItem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2985,7 +3771,7 @@ type DataItem struct {
 
 func (x *DataItem) Reset() {
 	*x = DataItem{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[28]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2997,7 +3783,7 @@ func (x *DataItem) String() string {
 func (*DataItem) ProtoMessage() {}
 
 func (x *DataItem) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[28]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3010,7 +3796,7 @@ func (x *DataItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataItem.ProtoReflect.Descriptor instead.
 func (*DataItem) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{28}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DataItem) GetDataItem() isDataItem_DataItem {
@@ -3062,14 +3848,17 @@ type ByteDataItem struct {
 	// Required. The type of byte data
 	ByteDataType ByteDataItem_ByteItemType `protobuf:"varint,1,opt,name=byte_data_type,json=byteDataType,proto3,enum=google.cloud.modelarmor.v1.ByteDataItem_ByteItemType" json:"byte_data_type,omitempty"`
 	// Required. Bytes Data
-	ByteData      []byte `protobuf:"bytes,2,opt,name=byte_data,json=byteData,proto3" json:"byte_data,omitempty"`
+	ByteData []byte `protobuf:"bytes,2,opt,name=byte_data,json=byteData,proto3" json:"byte_data,omitempty"`
+	// Optional. Label of the file. This is used to identify the file in the
+	// response.
+	FileLabel     string `protobuf:"bytes,3,opt,name=file_label,json=fileLabel,proto3" json:"file_label,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ByteDataItem) Reset() {
 	*x = ByteDataItem{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[29]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3081,7 +3870,7 @@ func (x *ByteDataItem) String() string {
 func (*ByteDataItem) ProtoMessage() {}
 
 func (x *ByteDataItem) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[29]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3094,7 +3883,7 @@ func (x *ByteDataItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ByteDataItem.ProtoReflect.Descriptor instead.
 func (*ByteDataItem) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{29}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ByteDataItem) GetByteDataType() ByteDataItem_ByteItemType {
@@ -3109,6 +3898,13 @@ func (x *ByteDataItem) GetByteData() []byte {
 		return x.ByteData
 	}
 	return nil
+}
+
+func (x *ByteDataItem) GetFileLabel() string {
+	if x != nil {
+		return x.FileLabel
+	}
+	return ""
 }
 
 // Sensitive Data Protection Deidentification Result.
@@ -3137,7 +3933,7 @@ type SdpDeidentifyResult struct {
 
 func (x *SdpDeidentifyResult) Reset() {
 	*x = SdpDeidentifyResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[30]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3149,7 +3945,7 @@ func (x *SdpDeidentifyResult) String() string {
 func (*SdpDeidentifyResult) ProtoMessage() {}
 
 func (x *SdpDeidentifyResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[30]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3162,7 +3958,7 @@ func (x *SdpDeidentifyResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdpDeidentifyResult.ProtoReflect.Descriptor instead.
 func (*SdpDeidentifyResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{30}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SdpDeidentifyResult) GetExecutionState() FilterExecutionState {
@@ -3207,6 +4003,138 @@ func (x *SdpDeidentifyResult) GetInfoTypes() []string {
 	return nil
 }
 
+// Location of the finding within an image.
+type SdpImageFindingLocation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Bounding boxes locating the pixels within the image containing the finding.
+	BoundingBoxes []*SdpImageFindingLocation_SdpBoundingBox `protobuf:"bytes,1,rep,name=bounding_boxes,json=boundingBoxes,proto3" json:"bounding_boxes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SdpImageFindingLocation) Reset() {
+	*x = SdpImageFindingLocation{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SdpImageFindingLocation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SdpImageFindingLocation) ProtoMessage() {}
+
+func (x *SdpImageFindingLocation) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SdpImageFindingLocation.ProtoReflect.Descriptor instead.
+func (*SdpImageFindingLocation) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *SdpImageFindingLocation) GetBoundingBoxes() []*SdpImageFindingLocation_SdpBoundingBox {
+	if x != nil {
+		return x.BoundingBoxes
+	}
+	return nil
+}
+
+// Precise location of the finding within a document, record, image, or
+// metadata container.
+type SdpContentLocation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Type of the container within the file with location of the finding. This
+	// may be extended to include other container types like audio, video, etc in
+	// future.
+	//
+	// Types that are valid to be assigned to Location:
+	//
+	//	*SdpContentLocation_ImageFindingLocation
+	Location isSdpContentLocation_Location `protobuf_oneof:"location"`
+	// Name of the container where the finding is located.
+	// The top level name is the source file name or table name.
+	//
+	// Nested names could be absent if the embedded object has no string
+	// identifier (for example, an image contained within a document).
+	ContainerName string `protobuf:"bytes,1,opt,name=container_name,json=containerName,proto3" json:"container_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SdpContentLocation) Reset() {
+	*x = SdpContentLocation{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SdpContentLocation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SdpContentLocation) ProtoMessage() {}
+
+func (x *SdpContentLocation) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SdpContentLocation.ProtoReflect.Descriptor instead.
+func (*SdpContentLocation) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *SdpContentLocation) GetLocation() isSdpContentLocation_Location {
+	if x != nil {
+		return x.Location
+	}
+	return nil
+}
+
+func (x *SdpContentLocation) GetImageFindingLocation() *SdpImageFindingLocation {
+	if x != nil {
+		if x, ok := x.Location.(*SdpContentLocation_ImageFindingLocation); ok {
+			return x.ImageFindingLocation
+		}
+	}
+	return nil
+}
+
+func (x *SdpContentLocation) GetContainerName() string {
+	if x != nil {
+		return x.ContainerName
+	}
+	return ""
+}
+
+type isSdpContentLocation_Location interface {
+	isSdpContentLocation_Location()
+}
+
+type SdpContentLocation_ImageFindingLocation struct {
+	// Location within an image's pixels.
+	ImageFindingLocation *SdpImageFindingLocation `protobuf:"bytes,2,opt,name=image_finding_location,json=imageFindingLocation,proto3,oneof"`
+}
+
+func (*SdpContentLocation_ImageFindingLocation) isSdpContentLocation_Location() {}
+
 // Finding corresponding to Sensitive Data Protection filter.
 type SdpFinding struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3222,7 +4150,7 @@ type SdpFinding struct {
 
 func (x *SdpFinding) Reset() {
 	*x = SdpFinding{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[31]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3234,7 +4162,7 @@ func (x *SdpFinding) String() string {
 func (*SdpFinding) ProtoMessage() {}
 
 func (x *SdpFinding) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[31]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3247,7 +4175,7 @@ func (x *SdpFinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdpFinding.ProtoReflect.Descriptor instead.
 func (*SdpFinding) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{31}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SdpFinding) GetInfoType() string {
@@ -3267,6 +4195,557 @@ func (x *SdpFinding) GetLikelihood() SdpFindingLikelihood {
 func (x *SdpFinding) GetLocation() *SdpFinding_SdpFindingLocation {
 	if x != nil {
 		return x.Location
+	}
+	return nil
+}
+
+// Sensitive Data Protection Redaction Result.
+type SdpRedactResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Reports whether Sensitive Data Protection redaction was
+	// successfully executed or not.
+	ExecutionState FilterExecutionState `protobuf:"varint,1,opt,name=execution_state,json=executionState,proto3,enum=google.cloud.modelarmor.v1.FilterExecutionState" json:"execution_state,omitempty"`
+	// Output only. Optional messages corresponding to the result.
+	// A message can provide warnings or error details.
+	// For example, if execution state is skipped then this field provides
+	// related reason/explanation.
+	MessageItems []*MessageItem `protobuf:"bytes,2,rep,name=message_items,json=messageItems,proto3" json:"message_items,omitempty"`
+	// Output only. Match state for Sensitive Data Protection Redaction.
+	// Value is MATCH_FOUND if content is redacted.
+	MatchState FilterMatchState `protobuf:"varint,3,opt,name=match_state,json=matchState,proto3,enum=google.cloud.modelarmor.v1.FilterMatchState" json:"match_state,omitempty"`
+	// Output only. The redacted image. The type will be the same as the original
+	// image.
+	RedactedImage []byte `protobuf:"bytes,4,opt,name=redacted_image,json=redactedImage,proto3" json:"redacted_image,omitempty"`
+	// Output only. The findings. This field is populated in the response only
+	// when include_findings in the SDP template is set to true.
+	Findings []*SdpFinding `protobuf:"bytes,5,rep,name=findings,proto3" json:"findings,omitempty"`
+	// The extracted text from the image.
+	ExtractedImageText string `protobuf:"bytes,6,opt,name=extracted_image_text,json=extractedImageText,proto3" json:"extracted_image_text,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *SdpRedactResult) Reset() {
+	*x = SdpRedactResult{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SdpRedactResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SdpRedactResult) ProtoMessage() {}
+
+func (x *SdpRedactResult) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SdpRedactResult.ProtoReflect.Descriptor instead.
+func (*SdpRedactResult) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *SdpRedactResult) GetExecutionState() FilterExecutionState {
+	if x != nil {
+		return x.ExecutionState
+	}
+	return FilterExecutionState_FILTER_EXECUTION_STATE_UNSPECIFIED
+}
+
+func (x *SdpRedactResult) GetMessageItems() []*MessageItem {
+	if x != nil {
+		return x.MessageItems
+	}
+	return nil
+}
+
+func (x *SdpRedactResult) GetMatchState() FilterMatchState {
+	if x != nil {
+		return x.MatchState
+	}
+	return FilterMatchState_FILTER_MATCH_STATE_UNSPECIFIED
+}
+
+func (x *SdpRedactResult) GetRedactedImage() []byte {
+	if x != nil {
+		return x.RedactedImage
+	}
+	return nil
+}
+
+func (x *SdpRedactResult) GetFindings() []*SdpFinding {
+	if x != nil {
+		return x.Findings
+	}
+	return nil
+}
+
+func (x *SdpRedactResult) GetExtractedImageText() string {
+	if x != nil {
+		return x.ExtractedImageText
+	}
+	return ""
+}
+
+// Message defining a list of words or phrases.
+type WordList struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Words or phrases defining the dictionary. The dictionary must
+	// contain at least one phrase and every phrase must contain at least two
+	// characters that are letters or digits.
+	Words         []string `protobuf:"bytes,1,rep,name=words,proto3" json:"words,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WordList) Reset() {
+	*x = WordList{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WordList) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WordList) ProtoMessage() {}
+
+func (x *WordList) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WordList.ProtoReflect.Descriptor instead.
+func (*WordList) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *WordList) GetWords() []string {
+	if x != nil {
+		return x.Words
+	}
+	return nil
+}
+
+// Message defining a custom dictionary of words or phrases for syntactic match.
+//
+// Dictionary words are case-insensitive and all characters other than letters
+// and digits in the unicode [Basic Multilingual
+// Plane](https://en.wikipedia.org/wiki/Plane_%28Unicode%29#Basic_Multilingual_Plane)
+// will be replaced with whitespace when scanning for matches. For example, the
+// dictionary phrase `Sam Johnson` will match all three phrases `sam johnson`,
+// `Sam, Johnson`, and `Sam (Johnson)`. Additionally, the characters
+// surrounding any match must be of a different type than the adjacent
+// characters within the word, so letters must be next to non-letters and
+// digits must be next to non-digits. For example, the dictionary word `jen`
+// will match the first three letters of the text `jen123` but will return no
+// matches for `jennifer`.
+//
+// Dictionary words containing a large number of characters that are not
+// letters or digits may result in unexpected matches because such characters
+// are treated as whitespace. For details about the size limits of dictionaries,
+// see [Quotas and
+// limits](https://docs.cloud.google.com/model-armor/quotas).
+type Dictionary struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Source of the dictionary.
+	//
+	// Types that are valid to be assigned to Source:
+	//
+	//	*Dictionary_WordList
+	Source        isDictionary_Source `protobuf_oneof:"source"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Dictionary) Reset() {
+	*x = Dictionary{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Dictionary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Dictionary) ProtoMessage() {}
+
+func (x *Dictionary) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Dictionary.ProtoReflect.Descriptor instead.
+func (*Dictionary) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *Dictionary) GetSource() isDictionary_Source {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+func (x *Dictionary) GetWordList() *WordList {
+	if x != nil {
+		if x, ok := x.Source.(*Dictionary_WordList); ok {
+			return x.WordList
+		}
+	}
+	return nil
+}
+
+type isDictionary_Source interface {
+	isDictionary_Source()
+}
+
+type Dictionary_WordList struct {
+	// Message defining a list of words or phrases.
+	WordList *WordList `protobuf:"bytes,1,opt,name=word_list,json=wordList,proto3,oneof"`
+}
+
+func (*Dictionary_WordList) isDictionary_Source() {}
+
+// Message defining a custom regular expression.
+type Regex struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The regular expression pattern.
+	Pattern       string `protobuf:"bytes,1,opt,name=pattern,proto3" json:"pattern,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Regex) Reset() {
+	*x = Regex{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Regex) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Regex) ProtoMessage() {}
+
+func (x *Regex) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Regex.ProtoReflect.Descriptor instead.
+func (*Regex) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *Regex) GetPattern() string {
+	if x != nil {
+		return x.Pattern
+	}
+	return ""
+}
+
+// The rule that specifies conditions when filter detections are excluded from
+// results.
+type ExclusionRule struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Exclusion rule types.
+	//
+	// Types that are valid to be assigned to Type:
+	//
+	//	*ExclusionRule_Dictionary
+	//	*ExclusionRule_Regex
+	Type isExclusionRule_Type `protobuf_oneof:"type"`
+	// Optional. Specifies the scope of the input that should be matched against
+	// the exclusion rule. If unspecified, defaults to
+	// MATCHING_SCOPE_PARTIAL_MATCH.
+	MatchingScope *MatchingScope `protobuf:"varint,3,opt,name=matching_scope,json=matchingScope,proto3,enum=google.cloud.modelarmor.v1.MatchingScope,oneof" json:"matching_scope,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExclusionRule) Reset() {
+	*x = ExclusionRule{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExclusionRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExclusionRule) ProtoMessage() {}
+
+func (x *ExclusionRule) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExclusionRule.ProtoReflect.Descriptor instead.
+func (*ExclusionRule) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *ExclusionRule) GetType() isExclusionRule_Type {
+	if x != nil {
+		return x.Type
+	}
+	return nil
+}
+
+func (x *ExclusionRule) GetDictionary() *Dictionary {
+	if x != nil {
+		if x, ok := x.Type.(*ExclusionRule_Dictionary); ok {
+			return x.Dictionary
+		}
+	}
+	return nil
+}
+
+func (x *ExclusionRule) GetRegex() *Regex {
+	if x != nil {
+		if x, ok := x.Type.(*ExclusionRule_Regex); ok {
+			return x.Regex
+		}
+	}
+	return nil
+}
+
+func (x *ExclusionRule) GetMatchingScope() MatchingScope {
+	if x != nil && x.MatchingScope != nil {
+		return *x.MatchingScope
+	}
+	return MatchingScope_MATCHING_SCOPE_UNSPECIFIED
+}
+
+type isExclusionRule_Type interface {
+	isExclusionRule_Type()
+}
+
+type ExclusionRule_Dictionary struct {
+	// Dictionary which defines the rule.
+	Dictionary *Dictionary `protobuf:"bytes,1,opt,name=dictionary,proto3,oneof"`
+}
+
+type ExclusionRule_Regex struct {
+	// Regular expression which defines the rule.
+	Regex *Regex `protobuf:"bytes,2,opt,name=regex,proto3,oneof"`
+}
+
+func (*ExclusionRule_Dictionary) isExclusionRule_Type() {}
+
+func (*ExclusionRule_Regex) isExclusionRule_Type() {}
+
+// A single rule to be applied to filters, specified in `FilterRuleSet`.
+type FilterRule struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Rule types.
+	//
+	// Types that are valid to be assigned to Type:
+	//
+	//	*FilterRule_ExclusionRule
+	Type          isFilterRule_Type `protobuf_oneof:"type"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FilterRule) Reset() {
+	*x = FilterRule{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilterRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilterRule) ProtoMessage() {}
+
+func (x *FilterRule) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilterRule.ProtoReflect.Descriptor instead.
+func (*FilterRule) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *FilterRule) GetType() isFilterRule_Type {
+	if x != nil {
+		return x.Type
+	}
+	return nil
+}
+
+func (x *FilterRule) GetExclusionRule() *ExclusionRule {
+	if x != nil {
+		if x, ok := x.Type.(*FilterRule_ExclusionRule); ok {
+			return x.ExclusionRule
+		}
+	}
+	return nil
+}
+
+type isFilterRule_Type interface {
+	isFilterRule_Type()
+}
+
+type FilterRule_ExclusionRule struct {
+	// Exclusion rule.
+	ExclusionRule *ExclusionRule `protobuf:"bytes,1,opt,name=exclusion_rule,json=exclusionRule,proto3,oneof"`
+}
+
+func (*FilterRule_ExclusionRule) isFilterRule_Type() {}
+
+// A set of rules that modifies the behavior of specific filters based on the
+// rules defined within the set.
+type FilterRuleSet struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. List of filters this rule set is applied to.
+	FilterTypes []RuleFilterType `protobuf:"varint,1,rep,packed,name=filter_types,json=filterTypes,proto3,enum=google.cloud.modelarmor.v1.RuleFilterType" json:"filter_types,omitempty"`
+	// Required. Set of rules to be applied to filterTypes.
+	Rules         []*FilterRule `protobuf:"bytes,2,rep,name=rules,proto3" json:"rules,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FilterRuleSet) Reset() {
+	*x = FilterRuleSet{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilterRuleSet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilterRuleSet) ProtoMessage() {}
+
+func (x *FilterRuleSet) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilterRuleSet.ProtoReflect.Descriptor instead.
+func (*FilterRuleSet) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *FilterRuleSet) GetFilterTypes() []RuleFilterType {
+	if x != nil {
+		return x.FilterTypes
+	}
+	return nil
+}
+
+func (x *FilterRuleSet) GetRules() []*FilterRule {
+	if x != nil {
+		return x.Rules
+	}
+	return nil
+}
+
+// Settings for customizing filter rules.
+type FilterRuleSettings struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. List of rule sets to be applied to filters.
+	RuleSets      []*FilterRuleSet `protobuf:"bytes,1,rep,name=rule_sets,json=ruleSets,proto3" json:"rule_sets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FilterRuleSettings) Reset() {
+	*x = FilterRuleSettings{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilterRuleSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilterRuleSettings) ProtoMessage() {}
+
+func (x *FilterRuleSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilterRuleSettings.ProtoReflect.Descriptor instead.
+func (*FilterRuleSettings) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *FilterRuleSettings) GetRuleSets() []*FilterRuleSet {
+	if x != nil {
+		return x.RuleSets
 	}
 	return nil
 }
@@ -3292,7 +4771,7 @@ type PiAndJailbreakFilterResult struct {
 
 func (x *PiAndJailbreakFilterResult) Reset() {
 	*x = PiAndJailbreakFilterResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[32]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3304,7 +4783,7 @@ func (x *PiAndJailbreakFilterResult) String() string {
 func (*PiAndJailbreakFilterResult) ProtoMessage() {}
 
 func (x *PiAndJailbreakFilterResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[32]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3317,7 +4796,7 @@ func (x *PiAndJailbreakFilterResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiAndJailbreakFilterResult.ProtoReflect.Descriptor instead.
 func (*PiAndJailbreakFilterResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{32}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *PiAndJailbreakFilterResult) GetExecutionState() FilterExecutionState {
@@ -3370,7 +4849,7 @@ type MaliciousUriFilterResult struct {
 
 func (x *MaliciousUriFilterResult) Reset() {
 	*x = MaliciousUriFilterResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[33]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3382,7 +4861,7 @@ func (x *MaliciousUriFilterResult) String() string {
 func (*MaliciousUriFilterResult) ProtoMessage() {}
 
 func (x *MaliciousUriFilterResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[33]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3395,7 +4874,7 @@ func (x *MaliciousUriFilterResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MaliciousUriFilterResult.ProtoReflect.Descriptor instead.
 func (*MaliciousUriFilterResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{33}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *MaliciousUriFilterResult) GetExecutionState() FilterExecutionState {
@@ -3452,7 +4931,7 @@ type VirusScanFilterResult struct {
 
 func (x *VirusScanFilterResult) Reset() {
 	*x = VirusScanFilterResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[34]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3464,7 +4943,7 @@ func (x *VirusScanFilterResult) String() string {
 func (*VirusScanFilterResult) ProtoMessage() {}
 
 func (x *VirusScanFilterResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[34]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3477,7 +4956,7 @@ func (x *VirusScanFilterResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VirusScanFilterResult.ProtoReflect.Descriptor instead.
 func (*VirusScanFilterResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{34}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *VirusScanFilterResult) GetExecutionState() FilterExecutionState {
@@ -3537,7 +5016,7 @@ type VirusDetail struct {
 
 func (x *VirusDetail) Reset() {
 	*x = VirusDetail{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[35]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3549,7 +5028,7 @@ func (x *VirusDetail) String() string {
 func (*VirusDetail) ProtoMessage() {}
 
 func (x *VirusDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[35]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3562,7 +5041,7 @@ func (x *VirusDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VirusDetail.ProtoReflect.Descriptor instead.
 func (*VirusDetail) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{35}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *VirusDetail) GetVendor() string {
@@ -3605,7 +5084,7 @@ type CsamFilterResult struct {
 
 func (x *CsamFilterResult) Reset() {
 	*x = CsamFilterResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[36]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3617,7 +5096,7 @@ func (x *CsamFilterResult) String() string {
 func (*CsamFilterResult) ProtoMessage() {}
 
 func (x *CsamFilterResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[36]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3630,7 +5109,7 @@ func (x *CsamFilterResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CsamFilterResult.ProtoReflect.Descriptor instead.
 func (*CsamFilterResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{36}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *CsamFilterResult) GetExecutionState() FilterExecutionState {
@@ -3667,7 +5146,7 @@ type MessageItem struct {
 
 func (x *MessageItem) Reset() {
 	*x = MessageItem{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[37]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3679,7 +5158,7 @@ func (x *MessageItem) String() string {
 func (*MessageItem) ProtoMessage() {}
 
 func (x *MessageItem) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[37]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3692,7 +5171,7 @@ func (x *MessageItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageItem.ProtoReflect.Descriptor instead.
 func (*MessageItem) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{37}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *MessageItem) GetMessageType() MessageItem_MessageType {
@@ -3724,7 +5203,7 @@ type RangeInfo struct {
 
 func (x *RangeInfo) Reset() {
 	*x = RangeInfo{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[38]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3736,7 +5215,7 @@ func (x *RangeInfo) String() string {
 func (*RangeInfo) ProtoMessage() {}
 
 func (x *RangeInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[38]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3749,7 +5228,7 @@ func (x *RangeInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RangeInfo.ProtoReflect.Descriptor instead.
 func (*RangeInfo) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{38}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *RangeInfo) GetStart() int64 {
@@ -3792,13 +5271,26 @@ type Template_TemplateMetadata struct {
 	EnforcementType Template_TemplateMetadata_EnforcementType `protobuf:"varint,8,opt,name=enforcement_type,json=enforcementType,proto3,enum=google.cloud.modelarmor.v1.Template_TemplateMetadata_EnforcementType" json:"enforcement_type,omitempty"`
 	// Optional. Metadata for multi language detection.
 	MultiLanguageDetection *Template_TemplateMetadata_MultiLanguageDetection `protobuf:"bytes,9,opt,name=multi_language_detection,json=multiLanguageDetection,proto3" json:"multi_language_detection,omitempty"`
+	// Optional. Specifies the configuration for the Filter version to be used.
+	// If this field is populated, it takes precedence over any values set in
+	// the deprecated `filter_version` fields within `RaiFilterSettings`,
+	// `PiAndJailbreakFilterSettings`.
+	FilterVersionSelector *FilterVersionSelector `protobuf:"bytes,10,opt,name=filter_version_selector,json=filterVersionSelector,proto3,oneof" json:"filter_version_selector,omitempty"`
+	// Optional. Specifies the modalities to scan.
+	// If not specified or empty, only text modality will be scanned.
+	Modalities []Modality `protobuf:"varint,11,rep,packed,name=modalities,proto3,enum=google.cloud.modelarmor.v1.Modality" json:"modalities,omitempty"`
+	// Optional. Indicates whether the template is subject to data residency
+	// compliance. If true (default for new templates), the template is subject
+	// to data residency compliance. If false, the template bypasses data
+	// residency compliance checks.
+	DataResidencyCompliant *bool `protobuf:"varint,12,opt,name=data_residency_compliant,json=dataResidencyCompliant,proto3,oneof" json:"data_residency_compliant,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
 
 func (x *Template_TemplateMetadata) Reset() {
 	*x = Template_TemplateMetadata{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[39]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3810,7 +5302,7 @@ func (x *Template_TemplateMetadata) String() string {
 func (*Template_TemplateMetadata) ProtoMessage() {}
 
 func (x *Template_TemplateMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[39]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3823,7 +5315,7 @@ func (x *Template_TemplateMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Template_TemplateMetadata.ProtoReflect.Descriptor instead.
 func (*Template_TemplateMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{0, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{1, 0}
 }
 
 func (x *Template_TemplateMetadata) GetIgnorePartialInvocationFailures() bool {
@@ -3889,6 +5381,27 @@ func (x *Template_TemplateMetadata) GetMultiLanguageDetection() *Template_Templa
 	return nil
 }
 
+func (x *Template_TemplateMetadata) GetFilterVersionSelector() *FilterVersionSelector {
+	if x != nil {
+		return x.FilterVersionSelector
+	}
+	return nil
+}
+
+func (x *Template_TemplateMetadata) GetModalities() []Modality {
+	if x != nil {
+		return x.Modalities
+	}
+	return nil
+}
+
+func (x *Template_TemplateMetadata) GetDataResidencyCompliant() bool {
+	if x != nil && x.DataResidencyCompliant != nil {
+		return *x.DataResidencyCompliant
+	}
+	return false
+}
+
 // Metadata to enable multi language detection via template.
 type Template_TemplateMetadata_MultiLanguageDetection struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3900,7 +5413,7 @@ type Template_TemplateMetadata_MultiLanguageDetection struct {
 
 func (x *Template_TemplateMetadata_MultiLanguageDetection) Reset() {
 	*x = Template_TemplateMetadata_MultiLanguageDetection{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[41]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3912,7 +5425,7 @@ func (x *Template_TemplateMetadata_MultiLanguageDetection) String() string {
 func (*Template_TemplateMetadata_MultiLanguageDetection) ProtoMessage() {}
 
 func (x *Template_TemplateMetadata_MultiLanguageDetection) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[41]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3925,7 +5438,7 @@ func (x *Template_TemplateMetadata_MultiLanguageDetection) ProtoReflect() protor
 
 // Deprecated: Use Template_TemplateMetadata_MultiLanguageDetection.ProtoReflect.Descriptor instead.
 func (*Template_TemplateMetadata_MultiLanguageDetection) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{0, 0, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{1, 0, 0}
 }
 
 func (x *Template_TemplateMetadata_MultiLanguageDetection) GetEnableMultiLanguageDetection() bool {
@@ -3946,7 +5459,7 @@ type FloorSetting_FloorSettingMetadata struct {
 
 func (x *FloorSetting_FloorSettingMetadata) Reset() {
 	*x = FloorSetting_FloorSettingMetadata{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[42]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3958,7 +5471,7 @@ func (x *FloorSetting_FloorSettingMetadata) String() string {
 func (*FloorSetting_FloorSettingMetadata) ProtoMessage() {}
 
 func (x *FloorSetting_FloorSettingMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[42]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3971,7 +5484,7 @@ func (x *FloorSetting_FloorSettingMetadata) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use FloorSetting_FloorSettingMetadata.ProtoReflect.Descriptor instead.
 func (*FloorSetting_FloorSettingMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{1, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{2, 0}
 }
 
 func (x *FloorSetting_FloorSettingMetadata) GetMultiLanguageDetection() *FloorSetting_FloorSettingMetadata_MultiLanguageDetection {
@@ -3992,7 +5505,7 @@ type FloorSetting_FloorSettingMetadata_MultiLanguageDetection struct {
 
 func (x *FloorSetting_FloorSettingMetadata_MultiLanguageDetection) Reset() {
 	*x = FloorSetting_FloorSettingMetadata_MultiLanguageDetection{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[43]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4004,7 +5517,7 @@ func (x *FloorSetting_FloorSettingMetadata_MultiLanguageDetection) String() stri
 func (*FloorSetting_FloorSettingMetadata_MultiLanguageDetection) ProtoMessage() {}
 
 func (x *FloorSetting_FloorSettingMetadata_MultiLanguageDetection) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[43]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4017,7 +5530,7 @@ func (x *FloorSetting_FloorSettingMetadata_MultiLanguageDetection) ProtoReflect(
 
 // Deprecated: Use FloorSetting_FloorSettingMetadata_MultiLanguageDetection.ProtoReflect.Descriptor instead.
 func (*FloorSetting_FloorSettingMetadata_MultiLanguageDetection) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{1, 0, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{2, 0, 0}
 }
 
 func (x *FloorSetting_FloorSettingMetadata_MultiLanguageDetection) GetEnableMultiLanguageDetection() bool {
@@ -4044,7 +5557,7 @@ type RaiFilterSettings_RaiFilter struct {
 
 func (x *RaiFilterSettings_RaiFilter) Reset() {
 	*x = RaiFilterSettings_RaiFilter{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[44]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4056,7 +5569,7 @@ func (x *RaiFilterSettings_RaiFilter) String() string {
 func (*RaiFilterSettings_RaiFilter) ProtoMessage() {}
 
 func (x *RaiFilterSettings_RaiFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[44]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4069,7 +5582,7 @@ func (x *RaiFilterSettings_RaiFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RaiFilterSettings_RaiFilter.ProtoReflect.Descriptor instead.
 func (*RaiFilterSettings_RaiFilter) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{14, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{17, 0}
 }
 
 func (x *RaiFilterSettings_RaiFilter) GetFilterType() RaiFilterType {
@@ -4096,13 +5609,18 @@ type SanitizationResult_SanitizationMetadata struct {
 	// Passthrough field defined in TemplateMetadata to indicate whether to
 	// ignore partial invocation failures.
 	IgnorePartialInvocationFailures bool `protobuf:"varint,3,opt,name=ignore_partial_invocation_failures,json=ignorePartialInvocationFailures,proto3" json:"ignore_partial_invocation_failures,omitempty"`
-	unknownFields                   protoimpl.UnknownFields
-	sizeCache                       protoimpl.SizeCache
+	// Output only. The stream chunk processed by the Sanitization service.
+	StreamChunkProcessed *DataItem `protobuf:"bytes,4,opt,name=stream_chunk_processed,json=streamChunkProcessed,proto3" json:"stream_chunk_processed,omitempty"`
+	// Output only. Provides details about the Filter Version configuration used
+	// to sanitize this request.
+	FilterVersionConfig *FilterVersionConfig `protobuf:"bytes,6,opt,name=filter_version_config,json=filterVersionConfig,proto3" json:"filter_version_config,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *SanitizationResult_SanitizationMetadata) Reset() {
 	*x = SanitizationResult_SanitizationMetadata{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[45]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4114,7 +5632,7 @@ func (x *SanitizationResult_SanitizationMetadata) String() string {
 func (*SanitizationResult_SanitizationMetadata) ProtoMessage() {}
 
 func (x *SanitizationResult_SanitizationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[45]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4127,7 +5645,7 @@ func (x *SanitizationResult_SanitizationMetadata) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use SanitizationResult_SanitizationMetadata.ProtoReflect.Descriptor instead.
 func (*SanitizationResult_SanitizationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{22, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{26, 0}
 }
 
 func (x *SanitizationResult_SanitizationMetadata) GetErrorCode() int64 {
@@ -4151,6 +5669,20 @@ func (x *SanitizationResult_SanitizationMetadata) GetIgnorePartialInvocationFail
 	return false
 }
 
+func (x *SanitizationResult_SanitizationMetadata) GetStreamChunkProcessed() *DataItem {
+	if x != nil {
+		return x.StreamChunkProcessed
+	}
+	return nil
+}
+
+func (x *SanitizationResult_SanitizationMetadata) GetFilterVersionConfig() *FilterVersionConfig {
+	if x != nil {
+		return x.FilterVersionConfig
+	}
+	return nil
+}
+
 // Detailed Filter result for each of the responsible AI Filter Types.
 type RaiFilterResult_RaiFilterTypeResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -4166,7 +5698,7 @@ type RaiFilterResult_RaiFilterTypeResult struct {
 
 func (x *RaiFilterResult_RaiFilterTypeResult) Reset() {
 	*x = RaiFilterResult_RaiFilterTypeResult{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[47]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4178,7 +5710,7 @@ func (x *RaiFilterResult_RaiFilterTypeResult) String() string {
 func (*RaiFilterResult_RaiFilterTypeResult) ProtoMessage() {}
 
 func (x *RaiFilterResult_RaiFilterTypeResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[47]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4191,7 +5723,7 @@ func (x *RaiFilterResult_RaiFilterTypeResult) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use RaiFilterResult_RaiFilterTypeResult.ProtoReflect.Descriptor instead.
 func (*RaiFilterResult_RaiFilterTypeResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{25, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{29, 0}
 }
 
 func (x *RaiFilterResult_RaiFilterTypeResult) GetFilterType() RaiFilterType {
@@ -4215,6 +5747,79 @@ func (x *RaiFilterResult_RaiFilterTypeResult) GetMatchState() FilterMatchState {
 	return FilterMatchState_FILTER_MATCH_STATE_UNSPECIFIED
 }
 
+// Bounding box encompassing a finding within an image.
+type SdpImageFindingLocation_SdpBoundingBox struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Top coordinate of the bounding box. (0,0) is upper left.
+	Top int32 `protobuf:"varint,1,opt,name=top,proto3" json:"top,omitempty"`
+	// Left coordinate of the bounding box. (0,0) is upper left.
+	Left int32 `protobuf:"varint,2,opt,name=left,proto3" json:"left,omitempty"`
+	// Width of the bounding box in pixels.
+	Width int32 `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"`
+	// Height of the bounding box in pixels.
+	Height        int32 `protobuf:"varint,4,opt,name=height,proto3" json:"height,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SdpImageFindingLocation_SdpBoundingBox) Reset() {
+	*x = SdpImageFindingLocation_SdpBoundingBox{}
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SdpImageFindingLocation_SdpBoundingBox) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SdpImageFindingLocation_SdpBoundingBox) ProtoMessage() {}
+
+func (x *SdpImageFindingLocation_SdpBoundingBox) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SdpImageFindingLocation_SdpBoundingBox.ProtoReflect.Descriptor instead.
+func (*SdpImageFindingLocation_SdpBoundingBox) Descriptor() ([]byte, []int) {
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{35, 0}
+}
+
+func (x *SdpImageFindingLocation_SdpBoundingBox) GetTop() int32 {
+	if x != nil {
+		return x.Top
+	}
+	return 0
+}
+
+func (x *SdpImageFindingLocation_SdpBoundingBox) GetLeft() int32 {
+	if x != nil {
+		return x.Left
+	}
+	return 0
+}
+
+func (x *SdpImageFindingLocation_SdpBoundingBox) GetWidth() int32 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *SdpImageFindingLocation_SdpBoundingBox) GetHeight() int32 {
+	if x != nil {
+		return x.Height
+	}
+	return 0
+}
+
 // Location of this Sensitive Data Protection Finding within input content.
 type SdpFinding_SdpFindingLocation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -4222,18 +5827,29 @@ type SdpFinding_SdpFindingLocation struct {
 	// These are relative to the finding's containing element.
 	// Note that when the content is not textual, this references
 	// the UTF-8 encoded textual representation of the content.
+	// Note: Omitted if content is an image.
 	ByteRange *RangeInfo `protobuf:"bytes,1,opt,name=byte_range,json=byteRange,proto3" json:"byte_range,omitempty"`
 	// Unicode character offsets delimiting the finding.
 	// These are relative to the finding's containing element.
 	// Provided when the content is text.
+	// Note: Omitted if content is an image.
 	CodepointRange *RangeInfo `protobuf:"bytes,2,opt,name=codepoint_range,json=codepointRange,proto3" json:"codepoint_range,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// List of nested objects pointing to the precise location of the finding
+	// within an image, file or record.
+	//
+	// For example, a single finding might be detected in two
+	// separate bounding boxes within an image (e.g., if it wraps across
+	// a line or is partially obscured). In such cases, content_locations
+	// would contain two SdpContentLocation entries, each with an
+	// image_finding_location pointing to a different bounding box.
+	ContentLocations []*SdpContentLocation `protobuf:"bytes,3,rep,name=content_locations,json=contentLocations,proto3" json:"content_locations,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *SdpFinding_SdpFindingLocation) Reset() {
 	*x = SdpFinding_SdpFindingLocation{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[49]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4245,7 +5861,7 @@ func (x *SdpFinding_SdpFindingLocation) String() string {
 func (*SdpFinding_SdpFindingLocation) ProtoMessage() {}
 
 func (x *SdpFinding_SdpFindingLocation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[49]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4258,7 +5874,7 @@ func (x *SdpFinding_SdpFindingLocation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SdpFinding_SdpFindingLocation.ProtoReflect.Descriptor instead.
 func (*SdpFinding_SdpFindingLocation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{31, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{37, 0}
 }
 
 func (x *SdpFinding_SdpFindingLocation) GetByteRange() *RangeInfo {
@@ -4271,6 +5887,13 @@ func (x *SdpFinding_SdpFindingLocation) GetByteRange() *RangeInfo {
 func (x *SdpFinding_SdpFindingLocation) GetCodepointRange() *RangeInfo {
 	if x != nil {
 		return x.CodepointRange
+	}
+	return nil
+}
+
+func (x *SdpFinding_SdpFindingLocation) GetContentLocations() []*SdpContentLocation {
+	if x != nil {
+		return x.ContentLocations
 	}
 	return nil
 }
@@ -4291,7 +5914,7 @@ type MaliciousUriFilterResult_MaliciousUriMatchedItem struct {
 
 func (x *MaliciousUriFilterResult_MaliciousUriMatchedItem) Reset() {
 	*x = MaliciousUriFilterResult_MaliciousUriMatchedItem{}
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[50]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4303,7 +5926,7 @@ func (x *MaliciousUriFilterResult_MaliciousUriMatchedItem) String() string {
 func (*MaliciousUriFilterResult_MaliciousUriMatchedItem) ProtoMessage() {}
 
 func (x *MaliciousUriFilterResult_MaliciousUriMatchedItem) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[50]
+	mi := &file_google_cloud_modelarmor_v1_service_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4316,7 +5939,7 @@ func (x *MaliciousUriFilterResult_MaliciousUriMatchedItem) ProtoReflect() protor
 
 // Deprecated: Use MaliciousUriFilterResult_MaliciousUriMatchedItem.ProtoReflect.Descriptor instead.
 func (*MaliciousUriFilterResult_MaliciousUriMatchedItem) Descriptor() ([]byte, []int) {
-	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{33, 0}
+	return file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP(), []int{47, 0}
 }
 
 func (x *MaliciousUriFilterResult_MaliciousUriMatchedItem) GetUri() string {
@@ -4337,172 +5960,216 @@ var File_google_cloud_modelarmor_v1_service_proto protoreflect.FileDescriptor
 
 const file_google_cloud_modelarmor_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"(google/cloud/modelarmor/v1/service.proto\x12\x1agoogle.cloud.modelarmor.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe2\f\n" +
-	"\bTemplate\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12M\n" +
-	"\x06labels\x18\x04 \x03(\v20.google.cloud.modelarmor.v1.Template.LabelsEntryB\x03\xe0A\x01R\x06labels\x12R\n" +
-	"\rfilter_config\x18\x05 \x01(\v2(.google.cloud.modelarmor.v1.FilterConfigB\x03\xe0A\x02R\ffilterConfig\x12g\n" +
-	"\x11template_metadata\x18\x06 \x01(\v25.google.cloud.modelarmor.v1.Template.TemplateMetadataB\x03\xe0A\x01R\x10templateMetadata\x1a\xf5\a\n" +
-	"\x10TemplateMetadata\x12P\n" +
-	"\"ignore_partial_invocation_failures\x18\x01 \x01(\bB\x03\xe0A\x01R\x1fignorePartialInvocationFailures\x12I\n" +
-	"\x1fcustom_prompt_safety_error_code\x18\x02 \x01(\x05B\x03\xe0A\x01R\x1bcustomPromptSafetyErrorCode\x12O\n" +
-	"\"custom_prompt_safety_error_message\x18\x03 \x01(\tB\x03\xe0A\x01R\x1ecustomPromptSafetyErrorMessage\x12T\n" +
-	"%custom_llm_response_safety_error_code\x18\x04 \x01(\x05B\x03\xe0A\x01R customLlmResponseSafetyErrorCode\x12Z\n" +
-	"(custom_llm_response_safety_error_message\x18\x05 \x01(\tB\x03\xe0A\x01R#customLlmResponseSafetyErrorMessage\x12;\n" +
-	"\x17log_template_operations\x18\x06 \x01(\bB\x03\xe0A\x01R\x15logTemplateOperations\x12;\n" +
-	"\x17log_sanitize_operations\x18\a \x01(\bB\x03\xe0A\x01R\x15logSanitizeOperations\x12u\n" +
-	"\x10enforcement_type\x18\b \x01(\x0e2E.google.cloud.modelarmor.v1.Template.TemplateMetadata.EnforcementTypeB\x03\xe0A\x01R\x0fenforcementType\x12\x8b\x01\n" +
-	"\x18multi_language_detection\x18\t \x01(\v2L.google.cloud.modelarmor.v1.Template.TemplateMetadata.MultiLanguageDetectionB\x03\xe0A\x01R\x16multiLanguageDetection\x1ad\n" +
-	"\x16MultiLanguageDetection\x12J\n" +
-	"\x1fenable_multi_language_detection\x18\x01 \x01(\bB\x03\xe0A\x02R\x1cenableMultiLanguageDetection\"\\\n" +
+	"(google/cloud/modelarmor/v1/service.proto\x12\x1agoogle.cloud.modelarmor.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\"\x8b\x01\n" +
+	"\x15FilterVersionSelector\x12\x1a\n" +
+	"\aversion\x18\x01 \x01(\tH\x00R\aversion\x12F\n" +
+	"\x05alias\x18\x02 \x01(\x0e2..google.cloud.modelarmor.v1.FilterVersionAliasH\x00R\x05aliasB\x0e\n" +
+	"\fversion_spec\"\xb2\x0f\n" +
+	"\bTemplate\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12N\n" +
+	"\x06labels\x18\x04 \x03(\v20.google.cloud.modelarmor.v1.Template.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12S\n" +
+	"\rfilter_config\x18\x05 \x01(\v2(.google.cloud.modelarmor.v1.FilterConfigB\x04\xe2A\x01\x02R\ffilterConfig\x12h\n" +
+	"\x11template_metadata\x18\x06 \x01(\v25.google.cloud.modelarmor.v1.Template.TemplateMetadataB\x04\xe2A\x01\x01R\x10templateMetadata\x1a\xbf\n" +
+	"\n" +
+	"\x10TemplateMetadata\x12Q\n" +
+	"\"ignore_partial_invocation_failures\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\x1fignorePartialInvocationFailures\x12J\n" +
+	"\x1fcustom_prompt_safety_error_code\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\x1bcustomPromptSafetyErrorCode\x12P\n" +
+	"\"custom_prompt_safety_error_message\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x1ecustomPromptSafetyErrorMessage\x12U\n" +
+	"%custom_llm_response_safety_error_code\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R customLlmResponseSafetyErrorCode\x12[\n" +
+	"(custom_llm_response_safety_error_message\x18\x05 \x01(\tB\x04\xe2A\x01\x01R#customLlmResponseSafetyErrorMessage\x12<\n" +
+	"\x17log_template_operations\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\x15logTemplateOperations\x12<\n" +
+	"\x17log_sanitize_operations\x18\a \x01(\bB\x04\xe2A\x01\x01R\x15logSanitizeOperations\x12v\n" +
+	"\x10enforcement_type\x18\b \x01(\x0e2E.google.cloud.modelarmor.v1.Template.TemplateMetadata.EnforcementTypeB\x04\xe2A\x01\x01R\x0fenforcementType\x12\x8c\x01\n" +
+	"\x18multi_language_detection\x18\t \x01(\v2L.google.cloud.modelarmor.v1.Template.TemplateMetadata.MultiLanguageDetectionB\x04\xe2A\x01\x01R\x16multiLanguageDetection\x12t\n" +
+	"\x17filter_version_selector\x18\n" +
+	" \x01(\v21.google.cloud.modelarmor.v1.FilterVersionSelectorB\x04\xe2A\x01\x01H\x00R\x15filterVersionSelector\x88\x01\x01\x12J\n" +
+	"\n" +
+	"modalities\x18\v \x03(\x0e2$.google.cloud.modelarmor.v1.ModalityB\x04\xe2A\x01\x01R\n" +
+	"modalities\x12C\n" +
+	"\x18data_residency_compliant\x18\f \x01(\bB\x04\xe2A\x01\x01H\x01R\x16dataResidencyCompliant\x88\x01\x01\x1ae\n" +
+	"\x16MultiLanguageDetection\x12K\n" +
+	"\x1fenable_multi_language_detection\x18\x01 \x01(\bB\x04\xe2A\x01\x02R\x1cenableMultiLanguageDetection\"\\\n" +
 	"\x0fEnforcementType\x12 \n" +
 	"\x1cENFORCEMENT_TYPE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fINSPECT_ONLY\x10\x01\x12\x15\n" +
-	"\x11INSPECT_AND_BLOCK\x10\x02\x1a9\n" +
+	"\x11INSPECT_AND_BLOCK\x10\x02B\x1a\n" +
+	"\x18_filter_version_selectorB\x1b\n" +
+	"\x19_data_residency_compliant\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:z\xeaAw\n" +
-	"\"modelarmor.googleapis.com/Template\x12<projects/{project}/locations/{location}/templates/{template}*\ttemplates2\btemplate\"\xcf\n" +
-	"\n" +
-	"\fFloorSetting\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12R\n" +
-	"\rfilter_config\x18\x04 \x01(\v2(.google.cloud.modelarmor.v1.FilterConfigB\x03\xe0A\x02R\ffilterConfig\x12Q\n" +
-	" enable_floor_setting_enforcement\x18\x05 \x01(\bB\x03\xe0A\x01H\x00R\x1denableFloorSettingEnforcement\x88\x01\x01\x12p\n" +
-	"\x13integrated_services\x18\x06 \x03(\x0e2:.google.cloud.modelarmor.v1.FloorSetting.IntegratedServiceB\x03\xe0A\x01R\x12integratedServices\x12w\n" +
-	"\x19ai_platform_floor_setting\x18\a \x01(\v22.google.cloud.modelarmor.v1.AiPlatformFloorSettingB\x03\xe0A\x01H\x01R\x16aiPlatformFloorSetting\x88\x01\x01\x12x\n" +
-	"\x16floor_setting_metadata\x18\b \x01(\v2=.google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadataB\x03\xe0A\x01R\x14floorSettingMetadata\x1a\x92\x02\n" +
-	"\x14FloorSettingMetadata\x12\x93\x01\n" +
-	"\x18multi_language_detection\x18\x01 \x01(\v2T.google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata.MultiLanguageDetectionB\x03\xe0A\x01R\x16multiLanguageDetection\x1ad\n" +
-	"\x16MultiLanguageDetection\x12J\n" +
-	"\x1fenable_multi_language_detection\x18\x01 \x01(\bB\x03\xe0A\x02R\x1cenableMultiLanguageDetection\"H\n" +
+	"\"modelarmor.googleapis.com/Template\x12<projects/{project}/locations/{location}/templates/{template}*\ttemplates2\btemplate\"\x99\f\n" +
+	"\fFloorSetting\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12S\n" +
+	"\rfilter_config\x18\x04 \x01(\v2(.google.cloud.modelarmor.v1.FilterConfigB\x04\xe2A\x01\x02R\ffilterConfig\x12R\n" +
+	" enable_floor_setting_enforcement\x18\x05 \x01(\bB\x04\xe2A\x01\x01H\x00R\x1denableFloorSettingEnforcement\x88\x01\x01\x12q\n" +
+	"\x13integrated_services\x18\x06 \x03(\x0e2:.google.cloud.modelarmor.v1.FloorSetting.IntegratedServiceB\x04\xe2A\x01\x01R\x12integratedServices\x12x\n" +
+	"\x19ai_platform_floor_setting\x18\a \x01(\v22.google.cloud.modelarmor.v1.AiPlatformFloorSettingB\x04\xe2A\x01\x01H\x01R\x16aiPlatformFloorSetting\x88\x01\x01\x12y\n" +
+	"\x16floor_setting_metadata\x18\b \x01(\v2=.google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadataB\x04\xe2A\x01\x01R\x14floorSettingMetadata\x12\x82\x01\n" +
+	"\x1fgoogle_mcp_server_floor_setting\x18\t \x01(\v21.google.cloud.modelarmor.v1.McpServerFloorSettingB\x04\xe2A\x01\x01H\x02R\x1bgoogleMcpServerFloorSetting\x88\x01\x01\x1a\x94\x02\n" +
+	"\x14FloorSettingMetadata\x12\x94\x01\n" +
+	"\x18multi_language_detection\x18\x01 \x01(\v2T.google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata.MultiLanguageDetectionB\x04\xe2A\x01\x01R\x16multiLanguageDetection\x1ae\n" +
+	"\x16MultiLanguageDetection\x12K\n" +
+	"\x1fenable_multi_language_detection\x18\x01 \x01(\bB\x04\xe2A\x01\x02R\x1cenableMultiLanguageDetection\"_\n" +
 	"\x11IntegratedService\x12\"\n" +
 	"\x1eINTEGRATED_SERVICE_UNSPECIFIED\x10\x00\x12\x0f\n" +
-	"\vAI_PLATFORM\x10\x01:\xf3\x01\xeaA\xef\x01\n" +
+	"\vAI_PLATFORM\x10\x01\x12\x15\n" +
+	"\x11GOOGLE_MCP_SERVER\x10\x02:\xf3\x01\xeaA\xef\x01\n" +
 	"&modelarmor.googleapis.com/FloorSetting\x124projects/{project}/locations/{location}/floorSetting\x122folders/{folder}/locations/{location}/floorSetting\x12>organizations/{organization}/locations/{location}/floorSetting*\rfloorSettings2\ffloorSettingB#\n" +
 	"!_enable_floor_setting_enforcementB\x1c\n" +
-	"\x1a_ai_platform_floor_setting\"\xc0\x01\n" +
-	"\x16AiPlatformFloorSetting\x12(\n" +
-	"\finspect_only\x18\x01 \x01(\bB\x03\xe0A\x01H\x00R\vinspectOnly\x121\n" +
-	"\x11inspect_and_block\x18\x02 \x01(\bB\x03\xe0A\x01H\x00R\x0finspectAndBlock\x125\n" +
-	"\x14enable_cloud_logging\x18\x03 \x01(\bB\x03\xe0A\x01R\x12enableCloudLoggingB\x12\n" +
-	"\x10enforcement_type\"\xdd\x01\n" +
-	"\x14ListTemplatesRequest\x12B\n" +
-	"\x06parent\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\x12\"modelarmor.googleapis.com/TemplateR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x1a_ai_platform_floor_settingB\"\n" +
+	" _google_mcp_server_floor_setting\"\xc2\x01\n" +
+	"\x15McpServerFloorSetting\x12)\n" +
+	"\finspect_only\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R\vinspectOnly\x122\n" +
+	"\x11inspect_and_block\x18\x02 \x01(\bB\x04\xe2A\x01\x01H\x00R\x0finspectAndBlock\x126\n" +
+	"\x14enable_cloud_logging\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x12enableCloudLoggingB\x12\n" +
+	"\x10enforcement_type\"\xc3\x01\n" +
+	"\x16AiPlatformFloorSetting\x12)\n" +
+	"\finspect_only\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R\vinspectOnly\x122\n" +
+	"\x11inspect_and_block\x18\x02 \x01(\bB\x04\xe2A\x01\x01H\x00R\x0finspectAndBlock\x126\n" +
+	"\x14enable_cloud_logging\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x12enableCloudLoggingB\x12\n" +
+	"\x10enforcement_type\"\xe2\x01\n" +
+	"\x14ListTemplatesRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"modelarmor.googleapis.com/TemplateR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xa5\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xa5\x01\n" +
 	"\x15ListTemplatesResponse\x12B\n" +
 	"\ttemplates\x18\x01 \x03(\v2$.google.cloud.modelarmor.v1.TemplateR\ttemplates\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"T\n" +
-	"\x12GetTemplateRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"modelarmor.googleapis.com/TemplateR\x04name\"\xf4\x01\n" +
-	"\x15CreateTemplateRequest\x12B\n" +
-	"\x06parent\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\x12\"modelarmor.googleapis.com/TemplateR\x06parent\x12$\n" +
-	"\vtemplate_id\x18\x02 \x01(\tB\x03\xe0A\x02R\n" +
-	"templateId\x12E\n" +
-	"\btemplate\x18\x03 \x01(\v2$.google.cloud.modelarmor.v1.TemplateB\x03\xe0A\x02R\btemplate\x12*\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"U\n" +
+	"\x12GetTemplateRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"modelarmor.googleapis.com/TemplateR\x04name\"\xf8\x01\n" +
+	"\x15CreateTemplateRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"modelarmor.googleapis.com/TemplateR\x06parent\x12%\n" +
+	"\vtemplate_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"templateId\x12F\n" +
+	"\btemplate\x18\x03 \x01(\v2$.google.cloud.modelarmor.v1.TemplateB\x04\xe2A\x01\x02R\btemplate\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xcc\x01\n" +
-	"\x15UpdateTemplateRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12E\n" +
-	"\btemplate\x18\x02 \x01(\v2$.google.cloud.modelarmor.v1.TemplateB\x03\xe0A\x02R\btemplate\x12*\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xcf\x01\n" +
+	"\x15UpdateTemplateRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12F\n" +
+	"\btemplate\x18\x02 \x01(\v2$.google.cloud.modelarmor.v1.TemplateB\x04\xe2A\x01\x02R\btemplate\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x83\x01\n" +
-	"\x15DeleteTemplateRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"modelarmor.googleapis.com/TemplateR\x04name\x12*\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x85\x01\n" +
+	"\x15DeleteTemplateRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"modelarmor.googleapis.com/TemplateR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\\\n" +
-	"\x16GetFloorSettingRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&modelarmor.googleapis.com/FloorSettingR\x04name\"\xb1\x01\n" +
-	"\x19UpdateFloorSettingRequest\x12R\n" +
-	"\rfloor_setting\x18\x01 \x01(\v2(.google.cloud.modelarmor.v1.FloorSettingB\x03\xe0A\x02R\ffloorSetting\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\"\xc4\x03\n" +
-	"\fFilterConfig\x12U\n" +
-	"\frai_settings\x18\x01 \x01(\v2-.google.cloud.modelarmor.v1.RaiFilterSettingsB\x03\xe0A\x01R\vraiSettings\x12U\n" +
-	"\fsdp_settings\x18\x02 \x01(\v2-.google.cloud.modelarmor.v1.SdpFilterSettingsB\x03\xe0A\x01R\vsdpSettings\x12\x85\x01\n" +
-	" pi_and_jailbreak_filter_settings\x18\x03 \x01(\v28.google.cloud.modelarmor.v1.PiAndJailbreakFilterSettingsB\x03\xe0A\x01R\x1cpiAndJailbreakFilterSettings\x12~\n" +
-	"\x1dmalicious_uri_filter_settings\x18\x04 \x01(\v26.google.cloud.modelarmor.v1.MaliciousUriFilterSettingsB\x03\xe0A\x01R\x1amaliciousUriFilterSettings\"\x86\x03\n" +
-	"\x1cPiAndJailbreakFilterSettings\x12\x8c\x01\n" +
-	"\x12filter_enforcement\x18\x01 \x01(\x0e2X.google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.PiAndJailbreakFilterEnforcementB\x03\xe0A\x01R\x11filterEnforcement\x12d\n" +
-	"\x10confidence_level\x18\x03 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelB\x03\xe0A\x01R\x0fconfidenceLevel\"q\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"]\n" +
+	"\x16GetFloorSettingRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&modelarmor.googleapis.com/FloorSettingR\x04name\"\xb3\x01\n" +
+	"\x19UpdateFloorSettingRequest\x12S\n" +
+	"\rfloor_setting\x18\x01 \x01(\v2(.google.cloud.modelarmor.v1.FloorSettingB\x04\xe2A\x01\x02R\ffloorSetting\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"\x98\x05\n" +
+	"\fFilterConfig\x12V\n" +
+	"\frai_settings\x18\x01 \x01(\v2-.google.cloud.modelarmor.v1.RaiFilterSettingsB\x04\xe2A\x01\x01R\vraiSettings\x12V\n" +
+	"\fsdp_settings\x18\x02 \x01(\v2-.google.cloud.modelarmor.v1.SdpFilterSettingsB\x04\xe2A\x01\x01R\vsdpSettings\x12\x86\x01\n" +
+	" pi_and_jailbreak_filter_settings\x18\x03 \x01(\v28.google.cloud.modelarmor.v1.PiAndJailbreakFilterSettingsB\x04\xe2A\x01\x01R\x1cpiAndJailbreakFilterSettings\x12\x7f\n" +
+	"\x1dmalicious_uri_filter_settings\x18\x04 \x01(\v26.google.cloud.modelarmor.v1.MaliciousUriFilterSettingsB\x04\xe2A\x01\x01R\x1amaliciousUriFilterSettings\x12f\n" +
+	"\x14filter_rule_settings\x18\a \x01(\v2..google.cloud.modelarmor.v1.FilterRuleSettingsB\x04\xe2A\x01\x01R\x12filterRuleSettings\x12f\n" +
+	"\x14csam_filter_settings\x18\t \x01(\v2..google.cloud.modelarmor.v1.CsamFilterSettingsB\x04\xe2A\x01\x01R\x12csamFilterSettings\"\xd3\x02\n" +
+	"\x12CsamFilterSettings\x12y\n" +
+	"\x12filter_enforcement\x18\x01 \x01(\x0e2D.google.cloud.modelarmor.v1.CsamFilterSettings.CsamFilterEnforcementB\x04\xe2A\x01\x01R\x11filterEnforcement\x12e\n" +
+	"\x10confidence_level\x18\x02 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelB\x04\xe2A\x01\x01R\x0fconfidenceLevel\"[\n" +
+	"\x15CsamFilterEnforcement\x12'\n" +
+	"#CSAM_FILTER_ENFORCEMENT_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aENABLED\x10\x01\x12\f\n" +
+	"\bDISABLED\x10\x02\"\x88\x03\n" +
+	"\x1cPiAndJailbreakFilterSettings\x12\x8d\x01\n" +
+	"\x12filter_enforcement\x18\x01 \x01(\x0e2X.google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.PiAndJailbreakFilterEnforcementB\x04\xe2A\x01\x01R\x11filterEnforcement\x12e\n" +
+	"\x10confidence_level\x18\x03 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelB\x04\xe2A\x01\x01R\x0fconfidenceLevel\"q\n" +
 	"\x1fPiAndJailbreakFilterEnforcement\x123\n" +
 	"/PI_AND_JAILBREAK_FILTER_ENFORCEMENT_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aENABLED\x10\x01\x12\f\n" +
-	"\bDISABLED\x10\x02\"\x95\x02\n" +
-	"\x1aMaliciousUriFilterSettings\x12\x88\x01\n" +
-	"\x12filter_enforcement\x18\x01 \x01(\x0e2T.google.cloud.modelarmor.v1.MaliciousUriFilterSettings.MaliciousUriFilterEnforcementB\x03\xe0A\x01R\x11filterEnforcement\"l\n" +
+	"\bDISABLED\x10\x02\"\x96\x02\n" +
+	"\x1aMaliciousUriFilterSettings\x12\x89\x01\n" +
+	"\x12filter_enforcement\x18\x01 \x01(\x0e2T.google.cloud.modelarmor.v1.MaliciousUriFilterSettings.MaliciousUriFilterEnforcementB\x04\xe2A\x01\x01R\x11filterEnforcement\"l\n" +
 	"\x1dMaliciousUriFilterEnforcement\x120\n" +
 	",MALICIOUS_URI_FILTER_ENFORCEMENT_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aENABLED\x10\x01\x12\f\n" +
-	"\bDISABLED\x10\x02\"\xb7\x02\n" +
-	"\x11RaiFilterSettings\x12]\n" +
-	"\vrai_filters\x18\x01 \x03(\v27.google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilterB\x03\xe0A\x02R\n" +
-	"raiFilters\x1a\xc2\x01\n" +
-	"\tRaiFilter\x12O\n" +
-	"\vfilter_type\x18\x01 \x01(\x0e2).google.cloud.modelarmor.v1.RaiFilterTypeB\x03\xe0A\x02R\n" +
-	"filterType\x12d\n" +
-	"\x10confidence_level\x18\x02 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelB\x03\xe0A\x01R\x0fconfidenceLevel\"\xdd\x01\n" +
-	"\x11SdpFilterSettings\x12T\n" +
-	"\fbasic_config\x18\x01 \x01(\v2*.google.cloud.modelarmor.v1.SdpBasicConfigB\x03\xe0A\x01H\x00R\vbasicConfig\x12]\n" +
-	"\x0fadvanced_config\x18\x02 \x01(\v2-.google.cloud.modelarmor.v1.SdpAdvancedConfigB\x03\xe0A\x01H\x00R\x0eadvancedConfigB\x13\n" +
-	"\x11sdp_configuration\"\xf0\x01\n" +
-	"\x0eSdpBasicConfig\x12x\n" +
-	"\x12filter_enforcement\x18\x03 \x01(\x0e2D.google.cloud.modelarmor.v1.SdpBasicConfig.SdpBasicConfigEnforcementB\x03\xe0A\x01R\x11filterEnforcement\"d\n" +
+	"\bDISABLED\x10\x02\"\xba\x02\n" +
+	"\x11RaiFilterSettings\x12^\n" +
+	"\vrai_filters\x18\x01 \x03(\v27.google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilterB\x04\xe2A\x01\x02R\n" +
+	"raiFilters\x1a\xc4\x01\n" +
+	"\tRaiFilter\x12P\n" +
+	"\vfilter_type\x18\x01 \x01(\x0e2).google.cloud.modelarmor.v1.RaiFilterTypeB\x04\xe2A\x01\x02R\n" +
+	"filterType\x12e\n" +
+	"\x10confidence_level\x18\x02 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelB\x04\xe2A\x01\x01R\x0fconfidenceLevel\"\xdf\x01\n" +
+	"\x11SdpFilterSettings\x12U\n" +
+	"\fbasic_config\x18\x01 \x01(\v2*.google.cloud.modelarmor.v1.SdpBasicConfigB\x04\xe2A\x01\x01H\x00R\vbasicConfig\x12^\n" +
+	"\x0fadvanced_config\x18\x02 \x01(\v2-.google.cloud.modelarmor.v1.SdpAdvancedConfigB\x04\xe2A\x01\x01H\x00R\x0eadvancedConfigB\x13\n" +
+	"\x11sdp_configuration\"\xf1\x01\n" +
+	"\x0eSdpBasicConfig\x12y\n" +
+	"\x12filter_enforcement\x18\x03 \x01(\x0e2D.google.cloud.modelarmor.v1.SdpBasicConfig.SdpBasicConfigEnforcementB\x04\xe2A\x01\x01R\x11filterEnforcement\"d\n" +
 	"\x19SdpBasicConfigEnforcement\x12,\n" +
 	"(SDP_BASIC_CONFIG_ENFORCEMENT_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aENABLED\x10\x01\x12\f\n" +
-	"\bDISABLED\x10\x02\"y\n" +
-	"\x11SdpAdvancedConfig\x12.\n" +
-	"\x10inspect_template\x18\x01 \x01(\tB\x03\xe0A\x01R\x0finspectTemplate\x124\n" +
-	"\x13deidentify_template\x18\x02 \x01(\tB\x03\xe0A\x01R\x12deidentifyTemplate\"\xbd\x02\n" +
-	"\x19SanitizeUserPromptRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"modelarmor.googleapis.com/TemplateR\x04name\x12S\n" +
-	"\x10user_prompt_data\x18\x02 \x01(\v2$.google.cloud.modelarmor.v1.DataItemB\x03\xe0A\x02R\x0euserPromptData\x12\x8a\x01\n" +
-	"!multi_language_detection_metadata\x18\x06 \x01(\v2:.google.cloud.modelarmor.v1.MultiLanguageDetectionMetadataB\x03\xe0A\x01R\x1emultiLanguageDetectionMetadata\"\xec\x02\n" +
-	"\x1cSanitizeModelResponseRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"modelarmor.googleapis.com/TemplateR\x04name\x12Y\n" +
-	"\x13model_response_data\x18\x02 \x01(\v2$.google.cloud.modelarmor.v1.DataItemB\x03\xe0A\x02R\x11modelResponseData\x12$\n" +
-	"\vuser_prompt\x18\x04 \x01(\tB\x03\xe0A\x01R\n" +
-	"userPrompt\x12\x8a\x01\n" +
-	"!multi_language_detection_metadata\x18\a \x01(\v2:.google.cloud.modelarmor.v1.MultiLanguageDetectionMetadataB\x03\xe0A\x01R\x1emultiLanguageDetectionMetadata\"\x82\x01\n" +
-	"\x1aSanitizeUserPromptResponse\x12d\n" +
-	"\x13sanitization_result\x18\x01 \x01(\v2..google.cloud.modelarmor.v1.SanitizationResultB\x03\xe0A\x03R\x12sanitizationResult\"\x85\x01\n" +
-	"\x1dSanitizeModelResponseResponse\x12d\n" +
-	"\x13sanitization_result\x18\x01 \x01(\v2..google.cloud.modelarmor.v1.SanitizationResultB\x03\xe0A\x03R\x12sanitizationResult\"\xd9\x05\n" +
-	"\x12SanitizationResult\x12_\n" +
-	"\x12filter_match_state\x18\x01 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\x10filterMatchState\x12m\n" +
-	"\x0efilter_results\x18\x02 \x03(\v2A.google.cloud.modelarmor.v1.SanitizationResult.FilterResultsEntryB\x03\xe0A\x03R\rfilterResults\x12^\n" +
-	"\x11invocation_result\x18\x04 \x01(\x0e2,.google.cloud.modelarmor.v1.InvocationResultB\x03\xe0A\x03R\x10invocationResult\x12}\n" +
-	"\x15sanitization_metadata\x18\x03 \x01(\v2C.google.cloud.modelarmor.v1.SanitizationResult.SanitizationMetadataB\x03\xe0A\x03R\x14sanitizationMetadata\x1a\xa7\x01\n" +
+	"\bDISABLED\x10\x02\"{\n" +
+	"\x11SdpAdvancedConfig\x12/\n" +
+	"\x10inspect_template\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0finspectTemplate\x125\n" +
+	"\x13deidentify_template\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x12deidentifyTemplate\"\xb0\x03\n" +
+	"\x19SanitizeUserPromptRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"modelarmor.googleapis.com/TemplateR\x04name\x12T\n" +
+	"\x10user_prompt_data\x18\x02 \x01(\v2$.google.cloud.modelarmor.v1.DataItemB\x04\xe2A\x01\x02R\x0euserPromptData\x12\x8b\x01\n" +
+	"!multi_language_detection_metadata\x18\x06 \x01(\v2:.google.cloud.modelarmor.v1.MultiLanguageDetectionMetadataB\x04\xe2A\x01\x01R\x1emultiLanguageDetectionMetadata\x12[\n" +
+	"\x0estreaming_mode\x18\a \x01(\x0e2).google.cloud.modelarmor.v1.StreamingModeB\x04\xe2A\x01\x01H\x00R\rstreamingMode\x88\x01\x01B\x11\n" +
+	"\x0f_streaming_mode\"\xe0\x03\n" +
+	"\x1cSanitizeModelResponseRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"modelarmor.googleapis.com/TemplateR\x04name\x12Z\n" +
+	"\x13model_response_data\x18\x02 \x01(\v2$.google.cloud.modelarmor.v1.DataItemB\x04\xe2A\x01\x02R\x11modelResponseData\x12%\n" +
+	"\vuser_prompt\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"userPrompt\x12\x8b\x01\n" +
+	"!multi_language_detection_metadata\x18\a \x01(\v2:.google.cloud.modelarmor.v1.MultiLanguageDetectionMetadataB\x04\xe2A\x01\x01R\x1emultiLanguageDetectionMetadata\x12[\n" +
+	"\x0estreaming_mode\x18\b \x01(\x0e2).google.cloud.modelarmor.v1.StreamingModeB\x04\xe2A\x01\x01H\x00R\rstreamingMode\x88\x01\x01B\x11\n" +
+	"\x0f_streaming_mode\"\x83\x01\n" +
+	"\x1aSanitizeUserPromptResponse\x12e\n" +
+	"\x13sanitization_result\x18\x01 \x01(\v2..google.cloud.modelarmor.v1.SanitizationResultB\x04\xe2A\x01\x03R\x12sanitizationResult\"\x86\x01\n" +
+	"\x1dSanitizeModelResponseResponse\x12e\n" +
+	"\x13sanitization_result\x18\x01 \x01(\v2..google.cloud.modelarmor.v1.SanitizationResultB\x04\xe2A\x01\x03R\x12sanitizationResult\"\xe9\x03\n" +
+	"\x13FilterVersionConfig\x12+\n" +
+	"\x0efilter_version\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\rfilterVersion\x12k\n" +
+	"\x14filter_version_alias\x18\x02 \x01(\x0e2..google.cloud.modelarmor.v1.FilterVersionAliasB\x04\xe2A\x01\x03H\x00R\x12filterVersionAlias\x88\x01\x01\x12?\n" +
+	"\frelease_date\x18\x03 \x01(\v2\x11.google.type.DateB\x04\xe2A\x01\x03H\x01R\vreleaseDate\x88\x01\x01\x12Z\n" +
+	"\x1aprojected_deprecation_date\x18\x04 \x01(\v2\x11.google.type.DateB\x04\xe2A\x01\x03H\x02R\x18projectedDeprecationDate\x88\x01\x01\x12R\n" +
+	"\rmessage_items\x18\x05 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemB\x04\xe2A\x01\x03R\fmessageItemsB\x17\n" +
+	"\x15_filter_version_aliasB\x0f\n" +
+	"\r_release_dateB\x1d\n" +
+	"\x1b_projected_deprecation_date\"\xaa\a\n" +
+	"\x12SanitizationResult\x12`\n" +
+	"\x12filter_match_state\x18\x01 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\x10filterMatchState\x12n\n" +
+	"\x0efilter_results\x18\x02 \x03(\v2A.google.cloud.modelarmor.v1.SanitizationResult.FilterResultsEntryB\x04\xe2A\x01\x03R\rfilterResults\x12_\n" +
+	"\x11invocation_result\x18\x04 \x01(\x0e2,.google.cloud.modelarmor.v1.InvocationResultB\x04\xe2A\x01\x03R\x10invocationResult\x12~\n" +
+	"\x15sanitization_metadata\x18\x03 \x01(\v2C.google.cloud.modelarmor.v1.SanitizationResult.SanitizationMetadataB\x04\xe2A\x01\x03R\x14sanitizationMetadata\x1a\xf4\x02\n" +
 	"\x14SanitizationMetadata\x12\x1d\n" +
 	"\n" +
 	"error_code\x18\x01 \x01(\x03R\terrorCode\x12#\n" +
 	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\x12K\n" +
-	"\"ignore_partial_invocation_failures\x18\x03 \x01(\bR\x1fignorePartialInvocationFailures\x1aj\n" +
+	"\"ignore_partial_invocation_failures\x18\x03 \x01(\bR\x1fignorePartialInvocationFailures\x12`\n" +
+	"\x16stream_chunk_processed\x18\x04 \x01(\v2$.google.cloud.modelarmor.v1.DataItemB\x04\xe2A\x01\x03R\x14streamChunkProcessed\x12i\n" +
+	"\x15filter_version_config\x18\x06 \x01(\v2/.google.cloud.modelarmor.v1.FilterVersionConfigB\x04\xe2A\x01\x03R\x13filterVersionConfig\x1aj\n" +
 	"\x12FilterResultsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12>\n" +
-	"\x05value\x18\x02 \x01(\v2(.google.cloud.modelarmor.v1.FilterResultR\x05value:\x028\x01\"\x9a\x01\n" +
-	"\x1eMultiLanguageDetectionMetadata\x12,\n" +
-	"\x0fsource_language\x18\x01 \x01(\tB\x03\xe0A\x01R\x0esourceLanguage\x12J\n" +
-	"\x1fenable_multi_language_detection\x18\x02 \x01(\bB\x03\xe0A\x01R\x1cenableMultiLanguageDetection\"\xa3\x05\n" +
+	"\x05value\x18\x02 \x01(\v2(.google.cloud.modelarmor.v1.FilterResultR\x05value:\x028\x01\"\x9c\x01\n" +
+	"\x1eMultiLanguageDetectionMetadata\x12-\n" +
+	"\x0fsource_language\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0esourceLanguage\x12K\n" +
+	"\x1fenable_multi_language_detection\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x1cenableMultiLanguageDetection\"\xa3\x05\n" +
 	"\fFilterResult\x12Y\n" +
 	"\x11rai_filter_result\x18\x01 \x01(\v2+.google.cloud.modelarmor.v1.RaiFilterResultH\x00R\x0fraiFilterResult\x12Y\n" +
 	"\x11sdp_filter_result\x18\x02 \x01(\v2+.google.cloud.modelarmor.v1.SdpFilterResultH\x00R\x0fsdpFilterResult\x12|\n" +
@@ -4510,40 +6177,44 @@ const file_google_cloud_modelarmor_v1_service_proto_rawDesc = "" +
 	"\x1bmalicious_uri_filter_result\x18\x04 \x01(\v24.google.cloud.modelarmor.v1.MaliciousUriFilterResultH\x00R\x18maliciousUriFilterResult\x12i\n" +
 	"\x19csam_filter_filter_result\x18\x05 \x01(\v2,.google.cloud.modelarmor.v1.CsamFilterResultH\x00R\x16csamFilterFilterResult\x12l\n" +
 	"\x18virus_scan_filter_result\x18\x06 \x01(\v21.google.cloud.modelarmor.v1.VirusScanFilterResultH\x00R\x15virusScanFilterResultB\x0f\n" +
-	"\rfilter_result\"\xb5\x06\n" +
-	"\x0fRaiFilterResult\x12^\n" +
-	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x03\xe0A\x03R\x0eexecutionState\x12L\n" +
-	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12R\n" +
-	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\n" +
+	"\rfilter_result\"\xb8\x06\n" +
+	"\x0fRaiFilterResult\x12_\n" +
+	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x04\xe2A\x01\x03R\x0eexecutionState\x12L\n" +
+	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
 	"matchState\x12|\n" +
-	"\x17rai_filter_type_results\x18\x04 \x03(\v2E.google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultsEntryR\x14raiFilterTypeResults\x1a\x96\x02\n" +
+	"\x17rai_filter_type_results\x18\x04 \x03(\v2E.google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultsEntryR\x14raiFilterTypeResults\x1a\x97\x02\n" +
 	"\x13RaiFilterTypeResult\x12J\n" +
 	"\vfilter_type\x18\x01 \x01(\x0e2).google.cloud.modelarmor.v1.RaiFilterTypeR\n" +
 	"filterType\x12_\n" +
-	"\x10confidence_level\x18\x02 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelR\x0fconfidenceLevel\x12R\n" +
-	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\n" +
+	"\x10confidence_level\x18\x02 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelR\x0fconfidenceLevel\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
 	"matchState\x1a\x88\x01\n" +
 	"\x19RaiFilterTypeResultsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12U\n" +
-	"\x05value\x18\x02 \x01(\v2?.google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultR\x05value:\x028\x01\"\xd2\x01\n" +
+	"\x05value\x18\x02 \x01(\v2?.google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultR\x05value:\x028\x01\"\xa6\x02\n" +
 	"\x0fSdpFilterResult\x12U\n" +
 	"\x0einspect_result\x18\x01 \x01(\v2,.google.cloud.modelarmor.v1.SdpInspectResultH\x00R\rinspectResult\x12^\n" +
-	"\x11deidentify_result\x18\x02 \x01(\v2/.google.cloud.modelarmor.v1.SdpDeidentifyResultH\x00R\x10deidentifyResultB\b\n" +
-	"\x06result\"\x87\x03\n" +
-	"\x10SdpInspectResult\x12^\n" +
-	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x03\xe0A\x03R\x0eexecutionState\x12L\n" +
-	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12R\n" +
-	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\n" +
+	"\x11deidentify_result\x18\x02 \x01(\v2/.google.cloud.modelarmor.v1.SdpDeidentifyResultH\x00R\x10deidentifyResult\x12R\n" +
+	"\rredact_result\x18\x03 \x01(\v2+.google.cloud.modelarmor.v1.SdpRedactResultH\x00R\fredactResultB\b\n" +
+	"\x06result\"\xbb\x03\n" +
+	"\x10SdpInspectResult\x12_\n" +
+	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x04\xe2A\x01\x03R\x0eexecutionState\x12L\n" +
+	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
 	"matchState\x12B\n" +
 	"\bfindings\x18\x04 \x03(\v2&.google.cloud.modelarmor.v1.SdpFindingR\bfindings\x12-\n" +
-	"\x12findings_truncated\x18\x05 \x01(\bR\x11findingsTruncated\"v\n" +
+	"\x12findings_truncated\x18\x05 \x01(\bR\x11findingsTruncated\x120\n" +
+	"\x14extracted_image_text\x18\x06 \x01(\tR\x12extractedImageText\"v\n" +
 	"\bDataItem\x12\x14\n" +
 	"\x04text\x18\x01 \x01(\tH\x00R\x04text\x12G\n" +
 	"\tbyte_item\x18\x02 \x01(\v2(.google.cloud.modelarmor.v1.ByteDataItemH\x00R\bbyteItemB\v\n" +
-	"\tdata_item\"\xb2\x02\n" +
-	"\fByteDataItem\x12`\n" +
-	"\x0ebyte_data_type\x18\x01 \x01(\x0e25.google.cloud.modelarmor.v1.ByteDataItem.ByteItemTypeB\x03\xe0A\x02R\fbyteDataType\x12 \n" +
-	"\tbyte_data\x18\x02 \x01(\fB\x03\xe0A\x02R\bbyteData\"\x9d\x01\n" +
+	"\tdata_item\"\xe4\x02\n" +
+	"\fByteDataItem\x12a\n" +
+	"\x0ebyte_data_type\x18\x01 \x01(\x0e25.google.cloud.modelarmor.v1.ByteDataItem.ByteItemTypeB\x04\xe2A\x01\x02R\fbyteDataType\x12!\n" +
+	"\tbyte_data\x18\x02 \x01(\fB\x04\xe2A\x01\x02R\bbyteData\x12#\n" +
+	"\n" +
+	"file_label\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tfileLabel\"\xa8\x01\n" +
 	"\fByteItemType\x12\x1e\n" +
 	"\x1aBYTE_ITEM_TYPE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0ePLAINTEXT_UTF8\x10\x01\x12\a\n" +
@@ -4552,46 +6223,93 @@ const file_google_cloud_modelarmor_v1_service_proto_rawDesc = "" +
 	"\x0eEXCEL_DOCUMENT\x10\x04\x12\x17\n" +
 	"\x13POWERPOINT_DOCUMENT\x10\x05\x12\a\n" +
 	"\x03TXT\x10\x06\x12\a\n" +
-	"\x03CSV\x10\a\"\x9d\x03\n" +
-	"\x13SdpDeidentifyResult\x12^\n" +
-	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x03\xe0A\x03R\x0eexecutionState\x12L\n" +
-	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12R\n" +
-	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\n" +
+	"\x03CSV\x10\a\x12\t\n" +
+	"\x05IMAGE\x10\b\"\x9f\x03\n" +
+	"\x13SdpDeidentifyResult\x12_\n" +
+	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x04\xe2A\x01\x03R\x0eexecutionState\x12L\n" +
+	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
 	"matchState\x128\n" +
 	"\x04data\x18\x04 \x01(\v2$.google.cloud.modelarmor.v1.DataItemR\x04data\x12+\n" +
 	"\x11transformed_bytes\x18\x05 \x01(\x03R\x10transformedBytes\x12\x1d\n" +
 	"\n" +
-	"info_types\x18\x06 \x03(\tR\tinfoTypes\"\xff\x02\n" +
+	"info_types\x18\x06 \x03(\tR\tinfoTypes\"\xea\x01\n" +
+	"\x17SdpImageFindingLocation\x12i\n" +
+	"\x0ebounding_boxes\x18\x01 \x03(\v2B.google.cloud.modelarmor.v1.SdpImageFindingLocation.SdpBoundingBoxR\rboundingBoxes\x1ad\n" +
+	"\x0eSdpBoundingBox\x12\x10\n" +
+	"\x03top\x18\x01 \x01(\x05R\x03top\x12\x12\n" +
+	"\x04left\x18\x02 \x01(\x05R\x04left\x12\x14\n" +
+	"\x05width\x18\x03 \x01(\x05R\x05width\x12\x16\n" +
+	"\x06height\x18\x04 \x01(\x05R\x06height\"\xb4\x01\n" +
+	"\x12SdpContentLocation\x12k\n" +
+	"\x16image_finding_location\x18\x02 \x01(\v23.google.cloud.modelarmor.v1.SdpImageFindingLocationH\x00R\x14imageFindingLocation\x12%\n" +
+	"\x0econtainer_name\x18\x01 \x01(\tR\rcontainerNameB\n" +
+	"\n" +
+	"\blocation\"\xdc\x03\n" +
 	"\n" +
 	"SdpFinding\x12\x1b\n" +
 	"\tinfo_type\x18\x01 \x01(\tR\binfoType\x12P\n" +
 	"\n" +
 	"likelihood\x18\x02 \x01(\x0e20.google.cloud.modelarmor.v1.SdpFindingLikelihoodR\n" +
 	"likelihood\x12U\n" +
-	"\blocation\x18\x03 \x01(\v29.google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocationR\blocation\x1a\xaa\x01\n" +
+	"\blocation\x18\x03 \x01(\v29.google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocationR\blocation\x1a\x87\x02\n" +
 	"\x12SdpFindingLocation\x12D\n" +
 	"\n" +
 	"byte_range\x18\x01 \x01(\v2%.google.cloud.modelarmor.v1.RangeInfoR\tbyteRange\x12N\n" +
-	"\x0fcodepoint_range\x18\x02 \x01(\v2%.google.cloud.modelarmor.v1.RangeInfoR\x0ecodepointRange\"\xff\x02\n" +
-	"\x1aPiAndJailbreakFilterResult\x12^\n" +
-	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x03\xe0A\x03R\x0eexecutionState\x12L\n" +
-	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12R\n" +
-	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\n" +
+	"\x0fcodepoint_range\x18\x02 \x01(\v2%.google.cloud.modelarmor.v1.RangeInfoR\x0ecodepointRange\x12[\n" +
+	"\x11content_locations\x18\x03 \x03(\v2..google.cloud.modelarmor.v1.SdpContentLocationR\x10contentLocations\"\xc4\x03\n" +
+	"\x0fSdpRedactResult\x12_\n" +
+	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x04\xe2A\x01\x03R\x0eexecutionState\x12R\n" +
+	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemB\x04\xe2A\x01\x03R\fmessageItems\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
+	"matchState\x12+\n" +
+	"\x0eredacted_image\x18\x04 \x01(\fB\x04\xe2A\x01\x03R\rredactedImage\x12H\n" +
+	"\bfindings\x18\x05 \x03(\v2&.google.cloud.modelarmor.v1.SdpFindingB\x04\xe2A\x01\x03R\bfindings\x120\n" +
+	"\x14extracted_image_text\x18\x06 \x01(\tR\x12extractedImageText\"&\n" +
+	"\bWordList\x12\x1a\n" +
+	"\x05words\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\x05words\"[\n" +
+	"\n" +
+	"Dictionary\x12C\n" +
+	"\tword_list\x18\x01 \x01(\v2$.google.cloud.modelarmor.v1.WordListH\x00R\bwordListB\b\n" +
+	"\x06source\"'\n" +
+	"\x05Regex\x12\x1e\n" +
+	"\apattern\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\apattern\"\x8c\x02\n" +
+	"\rExclusionRule\x12H\n" +
+	"\n" +
+	"dictionary\x18\x01 \x01(\v2&.google.cloud.modelarmor.v1.DictionaryH\x00R\n" +
+	"dictionary\x129\n" +
+	"\x05regex\x18\x02 \x01(\v2!.google.cloud.modelarmor.v1.RegexH\x00R\x05regex\x12[\n" +
+	"\x0ematching_scope\x18\x03 \x01(\x0e2).google.cloud.modelarmor.v1.MatchingScopeB\x04\xe2A\x01\x01H\x01R\rmatchingScope\x88\x01\x01B\x06\n" +
+	"\x04typeB\x11\n" +
+	"\x0f_matching_scope\"h\n" +
+	"\n" +
+	"FilterRule\x12R\n" +
+	"\x0eexclusion_rule\x18\x01 \x01(\v2).google.cloud.modelarmor.v1.ExclusionRuleH\x00R\rexclusionRuleB\x06\n" +
+	"\x04type\"\xa8\x01\n" +
+	"\rFilterRuleSet\x12S\n" +
+	"\ffilter_types\x18\x01 \x03(\x0e2*.google.cloud.modelarmor.v1.RuleFilterTypeB\x04\xe2A\x01\x02R\vfilterTypes\x12B\n" +
+	"\x05rules\x18\x02 \x03(\v2&.google.cloud.modelarmor.v1.FilterRuleB\x04\xe2A\x01\x02R\x05rules\"b\n" +
+	"\x12FilterRuleSettings\x12L\n" +
+	"\trule_sets\x18\x01 \x03(\v2).google.cloud.modelarmor.v1.FilterRuleSetB\x04\xe2A\x01\x01R\bruleSets\"\x81\x03\n" +
+	"\x1aPiAndJailbreakFilterResult\x12_\n" +
+	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x04\xe2A\x01\x03R\x0eexecutionState\x12L\n" +
+	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
 	"matchState\x12_\n" +
-	"\x10confidence_level\x18\x05 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelR\x0fconfidenceLevel\"\x9c\x04\n" +
-	"\x18MaliciousUriFilterResult\x12^\n" +
-	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x03\xe0A\x03R\x0eexecutionState\x12L\n" +
-	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12R\n" +
-	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\n" +
+	"\x10confidence_level\x18\x05 \x01(\x0e24.google.cloud.modelarmor.v1.DetectionConfidenceLevelR\x0fconfidenceLevel\"\x9e\x04\n" +
+	"\x18MaliciousUriFilterResult\x12_\n" +
+	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x04\xe2A\x01\x03R\x0eexecutionState\x12L\n" +
+	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
 	"matchState\x12\x8b\x01\n" +
 	"\x1bmalicious_uri_matched_items\x18\x04 \x03(\v2L.google.cloud.modelarmor.v1.MaliciousUriFilterResult.MaliciousUriMatchedItemR\x18maliciousUriMatchedItems\x1ap\n" +
 	"\x17MaliciousUriMatchedItem\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12C\n" +
-	"\tlocations\x18\x02 \x03(\v2%.google.cloud.modelarmor.v1.RangeInfoR\tlocations\"\xf9\x04\n" +
-	"\x15VirusScanFilterResult\x12^\n" +
-	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x03\xe0A\x03R\x0eexecutionState\x12L\n" +
-	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12R\n" +
-	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\n" +
+	"\tlocations\x18\x02 \x03(\v2%.google.cloud.modelarmor.v1.RangeInfoR\tlocations\"\xfb\x04\n" +
+	"\x15VirusScanFilterResult\x12_\n" +
+	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x04\xe2A\x01\x03R\x0eexecutionState\x12L\n" +
+	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
 	"matchState\x12v\n" +
 	"\x14scanned_content_type\x18\x04 \x01(\x0e2D.google.cloud.modelarmor.v1.VirusScanFilterResult.ScannedContentTypeR\x12scannedContentType\x12&\n" +
 	"\fscanned_size\x18\x05 \x01(\x03H\x00R\vscannedSize\x88\x01\x01\x12L\n" +
@@ -4614,11 +6332,11 @@ const file_google_cloud_modelarmor_v1_service_proto_rawDesc = "" +
 	"\rVIRUS_OR_WORM\x10\x02\x12\x15\n" +
 	"\x11MALICIOUS_PROGRAM\x10\x03\x12\x1f\n" +
 	"\x1bPOTENTIALLY_HARMFUL_CONTENT\x10\x04\x12 \n" +
-	"\x1cPOTENTIALLY_UNWANTED_CONTENT\x10\x05\"\x94\x02\n" +
-	"\x10CsamFilterResult\x12^\n" +
-	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x03\xe0A\x03R\x0eexecutionState\x12L\n" +
-	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12R\n" +
-	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x03\xe0A\x03R\n" +
+	"\x1cPOTENTIALLY_UNWANTED_CONTENT\x10\x05\"\x96\x02\n" +
+	"\x10CsamFilterResult\x12_\n" +
+	"\x0fexecution_state\x18\x01 \x01(\x0e20.google.cloud.modelarmor.v1.FilterExecutionStateB\x04\xe2A\x01\x03R\x0eexecutionState\x12L\n" +
+	"\rmessage_items\x18\x02 \x03(\v2'.google.cloud.modelarmor.v1.MessageItemR\fmessageItems\x12S\n" +
+	"\vmatch_state\x18\x03 \x01(\x0e2,.google.cloud.modelarmor.v1.FilterMatchStateB\x04\xe2A\x01\x03R\n" +
 	"matchState\"\xce\x01\n" +
 	"\vMessageItem\x12V\n" +
 	"\fmessage_type\x18\x01 \x01(\x0e23.google.cloud.modelarmor.v1.MessageItem.MessageTypeR\vmessageType\x12\x18\n" +
@@ -4665,7 +6383,29 @@ const file_google_cloud_modelarmor_v1_service_proto_rawDesc = "" +
 	"\x1dINVOCATION_RESULT_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aSUCCESS\x10\x01\x12\v\n" +
 	"\aPARTIAL\x10\x02\x12\v\n" +
-	"\aFAILURE\x10\x032\xc4\x10\n" +
+	"\aFAILURE\x10\x03*i\n" +
+	"\rStreamingMode\x12\x1e\n" +
+	"\x1aSTREAMING_MODE_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17STREAMING_MODE_BUFFERED\x10\x01\x12\x1b\n" +
+	"\x17STREAMING_MODE_REALTIME\x10\x02*K\n" +
+	"\bModality\x12\x18\n" +
+	"\x14MODALITY_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rMODALITY_TEXT\x10\x01\x12\x12\n" +
+	"\x0eMODALITY_IMAGE\x10\x02*\xbf\x01\n" +
+	"\x12FilterVersionAlias\x12$\n" +
+	" FILTER_VERSION_ALIAS_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bFILTER_VERSION_ALIAS_STABLE\x10\x01\x12\x1f\n" +
+	"\x1bFILTER_VERSION_ALIAS_LATEST\x10\x02\x12\x1f\n" +
+	"\x1bFILTER_VERSION_ALIAS_LEGACY\x10\x03\x12 \n" +
+	"\x1cFILTER_VERSION_ALIAS_RETIRED\x10\x04*p\n" +
+	"\rMatchingScope\x12\x1e\n" +
+	"\x1aMATCHING_SCOPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19MATCHING_SCOPE_FULL_MATCH\x10\x01\x12 \n" +
+	"\x1cMATCHING_SCOPE_PARTIAL_MATCH\x10\x02*j\n" +
+	"\x0eRuleFilterType\x12 \n" +
+	"\x1cRULE_FILTER_TYPE_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1ePROMPT_INJECTION_AND_JAILBREAK\x10\x01\x12\x12\n" +
+	"\x0eRESPONSIBLE_AI\x10\x022\xf1\x12\n" +
 	"\n" +
 	"ModelArmor\x12\xb4\x01\n" +
 	"\rListTemplates\x120.google.cloud.modelarmor.v1.ListTemplatesRequest\x1a1.google.cloud.modelarmor.v1.ListTemplatesResponse\">\xdaA\x06parent\x82\xd3\xe4\x93\x02/\x12-/v1/{parent=projects/*/locations/*}/templates\x12\xa1\x01\n" +
@@ -4676,7 +6416,9 @@ const file_google_cloud_modelarmor_v1_service_proto_rawDesc = "" +
 	"\x0fGetFloorSetting\x122.google.cloud.modelarmor.v1.GetFloorSettingRequest\x1a(.google.cloud.modelarmor.v1.FloorSetting\"\xa6\x01\xdaA\x04name\x82\xd3\xe4\x93\x02\x98\x01Z/\x12-/v1/{name=folders/*/locations/*/floorSetting}Z5\x123/v1/{name=organizations/*/locations/*/floorSetting}\x12./v1/{name=projects/*/locations/*/floorSetting}\x12\x8a\x03\n" +
 	"\x12UpdateFloorSetting\x125.google.cloud.modelarmor.v1.UpdateFloorSettingRequest\x1a(.google.cloud.modelarmor.v1.FloorSetting\"\x92\x02\xdaA\x19floor_setting,update_mask\x82\xd3\xe4\x93\x02\xef\x01:\rfloor_settingZL:\rfloor_setting2;/v1/{floor_setting.name=folders/*/locations/*/floorSetting}ZR:\rfloor_setting2A/v1/{floor_setting.name=organizations/*/locations/*/floorSetting}2</v1/{floor_setting.name=projects/*/locations/*/floorSetting}\x12\xd0\x01\n" +
 	"\x12SanitizeUserPrompt\x125.google.cloud.modelarmor.v1.SanitizeUserPromptRequest\x1a6.google.cloud.modelarmor.v1.SanitizeUserPromptResponse\"K\x82\xd3\xe4\x93\x02E:\x01*\"@/v1/{name=projects/*/locations/*/templates/*}:sanitizeUserPrompt\x12\xdc\x01\n" +
-	"\x15SanitizeModelResponse\x128.google.cloud.modelarmor.v1.SanitizeModelResponseRequest\x1a9.google.cloud.modelarmor.v1.SanitizeModelResponseResponse\"N\x82\xd3\xe4\x93\x02H:\x01*\"C/v1/{name=projects/*/locations/*/templates/*}:sanitizeModelResponse\x1aM\xcaA\x19modelarmor.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xa9\x01\n" +
+	"\x15SanitizeModelResponse\x128.google.cloud.modelarmor.v1.SanitizeModelResponseRequest\x1a9.google.cloud.modelarmor.v1.SanitizeModelResponseResponse\"N\x82\xd3\xe4\x93\x02H:\x01*\"C/v1/{name=projects/*/locations/*/templates/*}:sanitizeModelResponse\x12\x8f\x01\n" +
+	"\x18StreamSanitizeUserPrompt\x125.google.cloud.modelarmor.v1.SanitizeUserPromptRequest\x1a6.google.cloud.modelarmor.v1.SanitizeUserPromptResponse\"\x00(\x010\x01\x12\x98\x01\n" +
+	"\x1bStreamSanitizeModelResponse\x128.google.cloud.modelarmor.v1.SanitizeModelResponseRequest\x1a9.google.cloud.modelarmor.v1.SanitizeModelResponseResponse\"\x00(\x010\x01\x1aM\xcaA\x19modelarmor.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xa9\x01\n" +
 	"\x1ecom.google.cloud.modelarmor.v1B\vV1mainProtoP\x01Z>cloud.google.com/go/modelarmor/apiv1/modelarmorpb;modelarmorpb\xaa\x02\x1aGoogle.Cloud.ModelArmor.V1\xca\x02\x1aGoogle\\Cloud\\ModelArmor\\V1b\x06proto3"
 
 var (
@@ -4691,196 +6433,254 @@ func file_google_cloud_modelarmor_v1_service_proto_rawDescGZIP() []byte {
 	return file_google_cloud_modelarmor_v1_service_proto_rawDescData
 }
 
-var file_google_cloud_modelarmor_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 15)
-var file_google_cloud_modelarmor_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
+var file_google_cloud_modelarmor_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 21)
+var file_google_cloud_modelarmor_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 66)
 var file_google_cloud_modelarmor_v1_service_proto_goTypes = []any{
-	(FilterMatchState)(0),                                             // 0: google.cloud.modelarmor.v1.FilterMatchState
-	(FilterExecutionState)(0),                                         // 1: google.cloud.modelarmor.v1.FilterExecutionState
-	(RaiFilterType)(0),                                                // 2: google.cloud.modelarmor.v1.RaiFilterType
-	(DetectionConfidenceLevel)(0),                                     // 3: google.cloud.modelarmor.v1.DetectionConfidenceLevel
-	(SdpFindingLikelihood)(0),                                         // 4: google.cloud.modelarmor.v1.SdpFindingLikelihood
-	(InvocationResult)(0),                                             // 5: google.cloud.modelarmor.v1.InvocationResult
-	(Template_TemplateMetadata_EnforcementType)(0),                    // 6: google.cloud.modelarmor.v1.Template.TemplateMetadata.EnforcementType
-	(FloorSetting_IntegratedService)(0),                               // 7: google.cloud.modelarmor.v1.FloorSetting.IntegratedService
-	(PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement)(0), // 8: google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.PiAndJailbreakFilterEnforcement
-	(MaliciousUriFilterSettings_MaliciousUriFilterEnforcement)(0),     // 9: google.cloud.modelarmor.v1.MaliciousUriFilterSettings.MaliciousUriFilterEnforcement
-	(SdpBasicConfig_SdpBasicConfigEnforcement)(0),                     // 10: google.cloud.modelarmor.v1.SdpBasicConfig.SdpBasicConfigEnforcement
-	(ByteDataItem_ByteItemType)(0),                                    // 11: google.cloud.modelarmor.v1.ByteDataItem.ByteItemType
-	(VirusScanFilterResult_ScannedContentType)(0),                     // 12: google.cloud.modelarmor.v1.VirusScanFilterResult.ScannedContentType
-	(VirusDetail_ThreatType)(0),                                       // 13: google.cloud.modelarmor.v1.VirusDetail.ThreatType
-	(MessageItem_MessageType)(0),                                      // 14: google.cloud.modelarmor.v1.MessageItem.MessageType
-	(*Template)(nil),                                                  // 15: google.cloud.modelarmor.v1.Template
-	(*FloorSetting)(nil),                                              // 16: google.cloud.modelarmor.v1.FloorSetting
-	(*AiPlatformFloorSetting)(nil),                                    // 17: google.cloud.modelarmor.v1.AiPlatformFloorSetting
-	(*ListTemplatesRequest)(nil),                                      // 18: google.cloud.modelarmor.v1.ListTemplatesRequest
-	(*ListTemplatesResponse)(nil),                                     // 19: google.cloud.modelarmor.v1.ListTemplatesResponse
-	(*GetTemplateRequest)(nil),                                        // 20: google.cloud.modelarmor.v1.GetTemplateRequest
-	(*CreateTemplateRequest)(nil),                                     // 21: google.cloud.modelarmor.v1.CreateTemplateRequest
-	(*UpdateTemplateRequest)(nil),                                     // 22: google.cloud.modelarmor.v1.UpdateTemplateRequest
-	(*DeleteTemplateRequest)(nil),                                     // 23: google.cloud.modelarmor.v1.DeleteTemplateRequest
-	(*GetFloorSettingRequest)(nil),                                    // 24: google.cloud.modelarmor.v1.GetFloorSettingRequest
-	(*UpdateFloorSettingRequest)(nil),                                 // 25: google.cloud.modelarmor.v1.UpdateFloorSettingRequest
-	(*FilterConfig)(nil),                                              // 26: google.cloud.modelarmor.v1.FilterConfig
-	(*PiAndJailbreakFilterSettings)(nil),                              // 27: google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings
-	(*MaliciousUriFilterSettings)(nil),                                // 28: google.cloud.modelarmor.v1.MaliciousUriFilterSettings
-	(*RaiFilterSettings)(nil),                                         // 29: google.cloud.modelarmor.v1.RaiFilterSettings
-	(*SdpFilterSettings)(nil),                                         // 30: google.cloud.modelarmor.v1.SdpFilterSettings
-	(*SdpBasicConfig)(nil),                                            // 31: google.cloud.modelarmor.v1.SdpBasicConfig
-	(*SdpAdvancedConfig)(nil),                                         // 32: google.cloud.modelarmor.v1.SdpAdvancedConfig
-	(*SanitizeUserPromptRequest)(nil),                                 // 33: google.cloud.modelarmor.v1.SanitizeUserPromptRequest
-	(*SanitizeModelResponseRequest)(nil),                              // 34: google.cloud.modelarmor.v1.SanitizeModelResponseRequest
-	(*SanitizeUserPromptResponse)(nil),                                // 35: google.cloud.modelarmor.v1.SanitizeUserPromptResponse
-	(*SanitizeModelResponseResponse)(nil),                             // 36: google.cloud.modelarmor.v1.SanitizeModelResponseResponse
-	(*SanitizationResult)(nil),                                        // 37: google.cloud.modelarmor.v1.SanitizationResult
-	(*MultiLanguageDetectionMetadata)(nil),                            // 38: google.cloud.modelarmor.v1.MultiLanguageDetectionMetadata
-	(*FilterResult)(nil),                                              // 39: google.cloud.modelarmor.v1.FilterResult
-	(*RaiFilterResult)(nil),                                           // 40: google.cloud.modelarmor.v1.RaiFilterResult
-	(*SdpFilterResult)(nil),                                           // 41: google.cloud.modelarmor.v1.SdpFilterResult
-	(*SdpInspectResult)(nil),                                          // 42: google.cloud.modelarmor.v1.SdpInspectResult
-	(*DataItem)(nil),                                                  // 43: google.cloud.modelarmor.v1.DataItem
-	(*ByteDataItem)(nil),                                              // 44: google.cloud.modelarmor.v1.ByteDataItem
-	(*SdpDeidentifyResult)(nil),                                       // 45: google.cloud.modelarmor.v1.SdpDeidentifyResult
-	(*SdpFinding)(nil),                                                // 46: google.cloud.modelarmor.v1.SdpFinding
-	(*PiAndJailbreakFilterResult)(nil),                                // 47: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult
-	(*MaliciousUriFilterResult)(nil),                                  // 48: google.cloud.modelarmor.v1.MaliciousUriFilterResult
-	(*VirusScanFilterResult)(nil),                                     // 49: google.cloud.modelarmor.v1.VirusScanFilterResult
-	(*VirusDetail)(nil),                                               // 50: google.cloud.modelarmor.v1.VirusDetail
-	(*CsamFilterResult)(nil),                                          // 51: google.cloud.modelarmor.v1.CsamFilterResult
-	(*MessageItem)(nil),                                               // 52: google.cloud.modelarmor.v1.MessageItem
-	(*RangeInfo)(nil),                                                 // 53: google.cloud.modelarmor.v1.RangeInfo
-	(*Template_TemplateMetadata)(nil),                                 // 54: google.cloud.modelarmor.v1.Template.TemplateMetadata
-	nil,                                                               // 55: google.cloud.modelarmor.v1.Template.LabelsEntry
-	(*Template_TemplateMetadata_MultiLanguageDetection)(nil),          // 56: google.cloud.modelarmor.v1.Template.TemplateMetadata.MultiLanguageDetection
-	(*FloorSetting_FloorSettingMetadata)(nil),                         // 57: google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata
-	(*FloorSetting_FloorSettingMetadata_MultiLanguageDetection)(nil),  // 58: google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata.MultiLanguageDetection
-	(*RaiFilterSettings_RaiFilter)(nil),                               // 59: google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilter
-	(*SanitizationResult_SanitizationMetadata)(nil),                   // 60: google.cloud.modelarmor.v1.SanitizationResult.SanitizationMetadata
-	nil, // 61: google.cloud.modelarmor.v1.SanitizationResult.FilterResultsEntry
-	(*RaiFilterResult_RaiFilterTypeResult)(nil), // 62: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult
-	nil,                                   // 63: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultsEntry
-	(*SdpFinding_SdpFindingLocation)(nil), // 64: google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation
-	(*MaliciousUriFilterResult_MaliciousUriMatchedItem)(nil), // 65: google.cloud.modelarmor.v1.MaliciousUriFilterResult.MaliciousUriMatchedItem
-	(*timestamppb.Timestamp)(nil),                            // 66: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                            // 67: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                                    // 68: google.protobuf.Empty
+	(FilterMatchState)(0),                          // 0: google.cloud.modelarmor.v1.FilterMatchState
+	(FilterExecutionState)(0),                      // 1: google.cloud.modelarmor.v1.FilterExecutionState
+	(RaiFilterType)(0),                             // 2: google.cloud.modelarmor.v1.RaiFilterType
+	(DetectionConfidenceLevel)(0),                  // 3: google.cloud.modelarmor.v1.DetectionConfidenceLevel
+	(SdpFindingLikelihood)(0),                      // 4: google.cloud.modelarmor.v1.SdpFindingLikelihood
+	(InvocationResult)(0),                          // 5: google.cloud.modelarmor.v1.InvocationResult
+	(StreamingMode)(0),                             // 6: google.cloud.modelarmor.v1.StreamingMode
+	(Modality)(0),                                  // 7: google.cloud.modelarmor.v1.Modality
+	(FilterVersionAlias)(0),                        // 8: google.cloud.modelarmor.v1.FilterVersionAlias
+	(MatchingScope)(0),                             // 9: google.cloud.modelarmor.v1.MatchingScope
+	(RuleFilterType)(0),                            // 10: google.cloud.modelarmor.v1.RuleFilterType
+	(Template_TemplateMetadata_EnforcementType)(0), // 11: google.cloud.modelarmor.v1.Template.TemplateMetadata.EnforcementType
+	(FloorSetting_IntegratedService)(0),            // 12: google.cloud.modelarmor.v1.FloorSetting.IntegratedService
+	(CsamFilterSettings_CsamFilterEnforcement)(0),  // 13: google.cloud.modelarmor.v1.CsamFilterSettings.CsamFilterEnforcement
+	(PiAndJailbreakFilterSettings_PiAndJailbreakFilterEnforcement)(0), // 14: google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.PiAndJailbreakFilterEnforcement
+	(MaliciousUriFilterSettings_MaliciousUriFilterEnforcement)(0),     // 15: google.cloud.modelarmor.v1.MaliciousUriFilterSettings.MaliciousUriFilterEnforcement
+	(SdpBasicConfig_SdpBasicConfigEnforcement)(0),                     // 16: google.cloud.modelarmor.v1.SdpBasicConfig.SdpBasicConfigEnforcement
+	(ByteDataItem_ByteItemType)(0),                                    // 17: google.cloud.modelarmor.v1.ByteDataItem.ByteItemType
+	(VirusScanFilterResult_ScannedContentType)(0),                     // 18: google.cloud.modelarmor.v1.VirusScanFilterResult.ScannedContentType
+	(VirusDetail_ThreatType)(0),                                       // 19: google.cloud.modelarmor.v1.VirusDetail.ThreatType
+	(MessageItem_MessageType)(0),                                      // 20: google.cloud.modelarmor.v1.MessageItem.MessageType
+	(*FilterVersionSelector)(nil),                                     // 21: google.cloud.modelarmor.v1.FilterVersionSelector
+	(*Template)(nil),                                                  // 22: google.cloud.modelarmor.v1.Template
+	(*FloorSetting)(nil),                                              // 23: google.cloud.modelarmor.v1.FloorSetting
+	(*McpServerFloorSetting)(nil),                                     // 24: google.cloud.modelarmor.v1.McpServerFloorSetting
+	(*AiPlatformFloorSetting)(nil),                                    // 25: google.cloud.modelarmor.v1.AiPlatformFloorSetting
+	(*ListTemplatesRequest)(nil),                                      // 26: google.cloud.modelarmor.v1.ListTemplatesRequest
+	(*ListTemplatesResponse)(nil),                                     // 27: google.cloud.modelarmor.v1.ListTemplatesResponse
+	(*GetTemplateRequest)(nil),                                        // 28: google.cloud.modelarmor.v1.GetTemplateRequest
+	(*CreateTemplateRequest)(nil),                                     // 29: google.cloud.modelarmor.v1.CreateTemplateRequest
+	(*UpdateTemplateRequest)(nil),                                     // 30: google.cloud.modelarmor.v1.UpdateTemplateRequest
+	(*DeleteTemplateRequest)(nil),                                     // 31: google.cloud.modelarmor.v1.DeleteTemplateRequest
+	(*GetFloorSettingRequest)(nil),                                    // 32: google.cloud.modelarmor.v1.GetFloorSettingRequest
+	(*UpdateFloorSettingRequest)(nil),                                 // 33: google.cloud.modelarmor.v1.UpdateFloorSettingRequest
+	(*FilterConfig)(nil),                                              // 34: google.cloud.modelarmor.v1.FilterConfig
+	(*CsamFilterSettings)(nil),                                        // 35: google.cloud.modelarmor.v1.CsamFilterSettings
+	(*PiAndJailbreakFilterSettings)(nil),                              // 36: google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings
+	(*MaliciousUriFilterSettings)(nil),                                // 37: google.cloud.modelarmor.v1.MaliciousUriFilterSettings
+	(*RaiFilterSettings)(nil),                                         // 38: google.cloud.modelarmor.v1.RaiFilterSettings
+	(*SdpFilterSettings)(nil),                                         // 39: google.cloud.modelarmor.v1.SdpFilterSettings
+	(*SdpBasicConfig)(nil),                                            // 40: google.cloud.modelarmor.v1.SdpBasicConfig
+	(*SdpAdvancedConfig)(nil),                                         // 41: google.cloud.modelarmor.v1.SdpAdvancedConfig
+	(*SanitizeUserPromptRequest)(nil),                                 // 42: google.cloud.modelarmor.v1.SanitizeUserPromptRequest
+	(*SanitizeModelResponseRequest)(nil),                              // 43: google.cloud.modelarmor.v1.SanitizeModelResponseRequest
+	(*SanitizeUserPromptResponse)(nil),                                // 44: google.cloud.modelarmor.v1.SanitizeUserPromptResponse
+	(*SanitizeModelResponseResponse)(nil),                             // 45: google.cloud.modelarmor.v1.SanitizeModelResponseResponse
+	(*FilterVersionConfig)(nil),                                       // 46: google.cloud.modelarmor.v1.FilterVersionConfig
+	(*SanitizationResult)(nil),                                        // 47: google.cloud.modelarmor.v1.SanitizationResult
+	(*MultiLanguageDetectionMetadata)(nil),                            // 48: google.cloud.modelarmor.v1.MultiLanguageDetectionMetadata
+	(*FilterResult)(nil),                                              // 49: google.cloud.modelarmor.v1.FilterResult
+	(*RaiFilterResult)(nil),                                           // 50: google.cloud.modelarmor.v1.RaiFilterResult
+	(*SdpFilterResult)(nil),                                           // 51: google.cloud.modelarmor.v1.SdpFilterResult
+	(*SdpInspectResult)(nil),                                          // 52: google.cloud.modelarmor.v1.SdpInspectResult
+	(*DataItem)(nil),                                                  // 53: google.cloud.modelarmor.v1.DataItem
+	(*ByteDataItem)(nil),                                              // 54: google.cloud.modelarmor.v1.ByteDataItem
+	(*SdpDeidentifyResult)(nil),                                       // 55: google.cloud.modelarmor.v1.SdpDeidentifyResult
+	(*SdpImageFindingLocation)(nil),                                   // 56: google.cloud.modelarmor.v1.SdpImageFindingLocation
+	(*SdpContentLocation)(nil),                                        // 57: google.cloud.modelarmor.v1.SdpContentLocation
+	(*SdpFinding)(nil),                                                // 58: google.cloud.modelarmor.v1.SdpFinding
+	(*SdpRedactResult)(nil),                                           // 59: google.cloud.modelarmor.v1.SdpRedactResult
+	(*WordList)(nil),                                                  // 60: google.cloud.modelarmor.v1.WordList
+	(*Dictionary)(nil),                                                // 61: google.cloud.modelarmor.v1.Dictionary
+	(*Regex)(nil),                                                     // 62: google.cloud.modelarmor.v1.Regex
+	(*ExclusionRule)(nil),                                             // 63: google.cloud.modelarmor.v1.ExclusionRule
+	(*FilterRule)(nil),                                                // 64: google.cloud.modelarmor.v1.FilterRule
+	(*FilterRuleSet)(nil),                                             // 65: google.cloud.modelarmor.v1.FilterRuleSet
+	(*FilterRuleSettings)(nil),                                        // 66: google.cloud.modelarmor.v1.FilterRuleSettings
+	(*PiAndJailbreakFilterResult)(nil),                                // 67: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult
+	(*MaliciousUriFilterResult)(nil),                                  // 68: google.cloud.modelarmor.v1.MaliciousUriFilterResult
+	(*VirusScanFilterResult)(nil),                                     // 69: google.cloud.modelarmor.v1.VirusScanFilterResult
+	(*VirusDetail)(nil),                                               // 70: google.cloud.modelarmor.v1.VirusDetail
+	(*CsamFilterResult)(nil),                                          // 71: google.cloud.modelarmor.v1.CsamFilterResult
+	(*MessageItem)(nil),                                               // 72: google.cloud.modelarmor.v1.MessageItem
+	(*RangeInfo)(nil),                                                 // 73: google.cloud.modelarmor.v1.RangeInfo
+	(*Template_TemplateMetadata)(nil),                                 // 74: google.cloud.modelarmor.v1.Template.TemplateMetadata
+	nil,                                                               // 75: google.cloud.modelarmor.v1.Template.LabelsEntry
+	(*Template_TemplateMetadata_MultiLanguageDetection)(nil),          // 76: google.cloud.modelarmor.v1.Template.TemplateMetadata.MultiLanguageDetection
+	(*FloorSetting_FloorSettingMetadata)(nil),                         // 77: google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata
+	(*FloorSetting_FloorSettingMetadata_MultiLanguageDetection)(nil),  // 78: google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata.MultiLanguageDetection
+	(*RaiFilterSettings_RaiFilter)(nil),                               // 79: google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilter
+	(*SanitizationResult_SanitizationMetadata)(nil),                   // 80: google.cloud.modelarmor.v1.SanitizationResult.SanitizationMetadata
+	nil, // 81: google.cloud.modelarmor.v1.SanitizationResult.FilterResultsEntry
+	(*RaiFilterResult_RaiFilterTypeResult)(nil), // 82: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult
+	nil, // 83: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultsEntry
+	(*SdpImageFindingLocation_SdpBoundingBox)(nil),           // 84: google.cloud.modelarmor.v1.SdpImageFindingLocation.SdpBoundingBox
+	(*SdpFinding_SdpFindingLocation)(nil),                    // 85: google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation
+	(*MaliciousUriFilterResult_MaliciousUriMatchedItem)(nil), // 86: google.cloud.modelarmor.v1.MaliciousUriFilterResult.MaliciousUriMatchedItem
+	(*timestamppb.Timestamp)(nil),                            // 87: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                            // 88: google.protobuf.FieldMask
+	(*date.Date)(nil),                                        // 89: google.type.Date
+	(*emptypb.Empty)(nil),                                    // 90: google.protobuf.Empty
 }
 var file_google_cloud_modelarmor_v1_service_proto_depIdxs = []int32{
-	66,  // 0: google.cloud.modelarmor.v1.Template.create_time:type_name -> google.protobuf.Timestamp
-	66,  // 1: google.cloud.modelarmor.v1.Template.update_time:type_name -> google.protobuf.Timestamp
-	55,  // 2: google.cloud.modelarmor.v1.Template.labels:type_name -> google.cloud.modelarmor.v1.Template.LabelsEntry
-	26,  // 3: google.cloud.modelarmor.v1.Template.filter_config:type_name -> google.cloud.modelarmor.v1.FilterConfig
-	54,  // 4: google.cloud.modelarmor.v1.Template.template_metadata:type_name -> google.cloud.modelarmor.v1.Template.TemplateMetadata
-	66,  // 5: google.cloud.modelarmor.v1.FloorSetting.create_time:type_name -> google.protobuf.Timestamp
-	66,  // 6: google.cloud.modelarmor.v1.FloorSetting.update_time:type_name -> google.protobuf.Timestamp
-	26,  // 7: google.cloud.modelarmor.v1.FloorSetting.filter_config:type_name -> google.cloud.modelarmor.v1.FilterConfig
-	7,   // 8: google.cloud.modelarmor.v1.FloorSetting.integrated_services:type_name -> google.cloud.modelarmor.v1.FloorSetting.IntegratedService
-	17,  // 9: google.cloud.modelarmor.v1.FloorSetting.ai_platform_floor_setting:type_name -> google.cloud.modelarmor.v1.AiPlatformFloorSetting
-	57,  // 10: google.cloud.modelarmor.v1.FloorSetting.floor_setting_metadata:type_name -> google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata
-	15,  // 11: google.cloud.modelarmor.v1.ListTemplatesResponse.templates:type_name -> google.cloud.modelarmor.v1.Template
-	15,  // 12: google.cloud.modelarmor.v1.CreateTemplateRequest.template:type_name -> google.cloud.modelarmor.v1.Template
-	67,  // 13: google.cloud.modelarmor.v1.UpdateTemplateRequest.update_mask:type_name -> google.protobuf.FieldMask
-	15,  // 14: google.cloud.modelarmor.v1.UpdateTemplateRequest.template:type_name -> google.cloud.modelarmor.v1.Template
-	16,  // 15: google.cloud.modelarmor.v1.UpdateFloorSettingRequest.floor_setting:type_name -> google.cloud.modelarmor.v1.FloorSetting
-	67,  // 16: google.cloud.modelarmor.v1.UpdateFloorSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	29,  // 17: google.cloud.modelarmor.v1.FilterConfig.rai_settings:type_name -> google.cloud.modelarmor.v1.RaiFilterSettings
-	30,  // 18: google.cloud.modelarmor.v1.FilterConfig.sdp_settings:type_name -> google.cloud.modelarmor.v1.SdpFilterSettings
-	27,  // 19: google.cloud.modelarmor.v1.FilterConfig.pi_and_jailbreak_filter_settings:type_name -> google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings
-	28,  // 20: google.cloud.modelarmor.v1.FilterConfig.malicious_uri_filter_settings:type_name -> google.cloud.modelarmor.v1.MaliciousUriFilterSettings
-	8,   // 21: google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.filter_enforcement:type_name -> google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.PiAndJailbreakFilterEnforcement
-	3,   // 22: google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
-	9,   // 23: google.cloud.modelarmor.v1.MaliciousUriFilterSettings.filter_enforcement:type_name -> google.cloud.modelarmor.v1.MaliciousUriFilterSettings.MaliciousUriFilterEnforcement
-	59,  // 24: google.cloud.modelarmor.v1.RaiFilterSettings.rai_filters:type_name -> google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilter
-	31,  // 25: google.cloud.modelarmor.v1.SdpFilterSettings.basic_config:type_name -> google.cloud.modelarmor.v1.SdpBasicConfig
-	32,  // 26: google.cloud.modelarmor.v1.SdpFilterSettings.advanced_config:type_name -> google.cloud.modelarmor.v1.SdpAdvancedConfig
-	10,  // 27: google.cloud.modelarmor.v1.SdpBasicConfig.filter_enforcement:type_name -> google.cloud.modelarmor.v1.SdpBasicConfig.SdpBasicConfigEnforcement
-	43,  // 28: google.cloud.modelarmor.v1.SanitizeUserPromptRequest.user_prompt_data:type_name -> google.cloud.modelarmor.v1.DataItem
-	38,  // 29: google.cloud.modelarmor.v1.SanitizeUserPromptRequest.multi_language_detection_metadata:type_name -> google.cloud.modelarmor.v1.MultiLanguageDetectionMetadata
-	43,  // 30: google.cloud.modelarmor.v1.SanitizeModelResponseRequest.model_response_data:type_name -> google.cloud.modelarmor.v1.DataItem
-	38,  // 31: google.cloud.modelarmor.v1.SanitizeModelResponseRequest.multi_language_detection_metadata:type_name -> google.cloud.modelarmor.v1.MultiLanguageDetectionMetadata
-	37,  // 32: google.cloud.modelarmor.v1.SanitizeUserPromptResponse.sanitization_result:type_name -> google.cloud.modelarmor.v1.SanitizationResult
-	37,  // 33: google.cloud.modelarmor.v1.SanitizeModelResponseResponse.sanitization_result:type_name -> google.cloud.modelarmor.v1.SanitizationResult
-	0,   // 34: google.cloud.modelarmor.v1.SanitizationResult.filter_match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	61,  // 35: google.cloud.modelarmor.v1.SanitizationResult.filter_results:type_name -> google.cloud.modelarmor.v1.SanitizationResult.FilterResultsEntry
-	5,   // 36: google.cloud.modelarmor.v1.SanitizationResult.invocation_result:type_name -> google.cloud.modelarmor.v1.InvocationResult
-	60,  // 37: google.cloud.modelarmor.v1.SanitizationResult.sanitization_metadata:type_name -> google.cloud.modelarmor.v1.SanitizationResult.SanitizationMetadata
-	40,  // 38: google.cloud.modelarmor.v1.FilterResult.rai_filter_result:type_name -> google.cloud.modelarmor.v1.RaiFilterResult
-	41,  // 39: google.cloud.modelarmor.v1.FilterResult.sdp_filter_result:type_name -> google.cloud.modelarmor.v1.SdpFilterResult
-	47,  // 40: google.cloud.modelarmor.v1.FilterResult.pi_and_jailbreak_filter_result:type_name -> google.cloud.modelarmor.v1.PiAndJailbreakFilterResult
-	48,  // 41: google.cloud.modelarmor.v1.FilterResult.malicious_uri_filter_result:type_name -> google.cloud.modelarmor.v1.MaliciousUriFilterResult
-	51,  // 42: google.cloud.modelarmor.v1.FilterResult.csam_filter_filter_result:type_name -> google.cloud.modelarmor.v1.CsamFilterResult
-	49,  // 43: google.cloud.modelarmor.v1.FilterResult.virus_scan_filter_result:type_name -> google.cloud.modelarmor.v1.VirusScanFilterResult
-	1,   // 44: google.cloud.modelarmor.v1.RaiFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
-	52,  // 45: google.cloud.modelarmor.v1.RaiFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
-	0,   // 46: google.cloud.modelarmor.v1.RaiFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	63,  // 47: google.cloud.modelarmor.v1.RaiFilterResult.rai_filter_type_results:type_name -> google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultsEntry
-	42,  // 48: google.cloud.modelarmor.v1.SdpFilterResult.inspect_result:type_name -> google.cloud.modelarmor.v1.SdpInspectResult
-	45,  // 49: google.cloud.modelarmor.v1.SdpFilterResult.deidentify_result:type_name -> google.cloud.modelarmor.v1.SdpDeidentifyResult
-	1,   // 50: google.cloud.modelarmor.v1.SdpInspectResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
-	52,  // 51: google.cloud.modelarmor.v1.SdpInspectResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
-	0,   // 52: google.cloud.modelarmor.v1.SdpInspectResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	46,  // 53: google.cloud.modelarmor.v1.SdpInspectResult.findings:type_name -> google.cloud.modelarmor.v1.SdpFinding
-	44,  // 54: google.cloud.modelarmor.v1.DataItem.byte_item:type_name -> google.cloud.modelarmor.v1.ByteDataItem
-	11,  // 55: google.cloud.modelarmor.v1.ByteDataItem.byte_data_type:type_name -> google.cloud.modelarmor.v1.ByteDataItem.ByteItemType
-	1,   // 56: google.cloud.modelarmor.v1.SdpDeidentifyResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
-	52,  // 57: google.cloud.modelarmor.v1.SdpDeidentifyResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
-	0,   // 58: google.cloud.modelarmor.v1.SdpDeidentifyResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	43,  // 59: google.cloud.modelarmor.v1.SdpDeidentifyResult.data:type_name -> google.cloud.modelarmor.v1.DataItem
-	4,   // 60: google.cloud.modelarmor.v1.SdpFinding.likelihood:type_name -> google.cloud.modelarmor.v1.SdpFindingLikelihood
-	64,  // 61: google.cloud.modelarmor.v1.SdpFinding.location:type_name -> google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation
-	1,   // 62: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
-	52,  // 63: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
-	0,   // 64: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	3,   // 65: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
-	1,   // 66: google.cloud.modelarmor.v1.MaliciousUriFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
-	52,  // 67: google.cloud.modelarmor.v1.MaliciousUriFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
-	0,   // 68: google.cloud.modelarmor.v1.MaliciousUriFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	65,  // 69: google.cloud.modelarmor.v1.MaliciousUriFilterResult.malicious_uri_matched_items:type_name -> google.cloud.modelarmor.v1.MaliciousUriFilterResult.MaliciousUriMatchedItem
-	1,   // 70: google.cloud.modelarmor.v1.VirusScanFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
-	52,  // 71: google.cloud.modelarmor.v1.VirusScanFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
-	0,   // 72: google.cloud.modelarmor.v1.VirusScanFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	12,  // 73: google.cloud.modelarmor.v1.VirusScanFilterResult.scanned_content_type:type_name -> google.cloud.modelarmor.v1.VirusScanFilterResult.ScannedContentType
-	50,  // 74: google.cloud.modelarmor.v1.VirusScanFilterResult.virus_details:type_name -> google.cloud.modelarmor.v1.VirusDetail
-	13,  // 75: google.cloud.modelarmor.v1.VirusDetail.threat_type:type_name -> google.cloud.modelarmor.v1.VirusDetail.ThreatType
-	1,   // 76: google.cloud.modelarmor.v1.CsamFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
-	52,  // 77: google.cloud.modelarmor.v1.CsamFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
-	0,   // 78: google.cloud.modelarmor.v1.CsamFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	14,  // 79: google.cloud.modelarmor.v1.MessageItem.message_type:type_name -> google.cloud.modelarmor.v1.MessageItem.MessageType
-	6,   // 80: google.cloud.modelarmor.v1.Template.TemplateMetadata.enforcement_type:type_name -> google.cloud.modelarmor.v1.Template.TemplateMetadata.EnforcementType
-	56,  // 81: google.cloud.modelarmor.v1.Template.TemplateMetadata.multi_language_detection:type_name -> google.cloud.modelarmor.v1.Template.TemplateMetadata.MultiLanguageDetection
-	58,  // 82: google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata.multi_language_detection:type_name -> google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata.MultiLanguageDetection
-	2,   // 83: google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilter.filter_type:type_name -> google.cloud.modelarmor.v1.RaiFilterType
-	3,   // 84: google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilter.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
-	39,  // 85: google.cloud.modelarmor.v1.SanitizationResult.FilterResultsEntry.value:type_name -> google.cloud.modelarmor.v1.FilterResult
-	2,   // 86: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult.filter_type:type_name -> google.cloud.modelarmor.v1.RaiFilterType
-	3,   // 87: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
-	0,   // 88: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
-	62,  // 89: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultsEntry.value:type_name -> google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult
-	53,  // 90: google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation.byte_range:type_name -> google.cloud.modelarmor.v1.RangeInfo
-	53,  // 91: google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation.codepoint_range:type_name -> google.cloud.modelarmor.v1.RangeInfo
-	53,  // 92: google.cloud.modelarmor.v1.MaliciousUriFilterResult.MaliciousUriMatchedItem.locations:type_name -> google.cloud.modelarmor.v1.RangeInfo
-	18,  // 93: google.cloud.modelarmor.v1.ModelArmor.ListTemplates:input_type -> google.cloud.modelarmor.v1.ListTemplatesRequest
-	20,  // 94: google.cloud.modelarmor.v1.ModelArmor.GetTemplate:input_type -> google.cloud.modelarmor.v1.GetTemplateRequest
-	21,  // 95: google.cloud.modelarmor.v1.ModelArmor.CreateTemplate:input_type -> google.cloud.modelarmor.v1.CreateTemplateRequest
-	22,  // 96: google.cloud.modelarmor.v1.ModelArmor.UpdateTemplate:input_type -> google.cloud.modelarmor.v1.UpdateTemplateRequest
-	23,  // 97: google.cloud.modelarmor.v1.ModelArmor.DeleteTemplate:input_type -> google.cloud.modelarmor.v1.DeleteTemplateRequest
-	24,  // 98: google.cloud.modelarmor.v1.ModelArmor.GetFloorSetting:input_type -> google.cloud.modelarmor.v1.GetFloorSettingRequest
-	25,  // 99: google.cloud.modelarmor.v1.ModelArmor.UpdateFloorSetting:input_type -> google.cloud.modelarmor.v1.UpdateFloorSettingRequest
-	33,  // 100: google.cloud.modelarmor.v1.ModelArmor.SanitizeUserPrompt:input_type -> google.cloud.modelarmor.v1.SanitizeUserPromptRequest
-	34,  // 101: google.cloud.modelarmor.v1.ModelArmor.SanitizeModelResponse:input_type -> google.cloud.modelarmor.v1.SanitizeModelResponseRequest
-	19,  // 102: google.cloud.modelarmor.v1.ModelArmor.ListTemplates:output_type -> google.cloud.modelarmor.v1.ListTemplatesResponse
-	15,  // 103: google.cloud.modelarmor.v1.ModelArmor.GetTemplate:output_type -> google.cloud.modelarmor.v1.Template
-	15,  // 104: google.cloud.modelarmor.v1.ModelArmor.CreateTemplate:output_type -> google.cloud.modelarmor.v1.Template
-	15,  // 105: google.cloud.modelarmor.v1.ModelArmor.UpdateTemplate:output_type -> google.cloud.modelarmor.v1.Template
-	68,  // 106: google.cloud.modelarmor.v1.ModelArmor.DeleteTemplate:output_type -> google.protobuf.Empty
-	16,  // 107: google.cloud.modelarmor.v1.ModelArmor.GetFloorSetting:output_type -> google.cloud.modelarmor.v1.FloorSetting
-	16,  // 108: google.cloud.modelarmor.v1.ModelArmor.UpdateFloorSetting:output_type -> google.cloud.modelarmor.v1.FloorSetting
-	35,  // 109: google.cloud.modelarmor.v1.ModelArmor.SanitizeUserPrompt:output_type -> google.cloud.modelarmor.v1.SanitizeUserPromptResponse
-	36,  // 110: google.cloud.modelarmor.v1.ModelArmor.SanitizeModelResponse:output_type -> google.cloud.modelarmor.v1.SanitizeModelResponseResponse
-	102, // [102:111] is the sub-list for method output_type
-	93,  // [93:102] is the sub-list for method input_type
-	93,  // [93:93] is the sub-list for extension type_name
-	93,  // [93:93] is the sub-list for extension extendee
-	0,   // [0:93] is the sub-list for field type_name
+	8,   // 0: google.cloud.modelarmor.v1.FilterVersionSelector.alias:type_name -> google.cloud.modelarmor.v1.FilterVersionAlias
+	87,  // 1: google.cloud.modelarmor.v1.Template.create_time:type_name -> google.protobuf.Timestamp
+	87,  // 2: google.cloud.modelarmor.v1.Template.update_time:type_name -> google.protobuf.Timestamp
+	75,  // 3: google.cloud.modelarmor.v1.Template.labels:type_name -> google.cloud.modelarmor.v1.Template.LabelsEntry
+	34,  // 4: google.cloud.modelarmor.v1.Template.filter_config:type_name -> google.cloud.modelarmor.v1.FilterConfig
+	74,  // 5: google.cloud.modelarmor.v1.Template.template_metadata:type_name -> google.cloud.modelarmor.v1.Template.TemplateMetadata
+	87,  // 6: google.cloud.modelarmor.v1.FloorSetting.create_time:type_name -> google.protobuf.Timestamp
+	87,  // 7: google.cloud.modelarmor.v1.FloorSetting.update_time:type_name -> google.protobuf.Timestamp
+	34,  // 8: google.cloud.modelarmor.v1.FloorSetting.filter_config:type_name -> google.cloud.modelarmor.v1.FilterConfig
+	12,  // 9: google.cloud.modelarmor.v1.FloorSetting.integrated_services:type_name -> google.cloud.modelarmor.v1.FloorSetting.IntegratedService
+	25,  // 10: google.cloud.modelarmor.v1.FloorSetting.ai_platform_floor_setting:type_name -> google.cloud.modelarmor.v1.AiPlatformFloorSetting
+	77,  // 11: google.cloud.modelarmor.v1.FloorSetting.floor_setting_metadata:type_name -> google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata
+	24,  // 12: google.cloud.modelarmor.v1.FloorSetting.google_mcp_server_floor_setting:type_name -> google.cloud.modelarmor.v1.McpServerFloorSetting
+	22,  // 13: google.cloud.modelarmor.v1.ListTemplatesResponse.templates:type_name -> google.cloud.modelarmor.v1.Template
+	22,  // 14: google.cloud.modelarmor.v1.CreateTemplateRequest.template:type_name -> google.cloud.modelarmor.v1.Template
+	88,  // 15: google.cloud.modelarmor.v1.UpdateTemplateRequest.update_mask:type_name -> google.protobuf.FieldMask
+	22,  // 16: google.cloud.modelarmor.v1.UpdateTemplateRequest.template:type_name -> google.cloud.modelarmor.v1.Template
+	23,  // 17: google.cloud.modelarmor.v1.UpdateFloorSettingRequest.floor_setting:type_name -> google.cloud.modelarmor.v1.FloorSetting
+	88,  // 18: google.cloud.modelarmor.v1.UpdateFloorSettingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	38,  // 19: google.cloud.modelarmor.v1.FilterConfig.rai_settings:type_name -> google.cloud.modelarmor.v1.RaiFilterSettings
+	39,  // 20: google.cloud.modelarmor.v1.FilterConfig.sdp_settings:type_name -> google.cloud.modelarmor.v1.SdpFilterSettings
+	36,  // 21: google.cloud.modelarmor.v1.FilterConfig.pi_and_jailbreak_filter_settings:type_name -> google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings
+	37,  // 22: google.cloud.modelarmor.v1.FilterConfig.malicious_uri_filter_settings:type_name -> google.cloud.modelarmor.v1.MaliciousUriFilterSettings
+	66,  // 23: google.cloud.modelarmor.v1.FilterConfig.filter_rule_settings:type_name -> google.cloud.modelarmor.v1.FilterRuleSettings
+	35,  // 24: google.cloud.modelarmor.v1.FilterConfig.csam_filter_settings:type_name -> google.cloud.modelarmor.v1.CsamFilterSettings
+	13,  // 25: google.cloud.modelarmor.v1.CsamFilterSettings.filter_enforcement:type_name -> google.cloud.modelarmor.v1.CsamFilterSettings.CsamFilterEnforcement
+	3,   // 26: google.cloud.modelarmor.v1.CsamFilterSettings.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
+	14,  // 27: google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.filter_enforcement:type_name -> google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.PiAndJailbreakFilterEnforcement
+	3,   // 28: google.cloud.modelarmor.v1.PiAndJailbreakFilterSettings.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
+	15,  // 29: google.cloud.modelarmor.v1.MaliciousUriFilterSettings.filter_enforcement:type_name -> google.cloud.modelarmor.v1.MaliciousUriFilterSettings.MaliciousUriFilterEnforcement
+	79,  // 30: google.cloud.modelarmor.v1.RaiFilterSettings.rai_filters:type_name -> google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilter
+	40,  // 31: google.cloud.modelarmor.v1.SdpFilterSettings.basic_config:type_name -> google.cloud.modelarmor.v1.SdpBasicConfig
+	41,  // 32: google.cloud.modelarmor.v1.SdpFilterSettings.advanced_config:type_name -> google.cloud.modelarmor.v1.SdpAdvancedConfig
+	16,  // 33: google.cloud.modelarmor.v1.SdpBasicConfig.filter_enforcement:type_name -> google.cloud.modelarmor.v1.SdpBasicConfig.SdpBasicConfigEnforcement
+	53,  // 34: google.cloud.modelarmor.v1.SanitizeUserPromptRequest.user_prompt_data:type_name -> google.cloud.modelarmor.v1.DataItem
+	48,  // 35: google.cloud.modelarmor.v1.SanitizeUserPromptRequest.multi_language_detection_metadata:type_name -> google.cloud.modelarmor.v1.MultiLanguageDetectionMetadata
+	6,   // 36: google.cloud.modelarmor.v1.SanitizeUserPromptRequest.streaming_mode:type_name -> google.cloud.modelarmor.v1.StreamingMode
+	53,  // 37: google.cloud.modelarmor.v1.SanitizeModelResponseRequest.model_response_data:type_name -> google.cloud.modelarmor.v1.DataItem
+	48,  // 38: google.cloud.modelarmor.v1.SanitizeModelResponseRequest.multi_language_detection_metadata:type_name -> google.cloud.modelarmor.v1.MultiLanguageDetectionMetadata
+	6,   // 39: google.cloud.modelarmor.v1.SanitizeModelResponseRequest.streaming_mode:type_name -> google.cloud.modelarmor.v1.StreamingMode
+	47,  // 40: google.cloud.modelarmor.v1.SanitizeUserPromptResponse.sanitization_result:type_name -> google.cloud.modelarmor.v1.SanitizationResult
+	47,  // 41: google.cloud.modelarmor.v1.SanitizeModelResponseResponse.sanitization_result:type_name -> google.cloud.modelarmor.v1.SanitizationResult
+	8,   // 42: google.cloud.modelarmor.v1.FilterVersionConfig.filter_version_alias:type_name -> google.cloud.modelarmor.v1.FilterVersionAlias
+	89,  // 43: google.cloud.modelarmor.v1.FilterVersionConfig.release_date:type_name -> google.type.Date
+	89,  // 44: google.cloud.modelarmor.v1.FilterVersionConfig.projected_deprecation_date:type_name -> google.type.Date
+	72,  // 45: google.cloud.modelarmor.v1.FilterVersionConfig.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 46: google.cloud.modelarmor.v1.SanitizationResult.filter_match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	81,  // 47: google.cloud.modelarmor.v1.SanitizationResult.filter_results:type_name -> google.cloud.modelarmor.v1.SanitizationResult.FilterResultsEntry
+	5,   // 48: google.cloud.modelarmor.v1.SanitizationResult.invocation_result:type_name -> google.cloud.modelarmor.v1.InvocationResult
+	80,  // 49: google.cloud.modelarmor.v1.SanitizationResult.sanitization_metadata:type_name -> google.cloud.modelarmor.v1.SanitizationResult.SanitizationMetadata
+	50,  // 50: google.cloud.modelarmor.v1.FilterResult.rai_filter_result:type_name -> google.cloud.modelarmor.v1.RaiFilterResult
+	51,  // 51: google.cloud.modelarmor.v1.FilterResult.sdp_filter_result:type_name -> google.cloud.modelarmor.v1.SdpFilterResult
+	67,  // 52: google.cloud.modelarmor.v1.FilterResult.pi_and_jailbreak_filter_result:type_name -> google.cloud.modelarmor.v1.PiAndJailbreakFilterResult
+	68,  // 53: google.cloud.modelarmor.v1.FilterResult.malicious_uri_filter_result:type_name -> google.cloud.modelarmor.v1.MaliciousUriFilterResult
+	71,  // 54: google.cloud.modelarmor.v1.FilterResult.csam_filter_filter_result:type_name -> google.cloud.modelarmor.v1.CsamFilterResult
+	69,  // 55: google.cloud.modelarmor.v1.FilterResult.virus_scan_filter_result:type_name -> google.cloud.modelarmor.v1.VirusScanFilterResult
+	1,   // 56: google.cloud.modelarmor.v1.RaiFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
+	72,  // 57: google.cloud.modelarmor.v1.RaiFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 58: google.cloud.modelarmor.v1.RaiFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	83,  // 59: google.cloud.modelarmor.v1.RaiFilterResult.rai_filter_type_results:type_name -> google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultsEntry
+	52,  // 60: google.cloud.modelarmor.v1.SdpFilterResult.inspect_result:type_name -> google.cloud.modelarmor.v1.SdpInspectResult
+	55,  // 61: google.cloud.modelarmor.v1.SdpFilterResult.deidentify_result:type_name -> google.cloud.modelarmor.v1.SdpDeidentifyResult
+	59,  // 62: google.cloud.modelarmor.v1.SdpFilterResult.redact_result:type_name -> google.cloud.modelarmor.v1.SdpRedactResult
+	1,   // 63: google.cloud.modelarmor.v1.SdpInspectResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
+	72,  // 64: google.cloud.modelarmor.v1.SdpInspectResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 65: google.cloud.modelarmor.v1.SdpInspectResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	58,  // 66: google.cloud.modelarmor.v1.SdpInspectResult.findings:type_name -> google.cloud.modelarmor.v1.SdpFinding
+	54,  // 67: google.cloud.modelarmor.v1.DataItem.byte_item:type_name -> google.cloud.modelarmor.v1.ByteDataItem
+	17,  // 68: google.cloud.modelarmor.v1.ByteDataItem.byte_data_type:type_name -> google.cloud.modelarmor.v1.ByteDataItem.ByteItemType
+	1,   // 69: google.cloud.modelarmor.v1.SdpDeidentifyResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
+	72,  // 70: google.cloud.modelarmor.v1.SdpDeidentifyResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 71: google.cloud.modelarmor.v1.SdpDeidentifyResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	53,  // 72: google.cloud.modelarmor.v1.SdpDeidentifyResult.data:type_name -> google.cloud.modelarmor.v1.DataItem
+	84,  // 73: google.cloud.modelarmor.v1.SdpImageFindingLocation.bounding_boxes:type_name -> google.cloud.modelarmor.v1.SdpImageFindingLocation.SdpBoundingBox
+	56,  // 74: google.cloud.modelarmor.v1.SdpContentLocation.image_finding_location:type_name -> google.cloud.modelarmor.v1.SdpImageFindingLocation
+	4,   // 75: google.cloud.modelarmor.v1.SdpFinding.likelihood:type_name -> google.cloud.modelarmor.v1.SdpFindingLikelihood
+	85,  // 76: google.cloud.modelarmor.v1.SdpFinding.location:type_name -> google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation
+	1,   // 77: google.cloud.modelarmor.v1.SdpRedactResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
+	72,  // 78: google.cloud.modelarmor.v1.SdpRedactResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 79: google.cloud.modelarmor.v1.SdpRedactResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	58,  // 80: google.cloud.modelarmor.v1.SdpRedactResult.findings:type_name -> google.cloud.modelarmor.v1.SdpFinding
+	60,  // 81: google.cloud.modelarmor.v1.Dictionary.word_list:type_name -> google.cloud.modelarmor.v1.WordList
+	61,  // 82: google.cloud.modelarmor.v1.ExclusionRule.dictionary:type_name -> google.cloud.modelarmor.v1.Dictionary
+	62,  // 83: google.cloud.modelarmor.v1.ExclusionRule.regex:type_name -> google.cloud.modelarmor.v1.Regex
+	9,   // 84: google.cloud.modelarmor.v1.ExclusionRule.matching_scope:type_name -> google.cloud.modelarmor.v1.MatchingScope
+	63,  // 85: google.cloud.modelarmor.v1.FilterRule.exclusion_rule:type_name -> google.cloud.modelarmor.v1.ExclusionRule
+	10,  // 86: google.cloud.modelarmor.v1.FilterRuleSet.filter_types:type_name -> google.cloud.modelarmor.v1.RuleFilterType
+	64,  // 87: google.cloud.modelarmor.v1.FilterRuleSet.rules:type_name -> google.cloud.modelarmor.v1.FilterRule
+	65,  // 88: google.cloud.modelarmor.v1.FilterRuleSettings.rule_sets:type_name -> google.cloud.modelarmor.v1.FilterRuleSet
+	1,   // 89: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
+	72,  // 90: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 91: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	3,   // 92: google.cloud.modelarmor.v1.PiAndJailbreakFilterResult.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
+	1,   // 93: google.cloud.modelarmor.v1.MaliciousUriFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
+	72,  // 94: google.cloud.modelarmor.v1.MaliciousUriFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 95: google.cloud.modelarmor.v1.MaliciousUriFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	86,  // 96: google.cloud.modelarmor.v1.MaliciousUriFilterResult.malicious_uri_matched_items:type_name -> google.cloud.modelarmor.v1.MaliciousUriFilterResult.MaliciousUriMatchedItem
+	1,   // 97: google.cloud.modelarmor.v1.VirusScanFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
+	72,  // 98: google.cloud.modelarmor.v1.VirusScanFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 99: google.cloud.modelarmor.v1.VirusScanFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	18,  // 100: google.cloud.modelarmor.v1.VirusScanFilterResult.scanned_content_type:type_name -> google.cloud.modelarmor.v1.VirusScanFilterResult.ScannedContentType
+	70,  // 101: google.cloud.modelarmor.v1.VirusScanFilterResult.virus_details:type_name -> google.cloud.modelarmor.v1.VirusDetail
+	19,  // 102: google.cloud.modelarmor.v1.VirusDetail.threat_type:type_name -> google.cloud.modelarmor.v1.VirusDetail.ThreatType
+	1,   // 103: google.cloud.modelarmor.v1.CsamFilterResult.execution_state:type_name -> google.cloud.modelarmor.v1.FilterExecutionState
+	72,  // 104: google.cloud.modelarmor.v1.CsamFilterResult.message_items:type_name -> google.cloud.modelarmor.v1.MessageItem
+	0,   // 105: google.cloud.modelarmor.v1.CsamFilterResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	20,  // 106: google.cloud.modelarmor.v1.MessageItem.message_type:type_name -> google.cloud.modelarmor.v1.MessageItem.MessageType
+	11,  // 107: google.cloud.modelarmor.v1.Template.TemplateMetadata.enforcement_type:type_name -> google.cloud.modelarmor.v1.Template.TemplateMetadata.EnforcementType
+	76,  // 108: google.cloud.modelarmor.v1.Template.TemplateMetadata.multi_language_detection:type_name -> google.cloud.modelarmor.v1.Template.TemplateMetadata.MultiLanguageDetection
+	21,  // 109: google.cloud.modelarmor.v1.Template.TemplateMetadata.filter_version_selector:type_name -> google.cloud.modelarmor.v1.FilterVersionSelector
+	7,   // 110: google.cloud.modelarmor.v1.Template.TemplateMetadata.modalities:type_name -> google.cloud.modelarmor.v1.Modality
+	78,  // 111: google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata.multi_language_detection:type_name -> google.cloud.modelarmor.v1.FloorSetting.FloorSettingMetadata.MultiLanguageDetection
+	2,   // 112: google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilter.filter_type:type_name -> google.cloud.modelarmor.v1.RaiFilterType
+	3,   // 113: google.cloud.modelarmor.v1.RaiFilterSettings.RaiFilter.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
+	53,  // 114: google.cloud.modelarmor.v1.SanitizationResult.SanitizationMetadata.stream_chunk_processed:type_name -> google.cloud.modelarmor.v1.DataItem
+	46,  // 115: google.cloud.modelarmor.v1.SanitizationResult.SanitizationMetadata.filter_version_config:type_name -> google.cloud.modelarmor.v1.FilterVersionConfig
+	49,  // 116: google.cloud.modelarmor.v1.SanitizationResult.FilterResultsEntry.value:type_name -> google.cloud.modelarmor.v1.FilterResult
+	2,   // 117: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult.filter_type:type_name -> google.cloud.modelarmor.v1.RaiFilterType
+	3,   // 118: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult.confidence_level:type_name -> google.cloud.modelarmor.v1.DetectionConfidenceLevel
+	0,   // 119: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult.match_state:type_name -> google.cloud.modelarmor.v1.FilterMatchState
+	82,  // 120: google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResultsEntry.value:type_name -> google.cloud.modelarmor.v1.RaiFilterResult.RaiFilterTypeResult
+	73,  // 121: google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation.byte_range:type_name -> google.cloud.modelarmor.v1.RangeInfo
+	73,  // 122: google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation.codepoint_range:type_name -> google.cloud.modelarmor.v1.RangeInfo
+	57,  // 123: google.cloud.modelarmor.v1.SdpFinding.SdpFindingLocation.content_locations:type_name -> google.cloud.modelarmor.v1.SdpContentLocation
+	73,  // 124: google.cloud.modelarmor.v1.MaliciousUriFilterResult.MaliciousUriMatchedItem.locations:type_name -> google.cloud.modelarmor.v1.RangeInfo
+	26,  // 125: google.cloud.modelarmor.v1.ModelArmor.ListTemplates:input_type -> google.cloud.modelarmor.v1.ListTemplatesRequest
+	28,  // 126: google.cloud.modelarmor.v1.ModelArmor.GetTemplate:input_type -> google.cloud.modelarmor.v1.GetTemplateRequest
+	29,  // 127: google.cloud.modelarmor.v1.ModelArmor.CreateTemplate:input_type -> google.cloud.modelarmor.v1.CreateTemplateRequest
+	30,  // 128: google.cloud.modelarmor.v1.ModelArmor.UpdateTemplate:input_type -> google.cloud.modelarmor.v1.UpdateTemplateRequest
+	31,  // 129: google.cloud.modelarmor.v1.ModelArmor.DeleteTemplate:input_type -> google.cloud.modelarmor.v1.DeleteTemplateRequest
+	32,  // 130: google.cloud.modelarmor.v1.ModelArmor.GetFloorSetting:input_type -> google.cloud.modelarmor.v1.GetFloorSettingRequest
+	33,  // 131: google.cloud.modelarmor.v1.ModelArmor.UpdateFloorSetting:input_type -> google.cloud.modelarmor.v1.UpdateFloorSettingRequest
+	42,  // 132: google.cloud.modelarmor.v1.ModelArmor.SanitizeUserPrompt:input_type -> google.cloud.modelarmor.v1.SanitizeUserPromptRequest
+	43,  // 133: google.cloud.modelarmor.v1.ModelArmor.SanitizeModelResponse:input_type -> google.cloud.modelarmor.v1.SanitizeModelResponseRequest
+	42,  // 134: google.cloud.modelarmor.v1.ModelArmor.StreamSanitizeUserPrompt:input_type -> google.cloud.modelarmor.v1.SanitizeUserPromptRequest
+	43,  // 135: google.cloud.modelarmor.v1.ModelArmor.StreamSanitizeModelResponse:input_type -> google.cloud.modelarmor.v1.SanitizeModelResponseRequest
+	27,  // 136: google.cloud.modelarmor.v1.ModelArmor.ListTemplates:output_type -> google.cloud.modelarmor.v1.ListTemplatesResponse
+	22,  // 137: google.cloud.modelarmor.v1.ModelArmor.GetTemplate:output_type -> google.cloud.modelarmor.v1.Template
+	22,  // 138: google.cloud.modelarmor.v1.ModelArmor.CreateTemplate:output_type -> google.cloud.modelarmor.v1.Template
+	22,  // 139: google.cloud.modelarmor.v1.ModelArmor.UpdateTemplate:output_type -> google.cloud.modelarmor.v1.Template
+	90,  // 140: google.cloud.modelarmor.v1.ModelArmor.DeleteTemplate:output_type -> google.protobuf.Empty
+	23,  // 141: google.cloud.modelarmor.v1.ModelArmor.GetFloorSetting:output_type -> google.cloud.modelarmor.v1.FloorSetting
+	23,  // 142: google.cloud.modelarmor.v1.ModelArmor.UpdateFloorSetting:output_type -> google.cloud.modelarmor.v1.FloorSetting
+	44,  // 143: google.cloud.modelarmor.v1.ModelArmor.SanitizeUserPrompt:output_type -> google.cloud.modelarmor.v1.SanitizeUserPromptResponse
+	45,  // 144: google.cloud.modelarmor.v1.ModelArmor.SanitizeModelResponse:output_type -> google.cloud.modelarmor.v1.SanitizeModelResponseResponse
+	44,  // 145: google.cloud.modelarmor.v1.ModelArmor.StreamSanitizeUserPrompt:output_type -> google.cloud.modelarmor.v1.SanitizeUserPromptResponse
+	45,  // 146: google.cloud.modelarmor.v1.ModelArmor.StreamSanitizeModelResponse:output_type -> google.cloud.modelarmor.v1.SanitizeModelResponseResponse
+	136, // [136:147] is the sub-list for method output_type
+	125, // [125:136] is the sub-list for method input_type
+	125, // [125:125] is the sub-list for extension type_name
+	125, // [125:125] is the sub-list for extension extendee
+	0,   // [0:125] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_modelarmor_v1_service_proto_init() }
@@ -4888,16 +6688,27 @@ func file_google_cloud_modelarmor_v1_service_proto_init() {
 	if File_google_cloud_modelarmor_v1_service_proto != nil {
 		return
 	}
-	file_google_cloud_modelarmor_v1_service_proto_msgTypes[1].OneofWrappers = []any{}
-	file_google_cloud_modelarmor_v1_service_proto_msgTypes[2].OneofWrappers = []any{
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[0].OneofWrappers = []any{
+		(*FilterVersionSelector_Version)(nil),
+		(*FilterVersionSelector_Alias)(nil),
+	}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[2].OneofWrappers = []any{}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[3].OneofWrappers = []any{
+		(*McpServerFloorSetting_InspectOnly)(nil),
+		(*McpServerFloorSetting_InspectAndBlock)(nil),
+	}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[4].OneofWrappers = []any{
 		(*AiPlatformFloorSetting_InspectOnly)(nil),
 		(*AiPlatformFloorSetting_InspectAndBlock)(nil),
 	}
-	file_google_cloud_modelarmor_v1_service_proto_msgTypes[15].OneofWrappers = []any{
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[18].OneofWrappers = []any{
 		(*SdpFilterSettings_BasicConfig)(nil),
 		(*SdpFilterSettings_AdvancedConfig)(nil),
 	}
-	file_google_cloud_modelarmor_v1_service_proto_msgTypes[24].OneofWrappers = []any{
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[21].OneofWrappers = []any{}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[22].OneofWrappers = []any{}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[25].OneofWrappers = []any{}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[28].OneofWrappers = []any{
 		(*FilterResult_RaiFilterResult)(nil),
 		(*FilterResult_SdpFilterResult)(nil),
 		(*FilterResult_PiAndJailbreakFilterResult)(nil),
@@ -4905,23 +6716,38 @@ func file_google_cloud_modelarmor_v1_service_proto_init() {
 		(*FilterResult_CsamFilterFilterResult)(nil),
 		(*FilterResult_VirusScanFilterResult)(nil),
 	}
-	file_google_cloud_modelarmor_v1_service_proto_msgTypes[26].OneofWrappers = []any{
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[30].OneofWrappers = []any{
 		(*SdpFilterResult_InspectResult)(nil),
 		(*SdpFilterResult_DeidentifyResult)(nil),
+		(*SdpFilterResult_RedactResult)(nil),
 	}
-	file_google_cloud_modelarmor_v1_service_proto_msgTypes[28].OneofWrappers = []any{
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[32].OneofWrappers = []any{
 		(*DataItem_Text)(nil),
 		(*DataItem_ByteItem)(nil),
 	}
-	file_google_cloud_modelarmor_v1_service_proto_msgTypes[34].OneofWrappers = []any{}
-	file_google_cloud_modelarmor_v1_service_proto_msgTypes[38].OneofWrappers = []any{}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[36].OneofWrappers = []any{
+		(*SdpContentLocation_ImageFindingLocation)(nil),
+	}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[40].OneofWrappers = []any{
+		(*Dictionary_WordList)(nil),
+	}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[42].OneofWrappers = []any{
+		(*ExclusionRule_Dictionary)(nil),
+		(*ExclusionRule_Regex)(nil),
+	}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[43].OneofWrappers = []any{
+		(*FilterRule_ExclusionRule)(nil),
+	}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[48].OneofWrappers = []any{}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[52].OneofWrappers = []any{}
+	file_google_cloud_modelarmor_v1_service_proto_msgTypes[53].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_modelarmor_v1_service_proto_rawDesc), len(file_google_cloud_modelarmor_v1_service_proto_rawDesc)),
-			NumEnums:      15,
-			NumMessages:   51,
+			NumEnums:      21,
+			NumMessages:   66,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

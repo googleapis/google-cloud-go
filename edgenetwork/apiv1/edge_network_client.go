@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -555,7 +556,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -917,6 +918,95 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "edgenetwork",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/edgenetwork/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "edgenetwork.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.InitializeZone = append(client.CallOptions.InitializeZone, gax.WithClientTracing(tracing))
+		client.CallOptions.ListZones = append(client.CallOptions.ListZones, gax.WithClientTracing(tracing))
+		client.CallOptions.GetZone = append(client.CallOptions.GetZone, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNetworks = append(client.CallOptions.ListNetworks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNetwork = append(client.CallOptions.GetNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.DiagnoseNetwork = append(client.CallOptions.DiagnoseNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNetwork = append(client.CallOptions.CreateNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNetwork = append(client.CallOptions.DeleteNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubnets = append(client.CallOptions.ListSubnets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSubnet = append(client.CallOptions.GetSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSubnet = append(client.CallOptions.CreateSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSubnet = append(client.CallOptions.UpdateSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSubnet = append(client.CallOptions.DeleteSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInterconnects = append(client.CallOptions.ListInterconnects, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterconnect = append(client.CallOptions.GetInterconnect, gax.WithClientTracing(tracing))
+		client.CallOptions.DiagnoseInterconnect = append(client.CallOptions.DiagnoseInterconnect, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInterconnectAttachments = append(client.CallOptions.ListInterconnectAttachments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInterconnectAttachment = append(client.CallOptions.GetInterconnectAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInterconnectAttachment = append(client.CallOptions.CreateInterconnectAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInterconnectAttachment = append(client.CallOptions.DeleteInterconnectAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRouters = append(client.CallOptions.ListRouters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRouter = append(client.CallOptions.GetRouter, gax.WithClientTracing(tracing))
+		client.CallOptions.DiagnoseRouter = append(client.CallOptions.DiagnoseRouter, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRouter = append(client.CallOptions.CreateRouter, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRouter = append(client.CallOptions.UpdateRouter, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRouter = append(client.CallOptions.DeleteRouter, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "edgenetwork",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/edgenetwork/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "edgenetwork.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.InitializeZone = append(client.CallOptions.InitializeZone, gax.WithClientLogging(logging))
+		client.CallOptions.ListZones = append(client.CallOptions.ListZones, gax.WithClientLogging(logging))
+		client.CallOptions.GetZone = append(client.CallOptions.GetZone, gax.WithClientLogging(logging))
+		client.CallOptions.ListNetworks = append(client.CallOptions.ListNetworks, gax.WithClientLogging(logging))
+		client.CallOptions.GetNetwork = append(client.CallOptions.GetNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.DiagnoseNetwork = append(client.CallOptions.DiagnoseNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNetwork = append(client.CallOptions.CreateNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNetwork = append(client.CallOptions.DeleteNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubnets = append(client.CallOptions.ListSubnets, gax.WithClientLogging(logging))
+		client.CallOptions.GetSubnet = append(client.CallOptions.GetSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSubnet = append(client.CallOptions.CreateSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSubnet = append(client.CallOptions.UpdateSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSubnet = append(client.CallOptions.DeleteSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.ListInterconnects = append(client.CallOptions.ListInterconnects, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterconnect = append(client.CallOptions.GetInterconnect, gax.WithClientLogging(logging))
+		client.CallOptions.DiagnoseInterconnect = append(client.CallOptions.DiagnoseInterconnect, gax.WithClientLogging(logging))
+		client.CallOptions.ListInterconnectAttachments = append(client.CallOptions.ListInterconnectAttachments, gax.WithClientLogging(logging))
+		client.CallOptions.GetInterconnectAttachment = append(client.CallOptions.GetInterconnectAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInterconnectAttachment = append(client.CallOptions.CreateInterconnectAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInterconnectAttachment = append(client.CallOptions.DeleteInterconnectAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.ListRouters = append(client.CallOptions.ListRouters, gax.WithClientLogging(logging))
+		client.CallOptions.GetRouter = append(client.CallOptions.GetRouter, gax.WithClientLogging(logging))
+		client.CallOptions.DiagnoseRouter = append(client.CallOptions.DiagnoseRouter, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRouter = append(client.CallOptions.CreateRouter, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRouter = append(client.CallOptions.UpdateRouter, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRouter = append(client.CallOptions.DeleteRouter, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -953,7 +1043,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -1058,6 +1148,95 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "edgenetwork",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/edgenetwork/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "edgenetwork.googleapis.com",
+			}),
+		)
+
+		callOpts.InitializeZone = append(callOpts.InitializeZone, gax.WithClientTracing(tracing))
+		callOpts.ListZones = append(callOpts.ListZones, gax.WithClientTracing(tracing))
+		callOpts.GetZone = append(callOpts.GetZone, gax.WithClientTracing(tracing))
+		callOpts.ListNetworks = append(callOpts.ListNetworks, gax.WithClientTracing(tracing))
+		callOpts.GetNetwork = append(callOpts.GetNetwork, gax.WithClientTracing(tracing))
+		callOpts.DiagnoseNetwork = append(callOpts.DiagnoseNetwork, gax.WithClientTracing(tracing))
+		callOpts.CreateNetwork = append(callOpts.CreateNetwork, gax.WithClientTracing(tracing))
+		callOpts.DeleteNetwork = append(callOpts.DeleteNetwork, gax.WithClientTracing(tracing))
+		callOpts.ListSubnets = append(callOpts.ListSubnets, gax.WithClientTracing(tracing))
+		callOpts.GetSubnet = append(callOpts.GetSubnet, gax.WithClientTracing(tracing))
+		callOpts.CreateSubnet = append(callOpts.CreateSubnet, gax.WithClientTracing(tracing))
+		callOpts.UpdateSubnet = append(callOpts.UpdateSubnet, gax.WithClientTracing(tracing))
+		callOpts.DeleteSubnet = append(callOpts.DeleteSubnet, gax.WithClientTracing(tracing))
+		callOpts.ListInterconnects = append(callOpts.ListInterconnects, gax.WithClientTracing(tracing))
+		callOpts.GetInterconnect = append(callOpts.GetInterconnect, gax.WithClientTracing(tracing))
+		callOpts.DiagnoseInterconnect = append(callOpts.DiagnoseInterconnect, gax.WithClientTracing(tracing))
+		callOpts.ListInterconnectAttachments = append(callOpts.ListInterconnectAttachments, gax.WithClientTracing(tracing))
+		callOpts.GetInterconnectAttachment = append(callOpts.GetInterconnectAttachment, gax.WithClientTracing(tracing))
+		callOpts.CreateInterconnectAttachment = append(callOpts.CreateInterconnectAttachment, gax.WithClientTracing(tracing))
+		callOpts.DeleteInterconnectAttachment = append(callOpts.DeleteInterconnectAttachment, gax.WithClientTracing(tracing))
+		callOpts.ListRouters = append(callOpts.ListRouters, gax.WithClientTracing(tracing))
+		callOpts.GetRouter = append(callOpts.GetRouter, gax.WithClientTracing(tracing))
+		callOpts.DiagnoseRouter = append(callOpts.DiagnoseRouter, gax.WithClientTracing(tracing))
+		callOpts.CreateRouter = append(callOpts.CreateRouter, gax.WithClientTracing(tracing))
+		callOpts.UpdateRouter = append(callOpts.UpdateRouter, gax.WithClientTracing(tracing))
+		callOpts.DeleteRouter = append(callOpts.DeleteRouter, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "edgenetwork",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/edgenetwork/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "edgenetwork.googleapis.com",
+			}),
+		)
+
+		callOpts.InitializeZone = append(callOpts.InitializeZone, gax.WithClientLogging(logging))
+		callOpts.ListZones = append(callOpts.ListZones, gax.WithClientLogging(logging))
+		callOpts.GetZone = append(callOpts.GetZone, gax.WithClientLogging(logging))
+		callOpts.ListNetworks = append(callOpts.ListNetworks, gax.WithClientLogging(logging))
+		callOpts.GetNetwork = append(callOpts.GetNetwork, gax.WithClientLogging(logging))
+		callOpts.DiagnoseNetwork = append(callOpts.DiagnoseNetwork, gax.WithClientLogging(logging))
+		callOpts.CreateNetwork = append(callOpts.CreateNetwork, gax.WithClientLogging(logging))
+		callOpts.DeleteNetwork = append(callOpts.DeleteNetwork, gax.WithClientLogging(logging))
+		callOpts.ListSubnets = append(callOpts.ListSubnets, gax.WithClientLogging(logging))
+		callOpts.GetSubnet = append(callOpts.GetSubnet, gax.WithClientLogging(logging))
+		callOpts.CreateSubnet = append(callOpts.CreateSubnet, gax.WithClientLogging(logging))
+		callOpts.UpdateSubnet = append(callOpts.UpdateSubnet, gax.WithClientLogging(logging))
+		callOpts.DeleteSubnet = append(callOpts.DeleteSubnet, gax.WithClientLogging(logging))
+		callOpts.ListInterconnects = append(callOpts.ListInterconnects, gax.WithClientLogging(logging))
+		callOpts.GetInterconnect = append(callOpts.GetInterconnect, gax.WithClientLogging(logging))
+		callOpts.DiagnoseInterconnect = append(callOpts.DiagnoseInterconnect, gax.WithClientLogging(logging))
+		callOpts.ListInterconnectAttachments = append(callOpts.ListInterconnectAttachments, gax.WithClientLogging(logging))
+		callOpts.GetInterconnectAttachment = append(callOpts.GetInterconnectAttachment, gax.WithClientLogging(logging))
+		callOpts.CreateInterconnectAttachment = append(callOpts.CreateInterconnectAttachment, gax.WithClientLogging(logging))
+		callOpts.DeleteInterconnectAttachment = append(callOpts.DeleteInterconnectAttachment, gax.WithClientLogging(logging))
+		callOpts.ListRouters = append(callOpts.ListRouters, gax.WithClientLogging(logging))
+		callOpts.GetRouter = append(callOpts.GetRouter, gax.WithClientLogging(logging))
+		callOpts.DiagnoseRouter = append(callOpts.DiagnoseRouter, gax.WithClientLogging(logging))
+		callOpts.CreateRouter = append(callOpts.CreateRouter, gax.WithClientLogging(logging))
+		callOpts.UpdateRouter = append(callOpts.UpdateRouter, gax.WithClientLogging(logging))
+		callOpts.DeleteRouter = append(callOpts.DeleteRouter, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -1095,7 +1274,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -1114,9 +1293,6 @@ func (c *gRPCClient) InitializeZone(ctx context.Context, req *edgenetworkpb.Init
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/InitializeZone")
 	}
@@ -1138,9 +1314,6 @@ func (c *gRPCClient) ListZones(ctx context.Context, req *edgenetworkpb.ListZones
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/ListZones")
 	}
@@ -1190,9 +1363,6 @@ func (c *gRPCClient) GetZone(ctx context.Context, req *edgenetworkpb.GetZoneRequ
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetZone")
 	}
@@ -1214,9 +1384,6 @@ func (c *gRPCClient) ListNetworks(ctx context.Context, req *edgenetworkpb.ListNe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/ListNetworks")
 	}
@@ -1266,9 +1433,6 @@ func (c *gRPCClient) GetNetwork(ctx context.Context, req *edgenetworkpb.GetNetwo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetNetwork")
 	}
@@ -1290,9 +1454,6 @@ func (c *gRPCClient) DiagnoseNetwork(ctx context.Context, req *edgenetworkpb.Dia
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DiagnoseNetwork")
 	}
@@ -1314,9 +1475,6 @@ func (c *gRPCClient) CreateNetwork(ctx context.Context, req *edgenetworkpb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/CreateNetwork")
 	}
@@ -1330,8 +1488,12 @@ func (c *gRPCClient) CreateNetwork(ctx context.Context, req *edgenetworkpb.Creat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.CreateNetworkOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateNetworkOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1340,9 +1502,6 @@ func (c *gRPCClient) DeleteNetwork(ctx context.Context, req *edgenetworkpb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DeleteNetwork")
 	}
@@ -1356,8 +1515,12 @@ func (c *gRPCClient) DeleteNetwork(ctx context.Context, req *edgenetworkpb.Delet
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.DeleteNetworkOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteNetworkOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1366,9 +1529,6 @@ func (c *gRPCClient) ListSubnets(ctx context.Context, req *edgenetworkpb.ListSub
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/ListSubnets")
 	}
@@ -1418,9 +1578,6 @@ func (c *gRPCClient) GetSubnet(ctx context.Context, req *edgenetworkpb.GetSubnet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetSubnet")
 	}
@@ -1442,9 +1599,6 @@ func (c *gRPCClient) CreateSubnet(ctx context.Context, req *edgenetworkpb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/CreateSubnet")
 	}
@@ -1458,8 +1612,12 @@ func (c *gRPCClient) CreateSubnet(ctx context.Context, req *edgenetworkpb.Create
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.CreateSubnetOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSubnetOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1481,8 +1639,12 @@ func (c *gRPCClient) UpdateSubnet(ctx context.Context, req *edgenetworkpb.Update
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.UpdateSubnetOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSubnetOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1491,9 +1653,6 @@ func (c *gRPCClient) DeleteSubnet(ctx context.Context, req *edgenetworkpb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DeleteSubnet")
 	}
@@ -1507,8 +1666,12 @@ func (c *gRPCClient) DeleteSubnet(ctx context.Context, req *edgenetworkpb.Delete
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.DeleteSubnetOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSubnetOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1517,9 +1680,6 @@ func (c *gRPCClient) ListInterconnects(ctx context.Context, req *edgenetworkpb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/ListInterconnects")
 	}
@@ -1569,9 +1729,6 @@ func (c *gRPCClient) GetInterconnect(ctx context.Context, req *edgenetworkpb.Get
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetInterconnect")
 	}
@@ -1593,9 +1750,6 @@ func (c *gRPCClient) DiagnoseInterconnect(ctx context.Context, req *edgenetworkp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DiagnoseInterconnect")
 	}
@@ -1617,9 +1771,6 @@ func (c *gRPCClient) ListInterconnectAttachments(ctx context.Context, req *edgen
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/ListInterconnectAttachments")
 	}
@@ -1669,9 +1820,6 @@ func (c *gRPCClient) GetInterconnectAttachment(ctx context.Context, req *edgenet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetInterconnectAttachment")
 	}
@@ -1693,9 +1841,6 @@ func (c *gRPCClient) CreateInterconnectAttachment(ctx context.Context, req *edge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/CreateInterconnectAttachment")
 	}
@@ -1709,8 +1854,12 @@ func (c *gRPCClient) CreateInterconnectAttachment(ctx context.Context, req *edge
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.CreateInterconnectAttachmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateInterconnectAttachmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1719,9 +1868,6 @@ func (c *gRPCClient) DeleteInterconnectAttachment(ctx context.Context, req *edge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DeleteInterconnectAttachment")
 	}
@@ -1735,8 +1881,12 @@ func (c *gRPCClient) DeleteInterconnectAttachment(ctx context.Context, req *edge
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.DeleteInterconnectAttachmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteInterconnectAttachmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1745,9 +1895,6 @@ func (c *gRPCClient) ListRouters(ctx context.Context, req *edgenetworkpb.ListRou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/ListRouters")
 	}
@@ -1797,9 +1944,6 @@ func (c *gRPCClient) GetRouter(ctx context.Context, req *edgenetworkpb.GetRouter
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetRouter")
 	}
@@ -1821,9 +1965,6 @@ func (c *gRPCClient) DiagnoseRouter(ctx context.Context, req *edgenetworkpb.Diag
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DiagnoseRouter")
 	}
@@ -1845,9 +1986,6 @@ func (c *gRPCClient) CreateRouter(ctx context.Context, req *edgenetworkpb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/CreateRouter")
 	}
@@ -1861,8 +1999,12 @@ func (c *gRPCClient) CreateRouter(ctx context.Context, req *edgenetworkpb.Create
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.CreateRouterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateRouterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1884,8 +2026,12 @@ func (c *gRPCClient) UpdateRouter(ctx context.Context, req *edgenetworkpb.Update
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.UpdateRouterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateRouterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1894,9 +2040,6 @@ func (c *gRPCClient) DeleteRouter(ctx context.Context, req *edgenetworkpb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DeleteRouter")
 	}
@@ -1910,8 +2053,12 @@ func (c *gRPCClient) DeleteRouter(ctx context.Context, req *edgenetworkpb.Delete
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.DeleteRouterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteRouterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2101,6 +2248,11 @@ func (c *restClient) InitializeZone(ctx context.Context, req *edgenetworkpb.Init
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:initialize", req.GetName())
 
 	params := url.Values{}
@@ -2114,9 +2266,6 @@ func (c *restClient) InitializeZone(ctx context.Context, req *edgenetworkpb.Init
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/InitializeZone")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*}:initialize")
@@ -2172,6 +2321,11 @@ func (c *restClient) ListZones(ctx context.Context, req *edgenetworkpb.ListZones
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/zones", req.GetParent())
@@ -2248,6 +2402,11 @@ func (c *restClient) GetZone(ctx context.Context, req *edgenetworkpb.GetZoneRequ
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2261,9 +2420,6 @@ func (c *restClient) GetZone(ctx context.Context, req *edgenetworkpb.GetZoneRequ
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetZone")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*}")
@@ -2316,6 +2472,11 @@ func (c *restClient) ListNetworks(ctx context.Context, req *edgenetworkpb.ListNe
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/networks", req.GetParent())
@@ -2389,6 +2550,11 @@ func (c *restClient) GetNetwork(ctx context.Context, req *edgenetworkpb.GetNetwo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2402,9 +2568,6 @@ func (c *restClient) GetNetwork(ctx context.Context, req *edgenetworkpb.GetNetwo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/networks/*}")
@@ -2446,6 +2609,11 @@ func (c *restClient) DiagnoseNetwork(ctx context.Context, req *edgenetworkpb.Dia
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:diagnose", req.GetName())
 
 	params := url.Values{}
@@ -2459,9 +2627,6 @@ func (c *restClient) DiagnoseNetwork(ctx context.Context, req *edgenetworkpb.Dia
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DiagnoseNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/networks/*}:diagnose")
@@ -2510,6 +2675,11 @@ func (c *restClient) CreateNetwork(ctx context.Context, req *edgenetworkpb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/networks", req.GetParent())
 
 	params := url.Values{}
@@ -2527,9 +2697,6 @@ func (c *restClient) CreateNetwork(ctx context.Context, req *edgenetworkpb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/CreateNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/zones/*}/networks")
@@ -2562,8 +2729,12 @@ func (c *restClient) CreateNetwork(ctx context.Context, req *edgenetworkpb.Creat
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.CreateNetworkOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateNetworkOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2572,6 +2743,11 @@ func (c *restClient) CreateNetwork(ctx context.Context, req *edgenetworkpb.Creat
 func (c *restClient) DeleteNetwork(ctx context.Context, req *edgenetworkpb.DeleteNetworkRequest, opts ...gax.CallOption) (*DeleteNetworkOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2590,9 +2766,6 @@ func (c *restClient) DeleteNetwork(ctx context.Context, req *edgenetworkpb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DeleteNetwork")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/networks/*}")
@@ -2625,8 +2798,12 @@ func (c *restClient) DeleteNetwork(ctx context.Context, req *edgenetworkpb.Delet
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.DeleteNetworkOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteNetworkOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2648,6 +2825,11 @@ func (c *restClient) ListSubnets(ctx context.Context, req *edgenetworkpb.ListSub
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/subnets", req.GetParent())
@@ -2721,6 +2903,11 @@ func (c *restClient) GetSubnet(ctx context.Context, req *edgenetworkpb.GetSubnet
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2734,9 +2921,6 @@ func (c *restClient) GetSubnet(ctx context.Context, req *edgenetworkpb.GetSubnet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetSubnet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/subnets/*}")
@@ -2785,6 +2969,11 @@ func (c *restClient) CreateSubnet(ctx context.Context, req *edgenetworkpb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/subnets", req.GetParent())
 
 	params := url.Values{}
@@ -2802,9 +2991,6 @@ func (c *restClient) CreateSubnet(ctx context.Context, req *edgenetworkpb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/CreateSubnet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/zones/*}/subnets")
@@ -2837,8 +3023,12 @@ func (c *restClient) CreateSubnet(ctx context.Context, req *edgenetworkpb.Create
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.CreateSubnetOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSubnetOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2854,6 +3044,11 @@ func (c *restClient) UpdateSubnet(ctx context.Context, req *edgenetworkpb.Update
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSubnet().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSubnet().GetName())
@@ -2911,8 +3106,12 @@ func (c *restClient) UpdateSubnet(ctx context.Context, req *edgenetworkpb.Update
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.UpdateSubnetOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSubnetOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2921,6 +3120,11 @@ func (c *restClient) UpdateSubnet(ctx context.Context, req *edgenetworkpb.Update
 func (c *restClient) DeleteSubnet(ctx context.Context, req *edgenetworkpb.DeleteSubnetRequest, opts ...gax.CallOption) (*DeleteSubnetOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2939,9 +3143,6 @@ func (c *restClient) DeleteSubnet(ctx context.Context, req *edgenetworkpb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DeleteSubnet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/subnets/*}")
@@ -2974,8 +3175,12 @@ func (c *restClient) DeleteSubnet(ctx context.Context, req *edgenetworkpb.Delete
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.DeleteSubnetOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSubnetOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2997,6 +3202,11 @@ func (c *restClient) ListInterconnects(ctx context.Context, req *edgenetworkpb.L
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/interconnects", req.GetParent())
@@ -3070,6 +3280,11 @@ func (c *restClient) GetInterconnect(ctx context.Context, req *edgenetworkpb.Get
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3083,9 +3298,6 @@ func (c *restClient) GetInterconnect(ctx context.Context, req *edgenetworkpb.Get
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetInterconnect")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/interconnects/*}")
@@ -3127,6 +3339,11 @@ func (c *restClient) DiagnoseInterconnect(ctx context.Context, req *edgenetworkp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:diagnose", req.GetName())
 
 	params := url.Values{}
@@ -3140,9 +3357,6 @@ func (c *restClient) DiagnoseInterconnect(ctx context.Context, req *edgenetworkp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DiagnoseInterconnect")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/interconnects/*}:diagnose")
@@ -3195,6 +3409,11 @@ func (c *restClient) ListInterconnectAttachments(ctx context.Context, req *edgen
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/interconnectAttachments", req.GetParent())
@@ -3268,6 +3487,11 @@ func (c *restClient) GetInterconnectAttachment(ctx context.Context, req *edgenet
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3281,9 +3505,6 @@ func (c *restClient) GetInterconnectAttachment(ctx context.Context, req *edgenet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetInterconnectAttachment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/interconnectAttachments/*}")
@@ -3332,6 +3553,11 @@ func (c *restClient) CreateInterconnectAttachment(ctx context.Context, req *edge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/interconnectAttachments", req.GetParent())
 
 	params := url.Values{}
@@ -3349,9 +3575,6 @@ func (c *restClient) CreateInterconnectAttachment(ctx context.Context, req *edge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/CreateInterconnectAttachment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/zones/*}/interconnectAttachments")
@@ -3384,8 +3607,12 @@ func (c *restClient) CreateInterconnectAttachment(ctx context.Context, req *edge
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.CreateInterconnectAttachmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateInterconnectAttachmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3394,6 +3621,11 @@ func (c *restClient) CreateInterconnectAttachment(ctx context.Context, req *edge
 func (c *restClient) DeleteInterconnectAttachment(ctx context.Context, req *edgenetworkpb.DeleteInterconnectAttachmentRequest, opts ...gax.CallOption) (*DeleteInterconnectAttachmentOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3412,9 +3644,6 @@ func (c *restClient) DeleteInterconnectAttachment(ctx context.Context, req *edge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DeleteInterconnectAttachment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/interconnectAttachments/*}")
@@ -3447,8 +3676,12 @@ func (c *restClient) DeleteInterconnectAttachment(ctx context.Context, req *edge
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.DeleteInterconnectAttachmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteInterconnectAttachmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3470,6 +3703,11 @@ func (c *restClient) ListRouters(ctx context.Context, req *edgenetworkpb.ListRou
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/routers", req.GetParent())
@@ -3543,6 +3781,11 @@ func (c *restClient) GetRouter(ctx context.Context, req *edgenetworkpb.GetRouter
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3556,9 +3799,6 @@ func (c *restClient) GetRouter(ctx context.Context, req *edgenetworkpb.GetRouter
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/GetRouter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/routers/*}")
@@ -3600,6 +3840,11 @@ func (c *restClient) DiagnoseRouter(ctx context.Context, req *edgenetworkpb.Diag
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:diagnose", req.GetName())
 
 	params := url.Values{}
@@ -3613,9 +3858,6 @@ func (c *restClient) DiagnoseRouter(ctx context.Context, req *edgenetworkpb.Diag
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DiagnoseRouter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/routers/*}:diagnose")
@@ -3664,6 +3906,11 @@ func (c *restClient) CreateRouter(ctx context.Context, req *edgenetworkpb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/routers", req.GetParent())
 
 	params := url.Values{}
@@ -3681,9 +3928,6 @@ func (c *restClient) CreateRouter(ctx context.Context, req *edgenetworkpb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/CreateRouter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/zones/*}/routers")
@@ -3716,8 +3960,12 @@ func (c *restClient) CreateRouter(ctx context.Context, req *edgenetworkpb.Create
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.CreateRouterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateRouterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3733,6 +3981,11 @@ func (c *restClient) UpdateRouter(ctx context.Context, req *edgenetworkpb.Update
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRouter().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetRouter().GetName())
@@ -3790,8 +4043,12 @@ func (c *restClient) UpdateRouter(ctx context.Context, req *edgenetworkpb.Update
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.UpdateRouterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateRouterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3800,6 +4057,11 @@ func (c *restClient) UpdateRouter(ctx context.Context, req *edgenetworkpb.Update
 func (c *restClient) DeleteRouter(ctx context.Context, req *edgenetworkpb.DeleteRouterRequest, opts ...gax.CallOption) (*DeleteRouterOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3818,9 +4080,6 @@ func (c *restClient) DeleteRouter(ctx context.Context, req *edgenetworkpb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//edgenetwork.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.edgenetwork.v1.EdgeNetwork/DeleteRouter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/zones/*/routers/*}")
@@ -3853,8 +4112,12 @@ func (c *restClient) DeleteRouter(ctx context.Context, req *edgenetworkpb.Delete
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*edgenetwork.DeleteRouterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteRouterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3863,6 +4126,11 @@ func (c *restClient) DeleteRouter(ctx context.Context, req *edgenetworkpb.Delete
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3930,6 +4198,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -4006,6 +4279,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -4045,6 +4323,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4082,6 +4365,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4149,6 +4437,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -4220,7 +4513,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created CreateInterconnectAttachmentOperation, possibly from a different process.
 func (c *gRPCClient) CreateInterconnectAttachmentOperation(name string) *CreateInterconnectAttachmentOperation {
 	return &CreateInterconnectAttachmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.CreateInterconnectAttachmentOperation"),
 	}
 }
 
@@ -4229,7 +4522,7 @@ func (c *gRPCClient) CreateInterconnectAttachmentOperation(name string) *CreateI
 func (c *restClient) CreateInterconnectAttachmentOperation(name string) *CreateInterconnectAttachmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateInterconnectAttachmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.CreateInterconnectAttachmentOperation"),
 		pollPath: override,
 	}
 }
@@ -4238,7 +4531,7 @@ func (c *restClient) CreateInterconnectAttachmentOperation(name string) *CreateI
 // The name must be that of a previously created CreateNetworkOperation, possibly from a different process.
 func (c *gRPCClient) CreateNetworkOperation(name string) *CreateNetworkOperation {
 	return &CreateNetworkOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.CreateNetworkOperation"),
 	}
 }
 
@@ -4247,7 +4540,7 @@ func (c *gRPCClient) CreateNetworkOperation(name string) *CreateNetworkOperation
 func (c *restClient) CreateNetworkOperation(name string) *CreateNetworkOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateNetworkOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.CreateNetworkOperation"),
 		pollPath: override,
 	}
 }
@@ -4256,7 +4549,7 @@ func (c *restClient) CreateNetworkOperation(name string) *CreateNetworkOperation
 // The name must be that of a previously created CreateRouterOperation, possibly from a different process.
 func (c *gRPCClient) CreateRouterOperation(name string) *CreateRouterOperation {
 	return &CreateRouterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.CreateRouterOperation"),
 	}
 }
 
@@ -4265,7 +4558,7 @@ func (c *gRPCClient) CreateRouterOperation(name string) *CreateRouterOperation {
 func (c *restClient) CreateRouterOperation(name string) *CreateRouterOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateRouterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.CreateRouterOperation"),
 		pollPath: override,
 	}
 }
@@ -4274,7 +4567,7 @@ func (c *restClient) CreateRouterOperation(name string) *CreateRouterOperation {
 // The name must be that of a previously created CreateSubnetOperation, possibly from a different process.
 func (c *gRPCClient) CreateSubnetOperation(name string) *CreateSubnetOperation {
 	return &CreateSubnetOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.CreateSubnetOperation"),
 	}
 }
 
@@ -4283,7 +4576,7 @@ func (c *gRPCClient) CreateSubnetOperation(name string) *CreateSubnetOperation {
 func (c *restClient) CreateSubnetOperation(name string) *CreateSubnetOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateSubnetOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.CreateSubnetOperation"),
 		pollPath: override,
 	}
 }
@@ -4292,7 +4585,7 @@ func (c *restClient) CreateSubnetOperation(name string) *CreateSubnetOperation {
 // The name must be that of a previously created DeleteInterconnectAttachmentOperation, possibly from a different process.
 func (c *gRPCClient) DeleteInterconnectAttachmentOperation(name string) *DeleteInterconnectAttachmentOperation {
 	return &DeleteInterconnectAttachmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.DeleteInterconnectAttachmentOperation"),
 	}
 }
 
@@ -4301,7 +4594,7 @@ func (c *gRPCClient) DeleteInterconnectAttachmentOperation(name string) *DeleteI
 func (c *restClient) DeleteInterconnectAttachmentOperation(name string) *DeleteInterconnectAttachmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteInterconnectAttachmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.DeleteInterconnectAttachmentOperation"),
 		pollPath: override,
 	}
 }
@@ -4310,7 +4603,7 @@ func (c *restClient) DeleteInterconnectAttachmentOperation(name string) *DeleteI
 // The name must be that of a previously created DeleteNetworkOperation, possibly from a different process.
 func (c *gRPCClient) DeleteNetworkOperation(name string) *DeleteNetworkOperation {
 	return &DeleteNetworkOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.DeleteNetworkOperation"),
 	}
 }
 
@@ -4319,7 +4612,7 @@ func (c *gRPCClient) DeleteNetworkOperation(name string) *DeleteNetworkOperation
 func (c *restClient) DeleteNetworkOperation(name string) *DeleteNetworkOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteNetworkOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.DeleteNetworkOperation"),
 		pollPath: override,
 	}
 }
@@ -4328,7 +4621,7 @@ func (c *restClient) DeleteNetworkOperation(name string) *DeleteNetworkOperation
 // The name must be that of a previously created DeleteRouterOperation, possibly from a different process.
 func (c *gRPCClient) DeleteRouterOperation(name string) *DeleteRouterOperation {
 	return &DeleteRouterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.DeleteRouterOperation"),
 	}
 }
 
@@ -4337,7 +4630,7 @@ func (c *gRPCClient) DeleteRouterOperation(name string) *DeleteRouterOperation {
 func (c *restClient) DeleteRouterOperation(name string) *DeleteRouterOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteRouterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.DeleteRouterOperation"),
 		pollPath: override,
 	}
 }
@@ -4346,7 +4639,7 @@ func (c *restClient) DeleteRouterOperation(name string) *DeleteRouterOperation {
 // The name must be that of a previously created DeleteSubnetOperation, possibly from a different process.
 func (c *gRPCClient) DeleteSubnetOperation(name string) *DeleteSubnetOperation {
 	return &DeleteSubnetOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.DeleteSubnetOperation"),
 	}
 }
 
@@ -4355,7 +4648,7 @@ func (c *gRPCClient) DeleteSubnetOperation(name string) *DeleteSubnetOperation {
 func (c *restClient) DeleteSubnetOperation(name string) *DeleteSubnetOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteSubnetOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.DeleteSubnetOperation"),
 		pollPath: override,
 	}
 }
@@ -4364,7 +4657,7 @@ func (c *restClient) DeleteSubnetOperation(name string) *DeleteSubnetOperation {
 // The name must be that of a previously created UpdateRouterOperation, possibly from a different process.
 func (c *gRPCClient) UpdateRouterOperation(name string) *UpdateRouterOperation {
 	return &UpdateRouterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.UpdateRouterOperation"),
 	}
 }
 
@@ -4373,7 +4666,7 @@ func (c *gRPCClient) UpdateRouterOperation(name string) *UpdateRouterOperation {
 func (c *restClient) UpdateRouterOperation(name string) *UpdateRouterOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateRouterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.UpdateRouterOperation"),
 		pollPath: override,
 	}
 }
@@ -4382,7 +4675,7 @@ func (c *restClient) UpdateRouterOperation(name string) *UpdateRouterOperation {
 // The name must be that of a previously created UpdateSubnetOperation, possibly from a different process.
 func (c *gRPCClient) UpdateSubnetOperation(name string) *UpdateSubnetOperation {
 	return &UpdateSubnetOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.UpdateSubnetOperation"),
 	}
 }
 
@@ -4391,7 +4684,7 @@ func (c *gRPCClient) UpdateSubnetOperation(name string) *UpdateSubnetOperation {
 func (c *restClient) UpdateSubnetOperation(name string) *UpdateSubnetOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateSubnetOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*edgenetwork.UpdateSubnetOperation"),
 		pollPath: override,
 	}
 }

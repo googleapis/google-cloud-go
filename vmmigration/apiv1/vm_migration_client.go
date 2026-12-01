@@ -32,6 +32,7 @@ import (
 	vmmigrationpb "cloud.google.com/go/vmmigration/apiv1/vmmigrationpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -656,7 +657,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -1417,6 +1418,167 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vmmigration",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vmmigration/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vmmigration.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSource = append(client.CallOptions.DeleteSource, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchInventory = append(client.CallOptions.FetchInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchStorageInventory = append(client.CallOptions.FetchStorageInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUtilizationReports = append(client.CallOptions.ListUtilizationReports, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUtilizationReport = append(client.CallOptions.GetUtilizationReport, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUtilizationReport = append(client.CallOptions.CreateUtilizationReport, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUtilizationReport = append(client.CallOptions.DeleteUtilizationReport, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDatacenterConnectors = append(client.CallOptions.ListDatacenterConnectors, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDatacenterConnector = append(client.CallOptions.GetDatacenterConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDatacenterConnector = append(client.CallOptions.CreateDatacenterConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDatacenterConnector = append(client.CallOptions.DeleteDatacenterConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.UpgradeAppliance = append(client.CallOptions.UpgradeAppliance, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMigratingVm = append(client.CallOptions.CreateMigratingVm, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMigratingVms = append(client.CallOptions.ListMigratingVms, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMigratingVm = append(client.CallOptions.GetMigratingVm, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMigratingVm = append(client.CallOptions.UpdateMigratingVm, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMigratingVm = append(client.CallOptions.DeleteMigratingVm, gax.WithClientTracing(tracing))
+		client.CallOptions.StartMigration = append(client.CallOptions.StartMigration, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeMigration = append(client.CallOptions.ResumeMigration, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseMigration = append(client.CallOptions.PauseMigration, gax.WithClientTracing(tracing))
+		client.CallOptions.FinalizeMigration = append(client.CallOptions.FinalizeMigration, gax.WithClientTracing(tracing))
+		client.CallOptions.ExtendMigration = append(client.CallOptions.ExtendMigration, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCloneJob = append(client.CallOptions.CreateCloneJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelCloneJob = append(client.CallOptions.CancelCloneJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCloneJobs = append(client.CallOptions.ListCloneJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCloneJob = append(client.CallOptions.GetCloneJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCutoverJob = append(client.CallOptions.CreateCutoverJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelCutoverJob = append(client.CallOptions.CancelCutoverJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCutoverJobs = append(client.CallOptions.ListCutoverJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCutoverJob = append(client.CallOptions.GetCutoverJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGroups = append(client.CallOptions.ListGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGroup = append(client.CallOptions.CreateGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGroup = append(client.CallOptions.DeleteGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.AddGroupMigration = append(client.CallOptions.AddGroupMigration, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveGroupMigration = append(client.CallOptions.RemoveGroupMigration, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTargetProjects = append(client.CallOptions.ListTargetProjects, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTargetProject = append(client.CallOptions.GetTargetProject, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTargetProject = append(client.CallOptions.CreateTargetProject, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTargetProject = append(client.CallOptions.UpdateTargetProject, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTargetProject = append(client.CallOptions.DeleteTargetProject, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReplicationCycles = append(client.CallOptions.ListReplicationCycles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReplicationCycle = append(client.CallOptions.GetReplicationCycle, gax.WithClientTracing(tracing))
+		client.CallOptions.ListImageImports = append(client.CallOptions.ListImageImports, gax.WithClientTracing(tracing))
+		client.CallOptions.GetImageImport = append(client.CallOptions.GetImageImport, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateImageImport = append(client.CallOptions.CreateImageImport, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteImageImport = append(client.CallOptions.DeleteImageImport, gax.WithClientTracing(tracing))
+		client.CallOptions.ListImageImportJobs = append(client.CallOptions.ListImageImportJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetImageImportJob = append(client.CallOptions.GetImageImportJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelImageImportJob = append(client.CallOptions.CancelImageImportJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDiskMigrationJob = append(client.CallOptions.CreateDiskMigrationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDiskMigrationJobs = append(client.CallOptions.ListDiskMigrationJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDiskMigrationJob = append(client.CallOptions.GetDiskMigrationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDiskMigrationJob = append(client.CallOptions.UpdateDiskMigrationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDiskMigrationJob = append(client.CallOptions.DeleteDiskMigrationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.RunDiskMigrationJob = append(client.CallOptions.RunDiskMigrationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelDiskMigrationJob = append(client.CallOptions.CancelDiskMigrationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vmmigration",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vmmigration/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vmmigration.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientLogging(logging))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSource = append(client.CallOptions.DeleteSource, gax.WithClientLogging(logging))
+		client.CallOptions.FetchInventory = append(client.CallOptions.FetchInventory, gax.WithClientLogging(logging))
+		client.CallOptions.FetchStorageInventory = append(client.CallOptions.FetchStorageInventory, gax.WithClientLogging(logging))
+		client.CallOptions.ListUtilizationReports = append(client.CallOptions.ListUtilizationReports, gax.WithClientLogging(logging))
+		client.CallOptions.GetUtilizationReport = append(client.CallOptions.GetUtilizationReport, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUtilizationReport = append(client.CallOptions.CreateUtilizationReport, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUtilizationReport = append(client.CallOptions.DeleteUtilizationReport, gax.WithClientLogging(logging))
+		client.CallOptions.ListDatacenterConnectors = append(client.CallOptions.ListDatacenterConnectors, gax.WithClientLogging(logging))
+		client.CallOptions.GetDatacenterConnector = append(client.CallOptions.GetDatacenterConnector, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDatacenterConnector = append(client.CallOptions.CreateDatacenterConnector, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDatacenterConnector = append(client.CallOptions.DeleteDatacenterConnector, gax.WithClientLogging(logging))
+		client.CallOptions.UpgradeAppliance = append(client.CallOptions.UpgradeAppliance, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMigratingVm = append(client.CallOptions.CreateMigratingVm, gax.WithClientLogging(logging))
+		client.CallOptions.ListMigratingVms = append(client.CallOptions.ListMigratingVms, gax.WithClientLogging(logging))
+		client.CallOptions.GetMigratingVm = append(client.CallOptions.GetMigratingVm, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMigratingVm = append(client.CallOptions.UpdateMigratingVm, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMigratingVm = append(client.CallOptions.DeleteMigratingVm, gax.WithClientLogging(logging))
+		client.CallOptions.StartMigration = append(client.CallOptions.StartMigration, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeMigration = append(client.CallOptions.ResumeMigration, gax.WithClientLogging(logging))
+		client.CallOptions.PauseMigration = append(client.CallOptions.PauseMigration, gax.WithClientLogging(logging))
+		client.CallOptions.FinalizeMigration = append(client.CallOptions.FinalizeMigration, gax.WithClientLogging(logging))
+		client.CallOptions.ExtendMigration = append(client.CallOptions.ExtendMigration, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCloneJob = append(client.CallOptions.CreateCloneJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelCloneJob = append(client.CallOptions.CancelCloneJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListCloneJobs = append(client.CallOptions.ListCloneJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetCloneJob = append(client.CallOptions.GetCloneJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCutoverJob = append(client.CallOptions.CreateCutoverJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelCutoverJob = append(client.CallOptions.CancelCutoverJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListCutoverJobs = append(client.CallOptions.ListCutoverJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetCutoverJob = append(client.CallOptions.GetCutoverJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListGroups = append(client.CallOptions.ListGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGroup = append(client.CallOptions.CreateGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGroup = append(client.CallOptions.DeleteGroup, gax.WithClientLogging(logging))
+		client.CallOptions.AddGroupMigration = append(client.CallOptions.AddGroupMigration, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveGroupMigration = append(client.CallOptions.RemoveGroupMigration, gax.WithClientLogging(logging))
+		client.CallOptions.ListTargetProjects = append(client.CallOptions.ListTargetProjects, gax.WithClientLogging(logging))
+		client.CallOptions.GetTargetProject = append(client.CallOptions.GetTargetProject, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTargetProject = append(client.CallOptions.CreateTargetProject, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTargetProject = append(client.CallOptions.UpdateTargetProject, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTargetProject = append(client.CallOptions.DeleteTargetProject, gax.WithClientLogging(logging))
+		client.CallOptions.ListReplicationCycles = append(client.CallOptions.ListReplicationCycles, gax.WithClientLogging(logging))
+		client.CallOptions.GetReplicationCycle = append(client.CallOptions.GetReplicationCycle, gax.WithClientLogging(logging))
+		client.CallOptions.ListImageImports = append(client.CallOptions.ListImageImports, gax.WithClientLogging(logging))
+		client.CallOptions.GetImageImport = append(client.CallOptions.GetImageImport, gax.WithClientLogging(logging))
+		client.CallOptions.CreateImageImport = append(client.CallOptions.CreateImageImport, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteImageImport = append(client.CallOptions.DeleteImageImport, gax.WithClientLogging(logging))
+		client.CallOptions.ListImageImportJobs = append(client.CallOptions.ListImageImportJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetImageImportJob = append(client.CallOptions.GetImageImportJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelImageImportJob = append(client.CallOptions.CancelImageImportJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDiskMigrationJob = append(client.CallOptions.CreateDiskMigrationJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListDiskMigrationJobs = append(client.CallOptions.ListDiskMigrationJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetDiskMigrationJob = append(client.CallOptions.GetDiskMigrationJob, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDiskMigrationJob = append(client.CallOptions.UpdateDiskMigrationJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDiskMigrationJob = append(client.CallOptions.DeleteDiskMigrationJob, gax.WithClientLogging(logging))
+		client.CallOptions.RunDiskMigrationJob = append(client.CallOptions.RunDiskMigrationJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelDiskMigrationJob = append(client.CallOptions.CancelDiskMigrationJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -1453,7 +1615,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -1591,6 +1753,167 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vmmigration",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vmmigration/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vmmigration.googleapis.com",
+			}),
+		)
+
+		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientTracing(tracing))
+		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientTracing(tracing))
+		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientTracing(tracing))
+		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientTracing(tracing))
+		callOpts.DeleteSource = append(callOpts.DeleteSource, gax.WithClientTracing(tracing))
+		callOpts.FetchInventory = append(callOpts.FetchInventory, gax.WithClientTracing(tracing))
+		callOpts.FetchStorageInventory = append(callOpts.FetchStorageInventory, gax.WithClientTracing(tracing))
+		callOpts.ListUtilizationReports = append(callOpts.ListUtilizationReports, gax.WithClientTracing(tracing))
+		callOpts.GetUtilizationReport = append(callOpts.GetUtilizationReport, gax.WithClientTracing(tracing))
+		callOpts.CreateUtilizationReport = append(callOpts.CreateUtilizationReport, gax.WithClientTracing(tracing))
+		callOpts.DeleteUtilizationReport = append(callOpts.DeleteUtilizationReport, gax.WithClientTracing(tracing))
+		callOpts.ListDatacenterConnectors = append(callOpts.ListDatacenterConnectors, gax.WithClientTracing(tracing))
+		callOpts.GetDatacenterConnector = append(callOpts.GetDatacenterConnector, gax.WithClientTracing(tracing))
+		callOpts.CreateDatacenterConnector = append(callOpts.CreateDatacenterConnector, gax.WithClientTracing(tracing))
+		callOpts.DeleteDatacenterConnector = append(callOpts.DeleteDatacenterConnector, gax.WithClientTracing(tracing))
+		callOpts.UpgradeAppliance = append(callOpts.UpgradeAppliance, gax.WithClientTracing(tracing))
+		callOpts.CreateMigratingVm = append(callOpts.CreateMigratingVm, gax.WithClientTracing(tracing))
+		callOpts.ListMigratingVms = append(callOpts.ListMigratingVms, gax.WithClientTracing(tracing))
+		callOpts.GetMigratingVm = append(callOpts.GetMigratingVm, gax.WithClientTracing(tracing))
+		callOpts.UpdateMigratingVm = append(callOpts.UpdateMigratingVm, gax.WithClientTracing(tracing))
+		callOpts.DeleteMigratingVm = append(callOpts.DeleteMigratingVm, gax.WithClientTracing(tracing))
+		callOpts.StartMigration = append(callOpts.StartMigration, gax.WithClientTracing(tracing))
+		callOpts.ResumeMigration = append(callOpts.ResumeMigration, gax.WithClientTracing(tracing))
+		callOpts.PauseMigration = append(callOpts.PauseMigration, gax.WithClientTracing(tracing))
+		callOpts.FinalizeMigration = append(callOpts.FinalizeMigration, gax.WithClientTracing(tracing))
+		callOpts.ExtendMigration = append(callOpts.ExtendMigration, gax.WithClientTracing(tracing))
+		callOpts.CreateCloneJob = append(callOpts.CreateCloneJob, gax.WithClientTracing(tracing))
+		callOpts.CancelCloneJob = append(callOpts.CancelCloneJob, gax.WithClientTracing(tracing))
+		callOpts.ListCloneJobs = append(callOpts.ListCloneJobs, gax.WithClientTracing(tracing))
+		callOpts.GetCloneJob = append(callOpts.GetCloneJob, gax.WithClientTracing(tracing))
+		callOpts.CreateCutoverJob = append(callOpts.CreateCutoverJob, gax.WithClientTracing(tracing))
+		callOpts.CancelCutoverJob = append(callOpts.CancelCutoverJob, gax.WithClientTracing(tracing))
+		callOpts.ListCutoverJobs = append(callOpts.ListCutoverJobs, gax.WithClientTracing(tracing))
+		callOpts.GetCutoverJob = append(callOpts.GetCutoverJob, gax.WithClientTracing(tracing))
+		callOpts.ListGroups = append(callOpts.ListGroups, gax.WithClientTracing(tracing))
+		callOpts.GetGroup = append(callOpts.GetGroup, gax.WithClientTracing(tracing))
+		callOpts.CreateGroup = append(callOpts.CreateGroup, gax.WithClientTracing(tracing))
+		callOpts.UpdateGroup = append(callOpts.UpdateGroup, gax.WithClientTracing(tracing))
+		callOpts.DeleteGroup = append(callOpts.DeleteGroup, gax.WithClientTracing(tracing))
+		callOpts.AddGroupMigration = append(callOpts.AddGroupMigration, gax.WithClientTracing(tracing))
+		callOpts.RemoveGroupMigration = append(callOpts.RemoveGroupMigration, gax.WithClientTracing(tracing))
+		callOpts.ListTargetProjects = append(callOpts.ListTargetProjects, gax.WithClientTracing(tracing))
+		callOpts.GetTargetProject = append(callOpts.GetTargetProject, gax.WithClientTracing(tracing))
+		callOpts.CreateTargetProject = append(callOpts.CreateTargetProject, gax.WithClientTracing(tracing))
+		callOpts.UpdateTargetProject = append(callOpts.UpdateTargetProject, gax.WithClientTracing(tracing))
+		callOpts.DeleteTargetProject = append(callOpts.DeleteTargetProject, gax.WithClientTracing(tracing))
+		callOpts.ListReplicationCycles = append(callOpts.ListReplicationCycles, gax.WithClientTracing(tracing))
+		callOpts.GetReplicationCycle = append(callOpts.GetReplicationCycle, gax.WithClientTracing(tracing))
+		callOpts.ListImageImports = append(callOpts.ListImageImports, gax.WithClientTracing(tracing))
+		callOpts.GetImageImport = append(callOpts.GetImageImport, gax.WithClientTracing(tracing))
+		callOpts.CreateImageImport = append(callOpts.CreateImageImport, gax.WithClientTracing(tracing))
+		callOpts.DeleteImageImport = append(callOpts.DeleteImageImport, gax.WithClientTracing(tracing))
+		callOpts.ListImageImportJobs = append(callOpts.ListImageImportJobs, gax.WithClientTracing(tracing))
+		callOpts.GetImageImportJob = append(callOpts.GetImageImportJob, gax.WithClientTracing(tracing))
+		callOpts.CancelImageImportJob = append(callOpts.CancelImageImportJob, gax.WithClientTracing(tracing))
+		callOpts.CreateDiskMigrationJob = append(callOpts.CreateDiskMigrationJob, gax.WithClientTracing(tracing))
+		callOpts.ListDiskMigrationJobs = append(callOpts.ListDiskMigrationJobs, gax.WithClientTracing(tracing))
+		callOpts.GetDiskMigrationJob = append(callOpts.GetDiskMigrationJob, gax.WithClientTracing(tracing))
+		callOpts.UpdateDiskMigrationJob = append(callOpts.UpdateDiskMigrationJob, gax.WithClientTracing(tracing))
+		callOpts.DeleteDiskMigrationJob = append(callOpts.DeleteDiskMigrationJob, gax.WithClientTracing(tracing))
+		callOpts.RunDiskMigrationJob = append(callOpts.RunDiskMigrationJob, gax.WithClientTracing(tracing))
+		callOpts.CancelDiskMigrationJob = append(callOpts.CancelDiskMigrationJob, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vmmigration",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vmmigration/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vmmigration.googleapis.com",
+			}),
+		)
+
+		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientLogging(logging))
+		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientLogging(logging))
+		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientLogging(logging))
+		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientLogging(logging))
+		callOpts.DeleteSource = append(callOpts.DeleteSource, gax.WithClientLogging(logging))
+		callOpts.FetchInventory = append(callOpts.FetchInventory, gax.WithClientLogging(logging))
+		callOpts.FetchStorageInventory = append(callOpts.FetchStorageInventory, gax.WithClientLogging(logging))
+		callOpts.ListUtilizationReports = append(callOpts.ListUtilizationReports, gax.WithClientLogging(logging))
+		callOpts.GetUtilizationReport = append(callOpts.GetUtilizationReport, gax.WithClientLogging(logging))
+		callOpts.CreateUtilizationReport = append(callOpts.CreateUtilizationReport, gax.WithClientLogging(logging))
+		callOpts.DeleteUtilizationReport = append(callOpts.DeleteUtilizationReport, gax.WithClientLogging(logging))
+		callOpts.ListDatacenterConnectors = append(callOpts.ListDatacenterConnectors, gax.WithClientLogging(logging))
+		callOpts.GetDatacenterConnector = append(callOpts.GetDatacenterConnector, gax.WithClientLogging(logging))
+		callOpts.CreateDatacenterConnector = append(callOpts.CreateDatacenterConnector, gax.WithClientLogging(logging))
+		callOpts.DeleteDatacenterConnector = append(callOpts.DeleteDatacenterConnector, gax.WithClientLogging(logging))
+		callOpts.UpgradeAppliance = append(callOpts.UpgradeAppliance, gax.WithClientLogging(logging))
+		callOpts.CreateMigratingVm = append(callOpts.CreateMigratingVm, gax.WithClientLogging(logging))
+		callOpts.ListMigratingVms = append(callOpts.ListMigratingVms, gax.WithClientLogging(logging))
+		callOpts.GetMigratingVm = append(callOpts.GetMigratingVm, gax.WithClientLogging(logging))
+		callOpts.UpdateMigratingVm = append(callOpts.UpdateMigratingVm, gax.WithClientLogging(logging))
+		callOpts.DeleteMigratingVm = append(callOpts.DeleteMigratingVm, gax.WithClientLogging(logging))
+		callOpts.StartMigration = append(callOpts.StartMigration, gax.WithClientLogging(logging))
+		callOpts.ResumeMigration = append(callOpts.ResumeMigration, gax.WithClientLogging(logging))
+		callOpts.PauseMigration = append(callOpts.PauseMigration, gax.WithClientLogging(logging))
+		callOpts.FinalizeMigration = append(callOpts.FinalizeMigration, gax.WithClientLogging(logging))
+		callOpts.ExtendMigration = append(callOpts.ExtendMigration, gax.WithClientLogging(logging))
+		callOpts.CreateCloneJob = append(callOpts.CreateCloneJob, gax.WithClientLogging(logging))
+		callOpts.CancelCloneJob = append(callOpts.CancelCloneJob, gax.WithClientLogging(logging))
+		callOpts.ListCloneJobs = append(callOpts.ListCloneJobs, gax.WithClientLogging(logging))
+		callOpts.GetCloneJob = append(callOpts.GetCloneJob, gax.WithClientLogging(logging))
+		callOpts.CreateCutoverJob = append(callOpts.CreateCutoverJob, gax.WithClientLogging(logging))
+		callOpts.CancelCutoverJob = append(callOpts.CancelCutoverJob, gax.WithClientLogging(logging))
+		callOpts.ListCutoverJobs = append(callOpts.ListCutoverJobs, gax.WithClientLogging(logging))
+		callOpts.GetCutoverJob = append(callOpts.GetCutoverJob, gax.WithClientLogging(logging))
+		callOpts.ListGroups = append(callOpts.ListGroups, gax.WithClientLogging(logging))
+		callOpts.GetGroup = append(callOpts.GetGroup, gax.WithClientLogging(logging))
+		callOpts.CreateGroup = append(callOpts.CreateGroup, gax.WithClientLogging(logging))
+		callOpts.UpdateGroup = append(callOpts.UpdateGroup, gax.WithClientLogging(logging))
+		callOpts.DeleteGroup = append(callOpts.DeleteGroup, gax.WithClientLogging(logging))
+		callOpts.AddGroupMigration = append(callOpts.AddGroupMigration, gax.WithClientLogging(logging))
+		callOpts.RemoveGroupMigration = append(callOpts.RemoveGroupMigration, gax.WithClientLogging(logging))
+		callOpts.ListTargetProjects = append(callOpts.ListTargetProjects, gax.WithClientLogging(logging))
+		callOpts.GetTargetProject = append(callOpts.GetTargetProject, gax.WithClientLogging(logging))
+		callOpts.CreateTargetProject = append(callOpts.CreateTargetProject, gax.WithClientLogging(logging))
+		callOpts.UpdateTargetProject = append(callOpts.UpdateTargetProject, gax.WithClientLogging(logging))
+		callOpts.DeleteTargetProject = append(callOpts.DeleteTargetProject, gax.WithClientLogging(logging))
+		callOpts.ListReplicationCycles = append(callOpts.ListReplicationCycles, gax.WithClientLogging(logging))
+		callOpts.GetReplicationCycle = append(callOpts.GetReplicationCycle, gax.WithClientLogging(logging))
+		callOpts.ListImageImports = append(callOpts.ListImageImports, gax.WithClientLogging(logging))
+		callOpts.GetImageImport = append(callOpts.GetImageImport, gax.WithClientLogging(logging))
+		callOpts.CreateImageImport = append(callOpts.CreateImageImport, gax.WithClientLogging(logging))
+		callOpts.DeleteImageImport = append(callOpts.DeleteImageImport, gax.WithClientLogging(logging))
+		callOpts.ListImageImportJobs = append(callOpts.ListImageImportJobs, gax.WithClientLogging(logging))
+		callOpts.GetImageImportJob = append(callOpts.GetImageImportJob, gax.WithClientLogging(logging))
+		callOpts.CancelImageImportJob = append(callOpts.CancelImageImportJob, gax.WithClientLogging(logging))
+		callOpts.CreateDiskMigrationJob = append(callOpts.CreateDiskMigrationJob, gax.WithClientLogging(logging))
+		callOpts.ListDiskMigrationJobs = append(callOpts.ListDiskMigrationJobs, gax.WithClientLogging(logging))
+		callOpts.GetDiskMigrationJob = append(callOpts.GetDiskMigrationJob, gax.WithClientLogging(logging))
+		callOpts.UpdateDiskMigrationJob = append(callOpts.UpdateDiskMigrationJob, gax.WithClientLogging(logging))
+		callOpts.DeleteDiskMigrationJob = append(callOpts.DeleteDiskMigrationJob, gax.WithClientLogging(logging))
+		callOpts.RunDiskMigrationJob = append(callOpts.RunDiskMigrationJob, gax.WithClientLogging(logging))
+		callOpts.CancelDiskMigrationJob = append(callOpts.CancelDiskMigrationJob, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -1628,7 +1951,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -1647,9 +1970,6 @@ func (c *gRPCClient) ListSources(ctx context.Context, req *vmmigrationpb.ListSou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListSources")
 	}
@@ -1699,9 +2019,6 @@ func (c *gRPCClient) GetSource(ctx context.Context, req *vmmigrationpb.GetSource
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetSource")
 	}
@@ -1723,9 +2040,6 @@ func (c *gRPCClient) CreateSource(ctx context.Context, req *vmmigrationpb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateSource")
 	}
@@ -1739,8 +2053,12 @@ func (c *gRPCClient) CreateSource(ctx context.Context, req *vmmigrationpb.Create
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1762,8 +2080,12 @@ func (c *gRPCClient) UpdateSource(ctx context.Context, req *vmmigrationpb.Update
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1772,9 +2094,6 @@ func (c *gRPCClient) DeleteSource(ctx context.Context, req *vmmigrationpb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteSource")
 	}
@@ -1788,8 +2107,12 @@ func (c *gRPCClient) DeleteSource(ctx context.Context, req *vmmigrationpb.Delete
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1798,9 +2121,6 @@ func (c *gRPCClient) FetchInventory(ctx context.Context, req *vmmigrationpb.Fetc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetSource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/FetchInventory")
 	}
@@ -1822,9 +2142,6 @@ func (c *gRPCClient) FetchStorageInventory(ctx context.Context, req *vmmigration
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetSource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/FetchStorageInventory")
 	}
@@ -1874,9 +2191,6 @@ func (c *gRPCClient) ListUtilizationReports(ctx context.Context, req *vmmigratio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListUtilizationReports")
 	}
@@ -1926,9 +2240,6 @@ func (c *gRPCClient) GetUtilizationReport(ctx context.Context, req *vmmigrationp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetUtilizationReport")
 	}
@@ -1950,9 +2261,6 @@ func (c *gRPCClient) CreateUtilizationReport(ctx context.Context, req *vmmigrati
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateUtilizationReport")
 	}
@@ -1966,8 +2274,12 @@ func (c *gRPCClient) CreateUtilizationReport(ctx context.Context, req *vmmigrati
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateUtilizationReportOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateUtilizationReportOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1976,9 +2288,6 @@ func (c *gRPCClient) DeleteUtilizationReport(ctx context.Context, req *vmmigrati
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteUtilizationReport")
 	}
@@ -1992,8 +2301,12 @@ func (c *gRPCClient) DeleteUtilizationReport(ctx context.Context, req *vmmigrati
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteUtilizationReportOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteUtilizationReportOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2002,9 +2315,6 @@ func (c *gRPCClient) ListDatacenterConnectors(ctx context.Context, req *vmmigrat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListDatacenterConnectors")
 	}
@@ -2054,9 +2364,6 @@ func (c *gRPCClient) GetDatacenterConnector(ctx context.Context, req *vmmigratio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetDatacenterConnector")
 	}
@@ -2078,9 +2385,6 @@ func (c *gRPCClient) CreateDatacenterConnector(ctx context.Context, req *vmmigra
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateDatacenterConnector")
 	}
@@ -2094,8 +2398,12 @@ func (c *gRPCClient) CreateDatacenterConnector(ctx context.Context, req *vmmigra
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateDatacenterConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateDatacenterConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2104,9 +2412,6 @@ func (c *gRPCClient) DeleteDatacenterConnector(ctx context.Context, req *vmmigra
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteDatacenterConnector")
 	}
@@ -2120,8 +2425,12 @@ func (c *gRPCClient) DeleteDatacenterConnector(ctx context.Context, req *vmmigra
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteDatacenterConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteDatacenterConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2130,9 +2439,6 @@ func (c *gRPCClient) UpgradeAppliance(ctx context.Context, req *vmmigrationpb.Up
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetDatacenterConnector()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/UpgradeAppliance")
 	}
@@ -2146,8 +2452,12 @@ func (c *gRPCClient) UpgradeAppliance(ctx context.Context, req *vmmigrationpb.Up
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpgradeApplianceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpgradeApplianceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2156,9 +2466,6 @@ func (c *gRPCClient) CreateMigratingVm(ctx context.Context, req *vmmigrationpb.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateMigratingVm")
 	}
@@ -2172,8 +2479,12 @@ func (c *gRPCClient) CreateMigratingVm(ctx context.Context, req *vmmigrationpb.C
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateMigratingVmOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateMigratingVmOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2182,9 +2493,6 @@ func (c *gRPCClient) ListMigratingVms(ctx context.Context, req *vmmigrationpb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListMigratingVms")
 	}
@@ -2234,9 +2542,6 @@ func (c *gRPCClient) GetMigratingVm(ctx context.Context, req *vmmigrationpb.GetM
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetMigratingVm")
 	}
@@ -2271,8 +2576,12 @@ func (c *gRPCClient) UpdateMigratingVm(ctx context.Context, req *vmmigrationpb.U
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateMigratingVmOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateMigratingVmOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2281,9 +2590,6 @@ func (c *gRPCClient) DeleteMigratingVm(ctx context.Context, req *vmmigrationpb.D
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteMigratingVm")
 	}
@@ -2297,8 +2603,12 @@ func (c *gRPCClient) DeleteMigratingVm(ctx context.Context, req *vmmigrationpb.D
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteMigratingVmOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteMigratingVmOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2307,9 +2617,6 @@ func (c *gRPCClient) StartMigration(ctx context.Context, req *vmmigrationpb.Star
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/StartMigration")
 	}
@@ -2323,8 +2630,12 @@ func (c *gRPCClient) StartMigration(ctx context.Context, req *vmmigrationpb.Star
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.StartMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StartMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2333,9 +2644,6 @@ func (c *gRPCClient) ResumeMigration(ctx context.Context, req *vmmigrationpb.Res
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ResumeMigration")
 	}
@@ -2349,8 +2657,12 @@ func (c *gRPCClient) ResumeMigration(ctx context.Context, req *vmmigrationpb.Res
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.ResumeMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ResumeMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2359,9 +2671,6 @@ func (c *gRPCClient) PauseMigration(ctx context.Context, req *vmmigrationpb.Paus
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/PauseMigration")
 	}
@@ -2375,8 +2684,12 @@ func (c *gRPCClient) PauseMigration(ctx context.Context, req *vmmigrationpb.Paus
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.PauseMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PauseMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2385,9 +2698,6 @@ func (c *gRPCClient) FinalizeMigration(ctx context.Context, req *vmmigrationpb.F
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/FinalizeMigration")
 	}
@@ -2401,8 +2711,12 @@ func (c *gRPCClient) FinalizeMigration(ctx context.Context, req *vmmigrationpb.F
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.FinalizeMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &FinalizeMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2411,9 +2725,6 @@ func (c *gRPCClient) ExtendMigration(ctx context.Context, req *vmmigrationpb.Ext
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ExtendMigration")
 	}
@@ -2427,8 +2738,12 @@ func (c *gRPCClient) ExtendMigration(ctx context.Context, req *vmmigrationpb.Ext
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.ExtendMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ExtendMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2437,9 +2752,6 @@ func (c *gRPCClient) CreateCloneJob(ctx context.Context, req *vmmigrationpb.Crea
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateCloneJob")
 	}
@@ -2453,8 +2765,12 @@ func (c *gRPCClient) CreateCloneJob(ctx context.Context, req *vmmigrationpb.Crea
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateCloneJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateCloneJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2463,9 +2779,6 @@ func (c *gRPCClient) CancelCloneJob(ctx context.Context, req *vmmigrationpb.Canc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CancelCloneJob")
 	}
@@ -2479,8 +2792,12 @@ func (c *gRPCClient) CancelCloneJob(ctx context.Context, req *vmmigrationpb.Canc
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CancelCloneJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelCloneJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2489,9 +2806,6 @@ func (c *gRPCClient) ListCloneJobs(ctx context.Context, req *vmmigrationpb.ListC
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListCloneJobs")
 	}
@@ -2541,9 +2855,6 @@ func (c *gRPCClient) GetCloneJob(ctx context.Context, req *vmmigrationpb.GetClon
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetCloneJob")
 	}
@@ -2565,9 +2876,6 @@ func (c *gRPCClient) CreateCutoverJob(ctx context.Context, req *vmmigrationpb.Cr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateCutoverJob")
 	}
@@ -2581,8 +2889,12 @@ func (c *gRPCClient) CreateCutoverJob(ctx context.Context, req *vmmigrationpb.Cr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateCutoverJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateCutoverJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2591,9 +2903,6 @@ func (c *gRPCClient) CancelCutoverJob(ctx context.Context, req *vmmigrationpb.Ca
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CancelCutoverJob")
 	}
@@ -2607,8 +2916,12 @@ func (c *gRPCClient) CancelCutoverJob(ctx context.Context, req *vmmigrationpb.Ca
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CancelCutoverJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelCutoverJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2617,9 +2930,6 @@ func (c *gRPCClient) ListCutoverJobs(ctx context.Context, req *vmmigrationpb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListCutoverJobs")
 	}
@@ -2669,9 +2979,6 @@ func (c *gRPCClient) GetCutoverJob(ctx context.Context, req *vmmigrationpb.GetCu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetCutoverJob")
 	}
@@ -2693,9 +3000,6 @@ func (c *gRPCClient) ListGroups(ctx context.Context, req *vmmigrationpb.ListGrou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListGroups")
 	}
@@ -2745,9 +3049,6 @@ func (c *gRPCClient) GetGroup(ctx context.Context, req *vmmigrationpb.GetGroupRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetGroup")
 	}
@@ -2769,9 +3070,6 @@ func (c *gRPCClient) CreateGroup(ctx context.Context, req *vmmigrationpb.CreateG
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateGroup")
 	}
@@ -2785,8 +3083,12 @@ func (c *gRPCClient) CreateGroup(ctx context.Context, req *vmmigrationpb.CreateG
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2808,8 +3110,12 @@ func (c *gRPCClient) UpdateGroup(ctx context.Context, req *vmmigrationpb.UpdateG
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2818,9 +3124,6 @@ func (c *gRPCClient) DeleteGroup(ctx context.Context, req *vmmigrationpb.DeleteG
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteGroup")
 	}
@@ -2834,8 +3137,12 @@ func (c *gRPCClient) DeleteGroup(ctx context.Context, req *vmmigrationpb.DeleteG
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2844,9 +3151,6 @@ func (c *gRPCClient) AddGroupMigration(ctx context.Context, req *vmmigrationpb.A
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetGroup()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/AddGroupMigration")
 	}
@@ -2860,8 +3164,12 @@ func (c *gRPCClient) AddGroupMigration(ctx context.Context, req *vmmigrationpb.A
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.AddGroupMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AddGroupMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2870,9 +3178,6 @@ func (c *gRPCClient) RemoveGroupMigration(ctx context.Context, req *vmmigrationp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetGroup()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/RemoveGroupMigration")
 	}
@@ -2886,8 +3191,12 @@ func (c *gRPCClient) RemoveGroupMigration(ctx context.Context, req *vmmigrationp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.RemoveGroupMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RemoveGroupMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2896,9 +3205,6 @@ func (c *gRPCClient) ListTargetProjects(ctx context.Context, req *vmmigrationpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListTargetProjects")
 	}
@@ -2948,9 +3254,6 @@ func (c *gRPCClient) GetTargetProject(ctx context.Context, req *vmmigrationpb.Ge
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetTargetProject")
 	}
@@ -2972,9 +3275,6 @@ func (c *gRPCClient) CreateTargetProject(ctx context.Context, req *vmmigrationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateTargetProject")
 	}
@@ -2988,8 +3288,12 @@ func (c *gRPCClient) CreateTargetProject(ctx context.Context, req *vmmigrationpb
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateTargetProjectOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateTargetProjectOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3011,8 +3315,12 @@ func (c *gRPCClient) UpdateTargetProject(ctx context.Context, req *vmmigrationpb
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateTargetProjectOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateTargetProjectOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3021,9 +3329,6 @@ func (c *gRPCClient) DeleteTargetProject(ctx context.Context, req *vmmigrationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteTargetProject")
 	}
@@ -3037,8 +3342,12 @@ func (c *gRPCClient) DeleteTargetProject(ctx context.Context, req *vmmigrationpb
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteTargetProjectOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteTargetProjectOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3047,9 +3356,6 @@ func (c *gRPCClient) ListReplicationCycles(ctx context.Context, req *vmmigration
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListReplicationCycles")
 	}
@@ -3099,9 +3405,6 @@ func (c *gRPCClient) GetReplicationCycle(ctx context.Context, req *vmmigrationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetReplicationCycle")
 	}
@@ -3123,9 +3426,6 @@ func (c *gRPCClient) ListImageImports(ctx context.Context, req *vmmigrationpb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListImageImports")
 	}
@@ -3175,9 +3475,6 @@ func (c *gRPCClient) GetImageImport(ctx context.Context, req *vmmigrationpb.GetI
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetImageImport")
 	}
@@ -3199,9 +3496,6 @@ func (c *gRPCClient) CreateImageImport(ctx context.Context, req *vmmigrationpb.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateImageImport")
 	}
@@ -3215,8 +3509,12 @@ func (c *gRPCClient) CreateImageImport(ctx context.Context, req *vmmigrationpb.C
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateImageImportOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateImageImportOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3225,9 +3523,6 @@ func (c *gRPCClient) DeleteImageImport(ctx context.Context, req *vmmigrationpb.D
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteImageImport")
 	}
@@ -3241,8 +3536,12 @@ func (c *gRPCClient) DeleteImageImport(ctx context.Context, req *vmmigrationpb.D
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteImageImportOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteImageImportOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3251,9 +3550,6 @@ func (c *gRPCClient) ListImageImportJobs(ctx context.Context, req *vmmigrationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListImageImportJobs")
 	}
@@ -3303,9 +3599,6 @@ func (c *gRPCClient) GetImageImportJob(ctx context.Context, req *vmmigrationpb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetImageImportJob")
 	}
@@ -3327,9 +3620,6 @@ func (c *gRPCClient) CancelImageImportJob(ctx context.Context, req *vmmigrationp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CancelImageImportJob")
 	}
@@ -3343,8 +3633,12 @@ func (c *gRPCClient) CancelImageImportJob(ctx context.Context, req *vmmigrationp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CancelImageImportJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelImageImportJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3353,9 +3647,6 @@ func (c *gRPCClient) CreateDiskMigrationJob(ctx context.Context, req *vmmigratio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateDiskMigrationJob")
 	}
@@ -3369,8 +3660,12 @@ func (c *gRPCClient) CreateDiskMigrationJob(ctx context.Context, req *vmmigratio
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3379,9 +3674,6 @@ func (c *gRPCClient) ListDiskMigrationJobs(ctx context.Context, req *vmmigration
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ListDiskMigrationJobs")
 	}
@@ -3431,9 +3723,6 @@ func (c *gRPCClient) GetDiskMigrationJob(ctx context.Context, req *vmmigrationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetDiskMigrationJob")
 	}
@@ -3468,8 +3757,12 @@ func (c *gRPCClient) UpdateDiskMigrationJob(ctx context.Context, req *vmmigratio
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3478,9 +3771,6 @@ func (c *gRPCClient) DeleteDiskMigrationJob(ctx context.Context, req *vmmigratio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteDiskMigrationJob")
 	}
@@ -3494,8 +3784,12 @@ func (c *gRPCClient) DeleteDiskMigrationJob(ctx context.Context, req *vmmigratio
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3504,9 +3798,6 @@ func (c *gRPCClient) RunDiskMigrationJob(ctx context.Context, req *vmmigrationpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/RunDiskMigrationJob")
 	}
@@ -3520,8 +3811,12 @@ func (c *gRPCClient) RunDiskMigrationJob(ctx context.Context, req *vmmigrationpb
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.RunDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RunDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3530,9 +3825,6 @@ func (c *gRPCClient) CancelDiskMigrationJob(ctx context.Context, req *vmmigratio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CancelDiskMigrationJob")
 	}
@@ -3546,8 +3838,12 @@ func (c *gRPCClient) CancelDiskMigrationJob(ctx context.Context, req *vmmigratio
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CancelDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3744,6 +4040,11 @@ func (c *restClient) ListSources(ctx context.Context, req *vmmigrationpb.ListSou
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/sources", req.GetParent())
 
 		params := url.Values{}
@@ -3813,6 +4114,11 @@ func (c *restClient) GetSource(ctx context.Context, req *vmmigrationpb.GetSource
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3826,9 +4132,6 @@ func (c *restClient) GetSource(ctx context.Context, req *vmmigrationpb.GetSource
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*}")
@@ -3877,6 +4180,11 @@ func (c *restClient) CreateSource(ctx context.Context, req *vmmigrationpb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/sources", req.GetParent())
 
 	params := url.Values{}
@@ -3894,9 +4202,6 @@ func (c *restClient) CreateSource(ctx context.Context, req *vmmigrationpb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/sources")
@@ -3929,8 +4234,12 @@ func (c *restClient) CreateSource(ctx context.Context, req *vmmigrationpb.Create
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3946,6 +4255,11 @@ func (c *restClient) UpdateSource(ctx context.Context, req *vmmigrationpb.Update
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSource().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSource().GetName())
@@ -4003,8 +4317,12 @@ func (c *restClient) UpdateSource(ctx context.Context, req *vmmigrationpb.Update
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4013,6 +4331,11 @@ func (c *restClient) UpdateSource(ctx context.Context, req *vmmigrationpb.Update
 func (c *restClient) DeleteSource(ctx context.Context, req *vmmigrationpb.DeleteSourceRequest, opts ...gax.CallOption) (*DeleteSourceOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4031,9 +4354,6 @@ func (c *restClient) DeleteSource(ctx context.Context, req *vmmigrationpb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*}")
@@ -4066,8 +4386,12 @@ func (c *restClient) DeleteSource(ctx context.Context, req *vmmigrationpb.Delete
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4080,6 +4404,11 @@ func (c *restClient) DeleteSource(ctx context.Context, req *vmmigrationpb.Delete
 func (c *restClient) FetchInventory(ctx context.Context, req *vmmigrationpb.FetchInventoryRequest, opts ...gax.CallOption) (*vmmigrationpb.FetchInventoryResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSource(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchInventory", req.GetSource())
@@ -4098,9 +4427,6 @@ func (c *restClient) FetchInventory(ctx context.Context, req *vmmigrationpb.Fetc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetSource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/FetchInventory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{source=projects/*/locations/*/sources/*}:fetchInventory")
@@ -4158,6 +4484,11 @@ func (c *restClient) FetchStorageInventory(ctx context.Context, req *vmmigration
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetSource(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:fetchStorageInventory", req.GetSource())
@@ -4242,6 +4573,11 @@ func (c *restClient) ListUtilizationReports(ctx context.Context, req *vmmigratio
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/utilizationReports", req.GetParent())
 
 		params := url.Values{}
@@ -4314,6 +4650,11 @@ func (c *restClient) GetUtilizationReport(ctx context.Context, req *vmmigrationp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4330,9 +4671,6 @@ func (c *restClient) GetUtilizationReport(ctx context.Context, req *vmmigrationp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetUtilizationReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/utilizationReports/*}")
@@ -4381,6 +4719,11 @@ func (c *restClient) CreateUtilizationReport(ctx context.Context, req *vmmigrati
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/utilizationReports", req.GetParent())
 
 	params := url.Values{}
@@ -4398,9 +4741,6 @@ func (c *restClient) CreateUtilizationReport(ctx context.Context, req *vmmigrati
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateUtilizationReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/sources/*}/utilizationReports")
@@ -4433,8 +4773,12 @@ func (c *restClient) CreateUtilizationReport(ctx context.Context, req *vmmigrati
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateUtilizationReportOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateUtilizationReportOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4443,6 +4787,11 @@ func (c *restClient) CreateUtilizationReport(ctx context.Context, req *vmmigrati
 func (c *restClient) DeleteUtilizationReport(ctx context.Context, req *vmmigrationpb.DeleteUtilizationReportRequest, opts ...gax.CallOption) (*DeleteUtilizationReportOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4461,9 +4810,6 @@ func (c *restClient) DeleteUtilizationReport(ctx context.Context, req *vmmigrati
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteUtilizationReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/utilizationReports/*}")
@@ -4496,8 +4842,12 @@ func (c *restClient) DeleteUtilizationReport(ctx context.Context, req *vmmigrati
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteUtilizationReportOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteUtilizationReportOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4519,6 +4869,11 @@ func (c *restClient) ListDatacenterConnectors(ctx context.Context, req *vmmigrat
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/datacenterConnectors", req.GetParent())
@@ -4590,6 +4945,11 @@ func (c *restClient) GetDatacenterConnector(ctx context.Context, req *vmmigratio
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4603,9 +4963,6 @@ func (c *restClient) GetDatacenterConnector(ctx context.Context, req *vmmigratio
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetDatacenterConnector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/datacenterConnectors/*}")
@@ -4654,6 +5011,11 @@ func (c *restClient) CreateDatacenterConnector(ctx context.Context, req *vmmigra
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/datacenterConnectors", req.GetParent())
 
 	params := url.Values{}
@@ -4671,9 +5033,6 @@ func (c *restClient) CreateDatacenterConnector(ctx context.Context, req *vmmigra
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateDatacenterConnector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/sources/*}/datacenterConnectors")
@@ -4706,8 +5065,12 @@ func (c *restClient) CreateDatacenterConnector(ctx context.Context, req *vmmigra
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateDatacenterConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateDatacenterConnectorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4716,6 +5079,11 @@ func (c *restClient) CreateDatacenterConnector(ctx context.Context, req *vmmigra
 func (c *restClient) DeleteDatacenterConnector(ctx context.Context, req *vmmigrationpb.DeleteDatacenterConnectorRequest, opts ...gax.CallOption) (*DeleteDatacenterConnectorOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4734,9 +5102,6 @@ func (c *restClient) DeleteDatacenterConnector(ctx context.Context, req *vmmigra
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteDatacenterConnector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/datacenterConnectors/*}")
@@ -4769,8 +5134,12 @@ func (c *restClient) DeleteDatacenterConnector(ctx context.Context, req *vmmigra
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteDatacenterConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteDatacenterConnectorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4788,6 +5157,11 @@ func (c *restClient) UpgradeAppliance(ctx context.Context, req *vmmigrationpb.Up
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDatacenterConnector(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:upgradeAppliance", req.GetDatacenterConnector())
 
 	params := url.Values{}
@@ -4801,9 +5175,6 @@ func (c *restClient) UpgradeAppliance(ctx context.Context, req *vmmigrationpb.Up
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetDatacenterConnector()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/UpgradeAppliance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{datacenter_connector=projects/*/locations/*/sources/*/datacenterConnectors/*}:upgradeAppliance")
@@ -4836,8 +5207,12 @@ func (c *restClient) UpgradeAppliance(ctx context.Context, req *vmmigrationpb.Up
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpgradeApplianceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpgradeApplianceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4853,6 +5228,11 @@ func (c *restClient) CreateMigratingVm(ctx context.Context, req *vmmigrationpb.C
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/migratingVms", req.GetParent())
@@ -4872,9 +5252,6 @@ func (c *restClient) CreateMigratingVm(ctx context.Context, req *vmmigrationpb.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateMigratingVm")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/sources/*}/migratingVms")
@@ -4907,8 +5284,12 @@ func (c *restClient) CreateMigratingVm(ctx context.Context, req *vmmigrationpb.C
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateMigratingVmOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateMigratingVmOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4930,6 +5311,11 @@ func (c *restClient) ListMigratingVms(ctx context.Context, req *vmmigrationpb.Li
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/migratingVms", req.GetParent())
@@ -5004,6 +5390,11 @@ func (c *restClient) GetMigratingVm(ctx context.Context, req *vmmigrationpb.GetM
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5020,9 +5411,6 @@ func (c *restClient) GetMigratingVm(ctx context.Context, req *vmmigrationpb.GetM
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetMigratingVm")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/migratingVms/*}")
@@ -5069,6 +5457,11 @@ func (c *restClient) UpdateMigratingVm(ctx context.Context, req *vmmigrationpb.U
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMigratingVm().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetMigratingVm().GetName())
@@ -5126,8 +5519,12 @@ func (c *restClient) UpdateMigratingVm(ctx context.Context, req *vmmigrationpb.U
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateMigratingVmOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateMigratingVmOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5136,6 +5533,11 @@ func (c *restClient) UpdateMigratingVm(ctx context.Context, req *vmmigrationpb.U
 func (c *restClient) DeleteMigratingVm(ctx context.Context, req *vmmigrationpb.DeleteMigratingVmRequest, opts ...gax.CallOption) (*DeleteMigratingVmOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5151,9 +5553,6 @@ func (c *restClient) DeleteMigratingVm(ctx context.Context, req *vmmigrationpb.D
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteMigratingVm")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/migratingVms/*}")
@@ -5186,8 +5585,12 @@ func (c *restClient) DeleteMigratingVm(ctx context.Context, req *vmmigrationpb.D
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteMigratingVmOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteMigratingVmOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5205,6 +5608,11 @@ func (c *restClient) StartMigration(ctx context.Context, req *vmmigrationpb.Star
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMigratingVm(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:startMigration", req.GetMigratingVm())
 
 	params := url.Values{}
@@ -5218,9 +5626,6 @@ func (c *restClient) StartMigration(ctx context.Context, req *vmmigrationpb.Star
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/StartMigration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{migrating_vm=projects/*/locations/*/sources/*/migratingVms/*}:startMigration")
@@ -5253,8 +5658,12 @@ func (c *restClient) StartMigration(ctx context.Context, req *vmmigrationpb.Star
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.StartMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StartMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5274,6 +5683,11 @@ func (c *restClient) ResumeMigration(ctx context.Context, req *vmmigrationpb.Res
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMigratingVm(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:resumeMigration", req.GetMigratingVm())
 
 	params := url.Values{}
@@ -5287,9 +5701,6 @@ func (c *restClient) ResumeMigration(ctx context.Context, req *vmmigrationpb.Res
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ResumeMigration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{migrating_vm=projects/*/locations/*/sources/*/migratingVms/*}:resumeMigration")
@@ -5322,8 +5733,12 @@ func (c *restClient) ResumeMigration(ctx context.Context, req *vmmigrationpb.Res
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.ResumeMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ResumeMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5342,6 +5757,11 @@ func (c *restClient) PauseMigration(ctx context.Context, req *vmmigrationpb.Paus
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMigratingVm(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:pauseMigration", req.GetMigratingVm())
 
 	params := url.Values{}
@@ -5355,9 +5775,6 @@ func (c *restClient) PauseMigration(ctx context.Context, req *vmmigrationpb.Paus
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/PauseMigration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{migrating_vm=projects/*/locations/*/sources/*/migratingVms/*}:pauseMigration")
@@ -5390,8 +5807,12 @@ func (c *restClient) PauseMigration(ctx context.Context, req *vmmigrationpb.Paus
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.PauseMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PauseMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5409,6 +5830,11 @@ func (c *restClient) FinalizeMigration(ctx context.Context, req *vmmigrationpb.F
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMigratingVm(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:finalizeMigration", req.GetMigratingVm())
 
 	params := url.Values{}
@@ -5422,9 +5848,6 @@ func (c *restClient) FinalizeMigration(ctx context.Context, req *vmmigrationpb.F
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/FinalizeMigration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{migrating_vm=projects/*/locations/*/sources/*/migratingVms/*}:finalizeMigration")
@@ -5457,8 +5880,12 @@ func (c *restClient) FinalizeMigration(ctx context.Context, req *vmmigrationpb.F
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.FinalizeMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &FinalizeMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5475,6 +5902,11 @@ func (c *restClient) ExtendMigration(ctx context.Context, req *vmmigrationpb.Ext
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMigratingVm(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:extendMigration", req.GetMigratingVm())
 
 	params := url.Values{}
@@ -5488,9 +5920,6 @@ func (c *restClient) ExtendMigration(ctx context.Context, req *vmmigrationpb.Ext
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetMigratingVm()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/ExtendMigration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{migrating_vm=projects/*/locations/*/sources/*/migratingVms/*}:extendMigration")
@@ -5523,8 +5952,12 @@ func (c *restClient) ExtendMigration(ctx context.Context, req *vmmigrationpb.Ext
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.ExtendMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ExtendMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5540,6 +5973,11 @@ func (c *restClient) CreateCloneJob(ctx context.Context, req *vmmigrationpb.Crea
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/cloneJobs", req.GetParent())
@@ -5559,9 +5997,6 @@ func (c *restClient) CreateCloneJob(ctx context.Context, req *vmmigrationpb.Crea
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateCloneJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/sources/*/migratingVms/*}/cloneJobs")
@@ -5594,8 +6029,12 @@ func (c *restClient) CreateCloneJob(ctx context.Context, req *vmmigrationpb.Crea
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateCloneJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateCloneJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5612,6 +6051,11 @@ func (c *restClient) CancelCloneJob(ctx context.Context, req *vmmigrationpb.Canc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -5625,9 +6069,6 @@ func (c *restClient) CancelCloneJob(ctx context.Context, req *vmmigrationpb.Canc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CancelCloneJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/migratingVms/*/cloneJobs/*}:cancel")
@@ -5660,8 +6101,12 @@ func (c *restClient) CancelCloneJob(ctx context.Context, req *vmmigrationpb.Canc
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CancelCloneJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelCloneJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5684,6 +6129,11 @@ func (c *restClient) ListCloneJobs(ctx context.Context, req *vmmigrationpb.ListC
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/cloneJobs", req.GetParent())
@@ -5755,6 +6205,11 @@ func (c *restClient) GetCloneJob(ctx context.Context, req *vmmigrationpb.GetClon
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5768,9 +6223,6 @@ func (c *restClient) GetCloneJob(ctx context.Context, req *vmmigrationpb.GetClon
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetCloneJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/migratingVms/*/cloneJobs/*}")
@@ -5821,6 +6273,11 @@ func (c *restClient) CreateCutoverJob(ctx context.Context, req *vmmigrationpb.Cr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/cutoverJobs", req.GetParent())
 
 	params := url.Values{}
@@ -5838,9 +6295,6 @@ func (c *restClient) CreateCutoverJob(ctx context.Context, req *vmmigrationpb.Cr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateCutoverJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/sources/*/migratingVms/*}/cutoverJobs")
@@ -5873,8 +6327,12 @@ func (c *restClient) CreateCutoverJob(ctx context.Context, req *vmmigrationpb.Cr
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateCutoverJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateCutoverJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5891,6 +6349,11 @@ func (c *restClient) CancelCutoverJob(ctx context.Context, req *vmmigrationpb.Ca
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -5904,9 +6367,6 @@ func (c *restClient) CancelCutoverJob(ctx context.Context, req *vmmigrationpb.Ca
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CancelCutoverJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/migratingVms/*/cutoverJobs/*}:cancel")
@@ -5939,8 +6399,12 @@ func (c *restClient) CancelCutoverJob(ctx context.Context, req *vmmigrationpb.Ca
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CancelCutoverJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelCutoverJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5963,6 +6427,11 @@ func (c *restClient) ListCutoverJobs(ctx context.Context, req *vmmigrationpb.Lis
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/cutoverJobs", req.GetParent())
@@ -6034,6 +6503,11 @@ func (c *restClient) GetCutoverJob(ctx context.Context, req *vmmigrationpb.GetCu
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6047,9 +6521,6 @@ func (c *restClient) GetCutoverJob(ctx context.Context, req *vmmigrationpb.GetCu
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetCutoverJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/migratingVms/*/cutoverJobs/*}")
@@ -6102,6 +6573,11 @@ func (c *restClient) ListGroups(ctx context.Context, req *vmmigrationpb.ListGrou
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/groups", req.GetParent())
@@ -6173,6 +6649,11 @@ func (c *restClient) GetGroup(ctx context.Context, req *vmmigrationpb.GetGroupRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6186,9 +6667,6 @@ func (c *restClient) GetGroup(ctx context.Context, req *vmmigrationpb.GetGroupRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/groups/*}")
@@ -6237,6 +6715,11 @@ func (c *restClient) CreateGroup(ctx context.Context, req *vmmigrationpb.CreateG
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/groups", req.GetParent())
 
 	params := url.Values{}
@@ -6254,9 +6737,6 @@ func (c *restClient) CreateGroup(ctx context.Context, req *vmmigrationpb.CreateG
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/groups")
@@ -6289,8 +6769,12 @@ func (c *restClient) CreateGroup(ctx context.Context, req *vmmigrationpb.CreateG
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6306,6 +6790,11 @@ func (c *restClient) UpdateGroup(ctx context.Context, req *vmmigrationpb.UpdateG
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGroup().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGroup().GetName())
@@ -6363,8 +6852,12 @@ func (c *restClient) UpdateGroup(ctx context.Context, req *vmmigrationpb.UpdateG
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6373,6 +6866,11 @@ func (c *restClient) UpdateGroup(ctx context.Context, req *vmmigrationpb.UpdateG
 func (c *restClient) DeleteGroup(ctx context.Context, req *vmmigrationpb.DeleteGroupRequest, opts ...gax.CallOption) (*DeleteGroupOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -6391,9 +6889,6 @@ func (c *restClient) DeleteGroup(ctx context.Context, req *vmmigrationpb.DeleteG
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/groups/*}")
@@ -6426,8 +6921,12 @@ func (c *restClient) DeleteGroup(ctx context.Context, req *vmmigrationpb.DeleteG
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6444,6 +6943,11 @@ func (c *restClient) AddGroupMigration(ctx context.Context, req *vmmigrationpb.A
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGroup(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:addGroupMigration", req.GetGroup())
 
 	params := url.Values{}
@@ -6457,9 +6961,6 @@ func (c *restClient) AddGroupMigration(ctx context.Context, req *vmmigrationpb.A
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetGroup()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/AddGroupMigration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{group=projects/*/locations/*/groups/*}:addGroupMigration")
@@ -6492,8 +6993,12 @@ func (c *restClient) AddGroupMigration(ctx context.Context, req *vmmigrationpb.A
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.AddGroupMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AddGroupMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6510,6 +7015,11 @@ func (c *restClient) RemoveGroupMigration(ctx context.Context, req *vmmigrationp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGroup(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:removeGroupMigration", req.GetGroup())
 
 	params := url.Values{}
@@ -6523,9 +7033,6 @@ func (c *restClient) RemoveGroupMigration(ctx context.Context, req *vmmigrationp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetGroup()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/RemoveGroupMigration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{group=projects/*/locations/*/groups/*}:removeGroupMigration")
@@ -6558,8 +7065,12 @@ func (c *restClient) RemoveGroupMigration(ctx context.Context, req *vmmigrationp
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.RemoveGroupMigrationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RemoveGroupMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6584,6 +7095,11 @@ func (c *restClient) ListTargetProjects(ctx context.Context, req *vmmigrationpb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/targetProjects", req.GetParent())
@@ -6658,6 +7174,11 @@ func (c *restClient) GetTargetProject(ctx context.Context, req *vmmigrationpb.Ge
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6671,9 +7192,6 @@ func (c *restClient) GetTargetProject(ctx context.Context, req *vmmigrationpb.Ge
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetTargetProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/targetProjects/*}")
@@ -6725,6 +7243,11 @@ func (c *restClient) CreateTargetProject(ctx context.Context, req *vmmigrationpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/targetProjects", req.GetParent())
 
 	params := url.Values{}
@@ -6742,9 +7265,6 @@ func (c *restClient) CreateTargetProject(ctx context.Context, req *vmmigrationpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateTargetProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/targetProjects")
@@ -6777,8 +7297,12 @@ func (c *restClient) CreateTargetProject(ctx context.Context, req *vmmigrationpb
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateTargetProjectOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateTargetProjectOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6797,6 +7321,11 @@ func (c *restClient) UpdateTargetProject(ctx context.Context, req *vmmigrationpb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetTargetProject().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetTargetProject().GetName())
@@ -6854,8 +7383,12 @@ func (c *restClient) UpdateTargetProject(ctx context.Context, req *vmmigrationpb
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateTargetProjectOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateTargetProjectOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6867,6 +7400,11 @@ func (c *restClient) UpdateTargetProject(ctx context.Context, req *vmmigrationpb
 func (c *restClient) DeleteTargetProject(ctx context.Context, req *vmmigrationpb.DeleteTargetProjectRequest, opts ...gax.CallOption) (*DeleteTargetProjectOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -6885,9 +7423,6 @@ func (c *restClient) DeleteTargetProject(ctx context.Context, req *vmmigrationpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteTargetProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/targetProjects/*}")
@@ -6920,8 +7455,12 @@ func (c *restClient) DeleteTargetProject(ctx context.Context, req *vmmigrationpb
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteTargetProjectOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteTargetProjectOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6943,6 +7482,11 @@ func (c *restClient) ListReplicationCycles(ctx context.Context, req *vmmigration
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/replicationCycles", req.GetParent())
@@ -7014,6 +7558,11 @@ func (c *restClient) GetReplicationCycle(ctx context.Context, req *vmmigrationpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7027,9 +7576,6 @@ func (c *restClient) GetReplicationCycle(ctx context.Context, req *vmmigrationpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetReplicationCycle")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/migratingVms/*/replicationCycles/*}")
@@ -7082,6 +7628,11 @@ func (c *restClient) ListImageImports(ctx context.Context, req *vmmigrationpb.Li
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/imageImports", req.GetParent())
@@ -7155,6 +7706,11 @@ func (c *restClient) GetImageImport(ctx context.Context, req *vmmigrationpb.GetI
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7168,9 +7724,6 @@ func (c *restClient) GetImageImport(ctx context.Context, req *vmmigrationpb.GetI
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetImageImport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/imageImports/*}")
@@ -7219,6 +7772,11 @@ func (c *restClient) CreateImageImport(ctx context.Context, req *vmmigrationpb.C
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/imageImports", req.GetParent())
 
 	params := url.Values{}
@@ -7236,9 +7794,6 @@ func (c *restClient) CreateImageImport(ctx context.Context, req *vmmigrationpb.C
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateImageImport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/imageImports")
@@ -7271,8 +7826,12 @@ func (c *restClient) CreateImageImport(ctx context.Context, req *vmmigrationpb.C
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateImageImportOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateImageImportOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7281,6 +7840,11 @@ func (c *restClient) CreateImageImport(ctx context.Context, req *vmmigrationpb.C
 func (c *restClient) DeleteImageImport(ctx context.Context, req *vmmigrationpb.DeleteImageImportRequest, opts ...gax.CallOption) (*DeleteImageImportOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -7299,9 +7863,6 @@ func (c *restClient) DeleteImageImport(ctx context.Context, req *vmmigrationpb.D
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteImageImport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/imageImports/*}")
@@ -7334,8 +7895,12 @@ func (c *restClient) DeleteImageImport(ctx context.Context, req *vmmigrationpb.D
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteImageImportOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteImageImportOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7357,6 +7922,11 @@ func (c *restClient) ListImageImportJobs(ctx context.Context, req *vmmigrationpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/imageImportJobs", req.GetParent())
@@ -7430,6 +8000,11 @@ func (c *restClient) GetImageImportJob(ctx context.Context, req *vmmigrationpb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7443,9 +8018,6 @@ func (c *restClient) GetImageImportJob(ctx context.Context, req *vmmigrationpb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetImageImportJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/imageImports/*/imageImportJobs/*}")
@@ -7493,6 +8065,11 @@ func (c *restClient) CancelImageImportJob(ctx context.Context, req *vmmigrationp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -7506,9 +8083,6 @@ func (c *restClient) CancelImageImportJob(ctx context.Context, req *vmmigrationp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CancelImageImportJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/imageImports/*/imageImportJobs/*}:cancel")
@@ -7541,8 +8115,12 @@ func (c *restClient) CancelImageImportJob(ctx context.Context, req *vmmigrationp
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CancelImageImportJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelImageImportJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7558,6 +8136,11 @@ func (c *restClient) CreateDiskMigrationJob(ctx context.Context, req *vmmigratio
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/diskMigrationJobs", req.GetParent())
@@ -7577,9 +8160,6 @@ func (c *restClient) CreateDiskMigrationJob(ctx context.Context, req *vmmigratio
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CreateDiskMigrationJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/sources/*}/diskMigrationJobs")
@@ -7612,8 +8192,12 @@ func (c *restClient) CreateDiskMigrationJob(ctx context.Context, req *vmmigratio
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CreateDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7635,6 +8219,11 @@ func (c *restClient) ListDiskMigrationJobs(ctx context.Context, req *vmmigration
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/diskMigrationJobs", req.GetParent())
@@ -7708,6 +8297,11 @@ func (c *restClient) GetDiskMigrationJob(ctx context.Context, req *vmmigrationpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7721,9 +8315,6 @@ func (c *restClient) GetDiskMigrationJob(ctx context.Context, req *vmmigrationpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/GetDiskMigrationJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/diskMigrationJobs/*}")
@@ -7770,6 +8361,11 @@ func (c *restClient) UpdateDiskMigrationJob(ctx context.Context, req *vmmigratio
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDiskMigrationJob().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetDiskMigrationJob().GetName())
@@ -7827,8 +8423,12 @@ func (c *restClient) UpdateDiskMigrationJob(ctx context.Context, req *vmmigratio
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.UpdateDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7837,6 +8437,11 @@ func (c *restClient) UpdateDiskMigrationJob(ctx context.Context, req *vmmigratio
 func (c *restClient) DeleteDiskMigrationJob(ctx context.Context, req *vmmigrationpb.DeleteDiskMigrationJobRequest, opts ...gax.CallOption) (*DeleteDiskMigrationJobOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -7852,9 +8457,6 @@ func (c *restClient) DeleteDiskMigrationJob(ctx context.Context, req *vmmigratio
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/DeleteDiskMigrationJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/diskMigrationJobs/*}")
@@ -7887,8 +8489,12 @@ func (c *restClient) DeleteDiskMigrationJob(ctx context.Context, req *vmmigratio
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.DeleteDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7905,6 +8511,11 @@ func (c *restClient) RunDiskMigrationJob(ctx context.Context, req *vmmigrationpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:run", req.GetName())
 
 	params := url.Values{}
@@ -7918,9 +8529,6 @@ func (c *restClient) RunDiskMigrationJob(ctx context.Context, req *vmmigrationpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/RunDiskMigrationJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/diskMigrationJobs/*}:run")
@@ -7953,8 +8561,12 @@ func (c *restClient) RunDiskMigrationJob(ctx context.Context, req *vmmigrationpb
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.RunDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RunDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7971,6 +8583,11 @@ func (c *restClient) CancelDiskMigrationJob(ctx context.Context, req *vmmigratio
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -7984,9 +8601,6 @@ func (c *restClient) CancelDiskMigrationJob(ctx context.Context, req *vmmigratio
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//vmmigration.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vmmigration.v1.VmMigration/CancelDiskMigrationJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*/diskMigrationJobs/*}:cancel")
@@ -8019,8 +8633,12 @@ func (c *restClient) CancelDiskMigrationJob(ctx context.Context, req *vmmigratio
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vmmigration.CancelDiskMigrationJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8029,6 +8647,11 @@ func (c *restClient) CancelDiskMigrationJob(ctx context.Context, req *vmmigratio
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8096,6 +8719,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -8172,6 +8800,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -8211,6 +8844,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8248,6 +8886,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8315,6 +8958,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -8386,7 +9034,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created AddGroupMigrationOperation, possibly from a different process.
 func (c *gRPCClient) AddGroupMigrationOperation(name string) *AddGroupMigrationOperation {
 	return &AddGroupMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.AddGroupMigrationOperation"),
 	}
 }
 
@@ -8395,7 +9043,7 @@ func (c *gRPCClient) AddGroupMigrationOperation(name string) *AddGroupMigrationO
 func (c *restClient) AddGroupMigrationOperation(name string) *AddGroupMigrationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &AddGroupMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.AddGroupMigrationOperation"),
 		pollPath: override,
 	}
 }
@@ -8404,7 +9052,7 @@ func (c *restClient) AddGroupMigrationOperation(name string) *AddGroupMigrationO
 // The name must be that of a previously created CancelCloneJobOperation, possibly from a different process.
 func (c *gRPCClient) CancelCloneJobOperation(name string) *CancelCloneJobOperation {
 	return &CancelCloneJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CancelCloneJobOperation"),
 	}
 }
 
@@ -8413,7 +9061,7 @@ func (c *gRPCClient) CancelCloneJobOperation(name string) *CancelCloneJobOperati
 func (c *restClient) CancelCloneJobOperation(name string) *CancelCloneJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CancelCloneJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CancelCloneJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8422,7 +9070,7 @@ func (c *restClient) CancelCloneJobOperation(name string) *CancelCloneJobOperati
 // The name must be that of a previously created CancelCutoverJobOperation, possibly from a different process.
 func (c *gRPCClient) CancelCutoverJobOperation(name string) *CancelCutoverJobOperation {
 	return &CancelCutoverJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CancelCutoverJobOperation"),
 	}
 }
 
@@ -8431,7 +9079,7 @@ func (c *gRPCClient) CancelCutoverJobOperation(name string) *CancelCutoverJobOpe
 func (c *restClient) CancelCutoverJobOperation(name string) *CancelCutoverJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CancelCutoverJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CancelCutoverJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8440,7 +9088,7 @@ func (c *restClient) CancelCutoverJobOperation(name string) *CancelCutoverJobOpe
 // The name must be that of a previously created CancelDiskMigrationJobOperation, possibly from a different process.
 func (c *gRPCClient) CancelDiskMigrationJobOperation(name string) *CancelDiskMigrationJobOperation {
 	return &CancelDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CancelDiskMigrationJobOperation"),
 	}
 }
 
@@ -8449,7 +9097,7 @@ func (c *gRPCClient) CancelDiskMigrationJobOperation(name string) *CancelDiskMig
 func (c *restClient) CancelDiskMigrationJobOperation(name string) *CancelDiskMigrationJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CancelDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CancelDiskMigrationJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8458,7 +9106,7 @@ func (c *restClient) CancelDiskMigrationJobOperation(name string) *CancelDiskMig
 // The name must be that of a previously created CancelImageImportJobOperation, possibly from a different process.
 func (c *gRPCClient) CancelImageImportJobOperation(name string) *CancelImageImportJobOperation {
 	return &CancelImageImportJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CancelImageImportJobOperation"),
 	}
 }
 
@@ -8467,7 +9115,7 @@ func (c *gRPCClient) CancelImageImportJobOperation(name string) *CancelImageImpo
 func (c *restClient) CancelImageImportJobOperation(name string) *CancelImageImportJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CancelImageImportJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CancelImageImportJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8476,7 +9124,7 @@ func (c *restClient) CancelImageImportJobOperation(name string) *CancelImageImpo
 // The name must be that of a previously created CreateCloneJobOperation, possibly from a different process.
 func (c *gRPCClient) CreateCloneJobOperation(name string) *CreateCloneJobOperation {
 	return &CreateCloneJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateCloneJobOperation"),
 	}
 }
 
@@ -8485,7 +9133,7 @@ func (c *gRPCClient) CreateCloneJobOperation(name string) *CreateCloneJobOperati
 func (c *restClient) CreateCloneJobOperation(name string) *CreateCloneJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateCloneJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateCloneJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8494,7 +9142,7 @@ func (c *restClient) CreateCloneJobOperation(name string) *CreateCloneJobOperati
 // The name must be that of a previously created CreateCutoverJobOperation, possibly from a different process.
 func (c *gRPCClient) CreateCutoverJobOperation(name string) *CreateCutoverJobOperation {
 	return &CreateCutoverJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateCutoverJobOperation"),
 	}
 }
 
@@ -8503,7 +9151,7 @@ func (c *gRPCClient) CreateCutoverJobOperation(name string) *CreateCutoverJobOpe
 func (c *restClient) CreateCutoverJobOperation(name string) *CreateCutoverJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateCutoverJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateCutoverJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8512,7 +9160,7 @@ func (c *restClient) CreateCutoverJobOperation(name string) *CreateCutoverJobOpe
 // The name must be that of a previously created CreateDatacenterConnectorOperation, possibly from a different process.
 func (c *gRPCClient) CreateDatacenterConnectorOperation(name string) *CreateDatacenterConnectorOperation {
 	return &CreateDatacenterConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateDatacenterConnectorOperation"),
 	}
 }
 
@@ -8521,7 +9169,7 @@ func (c *gRPCClient) CreateDatacenterConnectorOperation(name string) *CreateData
 func (c *restClient) CreateDatacenterConnectorOperation(name string) *CreateDatacenterConnectorOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateDatacenterConnectorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateDatacenterConnectorOperation"),
 		pollPath: override,
 	}
 }
@@ -8530,7 +9178,7 @@ func (c *restClient) CreateDatacenterConnectorOperation(name string) *CreateData
 // The name must be that of a previously created CreateDiskMigrationJobOperation, possibly from a different process.
 func (c *gRPCClient) CreateDiskMigrationJobOperation(name string) *CreateDiskMigrationJobOperation {
 	return &CreateDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateDiskMigrationJobOperation"),
 	}
 }
 
@@ -8539,7 +9187,7 @@ func (c *gRPCClient) CreateDiskMigrationJobOperation(name string) *CreateDiskMig
 func (c *restClient) CreateDiskMigrationJobOperation(name string) *CreateDiskMigrationJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateDiskMigrationJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8548,7 +9196,7 @@ func (c *restClient) CreateDiskMigrationJobOperation(name string) *CreateDiskMig
 // The name must be that of a previously created CreateGroupOperation, possibly from a different process.
 func (c *gRPCClient) CreateGroupOperation(name string) *CreateGroupOperation {
 	return &CreateGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateGroupOperation"),
 	}
 }
 
@@ -8557,7 +9205,7 @@ func (c *gRPCClient) CreateGroupOperation(name string) *CreateGroupOperation {
 func (c *restClient) CreateGroupOperation(name string) *CreateGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -8566,7 +9214,7 @@ func (c *restClient) CreateGroupOperation(name string) *CreateGroupOperation {
 // The name must be that of a previously created CreateImageImportOperation, possibly from a different process.
 func (c *gRPCClient) CreateImageImportOperation(name string) *CreateImageImportOperation {
 	return &CreateImageImportOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateImageImportOperation"),
 	}
 }
 
@@ -8575,7 +9223,7 @@ func (c *gRPCClient) CreateImageImportOperation(name string) *CreateImageImportO
 func (c *restClient) CreateImageImportOperation(name string) *CreateImageImportOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateImageImportOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateImageImportOperation"),
 		pollPath: override,
 	}
 }
@@ -8584,7 +9232,7 @@ func (c *restClient) CreateImageImportOperation(name string) *CreateImageImportO
 // The name must be that of a previously created CreateMigratingVmOperation, possibly from a different process.
 func (c *gRPCClient) CreateMigratingVmOperation(name string) *CreateMigratingVmOperation {
 	return &CreateMigratingVmOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateMigratingVmOperation"),
 	}
 }
 
@@ -8593,7 +9241,7 @@ func (c *gRPCClient) CreateMigratingVmOperation(name string) *CreateMigratingVmO
 func (c *restClient) CreateMigratingVmOperation(name string) *CreateMigratingVmOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateMigratingVmOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateMigratingVmOperation"),
 		pollPath: override,
 	}
 }
@@ -8602,7 +9250,7 @@ func (c *restClient) CreateMigratingVmOperation(name string) *CreateMigratingVmO
 // The name must be that of a previously created CreateSourceOperation, possibly from a different process.
 func (c *gRPCClient) CreateSourceOperation(name string) *CreateSourceOperation {
 	return &CreateSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateSourceOperation"),
 	}
 }
 
@@ -8611,7 +9259,7 @@ func (c *gRPCClient) CreateSourceOperation(name string) *CreateSourceOperation {
 func (c *restClient) CreateSourceOperation(name string) *CreateSourceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateSourceOperation"),
 		pollPath: override,
 	}
 }
@@ -8620,7 +9268,7 @@ func (c *restClient) CreateSourceOperation(name string) *CreateSourceOperation {
 // The name must be that of a previously created CreateTargetProjectOperation, possibly from a different process.
 func (c *gRPCClient) CreateTargetProjectOperation(name string) *CreateTargetProjectOperation {
 	return &CreateTargetProjectOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateTargetProjectOperation"),
 	}
 }
 
@@ -8629,7 +9277,7 @@ func (c *gRPCClient) CreateTargetProjectOperation(name string) *CreateTargetProj
 func (c *restClient) CreateTargetProjectOperation(name string) *CreateTargetProjectOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateTargetProjectOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateTargetProjectOperation"),
 		pollPath: override,
 	}
 }
@@ -8638,7 +9286,7 @@ func (c *restClient) CreateTargetProjectOperation(name string) *CreateTargetProj
 // The name must be that of a previously created CreateUtilizationReportOperation, possibly from a different process.
 func (c *gRPCClient) CreateUtilizationReportOperation(name string) *CreateUtilizationReportOperation {
 	return &CreateUtilizationReportOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateUtilizationReportOperation"),
 	}
 }
 
@@ -8647,7 +9295,7 @@ func (c *gRPCClient) CreateUtilizationReportOperation(name string) *CreateUtiliz
 func (c *restClient) CreateUtilizationReportOperation(name string) *CreateUtilizationReportOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateUtilizationReportOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.CreateUtilizationReportOperation"),
 		pollPath: override,
 	}
 }
@@ -8656,7 +9304,7 @@ func (c *restClient) CreateUtilizationReportOperation(name string) *CreateUtiliz
 // The name must be that of a previously created DeleteDatacenterConnectorOperation, possibly from a different process.
 func (c *gRPCClient) DeleteDatacenterConnectorOperation(name string) *DeleteDatacenterConnectorOperation {
 	return &DeleteDatacenterConnectorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteDatacenterConnectorOperation"),
 	}
 }
 
@@ -8665,7 +9313,7 @@ func (c *gRPCClient) DeleteDatacenterConnectorOperation(name string) *DeleteData
 func (c *restClient) DeleteDatacenterConnectorOperation(name string) *DeleteDatacenterConnectorOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteDatacenterConnectorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteDatacenterConnectorOperation"),
 		pollPath: override,
 	}
 }
@@ -8674,7 +9322,7 @@ func (c *restClient) DeleteDatacenterConnectorOperation(name string) *DeleteData
 // The name must be that of a previously created DeleteDiskMigrationJobOperation, possibly from a different process.
 func (c *gRPCClient) DeleteDiskMigrationJobOperation(name string) *DeleteDiskMigrationJobOperation {
 	return &DeleteDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteDiskMigrationJobOperation"),
 	}
 }
 
@@ -8683,7 +9331,7 @@ func (c *gRPCClient) DeleteDiskMigrationJobOperation(name string) *DeleteDiskMig
 func (c *restClient) DeleteDiskMigrationJobOperation(name string) *DeleteDiskMigrationJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteDiskMigrationJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8692,7 +9340,7 @@ func (c *restClient) DeleteDiskMigrationJobOperation(name string) *DeleteDiskMig
 // The name must be that of a previously created DeleteGroupOperation, possibly from a different process.
 func (c *gRPCClient) DeleteGroupOperation(name string) *DeleteGroupOperation {
 	return &DeleteGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteGroupOperation"),
 	}
 }
 
@@ -8701,7 +9349,7 @@ func (c *gRPCClient) DeleteGroupOperation(name string) *DeleteGroupOperation {
 func (c *restClient) DeleteGroupOperation(name string) *DeleteGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -8710,7 +9358,7 @@ func (c *restClient) DeleteGroupOperation(name string) *DeleteGroupOperation {
 // The name must be that of a previously created DeleteImageImportOperation, possibly from a different process.
 func (c *gRPCClient) DeleteImageImportOperation(name string) *DeleteImageImportOperation {
 	return &DeleteImageImportOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteImageImportOperation"),
 	}
 }
 
@@ -8719,7 +9367,7 @@ func (c *gRPCClient) DeleteImageImportOperation(name string) *DeleteImageImportO
 func (c *restClient) DeleteImageImportOperation(name string) *DeleteImageImportOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteImageImportOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteImageImportOperation"),
 		pollPath: override,
 	}
 }
@@ -8728,7 +9376,7 @@ func (c *restClient) DeleteImageImportOperation(name string) *DeleteImageImportO
 // The name must be that of a previously created DeleteMigratingVmOperation, possibly from a different process.
 func (c *gRPCClient) DeleteMigratingVmOperation(name string) *DeleteMigratingVmOperation {
 	return &DeleteMigratingVmOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteMigratingVmOperation"),
 	}
 }
 
@@ -8737,7 +9385,7 @@ func (c *gRPCClient) DeleteMigratingVmOperation(name string) *DeleteMigratingVmO
 func (c *restClient) DeleteMigratingVmOperation(name string) *DeleteMigratingVmOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteMigratingVmOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteMigratingVmOperation"),
 		pollPath: override,
 	}
 }
@@ -8746,7 +9394,7 @@ func (c *restClient) DeleteMigratingVmOperation(name string) *DeleteMigratingVmO
 // The name must be that of a previously created DeleteSourceOperation, possibly from a different process.
 func (c *gRPCClient) DeleteSourceOperation(name string) *DeleteSourceOperation {
 	return &DeleteSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteSourceOperation"),
 	}
 }
 
@@ -8755,7 +9403,7 @@ func (c *gRPCClient) DeleteSourceOperation(name string) *DeleteSourceOperation {
 func (c *restClient) DeleteSourceOperation(name string) *DeleteSourceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteSourceOperation"),
 		pollPath: override,
 	}
 }
@@ -8764,7 +9412,7 @@ func (c *restClient) DeleteSourceOperation(name string) *DeleteSourceOperation {
 // The name must be that of a previously created DeleteTargetProjectOperation, possibly from a different process.
 func (c *gRPCClient) DeleteTargetProjectOperation(name string) *DeleteTargetProjectOperation {
 	return &DeleteTargetProjectOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteTargetProjectOperation"),
 	}
 }
 
@@ -8773,7 +9421,7 @@ func (c *gRPCClient) DeleteTargetProjectOperation(name string) *DeleteTargetProj
 func (c *restClient) DeleteTargetProjectOperation(name string) *DeleteTargetProjectOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteTargetProjectOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteTargetProjectOperation"),
 		pollPath: override,
 	}
 }
@@ -8782,7 +9430,7 @@ func (c *restClient) DeleteTargetProjectOperation(name string) *DeleteTargetProj
 // The name must be that of a previously created DeleteUtilizationReportOperation, possibly from a different process.
 func (c *gRPCClient) DeleteUtilizationReportOperation(name string) *DeleteUtilizationReportOperation {
 	return &DeleteUtilizationReportOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteUtilizationReportOperation"),
 	}
 }
 
@@ -8791,7 +9439,7 @@ func (c *gRPCClient) DeleteUtilizationReportOperation(name string) *DeleteUtiliz
 func (c *restClient) DeleteUtilizationReportOperation(name string) *DeleteUtilizationReportOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteUtilizationReportOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.DeleteUtilizationReportOperation"),
 		pollPath: override,
 	}
 }
@@ -8800,7 +9448,7 @@ func (c *restClient) DeleteUtilizationReportOperation(name string) *DeleteUtiliz
 // The name must be that of a previously created ExtendMigrationOperation, possibly from a different process.
 func (c *gRPCClient) ExtendMigrationOperation(name string) *ExtendMigrationOperation {
 	return &ExtendMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.ExtendMigrationOperation"),
 	}
 }
 
@@ -8809,7 +9457,7 @@ func (c *gRPCClient) ExtendMigrationOperation(name string) *ExtendMigrationOpera
 func (c *restClient) ExtendMigrationOperation(name string) *ExtendMigrationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ExtendMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.ExtendMigrationOperation"),
 		pollPath: override,
 	}
 }
@@ -8818,7 +9466,7 @@ func (c *restClient) ExtendMigrationOperation(name string) *ExtendMigrationOpera
 // The name must be that of a previously created FinalizeMigrationOperation, possibly from a different process.
 func (c *gRPCClient) FinalizeMigrationOperation(name string) *FinalizeMigrationOperation {
 	return &FinalizeMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.FinalizeMigrationOperation"),
 	}
 }
 
@@ -8827,7 +9475,7 @@ func (c *gRPCClient) FinalizeMigrationOperation(name string) *FinalizeMigrationO
 func (c *restClient) FinalizeMigrationOperation(name string) *FinalizeMigrationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &FinalizeMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.FinalizeMigrationOperation"),
 		pollPath: override,
 	}
 }
@@ -8836,7 +9484,7 @@ func (c *restClient) FinalizeMigrationOperation(name string) *FinalizeMigrationO
 // The name must be that of a previously created PauseMigrationOperation, possibly from a different process.
 func (c *gRPCClient) PauseMigrationOperation(name string) *PauseMigrationOperation {
 	return &PauseMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.PauseMigrationOperation"),
 	}
 }
 
@@ -8845,7 +9493,7 @@ func (c *gRPCClient) PauseMigrationOperation(name string) *PauseMigrationOperati
 func (c *restClient) PauseMigrationOperation(name string) *PauseMigrationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &PauseMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.PauseMigrationOperation"),
 		pollPath: override,
 	}
 }
@@ -8854,7 +9502,7 @@ func (c *restClient) PauseMigrationOperation(name string) *PauseMigrationOperati
 // The name must be that of a previously created RemoveGroupMigrationOperation, possibly from a different process.
 func (c *gRPCClient) RemoveGroupMigrationOperation(name string) *RemoveGroupMigrationOperation {
 	return &RemoveGroupMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.RemoveGroupMigrationOperation"),
 	}
 }
 
@@ -8863,7 +9511,7 @@ func (c *gRPCClient) RemoveGroupMigrationOperation(name string) *RemoveGroupMigr
 func (c *restClient) RemoveGroupMigrationOperation(name string) *RemoveGroupMigrationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &RemoveGroupMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.RemoveGroupMigrationOperation"),
 		pollPath: override,
 	}
 }
@@ -8872,7 +9520,7 @@ func (c *restClient) RemoveGroupMigrationOperation(name string) *RemoveGroupMigr
 // The name must be that of a previously created ResumeMigrationOperation, possibly from a different process.
 func (c *gRPCClient) ResumeMigrationOperation(name string) *ResumeMigrationOperation {
 	return &ResumeMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.ResumeMigrationOperation"),
 	}
 }
 
@@ -8881,7 +9529,7 @@ func (c *gRPCClient) ResumeMigrationOperation(name string) *ResumeMigrationOpera
 func (c *restClient) ResumeMigrationOperation(name string) *ResumeMigrationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ResumeMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.ResumeMigrationOperation"),
 		pollPath: override,
 	}
 }
@@ -8890,7 +9538,7 @@ func (c *restClient) ResumeMigrationOperation(name string) *ResumeMigrationOpera
 // The name must be that of a previously created RunDiskMigrationJobOperation, possibly from a different process.
 func (c *gRPCClient) RunDiskMigrationJobOperation(name string) *RunDiskMigrationJobOperation {
 	return &RunDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.RunDiskMigrationJobOperation"),
 	}
 }
 
@@ -8899,7 +9547,7 @@ func (c *gRPCClient) RunDiskMigrationJobOperation(name string) *RunDiskMigration
 func (c *restClient) RunDiskMigrationJobOperation(name string) *RunDiskMigrationJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &RunDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.RunDiskMigrationJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8908,7 +9556,7 @@ func (c *restClient) RunDiskMigrationJobOperation(name string) *RunDiskMigration
 // The name must be that of a previously created StartMigrationOperation, possibly from a different process.
 func (c *gRPCClient) StartMigrationOperation(name string) *StartMigrationOperation {
 	return &StartMigrationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.StartMigrationOperation"),
 	}
 }
 
@@ -8917,7 +9565,7 @@ func (c *gRPCClient) StartMigrationOperation(name string) *StartMigrationOperati
 func (c *restClient) StartMigrationOperation(name string) *StartMigrationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &StartMigrationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.StartMigrationOperation"),
 		pollPath: override,
 	}
 }
@@ -8926,7 +9574,7 @@ func (c *restClient) StartMigrationOperation(name string) *StartMigrationOperati
 // The name must be that of a previously created UpdateDiskMigrationJobOperation, possibly from a different process.
 func (c *gRPCClient) UpdateDiskMigrationJobOperation(name string) *UpdateDiskMigrationJobOperation {
 	return &UpdateDiskMigrationJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateDiskMigrationJobOperation"),
 	}
 }
 
@@ -8935,7 +9583,7 @@ func (c *gRPCClient) UpdateDiskMigrationJobOperation(name string) *UpdateDiskMig
 func (c *restClient) UpdateDiskMigrationJobOperation(name string) *UpdateDiskMigrationJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateDiskMigrationJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateDiskMigrationJobOperation"),
 		pollPath: override,
 	}
 }
@@ -8944,7 +9592,7 @@ func (c *restClient) UpdateDiskMigrationJobOperation(name string) *UpdateDiskMig
 // The name must be that of a previously created UpdateGroupOperation, possibly from a different process.
 func (c *gRPCClient) UpdateGroupOperation(name string) *UpdateGroupOperation {
 	return &UpdateGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateGroupOperation"),
 	}
 }
 
@@ -8953,7 +9601,7 @@ func (c *gRPCClient) UpdateGroupOperation(name string) *UpdateGroupOperation {
 func (c *restClient) UpdateGroupOperation(name string) *UpdateGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -8962,7 +9610,7 @@ func (c *restClient) UpdateGroupOperation(name string) *UpdateGroupOperation {
 // The name must be that of a previously created UpdateMigratingVmOperation, possibly from a different process.
 func (c *gRPCClient) UpdateMigratingVmOperation(name string) *UpdateMigratingVmOperation {
 	return &UpdateMigratingVmOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateMigratingVmOperation"),
 	}
 }
 
@@ -8971,7 +9619,7 @@ func (c *gRPCClient) UpdateMigratingVmOperation(name string) *UpdateMigratingVmO
 func (c *restClient) UpdateMigratingVmOperation(name string) *UpdateMigratingVmOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateMigratingVmOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateMigratingVmOperation"),
 		pollPath: override,
 	}
 }
@@ -8980,7 +9628,7 @@ func (c *restClient) UpdateMigratingVmOperation(name string) *UpdateMigratingVmO
 // The name must be that of a previously created UpdateSourceOperation, possibly from a different process.
 func (c *gRPCClient) UpdateSourceOperation(name string) *UpdateSourceOperation {
 	return &UpdateSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateSourceOperation"),
 	}
 }
 
@@ -8989,7 +9637,7 @@ func (c *gRPCClient) UpdateSourceOperation(name string) *UpdateSourceOperation {
 func (c *restClient) UpdateSourceOperation(name string) *UpdateSourceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateSourceOperation"),
 		pollPath: override,
 	}
 }
@@ -8998,7 +9646,7 @@ func (c *restClient) UpdateSourceOperation(name string) *UpdateSourceOperation {
 // The name must be that of a previously created UpdateTargetProjectOperation, possibly from a different process.
 func (c *gRPCClient) UpdateTargetProjectOperation(name string) *UpdateTargetProjectOperation {
 	return &UpdateTargetProjectOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateTargetProjectOperation"),
 	}
 }
 
@@ -9007,7 +9655,7 @@ func (c *gRPCClient) UpdateTargetProjectOperation(name string) *UpdateTargetProj
 func (c *restClient) UpdateTargetProjectOperation(name string) *UpdateTargetProjectOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateTargetProjectOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpdateTargetProjectOperation"),
 		pollPath: override,
 	}
 }
@@ -9016,7 +9664,7 @@ func (c *restClient) UpdateTargetProjectOperation(name string) *UpdateTargetProj
 // The name must be that of a previously created UpgradeApplianceOperation, possibly from a different process.
 func (c *gRPCClient) UpgradeApplianceOperation(name string) *UpgradeApplianceOperation {
 	return &UpgradeApplianceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpgradeApplianceOperation"),
 	}
 }
 
@@ -9025,7 +9673,7 @@ func (c *gRPCClient) UpgradeApplianceOperation(name string) *UpgradeApplianceOpe
 func (c *restClient) UpgradeApplianceOperation(name string) *UpgradeApplianceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpgradeApplianceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vmmigration.UpgradeApplianceOperation"),
 		pollPath: override,
 	}
 }

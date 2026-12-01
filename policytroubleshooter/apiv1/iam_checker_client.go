@@ -99,7 +99,7 @@ type IamCheckerClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *IamCheckerClient) Close() error {
 	return c.internalClient.Close()
@@ -199,6 +199,33 @@ func NewIamCheckerClient(ctx context.Context, opts ...option.ClientOption) (*Iam
 
 		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "policytroubleshooter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policytroubleshooter/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "policytroubleshooter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "policytroubleshooter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policytroubleshooter/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "policytroubleshooter.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -224,7 +251,7 @@ func (c *iamCheckerGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *iamCheckerGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -292,6 +319,33 @@ func NewIamCheckerRESTClient(ctx context.Context, opts ...option.ClientOption) (
 
 		callOpts.TroubleshootIamPolicy = append(callOpts.TroubleshootIamPolicy, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "policytroubleshooter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policytroubleshooter/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "policytroubleshooter.googleapis.com",
+			}),
+		)
+
+		callOpts.TroubleshootIamPolicy = append(callOpts.TroubleshootIamPolicy, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "policytroubleshooter",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policytroubleshooter/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "policytroubleshooter.googleapis.com",
+			}),
+		)
+
+		callOpts.TroubleshootIamPolicy = append(callOpts.TroubleshootIamPolicy, gax.WithClientLogging(logging))
+	}
 
 	return &IamCheckerClient{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -319,7 +373,7 @@ func (c *iamCheckerRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *iamCheckerRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.

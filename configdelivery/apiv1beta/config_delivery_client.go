@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -511,7 +512,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -890,6 +891,93 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "configdelivery",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/configdelivery/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "configdelivery.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListResourceBundles = append(client.CallOptions.ListResourceBundles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResourceBundle = append(client.CallOptions.GetResourceBundle, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateResourceBundle = append(client.CallOptions.CreateResourceBundle, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateResourceBundle = append(client.CallOptions.UpdateResourceBundle, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteResourceBundle = append(client.CallOptions.DeleteResourceBundle, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFleetPackages = append(client.CallOptions.ListFleetPackages, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFleetPackage = append(client.CallOptions.GetFleetPackage, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFleetPackage = append(client.CallOptions.CreateFleetPackage, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFleetPackage = append(client.CallOptions.UpdateFleetPackage, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFleetPackage = append(client.CallOptions.DeleteFleetPackage, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReleases = append(client.CallOptions.ListReleases, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRelease = append(client.CallOptions.GetRelease, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRelease = append(client.CallOptions.CreateRelease, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRelease = append(client.CallOptions.UpdateRelease, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRelease = append(client.CallOptions.DeleteRelease, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVariants = append(client.CallOptions.ListVariants, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVariant = append(client.CallOptions.GetVariant, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVariant = append(client.CallOptions.CreateVariant, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateVariant = append(client.CallOptions.UpdateVariant, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVariant = append(client.CallOptions.DeleteVariant, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRollouts = append(client.CallOptions.ListRollouts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRollout = append(client.CallOptions.GetRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.SuspendRollout = append(client.CallOptions.SuspendRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeRollout = append(client.CallOptions.ResumeRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.AbortRollout = append(client.CallOptions.AbortRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "configdelivery",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/configdelivery/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "configdelivery.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListResourceBundles = append(client.CallOptions.ListResourceBundles, gax.WithClientLogging(logging))
+		client.CallOptions.GetResourceBundle = append(client.CallOptions.GetResourceBundle, gax.WithClientLogging(logging))
+		client.CallOptions.CreateResourceBundle = append(client.CallOptions.CreateResourceBundle, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateResourceBundle = append(client.CallOptions.UpdateResourceBundle, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteResourceBundle = append(client.CallOptions.DeleteResourceBundle, gax.WithClientLogging(logging))
+		client.CallOptions.ListFleetPackages = append(client.CallOptions.ListFleetPackages, gax.WithClientLogging(logging))
+		client.CallOptions.GetFleetPackage = append(client.CallOptions.GetFleetPackage, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFleetPackage = append(client.CallOptions.CreateFleetPackage, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFleetPackage = append(client.CallOptions.UpdateFleetPackage, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFleetPackage = append(client.CallOptions.DeleteFleetPackage, gax.WithClientLogging(logging))
+		client.CallOptions.ListReleases = append(client.CallOptions.ListReleases, gax.WithClientLogging(logging))
+		client.CallOptions.GetRelease = append(client.CallOptions.GetRelease, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRelease = append(client.CallOptions.CreateRelease, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRelease = append(client.CallOptions.UpdateRelease, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRelease = append(client.CallOptions.DeleteRelease, gax.WithClientLogging(logging))
+		client.CallOptions.ListVariants = append(client.CallOptions.ListVariants, gax.WithClientLogging(logging))
+		client.CallOptions.GetVariant = append(client.CallOptions.GetVariant, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVariant = append(client.CallOptions.CreateVariant, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateVariant = append(client.CallOptions.UpdateVariant, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVariant = append(client.CallOptions.DeleteVariant, gax.WithClientLogging(logging))
+		client.CallOptions.ListRollouts = append(client.CallOptions.ListRollouts, gax.WithClientLogging(logging))
+		client.CallOptions.GetRollout = append(client.CallOptions.GetRollout, gax.WithClientLogging(logging))
+		client.CallOptions.SuspendRollout = append(client.CallOptions.SuspendRollout, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeRollout = append(client.CallOptions.ResumeRollout, gax.WithClientLogging(logging))
+		client.CallOptions.AbortRollout = append(client.CallOptions.AbortRollout, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -926,7 +1014,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -1028,6 +1116,93 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "configdelivery",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/configdelivery/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "configdelivery.googleapis.com",
+			}),
+		)
+
+		callOpts.ListResourceBundles = append(callOpts.ListResourceBundles, gax.WithClientTracing(tracing))
+		callOpts.GetResourceBundle = append(callOpts.GetResourceBundle, gax.WithClientTracing(tracing))
+		callOpts.CreateResourceBundle = append(callOpts.CreateResourceBundle, gax.WithClientTracing(tracing))
+		callOpts.UpdateResourceBundle = append(callOpts.UpdateResourceBundle, gax.WithClientTracing(tracing))
+		callOpts.DeleteResourceBundle = append(callOpts.DeleteResourceBundle, gax.WithClientTracing(tracing))
+		callOpts.ListFleetPackages = append(callOpts.ListFleetPackages, gax.WithClientTracing(tracing))
+		callOpts.GetFleetPackage = append(callOpts.GetFleetPackage, gax.WithClientTracing(tracing))
+		callOpts.CreateFleetPackage = append(callOpts.CreateFleetPackage, gax.WithClientTracing(tracing))
+		callOpts.UpdateFleetPackage = append(callOpts.UpdateFleetPackage, gax.WithClientTracing(tracing))
+		callOpts.DeleteFleetPackage = append(callOpts.DeleteFleetPackage, gax.WithClientTracing(tracing))
+		callOpts.ListReleases = append(callOpts.ListReleases, gax.WithClientTracing(tracing))
+		callOpts.GetRelease = append(callOpts.GetRelease, gax.WithClientTracing(tracing))
+		callOpts.CreateRelease = append(callOpts.CreateRelease, gax.WithClientTracing(tracing))
+		callOpts.UpdateRelease = append(callOpts.UpdateRelease, gax.WithClientTracing(tracing))
+		callOpts.DeleteRelease = append(callOpts.DeleteRelease, gax.WithClientTracing(tracing))
+		callOpts.ListVariants = append(callOpts.ListVariants, gax.WithClientTracing(tracing))
+		callOpts.GetVariant = append(callOpts.GetVariant, gax.WithClientTracing(tracing))
+		callOpts.CreateVariant = append(callOpts.CreateVariant, gax.WithClientTracing(tracing))
+		callOpts.UpdateVariant = append(callOpts.UpdateVariant, gax.WithClientTracing(tracing))
+		callOpts.DeleteVariant = append(callOpts.DeleteVariant, gax.WithClientTracing(tracing))
+		callOpts.ListRollouts = append(callOpts.ListRollouts, gax.WithClientTracing(tracing))
+		callOpts.GetRollout = append(callOpts.GetRollout, gax.WithClientTracing(tracing))
+		callOpts.SuspendRollout = append(callOpts.SuspendRollout, gax.WithClientTracing(tracing))
+		callOpts.ResumeRollout = append(callOpts.ResumeRollout, gax.WithClientTracing(tracing))
+		callOpts.AbortRollout = append(callOpts.AbortRollout, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "configdelivery",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/configdelivery/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "configdelivery.googleapis.com",
+			}),
+		)
+
+		callOpts.ListResourceBundles = append(callOpts.ListResourceBundles, gax.WithClientLogging(logging))
+		callOpts.GetResourceBundle = append(callOpts.GetResourceBundle, gax.WithClientLogging(logging))
+		callOpts.CreateResourceBundle = append(callOpts.CreateResourceBundle, gax.WithClientLogging(logging))
+		callOpts.UpdateResourceBundle = append(callOpts.UpdateResourceBundle, gax.WithClientLogging(logging))
+		callOpts.DeleteResourceBundle = append(callOpts.DeleteResourceBundle, gax.WithClientLogging(logging))
+		callOpts.ListFleetPackages = append(callOpts.ListFleetPackages, gax.WithClientLogging(logging))
+		callOpts.GetFleetPackage = append(callOpts.GetFleetPackage, gax.WithClientLogging(logging))
+		callOpts.CreateFleetPackage = append(callOpts.CreateFleetPackage, gax.WithClientLogging(logging))
+		callOpts.UpdateFleetPackage = append(callOpts.UpdateFleetPackage, gax.WithClientLogging(logging))
+		callOpts.DeleteFleetPackage = append(callOpts.DeleteFleetPackage, gax.WithClientLogging(logging))
+		callOpts.ListReleases = append(callOpts.ListReleases, gax.WithClientLogging(logging))
+		callOpts.GetRelease = append(callOpts.GetRelease, gax.WithClientLogging(logging))
+		callOpts.CreateRelease = append(callOpts.CreateRelease, gax.WithClientLogging(logging))
+		callOpts.UpdateRelease = append(callOpts.UpdateRelease, gax.WithClientLogging(logging))
+		callOpts.DeleteRelease = append(callOpts.DeleteRelease, gax.WithClientLogging(logging))
+		callOpts.ListVariants = append(callOpts.ListVariants, gax.WithClientLogging(logging))
+		callOpts.GetVariant = append(callOpts.GetVariant, gax.WithClientLogging(logging))
+		callOpts.CreateVariant = append(callOpts.CreateVariant, gax.WithClientLogging(logging))
+		callOpts.UpdateVariant = append(callOpts.UpdateVariant, gax.WithClientLogging(logging))
+		callOpts.DeleteVariant = append(callOpts.DeleteVariant, gax.WithClientLogging(logging))
+		callOpts.ListRollouts = append(callOpts.ListRollouts, gax.WithClientLogging(logging))
+		callOpts.GetRollout = append(callOpts.GetRollout, gax.WithClientLogging(logging))
+		callOpts.SuspendRollout = append(callOpts.SuspendRollout, gax.WithClientLogging(logging))
+		callOpts.ResumeRollout = append(callOpts.ResumeRollout, gax.WithClientLogging(logging))
+		callOpts.AbortRollout = append(callOpts.AbortRollout, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -1065,7 +1240,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -1084,9 +1259,6 @@ func (c *gRPCClient) ListResourceBundles(ctx context.Context, req *configdeliver
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/ListResourceBundles")
 	}
@@ -1136,9 +1308,6 @@ func (c *gRPCClient) GetResourceBundle(ctx context.Context, req *configdeliveryp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetResourceBundle")
 	}
@@ -1160,9 +1329,6 @@ func (c *gRPCClient) CreateResourceBundle(ctx context.Context, req *configdelive
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/CreateResourceBundle")
 	}
@@ -1176,8 +1342,12 @@ func (c *gRPCClient) CreateResourceBundle(ctx context.Context, req *configdelive
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.CreateResourceBundleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateResourceBundleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1199,8 +1369,12 @@ func (c *gRPCClient) UpdateResourceBundle(ctx context.Context, req *configdelive
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.UpdateResourceBundleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateResourceBundleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1209,9 +1383,6 @@ func (c *gRPCClient) DeleteResourceBundle(ctx context.Context, req *configdelive
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/DeleteResourceBundle")
 	}
@@ -1225,8 +1396,12 @@ func (c *gRPCClient) DeleteResourceBundle(ctx context.Context, req *configdelive
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.DeleteResourceBundleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteResourceBundleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1235,9 +1410,6 @@ func (c *gRPCClient) ListFleetPackages(ctx context.Context, req *configdeliveryp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/ListFleetPackages")
 	}
@@ -1287,9 +1459,6 @@ func (c *gRPCClient) GetFleetPackage(ctx context.Context, req *configdeliverypb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetFleetPackage")
 	}
@@ -1311,9 +1480,6 @@ func (c *gRPCClient) CreateFleetPackage(ctx context.Context, req *configdelivery
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/CreateFleetPackage")
 	}
@@ -1327,8 +1493,12 @@ func (c *gRPCClient) CreateFleetPackage(ctx context.Context, req *configdelivery
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.CreateFleetPackageOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateFleetPackageOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1350,8 +1520,12 @@ func (c *gRPCClient) UpdateFleetPackage(ctx context.Context, req *configdelivery
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.UpdateFleetPackageOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateFleetPackageOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1360,9 +1534,6 @@ func (c *gRPCClient) DeleteFleetPackage(ctx context.Context, req *configdelivery
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/DeleteFleetPackage")
 	}
@@ -1376,8 +1547,12 @@ func (c *gRPCClient) DeleteFleetPackage(ctx context.Context, req *configdelivery
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.DeleteFleetPackageOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteFleetPackageOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1386,9 +1561,6 @@ func (c *gRPCClient) ListReleases(ctx context.Context, req *configdeliverypb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/ListReleases")
 	}
@@ -1438,9 +1610,6 @@ func (c *gRPCClient) GetRelease(ctx context.Context, req *configdeliverypb.GetRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetRelease")
 	}
@@ -1462,9 +1631,6 @@ func (c *gRPCClient) CreateRelease(ctx context.Context, req *configdeliverypb.Cr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/CreateRelease")
 	}
@@ -1478,8 +1644,12 @@ func (c *gRPCClient) CreateRelease(ctx context.Context, req *configdeliverypb.Cr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.CreateReleaseOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateReleaseOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1501,8 +1671,12 @@ func (c *gRPCClient) UpdateRelease(ctx context.Context, req *configdeliverypb.Up
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.UpdateReleaseOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateReleaseOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1511,9 +1685,6 @@ func (c *gRPCClient) DeleteRelease(ctx context.Context, req *configdeliverypb.De
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/DeleteRelease")
 	}
@@ -1527,8 +1698,12 @@ func (c *gRPCClient) DeleteRelease(ctx context.Context, req *configdeliverypb.De
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.DeleteReleaseOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteReleaseOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1537,9 +1712,6 @@ func (c *gRPCClient) ListVariants(ctx context.Context, req *configdeliverypb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/ListVariants")
 	}
@@ -1589,9 +1761,6 @@ func (c *gRPCClient) GetVariant(ctx context.Context, req *configdeliverypb.GetVa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetVariant")
 	}
@@ -1613,9 +1782,6 @@ func (c *gRPCClient) CreateVariant(ctx context.Context, req *configdeliverypb.Cr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/CreateVariant")
 	}
@@ -1629,8 +1795,12 @@ func (c *gRPCClient) CreateVariant(ctx context.Context, req *configdeliverypb.Cr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.CreateVariantOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateVariantOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1652,8 +1822,12 @@ func (c *gRPCClient) UpdateVariant(ctx context.Context, req *configdeliverypb.Up
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.UpdateVariantOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateVariantOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1662,9 +1836,6 @@ func (c *gRPCClient) DeleteVariant(ctx context.Context, req *configdeliverypb.De
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/DeleteVariant")
 	}
@@ -1678,8 +1849,12 @@ func (c *gRPCClient) DeleteVariant(ctx context.Context, req *configdeliverypb.De
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.DeleteVariantOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteVariantOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1688,9 +1863,6 @@ func (c *gRPCClient) ListRollouts(ctx context.Context, req *configdeliverypb.Lis
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/ListRollouts")
 	}
@@ -1740,9 +1912,6 @@ func (c *gRPCClient) GetRollout(ctx context.Context, req *configdeliverypb.GetRo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetRollout")
 	}
@@ -1764,9 +1933,6 @@ func (c *gRPCClient) SuspendRollout(ctx context.Context, req *configdeliverypb.S
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/SuspendRollout")
 	}
@@ -1780,8 +1946,12 @@ func (c *gRPCClient) SuspendRollout(ctx context.Context, req *configdeliverypb.S
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.SuspendRolloutOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &SuspendRolloutOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1790,9 +1960,6 @@ func (c *gRPCClient) ResumeRollout(ctx context.Context, req *configdeliverypb.Re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/ResumeRollout")
 	}
@@ -1806,8 +1973,12 @@ func (c *gRPCClient) ResumeRollout(ctx context.Context, req *configdeliverypb.Re
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.ResumeRolloutOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ResumeRolloutOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1816,9 +1987,6 @@ func (c *gRPCClient) AbortRollout(ctx context.Context, req *configdeliverypb.Abo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/AbortRollout")
 	}
@@ -1832,8 +2000,12 @@ func (c *gRPCClient) AbortRollout(ctx context.Context, req *configdeliverypb.Abo
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.AbortRolloutOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AbortRolloutOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2030,6 +2202,11 @@ func (c *restClient) ListResourceBundles(ctx context.Context, req *configdeliver
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/resourceBundles", req.GetParent())
 
 		params := url.Values{}
@@ -2101,6 +2278,11 @@ func (c *restClient) GetResourceBundle(ctx context.Context, req *configdeliveryp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2114,9 +2296,6 @@ func (c *restClient) GetResourceBundle(ctx context.Context, req *configdeliveryp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetResourceBundle")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/resourceBundles/*}")
@@ -2165,6 +2344,11 @@ func (c *restClient) CreateResourceBundle(ctx context.Context, req *configdelive
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/resourceBundles", req.GetParent())
 
 	params := url.Values{}
@@ -2182,9 +2366,6 @@ func (c *restClient) CreateResourceBundle(ctx context.Context, req *configdelive
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/CreateResourceBundle")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/resourceBundles")
@@ -2217,8 +2398,12 @@ func (c *restClient) CreateResourceBundle(ctx context.Context, req *configdelive
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.CreateResourceBundleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateResourceBundleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2234,6 +2419,11 @@ func (c *restClient) UpdateResourceBundle(ctx context.Context, req *configdelive
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResourceBundle().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetResourceBundle().GetName())
@@ -2291,8 +2481,12 @@ func (c *restClient) UpdateResourceBundle(ctx context.Context, req *configdelive
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.UpdateResourceBundleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateResourceBundleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2301,6 +2495,11 @@ func (c *restClient) UpdateResourceBundle(ctx context.Context, req *configdelive
 func (c *restClient) DeleteResourceBundle(ctx context.Context, req *configdeliverypb.DeleteResourceBundleRequest, opts ...gax.CallOption) (*DeleteResourceBundleOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2322,9 +2521,6 @@ func (c *restClient) DeleteResourceBundle(ctx context.Context, req *configdelive
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/DeleteResourceBundle")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/resourceBundles/*}")
@@ -2357,8 +2553,12 @@ func (c *restClient) DeleteResourceBundle(ctx context.Context, req *configdelive
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.DeleteResourceBundleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteResourceBundleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2380,6 +2580,11 @@ func (c *restClient) ListFleetPackages(ctx context.Context, req *configdeliveryp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/fleetPackages", req.GetParent())
@@ -2453,6 +2658,11 @@ func (c *restClient) GetFleetPackage(ctx context.Context, req *configdeliverypb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2466,9 +2676,6 @@ func (c *restClient) GetFleetPackage(ctx context.Context, req *configdeliverypb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetFleetPackage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/fleetPackages/*}")
@@ -2517,6 +2724,11 @@ func (c *restClient) CreateFleetPackage(ctx context.Context, req *configdelivery
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/fleetPackages", req.GetParent())
 
 	params := url.Values{}
@@ -2534,9 +2746,6 @@ func (c *restClient) CreateFleetPackage(ctx context.Context, req *configdelivery
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/CreateFleetPackage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/fleetPackages")
@@ -2569,8 +2778,12 @@ func (c *restClient) CreateFleetPackage(ctx context.Context, req *configdelivery
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.CreateFleetPackageOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateFleetPackageOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2586,6 +2799,11 @@ func (c *restClient) UpdateFleetPackage(ctx context.Context, req *configdelivery
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFleetPackage().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetFleetPackage().GetName())
@@ -2643,8 +2861,12 @@ func (c *restClient) UpdateFleetPackage(ctx context.Context, req *configdelivery
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.UpdateFleetPackageOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateFleetPackageOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2653,6 +2875,11 @@ func (c *restClient) UpdateFleetPackage(ctx context.Context, req *configdelivery
 func (c *restClient) DeleteFleetPackage(ctx context.Context, req *configdeliverypb.DeleteFleetPackageRequest, opts ...gax.CallOption) (*DeleteFleetPackageOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2677,9 +2904,6 @@ func (c *restClient) DeleteFleetPackage(ctx context.Context, req *configdelivery
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/DeleteFleetPackage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/fleetPackages/*}")
@@ -2712,8 +2936,12 @@ func (c *restClient) DeleteFleetPackage(ctx context.Context, req *configdelivery
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.DeleteFleetPackageOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteFleetPackageOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2735,6 +2963,11 @@ func (c *restClient) ListReleases(ctx context.Context, req *configdeliverypb.Lis
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/releases", req.GetParent())
@@ -2808,6 +3041,11 @@ func (c *restClient) GetRelease(ctx context.Context, req *configdeliverypb.GetRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -2821,9 +3059,6 @@ func (c *restClient) GetRelease(ctx context.Context, req *configdeliverypb.GetRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetRelease")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/resourceBundles/*/releases/*}")
@@ -2872,6 +3107,11 @@ func (c *restClient) CreateRelease(ctx context.Context, req *configdeliverypb.Cr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/releases", req.GetParent())
 
 	params := url.Values{}
@@ -2889,9 +3129,6 @@ func (c *restClient) CreateRelease(ctx context.Context, req *configdeliverypb.Cr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/CreateRelease")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/resourceBundles/*}/releases")
@@ -2924,8 +3161,12 @@ func (c *restClient) CreateRelease(ctx context.Context, req *configdeliverypb.Cr
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.CreateReleaseOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateReleaseOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2941,6 +3182,11 @@ func (c *restClient) UpdateRelease(ctx context.Context, req *configdeliverypb.Up
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRelease().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetRelease().GetName())
@@ -2998,8 +3244,12 @@ func (c *restClient) UpdateRelease(ctx context.Context, req *configdeliverypb.Up
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.UpdateReleaseOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateReleaseOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3008,6 +3258,11 @@ func (c *restClient) UpdateRelease(ctx context.Context, req *configdeliverypb.Up
 func (c *restClient) DeleteRelease(ctx context.Context, req *configdeliverypb.DeleteReleaseRequest, opts ...gax.CallOption) (*DeleteReleaseOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -3029,9 +3284,6 @@ func (c *restClient) DeleteRelease(ctx context.Context, req *configdeliverypb.De
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/DeleteRelease")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/resourceBundles/*/releases/*}")
@@ -3064,8 +3316,12 @@ func (c *restClient) DeleteRelease(ctx context.Context, req *configdeliverypb.De
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.DeleteReleaseOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteReleaseOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3087,6 +3343,11 @@ func (c *restClient) ListVariants(ctx context.Context, req *configdeliverypb.Lis
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/variants", req.GetParent())
@@ -3160,6 +3421,11 @@ func (c *restClient) GetVariant(ctx context.Context, req *configdeliverypb.GetVa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -3173,9 +3439,6 @@ func (c *restClient) GetVariant(ctx context.Context, req *configdeliverypb.GetVa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetVariant")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/resourceBundles/*/releases/*/variants/*}")
@@ -3225,6 +3488,11 @@ func (c *restClient) CreateVariant(ctx context.Context, req *configdeliverypb.Cr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/variants", req.GetParent())
 
 	params := url.Values{}
@@ -3242,9 +3510,6 @@ func (c *restClient) CreateVariant(ctx context.Context, req *configdeliverypb.Cr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/CreateVariant")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/resourceBundles/*/releases/*}/variants")
@@ -3277,8 +3542,12 @@ func (c *restClient) CreateVariant(ctx context.Context, req *configdeliverypb.Cr
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.CreateVariantOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateVariantOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3294,6 +3563,11 @@ func (c *restClient) UpdateVariant(ctx context.Context, req *configdeliverypb.Up
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetVariant().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetVariant().GetName())
@@ -3351,8 +3625,12 @@ func (c *restClient) UpdateVariant(ctx context.Context, req *configdeliverypb.Up
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.UpdateVariantOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateVariantOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3361,6 +3639,11 @@ func (c *restClient) UpdateVariant(ctx context.Context, req *configdeliverypb.Up
 func (c *restClient) DeleteVariant(ctx context.Context, req *configdeliverypb.DeleteVariantRequest, opts ...gax.CallOption) (*DeleteVariantOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -3379,9 +3662,6 @@ func (c *restClient) DeleteVariant(ctx context.Context, req *configdeliverypb.De
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/DeleteVariant")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/resourceBundles/*/releases/*/variants/*}")
@@ -3414,8 +3694,12 @@ func (c *restClient) DeleteVariant(ctx context.Context, req *configdeliverypb.De
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.DeleteVariantOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteVariantOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3437,6 +3721,11 @@ func (c *restClient) ListRollouts(ctx context.Context, req *configdeliverypb.Lis
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/rollouts", req.GetParent())
@@ -3510,6 +3799,11 @@ func (c *restClient) GetRollout(ctx context.Context, req *configdeliverypb.GetRo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -3523,9 +3817,6 @@ func (c *restClient) GetRollout(ctx context.Context, req *configdeliverypb.GetRo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/GetRollout")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/fleetPackages/*/rollouts/*}")
@@ -3573,6 +3864,11 @@ func (c *restClient) SuspendRollout(ctx context.Context, req *configdeliverypb.S
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:suspend", req.GetName())
 
 	params := url.Values{}
@@ -3586,9 +3882,6 @@ func (c *restClient) SuspendRollout(ctx context.Context, req *configdeliverypb.S
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/SuspendRollout")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/fleetPackages/*/rollouts/*}:suspend")
@@ -3621,8 +3914,12 @@ func (c *restClient) SuspendRollout(ctx context.Context, req *configdeliverypb.S
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.SuspendRolloutOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &SuspendRolloutOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3639,6 +3936,11 @@ func (c *restClient) ResumeRollout(ctx context.Context, req *configdeliverypb.Re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:resume", req.GetName())
 
 	params := url.Values{}
@@ -3652,9 +3954,6 @@ func (c *restClient) ResumeRollout(ctx context.Context, req *configdeliverypb.Re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/ResumeRollout")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/fleetPackages/*/rollouts/*}:resume")
@@ -3687,8 +3986,12 @@ func (c *restClient) ResumeRollout(ctx context.Context, req *configdeliverypb.Re
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.ResumeRolloutOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ResumeRolloutOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3705,6 +4008,11 @@ func (c *restClient) AbortRollout(ctx context.Context, req *configdeliverypb.Abo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:abort", req.GetName())
 
 	params := url.Values{}
@@ -3718,9 +4026,6 @@ func (c *restClient) AbortRollout(ctx context.Context, req *configdeliverypb.Abo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//configdelivery.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.configdelivery.v1beta.ConfigDelivery/AbortRollout")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/fleetPackages/*/rollouts/*}:abort")
@@ -3753,8 +4058,12 @@ func (c *restClient) AbortRollout(ctx context.Context, req *configdeliverypb.Abo
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*configdelivery.AbortRolloutOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AbortRolloutOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3763,6 +4072,11 @@ func (c *restClient) AbortRollout(ctx context.Context, req *configdeliverypb.Abo
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -3830,6 +4144,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/locations", req.GetName())
@@ -3906,6 +4225,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -3945,6 +4269,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -3982,6 +4311,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -4049,6 +4383,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/operations", req.GetName())
@@ -4120,7 +4459,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created AbortRolloutOperation, possibly from a different process.
 func (c *gRPCClient) AbortRolloutOperation(name string) *AbortRolloutOperation {
 	return &AbortRolloutOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.AbortRolloutOperation"),
 	}
 }
 
@@ -4129,7 +4468,7 @@ func (c *gRPCClient) AbortRolloutOperation(name string) *AbortRolloutOperation {
 func (c *restClient) AbortRolloutOperation(name string) *AbortRolloutOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &AbortRolloutOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.AbortRolloutOperation"),
 		pollPath: override,
 	}
 }
@@ -4138,7 +4477,7 @@ func (c *restClient) AbortRolloutOperation(name string) *AbortRolloutOperation {
 // The name must be that of a previously created CreateFleetPackageOperation, possibly from a different process.
 func (c *gRPCClient) CreateFleetPackageOperation(name string) *CreateFleetPackageOperation {
 	return &CreateFleetPackageOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.CreateFleetPackageOperation"),
 	}
 }
 
@@ -4147,7 +4486,7 @@ func (c *gRPCClient) CreateFleetPackageOperation(name string) *CreateFleetPackag
 func (c *restClient) CreateFleetPackageOperation(name string) *CreateFleetPackageOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &CreateFleetPackageOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.CreateFleetPackageOperation"),
 		pollPath: override,
 	}
 }
@@ -4156,7 +4495,7 @@ func (c *restClient) CreateFleetPackageOperation(name string) *CreateFleetPackag
 // The name must be that of a previously created CreateReleaseOperation, possibly from a different process.
 func (c *gRPCClient) CreateReleaseOperation(name string) *CreateReleaseOperation {
 	return &CreateReleaseOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.CreateReleaseOperation"),
 	}
 }
 
@@ -4165,7 +4504,7 @@ func (c *gRPCClient) CreateReleaseOperation(name string) *CreateReleaseOperation
 func (c *restClient) CreateReleaseOperation(name string) *CreateReleaseOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &CreateReleaseOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.CreateReleaseOperation"),
 		pollPath: override,
 	}
 }
@@ -4174,7 +4513,7 @@ func (c *restClient) CreateReleaseOperation(name string) *CreateReleaseOperation
 // The name must be that of a previously created CreateResourceBundleOperation, possibly from a different process.
 func (c *gRPCClient) CreateResourceBundleOperation(name string) *CreateResourceBundleOperation {
 	return &CreateResourceBundleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.CreateResourceBundleOperation"),
 	}
 }
 
@@ -4183,7 +4522,7 @@ func (c *gRPCClient) CreateResourceBundleOperation(name string) *CreateResourceB
 func (c *restClient) CreateResourceBundleOperation(name string) *CreateResourceBundleOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &CreateResourceBundleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.CreateResourceBundleOperation"),
 		pollPath: override,
 	}
 }
@@ -4192,7 +4531,7 @@ func (c *restClient) CreateResourceBundleOperation(name string) *CreateResourceB
 // The name must be that of a previously created CreateVariantOperation, possibly from a different process.
 func (c *gRPCClient) CreateVariantOperation(name string) *CreateVariantOperation {
 	return &CreateVariantOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.CreateVariantOperation"),
 	}
 }
 
@@ -4201,7 +4540,7 @@ func (c *gRPCClient) CreateVariantOperation(name string) *CreateVariantOperation
 func (c *restClient) CreateVariantOperation(name string) *CreateVariantOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &CreateVariantOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.CreateVariantOperation"),
 		pollPath: override,
 	}
 }
@@ -4210,7 +4549,7 @@ func (c *restClient) CreateVariantOperation(name string) *CreateVariantOperation
 // The name must be that of a previously created DeleteFleetPackageOperation, possibly from a different process.
 func (c *gRPCClient) DeleteFleetPackageOperation(name string) *DeleteFleetPackageOperation {
 	return &DeleteFleetPackageOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.DeleteFleetPackageOperation"),
 	}
 }
 
@@ -4219,7 +4558,7 @@ func (c *gRPCClient) DeleteFleetPackageOperation(name string) *DeleteFleetPackag
 func (c *restClient) DeleteFleetPackageOperation(name string) *DeleteFleetPackageOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteFleetPackageOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.DeleteFleetPackageOperation"),
 		pollPath: override,
 	}
 }
@@ -4228,7 +4567,7 @@ func (c *restClient) DeleteFleetPackageOperation(name string) *DeleteFleetPackag
 // The name must be that of a previously created DeleteReleaseOperation, possibly from a different process.
 func (c *gRPCClient) DeleteReleaseOperation(name string) *DeleteReleaseOperation {
 	return &DeleteReleaseOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.DeleteReleaseOperation"),
 	}
 }
 
@@ -4237,7 +4576,7 @@ func (c *gRPCClient) DeleteReleaseOperation(name string) *DeleteReleaseOperation
 func (c *restClient) DeleteReleaseOperation(name string) *DeleteReleaseOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteReleaseOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.DeleteReleaseOperation"),
 		pollPath: override,
 	}
 }
@@ -4246,7 +4585,7 @@ func (c *restClient) DeleteReleaseOperation(name string) *DeleteReleaseOperation
 // The name must be that of a previously created DeleteResourceBundleOperation, possibly from a different process.
 func (c *gRPCClient) DeleteResourceBundleOperation(name string) *DeleteResourceBundleOperation {
 	return &DeleteResourceBundleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.DeleteResourceBundleOperation"),
 	}
 }
 
@@ -4255,7 +4594,7 @@ func (c *gRPCClient) DeleteResourceBundleOperation(name string) *DeleteResourceB
 func (c *restClient) DeleteResourceBundleOperation(name string) *DeleteResourceBundleOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteResourceBundleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.DeleteResourceBundleOperation"),
 		pollPath: override,
 	}
 }
@@ -4264,7 +4603,7 @@ func (c *restClient) DeleteResourceBundleOperation(name string) *DeleteResourceB
 // The name must be that of a previously created DeleteVariantOperation, possibly from a different process.
 func (c *gRPCClient) DeleteVariantOperation(name string) *DeleteVariantOperation {
 	return &DeleteVariantOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.DeleteVariantOperation"),
 	}
 }
 
@@ -4273,7 +4612,7 @@ func (c *gRPCClient) DeleteVariantOperation(name string) *DeleteVariantOperation
 func (c *restClient) DeleteVariantOperation(name string) *DeleteVariantOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteVariantOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.DeleteVariantOperation"),
 		pollPath: override,
 	}
 }
@@ -4282,7 +4621,7 @@ func (c *restClient) DeleteVariantOperation(name string) *DeleteVariantOperation
 // The name must be that of a previously created ResumeRolloutOperation, possibly from a different process.
 func (c *gRPCClient) ResumeRolloutOperation(name string) *ResumeRolloutOperation {
 	return &ResumeRolloutOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.ResumeRolloutOperation"),
 	}
 }
 
@@ -4291,7 +4630,7 @@ func (c *gRPCClient) ResumeRolloutOperation(name string) *ResumeRolloutOperation
 func (c *restClient) ResumeRolloutOperation(name string) *ResumeRolloutOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &ResumeRolloutOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.ResumeRolloutOperation"),
 		pollPath: override,
 	}
 }
@@ -4300,7 +4639,7 @@ func (c *restClient) ResumeRolloutOperation(name string) *ResumeRolloutOperation
 // The name must be that of a previously created SuspendRolloutOperation, possibly from a different process.
 func (c *gRPCClient) SuspendRolloutOperation(name string) *SuspendRolloutOperation {
 	return &SuspendRolloutOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.SuspendRolloutOperation"),
 	}
 }
 
@@ -4309,7 +4648,7 @@ func (c *gRPCClient) SuspendRolloutOperation(name string) *SuspendRolloutOperati
 func (c *restClient) SuspendRolloutOperation(name string) *SuspendRolloutOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &SuspendRolloutOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.SuspendRolloutOperation"),
 		pollPath: override,
 	}
 }
@@ -4318,7 +4657,7 @@ func (c *restClient) SuspendRolloutOperation(name string) *SuspendRolloutOperati
 // The name must be that of a previously created UpdateFleetPackageOperation, possibly from a different process.
 func (c *gRPCClient) UpdateFleetPackageOperation(name string) *UpdateFleetPackageOperation {
 	return &UpdateFleetPackageOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.UpdateFleetPackageOperation"),
 	}
 }
 
@@ -4327,7 +4666,7 @@ func (c *gRPCClient) UpdateFleetPackageOperation(name string) *UpdateFleetPackag
 func (c *restClient) UpdateFleetPackageOperation(name string) *UpdateFleetPackageOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &UpdateFleetPackageOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.UpdateFleetPackageOperation"),
 		pollPath: override,
 	}
 }
@@ -4336,7 +4675,7 @@ func (c *restClient) UpdateFleetPackageOperation(name string) *UpdateFleetPackag
 // The name must be that of a previously created UpdateReleaseOperation, possibly from a different process.
 func (c *gRPCClient) UpdateReleaseOperation(name string) *UpdateReleaseOperation {
 	return &UpdateReleaseOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.UpdateReleaseOperation"),
 	}
 }
 
@@ -4345,7 +4684,7 @@ func (c *gRPCClient) UpdateReleaseOperation(name string) *UpdateReleaseOperation
 func (c *restClient) UpdateReleaseOperation(name string) *UpdateReleaseOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &UpdateReleaseOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.UpdateReleaseOperation"),
 		pollPath: override,
 	}
 }
@@ -4354,7 +4693,7 @@ func (c *restClient) UpdateReleaseOperation(name string) *UpdateReleaseOperation
 // The name must be that of a previously created UpdateResourceBundleOperation, possibly from a different process.
 func (c *gRPCClient) UpdateResourceBundleOperation(name string) *UpdateResourceBundleOperation {
 	return &UpdateResourceBundleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.UpdateResourceBundleOperation"),
 	}
 }
 
@@ -4363,7 +4702,7 @@ func (c *gRPCClient) UpdateResourceBundleOperation(name string) *UpdateResourceB
 func (c *restClient) UpdateResourceBundleOperation(name string) *UpdateResourceBundleOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &UpdateResourceBundleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.UpdateResourceBundleOperation"),
 		pollPath: override,
 	}
 }
@@ -4372,7 +4711,7 @@ func (c *restClient) UpdateResourceBundleOperation(name string) *UpdateResourceB
 // The name must be that of a previously created UpdateVariantOperation, possibly from a different process.
 func (c *gRPCClient) UpdateVariantOperation(name string) *UpdateVariantOperation {
 	return &UpdateVariantOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.UpdateVariantOperation"),
 	}
 }
 
@@ -4381,7 +4720,7 @@ func (c *gRPCClient) UpdateVariantOperation(name string) *UpdateVariantOperation
 func (c *restClient) UpdateVariantOperation(name string) *UpdateVariantOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &UpdateVariantOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*configdelivery.UpdateVariantOperation"),
 		pollPath: override,
 	}
 }

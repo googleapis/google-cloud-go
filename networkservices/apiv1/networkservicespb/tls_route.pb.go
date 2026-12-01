@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -45,7 +45,7 @@ const (
 type TlsRoute struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Name of the TlsRoute resource. It matches pattern
-	// `projects/*/locations/global/tlsRoutes/tls_route_name>`.
+	// `projects/*/locations/*/tlsRoutes/tls_route_name>`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. Server-defined URL of this resource
 	SelfLink string `protobuf:"bytes,8,opt,name=self_link,json=selfLink,proto3" json:"self_link,omitempty"`
@@ -64,7 +64,7 @@ type TlsRoute struct {
 	// one of the routing rules to route the requests served by the mesh.
 	//
 	// Each mesh reference should match the pattern:
-	// `projects/*/locations/global/meshes/<mesh_name>`
+	// `projects/*/locations/*/meshes/<mesh_name>`
 	//
 	// The attached Mesh should be of a type SIDECAR
 	Meshes []string `protobuf:"bytes,6,rep,name=meshes,proto3" json:"meshes,omitempty"`
@@ -72,8 +72,15 @@ type TlsRoute struct {
 	// as one of the routing rules to route the requests served by the gateway.
 	//
 	// Each gateway reference should match the pattern:
-	// `projects/*/locations/global/gateways/<gateway_name>`
+	// `projects/*/locations/*/gateways/<gateway_name>`
 	Gateways []string `protobuf:"bytes,7,rep,name=gateways,proto3" json:"gateways,omitempty"`
+	// Optional. TargetProxies defines a list of TargetTcpProxies this TlsRoute is
+	// attached to, as one of the routing rules to route the requests served by
+	// the TargetTcpProxy.
+	//
+	// Each TargetTcpProxy reference should match the pattern:
+	// `projects/*/locations/*/targetTcpProxies/<target_tcp_proxy_name>`
+	TargetProxies []string `protobuf:"bytes,13,rep,name=target_proxies,json=targetProxies,proto3" json:"target_proxies,omitempty"`
 	// Optional. Set of label tags associated with the TlsRoute resource.
 	Labels        map[string]string `protobuf:"bytes,11,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
@@ -166,6 +173,13 @@ func (x *TlsRoute) GetGateways() []string {
 	return nil
 }
 
+func (x *TlsRoute) GetTargetProxies() []string {
+	if x != nil {
+		return x.TargetProxies
+	}
+	return nil
+}
+
 func (x *TlsRoute) GetLabels() map[string]string {
 	if x != nil {
 		return x.Labels
@@ -177,7 +191,7 @@ func (x *TlsRoute) GetLabels() map[string]string {
 type ListTlsRoutesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project and location from which the TlsRoutes should be
-	// listed, specified in the format `projects/*/locations/global`.
+	// listed, specified in the format `projects/*/locations/*`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Maximum number of TlsRoutes to return per call.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -324,7 +338,7 @@ func (x *ListTlsRoutesResponse) GetUnreachable() []string {
 type GetTlsRouteRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. A name of the TlsRoute to get. Must be in the format
-	// `projects/*/locations/global/tlsRoutes/*`.
+	// `projects/*/locations/*/tlsRoutes/*`.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -371,7 +385,7 @@ func (x *GetTlsRouteRequest) GetName() string {
 type CreateTlsRouteRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent resource of the TlsRoute. Must be in the
-	// format `projects/*/locations/global`.
+	// format `projects/*/locations/*`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. Short name of the TlsRoute resource to be created.
 	TlsRouteId string `protobuf:"bytes,2,opt,name=tls_route_id,json=tlsRouteId,proto3" json:"tls_route_id,omitempty"`
@@ -495,7 +509,7 @@ func (x *UpdateTlsRouteRequest) GetTlsRoute() *TlsRoute {
 type DeleteTlsRouteRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. A name of the TlsRoute to delete. Must be in the format
-	// `projects/*/locations/global/tlsRoutes/*`.
+	// `projects/*/locations/*/tlsRoutes/*`.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -784,66 +798,69 @@ var File_google_cloud_networkservices_v1_tls_route_proto protoreflect.FileDescri
 
 const file_google_cloud_networkservices_v1_tls_route_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/networkservices/v1/tls_route.proto\x12\x1fgoogle.cloud.networkservices.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x87\n" +
+	"/google/cloud/networkservices/v1/tls_route.proto\x12\x1fgoogle.cloud.networkservices.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xef\n" +
 	"\n" +
-	"\bTlsRoute\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12 \n" +
-	"\tself_link\x18\b \x01(\tB\x03\xe0A\x03R\bselfLink\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12%\n" +
-	"\vdescription\x18\x04 \x01(\tB\x03\xe0A\x01R\vdescription\x12N\n" +
-	"\x05rules\x18\x05 \x03(\v23.google.cloud.networkservices.v1.TlsRoute.RouteRuleB\x03\xe0A\x02R\x05rules\x12C\n" +
-	"\x06meshes\x18\x06 \x03(\tB+\xe0A\x01\xfaA%\n" +
-	"#networkservices.googleapis.com/MeshR\x06meshes\x12J\n" +
-	"\bgateways\x18\a \x03(\tB.\xe0A\x01\xfaA(\n" +
-	"&networkservices.googleapis.com/GatewayR\bgateways\x12R\n" +
-	"\x06labels\x18\v \x03(\v25.google.cloud.networkservices.v1.TlsRoute.LabelsEntryB\x03\xe0A\x01R\x06labels\x1a\xb4\x01\n" +
-	"\tRouteRule\x12S\n" +
-	"\amatches\x18\x01 \x03(\v24.google.cloud.networkservices.v1.TlsRoute.RouteMatchB\x03\xe0A\x02R\amatches\x12R\n" +
-	"\x06action\x18\x02 \x01(\v25.google.cloud.networkservices.v1.TlsRoute.RouteActionB\x03\xe0A\x02R\x06action\x1aE\n" +
+	"\bTlsRoute\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12!\n" +
+	"\tself_link\x18\b \x01(\tB\x04\xe2A\x01\x03R\bselfLink\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12&\n" +
+	"\vdescription\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12O\n" +
+	"\x05rules\x18\x05 \x03(\v23.google.cloud.networkservices.v1.TlsRoute.RouteRuleB\x04\xe2A\x01\x02R\x05rules\x12D\n" +
+	"\x06meshes\x18\x06 \x03(\tB,\xe2A\x01\x01\xfaA%\n" +
+	"#networkservices.googleapis.com/MeshR\x06meshes\x12K\n" +
+	"\bgateways\x18\a \x03(\tB/\xe2A\x01\x01\xfaA(\n" +
+	"&networkservices.googleapis.com/GatewayR\bgateways\x12U\n" +
+	"\x0etarget_proxies\x18\r \x03(\tB.\xe2A\x01\x01\xfaA'\n" +
+	"%compute.googleapis.com/TargetTcpProxyR\rtargetProxies\x12S\n" +
+	"\x06labels\x18\v \x03(\v25.google.cloud.networkservices.v1.TlsRoute.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x1a\xb6\x01\n" +
+	"\tRouteRule\x12T\n" +
+	"\amatches\x18\x01 \x03(\v24.google.cloud.networkservices.v1.TlsRoute.RouteMatchB\x04\xe2A\x01\x02R\amatches\x12S\n" +
+	"\x06action\x18\x02 \x01(\v25.google.cloud.networkservices.v1.TlsRoute.RouteActionB\x04\xe2A\x01\x02R\x06action\x1aG\n" +
 	"\n" +
-	"RouteMatch\x12\x1e\n" +
-	"\bsni_host\x18\x01 \x03(\tB\x03\xe0A\x01R\asniHost\x12\x17\n" +
-	"\x04alpn\x18\x02 \x03(\tB\x03\xe0A\x01R\x04alpn\x1a\xb5\x01\n" +
-	"\vRouteAction\x12c\n" +
-	"\fdestinations\x18\x01 \x03(\v2:.google.cloud.networkservices.v1.TlsRoute.RouteDestinationB\x03\xe0A\x02R\fdestinations\x12A\n" +
-	"\fidle_timeout\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x01R\vidleTimeout\x1a\x81\x01\n" +
-	"\x10RouteDestination\x12P\n" +
-	"\fservice_name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%compute.googleapis.com/BackendServiceR\vserviceName\x12\x1b\n" +
-	"\x06weight\x18\x02 \x01(\x05B\x03\xe0A\x01R\x06weight\x1a9\n" +
+	"RouteMatch\x12\x1f\n" +
+	"\bsni_host\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\asniHost\x12\x18\n" +
+	"\x04alpn\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x04alpn\x1a\xb7\x01\n" +
+	"\vRouteAction\x12d\n" +
+	"\fdestinations\x18\x01 \x03(\v2:.google.cloud.networkservices.v1.TlsRoute.RouteDestinationB\x04\xe2A\x01\x02R\fdestinations\x12B\n" +
+	"\fidle_timeout\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\vidleTimeout\x1a\x83\x01\n" +
+	"\x10RouteDestination\x12Q\n" +
+	"\fservice_name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%compute.googleapis.com/BackendServiceR\vserviceName\x12\x1c\n" +
+	"\x06weight\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\x06weight\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:k\xeaAh\n" +
-	"'networkservices.googleapis.com/TlsRoute\x12=projects/{project}/locations/{location}/tlsRoutes/{tls_route}\"\xd6\x01\n" +
-	"\x14ListTlsRoutesRequest\x12G\n" +
-	"\x06parent\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\x12'networkservices.googleapis.com/TlsRouteR\x06parent\x12\x1b\n" +
+	"'networkservices.googleapis.com/TlsRoute\x12=projects/{project}/locations/{location}/tlsRoutes/{tls_route}\"\xd8\x01\n" +
+	"\x14ListTlsRoutesRequest\x12H\n" +
+	"\x06parent\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\x12'networkservices.googleapis.com/TlsRouteR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\x129\n" +
-	"\x16return_partial_success\x18\x04 \x01(\bB\x03\xe0A\x01R\x14returnPartialSuccess\"\xab\x01\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12:\n" +
+	"\x16return_partial_success\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x14returnPartialSuccess\"\xab\x01\n" +
 	"\x15ListTlsRoutesResponse\x12H\n" +
 	"\n" +
 	"tls_routes\x18\x01 \x03(\v2).google.cloud.networkservices.v1.TlsRouteR\ttlsRoutes\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"Y\n" +
-	"\x12GetTlsRouteRequest\x12C\n" +
-	"\x04name\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
-	"'networkservices.googleapis.com/TlsRouteR\x04name\"\xd4\x01\n" +
-	"\x15CreateTlsRouteRequest\x12G\n" +
-	"\x06parent\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\x12'networkservices.googleapis.com/TlsRouteR\x06parent\x12%\n" +
-	"\ftls_route_id\x18\x02 \x01(\tB\x03\xe0A\x02R\n" +
-	"tlsRouteId\x12K\n" +
-	"\ttls_route\x18\x03 \x01(\v2).google.cloud.networkservices.v1.TlsRouteB\x03\xe0A\x02R\btlsRoute\"\xa6\x01\n" +
-	"\x15UpdateTlsRouteRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12K\n" +
-	"\ttls_route\x18\x02 \x01(\v2).google.cloud.networkservices.v1.TlsRouteB\x03\xe0A\x02R\btlsRoute\"\\\n" +
-	"\x15DeleteTlsRouteRequest\x12C\n" +
-	"\x04name\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
-	"'networkservices.googleapis.com/TlsRouteR\x04nameB\xee\x01\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"Z\n" +
+	"\x12GetTlsRouteRequest\x12D\n" +
+	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"'networkservices.googleapis.com/TlsRouteR\x04name\"\xd7\x01\n" +
+	"\x15CreateTlsRouteRequest\x12H\n" +
+	"\x06parent\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\x12'networkservices.googleapis.com/TlsRouteR\x06parent\x12&\n" +
+	"\ftls_route_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"tlsRouteId\x12L\n" +
+	"\ttls_route\x18\x03 \x01(\v2).google.cloud.networkservices.v1.TlsRouteB\x04\xe2A\x01\x02R\btlsRoute\"\xa8\x01\n" +
+	"\x15UpdateTlsRouteRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12L\n" +
+	"\ttls_route\x18\x02 \x01(\v2).google.cloud.networkservices.v1.TlsRouteB\x04\xe2A\x01\x02R\btlsRoute\"]\n" +
+	"\x15DeleteTlsRouteRequest\x12D\n" +
+	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"'networkservices.googleapis.com/TlsRouteR\x04nameB\xe5\x02\xeaAt\n" +
+	"%compute.googleapis.com/TargetTcpProxy\x12Kprojects/{project}/locations/{location}/targetTcpProxies/{target_tcp_proxy}\n" +
 	"#com.google.cloud.networkservices.v1B\rTlsRouteProtoP\x01ZMcloud.google.com/go/networkservices/apiv1/networkservicespb;networkservicespb\xaa\x02\x1fGoogle.Cloud.NetworkServices.V1\xca\x02\x1fGoogle\\Cloud\\NetworkServices\\V1\xea\x02\"Google::Cloud::NetworkServices::V1b\x06proto3"
 
 var (

@@ -11218,6 +11218,66 @@ func (x *GetReportingIdentitySettingsRequest) GetName() string {
 	return ""
 }
 
+// Request message for UpdateReportingIdentitySettings RPC.
+type UpdateReportingIdentitySettingsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The reporting identity settings to update.
+	// The settings' `name` field is used to identify the settings.
+	ReportingIdentitySettings *ReportingIdentitySettings `protobuf:"bytes,1,opt,name=reporting_identity_settings,json=reportingIdentitySettings,proto3" json:"reporting_identity_settings,omitempty"`
+	// Optional. The list of fields to be updated. Field names must be in snake
+	// case (for example, "field_to_update"). Omitted fields will not be updated.
+	// To replace the entire entity, use one path with the string "*" to match all
+	// fields. If omitted, the service will treat it as an implied field mask
+	// equivalent to all fields that are populated.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateReportingIdentitySettingsRequest) Reset() {
+	*x = UpdateReportingIdentitySettingsRequest{}
+	mi := &file_google_analytics_admin_v1alpha_analytics_admin_proto_msgTypes[193]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateReportingIdentitySettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateReportingIdentitySettingsRequest) ProtoMessage() {}
+
+func (x *UpdateReportingIdentitySettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_analytics_admin_v1alpha_analytics_admin_proto_msgTypes[193]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateReportingIdentitySettingsRequest.ProtoReflect.Descriptor instead.
+func (*UpdateReportingIdentitySettingsRequest) Descriptor() ([]byte, []int) {
+	return file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDescGZIP(), []int{193}
+}
+
+func (x *UpdateReportingIdentitySettingsRequest) GetReportingIdentitySettings() *ReportingIdentitySettings {
+	if x != nil {
+		return x.ReportingIdentitySettings
+	}
+	return nil
+}
+
+func (x *UpdateReportingIdentitySettingsRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
 // Request message for GetUserProvidedDataSettings RPC
 type GetUserProvidedDataSettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -11230,7 +11290,7 @@ type GetUserProvidedDataSettingsRequest struct {
 
 func (x *GetUserProvidedDataSettingsRequest) Reset() {
 	*x = GetUserProvidedDataSettingsRequest{}
-	mi := &file_google_analytics_admin_v1alpha_analytics_admin_proto_msgTypes[193]
+	mi := &file_google_analytics_admin_v1alpha_analytics_admin_proto_msgTypes[194]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11242,7 +11302,7 @@ func (x *GetUserProvidedDataSettingsRequest) String() string {
 func (*GetUserProvidedDataSettingsRequest) ProtoMessage() {}
 
 func (x *GetUserProvidedDataSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_analytics_admin_v1alpha_analytics_admin_proto_msgTypes[193]
+	mi := &file_google_analytics_admin_v1alpha_analytics_admin_proto_msgTypes[194]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11255,7 +11315,7 @@ func (x *GetUserProvidedDataSettingsRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GetUserProvidedDataSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetUserProvidedDataSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDescGZIP(), []int{193}
+	return file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDescGZIP(), []int{194}
 }
 
 func (x *GetUserProvidedDataSettingsRequest) GetName() string {
@@ -11269,7 +11329,7 @@ var File_google_analytics_admin_v1alpha_analytics_admin_proto protoreflect.FileD
 
 const file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDesc = "" +
 	"\n" +
-	"4google/analytics/admin/v1alpha/analytics_admin.proto\x12\x1egoogle.analytics.admin.v1alpha\x1a2google/analytics/admin/v1alpha/access_report.proto\x1a-google/analytics/admin/v1alpha/audience.proto\x1a2google/analytics/admin/v1alpha/channel_group.proto\x1a:google/analytics/admin/v1alpha/event_create_and_edit.proto\x1a6google/analytics/admin/v1alpha/expanded_data_set.proto\x1a.google/analytics/admin/v1alpha/resources.proto\x1a=google/analytics/admin/v1alpha/subproperty_event_filter.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfd\x05\n" +
+	"4google/analytics/admin/v1alpha/analytics_admin.proto\x12\x1egoogle.analytics.admin.v1alpha\x1a2google/analytics/admin/v1alpha/access_report.proto\x1a-google/analytics/admin/v1alpha/audience.proto\x1a2google/analytics/admin/v1alpha/channel_group.proto\x1a:google/analytics/admin/v1alpha/event_create_and_edit.proto\x1a6google/analytics/admin/v1alpha/expanded_data_set.proto\x1a.google/analytics/admin/v1alpha/resources.proto\x1a=google/analytics/admin/v1alpha/subproperty_event_filter.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x05\n" +
 	"\x16RunAccessReportRequest\x12\x16\n" +
 	"\x06entity\x18\x01 \x01(\tR\x06entity\x12O\n" +
 	"\n" +
@@ -11285,689 +11345,693 @@ const file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDesc = "" +
 	"\ttime_zone\x18\t \x01(\tR\btimeZone\x12J\n" +
 	"\torder_bys\x18\n" +
 	" \x03(\v2-.google.analytics.admin.v1alpha.AccessOrderByR\borderBys\x12.\n" +
-	"\x13return_entity_quota\x18\v \x01(\bR\x11returnEntityQuota\x12/\n" +
-	"\x11include_all_users\x18\f \x01(\bB\x03\xe0A\x01R\x0fincludeAllUsers\x12(\n" +
-	"\rexpand_groups\x18\r \x01(\bB\x03\xe0A\x01R\fexpandGroups\"\xf7\x02\n" +
+	"\x13return_entity_quota\x18\v \x01(\bR\x11returnEntityQuota\x120\n" +
+	"\x11include_all_users\x18\f \x01(\bB\x04\xe2A\x01\x01R\x0fincludeAllUsers\x12)\n" +
+	"\rexpand_groups\x18\r \x01(\bB\x04\xe2A\x01\x01R\fexpandGroups\"\xf7\x02\n" +
 	"\x17RunAccessReportResponse\x12b\n" +
 	"\x11dimension_headers\x18\x01 \x03(\v25.google.analytics.admin.v1alpha.AccessDimensionHeaderR\x10dimensionHeaders\x12Y\n" +
 	"\x0emetric_headers\x18\x02 \x03(\v22.google.analytics.admin.v1alpha.AccessMetricHeaderR\rmetricHeaders\x12=\n" +
 	"\x04rows\x18\x03 \x03(\v2).google.analytics.admin.v1alpha.AccessRowR\x04rows\x12\x1b\n" +
 	"\trow_count\x18\x04 \x01(\x05R\browCount\x12A\n" +
-	"\x05quota\x18\x05 \x01(\v2+.google.analytics.admin.v1alpha.AccessQuotaR\x05quota\"V\n" +
-	"\x11GetAccountRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%analyticsadmin.googleapis.com/AccountR\x04name\"~\n" +
-	"\x13ListAccountsRequest\x12 \n" +
-	"\tpage_size\x18\x01 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x05quota\x18\x05 \x01(\v2+.google.analytics.admin.v1alpha.AccessQuotaR\x05quota\"W\n" +
+	"\x11GetAccountRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%analyticsadmin.googleapis.com/AccountR\x04name\"\x80\x01\n" +
+	"\x13ListAccountsRequest\x12!\n" +
+	"\tpage_size\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\tpageToken\x12!\n" +
+	"page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12!\n" +
 	"\fshow_deleted\x18\x03 \x01(\bR\vshowDeleted\"\x83\x01\n" +
 	"\x14ListAccountsResponse\x12C\n" +
 	"\baccounts\x18\x01 \x03(\v2'.google.analytics.admin.v1alpha.AccountR\baccounts\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Y\n" +
-	"\x14DeleteAccountRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%analyticsadmin.googleapis.com/AccountR\x04name\"\xa0\x01\n" +
-	"\x14UpdateAccountRequest\x12F\n" +
-	"\aaccount\x18\x01 \x01(\v2'.google.analytics.admin.v1alpha.AccountB\x03\xe0A\x02R\aaccount\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Z\n" +
+	"\x14DeleteAccountRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%analyticsadmin.googleapis.com/AccountR\x04name\"\xa2\x01\n" +
+	"\x14UpdateAccountRequest\x12G\n" +
+	"\aaccount\x18\x01 \x01(\v2'.google.analytics.admin.v1alpha.AccountB\x04\xe2A\x01\x02R\aaccount\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
 	"updateMask\"\x85\x01\n" +
 	"\x1dProvisionAccountTicketRequest\x12A\n" +
 	"\aaccount\x18\x01 \x01(\v2'.google.analytics.admin.v1alpha.AccountR\aaccount\x12!\n" +
 	"\fredirect_uri\x18\x02 \x01(\tR\vredirectUri\"L\n" +
 	"\x1eProvisionAccountTicketResponse\x12*\n" +
-	"\x11account_ticket_id\x18\x01 \x01(\tR\x0faccountTicketId\"X\n" +
-	"\x12GetPropertyRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&analyticsadmin.googleapis.com/PropertyR\x04name\"\x9d\x01\n" +
-	"\x15ListPropertiesRequest\x12\x1b\n" +
-	"\x06filter\x18\x01 \x01(\tB\x03\xe0A\x02R\x06filter\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x11account_ticket_id\x18\x01 \x01(\tR\x0faccountTicketId\"Y\n" +
+	"\x12GetPropertyRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&analyticsadmin.googleapis.com/PropertyR\x04name\"\xa0\x01\n" +
+	"\x15ListPropertiesRequest\x12\x1c\n" +
+	"\x06filter\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06filter\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12!\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12!\n" +
 	"\fshow_deleted\x18\x04 \x01(\bR\vshowDeleted\"\x8a\x01\n" +
 	"\x16ListPropertiesResponse\x12H\n" +
 	"\n" +
 	"properties\x18\x01 \x03(\v2(.google.analytics.admin.v1alpha.PropertyR\n" +
 	"properties\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa4\x01\n" +
-	"\x15UpdatePropertyRequest\x12I\n" +
-	"\bproperty\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.PropertyB\x03\xe0A\x02R\bproperty\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"b\n" +
-	"\x15CreatePropertyRequest\x12I\n" +
-	"\bproperty\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.PropertyB\x03\xe0A\x02R\bproperty\"[\n" +
-	"\x15DeletePropertyRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&analyticsadmin.googleapis.com/PropertyR\x04name\"\xbf\x01\n" +
-	"\x19CreateFirebaseLinkRequest\x12J\n" +
-	"\x06parent\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\x12*analyticsadmin.googleapis.com/FirebaseLinkR\x06parent\x12V\n" +
-	"\rfirebase_link\x18\x02 \x01(\v2,.google.analytics.admin.v1alpha.FirebaseLinkB\x03\xe0A\x02R\ffirebaseLink\"c\n" +
-	"\x19DeleteFirebaseLinkRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*analyticsadmin.googleapis.com/FirebaseLinkR\x04name\"\xac\x01\n" +
-	"\x18ListFirebaseLinksRequest\x12J\n" +
-	"\x06parent\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\x12*analyticsadmin.googleapis.com/FirebaseLinkR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa6\x01\n" +
+	"\x15UpdatePropertyRequest\x12J\n" +
+	"\bproperty\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.PropertyB\x04\xe2A\x01\x02R\bproperty\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"c\n" +
+	"\x15CreatePropertyRequest\x12J\n" +
+	"\bproperty\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.PropertyB\x04\xe2A\x01\x02R\bproperty\"\\\n" +
+	"\x15DeletePropertyRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&analyticsadmin.googleapis.com/PropertyR\x04name\"\xc1\x01\n" +
+	"\x19CreateFirebaseLinkRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*analyticsadmin.googleapis.com/FirebaseLinkR\x06parent\x12W\n" +
+	"\rfirebase_link\x18\x02 \x01(\v2,.google.analytics.admin.v1alpha.FirebaseLinkB\x04\xe2A\x01\x02R\ffirebaseLink\"d\n" +
+	"\x19DeleteFirebaseLinkRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*analyticsadmin.googleapis.com/FirebaseLinkR\x04name\"\xaf\x01\n" +
+	"\x18ListFirebaseLinksRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*analyticsadmin.googleapis.com/FirebaseLinkR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x98\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x98\x01\n" +
 	"\x19ListFirebaseLinksResponse\x12S\n" +
 	"\x0efirebase_links\x18\x01 \x03(\v2,.google.analytics.admin.v1alpha.FirebaseLinkR\rfirebaseLinks\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"b\n" +
-	"\x17GetGlobalSiteTagRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+analyticsadmin.googleapis.com/GlobalSiteTagR\x04name\"\xc5\x01\n" +
-	"\x1aCreateGoogleAdsLinkRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/GoogleAdsLinkR\x06parent\x12Z\n" +
-	"\x0fgoogle_ads_link\x18\x02 \x01(\v2-.google.analytics.admin.v1alpha.GoogleAdsLinkB\x03\xe0A\x02R\rgoogleAdsLink\"\xb5\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"c\n" +
+	"\x17GetGlobalSiteTagRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+analyticsadmin.googleapis.com/GlobalSiteTagR\x04name\"\xc7\x01\n" +
+	"\x1aCreateGoogleAdsLinkRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/GoogleAdsLinkR\x06parent\x12[\n" +
+	"\x0fgoogle_ads_link\x18\x02 \x01(\v2-.google.analytics.admin.v1alpha.GoogleAdsLinkB\x04\xe2A\x01\x02R\rgoogleAdsLink\"\xb6\x01\n" +
 	"\x1aUpdateGoogleAdsLinkRequest\x12U\n" +
-	"\x0fgoogle_ads_link\x18\x01 \x01(\v2-.google.analytics.admin.v1alpha.GoogleAdsLinkR\rgoogleAdsLink\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"e\n" +
-	"\x1aDeleteGoogleAdsLinkRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+analyticsadmin.googleapis.com/GoogleAdsLinkR\x04name\"\xae\x01\n" +
-	"\x19ListGoogleAdsLinksRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/GoogleAdsLinkR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fgoogle_ads_link\x18\x01 \x01(\v2-.google.analytics.admin.v1alpha.GoogleAdsLinkR\rgoogleAdsLink\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"f\n" +
+	"\x1aDeleteGoogleAdsLinkRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+analyticsadmin.googleapis.com/GoogleAdsLinkR\x04name\"\xb1\x01\n" +
+	"\x19ListGoogleAdsLinksRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/GoogleAdsLinkR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x9d\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x9d\x01\n" +
 	"\x1aListGoogleAdsLinksResponse\x12W\n" +
 	"\x10google_ads_links\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.GoogleAdsLinkR\x0egoogleAdsLinks\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"n\n" +
-	"\x1dGetDataSharingSettingsRequest\x12M\n" +
-	"\x04name\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\n" +
-	"1analyticsadmin.googleapis.com/DataSharingSettingsR\x04name\"c\n" +
-	"\x1bListAccountSummariesRequest\x12 \n" +
-	"\tpage_size\x18\x01 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"o\n" +
+	"\x1dGetDataSharingSettingsRequest\x12N\n" +
+	"\x04name\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1analyticsadmin.googleapis.com/DataSharingSettingsR\x04name\"e\n" +
+	"\x1bListAccountSummariesRequest\x12!\n" +
+	"\tpage_size\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa3\x01\n" +
+	"page_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xa3\x01\n" +
 	"\x1cListAccountSummariesResponse\x12[\n" +
 	"\x11account_summaries\x18\x01 \x03(\v2..google.analytics.admin.v1alpha.AccountSummaryR\x10accountSummaries\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa1\x01\n" +
-	"$AcknowledgeUserDataCollectionRequest\x12J\n" +
-	"\bproperty\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&analyticsadmin.googleapis.com/PropertyR\bproperty\x12-\n" +
-	"\x0facknowledgement\x18\x02 \x01(\tB\x03\xe0A\x02R\x0facknowledgement\"'\n" +
-	"%AcknowledgeUserDataCollectionResponse\"\xf3\x04\n" +
-	" SearchChangeHistoryEventsRequest\x12G\n" +
-	"\aaccount\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%analyticsadmin.googleapis.com/AccountR\aaccount\x12J\n" +
-	"\bproperty\x18\x02 \x01(\tB.\xe0A\x01\xfaA(\n" +
-	"&analyticsadmin.googleapis.com/PropertyR\bproperty\x12c\n" +
-	"\rresource_type\x18\x03 \x03(\x0e29.google.analytics.admin.v1alpha.ChangeHistoryResourceTypeB\x03\xe0A\x01R\fresourceType\x12G\n" +
-	"\x06action\x18\x04 \x03(\x0e2*.google.analytics.admin.v1alpha.ActionTypeB\x03\xe0A\x01R\x06action\x12$\n" +
-	"\vactor_email\x18\x05 \x03(\tB\x03\xe0A\x01R\n" +
-	"actorEmail\x12Q\n" +
-	"\x14earliest_change_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\x12earliestChangeTime\x12M\n" +
-	"\x12latest_change_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\x10latestChangeTime\x12 \n" +
-	"\tpage_size\x18\b \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa3\x01\n" +
+	"$AcknowledgeUserDataCollectionRequest\x12K\n" +
+	"\bproperty\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&analyticsadmin.googleapis.com/PropertyR\bproperty\x12.\n" +
+	"\x0facknowledgement\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x0facknowledgement\"'\n" +
+	"%AcknowledgeUserDataCollectionResponse\"\xfc\x04\n" +
+	" SearchChangeHistoryEventsRequest\x12H\n" +
+	"\aaccount\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%analyticsadmin.googleapis.com/AccountR\aaccount\x12K\n" +
+	"\bproperty\x18\x02 \x01(\tB/\xe2A\x01\x01\xfaA(\n" +
+	"&analyticsadmin.googleapis.com/PropertyR\bproperty\x12d\n" +
+	"\rresource_type\x18\x03 \x03(\x0e29.google.analytics.admin.v1alpha.ChangeHistoryResourceTypeB\x04\xe2A\x01\x01R\fresourceType\x12H\n" +
+	"\x06action\x18\x04 \x03(\x0e2*.google.analytics.admin.v1alpha.ActionTypeB\x04\xe2A\x01\x01R\x06action\x12%\n" +
+	"\vactor_email\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\n" +
+	"actorEmail\x12R\n" +
+	"\x14earliest_change_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\x12earliestChangeTime\x12N\n" +
+	"\x12latest_change_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\x10latestChangeTime\x12!\n" +
+	"\tpage_size\x18\b \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\t \x01(\tB\x03\xe0A\x01R\tpageToken\"\xb3\x01\n" +
+	"page_token\x18\t \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xb3\x01\n" +
 	"!SearchChangeHistoryEventsResponse\x12f\n" +
 	"\x15change_history_events\x18\x01 \x03(\v22.google.analytics.admin.v1alpha.ChangeHistoryEventR\x13changeHistoryEvents\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"z\n" +
-	"#GetMeasurementProtocolSecretRequest\x12S\n" +
-	"\x04name\x18\x01 \x01(\tB?\xe0A\x02\xfaA9\n" +
-	"7analyticsadmin.googleapis.com/MeasurementProtocolSecretR\x04name\"\x81\x02\n" +
-	"&CreateMeasurementProtocolSecretRequest\x12W\n" +
-	"\x06parent\x18\x01 \x01(\tB?\xe0A\x02\xfaA9\x127analyticsadmin.googleapis.com/MeasurementProtocolSecretR\x06parent\x12~\n" +
-	"\x1bmeasurement_protocol_secret\x18\x02 \x01(\v29.google.analytics.admin.v1alpha.MeasurementProtocolSecretB\x03\xe0A\x02R\x19measurementProtocolSecret\"}\n" +
-	"&DeleteMeasurementProtocolSecretRequest\x12S\n" +
-	"\x04name\x18\x01 \x01(\tB?\xe0A\x02\xfaA9\n" +
-	"7analyticsadmin.googleapis.com/MeasurementProtocolSecretR\x04name\"\xea\x01\n" +
-	"&UpdateMeasurementProtocolSecretRequest\x12~\n" +
-	"\x1bmeasurement_protocol_secret\x18\x01 \x01(\v29.google.analytics.admin.v1alpha.MeasurementProtocolSecretB\x03\xe0A\x02R\x19measurementProtocolSecret\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xc6\x01\n" +
-	"%ListMeasurementProtocolSecretsRequest\x12W\n" +
-	"\x06parent\x18\x01 \x01(\tB?\xe0A\x02\xfaA9\x127analyticsadmin.googleapis.com/MeasurementProtocolSecretR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"{\n" +
+	"#GetMeasurementProtocolSecretRequest\x12T\n" +
+	"\x04name\x18\x01 \x01(\tB@\xe2A\x01\x02\xfaA9\n" +
+	"7analyticsadmin.googleapis.com/MeasurementProtocolSecretR\x04name\"\x83\x02\n" +
+	"&CreateMeasurementProtocolSecretRequest\x12X\n" +
+	"\x06parent\x18\x01 \x01(\tB@\xe2A\x01\x02\xfaA9\x127analyticsadmin.googleapis.com/MeasurementProtocolSecretR\x06parent\x12\x7f\n" +
+	"\x1bmeasurement_protocol_secret\x18\x02 \x01(\v29.google.analytics.admin.v1alpha.MeasurementProtocolSecretB\x04\xe2A\x01\x02R\x19measurementProtocolSecret\"~\n" +
+	"&DeleteMeasurementProtocolSecretRequest\x12T\n" +
+	"\x04name\x18\x01 \x01(\tB@\xe2A\x01\x02\xfaA9\n" +
+	"7analyticsadmin.googleapis.com/MeasurementProtocolSecretR\x04name\"\xec\x01\n" +
+	"&UpdateMeasurementProtocolSecretRequest\x12\x7f\n" +
+	"\x1bmeasurement_protocol_secret\x18\x01 \x01(\v29.google.analytics.admin.v1alpha.MeasurementProtocolSecretB\x04\xe2A\x01\x02R\x19measurementProtocolSecret\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xc9\x01\n" +
+	"%ListMeasurementProtocolSecretsRequest\x12X\n" +
+	"\x06parent\x18\x01 \x01(\tB@\xe2A\x01\x02\xfaA9\x127analyticsadmin.googleapis.com/MeasurementProtocolSecretR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xcd\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xcd\x01\n" +
 	"&ListMeasurementProtocolSecretsResponse\x12{\n" +
 	"\x1cmeasurement_protocol_secrets\x18\x01 \x03(\v29.google.analytics.admin.v1alpha.MeasurementProtocolSecretR\x1ameasurementProtocolSecrets\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x88\x01\n" +
-	"*GetSKAdNetworkConversionValueSchemaRequest\x12Z\n" +
-	"\x04name\x18\x01 \x01(\tBF\xe0A\x02\xfaA@\n" +
-	">analyticsadmin.googleapis.com/SKAdNetworkConversionValueSchemaR\x04name\"\xa6\x02\n" +
-	"-CreateSKAdNetworkConversionValueSchemaRequest\x12^\n" +
-	"\x06parent\x18\x01 \x01(\tBF\xe0A\x02\xfaA@\x12>analyticsadmin.googleapis.com/SKAdNetworkConversionValueSchemaR\x06parent\x12\x94\x01\n" +
-	"#skadnetwork_conversion_value_schema\x18\x02 \x01(\v2@.google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchemaB\x03\xe0A\x02R skadnetworkConversionValueSchema\"\x8b\x01\n" +
-	"-DeleteSKAdNetworkConversionValueSchemaRequest\x12Z\n" +
-	"\x04name\x18\x01 \x01(\tBF\xe0A\x02\xfaA@\n" +
-	">analyticsadmin.googleapis.com/SKAdNetworkConversionValueSchemaR\x04name\"\x88\x02\n" +
-	"-UpdateSKAdNetworkConversionValueSchemaRequest\x12\x94\x01\n" +
-	"#skadnetwork_conversion_value_schema\x18\x01 \x01(\v2@.google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchemaB\x03\xe0A\x02R skadnetworkConversionValueSchema\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xd4\x01\n" +
-	",ListSKAdNetworkConversionValueSchemasRequest\x12^\n" +
-	"\x06parent\x18\x01 \x01(\tBF\xe0A\x02\xfaA@\x12>analyticsadmin.googleapis.com/SKAdNetworkConversionValueSchemaR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x89\x01\n" +
+	"*GetSKAdNetworkConversionValueSchemaRequest\x12[\n" +
+	"\x04name\x18\x01 \x01(\tBG\xe2A\x01\x02\xfaA@\n" +
+	">analyticsadmin.googleapis.com/SKAdNetworkConversionValueSchemaR\x04name\"\xa8\x02\n" +
+	"-CreateSKAdNetworkConversionValueSchemaRequest\x12_\n" +
+	"\x06parent\x18\x01 \x01(\tBG\xe2A\x01\x02\xfaA@\x12>analyticsadmin.googleapis.com/SKAdNetworkConversionValueSchemaR\x06parent\x12\x95\x01\n" +
+	"#skadnetwork_conversion_value_schema\x18\x02 \x01(\v2@.google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchemaB\x04\xe2A\x01\x02R skadnetworkConversionValueSchema\"\x8c\x01\n" +
+	"-DeleteSKAdNetworkConversionValueSchemaRequest\x12[\n" +
+	"\x04name\x18\x01 \x01(\tBG\xe2A\x01\x02\xfaA@\n" +
+	">analyticsadmin.googleapis.com/SKAdNetworkConversionValueSchemaR\x04name\"\x8a\x02\n" +
+	"-UpdateSKAdNetworkConversionValueSchemaRequest\x12\x95\x01\n" +
+	"#skadnetwork_conversion_value_schema\x18\x01 \x01(\v2@.google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchemaB\x04\xe2A\x01\x02R skadnetworkConversionValueSchema\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xd7\x01\n" +
+	",ListSKAdNetworkConversionValueSchemasRequest\x12_\n" +
+	"\x06parent\x18\x01 \x01(\tBG\xe2A\x01\x02\xfaA@\x12>analyticsadmin.googleapis.com/SKAdNetworkConversionValueSchemaR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xeb\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xeb\x01\n" +
 	"-ListSKAdNetworkConversionValueSchemasResponse\x12\x91\x01\n" +
 	"$skadnetwork_conversion_value_schemas\x18\x01 \x03(\v2@.google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchemaR!skadnetworkConversionValueSchemas\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"r\n" +
-	"\x1fGetGoogleSignalsSettingsRequest\x12O\n" +
-	"\x04name\x18\x01 \x01(\tB;\xe0A\x02\xfaA5\n" +
-	"3analyticsadmin.googleapis.com/GoogleSignalsSettingsR\x04name\"\xda\x01\n" +
-	"\"UpdateGoogleSignalsSettingsRequest\x12r\n" +
-	"\x17google_signals_settings\x18\x01 \x01(\v25.google.analytics.admin.v1alpha.GoogleSignalsSettingsB\x03\xe0A\x02R\x15googleSignalsSettings\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xce\x01\n" +
-	"\x1cCreateConversionEventRequest\x12_\n" +
-	"\x10conversion_event\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.ConversionEventB\x03\xe0A\x02R\x0fconversionEvent\x12M\n" +
-	"\x06parent\x18\x02 \x01(\tB5\xe0A\x02\xfaA/\x12-analyticsadmin.googleapis.com/ConversionEventR\x06parent\"\xc1\x01\n" +
-	"\x1cUpdateConversionEventRequest\x12_\n" +
-	"\x10conversion_event\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.ConversionEventB\x03\xe0A\x02R\x0fconversionEvent\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"f\n" +
-	"\x19GetConversionEventRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-analyticsadmin.googleapis.com/ConversionEventR\x04name\"i\n" +
-	"\x1cDeleteConversionEventRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-analyticsadmin.googleapis.com/ConversionEventR\x04name\"\xb2\x01\n" +
-	"\x1bListConversionEventsRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-analyticsadmin.googleapis.com/ConversionEventR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"s\n" +
+	"\x1fGetGoogleSignalsSettingsRequest\x12P\n" +
+	"\x04name\x18\x01 \x01(\tB<\xe2A\x01\x02\xfaA5\n" +
+	"3analyticsadmin.googleapis.com/GoogleSignalsSettingsR\x04name\"\xdc\x01\n" +
+	"\"UpdateGoogleSignalsSettingsRequest\x12s\n" +
+	"\x17google_signals_settings\x18\x01 \x01(\v25.google.analytics.admin.v1alpha.GoogleSignalsSettingsB\x04\xe2A\x01\x02R\x15googleSignalsSettings\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xd0\x01\n" +
+	"\x1cCreateConversionEventRequest\x12`\n" +
+	"\x10conversion_event\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.ConversionEventB\x04\xe2A\x01\x02R\x0fconversionEvent\x12N\n" +
+	"\x06parent\x18\x02 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-analyticsadmin.googleapis.com/ConversionEventR\x06parent\"\xc3\x01\n" +
+	"\x1cUpdateConversionEventRequest\x12`\n" +
+	"\x10conversion_event\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.ConversionEventB\x04\xe2A\x01\x02R\x0fconversionEvent\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"g\n" +
+	"\x19GetConversionEventRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-analyticsadmin.googleapis.com/ConversionEventR\x04name\"j\n" +
+	"\x1cDeleteConversionEventRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-analyticsadmin.googleapis.com/ConversionEventR\x04name\"\xb5\x01\n" +
+	"\x1bListConversionEventsRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-analyticsadmin.googleapis.com/ConversionEventR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa4\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xa4\x01\n" +
 	"\x1cListConversionEventsResponse\x12\\\n" +
 	"\x11conversion_events\x18\x01 \x03(\v2/.google.analytics.admin.v1alpha.ConversionEventR\x10conversionEvents\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xab\x01\n" +
-	"\x15CreateKeyEventRequest\x12J\n" +
-	"\tkey_event\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.KeyEventB\x03\xe0A\x02R\bkeyEvent\x12F\n" +
-	"\x06parent\x18\x02 \x01(\tB.\xe0A\x02\xfaA(\x12&analyticsadmin.googleapis.com/KeyEventR\x06parent\"\xa5\x01\n" +
-	"\x15UpdateKeyEventRequest\x12J\n" +
-	"\tkey_event\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.KeyEventB\x03\xe0A\x02R\bkeyEvent\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"X\n" +
-	"\x12GetKeyEventRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&analyticsadmin.googleapis.com/KeyEventR\x04name\"[\n" +
-	"\x15DeleteKeyEventRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&analyticsadmin.googleapis.com/KeyEventR\x04name\"\xa4\x01\n" +
-	"\x14ListKeyEventsRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&analyticsadmin.googleapis.com/KeyEventR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xad\x01\n" +
+	"\x15CreateKeyEventRequest\x12K\n" +
+	"\tkey_event\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.KeyEventB\x04\xe2A\x01\x02R\bkeyEvent\x12G\n" +
+	"\x06parent\x18\x02 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&analyticsadmin.googleapis.com/KeyEventR\x06parent\"\xa7\x01\n" +
+	"\x15UpdateKeyEventRequest\x12K\n" +
+	"\tkey_event\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.KeyEventB\x04\xe2A\x01\x02R\bkeyEvent\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"Y\n" +
+	"\x12GetKeyEventRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&analyticsadmin.googleapis.com/KeyEventR\x04name\"\\\n" +
+	"\x15DeleteKeyEventRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&analyticsadmin.googleapis.com/KeyEventR\x04name\"\xa7\x01\n" +
+	"\x14ListKeyEventsRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&analyticsadmin.googleapis.com/KeyEventR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x88\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x88\x01\n" +
 	"\x15ListKeyEventsResponse\x12G\n" +
 	"\n" +
 	"key_events\x18\x01 \x03(\v2(.google.analytics.admin.v1alpha.KeyEventR\tkeyEvents\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x82\x01\n" +
-	"'GetDisplayVideo360AdvertiserLinkRequest\x12W\n" +
-	"\x04name\x18\x01 \x01(\tBC\xe0A\x02\xfaA=\n" +
-	";analyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkR\x04name\"\xc4\x01\n" +
-	")ListDisplayVideo360AdvertiserLinksRequest\x12[\n" +
-	"\x06parent\x18\x01 \x01(\tBC\xe0A\x02\xfaA=\x12;analyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkR\x06parent\x12\x1b\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x83\x01\n" +
+	"'GetDisplayVideo360AdvertiserLinkRequest\x12X\n" +
+	"\x04name\x18\x01 \x01(\tBD\xe2A\x01\x02\xfaA=\n" +
+	";analyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkR\x04name\"\xc5\x01\n" +
+	")ListDisplayVideo360AdvertiserLinksRequest\x12\\\n" +
+	"\x06parent\x18\x01 \x01(\tBD\xe2A\x01\x02\xfaA=\x12;analyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\xe0\x01\n" +
 	"*ListDisplayVideo360AdvertiserLinksResponse\x12\x89\x01\n" +
 	"\"display_video_360_advertiser_links\x18\x01 \x03(\v2=.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkR\x1edisplayVideo360AdvertiserLinks\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x98\x02\n" +
-	"*CreateDisplayVideo360AdvertiserLinkRequest\x12[\n" +
-	"\x06parent\x18\x01 \x01(\tBC\xe0A\x02\xfaA=\x12;analyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkR\x06parent\x12\x8c\x01\n" +
-	"!display_video_360_advertiser_link\x18\x02 \x01(\v2=.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkB\x03\xe0A\x02R\x1ddisplayVideo360AdvertiserLink\"\x85\x01\n" +
-	"*DeleteDisplayVideo360AdvertiserLinkRequest\x12W\n" +
-	"\x04name\x18\x01 \x01(\tBC\xe0A\x02\xfaA=\n" +
-	";analyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkR\x04name\"\xf8\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9a\x02\n" +
+	"*CreateDisplayVideo360AdvertiserLinkRequest\x12\\\n" +
+	"\x06parent\x18\x01 \x01(\tBD\xe2A\x01\x02\xfaA=\x12;analyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkR\x06parent\x12\x8d\x01\n" +
+	"!display_video_360_advertiser_link\x18\x02 \x01(\v2=.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkB\x04\xe2A\x01\x02R\x1ddisplayVideo360AdvertiserLink\"\x86\x01\n" +
+	"*DeleteDisplayVideo360AdvertiserLinkRequest\x12X\n" +
+	"\x04name\x18\x01 \x01(\tBD\xe2A\x01\x02\xfaA=\n" +
+	";analyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkR\x04name\"\xf9\x01\n" +
 	"*UpdateDisplayVideo360AdvertiserLinkRequest\x12\x87\x01\n" +
-	"!display_video_360_advertiser_link\x18\x01 \x01(\v2=.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkR\x1ddisplayVideo360AdvertiserLink\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\x92\x01\n" +
-	"/GetDisplayVideo360AdvertiserLinkProposalRequest\x12_\n" +
-	"\x04name\x18\x01 \x01(\tBK\xe0A\x02\xfaAE\n" +
-	"Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x04name\"\xd4\x01\n" +
-	"1ListDisplayVideo360AdvertiserLinkProposalsRequest\x12c\n" +
-	"\x06parent\x18\x01 \x01(\tBK\xe0A\x02\xfaAE\x12Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x06parent\x12\x1b\n" +
+	"!display_video_360_advertiser_link\x18\x01 \x01(\v2=.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkR\x1ddisplayVideo360AdvertiserLink\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\x93\x01\n" +
+	"/GetDisplayVideo360AdvertiserLinkProposalRequest\x12`\n" +
+	"\x04name\x18\x01 \x01(\tBL\xe2A\x01\x02\xfaAE\n" +
+	"Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x04name\"\xd5\x01\n" +
+	"1ListDisplayVideo360AdvertiserLinkProposalsRequest\x12d\n" +
+	"\x06parent\x18\x01 \x01(\tBL\xe2A\x01\x02\xfaAE\x12Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x81\x02\n" +
 	"2ListDisplayVideo360AdvertiserLinkProposalsResponse\x12\xa2\x01\n" +
 	"+display_video_360_advertiser_link_proposals\x18\x01 \x03(\v2E.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposalR&displayVideo360AdvertiserLinkProposals\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc1\x02\n" +
-	"2CreateDisplayVideo360AdvertiserLinkProposalRequest\x12c\n" +
-	"\x06parent\x18\x01 \x01(\tBK\xe0A\x02\xfaAE\x12Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x06parent\x12\xa5\x01\n" +
-	"*display_video_360_advertiser_link_proposal\x18\x02 \x01(\v2E.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposalB\x03\xe0A\x02R%displayVideo360AdvertiserLinkProposal\"\x95\x01\n" +
-	"2DeleteDisplayVideo360AdvertiserLinkProposalRequest\x12_\n" +
-	"\x04name\x18\x01 \x01(\tBK\xe0A\x02\xfaAE\n" +
-	"Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x04name\"\x96\x01\n" +
-	"3ApproveDisplayVideo360AdvertiserLinkProposalRequest\x12_\n" +
-	"\x04name\x18\x01 \x01(\tBK\xe0A\x02\xfaAE\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc3\x02\n" +
+	"2CreateDisplayVideo360AdvertiserLinkProposalRequest\x12d\n" +
+	"\x06parent\x18\x01 \x01(\tBL\xe2A\x01\x02\xfaAE\x12Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x06parent\x12\xa6\x01\n" +
+	"*display_video_360_advertiser_link_proposal\x18\x02 \x01(\v2E.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposalB\x04\xe2A\x01\x02R%displayVideo360AdvertiserLinkProposal\"\x96\x01\n" +
+	"2DeleteDisplayVideo360AdvertiserLinkProposalRequest\x12`\n" +
+	"\x04name\x18\x01 \x01(\tBL\xe2A\x01\x02\xfaAE\n" +
+	"Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x04name\"\x97\x01\n" +
+	"3ApproveDisplayVideo360AdvertiserLinkProposalRequest\x12`\n" +
+	"\x04name\x18\x01 \x01(\tBL\xe2A\x01\x02\xfaAE\n" +
 	"Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x04name\"\xc0\x01\n" +
 	"4ApproveDisplayVideo360AdvertiserLinkProposalResponse\x12\x87\x01\n" +
-	"!display_video_360_advertiser_link\x18\x01 \x01(\v2=.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkR\x1ddisplayVideo360AdvertiserLink\"\x95\x01\n" +
-	"2CancelDisplayVideo360AdvertiserLinkProposalRequest\x12_\n" +
-	"\x04name\x18\x01 \x01(\tBK\xe0A\x02\xfaAE\n" +
-	"Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x04name\"h\n" +
-	"\x1aGetSearchAds360LinkRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".analyticsadmin.googleapis.com/SearchAds360LinkR\x04name\"\xaa\x01\n" +
-	"\x1cListSearchAds360LinksRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.analyticsadmin.googleapis.com/SearchAds360LinkR\x06parent\x12\x1b\n" +
+	"!display_video_360_advertiser_link\x18\x01 \x01(\v2=.google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkR\x1ddisplayVideo360AdvertiserLink\"\x96\x01\n" +
+	"2CancelDisplayVideo360AdvertiserLinkProposalRequest\x12`\n" +
+	"\x04name\x18\x01 \x01(\tBL\xe2A\x01\x02\xfaAE\n" +
+	"Canalyticsadmin.googleapis.com/DisplayVideo360AdvertiserLinkProposalR\x04name\"i\n" +
+	"\x1aGetSearchAds360LinkRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".analyticsadmin.googleapis.com/SearchAds360LinkR\x04name\"\xab\x01\n" +
+	"\x1cListSearchAds360LinksRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.analyticsadmin.googleapis.com/SearchAds360LinkR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\xaa\x01\n" +
 	"\x1dListSearchAds360LinksResponse\x12a\n" +
 	"\x14search_ads_360_links\x18\x01 \x03(\v20.google.analytics.admin.v1alpha.SearchAds360LinkR\x11searchAds360Links\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd5\x01\n" +
-	"\x1dCreateSearchAds360LinkRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.analyticsadmin.googleapis.com/SearchAds360LinkR\x06parent\x12d\n" +
-	"\x13search_ads_360_link\x18\x02 \x01(\v20.google.analytics.admin.v1alpha.SearchAds360LinkB\x03\xe0A\x02R\x10searchAds360Link\"k\n" +
-	"\x1dDeleteSearchAds360LinkRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".analyticsadmin.googleapis.com/SearchAds360LinkR\x04name\"\xc2\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd7\x01\n" +
+	"\x1dCreateSearchAds360LinkRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.analyticsadmin.googleapis.com/SearchAds360LinkR\x06parent\x12e\n" +
+	"\x13search_ads_360_link\x18\x02 \x01(\v20.google.analytics.admin.v1alpha.SearchAds360LinkB\x04\xe2A\x01\x02R\x10searchAds360Link\"l\n" +
+	"\x1dDeleteSearchAds360LinkRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".analyticsadmin.googleapis.com/SearchAds360LinkR\x04name\"\xc3\x01\n" +
 	"\x1dUpdateSearchAds360LinkRequest\x12_\n" +
-	"\x13search_ads_360_link\x18\x01 \x01(\v20.google.analytics.admin.v1alpha.SearchAds360LinkR\x10searchAds360Link\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xce\x01\n" +
-	"\x1cCreateCustomDimensionRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-analyticsadmin.googleapis.com/CustomDimensionR\x06parent\x12_\n" +
-	"\x10custom_dimension\x18\x02 \x01(\v2/.google.analytics.admin.v1alpha.CustomDimensionB\x03\xe0A\x02R\x0fcustomDimension\"\xbc\x01\n" +
+	"\x13search_ads_360_link\x18\x01 \x01(\v20.google.analytics.admin.v1alpha.SearchAds360LinkR\x10searchAds360Link\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xd0\x01\n" +
+	"\x1cCreateCustomDimensionRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-analyticsadmin.googleapis.com/CustomDimensionR\x06parent\x12`\n" +
+	"\x10custom_dimension\x18\x02 \x01(\v2/.google.analytics.admin.v1alpha.CustomDimensionB\x04\xe2A\x01\x02R\x0fcustomDimension\"\xbd\x01\n" +
 	"\x1cUpdateCustomDimensionRequest\x12Z\n" +
-	"\x10custom_dimension\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.CustomDimensionR\x0fcustomDimension\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xb2\x01\n" +
-	"\x1bListCustomDimensionsRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-analyticsadmin.googleapis.com/CustomDimensionR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10custom_dimension\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.CustomDimensionR\x0fcustomDimension\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xb5\x01\n" +
+	"\x1bListCustomDimensionsRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-analyticsadmin.googleapis.com/CustomDimensionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa4\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xa4\x01\n" +
 	"\x1cListCustomDimensionsResponse\x12\\\n" +
 	"\x11custom_dimensions\x18\x01 \x03(\v2/.google.analytics.admin.v1alpha.CustomDimensionR\x10customDimensions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"j\n" +
-	"\x1dArchiveCustomDimensionRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-analyticsadmin.googleapis.com/CustomDimensionR\x04name\"f\n" +
-	"\x19GetCustomDimensionRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-analyticsadmin.googleapis.com/CustomDimensionR\x04name\"\xbf\x01\n" +
-	"\x19CreateCustomMetricRequest\x12J\n" +
-	"\x06parent\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\x12*analyticsadmin.googleapis.com/CustomMetricR\x06parent\x12V\n" +
-	"\rcustom_metric\x18\x02 \x01(\v2,.google.analytics.admin.v1alpha.CustomMetricB\x03\xe0A\x02R\fcustomMetric\"\xb0\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"k\n" +
+	"\x1dArchiveCustomDimensionRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-analyticsadmin.googleapis.com/CustomDimensionR\x04name\"g\n" +
+	"\x19GetCustomDimensionRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-analyticsadmin.googleapis.com/CustomDimensionR\x04name\"\xc1\x01\n" +
+	"\x19CreateCustomMetricRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*analyticsadmin.googleapis.com/CustomMetricR\x06parent\x12W\n" +
+	"\rcustom_metric\x18\x02 \x01(\v2,.google.analytics.admin.v1alpha.CustomMetricB\x04\xe2A\x01\x02R\fcustomMetric\"\xb1\x01\n" +
 	"\x19UpdateCustomMetricRequest\x12Q\n" +
-	"\rcustom_metric\x18\x01 \x01(\v2,.google.analytics.admin.v1alpha.CustomMetricR\fcustomMetric\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xa2\x01\n" +
-	"\x18ListCustomMetricsRequest\x12J\n" +
-	"\x06parent\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\x12*analyticsadmin.googleapis.com/CustomMetricR\x06parent\x12\x1b\n" +
+	"\rcustom_metric\x18\x01 \x01(\v2,.google.analytics.admin.v1alpha.CustomMetricR\fcustomMetric\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xa3\x01\n" +
+	"\x18ListCustomMetricsRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*analyticsadmin.googleapis.com/CustomMetricR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x98\x01\n" +
 	"\x19ListCustomMetricsResponse\x12S\n" +
 	"\x0ecustom_metrics\x18\x01 \x03(\v2,.google.analytics.admin.v1alpha.CustomMetricR\rcustomMetrics\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"d\n" +
-	"\x1aArchiveCustomMetricRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*analyticsadmin.googleapis.com/CustomMetricR\x04name\"`\n" +
-	"\x16GetCustomMetricRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*analyticsadmin.googleapis.com/CustomMetricR\x04name\"\x8a\x02\n" +
-	"\x1dCreateCalculatedMetricRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.analyticsadmin.googleapis.com/CalculatedMetricR\x06parent\x125\n" +
-	"\x14calculated_metric_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x12calculatedMetricId\x12b\n" +
-	"\x11calculated_metric\x18\x03 \x01(\v20.google.analytics.admin.v1alpha.CalculatedMetricB\x03\xe0A\x02R\x10calculatedMetric\"\xc5\x01\n" +
-	"\x1dUpdateCalculatedMetricRequest\x12b\n" +
-	"\x11calculated_metric\x18\x01 \x01(\v20.google.analytics.admin.v1alpha.CalculatedMetricB\x03\xe0A\x02R\x10calculatedMetric\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"k\n" +
-	"\x1dDeleteCalculatedMetricRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".analyticsadmin.googleapis.com/CalculatedMetricR\x04name\"\xb4\x01\n" +
-	"\x1cListCalculatedMetricsRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.analyticsadmin.googleapis.com/CalculatedMetricR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"e\n" +
+	"\x1aArchiveCustomMetricRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*analyticsadmin.googleapis.com/CustomMetricR\x04name\"a\n" +
+	"\x16GetCustomMetricRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*analyticsadmin.googleapis.com/CustomMetricR\x04name\"\x8d\x02\n" +
+	"\x1dCreateCalculatedMetricRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.analyticsadmin.googleapis.com/CalculatedMetricR\x06parent\x126\n" +
+	"\x14calculated_metric_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x12calculatedMetricId\x12c\n" +
+	"\x11calculated_metric\x18\x03 \x01(\v20.google.analytics.admin.v1alpha.CalculatedMetricB\x04\xe2A\x01\x02R\x10calculatedMetric\"\xc7\x01\n" +
+	"\x1dUpdateCalculatedMetricRequest\x12c\n" +
+	"\x11calculated_metric\x18\x01 \x01(\v20.google.analytics.admin.v1alpha.CalculatedMetricB\x04\xe2A\x01\x02R\x10calculatedMetric\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"l\n" +
+	"\x1dDeleteCalculatedMetricRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".analyticsadmin.googleapis.com/CalculatedMetricR\x04name\"\xb7\x01\n" +
+	"\x1cListCalculatedMetricsRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.analyticsadmin.googleapis.com/CalculatedMetricR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa8\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xa8\x01\n" +
 	"\x1dListCalculatedMetricsResponse\x12_\n" +
 	"\x12calculated_metrics\x18\x01 \x03(\v20.google.analytics.admin.v1alpha.CalculatedMetricR\x11calculatedMetrics\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"h\n" +
-	"\x1aGetCalculatedMetricRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".analyticsadmin.googleapis.com/CalculatedMetricR\x04name\"r\n" +
-	"\x1fGetDataRetentionSettingsRequest\x12O\n" +
-	"\x04name\x18\x01 \x01(\tB;\xe0A\x02\xfaA5\n" +
-	"3analyticsadmin.googleapis.com/DataRetentionSettingsR\x04name\"\xda\x01\n" +
-	"\"UpdateDataRetentionSettingsRequest\x12r\n" +
-	"\x17data_retention_settings\x18\x01 \x01(\v25.google.analytics.admin.v1alpha.DataRetentionSettingsB\x03\xe0A\x02R\x15dataRetentionSettings\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xb5\x01\n" +
-	"\x17CreateDataStreamRequest\x12H\n" +
-	"\x06parent\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\x12(analyticsadmin.googleapis.com/DataStreamR\x06parent\x12P\n" +
-	"\vdata_stream\x18\x02 \x01(\v2*.google.analytics.admin.v1alpha.DataStreamB\x03\xe0A\x02R\n" +
-	"dataStream\"_\n" +
-	"\x17DeleteDataStreamRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(analyticsadmin.googleapis.com/DataStreamR\x04name\"\xa8\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"i\n" +
+	"\x1aGetCalculatedMetricRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".analyticsadmin.googleapis.com/CalculatedMetricR\x04name\"s\n" +
+	"\x1fGetDataRetentionSettingsRequest\x12P\n" +
+	"\x04name\x18\x01 \x01(\tB<\xe2A\x01\x02\xfaA5\n" +
+	"3analyticsadmin.googleapis.com/DataRetentionSettingsR\x04name\"\xdc\x01\n" +
+	"\"UpdateDataRetentionSettingsRequest\x12s\n" +
+	"\x17data_retention_settings\x18\x01 \x01(\v25.google.analytics.admin.v1alpha.DataRetentionSettingsB\x04\xe2A\x01\x02R\x15dataRetentionSettings\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xb7\x01\n" +
+	"\x17CreateDataStreamRequest\x12I\n" +
+	"\x06parent\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\x12(analyticsadmin.googleapis.com/DataStreamR\x06parent\x12Q\n" +
+	"\vdata_stream\x18\x02 \x01(\v2*.google.analytics.admin.v1alpha.DataStreamB\x04\xe2A\x01\x02R\n" +
+	"dataStream\"`\n" +
+	"\x17DeleteDataStreamRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(analyticsadmin.googleapis.com/DataStreamR\x04name\"\xa9\x01\n" +
 	"\x17UpdateDataStreamRequest\x12K\n" +
 	"\vdata_stream\x18\x01 \x01(\v2*.google.analytics.admin.v1alpha.DataStreamR\n" +
-	"dataStream\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\x9e\x01\n" +
-	"\x16ListDataStreamsRequest\x12H\n" +
-	"\x06parent\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\x12(analyticsadmin.googleapis.com/DataStreamR\x06parent\x12\x1b\n" +
+	"dataStream\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\x9f\x01\n" +
+	"\x16ListDataStreamsRequest\x12I\n" +
+	"\x06parent\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\x12(analyticsadmin.googleapis.com/DataStreamR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x90\x01\n" +
 	"\x17ListDataStreamsResponse\x12M\n" +
 	"\fdata_streams\x18\x01 \x03(\v2*.google.analytics.admin.v1alpha.DataStreamR\vdataStreams\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\\\n" +
-	"\x14GetDataStreamRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(analyticsadmin.googleapis.com/DataStreamR\x04name\"X\n" +
-	"\x12GetAudienceRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&analyticsadmin.googleapis.com/AudienceR\x04name\"\x9a\x01\n" +
-	"\x14ListAudiencesRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&analyticsadmin.googleapis.com/AudienceR\x06parent\x12\x1b\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"]\n" +
+	"\x14GetDataStreamRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(analyticsadmin.googleapis.com/DataStreamR\x04name\"Y\n" +
+	"\x12GetAudienceRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&analyticsadmin.googleapis.com/AudienceR\x04name\"\x9b\x01\n" +
+	"\x14ListAudiencesRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&analyticsadmin.googleapis.com/AudienceR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x87\x01\n" +
 	"\x15ListAudiencesResponse\x12F\n" +
 	"\taudiences\x18\x01 \x03(\v2(.google.analytics.admin.v1alpha.AudienceR\taudiences\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xaa\x01\n" +
-	"\x15CreateAudienceRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&analyticsadmin.googleapis.com/AudienceR\x06parent\x12I\n" +
-	"\baudience\x18\x02 \x01(\v2(.google.analytics.admin.v1alpha.AudienceB\x03\xe0A\x02R\baudience\"\xa4\x01\n" +
-	"\x15UpdateAudienceRequest\x12I\n" +
-	"\baudience\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.AudienceB\x03\xe0A\x02R\baudience\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\\\n" +
-	"\x16ArchiveAudienceRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&analyticsadmin.googleapis.com/AudienceR\x04name\"n\n" +
-	"\x1dGetAttributionSettingsRequest\x12M\n" +
-	"\x04name\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\n" +
-	"1analyticsadmin.googleapis.com/AttributionSettingsR\x04name\"\xd1\x01\n" +
-	" UpdateAttributionSettingsRequest\x12k\n" +
-	"\x14attribution_settings\x18\x01 \x01(\v23.google.analytics.admin.v1alpha.AttributionSettingsB\x03\xe0A\x02R\x13attributionSettings\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"b\n" +
-	"\x17GetAccessBindingRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+analyticsadmin.googleapis.com/AccessBindingR\x04name\"\xb7\x01\n" +
-	"\x1dBatchGetAccessBindingsRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12I\n" +
-	"\x05names\x18\x02 \x03(\tB3\xe0A\x02\xfaA-\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xac\x01\n" +
+	"\x15CreateAudienceRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&analyticsadmin.googleapis.com/AudienceR\x06parent\x12J\n" +
+	"\baudience\x18\x02 \x01(\v2(.google.analytics.admin.v1alpha.AudienceB\x04\xe2A\x01\x02R\baudience\"\xa6\x01\n" +
+	"\x15UpdateAudienceRequest\x12J\n" +
+	"\baudience\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.AudienceB\x04\xe2A\x01\x02R\baudience\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"]\n" +
+	"\x16ArchiveAudienceRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&analyticsadmin.googleapis.com/AudienceR\x04name\"o\n" +
+	"\x1dGetAttributionSettingsRequest\x12N\n" +
+	"\x04name\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1analyticsadmin.googleapis.com/AttributionSettingsR\x04name\"\xd3\x01\n" +
+	" UpdateAttributionSettingsRequest\x12l\n" +
+	"\x14attribution_settings\x18\x01 \x01(\v23.google.analytics.admin.v1alpha.AttributionSettingsB\x04\xe2A\x01\x02R\x13attributionSettings\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"c\n" +
+	"\x17GetAccessBindingRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+analyticsadmin.googleapis.com/AccessBindingR\x04name\"\xb9\x01\n" +
+	"\x1dBatchGetAccessBindingsRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12J\n" +
+	"\x05names\x18\x02 \x03(\tB4\xe2A\x01\x02\xfaA-\n" +
 	"+analyticsadmin.googleapis.com/AccessBindingR\x05names\"x\n" +
 	"\x1eBatchGetAccessBindingsResponse\x12V\n" +
-	"\x0faccess_bindings\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.AccessBindingR\x0eaccessBindings\"\xa4\x01\n" +
-	"\x19ListAccessBindingsRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12\x1b\n" +
+	"\x0faccess_bindings\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.AccessBindingR\x0eaccessBindings\"\xa5\x01\n" +
+	"\x19ListAccessBindingsRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x9c\x01\n" +
 	"\x1aListAccessBindingsResponse\x12V\n" +
 	"\x0faccess_bindings\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.AccessBindingR\x0eaccessBindings\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc4\x01\n" +
-	"\x1aCreateAccessBindingRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12Y\n" +
-	"\x0eaccess_binding\x18\x02 \x01(\v2-.google.analytics.admin.v1alpha.AccessBindingB\x03\xe0A\x02R\raccessBinding\"\xcc\x01\n" +
-	" BatchCreateAccessBindingsRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12[\n" +
-	"\brequests\x18\x03 \x03(\v2:.google.analytics.admin.v1alpha.CreateAccessBindingRequestB\x03\xe0A\x02R\brequests\"{\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc6\x01\n" +
+	"\x1aCreateAccessBindingRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12Z\n" +
+	"\x0eaccess_binding\x18\x02 \x01(\v2-.google.analytics.admin.v1alpha.AccessBindingB\x04\xe2A\x01\x02R\raccessBinding\"\xce\x01\n" +
+	" BatchCreateAccessBindingsRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12\\\n" +
+	"\brequests\x18\x03 \x03(\v2:.google.analytics.admin.v1alpha.CreateAccessBindingRequestB\x04\xe2A\x01\x02R\brequests\"{\n" +
 	"!BatchCreateAccessBindingsResponse\x12V\n" +
-	"\x0faccess_bindings\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.AccessBindingR\x0eaccessBindings\"w\n" +
-	"\x1aUpdateAccessBindingRequest\x12Y\n" +
-	"\x0eaccess_binding\x18\x01 \x01(\v2-.google.analytics.admin.v1alpha.AccessBindingB\x03\xe0A\x02R\raccessBinding\"\xcc\x01\n" +
-	" BatchUpdateAccessBindingsRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12[\n" +
-	"\brequests\x18\x02 \x03(\v2:.google.analytics.admin.v1alpha.UpdateAccessBindingRequestB\x03\xe0A\x02R\brequests\"{\n" +
+	"\x0faccess_bindings\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.AccessBindingR\x0eaccessBindings\"x\n" +
+	"\x1aUpdateAccessBindingRequest\x12Z\n" +
+	"\x0eaccess_binding\x18\x01 \x01(\v2-.google.analytics.admin.v1alpha.AccessBindingB\x04\xe2A\x01\x02R\raccessBinding\"\xce\x01\n" +
+	" BatchUpdateAccessBindingsRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12\\\n" +
+	"\brequests\x18\x02 \x03(\v2:.google.analytics.admin.v1alpha.UpdateAccessBindingRequestB\x04\xe2A\x01\x02R\brequests\"{\n" +
 	"!BatchUpdateAccessBindingsResponse\x12V\n" +
-	"\x0faccess_bindings\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.AccessBindingR\x0eaccessBindings\"e\n" +
-	"\x1aDeleteAccessBindingRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+analyticsadmin.googleapis.com/AccessBindingR\x04name\"\xcc\x01\n" +
-	" BatchDeleteAccessBindingsRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12[\n" +
-	"\brequests\x18\x02 \x03(\v2:.google.analytics.admin.v1alpha.DeleteAccessBindingRequestB\x03\xe0A\x02R\brequests\"\xcf\x01\n" +
-	"\x1cCreateExpandedDataSetRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-analyticsadmin.googleapis.com/ExpandedDataSetR\x06parent\x12`\n" +
-	"\x11expanded_data_set\x18\x02 \x01(\v2/.google.analytics.admin.v1alpha.ExpandedDataSetB\x03\xe0A\x02R\x0fexpandedDataSet\"\xc2\x01\n" +
-	"\x1cUpdateExpandedDataSetRequest\x12`\n" +
-	"\x11expanded_data_set\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.ExpandedDataSetB\x03\xe0A\x02R\x0fexpandedDataSet\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"i\n" +
-	"\x1cDeleteExpandedDataSetRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-analyticsadmin.googleapis.com/ExpandedDataSetR\x04name\"f\n" +
-	"\x19GetExpandedDataSetRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-analyticsadmin.googleapis.com/ExpandedDataSetR\x04name\"\xa8\x01\n" +
-	"\x1bListExpandedDataSetsRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-analyticsadmin.googleapis.com/ExpandedDataSetR\x06parent\x12\x1b\n" +
+	"\x0faccess_bindings\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.AccessBindingR\x0eaccessBindings\"f\n" +
+	"\x1aDeleteAccessBindingRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+analyticsadmin.googleapis.com/AccessBindingR\x04name\"\xce\x01\n" +
+	" BatchDeleteAccessBindingsRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/AccessBindingR\x06parent\x12\\\n" +
+	"\brequests\x18\x02 \x03(\v2:.google.analytics.admin.v1alpha.DeleteAccessBindingRequestB\x04\xe2A\x01\x02R\brequests\"\xd1\x01\n" +
+	"\x1cCreateExpandedDataSetRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-analyticsadmin.googleapis.com/ExpandedDataSetR\x06parent\x12a\n" +
+	"\x11expanded_data_set\x18\x02 \x01(\v2/.google.analytics.admin.v1alpha.ExpandedDataSetB\x04\xe2A\x01\x02R\x0fexpandedDataSet\"\xc4\x01\n" +
+	"\x1cUpdateExpandedDataSetRequest\x12a\n" +
+	"\x11expanded_data_set\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.ExpandedDataSetB\x04\xe2A\x01\x02R\x0fexpandedDataSet\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"j\n" +
+	"\x1cDeleteExpandedDataSetRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-analyticsadmin.googleapis.com/ExpandedDataSetR\x04name\"g\n" +
+	"\x19GetExpandedDataSetRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-analyticsadmin.googleapis.com/ExpandedDataSetR\x04name\"\xa9\x01\n" +
+	"\x1bListExpandedDataSetsRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-analyticsadmin.googleapis.com/ExpandedDataSetR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\xa5\x01\n" +
 	"\x1cListExpandedDataSetsResponse\x12]\n" +
 	"\x12expanded_data_sets\x18\x01 \x03(\v2/.google.analytics.admin.v1alpha.ExpandedDataSetR\x10expandedDataSets\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xbf\x01\n" +
-	"\x19CreateChannelGroupRequest\x12J\n" +
-	"\x06parent\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\x12*analyticsadmin.googleapis.com/ChannelGroupR\x06parent\x12V\n" +
-	"\rchannel_group\x18\x02 \x01(\v2,.google.analytics.admin.v1alpha.ChannelGroupB\x03\xe0A\x02R\fchannelGroup\"\xb5\x01\n" +
-	"\x19UpdateChannelGroupRequest\x12V\n" +
-	"\rchannel_group\x18\x01 \x01(\v2,.google.analytics.admin.v1alpha.ChannelGroupB\x03\xe0A\x02R\fchannelGroup\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"c\n" +
-	"\x19DeleteChannelGroupRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*analyticsadmin.googleapis.com/ChannelGroupR\x04name\"`\n" +
-	"\x16GetChannelGroupRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*analyticsadmin.googleapis.com/ChannelGroupR\x04name\"\xa2\x01\n" +
-	"\x18ListChannelGroupsRequest\x12J\n" +
-	"\x06parent\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\x12*analyticsadmin.googleapis.com/ChannelGroupR\x06parent\x12\x1b\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc1\x01\n" +
+	"\x19CreateChannelGroupRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*analyticsadmin.googleapis.com/ChannelGroupR\x06parent\x12W\n" +
+	"\rchannel_group\x18\x02 \x01(\v2,.google.analytics.admin.v1alpha.ChannelGroupB\x04\xe2A\x01\x02R\fchannelGroup\"\xb7\x01\n" +
+	"\x19UpdateChannelGroupRequest\x12W\n" +
+	"\rchannel_group\x18\x01 \x01(\v2,.google.analytics.admin.v1alpha.ChannelGroupB\x04\xe2A\x01\x02R\fchannelGroup\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"d\n" +
+	"\x19DeleteChannelGroupRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*analyticsadmin.googleapis.com/ChannelGroupR\x04name\"a\n" +
+	"\x16GetChannelGroupRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*analyticsadmin.googleapis.com/ChannelGroupR\x04name\"\xa3\x01\n" +
+	"\x18ListChannelGroupsRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*analyticsadmin.googleapis.com/ChannelGroupR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x98\x01\n" +
 	"\x19ListChannelGroupsResponse\x12S\n" +
 	"\x0echannel_groups\x18\x01 \x03(\v2,.google.analytics.admin.v1alpha.ChannelGroupR\rchannelGroups\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xbf\x01\n" +
-	"\x19CreateBigQueryLinkRequest\x12J\n" +
-	"\x06parent\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\x12*analyticsadmin.googleapis.com/BigQueryLinkR\x06parent\x12V\n" +
-	"\rbigquery_link\x18\x02 \x01(\v2,.google.analytics.admin.v1alpha.BigQueryLinkB\x03\xe0A\x02R\fbigqueryLink\"`\n" +
-	"\x16GetBigQueryLinkRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*analyticsadmin.googleapis.com/BigQueryLinkR\x04name\"\xa2\x01\n" +
-	"\x18ListBigQueryLinksRequest\x12J\n" +
-	"\x06parent\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\x12*analyticsadmin.googleapis.com/BigQueryLinkR\x06parent\x12\x1b\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc1\x01\n" +
+	"\x19CreateBigQueryLinkRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*analyticsadmin.googleapis.com/BigQueryLinkR\x06parent\x12W\n" +
+	"\rbigquery_link\x18\x02 \x01(\v2,.google.analytics.admin.v1alpha.BigQueryLinkB\x04\xe2A\x01\x02R\fbigqueryLink\"a\n" +
+	"\x16GetBigQueryLinkRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*analyticsadmin.googleapis.com/BigQueryLinkR\x04name\"\xa3\x01\n" +
+	"\x18ListBigQueryLinksRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*analyticsadmin.googleapis.com/BigQueryLinkR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x98\x01\n" +
 	"\x19ListBigQueryLinksResponse\x12S\n" +
 	"\x0ebigquery_links\x18\x01 \x03(\v2,.google.analytics.admin.v1alpha.BigQueryLinkR\rbigqueryLinks\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb5\x01\n" +
-	"\x19UpdateBigQueryLinkRequest\x12V\n" +
-	"\rbigquery_link\x18\x01 \x01(\v2,.google.analytics.admin.v1alpha.BigQueryLinkB\x03\xe0A\x02R\fbigqueryLink\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"c\n" +
-	"\x19DeleteBigQueryLinkRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*analyticsadmin.googleapis.com/BigQueryLinkR\x04name\"~\n" +
-	"%GetEnhancedMeasurementSettingsRequest\x12U\n" +
-	"\x04name\x18\x01 \x01(\tBA\xe0A\x02\xfaA;\n" +
-	"9analyticsadmin.googleapis.com/EnhancedMeasurementSettingsR\x04name\"\xf3\x01\n" +
-	"(UpdateEnhancedMeasurementSettingsRequest\x12\x84\x01\n" +
-	"\x1denhanced_measurement_settings\x18\x01 \x01(\v2;.google.analytics.admin.v1alpha.EnhancedMeasurementSettingsB\x03\xe0A\x02R\x1benhancedMeasurementSettings\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"r\n" +
-	"\x1fGetDataRedactionSettingsRequest\x12O\n" +
-	"\x04name\x18\x01 \x01(\tB;\xe0A\x02\xfaA5\n" +
-	"3analyticsadmin.googleapis.com/DataRedactionSettingsR\x04name\"\xda\x01\n" +
-	"\"UpdateDataRedactionSettingsRequest\x12r\n" +
-	"\x17data_redaction_settings\x18\x01 \x01(\v25.google.analytics.admin.v1alpha.DataRedactionSettingsB\x03\xe0A\x02R\x15dataRedactionSettings\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xba\x01\n" +
-	"\x18CreateAdSenseLinkRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\x12)analyticsadmin.googleapis.com/AdSenseLinkR\x06parent\x12S\n" +
-	"\fadsense_link\x18\x02 \x01(\v2+.google.analytics.admin.v1alpha.AdSenseLinkB\x03\xe0A\x02R\vadsenseLink\"^\n" +
-	"\x15GetAdSenseLinkRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")analyticsadmin.googleapis.com/AdSenseLinkR\x04name\"a\n" +
-	"\x18DeleteAdSenseLinkRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")analyticsadmin.googleapis.com/AdSenseLinkR\x04name\"\xa0\x01\n" +
-	"\x17ListAdSenseLinksRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\x12)analyticsadmin.googleapis.com/AdSenseLinkR\x06parent\x12\x1b\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb7\x01\n" +
+	"\x19UpdateBigQueryLinkRequest\x12W\n" +
+	"\rbigquery_link\x18\x01 \x01(\v2,.google.analytics.admin.v1alpha.BigQueryLinkB\x04\xe2A\x01\x02R\fbigqueryLink\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"d\n" +
+	"\x19DeleteBigQueryLinkRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*analyticsadmin.googleapis.com/BigQueryLinkR\x04name\"\x7f\n" +
+	"%GetEnhancedMeasurementSettingsRequest\x12V\n" +
+	"\x04name\x18\x01 \x01(\tBB\xe2A\x01\x02\xfaA;\n" +
+	"9analyticsadmin.googleapis.com/EnhancedMeasurementSettingsR\x04name\"\xf5\x01\n" +
+	"(UpdateEnhancedMeasurementSettingsRequest\x12\x85\x01\n" +
+	"\x1denhanced_measurement_settings\x18\x01 \x01(\v2;.google.analytics.admin.v1alpha.EnhancedMeasurementSettingsB\x04\xe2A\x01\x02R\x1benhancedMeasurementSettings\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"s\n" +
+	"\x1fGetDataRedactionSettingsRequest\x12P\n" +
+	"\x04name\x18\x01 \x01(\tB<\xe2A\x01\x02\xfaA5\n" +
+	"3analyticsadmin.googleapis.com/DataRedactionSettingsR\x04name\"\xdc\x01\n" +
+	"\"UpdateDataRedactionSettingsRequest\x12s\n" +
+	"\x17data_redaction_settings\x18\x01 \x01(\v25.google.analytics.admin.v1alpha.DataRedactionSettingsB\x04\xe2A\x01\x02R\x15dataRedactionSettings\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xbc\x01\n" +
+	"\x18CreateAdSenseLinkRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\x12)analyticsadmin.googleapis.com/AdSenseLinkR\x06parent\x12T\n" +
+	"\fadsense_link\x18\x02 \x01(\v2+.google.analytics.admin.v1alpha.AdSenseLinkB\x04\xe2A\x01\x02R\vadsenseLink\"_\n" +
+	"\x15GetAdSenseLinkRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")analyticsadmin.googleapis.com/AdSenseLinkR\x04name\"b\n" +
+	"\x18DeleteAdSenseLinkRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")analyticsadmin.googleapis.com/AdSenseLinkR\x04name\"\xa1\x01\n" +
+	"\x17ListAdSenseLinksRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\x12)analyticsadmin.googleapis.com/AdSenseLinkR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\x94\x01\n" +
 	"\x18ListAdSenseLinksResponse\x12P\n" +
 	"\radsense_links\x18\x01 \x03(\v2+.google.analytics.admin.v1alpha.AdSenseLinkR\fadsenseLinks\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcf\x01\n" +
-	"\x1cCreateEventCreateRuleRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-analyticsadmin.googleapis.com/EventCreateRuleR\x06parent\x12`\n" +
-	"\x11event_create_rule\x18\x02 \x01(\v2/.google.analytics.admin.v1alpha.EventCreateRuleB\x03\xe0A\x02R\x0feventCreateRule\"\xc2\x01\n" +
-	"\x1cUpdateEventCreateRuleRequest\x12`\n" +
-	"\x11event_create_rule\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.EventCreateRuleB\x03\xe0A\x02R\x0feventCreateRule\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"i\n" +
-	"\x1cDeleteEventCreateRuleRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-analyticsadmin.googleapis.com/EventCreateRuleR\x04name\"f\n" +
-	"\x19GetEventCreateRuleRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-analyticsadmin.googleapis.com/EventCreateRuleR\x04name\"\xa8\x01\n" +
-	"\x1bListEventCreateRulesRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-analyticsadmin.googleapis.com/EventCreateRuleR\x06parent\x12\x1b\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd1\x01\n" +
+	"\x1cCreateEventCreateRuleRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-analyticsadmin.googleapis.com/EventCreateRuleR\x06parent\x12a\n" +
+	"\x11event_create_rule\x18\x02 \x01(\v2/.google.analytics.admin.v1alpha.EventCreateRuleB\x04\xe2A\x01\x02R\x0feventCreateRule\"\xc4\x01\n" +
+	"\x1cUpdateEventCreateRuleRequest\x12a\n" +
+	"\x11event_create_rule\x18\x01 \x01(\v2/.google.analytics.admin.v1alpha.EventCreateRuleB\x04\xe2A\x01\x02R\x0feventCreateRule\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"j\n" +
+	"\x1cDeleteEventCreateRuleRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-analyticsadmin.googleapis.com/EventCreateRuleR\x04name\"g\n" +
+	"\x19GetEventCreateRuleRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-analyticsadmin.googleapis.com/EventCreateRuleR\x04name\"\xa9\x01\n" +
+	"\x1bListEventCreateRulesRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-analyticsadmin.googleapis.com/EventCreateRuleR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\xa5\x01\n" +
 	"\x1cListEventCreateRulesResponse\x12]\n" +
 	"\x12event_create_rules\x18\x01 \x03(\v2/.google.analytics.admin.v1alpha.EventCreateRuleR\x10eventCreateRules\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc5\x01\n" +
-	"\x1aCreateEventEditRuleRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/EventEditRuleR\x06parent\x12Z\n" +
-	"\x0fevent_edit_rule\x18\x02 \x01(\v2-.google.analytics.admin.v1alpha.EventEditRuleB\x03\xe0A\x02R\reventEditRule\"\xba\x01\n" +
-	"\x1aUpdateEventEditRuleRequest\x12Z\n" +
-	"\x0fevent_edit_rule\x18\x01 \x01(\v2-.google.analytics.admin.v1alpha.EventEditRuleB\x03\xe0A\x02R\reventEditRule\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"e\n" +
-	"\x1aDeleteEventEditRuleRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+analyticsadmin.googleapis.com/EventEditRuleR\x04name\"b\n" +
-	"\x17GetEventEditRuleRequest\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+analyticsadmin.googleapis.com/EventEditRuleR\x04name\"\xae\x01\n" +
-	"\x19ListEventEditRulesRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/EventEditRuleR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc7\x01\n" +
+	"\x1aCreateEventEditRuleRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/EventEditRuleR\x06parent\x12[\n" +
+	"\x0fevent_edit_rule\x18\x02 \x01(\v2-.google.analytics.admin.v1alpha.EventEditRuleB\x04\xe2A\x01\x02R\reventEditRule\"\xbc\x01\n" +
+	"\x1aUpdateEventEditRuleRequest\x12[\n" +
+	"\x0fevent_edit_rule\x18\x01 \x01(\v2-.google.analytics.admin.v1alpha.EventEditRuleB\x04\xe2A\x01\x02R\reventEditRule\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"f\n" +
+	"\x1aDeleteEventEditRuleRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+analyticsadmin.googleapis.com/EventEditRuleR\x04name\"c\n" +
+	"\x17GetEventEditRuleRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+analyticsadmin.googleapis.com/EventEditRuleR\x04name\"\xb1\x01\n" +
+	"\x19ListEventEditRulesRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/EventEditRuleR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x9d\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x9d\x01\n" +
 	"\x1aListEventEditRulesResponse\x12W\n" +
 	"\x10event_edit_rules\x18\x01 \x03(\v2-.google.analytics.admin.v1alpha.EventEditRuleR\x0eeventEditRules\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9a\x01\n" +
-	"\x1cReorderEventEditRulesRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\x12+analyticsadmin.googleapis.com/EventEditRuleR\x06parent\x12-\n" +
-	"\x10event_edit_rules\x18\x02 \x03(\tB\x03\xe0A\x02R\x0eeventEditRules\"\xa7\x01\n" +
-	"\x1bCreateRollupPropertyRequest\x12V\n" +
-	"\x0frollup_property\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.PropertyB\x03\xe0A\x02R\x0erollupProperty\x120\n" +
-	"\x11source_properties\x18\x02 \x03(\tB\x03\xe0A\x01R\x10sourceProperties\"\xec\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9c\x01\n" +
+	"\x1cReorderEventEditRulesRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+analyticsadmin.googleapis.com/EventEditRuleR\x06parent\x12.\n" +
+	"\x10event_edit_rules\x18\x02 \x03(\tB\x04\xe2A\x01\x02R\x0eeventEditRules\"\xa9\x01\n" +
+	"\x1bCreateRollupPropertyRequest\x12W\n" +
+	"\x0frollup_property\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.PropertyB\x04\xe2A\x01\x02R\x0erollupProperty\x121\n" +
+	"\x11source_properties\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x10sourceProperties\"\xec\x01\n" +
 	"\x1cCreateRollupPropertyResponse\x12Q\n" +
 	"\x0frollup_property\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.PropertyR\x0erollupProperty\x12y\n" +
-	"\x1crollup_property_source_links\x18\x02 \x03(\v28.google.analytics.admin.v1alpha.RollupPropertySourceLinkR\x19rollupPropertySourceLinks\"x\n" +
-	"\"GetRollupPropertySourceLinkRequest\x12R\n" +
-	"\x04name\x18\x01 \x01(\tB>\xe0A\x02\xfaA8\n" +
-	"6analyticsadmin.googleapis.com/RollupPropertySourceLinkR\x04name\"\xc4\x01\n" +
-	"$ListRollupPropertySourceLinksRequest\x12V\n" +
-	"\x06parent\x18\x01 \x01(\tB>\xe0A\x02\xfaA8\x126analyticsadmin.googleapis.com/RollupPropertySourceLinkR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x1crollup_property_source_links\x18\x02 \x03(\v28.google.analytics.admin.v1alpha.RollupPropertySourceLinkR\x19rollupPropertySourceLinks\"y\n" +
+	"\"GetRollupPropertySourceLinkRequest\x12S\n" +
+	"\x04name\x18\x01 \x01(\tB?\xe2A\x01\x02\xfaA8\n" +
+	"6analyticsadmin.googleapis.com/RollupPropertySourceLinkR\x04name\"\xc7\x01\n" +
+	"$ListRollupPropertySourceLinksRequest\x12W\n" +
+	"\x06parent\x18\x01 \x01(\tB?\xe2A\x01\x02\xfaA8\x126analyticsadmin.googleapis.com/RollupPropertySourceLinkR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xca\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xca\x01\n" +
 	"%ListRollupPropertySourceLinksResponse\x12y\n" +
 	"\x1crollup_property_source_links\x18\x01 \x03(\v28.google.analytics.admin.v1alpha.RollupPropertySourceLinkR\x19rollupPropertySourceLinks\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xfd\x01\n" +
-	"%CreateRollupPropertySourceLinkRequest\x12V\n" +
-	"\x06parent\x18\x01 \x01(\tB>\xe0A\x02\xfaA8\x126analyticsadmin.googleapis.com/RollupPropertySourceLinkR\x06parent\x12|\n" +
-	"\x1brollup_property_source_link\x18\x02 \x01(\v28.google.analytics.admin.v1alpha.RollupPropertySourceLinkB\x03\xe0A\x02R\x18rollupPropertySourceLink\"{\n" +
-	"%DeleteRollupPropertySourceLinkRequest\x12R\n" +
-	"\x04name\x18\x01 \x01(\tB>\xe0A\x02\xfaA8\n" +
-	"6analyticsadmin.googleapis.com/RollupPropertySourceLinkR\x04name\"\x9d\x03\n" +
-	"\x1bProvisionSubpropertyRequest\x12O\n" +
-	"\vsubproperty\x18\x02 \x01(\v2(.google.analytics.admin.v1alpha.PropertyB\x03\xe0A\x02R\vsubproperty\x12u\n" +
-	"\x18subproperty_event_filter\x18\x03 \x01(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterB\x03\xe0A\x01R\x16subpropertyEventFilter\x12\xb5\x01\n" +
-	"0custom_dimension_and_metric_synchronization_mode\x18\x04 \x01(\x0e2I.google.analytics.admin.v1alpha.SubpropertySyncConfig.SynchronizationModeB\x03\xe0A\x01R+customDimensionAndMetricSynchronizationMode\"\xdc\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xff\x01\n" +
+	"%CreateRollupPropertySourceLinkRequest\x12W\n" +
+	"\x06parent\x18\x01 \x01(\tB?\xe2A\x01\x02\xfaA8\x126analyticsadmin.googleapis.com/RollupPropertySourceLinkR\x06parent\x12}\n" +
+	"\x1brollup_property_source_link\x18\x02 \x01(\v28.google.analytics.admin.v1alpha.RollupPropertySourceLinkB\x04\xe2A\x01\x02R\x18rollupPropertySourceLink\"|\n" +
+	"%DeleteRollupPropertySourceLinkRequest\x12S\n" +
+	"\x04name\x18\x01 \x01(\tB?\xe2A\x01\x02\xfaA8\n" +
+	"6analyticsadmin.googleapis.com/RollupPropertySourceLinkR\x04name\"\xa0\x03\n" +
+	"\x1bProvisionSubpropertyRequest\x12P\n" +
+	"\vsubproperty\x18\x02 \x01(\v2(.google.analytics.admin.v1alpha.PropertyB\x04\xe2A\x01\x02R\vsubproperty\x12v\n" +
+	"\x18subproperty_event_filter\x18\x03 \x01(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterB\x04\xe2A\x01\x01R\x16subpropertyEventFilter\x12\xb6\x01\n" +
+	"0custom_dimension_and_metric_synchronization_mode\x18\x04 \x01(\x0e2I.google.analytics.admin.v1alpha.SubpropertySyncConfig.SynchronizationModeB\x04\xe2A\x01\x01R+customDimensionAndMetricSynchronizationMode\"\xdc\x01\n" +
 	"\x1cProvisionSubpropertyResponse\x12J\n" +
 	"\vsubproperty\x18\x01 \x01(\v2(.google.analytics.admin.v1alpha.PropertyR\vsubproperty\x12p\n" +
-	"\x18subproperty_event_filter\x18\x02 \x01(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterR\x16subpropertyEventFilter\"\xf2\x01\n" +
-	"#CreateSubpropertyEventFilterRequest\x12T\n" +
-	"\x06parent\x18\x01 \x01(\tB<\xe0A\x02\xfaA6\x124analyticsadmin.googleapis.com/SubpropertyEventFilterR\x06parent\x12u\n" +
-	"\x18subproperty_event_filter\x18\x02 \x01(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterB\x03\xe0A\x02R\x16subpropertyEventFilter\"t\n" +
-	" GetSubpropertyEventFilterRequest\x12P\n" +
-	"\x04name\x18\x01 \x01(\tB<\xe0A\x02\xfaA6\n" +
-	"4analyticsadmin.googleapis.com/SubpropertyEventFilterR\x04name\"\xc0\x01\n" +
-	"\"ListSubpropertyEventFiltersRequest\x12T\n" +
-	"\x06parent\x18\x01 \x01(\tB<\xe0A\x02\xfaA6\x124analyticsadmin.googleapis.com/SubpropertyEventFilterR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x18subproperty_event_filter\x18\x02 \x01(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterR\x16subpropertyEventFilter\"\xf4\x01\n" +
+	"#CreateSubpropertyEventFilterRequest\x12U\n" +
+	"\x06parent\x18\x01 \x01(\tB=\xe2A\x01\x02\xfaA6\x124analyticsadmin.googleapis.com/SubpropertyEventFilterR\x06parent\x12v\n" +
+	"\x18subproperty_event_filter\x18\x02 \x01(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterB\x04\xe2A\x01\x02R\x16subpropertyEventFilter\"u\n" +
+	" GetSubpropertyEventFilterRequest\x12Q\n" +
+	"\x04name\x18\x01 \x01(\tB=\xe2A\x01\x02\xfaA6\n" +
+	"4analyticsadmin.googleapis.com/SubpropertyEventFilterR\x04name\"\xc3\x01\n" +
+	"\"ListSubpropertyEventFiltersRequest\x12U\n" +
+	"\x06parent\x18\x01 \x01(\tB=\xe2A\x01\x02\xfaA6\x124analyticsadmin.googleapis.com/SubpropertyEventFilterR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xc1\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xc1\x01\n" +
 	"#ListSubpropertyEventFiltersResponse\x12r\n" +
 	"\x19subproperty_event_filters\x18\x01 \x03(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterR\x17subpropertyEventFilters\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xde\x01\n" +
-	"#UpdateSubpropertyEventFilterRequest\x12u\n" +
-	"\x18subproperty_event_filter\x18\x01 \x01(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterB\x03\xe0A\x02R\x16subpropertyEventFilter\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"w\n" +
-	"#DeleteSubpropertyEventFilterRequest\x12P\n" +
-	"\x04name\x18\x01 \x01(\tB<\xe0A\x02\xfaA6\n" +
-	"4analyticsadmin.googleapis.com/SubpropertyEventFilterR\x04name\"\xf7\x01\n" +
-	"$CreateReportingDataAnnotationRequest\x12U\n" +
-	"\x06parent\x18\x01 \x01(\tB=\xe0A\x02\xfaA7\x125analyticsadmin.googleapis.com/ReportingDataAnnotationR\x06parent\x12x\n" +
-	"\x19reporting_data_annotation\x18\x02 \x01(\v27.google.analytics.admin.v1alpha.ReportingDataAnnotationB\x03\xe0A\x02R\x17reportingDataAnnotation\"v\n" +
-	"!GetReportingDataAnnotationRequest\x12Q\n" +
-	"\x04name\x18\x01 \x01(\tB=\xe0A\x02\xfaA7\n" +
-	"5analyticsadmin.googleapis.com/ReportingDataAnnotationR\x04name\"\xdf\x01\n" +
-	"#ListReportingDataAnnotationsRequest\x12U\n" +
-	"\x06parent\x18\x01 \x01(\tB=\xe0A\x02\xfaA7\x125analyticsadmin.googleapis.com/ReportingDataAnnotationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe0\x01\n" +
+	"#UpdateSubpropertyEventFilterRequest\x12v\n" +
+	"\x18subproperty_event_filter\x18\x01 \x01(\v26.google.analytics.admin.v1alpha.SubpropertyEventFilterB\x04\xe2A\x01\x02R\x16subpropertyEventFilter\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"x\n" +
+	"#DeleteSubpropertyEventFilterRequest\x12Q\n" +
+	"\x04name\x18\x01 \x01(\tB=\xe2A\x01\x02\xfaA6\n" +
+	"4analyticsadmin.googleapis.com/SubpropertyEventFilterR\x04name\"\xf9\x01\n" +
+	"$CreateReportingDataAnnotationRequest\x12V\n" +
+	"\x06parent\x18\x01 \x01(\tB>\xe2A\x01\x02\xfaA7\x125analyticsadmin.googleapis.com/ReportingDataAnnotationR\x06parent\x12y\n" +
+	"\x19reporting_data_annotation\x18\x02 \x01(\v27.google.analytics.admin.v1alpha.ReportingDataAnnotationB\x04\xe2A\x01\x02R\x17reportingDataAnnotation\"w\n" +
+	"!GetReportingDataAnnotationRequest\x12R\n" +
+	"\x04name\x18\x01 \x01(\tB>\xe2A\x01\x02\xfaA7\n" +
+	"5analyticsadmin.googleapis.com/ReportingDataAnnotationR\x04name\"\xe3\x01\n" +
+	"#ListReportingDataAnnotationsRequest\x12V\n" +
+	"\x06parent\x18\x01 \x01(\tB>\xe2A\x01\x02\xfaA7\x125analyticsadmin.googleapis.com/ReportingDataAnnotationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xc5\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xc5\x01\n" +
 	"$ListReportingDataAnnotationsResponse\x12u\n" +
 	"\x1areporting_data_annotations\x18\x01 \x03(\v27.google.analytics.admin.v1alpha.ReportingDataAnnotationR\x18reportingDataAnnotations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe2\x01\n" +
-	"$UpdateReportingDataAnnotationRequest\x12x\n" +
-	"\x19reporting_data_annotation\x18\x01 \x01(\v27.google.analytics.admin.v1alpha.ReportingDataAnnotationB\x03\xe0A\x02R\x17reportingDataAnnotation\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\"y\n" +
-	"$DeleteReportingDataAnnotationRequest\x12Q\n" +
-	"\x04name\x18\x01 \x01(\tB=\xe0A\x02\xfaA7\n" +
-	"5analyticsadmin.googleapis.com/ReportingDataAnnotationR\x04name\"\xfb\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe4\x01\n" +
+	"$UpdateReportingDataAnnotationRequest\x12y\n" +
+	"\x19reporting_data_annotation\x18\x01 \x01(\v27.google.analytics.admin.v1alpha.ReportingDataAnnotationB\x04\xe2A\x01\x02R\x17reportingDataAnnotation\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"z\n" +
+	"$DeleteReportingDataAnnotationRequest\x12R\n" +
+	"\x04name\x18\x01 \x01(\tB>\xe2A\x01\x02\xfaA7\n" +
+	"5analyticsadmin.googleapis.com/ReportingDataAnnotationR\x04name\"\xfc\x01\n" +
 	"\x19SubmitUserDeletionRequest\x12\x19\n" +
 	"\auser_id\x18\x02 \x01(\tH\x00R\x06userId\x12\x1d\n" +
 	"\tclient_id\x18\x03 \x01(\tH\x00R\bclientId\x12(\n" +
 	"\x0fapp_instance_id\x18\x04 \x01(\tH\x00R\rappInstanceId\x12.\n" +
-	"\x12user_provided_data\x18\x05 \x01(\tH\x00R\x10userProvidedData\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
+	"\x12user_provided_data\x18\x05 \x01(\tH\x00R\x10userProvidedData\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&analyticsadmin.googleapis.com/PropertyR\x04nameB\x06\n" +
 	"\x04user\"l\n" +
 	"\x1aSubmitUserDeletionResponse\x12N\n" +
-	"\x15deletion_request_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x13deletionRequestTime\"r\n" +
-	"\x1fGetSubpropertySyncConfigRequest\x12O\n" +
-	"\x04name\x18\x01 \x01(\tB;\xe0A\x02\xfaA5\n" +
-	"3analyticsadmin.googleapis.com/SubpropertySyncConfigR\x04name\"\xbe\x01\n" +
-	"!ListSubpropertySyncConfigsRequest\x12S\n" +
-	"\x06parent\x18\x01 \x01(\tB;\xe0A\x02\xfaA5\x123analyticsadmin.googleapis.com/SubpropertySyncConfigR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x15deletion_request_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x13deletionRequestTime\"s\n" +
+	"\x1fGetSubpropertySyncConfigRequest\x12P\n" +
+	"\x04name\x18\x01 \x01(\tB<\xe2A\x01\x02\xfaA5\n" +
+	"3analyticsadmin.googleapis.com/SubpropertySyncConfigR\x04name\"\xc1\x01\n" +
+	"!ListSubpropertySyncConfigsRequest\x12T\n" +
+	"\x06parent\x18\x01 \x01(\tB<\xe2A\x01\x02\xfaA5\x123analyticsadmin.googleapis.com/SubpropertySyncConfigR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xbd\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xbd\x01\n" +
 	"\"ListSubpropertySyncConfigsResponse\x12o\n" +
 	"\x18subproperty_sync_configs\x18\x01 \x03(\v25.google.analytics.admin.v1alpha.SubpropertySyncConfigR\x16subpropertySyncConfigs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xda\x01\n" +
-	"\"UpdateSubpropertySyncConfigRequest\x12r\n" +
-	"\x17subproperty_sync_config\x18\x01 \x01(\v25.google.analytics.admin.v1alpha.SubpropertySyncConfigB\x03\xe0A\x02R\x15subpropertySyncConfig\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\"z\n" +
-	"#GetReportingIdentitySettingsRequest\x12S\n" +
-	"\x04name\x18\x01 \x01(\tB?\xe0A\x02\xfaA9\n" +
-	"7analyticsadmin.googleapis.com/ReportingIdentitySettingsR\x04name\"x\n" +
-	"\"GetUserProvidedDataSettingsRequest\x12R\n" +
-	"\x04name\x18\x01 \x01(\tB>\xe0A\x02\xfaA8\n" +
-	"6analyticsadmin.googleapis.com/UserProvidedDataSettingsR\x04name2\x88\x99\x02\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xdc\x01\n" +
+	"\"UpdateSubpropertySyncConfigRequest\x12s\n" +
+	"\x17subproperty_sync_config\x18\x01 \x01(\v25.google.analytics.admin.v1alpha.SubpropertySyncConfigB\x04\xe2A\x01\x02R\x15subpropertySyncConfig\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"{\n" +
+	"#GetReportingIdentitySettingsRequest\x12T\n" +
+	"\x04name\x18\x01 \x01(\tB@\xe2A\x01\x02\xfaA9\n" +
+	"7analyticsadmin.googleapis.com/ReportingIdentitySettingsR\x04name\"\xec\x01\n" +
+	"&UpdateReportingIdentitySettingsRequest\x12\x7f\n" +
+	"\x1breporting_identity_settings\x18\x01 \x01(\v29.google.analytics.admin.v1alpha.ReportingIdentitySettingsB\x04\xe2A\x01\x02R\x19reportingIdentitySettings\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"y\n" +
+	"\"GetUserProvidedDataSettingsRequest\x12S\n" +
+	"\x04name\x18\x01 \x01(\tB?\xe2A\x01\x02\xfaA8\n" +
+	"6analyticsadmin.googleapis.com/UserProvidedDataSettingsR\x04name2ӛ\x02\n" +
 	"\x15AnalyticsAdminService\x12\x93\x01\n" +
 	"\n" +
 	"GetAccount\x121.google.analytics.admin.v1alpha.GetAccountRequest\x1a'.google.analytics.admin.v1alpha.Account\")\xdaA\x04name\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1alpha/{name=accounts/*}\x12\x94\x01\n" +
@@ -12123,7 +12187,8 @@ const file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDesc = "" +
 	"\x1aListSubpropertySyncConfigs\x12A.google.analytics.admin.v1alpha.ListSubpropertySyncConfigsRequest\x1aB.google.analytics.admin.v1alpha.ListSubpropertySyncConfigsResponse\"F\xdaA\x06parent\x82\xd3\xe4\x93\x027\x125/v1alpha/{parent=properties/*}/subpropertySyncConfigs\x12\xaf\x02\n" +
 	"\x1bUpdateSubpropertySyncConfig\x12B.google.analytics.admin.v1alpha.UpdateSubpropertySyncConfigRequest\x1a5.google.analytics.admin.v1alpha.SubpropertySyncConfig\"\x94\x01\xdaA#subproperty_sync_config,update_mask\x82\xd3\xe4\x93\x02h:\x17subproperty_sync_config2M/v1alpha/{subproperty_sync_config.name=properties/*/subpropertySyncConfigs/*}\x12\xd8\x01\n" +
 	"\x18GetSubpropertySyncConfig\x12?.google.analytics.admin.v1alpha.GetSubpropertySyncConfigRequest\x1a5.google.analytics.admin.v1alpha.SubpropertySyncConfig\"D\xdaA\x04name\x82\xd3\xe4\x93\x027\x125/v1alpha/{name=properties/*/subpropertySyncConfigs/*}\x12\xe5\x01\n" +
-	"\x1cGetReportingIdentitySettings\x12C.google.analytics.admin.v1alpha.GetReportingIdentitySettingsRequest\x1a9.google.analytics.admin.v1alpha.ReportingIdentitySettings\"E\xdaA\x04name\x82\xd3\xe4\x93\x028\x126/v1alpha/{name=properties/*/reportingIdentitySettings}\x12\xe1\x01\n" +
+	"\x1cGetReportingIdentitySettings\x12C.google.analytics.admin.v1alpha.GetReportingIdentitySettingsRequest\x1a9.google.analytics.admin.v1alpha.ReportingIdentitySettings\"E\xdaA\x04name\x82\xd3\xe4\x93\x028\x126/v1alpha/{name=properties/*/reportingIdentitySettings}\x12\xc8\x02\n" +
+	"\x1fUpdateReportingIdentitySettings\x12F.google.analytics.admin.v1alpha.UpdateReportingIdentitySettingsRequest\x1a9.google.analytics.admin.v1alpha.ReportingIdentitySettings\"\xa1\x01\xdaA'reporting_identity_settings,update_mask\x82\xd3\xe4\x93\x02q:\x1breporting_identity_settings2R/v1alpha/{reporting_identity_settings.name=properties/*/reportingIdentitySettings}\x12\xe1\x01\n" +
 	"\x1bGetUserProvidedDataSettings\x12B.google.analytics.admin.v1alpha.GetUserProvidedDataSettingsRequest\x1a8.google.analytics.admin.v1alpha.UserProvidedDataSettings\"D\xdaA\x04name\x82\xd3\xe4\x93\x027\x125/v1alpha/{name=properties/*/userProvidedDataSettings}\x1a\xfc\x01\xcaA\x1danalyticsadmin.googleapis.com\xd2A\xd8\x01https://www.googleapis.com/auth/analytics.edit,https://www.googleapis.com/auth/analytics.manage.users,https://www.googleapis.com/auth/analytics.manage.users.readonly,https://www.googleapis.com/auth/analytics.readonlyB{\n" +
 	"\"com.google.analytics.admin.v1alphaB\x13AnalyticsAdminProtoP\x01Z>cloud.google.com/go/analytics/admin/apiv1alpha/adminpb;adminpbb\x06proto3"
 
@@ -12139,7 +12204,7 @@ func file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDescGZIP() []b
 	return file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDescData
 }
 
-var file_google_analytics_admin_v1alpha_analytics_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 194)
+var file_google_analytics_admin_v1alpha_analytics_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 195)
 var file_google_analytics_admin_v1alpha_analytics_admin_proto_goTypes = []any{
 	(*RunAccessReportRequest)(nil),                               // 0: google.analytics.admin.v1alpha.RunAccessReportRequest
 	(*RunAccessReportResponse)(nil),                              // 1: google.analytics.admin.v1alpha.RunAccessReportResponse
@@ -12334,517 +12399,522 @@ var file_google_analytics_admin_v1alpha_analytics_admin_proto_goTypes = []any{
 	(*ListSubpropertySyncConfigsResponse)(nil),                   // 190: google.analytics.admin.v1alpha.ListSubpropertySyncConfigsResponse
 	(*UpdateSubpropertySyncConfigRequest)(nil),                   // 191: google.analytics.admin.v1alpha.UpdateSubpropertySyncConfigRequest
 	(*GetReportingIdentitySettingsRequest)(nil),                  // 192: google.analytics.admin.v1alpha.GetReportingIdentitySettingsRequest
-	(*GetUserProvidedDataSettingsRequest)(nil),                   // 193: google.analytics.admin.v1alpha.GetUserProvidedDataSettingsRequest
-	(*AccessDimension)(nil),                                      // 194: google.analytics.admin.v1alpha.AccessDimension
-	(*AccessMetric)(nil),                                         // 195: google.analytics.admin.v1alpha.AccessMetric
-	(*AccessDateRange)(nil),                                      // 196: google.analytics.admin.v1alpha.AccessDateRange
-	(*AccessFilterExpression)(nil),                               // 197: google.analytics.admin.v1alpha.AccessFilterExpression
-	(*AccessOrderBy)(nil),                                        // 198: google.analytics.admin.v1alpha.AccessOrderBy
-	(*AccessDimensionHeader)(nil),                                // 199: google.analytics.admin.v1alpha.AccessDimensionHeader
-	(*AccessMetricHeader)(nil),                                   // 200: google.analytics.admin.v1alpha.AccessMetricHeader
-	(*AccessRow)(nil),                                            // 201: google.analytics.admin.v1alpha.AccessRow
-	(*AccessQuota)(nil),                                          // 202: google.analytics.admin.v1alpha.AccessQuota
-	(*Account)(nil),                                              // 203: google.analytics.admin.v1alpha.Account
-	(*fieldmaskpb.FieldMask)(nil),                                // 204: google.protobuf.FieldMask
-	(*Property)(nil),                                             // 205: google.analytics.admin.v1alpha.Property
-	(*FirebaseLink)(nil),                                         // 206: google.analytics.admin.v1alpha.FirebaseLink
-	(*GoogleAdsLink)(nil),                                        // 207: google.analytics.admin.v1alpha.GoogleAdsLink
-	(*AccountSummary)(nil),                                       // 208: google.analytics.admin.v1alpha.AccountSummary
-	(ChangeHistoryResourceType)(0),                               // 209: google.analytics.admin.v1alpha.ChangeHistoryResourceType
-	(ActionType)(0),                                              // 210: google.analytics.admin.v1alpha.ActionType
-	(*timestamppb.Timestamp)(nil),                                // 211: google.protobuf.Timestamp
-	(*ChangeHistoryEvent)(nil),                                   // 212: google.analytics.admin.v1alpha.ChangeHistoryEvent
-	(*MeasurementProtocolSecret)(nil),                            // 213: google.analytics.admin.v1alpha.MeasurementProtocolSecret
-	(*SKAdNetworkConversionValueSchema)(nil),                     // 214: google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
-	(*GoogleSignalsSettings)(nil),                                // 215: google.analytics.admin.v1alpha.GoogleSignalsSettings
-	(*ConversionEvent)(nil),                                      // 216: google.analytics.admin.v1alpha.ConversionEvent
-	(*KeyEvent)(nil),                                             // 217: google.analytics.admin.v1alpha.KeyEvent
-	(*DisplayVideo360AdvertiserLink)(nil),                        // 218: google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
-	(*DisplayVideo360AdvertiserLinkProposal)(nil),                // 219: google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
-	(*SearchAds360Link)(nil),                                     // 220: google.analytics.admin.v1alpha.SearchAds360Link
-	(*CustomDimension)(nil),                                      // 221: google.analytics.admin.v1alpha.CustomDimension
-	(*CustomMetric)(nil),                                         // 222: google.analytics.admin.v1alpha.CustomMetric
-	(*CalculatedMetric)(nil),                                     // 223: google.analytics.admin.v1alpha.CalculatedMetric
-	(*DataRetentionSettings)(nil),                                // 224: google.analytics.admin.v1alpha.DataRetentionSettings
-	(*DataStream)(nil),                                           // 225: google.analytics.admin.v1alpha.DataStream
-	(*Audience)(nil),                                             // 226: google.analytics.admin.v1alpha.Audience
-	(*AttributionSettings)(nil),                                  // 227: google.analytics.admin.v1alpha.AttributionSettings
-	(*AccessBinding)(nil),                                        // 228: google.analytics.admin.v1alpha.AccessBinding
-	(*ExpandedDataSet)(nil),                                      // 229: google.analytics.admin.v1alpha.ExpandedDataSet
-	(*ChannelGroup)(nil),                                         // 230: google.analytics.admin.v1alpha.ChannelGroup
-	(*BigQueryLink)(nil),                                         // 231: google.analytics.admin.v1alpha.BigQueryLink
-	(*EnhancedMeasurementSettings)(nil),                          // 232: google.analytics.admin.v1alpha.EnhancedMeasurementSettings
-	(*DataRedactionSettings)(nil),                                // 233: google.analytics.admin.v1alpha.DataRedactionSettings
-	(*AdSenseLink)(nil),                                          // 234: google.analytics.admin.v1alpha.AdSenseLink
-	(*EventCreateRule)(nil),                                      // 235: google.analytics.admin.v1alpha.EventCreateRule
-	(*EventEditRule)(nil),                                        // 236: google.analytics.admin.v1alpha.EventEditRule
-	(*RollupPropertySourceLink)(nil),                             // 237: google.analytics.admin.v1alpha.RollupPropertySourceLink
-	(*SubpropertyEventFilter)(nil),                               // 238: google.analytics.admin.v1alpha.SubpropertyEventFilter
-	(SubpropertySyncConfig_SynchronizationMode)(0),               // 239: google.analytics.admin.v1alpha.SubpropertySyncConfig.SynchronizationMode
-	(*ReportingDataAnnotation)(nil),                              // 240: google.analytics.admin.v1alpha.ReportingDataAnnotation
-	(*SubpropertySyncConfig)(nil),                                // 241: google.analytics.admin.v1alpha.SubpropertySyncConfig
-	(*emptypb.Empty)(nil),                                        // 242: google.protobuf.Empty
-	(*GlobalSiteTag)(nil),                                        // 243: google.analytics.admin.v1alpha.GlobalSiteTag
-	(*DataSharingSettings)(nil),                                  // 244: google.analytics.admin.v1alpha.DataSharingSettings
-	(*ReportingIdentitySettings)(nil),                            // 245: google.analytics.admin.v1alpha.ReportingIdentitySettings
-	(*UserProvidedDataSettings)(nil),                             // 246: google.analytics.admin.v1alpha.UserProvidedDataSettings
+	(*UpdateReportingIdentitySettingsRequest)(nil),               // 193: google.analytics.admin.v1alpha.UpdateReportingIdentitySettingsRequest
+	(*GetUserProvidedDataSettingsRequest)(nil),                   // 194: google.analytics.admin.v1alpha.GetUserProvidedDataSettingsRequest
+	(*AccessDimension)(nil),                                      // 195: google.analytics.admin.v1alpha.AccessDimension
+	(*AccessMetric)(nil),                                         // 196: google.analytics.admin.v1alpha.AccessMetric
+	(*AccessDateRange)(nil),                                      // 197: google.analytics.admin.v1alpha.AccessDateRange
+	(*AccessFilterExpression)(nil),                               // 198: google.analytics.admin.v1alpha.AccessFilterExpression
+	(*AccessOrderBy)(nil),                                        // 199: google.analytics.admin.v1alpha.AccessOrderBy
+	(*AccessDimensionHeader)(nil),                                // 200: google.analytics.admin.v1alpha.AccessDimensionHeader
+	(*AccessMetricHeader)(nil),                                   // 201: google.analytics.admin.v1alpha.AccessMetricHeader
+	(*AccessRow)(nil),                                            // 202: google.analytics.admin.v1alpha.AccessRow
+	(*AccessQuota)(nil),                                          // 203: google.analytics.admin.v1alpha.AccessQuota
+	(*Account)(nil),                                              // 204: google.analytics.admin.v1alpha.Account
+	(*fieldmaskpb.FieldMask)(nil),                                // 205: google.protobuf.FieldMask
+	(*Property)(nil),                                             // 206: google.analytics.admin.v1alpha.Property
+	(*FirebaseLink)(nil),                                         // 207: google.analytics.admin.v1alpha.FirebaseLink
+	(*GoogleAdsLink)(nil),                                        // 208: google.analytics.admin.v1alpha.GoogleAdsLink
+	(*AccountSummary)(nil),                                       // 209: google.analytics.admin.v1alpha.AccountSummary
+	(ChangeHistoryResourceType)(0),                               // 210: google.analytics.admin.v1alpha.ChangeHistoryResourceType
+	(ActionType)(0),                                              // 211: google.analytics.admin.v1alpha.ActionType
+	(*timestamppb.Timestamp)(nil),                                // 212: google.protobuf.Timestamp
+	(*ChangeHistoryEvent)(nil),                                   // 213: google.analytics.admin.v1alpha.ChangeHistoryEvent
+	(*MeasurementProtocolSecret)(nil),                            // 214: google.analytics.admin.v1alpha.MeasurementProtocolSecret
+	(*SKAdNetworkConversionValueSchema)(nil),                     // 215: google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
+	(*GoogleSignalsSettings)(nil),                                // 216: google.analytics.admin.v1alpha.GoogleSignalsSettings
+	(*ConversionEvent)(nil),                                      // 217: google.analytics.admin.v1alpha.ConversionEvent
+	(*KeyEvent)(nil),                                             // 218: google.analytics.admin.v1alpha.KeyEvent
+	(*DisplayVideo360AdvertiserLink)(nil),                        // 219: google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
+	(*DisplayVideo360AdvertiserLinkProposal)(nil),                // 220: google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
+	(*SearchAds360Link)(nil),                                     // 221: google.analytics.admin.v1alpha.SearchAds360Link
+	(*CustomDimension)(nil),                                      // 222: google.analytics.admin.v1alpha.CustomDimension
+	(*CustomMetric)(nil),                                         // 223: google.analytics.admin.v1alpha.CustomMetric
+	(*CalculatedMetric)(nil),                                     // 224: google.analytics.admin.v1alpha.CalculatedMetric
+	(*DataRetentionSettings)(nil),                                // 225: google.analytics.admin.v1alpha.DataRetentionSettings
+	(*DataStream)(nil),                                           // 226: google.analytics.admin.v1alpha.DataStream
+	(*Audience)(nil),                                             // 227: google.analytics.admin.v1alpha.Audience
+	(*AttributionSettings)(nil),                                  // 228: google.analytics.admin.v1alpha.AttributionSettings
+	(*AccessBinding)(nil),                                        // 229: google.analytics.admin.v1alpha.AccessBinding
+	(*ExpandedDataSet)(nil),                                      // 230: google.analytics.admin.v1alpha.ExpandedDataSet
+	(*ChannelGroup)(nil),                                         // 231: google.analytics.admin.v1alpha.ChannelGroup
+	(*BigQueryLink)(nil),                                         // 232: google.analytics.admin.v1alpha.BigQueryLink
+	(*EnhancedMeasurementSettings)(nil),                          // 233: google.analytics.admin.v1alpha.EnhancedMeasurementSettings
+	(*DataRedactionSettings)(nil),                                // 234: google.analytics.admin.v1alpha.DataRedactionSettings
+	(*AdSenseLink)(nil),                                          // 235: google.analytics.admin.v1alpha.AdSenseLink
+	(*EventCreateRule)(nil),                                      // 236: google.analytics.admin.v1alpha.EventCreateRule
+	(*EventEditRule)(nil),                                        // 237: google.analytics.admin.v1alpha.EventEditRule
+	(*RollupPropertySourceLink)(nil),                             // 238: google.analytics.admin.v1alpha.RollupPropertySourceLink
+	(*SubpropertyEventFilter)(nil),                               // 239: google.analytics.admin.v1alpha.SubpropertyEventFilter
+	(SubpropertySyncConfig_SynchronizationMode)(0),               // 240: google.analytics.admin.v1alpha.SubpropertySyncConfig.SynchronizationMode
+	(*ReportingDataAnnotation)(nil),                              // 241: google.analytics.admin.v1alpha.ReportingDataAnnotation
+	(*SubpropertySyncConfig)(nil),                                // 242: google.analytics.admin.v1alpha.SubpropertySyncConfig
+	(*ReportingIdentitySettings)(nil),                            // 243: google.analytics.admin.v1alpha.ReportingIdentitySettings
+	(*emptypb.Empty)(nil),                                        // 244: google.protobuf.Empty
+	(*GlobalSiteTag)(nil),                                        // 245: google.analytics.admin.v1alpha.GlobalSiteTag
+	(*DataSharingSettings)(nil),                                  // 246: google.analytics.admin.v1alpha.DataSharingSettings
+	(*UserProvidedDataSettings)(nil),                             // 247: google.analytics.admin.v1alpha.UserProvidedDataSettings
 }
 var file_google_analytics_admin_v1alpha_analytics_admin_proto_depIdxs = []int32{
-	194, // 0: google.analytics.admin.v1alpha.RunAccessReportRequest.dimensions:type_name -> google.analytics.admin.v1alpha.AccessDimension
-	195, // 1: google.analytics.admin.v1alpha.RunAccessReportRequest.metrics:type_name -> google.analytics.admin.v1alpha.AccessMetric
-	196, // 2: google.analytics.admin.v1alpha.RunAccessReportRequest.date_ranges:type_name -> google.analytics.admin.v1alpha.AccessDateRange
-	197, // 3: google.analytics.admin.v1alpha.RunAccessReportRequest.dimension_filter:type_name -> google.analytics.admin.v1alpha.AccessFilterExpression
-	197, // 4: google.analytics.admin.v1alpha.RunAccessReportRequest.metric_filter:type_name -> google.analytics.admin.v1alpha.AccessFilterExpression
-	198, // 5: google.analytics.admin.v1alpha.RunAccessReportRequest.order_bys:type_name -> google.analytics.admin.v1alpha.AccessOrderBy
-	199, // 6: google.analytics.admin.v1alpha.RunAccessReportResponse.dimension_headers:type_name -> google.analytics.admin.v1alpha.AccessDimensionHeader
-	200, // 7: google.analytics.admin.v1alpha.RunAccessReportResponse.metric_headers:type_name -> google.analytics.admin.v1alpha.AccessMetricHeader
-	201, // 8: google.analytics.admin.v1alpha.RunAccessReportResponse.rows:type_name -> google.analytics.admin.v1alpha.AccessRow
-	202, // 9: google.analytics.admin.v1alpha.RunAccessReportResponse.quota:type_name -> google.analytics.admin.v1alpha.AccessQuota
-	203, // 10: google.analytics.admin.v1alpha.ListAccountsResponse.accounts:type_name -> google.analytics.admin.v1alpha.Account
-	203, // 11: google.analytics.admin.v1alpha.UpdateAccountRequest.account:type_name -> google.analytics.admin.v1alpha.Account
-	204, // 12: google.analytics.admin.v1alpha.UpdateAccountRequest.update_mask:type_name -> google.protobuf.FieldMask
-	203, // 13: google.analytics.admin.v1alpha.ProvisionAccountTicketRequest.account:type_name -> google.analytics.admin.v1alpha.Account
-	205, // 14: google.analytics.admin.v1alpha.ListPropertiesResponse.properties:type_name -> google.analytics.admin.v1alpha.Property
-	205, // 15: google.analytics.admin.v1alpha.UpdatePropertyRequest.property:type_name -> google.analytics.admin.v1alpha.Property
-	204, // 16: google.analytics.admin.v1alpha.UpdatePropertyRequest.update_mask:type_name -> google.protobuf.FieldMask
-	205, // 17: google.analytics.admin.v1alpha.CreatePropertyRequest.property:type_name -> google.analytics.admin.v1alpha.Property
-	206, // 18: google.analytics.admin.v1alpha.CreateFirebaseLinkRequest.firebase_link:type_name -> google.analytics.admin.v1alpha.FirebaseLink
-	206, // 19: google.analytics.admin.v1alpha.ListFirebaseLinksResponse.firebase_links:type_name -> google.analytics.admin.v1alpha.FirebaseLink
-	207, // 20: google.analytics.admin.v1alpha.CreateGoogleAdsLinkRequest.google_ads_link:type_name -> google.analytics.admin.v1alpha.GoogleAdsLink
-	207, // 21: google.analytics.admin.v1alpha.UpdateGoogleAdsLinkRequest.google_ads_link:type_name -> google.analytics.admin.v1alpha.GoogleAdsLink
-	204, // 22: google.analytics.admin.v1alpha.UpdateGoogleAdsLinkRequest.update_mask:type_name -> google.protobuf.FieldMask
-	207, // 23: google.analytics.admin.v1alpha.ListGoogleAdsLinksResponse.google_ads_links:type_name -> google.analytics.admin.v1alpha.GoogleAdsLink
-	208, // 24: google.analytics.admin.v1alpha.ListAccountSummariesResponse.account_summaries:type_name -> google.analytics.admin.v1alpha.AccountSummary
-	209, // 25: google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest.resource_type:type_name -> google.analytics.admin.v1alpha.ChangeHistoryResourceType
-	210, // 26: google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest.action:type_name -> google.analytics.admin.v1alpha.ActionType
-	211, // 27: google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest.earliest_change_time:type_name -> google.protobuf.Timestamp
-	211, // 28: google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest.latest_change_time:type_name -> google.protobuf.Timestamp
-	212, // 29: google.analytics.admin.v1alpha.SearchChangeHistoryEventsResponse.change_history_events:type_name -> google.analytics.admin.v1alpha.ChangeHistoryEvent
-	213, // 30: google.analytics.admin.v1alpha.CreateMeasurementProtocolSecretRequest.measurement_protocol_secret:type_name -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
-	213, // 31: google.analytics.admin.v1alpha.UpdateMeasurementProtocolSecretRequest.measurement_protocol_secret:type_name -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
-	204, // 32: google.analytics.admin.v1alpha.UpdateMeasurementProtocolSecretRequest.update_mask:type_name -> google.protobuf.FieldMask
-	213, // 33: google.analytics.admin.v1alpha.ListMeasurementProtocolSecretsResponse.measurement_protocol_secrets:type_name -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
-	214, // 34: google.analytics.admin.v1alpha.CreateSKAdNetworkConversionValueSchemaRequest.skadnetwork_conversion_value_schema:type_name -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
-	214, // 35: google.analytics.admin.v1alpha.UpdateSKAdNetworkConversionValueSchemaRequest.skadnetwork_conversion_value_schema:type_name -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
-	204, // 36: google.analytics.admin.v1alpha.UpdateSKAdNetworkConversionValueSchemaRequest.update_mask:type_name -> google.protobuf.FieldMask
-	214, // 37: google.analytics.admin.v1alpha.ListSKAdNetworkConversionValueSchemasResponse.skadnetwork_conversion_value_schemas:type_name -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
-	215, // 38: google.analytics.admin.v1alpha.UpdateGoogleSignalsSettingsRequest.google_signals_settings:type_name -> google.analytics.admin.v1alpha.GoogleSignalsSettings
-	204, // 39: google.analytics.admin.v1alpha.UpdateGoogleSignalsSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
-	216, // 40: google.analytics.admin.v1alpha.CreateConversionEventRequest.conversion_event:type_name -> google.analytics.admin.v1alpha.ConversionEvent
-	216, // 41: google.analytics.admin.v1alpha.UpdateConversionEventRequest.conversion_event:type_name -> google.analytics.admin.v1alpha.ConversionEvent
-	204, // 42: google.analytics.admin.v1alpha.UpdateConversionEventRequest.update_mask:type_name -> google.protobuf.FieldMask
-	216, // 43: google.analytics.admin.v1alpha.ListConversionEventsResponse.conversion_events:type_name -> google.analytics.admin.v1alpha.ConversionEvent
-	217, // 44: google.analytics.admin.v1alpha.CreateKeyEventRequest.key_event:type_name -> google.analytics.admin.v1alpha.KeyEvent
-	217, // 45: google.analytics.admin.v1alpha.UpdateKeyEventRequest.key_event:type_name -> google.analytics.admin.v1alpha.KeyEvent
-	204, // 46: google.analytics.admin.v1alpha.UpdateKeyEventRequest.update_mask:type_name -> google.protobuf.FieldMask
-	217, // 47: google.analytics.admin.v1alpha.ListKeyEventsResponse.key_events:type_name -> google.analytics.admin.v1alpha.KeyEvent
-	218, // 48: google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinksResponse.display_video_360_advertiser_links:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
-	218, // 49: google.analytics.admin.v1alpha.CreateDisplayVideo360AdvertiserLinkRequest.display_video_360_advertiser_link:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
-	218, // 50: google.analytics.admin.v1alpha.UpdateDisplayVideo360AdvertiserLinkRequest.display_video_360_advertiser_link:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
-	204, // 51: google.analytics.admin.v1alpha.UpdateDisplayVideo360AdvertiserLinkRequest.update_mask:type_name -> google.protobuf.FieldMask
-	219, // 52: google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinkProposalsResponse.display_video_360_advertiser_link_proposals:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
-	219, // 53: google.analytics.admin.v1alpha.CreateDisplayVideo360AdvertiserLinkProposalRequest.display_video_360_advertiser_link_proposal:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
-	218, // 54: google.analytics.admin.v1alpha.ApproveDisplayVideo360AdvertiserLinkProposalResponse.display_video_360_advertiser_link:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
-	220, // 55: google.analytics.admin.v1alpha.ListSearchAds360LinksResponse.search_ads_360_links:type_name -> google.analytics.admin.v1alpha.SearchAds360Link
-	220, // 56: google.analytics.admin.v1alpha.CreateSearchAds360LinkRequest.search_ads_360_link:type_name -> google.analytics.admin.v1alpha.SearchAds360Link
-	220, // 57: google.analytics.admin.v1alpha.UpdateSearchAds360LinkRequest.search_ads_360_link:type_name -> google.analytics.admin.v1alpha.SearchAds360Link
-	204, // 58: google.analytics.admin.v1alpha.UpdateSearchAds360LinkRequest.update_mask:type_name -> google.protobuf.FieldMask
-	221, // 59: google.analytics.admin.v1alpha.CreateCustomDimensionRequest.custom_dimension:type_name -> google.analytics.admin.v1alpha.CustomDimension
-	221, // 60: google.analytics.admin.v1alpha.UpdateCustomDimensionRequest.custom_dimension:type_name -> google.analytics.admin.v1alpha.CustomDimension
-	204, // 61: google.analytics.admin.v1alpha.UpdateCustomDimensionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	221, // 62: google.analytics.admin.v1alpha.ListCustomDimensionsResponse.custom_dimensions:type_name -> google.analytics.admin.v1alpha.CustomDimension
-	222, // 63: google.analytics.admin.v1alpha.CreateCustomMetricRequest.custom_metric:type_name -> google.analytics.admin.v1alpha.CustomMetric
-	222, // 64: google.analytics.admin.v1alpha.UpdateCustomMetricRequest.custom_metric:type_name -> google.analytics.admin.v1alpha.CustomMetric
-	204, // 65: google.analytics.admin.v1alpha.UpdateCustomMetricRequest.update_mask:type_name -> google.protobuf.FieldMask
-	222, // 66: google.analytics.admin.v1alpha.ListCustomMetricsResponse.custom_metrics:type_name -> google.analytics.admin.v1alpha.CustomMetric
-	223, // 67: google.analytics.admin.v1alpha.CreateCalculatedMetricRequest.calculated_metric:type_name -> google.analytics.admin.v1alpha.CalculatedMetric
-	223, // 68: google.analytics.admin.v1alpha.UpdateCalculatedMetricRequest.calculated_metric:type_name -> google.analytics.admin.v1alpha.CalculatedMetric
-	204, // 69: google.analytics.admin.v1alpha.UpdateCalculatedMetricRequest.update_mask:type_name -> google.protobuf.FieldMask
-	223, // 70: google.analytics.admin.v1alpha.ListCalculatedMetricsResponse.calculated_metrics:type_name -> google.analytics.admin.v1alpha.CalculatedMetric
-	224, // 71: google.analytics.admin.v1alpha.UpdateDataRetentionSettingsRequest.data_retention_settings:type_name -> google.analytics.admin.v1alpha.DataRetentionSettings
-	204, // 72: google.analytics.admin.v1alpha.UpdateDataRetentionSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
-	225, // 73: google.analytics.admin.v1alpha.CreateDataStreamRequest.data_stream:type_name -> google.analytics.admin.v1alpha.DataStream
-	225, // 74: google.analytics.admin.v1alpha.UpdateDataStreamRequest.data_stream:type_name -> google.analytics.admin.v1alpha.DataStream
-	204, // 75: google.analytics.admin.v1alpha.UpdateDataStreamRequest.update_mask:type_name -> google.protobuf.FieldMask
-	225, // 76: google.analytics.admin.v1alpha.ListDataStreamsResponse.data_streams:type_name -> google.analytics.admin.v1alpha.DataStream
-	226, // 77: google.analytics.admin.v1alpha.ListAudiencesResponse.audiences:type_name -> google.analytics.admin.v1alpha.Audience
-	226, // 78: google.analytics.admin.v1alpha.CreateAudienceRequest.audience:type_name -> google.analytics.admin.v1alpha.Audience
-	226, // 79: google.analytics.admin.v1alpha.UpdateAudienceRequest.audience:type_name -> google.analytics.admin.v1alpha.Audience
-	204, // 80: google.analytics.admin.v1alpha.UpdateAudienceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	227, // 81: google.analytics.admin.v1alpha.UpdateAttributionSettingsRequest.attribution_settings:type_name -> google.analytics.admin.v1alpha.AttributionSettings
-	204, // 82: google.analytics.admin.v1alpha.UpdateAttributionSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
-	228, // 83: google.analytics.admin.v1alpha.BatchGetAccessBindingsResponse.access_bindings:type_name -> google.analytics.admin.v1alpha.AccessBinding
-	228, // 84: google.analytics.admin.v1alpha.ListAccessBindingsResponse.access_bindings:type_name -> google.analytics.admin.v1alpha.AccessBinding
-	228, // 85: google.analytics.admin.v1alpha.CreateAccessBindingRequest.access_binding:type_name -> google.analytics.admin.v1alpha.AccessBinding
+	195, // 0: google.analytics.admin.v1alpha.RunAccessReportRequest.dimensions:type_name -> google.analytics.admin.v1alpha.AccessDimension
+	196, // 1: google.analytics.admin.v1alpha.RunAccessReportRequest.metrics:type_name -> google.analytics.admin.v1alpha.AccessMetric
+	197, // 2: google.analytics.admin.v1alpha.RunAccessReportRequest.date_ranges:type_name -> google.analytics.admin.v1alpha.AccessDateRange
+	198, // 3: google.analytics.admin.v1alpha.RunAccessReportRequest.dimension_filter:type_name -> google.analytics.admin.v1alpha.AccessFilterExpression
+	198, // 4: google.analytics.admin.v1alpha.RunAccessReportRequest.metric_filter:type_name -> google.analytics.admin.v1alpha.AccessFilterExpression
+	199, // 5: google.analytics.admin.v1alpha.RunAccessReportRequest.order_bys:type_name -> google.analytics.admin.v1alpha.AccessOrderBy
+	200, // 6: google.analytics.admin.v1alpha.RunAccessReportResponse.dimension_headers:type_name -> google.analytics.admin.v1alpha.AccessDimensionHeader
+	201, // 7: google.analytics.admin.v1alpha.RunAccessReportResponse.metric_headers:type_name -> google.analytics.admin.v1alpha.AccessMetricHeader
+	202, // 8: google.analytics.admin.v1alpha.RunAccessReportResponse.rows:type_name -> google.analytics.admin.v1alpha.AccessRow
+	203, // 9: google.analytics.admin.v1alpha.RunAccessReportResponse.quota:type_name -> google.analytics.admin.v1alpha.AccessQuota
+	204, // 10: google.analytics.admin.v1alpha.ListAccountsResponse.accounts:type_name -> google.analytics.admin.v1alpha.Account
+	204, // 11: google.analytics.admin.v1alpha.UpdateAccountRequest.account:type_name -> google.analytics.admin.v1alpha.Account
+	205, // 12: google.analytics.admin.v1alpha.UpdateAccountRequest.update_mask:type_name -> google.protobuf.FieldMask
+	204, // 13: google.analytics.admin.v1alpha.ProvisionAccountTicketRequest.account:type_name -> google.analytics.admin.v1alpha.Account
+	206, // 14: google.analytics.admin.v1alpha.ListPropertiesResponse.properties:type_name -> google.analytics.admin.v1alpha.Property
+	206, // 15: google.analytics.admin.v1alpha.UpdatePropertyRequest.property:type_name -> google.analytics.admin.v1alpha.Property
+	205, // 16: google.analytics.admin.v1alpha.UpdatePropertyRequest.update_mask:type_name -> google.protobuf.FieldMask
+	206, // 17: google.analytics.admin.v1alpha.CreatePropertyRequest.property:type_name -> google.analytics.admin.v1alpha.Property
+	207, // 18: google.analytics.admin.v1alpha.CreateFirebaseLinkRequest.firebase_link:type_name -> google.analytics.admin.v1alpha.FirebaseLink
+	207, // 19: google.analytics.admin.v1alpha.ListFirebaseLinksResponse.firebase_links:type_name -> google.analytics.admin.v1alpha.FirebaseLink
+	208, // 20: google.analytics.admin.v1alpha.CreateGoogleAdsLinkRequest.google_ads_link:type_name -> google.analytics.admin.v1alpha.GoogleAdsLink
+	208, // 21: google.analytics.admin.v1alpha.UpdateGoogleAdsLinkRequest.google_ads_link:type_name -> google.analytics.admin.v1alpha.GoogleAdsLink
+	205, // 22: google.analytics.admin.v1alpha.UpdateGoogleAdsLinkRequest.update_mask:type_name -> google.protobuf.FieldMask
+	208, // 23: google.analytics.admin.v1alpha.ListGoogleAdsLinksResponse.google_ads_links:type_name -> google.analytics.admin.v1alpha.GoogleAdsLink
+	209, // 24: google.analytics.admin.v1alpha.ListAccountSummariesResponse.account_summaries:type_name -> google.analytics.admin.v1alpha.AccountSummary
+	210, // 25: google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest.resource_type:type_name -> google.analytics.admin.v1alpha.ChangeHistoryResourceType
+	211, // 26: google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest.action:type_name -> google.analytics.admin.v1alpha.ActionType
+	212, // 27: google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest.earliest_change_time:type_name -> google.protobuf.Timestamp
+	212, // 28: google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest.latest_change_time:type_name -> google.protobuf.Timestamp
+	213, // 29: google.analytics.admin.v1alpha.SearchChangeHistoryEventsResponse.change_history_events:type_name -> google.analytics.admin.v1alpha.ChangeHistoryEvent
+	214, // 30: google.analytics.admin.v1alpha.CreateMeasurementProtocolSecretRequest.measurement_protocol_secret:type_name -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
+	214, // 31: google.analytics.admin.v1alpha.UpdateMeasurementProtocolSecretRequest.measurement_protocol_secret:type_name -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
+	205, // 32: google.analytics.admin.v1alpha.UpdateMeasurementProtocolSecretRequest.update_mask:type_name -> google.protobuf.FieldMask
+	214, // 33: google.analytics.admin.v1alpha.ListMeasurementProtocolSecretsResponse.measurement_protocol_secrets:type_name -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
+	215, // 34: google.analytics.admin.v1alpha.CreateSKAdNetworkConversionValueSchemaRequest.skadnetwork_conversion_value_schema:type_name -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
+	215, // 35: google.analytics.admin.v1alpha.UpdateSKAdNetworkConversionValueSchemaRequest.skadnetwork_conversion_value_schema:type_name -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
+	205, // 36: google.analytics.admin.v1alpha.UpdateSKAdNetworkConversionValueSchemaRequest.update_mask:type_name -> google.protobuf.FieldMask
+	215, // 37: google.analytics.admin.v1alpha.ListSKAdNetworkConversionValueSchemasResponse.skadnetwork_conversion_value_schemas:type_name -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
+	216, // 38: google.analytics.admin.v1alpha.UpdateGoogleSignalsSettingsRequest.google_signals_settings:type_name -> google.analytics.admin.v1alpha.GoogleSignalsSettings
+	205, // 39: google.analytics.admin.v1alpha.UpdateGoogleSignalsSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
+	217, // 40: google.analytics.admin.v1alpha.CreateConversionEventRequest.conversion_event:type_name -> google.analytics.admin.v1alpha.ConversionEvent
+	217, // 41: google.analytics.admin.v1alpha.UpdateConversionEventRequest.conversion_event:type_name -> google.analytics.admin.v1alpha.ConversionEvent
+	205, // 42: google.analytics.admin.v1alpha.UpdateConversionEventRequest.update_mask:type_name -> google.protobuf.FieldMask
+	217, // 43: google.analytics.admin.v1alpha.ListConversionEventsResponse.conversion_events:type_name -> google.analytics.admin.v1alpha.ConversionEvent
+	218, // 44: google.analytics.admin.v1alpha.CreateKeyEventRequest.key_event:type_name -> google.analytics.admin.v1alpha.KeyEvent
+	218, // 45: google.analytics.admin.v1alpha.UpdateKeyEventRequest.key_event:type_name -> google.analytics.admin.v1alpha.KeyEvent
+	205, // 46: google.analytics.admin.v1alpha.UpdateKeyEventRequest.update_mask:type_name -> google.protobuf.FieldMask
+	218, // 47: google.analytics.admin.v1alpha.ListKeyEventsResponse.key_events:type_name -> google.analytics.admin.v1alpha.KeyEvent
+	219, // 48: google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinksResponse.display_video_360_advertiser_links:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
+	219, // 49: google.analytics.admin.v1alpha.CreateDisplayVideo360AdvertiserLinkRequest.display_video_360_advertiser_link:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
+	219, // 50: google.analytics.admin.v1alpha.UpdateDisplayVideo360AdvertiserLinkRequest.display_video_360_advertiser_link:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
+	205, // 51: google.analytics.admin.v1alpha.UpdateDisplayVideo360AdvertiserLinkRequest.update_mask:type_name -> google.protobuf.FieldMask
+	220, // 52: google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinkProposalsResponse.display_video_360_advertiser_link_proposals:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
+	220, // 53: google.analytics.admin.v1alpha.CreateDisplayVideo360AdvertiserLinkProposalRequest.display_video_360_advertiser_link_proposal:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
+	219, // 54: google.analytics.admin.v1alpha.ApproveDisplayVideo360AdvertiserLinkProposalResponse.display_video_360_advertiser_link:type_name -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
+	221, // 55: google.analytics.admin.v1alpha.ListSearchAds360LinksResponse.search_ads_360_links:type_name -> google.analytics.admin.v1alpha.SearchAds360Link
+	221, // 56: google.analytics.admin.v1alpha.CreateSearchAds360LinkRequest.search_ads_360_link:type_name -> google.analytics.admin.v1alpha.SearchAds360Link
+	221, // 57: google.analytics.admin.v1alpha.UpdateSearchAds360LinkRequest.search_ads_360_link:type_name -> google.analytics.admin.v1alpha.SearchAds360Link
+	205, // 58: google.analytics.admin.v1alpha.UpdateSearchAds360LinkRequest.update_mask:type_name -> google.protobuf.FieldMask
+	222, // 59: google.analytics.admin.v1alpha.CreateCustomDimensionRequest.custom_dimension:type_name -> google.analytics.admin.v1alpha.CustomDimension
+	222, // 60: google.analytics.admin.v1alpha.UpdateCustomDimensionRequest.custom_dimension:type_name -> google.analytics.admin.v1alpha.CustomDimension
+	205, // 61: google.analytics.admin.v1alpha.UpdateCustomDimensionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	222, // 62: google.analytics.admin.v1alpha.ListCustomDimensionsResponse.custom_dimensions:type_name -> google.analytics.admin.v1alpha.CustomDimension
+	223, // 63: google.analytics.admin.v1alpha.CreateCustomMetricRequest.custom_metric:type_name -> google.analytics.admin.v1alpha.CustomMetric
+	223, // 64: google.analytics.admin.v1alpha.UpdateCustomMetricRequest.custom_metric:type_name -> google.analytics.admin.v1alpha.CustomMetric
+	205, // 65: google.analytics.admin.v1alpha.UpdateCustomMetricRequest.update_mask:type_name -> google.protobuf.FieldMask
+	223, // 66: google.analytics.admin.v1alpha.ListCustomMetricsResponse.custom_metrics:type_name -> google.analytics.admin.v1alpha.CustomMetric
+	224, // 67: google.analytics.admin.v1alpha.CreateCalculatedMetricRequest.calculated_metric:type_name -> google.analytics.admin.v1alpha.CalculatedMetric
+	224, // 68: google.analytics.admin.v1alpha.UpdateCalculatedMetricRequest.calculated_metric:type_name -> google.analytics.admin.v1alpha.CalculatedMetric
+	205, // 69: google.analytics.admin.v1alpha.UpdateCalculatedMetricRequest.update_mask:type_name -> google.protobuf.FieldMask
+	224, // 70: google.analytics.admin.v1alpha.ListCalculatedMetricsResponse.calculated_metrics:type_name -> google.analytics.admin.v1alpha.CalculatedMetric
+	225, // 71: google.analytics.admin.v1alpha.UpdateDataRetentionSettingsRequest.data_retention_settings:type_name -> google.analytics.admin.v1alpha.DataRetentionSettings
+	205, // 72: google.analytics.admin.v1alpha.UpdateDataRetentionSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
+	226, // 73: google.analytics.admin.v1alpha.CreateDataStreamRequest.data_stream:type_name -> google.analytics.admin.v1alpha.DataStream
+	226, // 74: google.analytics.admin.v1alpha.UpdateDataStreamRequest.data_stream:type_name -> google.analytics.admin.v1alpha.DataStream
+	205, // 75: google.analytics.admin.v1alpha.UpdateDataStreamRequest.update_mask:type_name -> google.protobuf.FieldMask
+	226, // 76: google.analytics.admin.v1alpha.ListDataStreamsResponse.data_streams:type_name -> google.analytics.admin.v1alpha.DataStream
+	227, // 77: google.analytics.admin.v1alpha.ListAudiencesResponse.audiences:type_name -> google.analytics.admin.v1alpha.Audience
+	227, // 78: google.analytics.admin.v1alpha.CreateAudienceRequest.audience:type_name -> google.analytics.admin.v1alpha.Audience
+	227, // 79: google.analytics.admin.v1alpha.UpdateAudienceRequest.audience:type_name -> google.analytics.admin.v1alpha.Audience
+	205, // 80: google.analytics.admin.v1alpha.UpdateAudienceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	228, // 81: google.analytics.admin.v1alpha.UpdateAttributionSettingsRequest.attribution_settings:type_name -> google.analytics.admin.v1alpha.AttributionSettings
+	205, // 82: google.analytics.admin.v1alpha.UpdateAttributionSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
+	229, // 83: google.analytics.admin.v1alpha.BatchGetAccessBindingsResponse.access_bindings:type_name -> google.analytics.admin.v1alpha.AccessBinding
+	229, // 84: google.analytics.admin.v1alpha.ListAccessBindingsResponse.access_bindings:type_name -> google.analytics.admin.v1alpha.AccessBinding
+	229, // 85: google.analytics.admin.v1alpha.CreateAccessBindingRequest.access_binding:type_name -> google.analytics.admin.v1alpha.AccessBinding
 	117, // 86: google.analytics.admin.v1alpha.BatchCreateAccessBindingsRequest.requests:type_name -> google.analytics.admin.v1alpha.CreateAccessBindingRequest
-	228, // 87: google.analytics.admin.v1alpha.BatchCreateAccessBindingsResponse.access_bindings:type_name -> google.analytics.admin.v1alpha.AccessBinding
-	228, // 88: google.analytics.admin.v1alpha.UpdateAccessBindingRequest.access_binding:type_name -> google.analytics.admin.v1alpha.AccessBinding
+	229, // 87: google.analytics.admin.v1alpha.BatchCreateAccessBindingsResponse.access_bindings:type_name -> google.analytics.admin.v1alpha.AccessBinding
+	229, // 88: google.analytics.admin.v1alpha.UpdateAccessBindingRequest.access_binding:type_name -> google.analytics.admin.v1alpha.AccessBinding
 	120, // 89: google.analytics.admin.v1alpha.BatchUpdateAccessBindingsRequest.requests:type_name -> google.analytics.admin.v1alpha.UpdateAccessBindingRequest
-	228, // 90: google.analytics.admin.v1alpha.BatchUpdateAccessBindingsResponse.access_bindings:type_name -> google.analytics.admin.v1alpha.AccessBinding
+	229, // 90: google.analytics.admin.v1alpha.BatchUpdateAccessBindingsResponse.access_bindings:type_name -> google.analytics.admin.v1alpha.AccessBinding
 	123, // 91: google.analytics.admin.v1alpha.BatchDeleteAccessBindingsRequest.requests:type_name -> google.analytics.admin.v1alpha.DeleteAccessBindingRequest
-	229, // 92: google.analytics.admin.v1alpha.CreateExpandedDataSetRequest.expanded_data_set:type_name -> google.analytics.admin.v1alpha.ExpandedDataSet
-	229, // 93: google.analytics.admin.v1alpha.UpdateExpandedDataSetRequest.expanded_data_set:type_name -> google.analytics.admin.v1alpha.ExpandedDataSet
-	204, // 94: google.analytics.admin.v1alpha.UpdateExpandedDataSetRequest.update_mask:type_name -> google.protobuf.FieldMask
-	229, // 95: google.analytics.admin.v1alpha.ListExpandedDataSetsResponse.expanded_data_sets:type_name -> google.analytics.admin.v1alpha.ExpandedDataSet
-	230, // 96: google.analytics.admin.v1alpha.CreateChannelGroupRequest.channel_group:type_name -> google.analytics.admin.v1alpha.ChannelGroup
-	230, // 97: google.analytics.admin.v1alpha.UpdateChannelGroupRequest.channel_group:type_name -> google.analytics.admin.v1alpha.ChannelGroup
-	204, // 98: google.analytics.admin.v1alpha.UpdateChannelGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
-	230, // 99: google.analytics.admin.v1alpha.ListChannelGroupsResponse.channel_groups:type_name -> google.analytics.admin.v1alpha.ChannelGroup
-	231, // 100: google.analytics.admin.v1alpha.CreateBigQueryLinkRequest.bigquery_link:type_name -> google.analytics.admin.v1alpha.BigQueryLink
-	231, // 101: google.analytics.admin.v1alpha.ListBigQueryLinksResponse.bigquery_links:type_name -> google.analytics.admin.v1alpha.BigQueryLink
-	231, // 102: google.analytics.admin.v1alpha.UpdateBigQueryLinkRequest.bigquery_link:type_name -> google.analytics.admin.v1alpha.BigQueryLink
-	204, // 103: google.analytics.admin.v1alpha.UpdateBigQueryLinkRequest.update_mask:type_name -> google.protobuf.FieldMask
-	232, // 104: google.analytics.admin.v1alpha.UpdateEnhancedMeasurementSettingsRequest.enhanced_measurement_settings:type_name -> google.analytics.admin.v1alpha.EnhancedMeasurementSettings
-	204, // 105: google.analytics.admin.v1alpha.UpdateEnhancedMeasurementSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
-	233, // 106: google.analytics.admin.v1alpha.UpdateDataRedactionSettingsRequest.data_redaction_settings:type_name -> google.analytics.admin.v1alpha.DataRedactionSettings
-	204, // 107: google.analytics.admin.v1alpha.UpdateDataRedactionSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
-	234, // 108: google.analytics.admin.v1alpha.CreateAdSenseLinkRequest.adsense_link:type_name -> google.analytics.admin.v1alpha.AdSenseLink
-	234, // 109: google.analytics.admin.v1alpha.ListAdSenseLinksResponse.adsense_links:type_name -> google.analytics.admin.v1alpha.AdSenseLink
-	235, // 110: google.analytics.admin.v1alpha.CreateEventCreateRuleRequest.event_create_rule:type_name -> google.analytics.admin.v1alpha.EventCreateRule
-	235, // 111: google.analytics.admin.v1alpha.UpdateEventCreateRuleRequest.event_create_rule:type_name -> google.analytics.admin.v1alpha.EventCreateRule
-	204, // 112: google.analytics.admin.v1alpha.UpdateEventCreateRuleRequest.update_mask:type_name -> google.protobuf.FieldMask
-	235, // 113: google.analytics.admin.v1alpha.ListEventCreateRulesResponse.event_create_rules:type_name -> google.analytics.admin.v1alpha.EventCreateRule
-	236, // 114: google.analytics.admin.v1alpha.CreateEventEditRuleRequest.event_edit_rule:type_name -> google.analytics.admin.v1alpha.EventEditRule
-	236, // 115: google.analytics.admin.v1alpha.UpdateEventEditRuleRequest.event_edit_rule:type_name -> google.analytics.admin.v1alpha.EventEditRule
-	204, // 116: google.analytics.admin.v1alpha.UpdateEventEditRuleRequest.update_mask:type_name -> google.protobuf.FieldMask
-	236, // 117: google.analytics.admin.v1alpha.ListEventEditRulesResponse.event_edit_rules:type_name -> google.analytics.admin.v1alpha.EventEditRule
-	205, // 118: google.analytics.admin.v1alpha.CreateRollupPropertyRequest.rollup_property:type_name -> google.analytics.admin.v1alpha.Property
-	205, // 119: google.analytics.admin.v1alpha.CreateRollupPropertyResponse.rollup_property:type_name -> google.analytics.admin.v1alpha.Property
-	237, // 120: google.analytics.admin.v1alpha.CreateRollupPropertyResponse.rollup_property_source_links:type_name -> google.analytics.admin.v1alpha.RollupPropertySourceLink
-	237, // 121: google.analytics.admin.v1alpha.ListRollupPropertySourceLinksResponse.rollup_property_source_links:type_name -> google.analytics.admin.v1alpha.RollupPropertySourceLink
-	237, // 122: google.analytics.admin.v1alpha.CreateRollupPropertySourceLinkRequest.rollup_property_source_link:type_name -> google.analytics.admin.v1alpha.RollupPropertySourceLink
-	205, // 123: google.analytics.admin.v1alpha.ProvisionSubpropertyRequest.subproperty:type_name -> google.analytics.admin.v1alpha.Property
-	238, // 124: google.analytics.admin.v1alpha.ProvisionSubpropertyRequest.subproperty_event_filter:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
-	239, // 125: google.analytics.admin.v1alpha.ProvisionSubpropertyRequest.custom_dimension_and_metric_synchronization_mode:type_name -> google.analytics.admin.v1alpha.SubpropertySyncConfig.SynchronizationMode
-	205, // 126: google.analytics.admin.v1alpha.ProvisionSubpropertyResponse.subproperty:type_name -> google.analytics.admin.v1alpha.Property
-	238, // 127: google.analytics.admin.v1alpha.ProvisionSubpropertyResponse.subproperty_event_filter:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
-	238, // 128: google.analytics.admin.v1alpha.CreateSubpropertyEventFilterRequest.subproperty_event_filter:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
-	238, // 129: google.analytics.admin.v1alpha.ListSubpropertyEventFiltersResponse.subproperty_event_filters:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
-	238, // 130: google.analytics.admin.v1alpha.UpdateSubpropertyEventFilterRequest.subproperty_event_filter:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
-	204, // 131: google.analytics.admin.v1alpha.UpdateSubpropertyEventFilterRequest.update_mask:type_name -> google.protobuf.FieldMask
-	240, // 132: google.analytics.admin.v1alpha.CreateReportingDataAnnotationRequest.reporting_data_annotation:type_name -> google.analytics.admin.v1alpha.ReportingDataAnnotation
-	240, // 133: google.analytics.admin.v1alpha.ListReportingDataAnnotationsResponse.reporting_data_annotations:type_name -> google.analytics.admin.v1alpha.ReportingDataAnnotation
-	240, // 134: google.analytics.admin.v1alpha.UpdateReportingDataAnnotationRequest.reporting_data_annotation:type_name -> google.analytics.admin.v1alpha.ReportingDataAnnotation
-	204, // 135: google.analytics.admin.v1alpha.UpdateReportingDataAnnotationRequest.update_mask:type_name -> google.protobuf.FieldMask
-	211, // 136: google.analytics.admin.v1alpha.SubmitUserDeletionResponse.deletion_request_time:type_name -> google.protobuf.Timestamp
-	241, // 137: google.analytics.admin.v1alpha.ListSubpropertySyncConfigsResponse.subproperty_sync_configs:type_name -> google.analytics.admin.v1alpha.SubpropertySyncConfig
-	241, // 138: google.analytics.admin.v1alpha.UpdateSubpropertySyncConfigRequest.subproperty_sync_config:type_name -> google.analytics.admin.v1alpha.SubpropertySyncConfig
-	204, // 139: google.analytics.admin.v1alpha.UpdateSubpropertySyncConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,   // 140: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAccount:input_type -> google.analytics.admin.v1alpha.GetAccountRequest
-	3,   // 141: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccounts:input_type -> google.analytics.admin.v1alpha.ListAccountsRequest
-	5,   // 142: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAccount:input_type -> google.analytics.admin.v1alpha.DeleteAccountRequest
-	6,   // 143: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAccount:input_type -> google.analytics.admin.v1alpha.UpdateAccountRequest
-	7,   // 144: google.analytics.admin.v1alpha.AnalyticsAdminService.ProvisionAccountTicket:input_type -> google.analytics.admin.v1alpha.ProvisionAccountTicketRequest
-	26,  // 145: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccountSummaries:input_type -> google.analytics.admin.v1alpha.ListAccountSummariesRequest
-	9,   // 146: google.analytics.admin.v1alpha.AnalyticsAdminService.GetProperty:input_type -> google.analytics.admin.v1alpha.GetPropertyRequest
-	10,  // 147: google.analytics.admin.v1alpha.AnalyticsAdminService.ListProperties:input_type -> google.analytics.admin.v1alpha.ListPropertiesRequest
-	13,  // 148: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateProperty:input_type -> google.analytics.admin.v1alpha.CreatePropertyRequest
-	14,  // 149: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteProperty:input_type -> google.analytics.admin.v1alpha.DeletePropertyRequest
-	12,  // 150: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateProperty:input_type -> google.analytics.admin.v1alpha.UpdatePropertyRequest
-	15,  // 151: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateFirebaseLink:input_type -> google.analytics.admin.v1alpha.CreateFirebaseLinkRequest
-	16,  // 152: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteFirebaseLink:input_type -> google.analytics.admin.v1alpha.DeleteFirebaseLinkRequest
-	17,  // 153: google.analytics.admin.v1alpha.AnalyticsAdminService.ListFirebaseLinks:input_type -> google.analytics.admin.v1alpha.ListFirebaseLinksRequest
-	19,  // 154: google.analytics.admin.v1alpha.AnalyticsAdminService.GetGlobalSiteTag:input_type -> google.analytics.admin.v1alpha.GetGlobalSiteTagRequest
-	20,  // 155: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateGoogleAdsLink:input_type -> google.analytics.admin.v1alpha.CreateGoogleAdsLinkRequest
-	21,  // 156: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateGoogleAdsLink:input_type -> google.analytics.admin.v1alpha.UpdateGoogleAdsLinkRequest
-	22,  // 157: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteGoogleAdsLink:input_type -> google.analytics.admin.v1alpha.DeleteGoogleAdsLinkRequest
-	23,  // 158: google.analytics.admin.v1alpha.AnalyticsAdminService.ListGoogleAdsLinks:input_type -> google.analytics.admin.v1alpha.ListGoogleAdsLinksRequest
-	25,  // 159: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataSharingSettings:input_type -> google.analytics.admin.v1alpha.GetDataSharingSettingsRequest
-	32,  // 160: google.analytics.admin.v1alpha.AnalyticsAdminService.GetMeasurementProtocolSecret:input_type -> google.analytics.admin.v1alpha.GetMeasurementProtocolSecretRequest
-	36,  // 161: google.analytics.admin.v1alpha.AnalyticsAdminService.ListMeasurementProtocolSecrets:input_type -> google.analytics.admin.v1alpha.ListMeasurementProtocolSecretsRequest
-	33,  // 162: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateMeasurementProtocolSecret:input_type -> google.analytics.admin.v1alpha.CreateMeasurementProtocolSecretRequest
-	34,  // 163: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteMeasurementProtocolSecret:input_type -> google.analytics.admin.v1alpha.DeleteMeasurementProtocolSecretRequest
-	35,  // 164: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateMeasurementProtocolSecret:input_type -> google.analytics.admin.v1alpha.UpdateMeasurementProtocolSecretRequest
-	28,  // 165: google.analytics.admin.v1alpha.AnalyticsAdminService.AcknowledgeUserDataCollection:input_type -> google.analytics.admin.v1alpha.AcknowledgeUserDataCollectionRequest
-	38,  // 166: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSKAdNetworkConversionValueSchema:input_type -> google.analytics.admin.v1alpha.GetSKAdNetworkConversionValueSchemaRequest
-	39,  // 167: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSKAdNetworkConversionValueSchema:input_type -> google.analytics.admin.v1alpha.CreateSKAdNetworkConversionValueSchemaRequest
-	40,  // 168: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSKAdNetworkConversionValueSchema:input_type -> google.analytics.admin.v1alpha.DeleteSKAdNetworkConversionValueSchemaRequest
-	41,  // 169: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSKAdNetworkConversionValueSchema:input_type -> google.analytics.admin.v1alpha.UpdateSKAdNetworkConversionValueSchemaRequest
-	42,  // 170: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSKAdNetworkConversionValueSchemas:input_type -> google.analytics.admin.v1alpha.ListSKAdNetworkConversionValueSchemasRequest
-	30,  // 171: google.analytics.admin.v1alpha.AnalyticsAdminService.SearchChangeHistoryEvents:input_type -> google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest
-	44,  // 172: google.analytics.admin.v1alpha.AnalyticsAdminService.GetGoogleSignalsSettings:input_type -> google.analytics.admin.v1alpha.GetGoogleSignalsSettingsRequest
-	45,  // 173: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateGoogleSignalsSettings:input_type -> google.analytics.admin.v1alpha.UpdateGoogleSignalsSettingsRequest
-	46,  // 174: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateConversionEvent:input_type -> google.analytics.admin.v1alpha.CreateConversionEventRequest
-	47,  // 175: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateConversionEvent:input_type -> google.analytics.admin.v1alpha.UpdateConversionEventRequest
-	48,  // 176: google.analytics.admin.v1alpha.AnalyticsAdminService.GetConversionEvent:input_type -> google.analytics.admin.v1alpha.GetConversionEventRequest
-	49,  // 177: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteConversionEvent:input_type -> google.analytics.admin.v1alpha.DeleteConversionEventRequest
-	50,  // 178: google.analytics.admin.v1alpha.AnalyticsAdminService.ListConversionEvents:input_type -> google.analytics.admin.v1alpha.ListConversionEventsRequest
-	52,  // 179: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateKeyEvent:input_type -> google.analytics.admin.v1alpha.CreateKeyEventRequest
-	53,  // 180: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateKeyEvent:input_type -> google.analytics.admin.v1alpha.UpdateKeyEventRequest
-	54,  // 181: google.analytics.admin.v1alpha.AnalyticsAdminService.GetKeyEvent:input_type -> google.analytics.admin.v1alpha.GetKeyEventRequest
-	55,  // 182: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteKeyEvent:input_type -> google.analytics.admin.v1alpha.DeleteKeyEventRequest
-	56,  // 183: google.analytics.admin.v1alpha.AnalyticsAdminService.ListKeyEvents:input_type -> google.analytics.admin.v1alpha.ListKeyEventsRequest
-	58,  // 184: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDisplayVideo360AdvertiserLink:input_type -> google.analytics.admin.v1alpha.GetDisplayVideo360AdvertiserLinkRequest
-	59,  // 185: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDisplayVideo360AdvertiserLinks:input_type -> google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinksRequest
-	61,  // 186: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDisplayVideo360AdvertiserLink:input_type -> google.analytics.admin.v1alpha.CreateDisplayVideo360AdvertiserLinkRequest
-	62,  // 187: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDisplayVideo360AdvertiserLink:input_type -> google.analytics.admin.v1alpha.DeleteDisplayVideo360AdvertiserLinkRequest
-	63,  // 188: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDisplayVideo360AdvertiserLink:input_type -> google.analytics.admin.v1alpha.UpdateDisplayVideo360AdvertiserLinkRequest
-	64,  // 189: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.GetDisplayVideo360AdvertiserLinkProposalRequest
-	65,  // 190: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDisplayVideo360AdvertiserLinkProposals:input_type -> google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinkProposalsRequest
-	67,  // 191: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.CreateDisplayVideo360AdvertiserLinkProposalRequest
-	68,  // 192: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.DeleteDisplayVideo360AdvertiserLinkProposalRequest
-	69,  // 193: google.analytics.admin.v1alpha.AnalyticsAdminService.ApproveDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.ApproveDisplayVideo360AdvertiserLinkProposalRequest
-	71,  // 194: google.analytics.admin.v1alpha.AnalyticsAdminService.CancelDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.CancelDisplayVideo360AdvertiserLinkProposalRequest
-	78,  // 195: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCustomDimension:input_type -> google.analytics.admin.v1alpha.CreateCustomDimensionRequest
-	79,  // 196: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCustomDimension:input_type -> google.analytics.admin.v1alpha.UpdateCustomDimensionRequest
-	80,  // 197: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCustomDimensions:input_type -> google.analytics.admin.v1alpha.ListCustomDimensionsRequest
-	82,  // 198: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveCustomDimension:input_type -> google.analytics.admin.v1alpha.ArchiveCustomDimensionRequest
-	83,  // 199: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCustomDimension:input_type -> google.analytics.admin.v1alpha.GetCustomDimensionRequest
-	84,  // 200: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCustomMetric:input_type -> google.analytics.admin.v1alpha.CreateCustomMetricRequest
-	85,  // 201: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCustomMetric:input_type -> google.analytics.admin.v1alpha.UpdateCustomMetricRequest
-	86,  // 202: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCustomMetrics:input_type -> google.analytics.admin.v1alpha.ListCustomMetricsRequest
-	88,  // 203: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveCustomMetric:input_type -> google.analytics.admin.v1alpha.ArchiveCustomMetricRequest
-	89,  // 204: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCustomMetric:input_type -> google.analytics.admin.v1alpha.GetCustomMetricRequest
-	96,  // 205: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataRetentionSettings:input_type -> google.analytics.admin.v1alpha.GetDataRetentionSettingsRequest
-	97,  // 206: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataRetentionSettings:input_type -> google.analytics.admin.v1alpha.UpdateDataRetentionSettingsRequest
-	98,  // 207: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDataStream:input_type -> google.analytics.admin.v1alpha.CreateDataStreamRequest
-	99,  // 208: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDataStream:input_type -> google.analytics.admin.v1alpha.DeleteDataStreamRequest
-	100, // 209: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataStream:input_type -> google.analytics.admin.v1alpha.UpdateDataStreamRequest
-	101, // 210: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDataStreams:input_type -> google.analytics.admin.v1alpha.ListDataStreamsRequest
-	103, // 211: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataStream:input_type -> google.analytics.admin.v1alpha.GetDataStreamRequest
-	104, // 212: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAudience:input_type -> google.analytics.admin.v1alpha.GetAudienceRequest
-	105, // 213: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAudiences:input_type -> google.analytics.admin.v1alpha.ListAudiencesRequest
-	107, // 214: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAudience:input_type -> google.analytics.admin.v1alpha.CreateAudienceRequest
-	108, // 215: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAudience:input_type -> google.analytics.admin.v1alpha.UpdateAudienceRequest
-	109, // 216: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveAudience:input_type -> google.analytics.admin.v1alpha.ArchiveAudienceRequest
-	72,  // 217: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSearchAds360Link:input_type -> google.analytics.admin.v1alpha.GetSearchAds360LinkRequest
-	73,  // 218: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSearchAds360Links:input_type -> google.analytics.admin.v1alpha.ListSearchAds360LinksRequest
-	75,  // 219: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSearchAds360Link:input_type -> google.analytics.admin.v1alpha.CreateSearchAds360LinkRequest
-	76,  // 220: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSearchAds360Link:input_type -> google.analytics.admin.v1alpha.DeleteSearchAds360LinkRequest
-	77,  // 221: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSearchAds360Link:input_type -> google.analytics.admin.v1alpha.UpdateSearchAds360LinkRequest
-	110, // 222: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAttributionSettings:input_type -> google.analytics.admin.v1alpha.GetAttributionSettingsRequest
-	111, // 223: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAttributionSettings:input_type -> google.analytics.admin.v1alpha.UpdateAttributionSettingsRequest
-	0,   // 224: google.analytics.admin.v1alpha.AnalyticsAdminService.RunAccessReport:input_type -> google.analytics.admin.v1alpha.RunAccessReportRequest
-	117, // 225: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAccessBinding:input_type -> google.analytics.admin.v1alpha.CreateAccessBindingRequest
-	112, // 226: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAccessBinding:input_type -> google.analytics.admin.v1alpha.GetAccessBindingRequest
-	120, // 227: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAccessBinding:input_type -> google.analytics.admin.v1alpha.UpdateAccessBindingRequest
-	123, // 228: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAccessBinding:input_type -> google.analytics.admin.v1alpha.DeleteAccessBindingRequest
-	115, // 229: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccessBindings:input_type -> google.analytics.admin.v1alpha.ListAccessBindingsRequest
-	118, // 230: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchCreateAccessBindings:input_type -> google.analytics.admin.v1alpha.BatchCreateAccessBindingsRequest
-	113, // 231: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchGetAccessBindings:input_type -> google.analytics.admin.v1alpha.BatchGetAccessBindingsRequest
-	121, // 232: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchUpdateAccessBindings:input_type -> google.analytics.admin.v1alpha.BatchUpdateAccessBindingsRequest
-	124, // 233: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchDeleteAccessBindings:input_type -> google.analytics.admin.v1alpha.BatchDeleteAccessBindingsRequest
-	128, // 234: google.analytics.admin.v1alpha.AnalyticsAdminService.GetExpandedDataSet:input_type -> google.analytics.admin.v1alpha.GetExpandedDataSetRequest
-	129, // 235: google.analytics.admin.v1alpha.AnalyticsAdminService.ListExpandedDataSets:input_type -> google.analytics.admin.v1alpha.ListExpandedDataSetsRequest
-	125, // 236: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateExpandedDataSet:input_type -> google.analytics.admin.v1alpha.CreateExpandedDataSetRequest
-	126, // 237: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateExpandedDataSet:input_type -> google.analytics.admin.v1alpha.UpdateExpandedDataSetRequest
-	127, // 238: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteExpandedDataSet:input_type -> google.analytics.admin.v1alpha.DeleteExpandedDataSetRequest
-	134, // 239: google.analytics.admin.v1alpha.AnalyticsAdminService.GetChannelGroup:input_type -> google.analytics.admin.v1alpha.GetChannelGroupRequest
-	135, // 240: google.analytics.admin.v1alpha.AnalyticsAdminService.ListChannelGroups:input_type -> google.analytics.admin.v1alpha.ListChannelGroupsRequest
-	131, // 241: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateChannelGroup:input_type -> google.analytics.admin.v1alpha.CreateChannelGroupRequest
-	132, // 242: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateChannelGroup:input_type -> google.analytics.admin.v1alpha.UpdateChannelGroupRequest
-	133, // 243: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteChannelGroup:input_type -> google.analytics.admin.v1alpha.DeleteChannelGroupRequest
-	137, // 244: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateBigQueryLink:input_type -> google.analytics.admin.v1alpha.CreateBigQueryLinkRequest
-	138, // 245: google.analytics.admin.v1alpha.AnalyticsAdminService.GetBigQueryLink:input_type -> google.analytics.admin.v1alpha.GetBigQueryLinkRequest
-	139, // 246: google.analytics.admin.v1alpha.AnalyticsAdminService.ListBigQueryLinks:input_type -> google.analytics.admin.v1alpha.ListBigQueryLinksRequest
-	142, // 247: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteBigQueryLink:input_type -> google.analytics.admin.v1alpha.DeleteBigQueryLinkRequest
-	141, // 248: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateBigQueryLink:input_type -> google.analytics.admin.v1alpha.UpdateBigQueryLinkRequest
-	143, // 249: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEnhancedMeasurementSettings:input_type -> google.analytics.admin.v1alpha.GetEnhancedMeasurementSettingsRequest
-	144, // 250: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEnhancedMeasurementSettings:input_type -> google.analytics.admin.v1alpha.UpdateEnhancedMeasurementSettingsRequest
-	148, // 251: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAdSenseLink:input_type -> google.analytics.admin.v1alpha.GetAdSenseLinkRequest
-	147, // 252: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAdSenseLink:input_type -> google.analytics.admin.v1alpha.CreateAdSenseLinkRequest
-	149, // 253: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAdSenseLink:input_type -> google.analytics.admin.v1alpha.DeleteAdSenseLinkRequest
-	150, // 254: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAdSenseLinks:input_type -> google.analytics.admin.v1alpha.ListAdSenseLinksRequest
-	155, // 255: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEventCreateRule:input_type -> google.analytics.admin.v1alpha.GetEventCreateRuleRequest
-	156, // 256: google.analytics.admin.v1alpha.AnalyticsAdminService.ListEventCreateRules:input_type -> google.analytics.admin.v1alpha.ListEventCreateRulesRequest
-	152, // 257: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateEventCreateRule:input_type -> google.analytics.admin.v1alpha.CreateEventCreateRuleRequest
-	153, // 258: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEventCreateRule:input_type -> google.analytics.admin.v1alpha.UpdateEventCreateRuleRequest
-	154, // 259: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteEventCreateRule:input_type -> google.analytics.admin.v1alpha.DeleteEventCreateRuleRequest
-	161, // 260: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEventEditRule:input_type -> google.analytics.admin.v1alpha.GetEventEditRuleRequest
-	162, // 261: google.analytics.admin.v1alpha.AnalyticsAdminService.ListEventEditRules:input_type -> google.analytics.admin.v1alpha.ListEventEditRulesRequest
-	158, // 262: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateEventEditRule:input_type -> google.analytics.admin.v1alpha.CreateEventEditRuleRequest
-	159, // 263: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEventEditRule:input_type -> google.analytics.admin.v1alpha.UpdateEventEditRuleRequest
-	160, // 264: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteEventEditRule:input_type -> google.analytics.admin.v1alpha.DeleteEventEditRuleRequest
-	164, // 265: google.analytics.admin.v1alpha.AnalyticsAdminService.ReorderEventEditRules:input_type -> google.analytics.admin.v1alpha.ReorderEventEditRulesRequest
-	146, // 266: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataRedactionSettings:input_type -> google.analytics.admin.v1alpha.UpdateDataRedactionSettingsRequest
-	145, // 267: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataRedactionSettings:input_type -> google.analytics.admin.v1alpha.GetDataRedactionSettingsRequest
-	95,  // 268: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCalculatedMetric:input_type -> google.analytics.admin.v1alpha.GetCalculatedMetricRequest
-	90,  // 269: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCalculatedMetric:input_type -> google.analytics.admin.v1alpha.CreateCalculatedMetricRequest
-	93,  // 270: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCalculatedMetrics:input_type -> google.analytics.admin.v1alpha.ListCalculatedMetricsRequest
-	91,  // 271: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCalculatedMetric:input_type -> google.analytics.admin.v1alpha.UpdateCalculatedMetricRequest
-	92,  // 272: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteCalculatedMetric:input_type -> google.analytics.admin.v1alpha.DeleteCalculatedMetricRequest
-	165, // 273: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateRollupProperty:input_type -> google.analytics.admin.v1alpha.CreateRollupPropertyRequest
-	167, // 274: google.analytics.admin.v1alpha.AnalyticsAdminService.GetRollupPropertySourceLink:input_type -> google.analytics.admin.v1alpha.GetRollupPropertySourceLinkRequest
-	168, // 275: google.analytics.admin.v1alpha.AnalyticsAdminService.ListRollupPropertySourceLinks:input_type -> google.analytics.admin.v1alpha.ListRollupPropertySourceLinksRequest
-	170, // 276: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateRollupPropertySourceLink:input_type -> google.analytics.admin.v1alpha.CreateRollupPropertySourceLinkRequest
-	171, // 277: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteRollupPropertySourceLink:input_type -> google.analytics.admin.v1alpha.DeleteRollupPropertySourceLinkRequest
-	172, // 278: google.analytics.admin.v1alpha.AnalyticsAdminService.ProvisionSubproperty:input_type -> google.analytics.admin.v1alpha.ProvisionSubpropertyRequest
-	174, // 279: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSubpropertyEventFilter:input_type -> google.analytics.admin.v1alpha.CreateSubpropertyEventFilterRequest
-	175, // 280: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSubpropertyEventFilter:input_type -> google.analytics.admin.v1alpha.GetSubpropertyEventFilterRequest
-	176, // 281: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSubpropertyEventFilters:input_type -> google.analytics.admin.v1alpha.ListSubpropertyEventFiltersRequest
-	178, // 282: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSubpropertyEventFilter:input_type -> google.analytics.admin.v1alpha.UpdateSubpropertyEventFilterRequest
-	179, // 283: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSubpropertyEventFilter:input_type -> google.analytics.admin.v1alpha.DeleteSubpropertyEventFilterRequest
-	180, // 284: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateReportingDataAnnotation:input_type -> google.analytics.admin.v1alpha.CreateReportingDataAnnotationRequest
-	181, // 285: google.analytics.admin.v1alpha.AnalyticsAdminService.GetReportingDataAnnotation:input_type -> google.analytics.admin.v1alpha.GetReportingDataAnnotationRequest
-	182, // 286: google.analytics.admin.v1alpha.AnalyticsAdminService.ListReportingDataAnnotations:input_type -> google.analytics.admin.v1alpha.ListReportingDataAnnotationsRequest
-	184, // 287: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateReportingDataAnnotation:input_type -> google.analytics.admin.v1alpha.UpdateReportingDataAnnotationRequest
-	185, // 288: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteReportingDataAnnotation:input_type -> google.analytics.admin.v1alpha.DeleteReportingDataAnnotationRequest
-	186, // 289: google.analytics.admin.v1alpha.AnalyticsAdminService.SubmitUserDeletion:input_type -> google.analytics.admin.v1alpha.SubmitUserDeletionRequest
-	189, // 290: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSubpropertySyncConfigs:input_type -> google.analytics.admin.v1alpha.ListSubpropertySyncConfigsRequest
-	191, // 291: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSubpropertySyncConfig:input_type -> google.analytics.admin.v1alpha.UpdateSubpropertySyncConfigRequest
-	188, // 292: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSubpropertySyncConfig:input_type -> google.analytics.admin.v1alpha.GetSubpropertySyncConfigRequest
-	192, // 293: google.analytics.admin.v1alpha.AnalyticsAdminService.GetReportingIdentitySettings:input_type -> google.analytics.admin.v1alpha.GetReportingIdentitySettingsRequest
-	193, // 294: google.analytics.admin.v1alpha.AnalyticsAdminService.GetUserProvidedDataSettings:input_type -> google.analytics.admin.v1alpha.GetUserProvidedDataSettingsRequest
-	203, // 295: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAccount:output_type -> google.analytics.admin.v1alpha.Account
-	4,   // 296: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccounts:output_type -> google.analytics.admin.v1alpha.ListAccountsResponse
-	242, // 297: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAccount:output_type -> google.protobuf.Empty
-	203, // 298: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAccount:output_type -> google.analytics.admin.v1alpha.Account
-	8,   // 299: google.analytics.admin.v1alpha.AnalyticsAdminService.ProvisionAccountTicket:output_type -> google.analytics.admin.v1alpha.ProvisionAccountTicketResponse
-	27,  // 300: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccountSummaries:output_type -> google.analytics.admin.v1alpha.ListAccountSummariesResponse
-	205, // 301: google.analytics.admin.v1alpha.AnalyticsAdminService.GetProperty:output_type -> google.analytics.admin.v1alpha.Property
-	11,  // 302: google.analytics.admin.v1alpha.AnalyticsAdminService.ListProperties:output_type -> google.analytics.admin.v1alpha.ListPropertiesResponse
-	205, // 303: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateProperty:output_type -> google.analytics.admin.v1alpha.Property
-	205, // 304: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteProperty:output_type -> google.analytics.admin.v1alpha.Property
-	205, // 305: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateProperty:output_type -> google.analytics.admin.v1alpha.Property
-	206, // 306: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateFirebaseLink:output_type -> google.analytics.admin.v1alpha.FirebaseLink
-	242, // 307: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteFirebaseLink:output_type -> google.protobuf.Empty
-	18,  // 308: google.analytics.admin.v1alpha.AnalyticsAdminService.ListFirebaseLinks:output_type -> google.analytics.admin.v1alpha.ListFirebaseLinksResponse
-	243, // 309: google.analytics.admin.v1alpha.AnalyticsAdminService.GetGlobalSiteTag:output_type -> google.analytics.admin.v1alpha.GlobalSiteTag
-	207, // 310: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateGoogleAdsLink:output_type -> google.analytics.admin.v1alpha.GoogleAdsLink
-	207, // 311: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateGoogleAdsLink:output_type -> google.analytics.admin.v1alpha.GoogleAdsLink
-	242, // 312: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteGoogleAdsLink:output_type -> google.protobuf.Empty
-	24,  // 313: google.analytics.admin.v1alpha.AnalyticsAdminService.ListGoogleAdsLinks:output_type -> google.analytics.admin.v1alpha.ListGoogleAdsLinksResponse
-	244, // 314: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataSharingSettings:output_type -> google.analytics.admin.v1alpha.DataSharingSettings
-	213, // 315: google.analytics.admin.v1alpha.AnalyticsAdminService.GetMeasurementProtocolSecret:output_type -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
-	37,  // 316: google.analytics.admin.v1alpha.AnalyticsAdminService.ListMeasurementProtocolSecrets:output_type -> google.analytics.admin.v1alpha.ListMeasurementProtocolSecretsResponse
-	213, // 317: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateMeasurementProtocolSecret:output_type -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
-	242, // 318: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteMeasurementProtocolSecret:output_type -> google.protobuf.Empty
-	213, // 319: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateMeasurementProtocolSecret:output_type -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
-	29,  // 320: google.analytics.admin.v1alpha.AnalyticsAdminService.AcknowledgeUserDataCollection:output_type -> google.analytics.admin.v1alpha.AcknowledgeUserDataCollectionResponse
-	214, // 321: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSKAdNetworkConversionValueSchema:output_type -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
-	214, // 322: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSKAdNetworkConversionValueSchema:output_type -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
-	242, // 323: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSKAdNetworkConversionValueSchema:output_type -> google.protobuf.Empty
-	214, // 324: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSKAdNetworkConversionValueSchema:output_type -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
-	43,  // 325: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSKAdNetworkConversionValueSchemas:output_type -> google.analytics.admin.v1alpha.ListSKAdNetworkConversionValueSchemasResponse
-	31,  // 326: google.analytics.admin.v1alpha.AnalyticsAdminService.SearchChangeHistoryEvents:output_type -> google.analytics.admin.v1alpha.SearchChangeHistoryEventsResponse
-	215, // 327: google.analytics.admin.v1alpha.AnalyticsAdminService.GetGoogleSignalsSettings:output_type -> google.analytics.admin.v1alpha.GoogleSignalsSettings
-	215, // 328: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateGoogleSignalsSettings:output_type -> google.analytics.admin.v1alpha.GoogleSignalsSettings
-	216, // 329: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateConversionEvent:output_type -> google.analytics.admin.v1alpha.ConversionEvent
-	216, // 330: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateConversionEvent:output_type -> google.analytics.admin.v1alpha.ConversionEvent
-	216, // 331: google.analytics.admin.v1alpha.AnalyticsAdminService.GetConversionEvent:output_type -> google.analytics.admin.v1alpha.ConversionEvent
-	242, // 332: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteConversionEvent:output_type -> google.protobuf.Empty
-	51,  // 333: google.analytics.admin.v1alpha.AnalyticsAdminService.ListConversionEvents:output_type -> google.analytics.admin.v1alpha.ListConversionEventsResponse
-	217, // 334: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateKeyEvent:output_type -> google.analytics.admin.v1alpha.KeyEvent
-	217, // 335: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateKeyEvent:output_type -> google.analytics.admin.v1alpha.KeyEvent
-	217, // 336: google.analytics.admin.v1alpha.AnalyticsAdminService.GetKeyEvent:output_type -> google.analytics.admin.v1alpha.KeyEvent
-	242, // 337: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteKeyEvent:output_type -> google.protobuf.Empty
-	57,  // 338: google.analytics.admin.v1alpha.AnalyticsAdminService.ListKeyEvents:output_type -> google.analytics.admin.v1alpha.ListKeyEventsResponse
-	218, // 339: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDisplayVideo360AdvertiserLink:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
-	60,  // 340: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDisplayVideo360AdvertiserLinks:output_type -> google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinksResponse
-	218, // 341: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDisplayVideo360AdvertiserLink:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
-	242, // 342: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDisplayVideo360AdvertiserLink:output_type -> google.protobuf.Empty
-	218, // 343: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDisplayVideo360AdvertiserLink:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
-	219, // 344: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDisplayVideo360AdvertiserLinkProposal:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
-	66,  // 345: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDisplayVideo360AdvertiserLinkProposals:output_type -> google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinkProposalsResponse
-	219, // 346: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDisplayVideo360AdvertiserLinkProposal:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
-	242, // 347: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDisplayVideo360AdvertiserLinkProposal:output_type -> google.protobuf.Empty
-	70,  // 348: google.analytics.admin.v1alpha.AnalyticsAdminService.ApproveDisplayVideo360AdvertiserLinkProposal:output_type -> google.analytics.admin.v1alpha.ApproveDisplayVideo360AdvertiserLinkProposalResponse
-	219, // 349: google.analytics.admin.v1alpha.AnalyticsAdminService.CancelDisplayVideo360AdvertiserLinkProposal:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
-	221, // 350: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCustomDimension:output_type -> google.analytics.admin.v1alpha.CustomDimension
-	221, // 351: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCustomDimension:output_type -> google.analytics.admin.v1alpha.CustomDimension
-	81,  // 352: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCustomDimensions:output_type -> google.analytics.admin.v1alpha.ListCustomDimensionsResponse
-	242, // 353: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveCustomDimension:output_type -> google.protobuf.Empty
-	221, // 354: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCustomDimension:output_type -> google.analytics.admin.v1alpha.CustomDimension
-	222, // 355: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCustomMetric:output_type -> google.analytics.admin.v1alpha.CustomMetric
-	222, // 356: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCustomMetric:output_type -> google.analytics.admin.v1alpha.CustomMetric
-	87,  // 357: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCustomMetrics:output_type -> google.analytics.admin.v1alpha.ListCustomMetricsResponse
-	242, // 358: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveCustomMetric:output_type -> google.protobuf.Empty
-	222, // 359: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCustomMetric:output_type -> google.analytics.admin.v1alpha.CustomMetric
-	224, // 360: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataRetentionSettings:output_type -> google.analytics.admin.v1alpha.DataRetentionSettings
-	224, // 361: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataRetentionSettings:output_type -> google.analytics.admin.v1alpha.DataRetentionSettings
-	225, // 362: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDataStream:output_type -> google.analytics.admin.v1alpha.DataStream
-	242, // 363: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDataStream:output_type -> google.protobuf.Empty
-	225, // 364: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataStream:output_type -> google.analytics.admin.v1alpha.DataStream
-	102, // 365: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDataStreams:output_type -> google.analytics.admin.v1alpha.ListDataStreamsResponse
-	225, // 366: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataStream:output_type -> google.analytics.admin.v1alpha.DataStream
-	226, // 367: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAudience:output_type -> google.analytics.admin.v1alpha.Audience
-	106, // 368: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAudiences:output_type -> google.analytics.admin.v1alpha.ListAudiencesResponse
-	226, // 369: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAudience:output_type -> google.analytics.admin.v1alpha.Audience
-	226, // 370: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAudience:output_type -> google.analytics.admin.v1alpha.Audience
-	242, // 371: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveAudience:output_type -> google.protobuf.Empty
-	220, // 372: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSearchAds360Link:output_type -> google.analytics.admin.v1alpha.SearchAds360Link
-	74,  // 373: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSearchAds360Links:output_type -> google.analytics.admin.v1alpha.ListSearchAds360LinksResponse
-	220, // 374: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSearchAds360Link:output_type -> google.analytics.admin.v1alpha.SearchAds360Link
-	242, // 375: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSearchAds360Link:output_type -> google.protobuf.Empty
-	220, // 376: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSearchAds360Link:output_type -> google.analytics.admin.v1alpha.SearchAds360Link
-	227, // 377: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAttributionSettings:output_type -> google.analytics.admin.v1alpha.AttributionSettings
-	227, // 378: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAttributionSettings:output_type -> google.analytics.admin.v1alpha.AttributionSettings
-	1,   // 379: google.analytics.admin.v1alpha.AnalyticsAdminService.RunAccessReport:output_type -> google.analytics.admin.v1alpha.RunAccessReportResponse
-	228, // 380: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAccessBinding:output_type -> google.analytics.admin.v1alpha.AccessBinding
-	228, // 381: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAccessBinding:output_type -> google.analytics.admin.v1alpha.AccessBinding
-	228, // 382: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAccessBinding:output_type -> google.analytics.admin.v1alpha.AccessBinding
-	242, // 383: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAccessBinding:output_type -> google.protobuf.Empty
-	116, // 384: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccessBindings:output_type -> google.analytics.admin.v1alpha.ListAccessBindingsResponse
-	119, // 385: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchCreateAccessBindings:output_type -> google.analytics.admin.v1alpha.BatchCreateAccessBindingsResponse
-	114, // 386: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchGetAccessBindings:output_type -> google.analytics.admin.v1alpha.BatchGetAccessBindingsResponse
-	122, // 387: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchUpdateAccessBindings:output_type -> google.analytics.admin.v1alpha.BatchUpdateAccessBindingsResponse
-	242, // 388: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchDeleteAccessBindings:output_type -> google.protobuf.Empty
-	229, // 389: google.analytics.admin.v1alpha.AnalyticsAdminService.GetExpandedDataSet:output_type -> google.analytics.admin.v1alpha.ExpandedDataSet
-	130, // 390: google.analytics.admin.v1alpha.AnalyticsAdminService.ListExpandedDataSets:output_type -> google.analytics.admin.v1alpha.ListExpandedDataSetsResponse
-	229, // 391: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateExpandedDataSet:output_type -> google.analytics.admin.v1alpha.ExpandedDataSet
-	229, // 392: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateExpandedDataSet:output_type -> google.analytics.admin.v1alpha.ExpandedDataSet
-	242, // 393: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteExpandedDataSet:output_type -> google.protobuf.Empty
-	230, // 394: google.analytics.admin.v1alpha.AnalyticsAdminService.GetChannelGroup:output_type -> google.analytics.admin.v1alpha.ChannelGroup
-	136, // 395: google.analytics.admin.v1alpha.AnalyticsAdminService.ListChannelGroups:output_type -> google.analytics.admin.v1alpha.ListChannelGroupsResponse
-	230, // 396: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateChannelGroup:output_type -> google.analytics.admin.v1alpha.ChannelGroup
-	230, // 397: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateChannelGroup:output_type -> google.analytics.admin.v1alpha.ChannelGroup
-	242, // 398: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteChannelGroup:output_type -> google.protobuf.Empty
-	231, // 399: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateBigQueryLink:output_type -> google.analytics.admin.v1alpha.BigQueryLink
-	231, // 400: google.analytics.admin.v1alpha.AnalyticsAdminService.GetBigQueryLink:output_type -> google.analytics.admin.v1alpha.BigQueryLink
-	140, // 401: google.analytics.admin.v1alpha.AnalyticsAdminService.ListBigQueryLinks:output_type -> google.analytics.admin.v1alpha.ListBigQueryLinksResponse
-	242, // 402: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteBigQueryLink:output_type -> google.protobuf.Empty
-	231, // 403: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateBigQueryLink:output_type -> google.analytics.admin.v1alpha.BigQueryLink
-	232, // 404: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEnhancedMeasurementSettings:output_type -> google.analytics.admin.v1alpha.EnhancedMeasurementSettings
-	232, // 405: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEnhancedMeasurementSettings:output_type -> google.analytics.admin.v1alpha.EnhancedMeasurementSettings
-	234, // 406: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAdSenseLink:output_type -> google.analytics.admin.v1alpha.AdSenseLink
-	234, // 407: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAdSenseLink:output_type -> google.analytics.admin.v1alpha.AdSenseLink
-	242, // 408: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAdSenseLink:output_type -> google.protobuf.Empty
-	151, // 409: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAdSenseLinks:output_type -> google.analytics.admin.v1alpha.ListAdSenseLinksResponse
-	235, // 410: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEventCreateRule:output_type -> google.analytics.admin.v1alpha.EventCreateRule
-	157, // 411: google.analytics.admin.v1alpha.AnalyticsAdminService.ListEventCreateRules:output_type -> google.analytics.admin.v1alpha.ListEventCreateRulesResponse
-	235, // 412: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateEventCreateRule:output_type -> google.analytics.admin.v1alpha.EventCreateRule
-	235, // 413: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEventCreateRule:output_type -> google.analytics.admin.v1alpha.EventCreateRule
-	242, // 414: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteEventCreateRule:output_type -> google.protobuf.Empty
-	236, // 415: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEventEditRule:output_type -> google.analytics.admin.v1alpha.EventEditRule
-	163, // 416: google.analytics.admin.v1alpha.AnalyticsAdminService.ListEventEditRules:output_type -> google.analytics.admin.v1alpha.ListEventEditRulesResponse
-	236, // 417: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateEventEditRule:output_type -> google.analytics.admin.v1alpha.EventEditRule
-	236, // 418: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEventEditRule:output_type -> google.analytics.admin.v1alpha.EventEditRule
-	242, // 419: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteEventEditRule:output_type -> google.protobuf.Empty
-	242, // 420: google.analytics.admin.v1alpha.AnalyticsAdminService.ReorderEventEditRules:output_type -> google.protobuf.Empty
-	233, // 421: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataRedactionSettings:output_type -> google.analytics.admin.v1alpha.DataRedactionSettings
-	233, // 422: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataRedactionSettings:output_type -> google.analytics.admin.v1alpha.DataRedactionSettings
-	223, // 423: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCalculatedMetric:output_type -> google.analytics.admin.v1alpha.CalculatedMetric
-	223, // 424: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCalculatedMetric:output_type -> google.analytics.admin.v1alpha.CalculatedMetric
-	94,  // 425: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCalculatedMetrics:output_type -> google.analytics.admin.v1alpha.ListCalculatedMetricsResponse
-	223, // 426: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCalculatedMetric:output_type -> google.analytics.admin.v1alpha.CalculatedMetric
-	242, // 427: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteCalculatedMetric:output_type -> google.protobuf.Empty
-	166, // 428: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateRollupProperty:output_type -> google.analytics.admin.v1alpha.CreateRollupPropertyResponse
-	237, // 429: google.analytics.admin.v1alpha.AnalyticsAdminService.GetRollupPropertySourceLink:output_type -> google.analytics.admin.v1alpha.RollupPropertySourceLink
-	169, // 430: google.analytics.admin.v1alpha.AnalyticsAdminService.ListRollupPropertySourceLinks:output_type -> google.analytics.admin.v1alpha.ListRollupPropertySourceLinksResponse
-	237, // 431: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateRollupPropertySourceLink:output_type -> google.analytics.admin.v1alpha.RollupPropertySourceLink
-	242, // 432: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteRollupPropertySourceLink:output_type -> google.protobuf.Empty
-	173, // 433: google.analytics.admin.v1alpha.AnalyticsAdminService.ProvisionSubproperty:output_type -> google.analytics.admin.v1alpha.ProvisionSubpropertyResponse
-	238, // 434: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSubpropertyEventFilter:output_type -> google.analytics.admin.v1alpha.SubpropertyEventFilter
-	238, // 435: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSubpropertyEventFilter:output_type -> google.analytics.admin.v1alpha.SubpropertyEventFilter
-	177, // 436: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSubpropertyEventFilters:output_type -> google.analytics.admin.v1alpha.ListSubpropertyEventFiltersResponse
-	238, // 437: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSubpropertyEventFilter:output_type -> google.analytics.admin.v1alpha.SubpropertyEventFilter
-	242, // 438: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSubpropertyEventFilter:output_type -> google.protobuf.Empty
-	240, // 439: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateReportingDataAnnotation:output_type -> google.analytics.admin.v1alpha.ReportingDataAnnotation
-	240, // 440: google.analytics.admin.v1alpha.AnalyticsAdminService.GetReportingDataAnnotation:output_type -> google.analytics.admin.v1alpha.ReportingDataAnnotation
-	183, // 441: google.analytics.admin.v1alpha.AnalyticsAdminService.ListReportingDataAnnotations:output_type -> google.analytics.admin.v1alpha.ListReportingDataAnnotationsResponse
-	240, // 442: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateReportingDataAnnotation:output_type -> google.analytics.admin.v1alpha.ReportingDataAnnotation
-	242, // 443: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteReportingDataAnnotation:output_type -> google.protobuf.Empty
-	187, // 444: google.analytics.admin.v1alpha.AnalyticsAdminService.SubmitUserDeletion:output_type -> google.analytics.admin.v1alpha.SubmitUserDeletionResponse
-	190, // 445: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSubpropertySyncConfigs:output_type -> google.analytics.admin.v1alpha.ListSubpropertySyncConfigsResponse
-	241, // 446: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSubpropertySyncConfig:output_type -> google.analytics.admin.v1alpha.SubpropertySyncConfig
-	241, // 447: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSubpropertySyncConfig:output_type -> google.analytics.admin.v1alpha.SubpropertySyncConfig
-	245, // 448: google.analytics.admin.v1alpha.AnalyticsAdminService.GetReportingIdentitySettings:output_type -> google.analytics.admin.v1alpha.ReportingIdentitySettings
-	246, // 449: google.analytics.admin.v1alpha.AnalyticsAdminService.GetUserProvidedDataSettings:output_type -> google.analytics.admin.v1alpha.UserProvidedDataSettings
-	295, // [295:450] is the sub-list for method output_type
-	140, // [140:295] is the sub-list for method input_type
-	140, // [140:140] is the sub-list for extension type_name
-	140, // [140:140] is the sub-list for extension extendee
-	0,   // [0:140] is the sub-list for field type_name
+	230, // 92: google.analytics.admin.v1alpha.CreateExpandedDataSetRequest.expanded_data_set:type_name -> google.analytics.admin.v1alpha.ExpandedDataSet
+	230, // 93: google.analytics.admin.v1alpha.UpdateExpandedDataSetRequest.expanded_data_set:type_name -> google.analytics.admin.v1alpha.ExpandedDataSet
+	205, // 94: google.analytics.admin.v1alpha.UpdateExpandedDataSetRequest.update_mask:type_name -> google.protobuf.FieldMask
+	230, // 95: google.analytics.admin.v1alpha.ListExpandedDataSetsResponse.expanded_data_sets:type_name -> google.analytics.admin.v1alpha.ExpandedDataSet
+	231, // 96: google.analytics.admin.v1alpha.CreateChannelGroupRequest.channel_group:type_name -> google.analytics.admin.v1alpha.ChannelGroup
+	231, // 97: google.analytics.admin.v1alpha.UpdateChannelGroupRequest.channel_group:type_name -> google.analytics.admin.v1alpha.ChannelGroup
+	205, // 98: google.analytics.admin.v1alpha.UpdateChannelGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
+	231, // 99: google.analytics.admin.v1alpha.ListChannelGroupsResponse.channel_groups:type_name -> google.analytics.admin.v1alpha.ChannelGroup
+	232, // 100: google.analytics.admin.v1alpha.CreateBigQueryLinkRequest.bigquery_link:type_name -> google.analytics.admin.v1alpha.BigQueryLink
+	232, // 101: google.analytics.admin.v1alpha.ListBigQueryLinksResponse.bigquery_links:type_name -> google.analytics.admin.v1alpha.BigQueryLink
+	232, // 102: google.analytics.admin.v1alpha.UpdateBigQueryLinkRequest.bigquery_link:type_name -> google.analytics.admin.v1alpha.BigQueryLink
+	205, // 103: google.analytics.admin.v1alpha.UpdateBigQueryLinkRequest.update_mask:type_name -> google.protobuf.FieldMask
+	233, // 104: google.analytics.admin.v1alpha.UpdateEnhancedMeasurementSettingsRequest.enhanced_measurement_settings:type_name -> google.analytics.admin.v1alpha.EnhancedMeasurementSettings
+	205, // 105: google.analytics.admin.v1alpha.UpdateEnhancedMeasurementSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
+	234, // 106: google.analytics.admin.v1alpha.UpdateDataRedactionSettingsRequest.data_redaction_settings:type_name -> google.analytics.admin.v1alpha.DataRedactionSettings
+	205, // 107: google.analytics.admin.v1alpha.UpdateDataRedactionSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
+	235, // 108: google.analytics.admin.v1alpha.CreateAdSenseLinkRequest.adsense_link:type_name -> google.analytics.admin.v1alpha.AdSenseLink
+	235, // 109: google.analytics.admin.v1alpha.ListAdSenseLinksResponse.adsense_links:type_name -> google.analytics.admin.v1alpha.AdSenseLink
+	236, // 110: google.analytics.admin.v1alpha.CreateEventCreateRuleRequest.event_create_rule:type_name -> google.analytics.admin.v1alpha.EventCreateRule
+	236, // 111: google.analytics.admin.v1alpha.UpdateEventCreateRuleRequest.event_create_rule:type_name -> google.analytics.admin.v1alpha.EventCreateRule
+	205, // 112: google.analytics.admin.v1alpha.UpdateEventCreateRuleRequest.update_mask:type_name -> google.protobuf.FieldMask
+	236, // 113: google.analytics.admin.v1alpha.ListEventCreateRulesResponse.event_create_rules:type_name -> google.analytics.admin.v1alpha.EventCreateRule
+	237, // 114: google.analytics.admin.v1alpha.CreateEventEditRuleRequest.event_edit_rule:type_name -> google.analytics.admin.v1alpha.EventEditRule
+	237, // 115: google.analytics.admin.v1alpha.UpdateEventEditRuleRequest.event_edit_rule:type_name -> google.analytics.admin.v1alpha.EventEditRule
+	205, // 116: google.analytics.admin.v1alpha.UpdateEventEditRuleRequest.update_mask:type_name -> google.protobuf.FieldMask
+	237, // 117: google.analytics.admin.v1alpha.ListEventEditRulesResponse.event_edit_rules:type_name -> google.analytics.admin.v1alpha.EventEditRule
+	206, // 118: google.analytics.admin.v1alpha.CreateRollupPropertyRequest.rollup_property:type_name -> google.analytics.admin.v1alpha.Property
+	206, // 119: google.analytics.admin.v1alpha.CreateRollupPropertyResponse.rollup_property:type_name -> google.analytics.admin.v1alpha.Property
+	238, // 120: google.analytics.admin.v1alpha.CreateRollupPropertyResponse.rollup_property_source_links:type_name -> google.analytics.admin.v1alpha.RollupPropertySourceLink
+	238, // 121: google.analytics.admin.v1alpha.ListRollupPropertySourceLinksResponse.rollup_property_source_links:type_name -> google.analytics.admin.v1alpha.RollupPropertySourceLink
+	238, // 122: google.analytics.admin.v1alpha.CreateRollupPropertySourceLinkRequest.rollup_property_source_link:type_name -> google.analytics.admin.v1alpha.RollupPropertySourceLink
+	206, // 123: google.analytics.admin.v1alpha.ProvisionSubpropertyRequest.subproperty:type_name -> google.analytics.admin.v1alpha.Property
+	239, // 124: google.analytics.admin.v1alpha.ProvisionSubpropertyRequest.subproperty_event_filter:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
+	240, // 125: google.analytics.admin.v1alpha.ProvisionSubpropertyRequest.custom_dimension_and_metric_synchronization_mode:type_name -> google.analytics.admin.v1alpha.SubpropertySyncConfig.SynchronizationMode
+	206, // 126: google.analytics.admin.v1alpha.ProvisionSubpropertyResponse.subproperty:type_name -> google.analytics.admin.v1alpha.Property
+	239, // 127: google.analytics.admin.v1alpha.ProvisionSubpropertyResponse.subproperty_event_filter:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
+	239, // 128: google.analytics.admin.v1alpha.CreateSubpropertyEventFilterRequest.subproperty_event_filter:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
+	239, // 129: google.analytics.admin.v1alpha.ListSubpropertyEventFiltersResponse.subproperty_event_filters:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
+	239, // 130: google.analytics.admin.v1alpha.UpdateSubpropertyEventFilterRequest.subproperty_event_filter:type_name -> google.analytics.admin.v1alpha.SubpropertyEventFilter
+	205, // 131: google.analytics.admin.v1alpha.UpdateSubpropertyEventFilterRequest.update_mask:type_name -> google.protobuf.FieldMask
+	241, // 132: google.analytics.admin.v1alpha.CreateReportingDataAnnotationRequest.reporting_data_annotation:type_name -> google.analytics.admin.v1alpha.ReportingDataAnnotation
+	241, // 133: google.analytics.admin.v1alpha.ListReportingDataAnnotationsResponse.reporting_data_annotations:type_name -> google.analytics.admin.v1alpha.ReportingDataAnnotation
+	241, // 134: google.analytics.admin.v1alpha.UpdateReportingDataAnnotationRequest.reporting_data_annotation:type_name -> google.analytics.admin.v1alpha.ReportingDataAnnotation
+	205, // 135: google.analytics.admin.v1alpha.UpdateReportingDataAnnotationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	212, // 136: google.analytics.admin.v1alpha.SubmitUserDeletionResponse.deletion_request_time:type_name -> google.protobuf.Timestamp
+	242, // 137: google.analytics.admin.v1alpha.ListSubpropertySyncConfigsResponse.subproperty_sync_configs:type_name -> google.analytics.admin.v1alpha.SubpropertySyncConfig
+	242, // 138: google.analytics.admin.v1alpha.UpdateSubpropertySyncConfigRequest.subproperty_sync_config:type_name -> google.analytics.admin.v1alpha.SubpropertySyncConfig
+	205, // 139: google.analytics.admin.v1alpha.UpdateSubpropertySyncConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	243, // 140: google.analytics.admin.v1alpha.UpdateReportingIdentitySettingsRequest.reporting_identity_settings:type_name -> google.analytics.admin.v1alpha.ReportingIdentitySettings
+	205, // 141: google.analytics.admin.v1alpha.UpdateReportingIdentitySettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,   // 142: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAccount:input_type -> google.analytics.admin.v1alpha.GetAccountRequest
+	3,   // 143: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccounts:input_type -> google.analytics.admin.v1alpha.ListAccountsRequest
+	5,   // 144: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAccount:input_type -> google.analytics.admin.v1alpha.DeleteAccountRequest
+	6,   // 145: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAccount:input_type -> google.analytics.admin.v1alpha.UpdateAccountRequest
+	7,   // 146: google.analytics.admin.v1alpha.AnalyticsAdminService.ProvisionAccountTicket:input_type -> google.analytics.admin.v1alpha.ProvisionAccountTicketRequest
+	26,  // 147: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccountSummaries:input_type -> google.analytics.admin.v1alpha.ListAccountSummariesRequest
+	9,   // 148: google.analytics.admin.v1alpha.AnalyticsAdminService.GetProperty:input_type -> google.analytics.admin.v1alpha.GetPropertyRequest
+	10,  // 149: google.analytics.admin.v1alpha.AnalyticsAdminService.ListProperties:input_type -> google.analytics.admin.v1alpha.ListPropertiesRequest
+	13,  // 150: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateProperty:input_type -> google.analytics.admin.v1alpha.CreatePropertyRequest
+	14,  // 151: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteProperty:input_type -> google.analytics.admin.v1alpha.DeletePropertyRequest
+	12,  // 152: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateProperty:input_type -> google.analytics.admin.v1alpha.UpdatePropertyRequest
+	15,  // 153: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateFirebaseLink:input_type -> google.analytics.admin.v1alpha.CreateFirebaseLinkRequest
+	16,  // 154: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteFirebaseLink:input_type -> google.analytics.admin.v1alpha.DeleteFirebaseLinkRequest
+	17,  // 155: google.analytics.admin.v1alpha.AnalyticsAdminService.ListFirebaseLinks:input_type -> google.analytics.admin.v1alpha.ListFirebaseLinksRequest
+	19,  // 156: google.analytics.admin.v1alpha.AnalyticsAdminService.GetGlobalSiteTag:input_type -> google.analytics.admin.v1alpha.GetGlobalSiteTagRequest
+	20,  // 157: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateGoogleAdsLink:input_type -> google.analytics.admin.v1alpha.CreateGoogleAdsLinkRequest
+	21,  // 158: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateGoogleAdsLink:input_type -> google.analytics.admin.v1alpha.UpdateGoogleAdsLinkRequest
+	22,  // 159: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteGoogleAdsLink:input_type -> google.analytics.admin.v1alpha.DeleteGoogleAdsLinkRequest
+	23,  // 160: google.analytics.admin.v1alpha.AnalyticsAdminService.ListGoogleAdsLinks:input_type -> google.analytics.admin.v1alpha.ListGoogleAdsLinksRequest
+	25,  // 161: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataSharingSettings:input_type -> google.analytics.admin.v1alpha.GetDataSharingSettingsRequest
+	32,  // 162: google.analytics.admin.v1alpha.AnalyticsAdminService.GetMeasurementProtocolSecret:input_type -> google.analytics.admin.v1alpha.GetMeasurementProtocolSecretRequest
+	36,  // 163: google.analytics.admin.v1alpha.AnalyticsAdminService.ListMeasurementProtocolSecrets:input_type -> google.analytics.admin.v1alpha.ListMeasurementProtocolSecretsRequest
+	33,  // 164: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateMeasurementProtocolSecret:input_type -> google.analytics.admin.v1alpha.CreateMeasurementProtocolSecretRequest
+	34,  // 165: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteMeasurementProtocolSecret:input_type -> google.analytics.admin.v1alpha.DeleteMeasurementProtocolSecretRequest
+	35,  // 166: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateMeasurementProtocolSecret:input_type -> google.analytics.admin.v1alpha.UpdateMeasurementProtocolSecretRequest
+	28,  // 167: google.analytics.admin.v1alpha.AnalyticsAdminService.AcknowledgeUserDataCollection:input_type -> google.analytics.admin.v1alpha.AcknowledgeUserDataCollectionRequest
+	38,  // 168: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSKAdNetworkConversionValueSchema:input_type -> google.analytics.admin.v1alpha.GetSKAdNetworkConversionValueSchemaRequest
+	39,  // 169: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSKAdNetworkConversionValueSchema:input_type -> google.analytics.admin.v1alpha.CreateSKAdNetworkConversionValueSchemaRequest
+	40,  // 170: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSKAdNetworkConversionValueSchema:input_type -> google.analytics.admin.v1alpha.DeleteSKAdNetworkConversionValueSchemaRequest
+	41,  // 171: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSKAdNetworkConversionValueSchema:input_type -> google.analytics.admin.v1alpha.UpdateSKAdNetworkConversionValueSchemaRequest
+	42,  // 172: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSKAdNetworkConversionValueSchemas:input_type -> google.analytics.admin.v1alpha.ListSKAdNetworkConversionValueSchemasRequest
+	30,  // 173: google.analytics.admin.v1alpha.AnalyticsAdminService.SearchChangeHistoryEvents:input_type -> google.analytics.admin.v1alpha.SearchChangeHistoryEventsRequest
+	44,  // 174: google.analytics.admin.v1alpha.AnalyticsAdminService.GetGoogleSignalsSettings:input_type -> google.analytics.admin.v1alpha.GetGoogleSignalsSettingsRequest
+	45,  // 175: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateGoogleSignalsSettings:input_type -> google.analytics.admin.v1alpha.UpdateGoogleSignalsSettingsRequest
+	46,  // 176: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateConversionEvent:input_type -> google.analytics.admin.v1alpha.CreateConversionEventRequest
+	47,  // 177: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateConversionEvent:input_type -> google.analytics.admin.v1alpha.UpdateConversionEventRequest
+	48,  // 178: google.analytics.admin.v1alpha.AnalyticsAdminService.GetConversionEvent:input_type -> google.analytics.admin.v1alpha.GetConversionEventRequest
+	49,  // 179: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteConversionEvent:input_type -> google.analytics.admin.v1alpha.DeleteConversionEventRequest
+	50,  // 180: google.analytics.admin.v1alpha.AnalyticsAdminService.ListConversionEvents:input_type -> google.analytics.admin.v1alpha.ListConversionEventsRequest
+	52,  // 181: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateKeyEvent:input_type -> google.analytics.admin.v1alpha.CreateKeyEventRequest
+	53,  // 182: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateKeyEvent:input_type -> google.analytics.admin.v1alpha.UpdateKeyEventRequest
+	54,  // 183: google.analytics.admin.v1alpha.AnalyticsAdminService.GetKeyEvent:input_type -> google.analytics.admin.v1alpha.GetKeyEventRequest
+	55,  // 184: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteKeyEvent:input_type -> google.analytics.admin.v1alpha.DeleteKeyEventRequest
+	56,  // 185: google.analytics.admin.v1alpha.AnalyticsAdminService.ListKeyEvents:input_type -> google.analytics.admin.v1alpha.ListKeyEventsRequest
+	58,  // 186: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDisplayVideo360AdvertiserLink:input_type -> google.analytics.admin.v1alpha.GetDisplayVideo360AdvertiserLinkRequest
+	59,  // 187: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDisplayVideo360AdvertiserLinks:input_type -> google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinksRequest
+	61,  // 188: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDisplayVideo360AdvertiserLink:input_type -> google.analytics.admin.v1alpha.CreateDisplayVideo360AdvertiserLinkRequest
+	62,  // 189: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDisplayVideo360AdvertiserLink:input_type -> google.analytics.admin.v1alpha.DeleteDisplayVideo360AdvertiserLinkRequest
+	63,  // 190: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDisplayVideo360AdvertiserLink:input_type -> google.analytics.admin.v1alpha.UpdateDisplayVideo360AdvertiserLinkRequest
+	64,  // 191: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.GetDisplayVideo360AdvertiserLinkProposalRequest
+	65,  // 192: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDisplayVideo360AdvertiserLinkProposals:input_type -> google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinkProposalsRequest
+	67,  // 193: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.CreateDisplayVideo360AdvertiserLinkProposalRequest
+	68,  // 194: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.DeleteDisplayVideo360AdvertiserLinkProposalRequest
+	69,  // 195: google.analytics.admin.v1alpha.AnalyticsAdminService.ApproveDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.ApproveDisplayVideo360AdvertiserLinkProposalRequest
+	71,  // 196: google.analytics.admin.v1alpha.AnalyticsAdminService.CancelDisplayVideo360AdvertiserLinkProposal:input_type -> google.analytics.admin.v1alpha.CancelDisplayVideo360AdvertiserLinkProposalRequest
+	78,  // 197: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCustomDimension:input_type -> google.analytics.admin.v1alpha.CreateCustomDimensionRequest
+	79,  // 198: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCustomDimension:input_type -> google.analytics.admin.v1alpha.UpdateCustomDimensionRequest
+	80,  // 199: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCustomDimensions:input_type -> google.analytics.admin.v1alpha.ListCustomDimensionsRequest
+	82,  // 200: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveCustomDimension:input_type -> google.analytics.admin.v1alpha.ArchiveCustomDimensionRequest
+	83,  // 201: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCustomDimension:input_type -> google.analytics.admin.v1alpha.GetCustomDimensionRequest
+	84,  // 202: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCustomMetric:input_type -> google.analytics.admin.v1alpha.CreateCustomMetricRequest
+	85,  // 203: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCustomMetric:input_type -> google.analytics.admin.v1alpha.UpdateCustomMetricRequest
+	86,  // 204: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCustomMetrics:input_type -> google.analytics.admin.v1alpha.ListCustomMetricsRequest
+	88,  // 205: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveCustomMetric:input_type -> google.analytics.admin.v1alpha.ArchiveCustomMetricRequest
+	89,  // 206: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCustomMetric:input_type -> google.analytics.admin.v1alpha.GetCustomMetricRequest
+	96,  // 207: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataRetentionSettings:input_type -> google.analytics.admin.v1alpha.GetDataRetentionSettingsRequest
+	97,  // 208: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataRetentionSettings:input_type -> google.analytics.admin.v1alpha.UpdateDataRetentionSettingsRequest
+	98,  // 209: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDataStream:input_type -> google.analytics.admin.v1alpha.CreateDataStreamRequest
+	99,  // 210: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDataStream:input_type -> google.analytics.admin.v1alpha.DeleteDataStreamRequest
+	100, // 211: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataStream:input_type -> google.analytics.admin.v1alpha.UpdateDataStreamRequest
+	101, // 212: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDataStreams:input_type -> google.analytics.admin.v1alpha.ListDataStreamsRequest
+	103, // 213: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataStream:input_type -> google.analytics.admin.v1alpha.GetDataStreamRequest
+	104, // 214: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAudience:input_type -> google.analytics.admin.v1alpha.GetAudienceRequest
+	105, // 215: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAudiences:input_type -> google.analytics.admin.v1alpha.ListAudiencesRequest
+	107, // 216: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAudience:input_type -> google.analytics.admin.v1alpha.CreateAudienceRequest
+	108, // 217: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAudience:input_type -> google.analytics.admin.v1alpha.UpdateAudienceRequest
+	109, // 218: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveAudience:input_type -> google.analytics.admin.v1alpha.ArchiveAudienceRequest
+	72,  // 219: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSearchAds360Link:input_type -> google.analytics.admin.v1alpha.GetSearchAds360LinkRequest
+	73,  // 220: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSearchAds360Links:input_type -> google.analytics.admin.v1alpha.ListSearchAds360LinksRequest
+	75,  // 221: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSearchAds360Link:input_type -> google.analytics.admin.v1alpha.CreateSearchAds360LinkRequest
+	76,  // 222: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSearchAds360Link:input_type -> google.analytics.admin.v1alpha.DeleteSearchAds360LinkRequest
+	77,  // 223: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSearchAds360Link:input_type -> google.analytics.admin.v1alpha.UpdateSearchAds360LinkRequest
+	110, // 224: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAttributionSettings:input_type -> google.analytics.admin.v1alpha.GetAttributionSettingsRequest
+	111, // 225: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAttributionSettings:input_type -> google.analytics.admin.v1alpha.UpdateAttributionSettingsRequest
+	0,   // 226: google.analytics.admin.v1alpha.AnalyticsAdminService.RunAccessReport:input_type -> google.analytics.admin.v1alpha.RunAccessReportRequest
+	117, // 227: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAccessBinding:input_type -> google.analytics.admin.v1alpha.CreateAccessBindingRequest
+	112, // 228: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAccessBinding:input_type -> google.analytics.admin.v1alpha.GetAccessBindingRequest
+	120, // 229: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAccessBinding:input_type -> google.analytics.admin.v1alpha.UpdateAccessBindingRequest
+	123, // 230: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAccessBinding:input_type -> google.analytics.admin.v1alpha.DeleteAccessBindingRequest
+	115, // 231: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccessBindings:input_type -> google.analytics.admin.v1alpha.ListAccessBindingsRequest
+	118, // 232: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchCreateAccessBindings:input_type -> google.analytics.admin.v1alpha.BatchCreateAccessBindingsRequest
+	113, // 233: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchGetAccessBindings:input_type -> google.analytics.admin.v1alpha.BatchGetAccessBindingsRequest
+	121, // 234: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchUpdateAccessBindings:input_type -> google.analytics.admin.v1alpha.BatchUpdateAccessBindingsRequest
+	124, // 235: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchDeleteAccessBindings:input_type -> google.analytics.admin.v1alpha.BatchDeleteAccessBindingsRequest
+	128, // 236: google.analytics.admin.v1alpha.AnalyticsAdminService.GetExpandedDataSet:input_type -> google.analytics.admin.v1alpha.GetExpandedDataSetRequest
+	129, // 237: google.analytics.admin.v1alpha.AnalyticsAdminService.ListExpandedDataSets:input_type -> google.analytics.admin.v1alpha.ListExpandedDataSetsRequest
+	125, // 238: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateExpandedDataSet:input_type -> google.analytics.admin.v1alpha.CreateExpandedDataSetRequest
+	126, // 239: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateExpandedDataSet:input_type -> google.analytics.admin.v1alpha.UpdateExpandedDataSetRequest
+	127, // 240: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteExpandedDataSet:input_type -> google.analytics.admin.v1alpha.DeleteExpandedDataSetRequest
+	134, // 241: google.analytics.admin.v1alpha.AnalyticsAdminService.GetChannelGroup:input_type -> google.analytics.admin.v1alpha.GetChannelGroupRequest
+	135, // 242: google.analytics.admin.v1alpha.AnalyticsAdminService.ListChannelGroups:input_type -> google.analytics.admin.v1alpha.ListChannelGroupsRequest
+	131, // 243: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateChannelGroup:input_type -> google.analytics.admin.v1alpha.CreateChannelGroupRequest
+	132, // 244: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateChannelGroup:input_type -> google.analytics.admin.v1alpha.UpdateChannelGroupRequest
+	133, // 245: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteChannelGroup:input_type -> google.analytics.admin.v1alpha.DeleteChannelGroupRequest
+	137, // 246: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateBigQueryLink:input_type -> google.analytics.admin.v1alpha.CreateBigQueryLinkRequest
+	138, // 247: google.analytics.admin.v1alpha.AnalyticsAdminService.GetBigQueryLink:input_type -> google.analytics.admin.v1alpha.GetBigQueryLinkRequest
+	139, // 248: google.analytics.admin.v1alpha.AnalyticsAdminService.ListBigQueryLinks:input_type -> google.analytics.admin.v1alpha.ListBigQueryLinksRequest
+	142, // 249: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteBigQueryLink:input_type -> google.analytics.admin.v1alpha.DeleteBigQueryLinkRequest
+	141, // 250: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateBigQueryLink:input_type -> google.analytics.admin.v1alpha.UpdateBigQueryLinkRequest
+	143, // 251: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEnhancedMeasurementSettings:input_type -> google.analytics.admin.v1alpha.GetEnhancedMeasurementSettingsRequest
+	144, // 252: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEnhancedMeasurementSettings:input_type -> google.analytics.admin.v1alpha.UpdateEnhancedMeasurementSettingsRequest
+	148, // 253: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAdSenseLink:input_type -> google.analytics.admin.v1alpha.GetAdSenseLinkRequest
+	147, // 254: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAdSenseLink:input_type -> google.analytics.admin.v1alpha.CreateAdSenseLinkRequest
+	149, // 255: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAdSenseLink:input_type -> google.analytics.admin.v1alpha.DeleteAdSenseLinkRequest
+	150, // 256: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAdSenseLinks:input_type -> google.analytics.admin.v1alpha.ListAdSenseLinksRequest
+	155, // 257: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEventCreateRule:input_type -> google.analytics.admin.v1alpha.GetEventCreateRuleRequest
+	156, // 258: google.analytics.admin.v1alpha.AnalyticsAdminService.ListEventCreateRules:input_type -> google.analytics.admin.v1alpha.ListEventCreateRulesRequest
+	152, // 259: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateEventCreateRule:input_type -> google.analytics.admin.v1alpha.CreateEventCreateRuleRequest
+	153, // 260: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEventCreateRule:input_type -> google.analytics.admin.v1alpha.UpdateEventCreateRuleRequest
+	154, // 261: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteEventCreateRule:input_type -> google.analytics.admin.v1alpha.DeleteEventCreateRuleRequest
+	161, // 262: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEventEditRule:input_type -> google.analytics.admin.v1alpha.GetEventEditRuleRequest
+	162, // 263: google.analytics.admin.v1alpha.AnalyticsAdminService.ListEventEditRules:input_type -> google.analytics.admin.v1alpha.ListEventEditRulesRequest
+	158, // 264: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateEventEditRule:input_type -> google.analytics.admin.v1alpha.CreateEventEditRuleRequest
+	159, // 265: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEventEditRule:input_type -> google.analytics.admin.v1alpha.UpdateEventEditRuleRequest
+	160, // 266: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteEventEditRule:input_type -> google.analytics.admin.v1alpha.DeleteEventEditRuleRequest
+	164, // 267: google.analytics.admin.v1alpha.AnalyticsAdminService.ReorderEventEditRules:input_type -> google.analytics.admin.v1alpha.ReorderEventEditRulesRequest
+	146, // 268: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataRedactionSettings:input_type -> google.analytics.admin.v1alpha.UpdateDataRedactionSettingsRequest
+	145, // 269: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataRedactionSettings:input_type -> google.analytics.admin.v1alpha.GetDataRedactionSettingsRequest
+	95,  // 270: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCalculatedMetric:input_type -> google.analytics.admin.v1alpha.GetCalculatedMetricRequest
+	90,  // 271: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCalculatedMetric:input_type -> google.analytics.admin.v1alpha.CreateCalculatedMetricRequest
+	93,  // 272: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCalculatedMetrics:input_type -> google.analytics.admin.v1alpha.ListCalculatedMetricsRequest
+	91,  // 273: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCalculatedMetric:input_type -> google.analytics.admin.v1alpha.UpdateCalculatedMetricRequest
+	92,  // 274: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteCalculatedMetric:input_type -> google.analytics.admin.v1alpha.DeleteCalculatedMetricRequest
+	165, // 275: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateRollupProperty:input_type -> google.analytics.admin.v1alpha.CreateRollupPropertyRequest
+	167, // 276: google.analytics.admin.v1alpha.AnalyticsAdminService.GetRollupPropertySourceLink:input_type -> google.analytics.admin.v1alpha.GetRollupPropertySourceLinkRequest
+	168, // 277: google.analytics.admin.v1alpha.AnalyticsAdminService.ListRollupPropertySourceLinks:input_type -> google.analytics.admin.v1alpha.ListRollupPropertySourceLinksRequest
+	170, // 278: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateRollupPropertySourceLink:input_type -> google.analytics.admin.v1alpha.CreateRollupPropertySourceLinkRequest
+	171, // 279: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteRollupPropertySourceLink:input_type -> google.analytics.admin.v1alpha.DeleteRollupPropertySourceLinkRequest
+	172, // 280: google.analytics.admin.v1alpha.AnalyticsAdminService.ProvisionSubproperty:input_type -> google.analytics.admin.v1alpha.ProvisionSubpropertyRequest
+	174, // 281: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSubpropertyEventFilter:input_type -> google.analytics.admin.v1alpha.CreateSubpropertyEventFilterRequest
+	175, // 282: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSubpropertyEventFilter:input_type -> google.analytics.admin.v1alpha.GetSubpropertyEventFilterRequest
+	176, // 283: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSubpropertyEventFilters:input_type -> google.analytics.admin.v1alpha.ListSubpropertyEventFiltersRequest
+	178, // 284: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSubpropertyEventFilter:input_type -> google.analytics.admin.v1alpha.UpdateSubpropertyEventFilterRequest
+	179, // 285: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSubpropertyEventFilter:input_type -> google.analytics.admin.v1alpha.DeleteSubpropertyEventFilterRequest
+	180, // 286: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateReportingDataAnnotation:input_type -> google.analytics.admin.v1alpha.CreateReportingDataAnnotationRequest
+	181, // 287: google.analytics.admin.v1alpha.AnalyticsAdminService.GetReportingDataAnnotation:input_type -> google.analytics.admin.v1alpha.GetReportingDataAnnotationRequest
+	182, // 288: google.analytics.admin.v1alpha.AnalyticsAdminService.ListReportingDataAnnotations:input_type -> google.analytics.admin.v1alpha.ListReportingDataAnnotationsRequest
+	184, // 289: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateReportingDataAnnotation:input_type -> google.analytics.admin.v1alpha.UpdateReportingDataAnnotationRequest
+	185, // 290: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteReportingDataAnnotation:input_type -> google.analytics.admin.v1alpha.DeleteReportingDataAnnotationRequest
+	186, // 291: google.analytics.admin.v1alpha.AnalyticsAdminService.SubmitUserDeletion:input_type -> google.analytics.admin.v1alpha.SubmitUserDeletionRequest
+	189, // 292: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSubpropertySyncConfigs:input_type -> google.analytics.admin.v1alpha.ListSubpropertySyncConfigsRequest
+	191, // 293: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSubpropertySyncConfig:input_type -> google.analytics.admin.v1alpha.UpdateSubpropertySyncConfigRequest
+	188, // 294: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSubpropertySyncConfig:input_type -> google.analytics.admin.v1alpha.GetSubpropertySyncConfigRequest
+	192, // 295: google.analytics.admin.v1alpha.AnalyticsAdminService.GetReportingIdentitySettings:input_type -> google.analytics.admin.v1alpha.GetReportingIdentitySettingsRequest
+	193, // 296: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateReportingIdentitySettings:input_type -> google.analytics.admin.v1alpha.UpdateReportingIdentitySettingsRequest
+	194, // 297: google.analytics.admin.v1alpha.AnalyticsAdminService.GetUserProvidedDataSettings:input_type -> google.analytics.admin.v1alpha.GetUserProvidedDataSettingsRequest
+	204, // 298: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAccount:output_type -> google.analytics.admin.v1alpha.Account
+	4,   // 299: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccounts:output_type -> google.analytics.admin.v1alpha.ListAccountsResponse
+	244, // 300: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAccount:output_type -> google.protobuf.Empty
+	204, // 301: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAccount:output_type -> google.analytics.admin.v1alpha.Account
+	8,   // 302: google.analytics.admin.v1alpha.AnalyticsAdminService.ProvisionAccountTicket:output_type -> google.analytics.admin.v1alpha.ProvisionAccountTicketResponse
+	27,  // 303: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccountSummaries:output_type -> google.analytics.admin.v1alpha.ListAccountSummariesResponse
+	206, // 304: google.analytics.admin.v1alpha.AnalyticsAdminService.GetProperty:output_type -> google.analytics.admin.v1alpha.Property
+	11,  // 305: google.analytics.admin.v1alpha.AnalyticsAdminService.ListProperties:output_type -> google.analytics.admin.v1alpha.ListPropertiesResponse
+	206, // 306: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateProperty:output_type -> google.analytics.admin.v1alpha.Property
+	206, // 307: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteProperty:output_type -> google.analytics.admin.v1alpha.Property
+	206, // 308: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateProperty:output_type -> google.analytics.admin.v1alpha.Property
+	207, // 309: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateFirebaseLink:output_type -> google.analytics.admin.v1alpha.FirebaseLink
+	244, // 310: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteFirebaseLink:output_type -> google.protobuf.Empty
+	18,  // 311: google.analytics.admin.v1alpha.AnalyticsAdminService.ListFirebaseLinks:output_type -> google.analytics.admin.v1alpha.ListFirebaseLinksResponse
+	245, // 312: google.analytics.admin.v1alpha.AnalyticsAdminService.GetGlobalSiteTag:output_type -> google.analytics.admin.v1alpha.GlobalSiteTag
+	208, // 313: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateGoogleAdsLink:output_type -> google.analytics.admin.v1alpha.GoogleAdsLink
+	208, // 314: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateGoogleAdsLink:output_type -> google.analytics.admin.v1alpha.GoogleAdsLink
+	244, // 315: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteGoogleAdsLink:output_type -> google.protobuf.Empty
+	24,  // 316: google.analytics.admin.v1alpha.AnalyticsAdminService.ListGoogleAdsLinks:output_type -> google.analytics.admin.v1alpha.ListGoogleAdsLinksResponse
+	246, // 317: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataSharingSettings:output_type -> google.analytics.admin.v1alpha.DataSharingSettings
+	214, // 318: google.analytics.admin.v1alpha.AnalyticsAdminService.GetMeasurementProtocolSecret:output_type -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
+	37,  // 319: google.analytics.admin.v1alpha.AnalyticsAdminService.ListMeasurementProtocolSecrets:output_type -> google.analytics.admin.v1alpha.ListMeasurementProtocolSecretsResponse
+	214, // 320: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateMeasurementProtocolSecret:output_type -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
+	244, // 321: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteMeasurementProtocolSecret:output_type -> google.protobuf.Empty
+	214, // 322: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateMeasurementProtocolSecret:output_type -> google.analytics.admin.v1alpha.MeasurementProtocolSecret
+	29,  // 323: google.analytics.admin.v1alpha.AnalyticsAdminService.AcknowledgeUserDataCollection:output_type -> google.analytics.admin.v1alpha.AcknowledgeUserDataCollectionResponse
+	215, // 324: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSKAdNetworkConversionValueSchema:output_type -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
+	215, // 325: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSKAdNetworkConversionValueSchema:output_type -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
+	244, // 326: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSKAdNetworkConversionValueSchema:output_type -> google.protobuf.Empty
+	215, // 327: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSKAdNetworkConversionValueSchema:output_type -> google.analytics.admin.v1alpha.SKAdNetworkConversionValueSchema
+	43,  // 328: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSKAdNetworkConversionValueSchemas:output_type -> google.analytics.admin.v1alpha.ListSKAdNetworkConversionValueSchemasResponse
+	31,  // 329: google.analytics.admin.v1alpha.AnalyticsAdminService.SearchChangeHistoryEvents:output_type -> google.analytics.admin.v1alpha.SearchChangeHistoryEventsResponse
+	216, // 330: google.analytics.admin.v1alpha.AnalyticsAdminService.GetGoogleSignalsSettings:output_type -> google.analytics.admin.v1alpha.GoogleSignalsSettings
+	216, // 331: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateGoogleSignalsSettings:output_type -> google.analytics.admin.v1alpha.GoogleSignalsSettings
+	217, // 332: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateConversionEvent:output_type -> google.analytics.admin.v1alpha.ConversionEvent
+	217, // 333: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateConversionEvent:output_type -> google.analytics.admin.v1alpha.ConversionEvent
+	217, // 334: google.analytics.admin.v1alpha.AnalyticsAdminService.GetConversionEvent:output_type -> google.analytics.admin.v1alpha.ConversionEvent
+	244, // 335: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteConversionEvent:output_type -> google.protobuf.Empty
+	51,  // 336: google.analytics.admin.v1alpha.AnalyticsAdminService.ListConversionEvents:output_type -> google.analytics.admin.v1alpha.ListConversionEventsResponse
+	218, // 337: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateKeyEvent:output_type -> google.analytics.admin.v1alpha.KeyEvent
+	218, // 338: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateKeyEvent:output_type -> google.analytics.admin.v1alpha.KeyEvent
+	218, // 339: google.analytics.admin.v1alpha.AnalyticsAdminService.GetKeyEvent:output_type -> google.analytics.admin.v1alpha.KeyEvent
+	244, // 340: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteKeyEvent:output_type -> google.protobuf.Empty
+	57,  // 341: google.analytics.admin.v1alpha.AnalyticsAdminService.ListKeyEvents:output_type -> google.analytics.admin.v1alpha.ListKeyEventsResponse
+	219, // 342: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDisplayVideo360AdvertiserLink:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
+	60,  // 343: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDisplayVideo360AdvertiserLinks:output_type -> google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinksResponse
+	219, // 344: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDisplayVideo360AdvertiserLink:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
+	244, // 345: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDisplayVideo360AdvertiserLink:output_type -> google.protobuf.Empty
+	219, // 346: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDisplayVideo360AdvertiserLink:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLink
+	220, // 347: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDisplayVideo360AdvertiserLinkProposal:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
+	66,  // 348: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDisplayVideo360AdvertiserLinkProposals:output_type -> google.analytics.admin.v1alpha.ListDisplayVideo360AdvertiserLinkProposalsResponse
+	220, // 349: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDisplayVideo360AdvertiserLinkProposal:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
+	244, // 350: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDisplayVideo360AdvertiserLinkProposal:output_type -> google.protobuf.Empty
+	70,  // 351: google.analytics.admin.v1alpha.AnalyticsAdminService.ApproveDisplayVideo360AdvertiserLinkProposal:output_type -> google.analytics.admin.v1alpha.ApproveDisplayVideo360AdvertiserLinkProposalResponse
+	220, // 352: google.analytics.admin.v1alpha.AnalyticsAdminService.CancelDisplayVideo360AdvertiserLinkProposal:output_type -> google.analytics.admin.v1alpha.DisplayVideo360AdvertiserLinkProposal
+	222, // 353: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCustomDimension:output_type -> google.analytics.admin.v1alpha.CustomDimension
+	222, // 354: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCustomDimension:output_type -> google.analytics.admin.v1alpha.CustomDimension
+	81,  // 355: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCustomDimensions:output_type -> google.analytics.admin.v1alpha.ListCustomDimensionsResponse
+	244, // 356: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveCustomDimension:output_type -> google.protobuf.Empty
+	222, // 357: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCustomDimension:output_type -> google.analytics.admin.v1alpha.CustomDimension
+	223, // 358: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCustomMetric:output_type -> google.analytics.admin.v1alpha.CustomMetric
+	223, // 359: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCustomMetric:output_type -> google.analytics.admin.v1alpha.CustomMetric
+	87,  // 360: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCustomMetrics:output_type -> google.analytics.admin.v1alpha.ListCustomMetricsResponse
+	244, // 361: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveCustomMetric:output_type -> google.protobuf.Empty
+	223, // 362: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCustomMetric:output_type -> google.analytics.admin.v1alpha.CustomMetric
+	225, // 363: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataRetentionSettings:output_type -> google.analytics.admin.v1alpha.DataRetentionSettings
+	225, // 364: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataRetentionSettings:output_type -> google.analytics.admin.v1alpha.DataRetentionSettings
+	226, // 365: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateDataStream:output_type -> google.analytics.admin.v1alpha.DataStream
+	244, // 366: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteDataStream:output_type -> google.protobuf.Empty
+	226, // 367: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataStream:output_type -> google.analytics.admin.v1alpha.DataStream
+	102, // 368: google.analytics.admin.v1alpha.AnalyticsAdminService.ListDataStreams:output_type -> google.analytics.admin.v1alpha.ListDataStreamsResponse
+	226, // 369: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataStream:output_type -> google.analytics.admin.v1alpha.DataStream
+	227, // 370: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAudience:output_type -> google.analytics.admin.v1alpha.Audience
+	106, // 371: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAudiences:output_type -> google.analytics.admin.v1alpha.ListAudiencesResponse
+	227, // 372: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAudience:output_type -> google.analytics.admin.v1alpha.Audience
+	227, // 373: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAudience:output_type -> google.analytics.admin.v1alpha.Audience
+	244, // 374: google.analytics.admin.v1alpha.AnalyticsAdminService.ArchiveAudience:output_type -> google.protobuf.Empty
+	221, // 375: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSearchAds360Link:output_type -> google.analytics.admin.v1alpha.SearchAds360Link
+	74,  // 376: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSearchAds360Links:output_type -> google.analytics.admin.v1alpha.ListSearchAds360LinksResponse
+	221, // 377: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSearchAds360Link:output_type -> google.analytics.admin.v1alpha.SearchAds360Link
+	244, // 378: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSearchAds360Link:output_type -> google.protobuf.Empty
+	221, // 379: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSearchAds360Link:output_type -> google.analytics.admin.v1alpha.SearchAds360Link
+	228, // 380: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAttributionSettings:output_type -> google.analytics.admin.v1alpha.AttributionSettings
+	228, // 381: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAttributionSettings:output_type -> google.analytics.admin.v1alpha.AttributionSettings
+	1,   // 382: google.analytics.admin.v1alpha.AnalyticsAdminService.RunAccessReport:output_type -> google.analytics.admin.v1alpha.RunAccessReportResponse
+	229, // 383: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAccessBinding:output_type -> google.analytics.admin.v1alpha.AccessBinding
+	229, // 384: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAccessBinding:output_type -> google.analytics.admin.v1alpha.AccessBinding
+	229, // 385: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateAccessBinding:output_type -> google.analytics.admin.v1alpha.AccessBinding
+	244, // 386: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAccessBinding:output_type -> google.protobuf.Empty
+	116, // 387: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAccessBindings:output_type -> google.analytics.admin.v1alpha.ListAccessBindingsResponse
+	119, // 388: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchCreateAccessBindings:output_type -> google.analytics.admin.v1alpha.BatchCreateAccessBindingsResponse
+	114, // 389: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchGetAccessBindings:output_type -> google.analytics.admin.v1alpha.BatchGetAccessBindingsResponse
+	122, // 390: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchUpdateAccessBindings:output_type -> google.analytics.admin.v1alpha.BatchUpdateAccessBindingsResponse
+	244, // 391: google.analytics.admin.v1alpha.AnalyticsAdminService.BatchDeleteAccessBindings:output_type -> google.protobuf.Empty
+	230, // 392: google.analytics.admin.v1alpha.AnalyticsAdminService.GetExpandedDataSet:output_type -> google.analytics.admin.v1alpha.ExpandedDataSet
+	130, // 393: google.analytics.admin.v1alpha.AnalyticsAdminService.ListExpandedDataSets:output_type -> google.analytics.admin.v1alpha.ListExpandedDataSetsResponse
+	230, // 394: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateExpandedDataSet:output_type -> google.analytics.admin.v1alpha.ExpandedDataSet
+	230, // 395: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateExpandedDataSet:output_type -> google.analytics.admin.v1alpha.ExpandedDataSet
+	244, // 396: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteExpandedDataSet:output_type -> google.protobuf.Empty
+	231, // 397: google.analytics.admin.v1alpha.AnalyticsAdminService.GetChannelGroup:output_type -> google.analytics.admin.v1alpha.ChannelGroup
+	136, // 398: google.analytics.admin.v1alpha.AnalyticsAdminService.ListChannelGroups:output_type -> google.analytics.admin.v1alpha.ListChannelGroupsResponse
+	231, // 399: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateChannelGroup:output_type -> google.analytics.admin.v1alpha.ChannelGroup
+	231, // 400: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateChannelGroup:output_type -> google.analytics.admin.v1alpha.ChannelGroup
+	244, // 401: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteChannelGroup:output_type -> google.protobuf.Empty
+	232, // 402: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateBigQueryLink:output_type -> google.analytics.admin.v1alpha.BigQueryLink
+	232, // 403: google.analytics.admin.v1alpha.AnalyticsAdminService.GetBigQueryLink:output_type -> google.analytics.admin.v1alpha.BigQueryLink
+	140, // 404: google.analytics.admin.v1alpha.AnalyticsAdminService.ListBigQueryLinks:output_type -> google.analytics.admin.v1alpha.ListBigQueryLinksResponse
+	244, // 405: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteBigQueryLink:output_type -> google.protobuf.Empty
+	232, // 406: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateBigQueryLink:output_type -> google.analytics.admin.v1alpha.BigQueryLink
+	233, // 407: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEnhancedMeasurementSettings:output_type -> google.analytics.admin.v1alpha.EnhancedMeasurementSettings
+	233, // 408: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEnhancedMeasurementSettings:output_type -> google.analytics.admin.v1alpha.EnhancedMeasurementSettings
+	235, // 409: google.analytics.admin.v1alpha.AnalyticsAdminService.GetAdSenseLink:output_type -> google.analytics.admin.v1alpha.AdSenseLink
+	235, // 410: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateAdSenseLink:output_type -> google.analytics.admin.v1alpha.AdSenseLink
+	244, // 411: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteAdSenseLink:output_type -> google.protobuf.Empty
+	151, // 412: google.analytics.admin.v1alpha.AnalyticsAdminService.ListAdSenseLinks:output_type -> google.analytics.admin.v1alpha.ListAdSenseLinksResponse
+	236, // 413: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEventCreateRule:output_type -> google.analytics.admin.v1alpha.EventCreateRule
+	157, // 414: google.analytics.admin.v1alpha.AnalyticsAdminService.ListEventCreateRules:output_type -> google.analytics.admin.v1alpha.ListEventCreateRulesResponse
+	236, // 415: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateEventCreateRule:output_type -> google.analytics.admin.v1alpha.EventCreateRule
+	236, // 416: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEventCreateRule:output_type -> google.analytics.admin.v1alpha.EventCreateRule
+	244, // 417: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteEventCreateRule:output_type -> google.protobuf.Empty
+	237, // 418: google.analytics.admin.v1alpha.AnalyticsAdminService.GetEventEditRule:output_type -> google.analytics.admin.v1alpha.EventEditRule
+	163, // 419: google.analytics.admin.v1alpha.AnalyticsAdminService.ListEventEditRules:output_type -> google.analytics.admin.v1alpha.ListEventEditRulesResponse
+	237, // 420: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateEventEditRule:output_type -> google.analytics.admin.v1alpha.EventEditRule
+	237, // 421: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateEventEditRule:output_type -> google.analytics.admin.v1alpha.EventEditRule
+	244, // 422: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteEventEditRule:output_type -> google.protobuf.Empty
+	244, // 423: google.analytics.admin.v1alpha.AnalyticsAdminService.ReorderEventEditRules:output_type -> google.protobuf.Empty
+	234, // 424: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateDataRedactionSettings:output_type -> google.analytics.admin.v1alpha.DataRedactionSettings
+	234, // 425: google.analytics.admin.v1alpha.AnalyticsAdminService.GetDataRedactionSettings:output_type -> google.analytics.admin.v1alpha.DataRedactionSettings
+	224, // 426: google.analytics.admin.v1alpha.AnalyticsAdminService.GetCalculatedMetric:output_type -> google.analytics.admin.v1alpha.CalculatedMetric
+	224, // 427: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateCalculatedMetric:output_type -> google.analytics.admin.v1alpha.CalculatedMetric
+	94,  // 428: google.analytics.admin.v1alpha.AnalyticsAdminService.ListCalculatedMetrics:output_type -> google.analytics.admin.v1alpha.ListCalculatedMetricsResponse
+	224, // 429: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateCalculatedMetric:output_type -> google.analytics.admin.v1alpha.CalculatedMetric
+	244, // 430: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteCalculatedMetric:output_type -> google.protobuf.Empty
+	166, // 431: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateRollupProperty:output_type -> google.analytics.admin.v1alpha.CreateRollupPropertyResponse
+	238, // 432: google.analytics.admin.v1alpha.AnalyticsAdminService.GetRollupPropertySourceLink:output_type -> google.analytics.admin.v1alpha.RollupPropertySourceLink
+	169, // 433: google.analytics.admin.v1alpha.AnalyticsAdminService.ListRollupPropertySourceLinks:output_type -> google.analytics.admin.v1alpha.ListRollupPropertySourceLinksResponse
+	238, // 434: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateRollupPropertySourceLink:output_type -> google.analytics.admin.v1alpha.RollupPropertySourceLink
+	244, // 435: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteRollupPropertySourceLink:output_type -> google.protobuf.Empty
+	173, // 436: google.analytics.admin.v1alpha.AnalyticsAdminService.ProvisionSubproperty:output_type -> google.analytics.admin.v1alpha.ProvisionSubpropertyResponse
+	239, // 437: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateSubpropertyEventFilter:output_type -> google.analytics.admin.v1alpha.SubpropertyEventFilter
+	239, // 438: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSubpropertyEventFilter:output_type -> google.analytics.admin.v1alpha.SubpropertyEventFilter
+	177, // 439: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSubpropertyEventFilters:output_type -> google.analytics.admin.v1alpha.ListSubpropertyEventFiltersResponse
+	239, // 440: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSubpropertyEventFilter:output_type -> google.analytics.admin.v1alpha.SubpropertyEventFilter
+	244, // 441: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteSubpropertyEventFilter:output_type -> google.protobuf.Empty
+	241, // 442: google.analytics.admin.v1alpha.AnalyticsAdminService.CreateReportingDataAnnotation:output_type -> google.analytics.admin.v1alpha.ReportingDataAnnotation
+	241, // 443: google.analytics.admin.v1alpha.AnalyticsAdminService.GetReportingDataAnnotation:output_type -> google.analytics.admin.v1alpha.ReportingDataAnnotation
+	183, // 444: google.analytics.admin.v1alpha.AnalyticsAdminService.ListReportingDataAnnotations:output_type -> google.analytics.admin.v1alpha.ListReportingDataAnnotationsResponse
+	241, // 445: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateReportingDataAnnotation:output_type -> google.analytics.admin.v1alpha.ReportingDataAnnotation
+	244, // 446: google.analytics.admin.v1alpha.AnalyticsAdminService.DeleteReportingDataAnnotation:output_type -> google.protobuf.Empty
+	187, // 447: google.analytics.admin.v1alpha.AnalyticsAdminService.SubmitUserDeletion:output_type -> google.analytics.admin.v1alpha.SubmitUserDeletionResponse
+	190, // 448: google.analytics.admin.v1alpha.AnalyticsAdminService.ListSubpropertySyncConfigs:output_type -> google.analytics.admin.v1alpha.ListSubpropertySyncConfigsResponse
+	242, // 449: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateSubpropertySyncConfig:output_type -> google.analytics.admin.v1alpha.SubpropertySyncConfig
+	242, // 450: google.analytics.admin.v1alpha.AnalyticsAdminService.GetSubpropertySyncConfig:output_type -> google.analytics.admin.v1alpha.SubpropertySyncConfig
+	243, // 451: google.analytics.admin.v1alpha.AnalyticsAdminService.GetReportingIdentitySettings:output_type -> google.analytics.admin.v1alpha.ReportingIdentitySettings
+	243, // 452: google.analytics.admin.v1alpha.AnalyticsAdminService.UpdateReportingIdentitySettings:output_type -> google.analytics.admin.v1alpha.ReportingIdentitySettings
+	247, // 453: google.analytics.admin.v1alpha.AnalyticsAdminService.GetUserProvidedDataSettings:output_type -> google.analytics.admin.v1alpha.UserProvidedDataSettings
+	298, // [298:454] is the sub-list for method output_type
+	142, // [142:298] is the sub-list for method input_type
+	142, // [142:142] is the sub-list for extension type_name
+	142, // [142:142] is the sub-list for extension extendee
+	0,   // [0:142] is the sub-list for field type_name
 }
 
 func init() { file_google_analytics_admin_v1alpha_analytics_admin_proto_init() }
@@ -12871,7 +12941,7 @@ func file_google_analytics_admin_v1alpha_analytics_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDesc), len(file_google_analytics_admin_v1alpha_analytics_admin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   194,
+			NumMessages:   195,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

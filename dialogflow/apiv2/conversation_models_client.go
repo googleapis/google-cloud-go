@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -351,7 +352,7 @@ type ConversationModelsClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *ConversationModelsClient) Close() error {
 	return c.internalClient.Close()
@@ -502,14 +503,13 @@ func (c *ConversationModelsClient) GetLocation(ctx context.Context, req *locatio
 // ListLocations lists information about the supported locations for this service.
 //
 // This method lists locations based on the resource scope provided in
-// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)] field:
-//
-//	Global locations: If name is empty, the method lists the
-//	public locations available to all projects. * Project-specific
-//	locations: If name follows the format
-//	projects/{project}, the method lists locations visible to that
-//	specific project. This includes public, private, or other
-//	project-specific locations enabled for the project.
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
 //
 // For gRPC and client library implementations, the resource name is
 // passed as the name field. For direct service calls, the resource
@@ -629,6 +629,59 @@ func NewConversationModelsClient(ctx context.Context, opts ...option.ClientOptio
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dialogflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dialogflow/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dialogflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateConversationModel = append(client.CallOptions.CreateConversationModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversationModel = append(client.CallOptions.GetConversationModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversationModels = append(client.CallOptions.ListConversationModels, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversationModel = append(client.CallOptions.DeleteConversationModel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployConversationModel = append(client.CallOptions.DeployConversationModel, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployConversationModel = append(client.CallOptions.UndeployConversationModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversationModelEvaluation = append(client.CallOptions.GetConversationModelEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversationModelEvaluations = append(client.CallOptions.ListConversationModelEvaluations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConversationModelEvaluation = append(client.CallOptions.CreateConversationModelEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dialogflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dialogflow/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "dialogflow.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateConversationModel = append(client.CallOptions.CreateConversationModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversationModel = append(client.CallOptions.GetConversationModel, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversationModels = append(client.CallOptions.ListConversationModels, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversationModel = append(client.CallOptions.DeleteConversationModel, gax.WithClientLogging(logging))
+		client.CallOptions.DeployConversationModel = append(client.CallOptions.DeployConversationModel, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployConversationModel = append(client.CallOptions.UndeployConversationModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversationModelEvaluation = append(client.CallOptions.GetConversationModelEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversationModelEvaluations = append(client.CallOptions.ListConversationModelEvaluations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConversationModelEvaluation = append(client.CallOptions.CreateConversationModelEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -665,7 +718,7 @@ func (c *conversationModelsGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *conversationModelsGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -749,6 +802,59 @@ func NewConversationModelsRESTClient(ctx context.Context, opts ...option.ClientO
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "dialogflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dialogflow/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dialogflow.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateConversationModel = append(callOpts.CreateConversationModel, gax.WithClientTracing(tracing))
+		callOpts.GetConversationModel = append(callOpts.GetConversationModel, gax.WithClientTracing(tracing))
+		callOpts.ListConversationModels = append(callOpts.ListConversationModels, gax.WithClientTracing(tracing))
+		callOpts.DeleteConversationModel = append(callOpts.DeleteConversationModel, gax.WithClientTracing(tracing))
+		callOpts.DeployConversationModel = append(callOpts.DeployConversationModel, gax.WithClientTracing(tracing))
+		callOpts.UndeployConversationModel = append(callOpts.UndeployConversationModel, gax.WithClientTracing(tracing))
+		callOpts.GetConversationModelEvaluation = append(callOpts.GetConversationModelEvaluation, gax.WithClientTracing(tracing))
+		callOpts.ListConversationModelEvaluations = append(callOpts.ListConversationModelEvaluations, gax.WithClientTracing(tracing))
+		callOpts.CreateConversationModelEvaluation = append(callOpts.CreateConversationModelEvaluation, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "dialogflow",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/dialogflow/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "dialogflow.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateConversationModel = append(callOpts.CreateConversationModel, gax.WithClientLogging(logging))
+		callOpts.GetConversationModel = append(callOpts.GetConversationModel, gax.WithClientLogging(logging))
+		callOpts.ListConversationModels = append(callOpts.ListConversationModels, gax.WithClientLogging(logging))
+		callOpts.DeleteConversationModel = append(callOpts.DeleteConversationModel, gax.WithClientLogging(logging))
+		callOpts.DeployConversationModel = append(callOpts.DeployConversationModel, gax.WithClientLogging(logging))
+		callOpts.UndeployConversationModel = append(callOpts.UndeployConversationModel, gax.WithClientLogging(logging))
+		callOpts.GetConversationModelEvaluation = append(callOpts.GetConversationModelEvaluation, gax.WithClientLogging(logging))
+		callOpts.ListConversationModelEvaluations = append(callOpts.ListConversationModelEvaluations, gax.WithClientLogging(logging))
+		callOpts.CreateConversationModelEvaluation = append(callOpts.CreateConversationModelEvaluation, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -786,7 +892,7 @@ func (c *conversationModelsRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *conversationModelsRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -818,8 +924,12 @@ func (c *conversationModelsGRPCClient) CreateConversationModel(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.CreateConversationModelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateConversationModelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -911,8 +1021,12 @@ func (c *conversationModelsGRPCClient) DeleteConversationModel(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.DeleteConversationModelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteConversationModelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -934,8 +1048,12 @@ func (c *conversationModelsGRPCClient) DeployConversationModel(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.DeployConversationModelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeployConversationModelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -957,8 +1075,12 @@ func (c *conversationModelsGRPCClient) UndeployConversationModel(ctx context.Con
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.UndeployConversationModelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UndeployConversationModelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1037,9 +1159,6 @@ func (c *conversationModelsGRPCClient) CreateConversationModelEvaluation(ctx con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationModels/CreateConversationModelEvaluation")
 	}
@@ -1053,8 +1172,12 @@ func (c *conversationModelsGRPCClient) CreateConversationModelEvaluation(ctx con
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.CreateConversationModelEvaluationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateConversationModelEvaluationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1238,6 +1361,11 @@ func (c *conversationModelsRESTClient) CreateConversationModel(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/conversationModels", req.GetParent())
 
 	params := url.Values{}
@@ -1283,8 +1411,12 @@ func (c *conversationModelsRESTClient) CreateConversationModel(ctx context.Conte
 	}
 
 	override := fmt.Sprintf("/v2/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.CreateConversationModelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateConversationModelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1293,6 +1425,11 @@ func (c *conversationModelsRESTClient) CreateConversationModel(ctx context.Conte
 func (c *conversationModelsRESTClient) GetConversationModel(ctx context.Context, req *dialogflowpb.GetConversationModelRequest, opts ...gax.CallOption) (*dialogflowpb.ConversationModel, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
@@ -1360,6 +1497,11 @@ func (c *conversationModelsRESTClient) ListConversationModels(ctx context.Contex
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/conversationModels", req.GetParent())
@@ -1437,6 +1579,11 @@ func (c *conversationModelsRESTClient) DeleteConversationModel(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
 
 	params := url.Values{}
@@ -1482,8 +1629,12 @@ func (c *conversationModelsRESTClient) DeleteConversationModel(ctx context.Conte
 	}
 
 	override := fmt.Sprintf("/v2/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.DeleteConversationModelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteConversationModelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1511,6 +1662,11 @@ func (c *conversationModelsRESTClient) DeployConversationModel(ctx context.Conte
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:deploy", req.GetName())
@@ -1558,8 +1714,12 @@ func (c *conversationModelsRESTClient) DeployConversationModel(ctx context.Conte
 	}
 
 	override := fmt.Sprintf("/v2/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.DeployConversationModelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeployConversationModelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1588,6 +1748,11 @@ func (c *conversationModelsRESTClient) UndeployConversationModel(ctx context.Con
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:undeploy", req.GetName())
@@ -1635,8 +1800,12 @@ func (c *conversationModelsRESTClient) UndeployConversationModel(ctx context.Con
 	}
 
 	override := fmt.Sprintf("/v2/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.UndeployConversationModelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UndeployConversationModelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1645,6 +1814,11 @@ func (c *conversationModelsRESTClient) UndeployConversationModel(ctx context.Con
 func (c *conversationModelsRESTClient) GetConversationModelEvaluation(ctx context.Context, req *dialogflowpb.GetConversationModelEvaluationRequest, opts ...gax.CallOption) (*dialogflowpb.ConversationModelEvaluation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
@@ -1712,6 +1886,11 @@ func (c *conversationModelsRESTClient) ListConversationModelEvaluations(ctx cont
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/evaluations", req.GetParent())
@@ -1785,6 +1964,11 @@ func (c *conversationModelsRESTClient) CreateConversationModelEvaluation(ctx con
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v/evaluations", req.GetParent())
 
 	params := url.Values{}
@@ -1798,9 +1982,6 @@ func (c *conversationModelsRESTClient) CreateConversationModelEvaluation(ctx con
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//dialogflow.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.ConversationModels/CreateConversationModelEvaluation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/conversationModels/*}/evaluations")
@@ -1833,8 +2014,12 @@ func (c *conversationModelsRESTClient) CreateConversationModelEvaluation(ctx con
 	}
 
 	override := fmt.Sprintf("/v2/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dialogflow.CreateConversationModelEvaluationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateConversationModelEvaluationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1843,6 +2028,11 @@ func (c *conversationModelsRESTClient) CreateConversationModelEvaluation(ctx con
 func (c *conversationModelsRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
@@ -1896,14 +2086,13 @@ func (c *conversationModelsRESTClient) GetLocation(ctx context.Context, req *loc
 // ListLocations lists information about the supported locations for this service.
 //
 // This method lists locations based on the resource scope provided in
-// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)] field:
-//
-//	Global locations: If name is empty, the method lists the
-//	public locations available to all projects. * Project-specific
-//	locations: If name follows the format
-//	projects/{project}, the method lists locations visible to that
-//	specific project. This includes public, private, or other
-//	project-specific locations enabled for the project.
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
 //
 // For gRPC and client library implementations, the resource name is
 // passed as the name field. For direct service calls, the resource
@@ -1926,6 +2115,11 @@ func (c *conversationModelsRESTClient) ListLocations(ctx context.Context, req *l
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/locations", req.GetName())
@@ -1996,6 +2190,11 @@ func (c *conversationModelsRESTClient) CancelOperation(ctx context.Context, req 
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2033,6 +2232,11 @@ func (c *conversationModelsRESTClient) CancelOperation(ctx context.Context, req 
 func (c *conversationModelsRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v2/%v", req.GetName())
@@ -2100,6 +2304,11 @@ func (c *conversationModelsRESTClient) ListOperations(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v2/%v/operations", req.GetName())
@@ -2171,7 +2380,7 @@ func (c *conversationModelsRESTClient) ListOperations(ctx context.Context, req *
 // The name must be that of a previously created CreateConversationModelOperation, possibly from a different process.
 func (c *conversationModelsGRPCClient) CreateConversationModelOperation(name string) *CreateConversationModelOperation {
 	return &CreateConversationModelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.CreateConversationModelOperation"),
 	}
 }
 
@@ -2180,7 +2389,7 @@ func (c *conversationModelsGRPCClient) CreateConversationModelOperation(name str
 func (c *conversationModelsRESTClient) CreateConversationModelOperation(name string) *CreateConversationModelOperation {
 	override := fmt.Sprintf("/v2/%s", name)
 	return &CreateConversationModelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.CreateConversationModelOperation"),
 		pollPath: override,
 	}
 }
@@ -2189,7 +2398,7 @@ func (c *conversationModelsRESTClient) CreateConversationModelOperation(name str
 // The name must be that of a previously created CreateConversationModelEvaluationOperation, possibly from a different process.
 func (c *conversationModelsGRPCClient) CreateConversationModelEvaluationOperation(name string) *CreateConversationModelEvaluationOperation {
 	return &CreateConversationModelEvaluationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.CreateConversationModelEvaluationOperation"),
 	}
 }
 
@@ -2198,7 +2407,7 @@ func (c *conversationModelsGRPCClient) CreateConversationModelEvaluationOperatio
 func (c *conversationModelsRESTClient) CreateConversationModelEvaluationOperation(name string) *CreateConversationModelEvaluationOperation {
 	override := fmt.Sprintf("/v2/%s", name)
 	return &CreateConversationModelEvaluationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.CreateConversationModelEvaluationOperation"),
 		pollPath: override,
 	}
 }
@@ -2207,7 +2416,7 @@ func (c *conversationModelsRESTClient) CreateConversationModelEvaluationOperatio
 // The name must be that of a previously created DeleteConversationModelOperation, possibly from a different process.
 func (c *conversationModelsGRPCClient) DeleteConversationModelOperation(name string) *DeleteConversationModelOperation {
 	return &DeleteConversationModelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.DeleteConversationModelOperation"),
 	}
 }
 
@@ -2216,7 +2425,7 @@ func (c *conversationModelsGRPCClient) DeleteConversationModelOperation(name str
 func (c *conversationModelsRESTClient) DeleteConversationModelOperation(name string) *DeleteConversationModelOperation {
 	override := fmt.Sprintf("/v2/%s", name)
 	return &DeleteConversationModelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.DeleteConversationModelOperation"),
 		pollPath: override,
 	}
 }
@@ -2225,7 +2434,7 @@ func (c *conversationModelsRESTClient) DeleteConversationModelOperation(name str
 // The name must be that of a previously created DeployConversationModelOperation, possibly from a different process.
 func (c *conversationModelsGRPCClient) DeployConversationModelOperation(name string) *DeployConversationModelOperation {
 	return &DeployConversationModelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.DeployConversationModelOperation"),
 	}
 }
 
@@ -2234,7 +2443,7 @@ func (c *conversationModelsGRPCClient) DeployConversationModelOperation(name str
 func (c *conversationModelsRESTClient) DeployConversationModelOperation(name string) *DeployConversationModelOperation {
 	override := fmt.Sprintf("/v2/%s", name)
 	return &DeployConversationModelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.DeployConversationModelOperation"),
 		pollPath: override,
 	}
 }
@@ -2243,7 +2452,7 @@ func (c *conversationModelsRESTClient) DeployConversationModelOperation(name str
 // The name must be that of a previously created UndeployConversationModelOperation, possibly from a different process.
 func (c *conversationModelsGRPCClient) UndeployConversationModelOperation(name string) *UndeployConversationModelOperation {
 	return &UndeployConversationModelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.UndeployConversationModelOperation"),
 	}
 }
 
@@ -2252,7 +2461,7 @@ func (c *conversationModelsGRPCClient) UndeployConversationModelOperation(name s
 func (c *conversationModelsRESTClient) UndeployConversationModelOperation(name string) *UndeployConversationModelOperation {
 	override := fmt.Sprintf("/v2/%s", name)
 	return &UndeployConversationModelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dialogflow.UndeployConversationModelOperation"),
 		pollPath: override,
 	}
 }

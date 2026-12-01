@@ -896,7 +896,11 @@ type DeleteCollectionRequest struct {
 	//
 	// The request ID must be a valid UUID with the exception that zero UUID is
 	// not supported (00000000-0000-0000-0000-000000000000).
-	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	RequestId string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// Optional. If set to true, any Indexes and DataObjects from this Collection
+	// will also be deleted. (Otherwise, the request will only work if the
+	// Collection has no Indexes and DataObjects.)
+	Force         bool `protobuf:"varint,3,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -943,6 +947,13 @@ func (x *DeleteCollectionRequest) GetRequestId() string {
 		return x.RequestId
 	}
 	return ""
+}
+
+func (x *DeleteCollectionRequest) GetForce() bool {
+	if x != nil {
+		return x.Force
+	}
+	return false
 }
 
 // Message describing Index object
@@ -1895,7 +1906,15 @@ type ExportDataObjectsRequest struct {
 	// Required. The resource name of the Collection from which we want to export
 	// Data Objects. Format:
 	// `projects/{project}/locations/{location}/collections/{collection}`.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. Restricts which top-level Data Object fields appear in each
+	// exported JSONL record. If unset, every field is exported (the existing
+	// behavior). The primary use case is excluding the per-object `etag` so
+	// that the exported records can be imported into a Collection in a
+	// different region without optimistic-concurrency conflicts.
+	//
+	// Allowed field names are `id`, `data`, `vectors`, `etag`.
+	FieldFilter   *ExportDataObjectsRequest_FieldFilter `protobuf:"bytes,3,opt,name=field_filter,json=fieldFilter,proto3" json:"field_filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1951,6 +1970,13 @@ func (x *ExportDataObjectsRequest) GetName() string {
 		return x.Name
 	}
 	return ""
+}
+
+func (x *ExportDataObjectsRequest) GetFieldFilter() *ExportDataObjectsRequest_FieldFilter {
+	if x != nil {
+		return x.FieldFilter
+	}
+	return nil
 }
 
 type isExportDataObjectsRequest_Destination interface {
@@ -2281,6 +2307,146 @@ func (x *ExportDataObjectsRequest_GcsExportDestination) GetFormat() ExportDataOb
 	return ExportDataObjectsRequest_GcsExportDestination_FORMAT_UNSPECIFIED
 }
 
+// Selects which top-level Data Object fields are emitted at export time.
+type ExportDataObjectsRequest_FieldFilter struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Exactly one of `included_fields` or `excluded_fields` must be set.
+	//
+	// Types that are valid to be assigned to Selector:
+	//
+	//	*ExportDataObjectsRequest_FieldFilter_IncludedFields
+	//	*ExportDataObjectsRequest_FieldFilter_ExcludedFields
+	Selector      isExportDataObjectsRequest_FieldFilter_Selector `protobuf_oneof:"selector"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportDataObjectsRequest_FieldFilter) Reset() {
+	*x = ExportDataObjectsRequest_FieldFilter{}
+	mi := &file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportDataObjectsRequest_FieldFilter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportDataObjectsRequest_FieldFilter) ProtoMessage() {}
+
+func (x *ExportDataObjectsRequest_FieldFilter) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportDataObjectsRequest_FieldFilter.ProtoReflect.Descriptor instead.
+func (*ExportDataObjectsRequest_FieldFilter) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDescGZIP(), []int{21, 1}
+}
+
+func (x *ExportDataObjectsRequest_FieldFilter) GetSelector() isExportDataObjectsRequest_FieldFilter_Selector {
+	if x != nil {
+		return x.Selector
+	}
+	return nil
+}
+
+func (x *ExportDataObjectsRequest_FieldFilter) GetIncludedFields() *ExportDataObjectsRequest_FieldFilter_FieldList {
+	if x != nil {
+		if x, ok := x.Selector.(*ExportDataObjectsRequest_FieldFilter_IncludedFields); ok {
+			return x.IncludedFields
+		}
+	}
+	return nil
+}
+
+func (x *ExportDataObjectsRequest_FieldFilter) GetExcludedFields() *ExportDataObjectsRequest_FieldFilter_FieldList {
+	if x != nil {
+		if x, ok := x.Selector.(*ExportDataObjectsRequest_FieldFilter_ExcludedFields); ok {
+			return x.ExcludedFields
+		}
+	}
+	return nil
+}
+
+type isExportDataObjectsRequest_FieldFilter_Selector interface {
+	isExportDataObjectsRequest_FieldFilter_Selector()
+}
+
+type ExportDataObjectsRequest_FieldFilter_IncludedFields struct {
+	// Optional. Only these top-level fields will appear in each exported
+	// record.
+	IncludedFields *ExportDataObjectsRequest_FieldFilter_FieldList `protobuf:"bytes,1,opt,name=included_fields,json=includedFields,proto3,oneof"`
+}
+
+type ExportDataObjectsRequest_FieldFilter_ExcludedFields struct {
+	// Optional. Every top-level field except these will appear in each
+	// exported record.
+	ExcludedFields *ExportDataObjectsRequest_FieldFilter_FieldList `protobuf:"bytes,2,opt,name=excluded_fields,json=excludedFields,proto3,oneof"`
+}
+
+func (*ExportDataObjectsRequest_FieldFilter_IncludedFields) isExportDataObjectsRequest_FieldFilter_Selector() {
+}
+
+func (*ExportDataObjectsRequest_FieldFilter_ExcludedFields) isExportDataObjectsRequest_FieldFilter_Selector() {
+}
+
+// Wrapper for a repeated string. Wrapping in a message lets the
+// surrounding `oneof` distinguish "field set to an empty list" (which is
+// rejected as INVALID_ARGUMENT) from "field not set".
+type ExportDataObjectsRequest_FieldFilter_FieldList struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The list of top-level Data Object JSON field names. Allowed
+	// values are `id`, `data`, `vectors`, `etag`.
+	Fields        []string `protobuf:"bytes,1,rep,name=fields,proto3" json:"fields,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportDataObjectsRequest_FieldFilter_FieldList) Reset() {
+	*x = ExportDataObjectsRequest_FieldFilter_FieldList{}
+	mi := &file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportDataObjectsRequest_FieldFilter_FieldList) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportDataObjectsRequest_FieldFilter_FieldList) ProtoMessage() {}
+
+func (x *ExportDataObjectsRequest_FieldFilter_FieldList) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportDataObjectsRequest_FieldFilter_FieldList.ProtoReflect.Descriptor instead.
+func (*ExportDataObjectsRequest_FieldFilter_FieldList) Descriptor() ([]byte, []int) {
+	return file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDescGZIP(), []int{21, 1, 0}
+}
+
+func (x *ExportDataObjectsRequest_FieldFilter_FieldList) GetFields() []string {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
+}
+
 // Specification for autoscaling.
 type DedicatedInfrastructure_AutoscalingSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2300,7 +2466,7 @@ type DedicatedInfrastructure_AutoscalingSpec struct {
 
 func (x *DedicatedInfrastructure_AutoscalingSpec) Reset() {
 	*x = DedicatedInfrastructure_AutoscalingSpec{}
-	mi := &file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[31]
+	mi := &file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2312,7 +2478,7 @@ func (x *DedicatedInfrastructure_AutoscalingSpec) String() string {
 func (*DedicatedInfrastructure_AutoscalingSpec) ProtoMessage() {}
 
 func (x *DedicatedInfrastructure_AutoscalingSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[31]
+	mi := &file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2346,22 +2512,22 @@ var File_google_cloud_vectorsearch_v1_vectorsearch_service_proto protoreflect.Fi
 
 const file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDesc = "" +
 	"\n" +
-	"7google/cloud/vectorsearch/v1/vectorsearch_service.proto\x12\x1cgoogle.cloud.vectorsearch.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a)google/cloud/vectorsearch/v1/common.proto\x1a3google/cloud/vectorsearch/v1/embedding_config.proto\x1a2google/cloud/vectorsearch/v1/encryption_spec.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\x80\a\n" +
+	"7google/cloud/vectorsearch/v1/vectorsearch_service.proto\x12\x1cgoogle.cloud.vectorsearch.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a)google/cloud/vectorsearch/v1/common.proto\x1a3google/cloud/vectorsearch/v1/embedding_config.proto\x1a2google/cloud/vectorsearch/v1/encryption_spec.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\x87\a\n" +
 	"\n" +
-	"Collection\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\b \x01(\tB\x03\xe0A\x01R\vdisplayName\x12%\n" +
-	"\vdescription\x18\t \x01(\tB\x03\xe0A\x01R\vdescription\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12Q\n" +
-	"\x06labels\x18\x04 \x03(\v24.google.cloud.vectorsearch.v1.Collection.LabelsEntryB\x03\xe0A\x01R\x06labels\x12d\n" +
-	"\rvector_schema\x18\a \x03(\v2:.google.cloud.vectorsearch.v1.Collection.VectorSchemaEntryB\x03\xe0A\x01R\fvectorSchema\x12=\n" +
+	"Collection\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\b \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12&\n" +
+	"\vdescription\x18\t \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12R\n" +
+	"\x06labels\x18\x04 \x03(\v24.google.cloud.vectorsearch.v1.Collection.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12e\n" +
+	"\rvector_schema\x18\a \x03(\v2:.google.cloud.vectorsearch.v1.Collection.VectorSchemaEntryB\x04\xe2A\x01\x01R\fvectorSchema\x12>\n" +
 	"\vdata_schema\x18\n" +
-	" \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\n" +
-	"dataSchema\x12]\n" +
-	"\x0fencryption_spec\x18\v \x01(\v2,.google.cloud.vectorsearch.v1.EncryptionSpecB\x06\xe0A\x05\xe0A\x01R\x0eencryptionSpec\x1a9\n" +
+	" \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\n" +
+	"dataSchema\x12\\\n" +
+	"\x0fencryption_spec\x18\v \x01(\v2,.google.cloud.vectorsearch.v1.EncryptionSpecB\x05\xe2A\x02\x05\x01R\x0eencryptionSpec\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aj\n" +
@@ -2373,66 +2539,67 @@ const file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDesc = "" 
 	"\vVectorField\x12S\n" +
 	"\fdense_vector\x18\x03 \x01(\v2..google.cloud.vectorsearch.v1.DenseVectorFieldH\x00R\vdenseVector\x12V\n" +
 	"\rsparse_vector\x18\x04 \x01(\v2/.google.cloud.vectorsearch.v1.SparseVectorFieldH\x00R\fsparseVectorB\x14\n" +
-	"\x12vector_type_config\"\xa4\x01\n" +
+	"\x12vector_type_config\"\xa5\x01\n" +
 	"\x10DenseVectorField\x12\x1e\n" +
 	"\n" +
 	"dimensions\x18\x01 \x01(\x05R\n" +
-	"dimensions\x12p\n" +
-	"\x17vertex_embedding_config\x18\x03 \x01(\v23.google.cloud.vectorsearch.v1.VertexEmbeddingConfigB\x03\xe0A\x01R\x15vertexEmbeddingConfig\"\x13\n" +
-	"\x11SparseVectorField\"\xe3\x01\n" +
-	"\x16ListCollectionsRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&vectorsearch.googleapis.com/CollectionR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"dimensions\x12q\n" +
+	"\x17vertex_embedding_config\x18\x03 \x01(\v23.google.cloud.vectorsearch.v1.VertexEmbeddingConfigB\x04\xe2A\x01\x01R\x15vertexEmbeddingConfig\"\x13\n" +
+	"\x11SparseVectorField\"\xe8\x01\n" +
+	"\x16ListCollectionsRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&vectorsearch.googleapis.com/CollectionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xb4\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xb5\x01\n" +
 	"\x17ListCollectionsResponse\x12J\n" +
 	"\vcollections\x18\x01 \x03(\v2(.google.cloud.vectorsearch.v1.CollectionR\vcollections\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12%\n" +
-	"\vunreachable\x18\x03 \x03(\tB\x03\xe0A\x06R\vunreachable\"Z\n" +
-	"\x14GetCollectionRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x04name\"\x86\x02\n" +
-	"\x17CreateCollectionRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&vectorsearch.googleapis.com/CollectionR\x06parent\x12(\n" +
-	"\rcollection_id\x18\x02 \x01(\tB\x03\xe0A\x02R\fcollectionId\x12M\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12&\n" +
+	"\vunreachable\x18\x03 \x03(\tB\x04\xe2A\x01\x06R\vunreachable\"[\n" +
+	"\x14GetCollectionRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x04name\"\x8a\x02\n" +
+	"\x17CreateCollectionRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&vectorsearch.googleapis.com/CollectionR\x06parent\x12)\n" +
+	"\rcollection_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\fcollectionId\x12N\n" +
 	"\n" +
-	"collection\x18\x03 \x01(\v2(.google.cloud.vectorsearch.v1.CollectionB\x03\xe0A\x02R\n" +
-	"collection\x12*\n" +
+	"collection\x18\x03 \x01(\v2(.google.cloud.vectorsearch.v1.CollectionB\x04\xe2A\x01\x02R\n" +
+	"collection\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd6\x01\n" +
-	"\x17UpdateCollectionRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12M\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd9\x01\n" +
+	"\x17UpdateCollectionRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12N\n" +
 	"\n" +
-	"collection\x18\x02 \x01(\v2(.google.cloud.vectorsearch.v1.CollectionB\x03\xe0A\x02R\n" +
-	"collection\x12*\n" +
+	"collection\x18\x02 \x01(\v2(.google.cloud.vectorsearch.v1.CollectionB\x04\xe2A\x01\x02R\n" +
+	"collection\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x89\x01\n" +
-	"\x17DeleteCollectionRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x04name\x12*\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xa7\x01\n" +
+	"\x17DeleteCollectionRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xc8\a\n" +
-	"\x05Index\x12w\n" +
-	"\x18dedicated_infrastructure\x18\v \x01(\v25.google.cloud.vectorsearch.v1.DedicatedInfrastructureB\x03\xe0A\x01H\x00R\x17dedicatedInfrastructure\x12U\n" +
-	"\vdense_scann\x18\f \x01(\v2-.google.cloud.vectorsearch.v1.DenseScannIndexB\x03\xe0A\x01H\x01R\n" +
-	"denseScann\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\b \x01(\tB\x03\xe0A\x01R\vdisplayName\x12%\n" +
-	"\vdescription\x18\t \x01(\tB\x03\xe0A\x01R\vdescription\x12L\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\x12\x1a\n" +
+	"\x05force\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x05force\"\xd4\a\n" +
+	"\x05Index\x12x\n" +
+	"\x18dedicated_infrastructure\x18\v \x01(\v25.google.cloud.vectorsearch.v1.DedicatedInfrastructureB\x04\xe2A\x01\x01H\x00R\x17dedicatedInfrastructure\x12V\n" +
+	"\vdense_scann\x18\f \x01(\v2-.google.cloud.vectorsearch.v1.DenseScannIndexB\x04\xe2A\x01\x01H\x01R\n" +
+	"denseScann\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\b \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12&\n" +
+	"\vdescription\x18\t \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12M\n" +
 	"\x06labels\x18\n" +
-	" \x03(\v2/.google.cloud.vectorsearch.v1.Index.LabelsEntryB\x03\xe0A\x01R\x06labels\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12Z\n" +
-	"\x0fdistance_metric\x18\x04 \x01(\x0e2,.google.cloud.vectorsearch.v1.DistanceMetricB\x03\xe0A\x01R\x0edistanceMetric\x12$\n" +
-	"\vindex_field\x18\x05 \x01(\tB\x03\xe0A\x02R\n" +
-	"indexField\x12(\n" +
-	"\rfilter_fields\x18\x06 \x03(\tB\x03\xe0A\x01R\ffilterFields\x12&\n" +
-	"\fstore_fields\x18\a \x03(\tB\x03\xe0A\x01R\vstoreFields\x1a9\n" +
+	" \x03(\v2/.google.cloud.vectorsearch.v1.Index.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12[\n" +
+	"\x0fdistance_metric\x18\x04 \x01(\x0e2,.google.cloud.vectorsearch.v1.DistanceMetricB\x04\xe2A\x01\x01R\x0edistanceMetric\x12%\n" +
+	"\vindex_field\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"indexField\x12)\n" +
+	"\rfilter_fields\x18\x06 \x03(\tB\x04\xe2A\x01\x01R\ffilterFields\x12'\n" +
+	"\fstore_fields\x18\a \x03(\tB\x04\xe2A\x01\x01R\vstoreFields\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x89\x01\xeaA\x85\x01\n" +
@@ -2440,103 +2607,111 @@ const file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDesc = "" 
 	"\n" +
 	"infra_typeB\f\n" +
 	"\n" +
-	"index_type\"\xe8\x01\n" +
-	"\x12CreateIndexRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x06parent\x12\x1e\n" +
-	"\bindex_id\x18\x02 \x01(\tB\x03\xe0A\x02R\aindexId\x12>\n" +
-	"\x05index\x18\x03 \x01(\v2#.google.cloud.vectorsearch.v1.IndexB\x03\xe0A\x02R\x05index\x12*\n" +
+	"index_type\"\xec\x01\n" +
+	"\x12CreateIndexRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x06parent\x12\x1f\n" +
+	"\bindex_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\aindexId\x12?\n" +
+	"\x05index\x18\x03 \x01(\v2#.google.cloud.vectorsearch.v1.IndexB\x04\xe2A\x01\x02R\x05index\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xc2\x01\n" +
-	"\x12UpdateIndexRequest\x12>\n" +
-	"\x05index\x18\x01 \x01(\v2#.google.cloud.vectorsearch.v1.IndexB\x03\xe0A\x02R\x05index\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12*\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xc5\x01\n" +
+	"\x12UpdateIndexRequest\x12?\n" +
+	"\x05index\x18\x01 \x01(\v2#.google.cloud.vectorsearch.v1.IndexB\x04\xe2A\x01\x02R\x05index\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x7f\n" +
-	"\x12DeleteIndexRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!vectorsearch.googleapis.com/IndexR\x04name\x12*\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x81\x01\n" +
+	"\x12DeleteIndexRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!vectorsearch.googleapis.com/IndexR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xda\x01\n" +
-	"\x12ListIndexesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\x12!vectorsearch.googleapis.com/IndexR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xdf\x01\n" +
+	"\x12ListIndexesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\x12!vectorsearch.googleapis.com/IndexR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"|\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"|\n" +
 	"\x13ListIndexesResponse\x12=\n" +
 	"\aindexes\x18\x01 \x03(\v2#.google.cloud.vectorsearch.v1.IndexR\aindexes\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"P\n" +
-	"\x0fGetIndexRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!vectorsearch.googleapis.com/IndexR\x04name\"\xd5\x02\n" +
-	"\x11OperationMetadata\x12@\n" +
-	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12:\n" +
-	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12\x1b\n" +
-	"\x06target\x18\x03 \x01(\tB\x03\xe0A\x03R\x06target\x12\x17\n" +
-	"\x04verb\x18\x04 \x01(\tB\x03\xe0A\x03R\x04verb\x12*\n" +
-	"\x0estatus_message\x18\x05 \x01(\tB\x03\xe0A\x03R\rstatusMessage\x12:\n" +
-	"\x16requested_cancellation\x18\x06 \x01(\bB\x03\xe0A\x03R\x15requestedCancellation\x12$\n" +
-	"\vapi_version\x18\a \x01(\tB\x03\xe0A\x03R\n" +
-	"apiVersion\"\xd2\x02\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Q\n" +
+	"\x0fGetIndexRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!vectorsearch.googleapis.com/IndexR\x04name\"\xdc\x02\n" +
+	"\x11OperationMetadata\x12A\n" +
+	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12;\n" +
+	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12\x1c\n" +
+	"\x06target\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x06target\x12\x18\n" +
+	"\x04verb\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x04verb\x12+\n" +
+	"\x0estatus_message\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\rstatusMessage\x12;\n" +
+	"\x16requested_cancellation\x18\x06 \x01(\bB\x04\xe2A\x01\x03R\x15requestedCancellation\x12%\n" +
+	"\vapi_version\x18\a \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"apiVersion\"\xd7\x02\n" +
 	"\x18ImportDataObjectsRequest\x12g\n" +
 	"\n" +
-	"gcs_import\x18\x02 \x01(\v2F.google.cloud.vectorsearch.v1.ImportDataObjectsRequest.GcsImportConfigH\x00R\tgcsImport\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x04name\x1a\x7f\n" +
-	"\x0fGcsImportConfig\x12&\n" +
-	"\fcontents_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\vcontentsUri\x12 \n" +
-	"\terror_uri\x18\x02 \x01(\tB\x03\xe0A\x02R\berrorUri\x12\"\n" +
+	"gcs_import\x18\x02 \x01(\v2F.google.cloud.vectorsearch.v1.ImportDataObjectsRequest.GcsImportConfigH\x00R\tgcsImport\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x04name\x1a\x82\x01\n" +
+	"\x0fGcsImportConfig\x12'\n" +
+	"\fcontents_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vcontentsUri\x12!\n" +
+	"\terror_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\berrorUri\x12#\n" +
 	"\n" +
-	"output_uri\x18\x03 \x01(\tB\x03\xe0A\x01R\toutputUriB\b\n" +
-	"\x06config\"\xf3\x01\n" +
-	"\x19ImportDataObjectsMetadata\x12@\n" +
-	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12(\n" +
-	"\rsuccess_count\x18\x03 \x01(\x03B\x03\xe0A\x03R\fsuccessCount\x12(\n" +
-	"\rfailure_count\x18\x04 \x01(\x03B\x03\xe0A\x03R\ffailureCount\"G\n" +
+	"output_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\toutputUriB\b\n" +
+	"\x06config\"\xf7\x01\n" +
+	"\x19ImportDataObjectsMetadata\x12A\n" +
+	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12)\n" +
+	"\rsuccess_count\x18\x03 \x01(\x03B\x04\xe2A\x01\x03R\fsuccessCount\x12)\n" +
+	"\rfailure_count\x18\x04 \x01(\x03B\x04\xe2A\x01\x03R\ffailureCount\"G\n" +
 	"\x19ImportDataObjectsResponse\x12*\n" +
-	"\x06status\x18\x01 \x01(\v2\x12.google.rpc.StatusR\x06status\"\xc0\x03\n" +
+	"\x06status\x18\x01 \x01(\v2\x12.google.rpc.StatusR\x06status\"\xf5\x06\n" +
 	"\x18ExportDataObjectsRequest\x12v\n" +
-	"\x0fgcs_destination\x18\x02 \x01(\v2K.google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestinationH\x00R\x0egcsDestination\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&vectorsearch.googleapis.com/CollectionR\x04name\x1a\xd8\x01\n" +
-	"\x14GcsExportDestination\x12\"\n" +
+	"\x0fgcs_destination\x18\x02 \x01(\v2K.google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestinationH\x00R\x0egcsDestination\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&vectorsearch.googleapis.com/CollectionR\x04name\x12k\n" +
+	"\ffield_filter\x18\x03 \x01(\v2B.google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilterB\x04\xe2A\x01\x01R\vfieldFilter\x1a\xda\x01\n" +
+	"\x14GcsExportDestination\x12#\n" +
 	"\n" +
-	"export_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\texportUri\x12o\n" +
-	"\x06format\x18\x02 \x01(\x0e2R.google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination.FormatB\x03\xe0A\x02R\x06format\"+\n" +
+	"export_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\texportUri\x12p\n" +
+	"\x06format\x18\x02 \x01(\x0e2R.google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination.FormatB\x04\xe2A\x01\x02R\x06format\"+\n" +
 	"\x06Format\x12\x16\n" +
 	"\x12FORMAT_UNSPECIFIED\x10\x00\x12\t\n" +
-	"\x05JSONL\x10\x02B\r\n" +
-	"\vdestination\"\x9f\x01\n" +
-	"\x19ExportDataObjectsMetadata\x12@\n" +
-	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vfinish_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\x05JSONL\x10\x02\x1a\xc2\x02\n" +
+	"\vFieldFilter\x12}\n" +
+	"\x0fincluded_fields\x18\x01 \x01(\v2L.google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter.FieldListB\x04\xe2A\x01\x01H\x00R\x0eincludedFields\x12}\n" +
+	"\x0fexcluded_fields\x18\x02 \x01(\v2L.google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter.FieldListB\x04\xe2A\x01\x01H\x00R\x0eexcludedFields\x1a)\n" +
+	"\tFieldList\x12\x1c\n" +
+	"\x06fields\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\x06fieldsB\n" +
+	"\n" +
+	"\bselectorB\r\n" +
+	"\vdestination\"\xa1\x01\n" +
+	"\x19ExportDataObjectsMetadata\x12A\n" +
+	"\vcreate_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vfinish_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"finishTime\"\x1b\n" +
-	"\x19ExportDataObjectsResponse\"\xb8\x03\n" +
-	"\x17DedicatedInfrastructure\x12X\n" +
-	"\x04mode\x18\x01 \x01(\x0e2:.google.cloud.vectorsearch.v1.DedicatedInfrastructure.ModeB\x03\xe0A\x01H\x00R\x04mode\x88\x01\x01\x12u\n" +
-	"\x10autoscaling_spec\x18\x02 \x01(\v2E.google.cloud.vectorsearch.v1.DedicatedInfrastructure.AutoscalingSpecB\x03\xe0A\x01R\x0fautoscalingSpec\x1as\n" +
-	"\x0fAutoscalingSpec\x12/\n" +
-	"\x11min_replica_count\x18\x01 \x01(\x05B\x03\xe0A\x01R\x0fminReplicaCount\x12/\n" +
-	"\x11max_replica_count\x18\x02 \x01(\x05B\x03\xe0A\x01R\x0fmaxReplicaCount\"N\n" +
+	"\x19ExportDataObjectsResponse\"\xbc\x03\n" +
+	"\x17DedicatedInfrastructure\x12Y\n" +
+	"\x04mode\x18\x01 \x01(\x0e2:.google.cloud.vectorsearch.v1.DedicatedInfrastructure.ModeB\x04\xe2A\x01\x01H\x00R\x04mode\x88\x01\x01\x12v\n" +
+	"\x10autoscaling_spec\x18\x02 \x01(\v2E.google.cloud.vectorsearch.v1.DedicatedInfrastructure.AutoscalingSpecB\x04\xe2A\x01\x01R\x0fautoscalingSpec\x1au\n" +
+	"\x0fAutoscalingSpec\x120\n" +
+	"\x11min_replica_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\x0fminReplicaCount\x120\n" +
+	"\x11max_replica_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\x0fmaxReplicaCount\"N\n" +
 	"\x04Mode\x12\x14\n" +
 	"\x10MODE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11STORAGE_OPTIMIZED\x10\x01\x12\x19\n" +
 	"\x15PERFORMANCE_OPTIMIZED\x10\x02B\a\n" +
-	"\x05_mode\"\xd3\x01\n" +
-	"\x0fDenseScannIndex\x12n\n" +
-	"\x11feature_norm_type\x18\x02 \x01(\x0e2=.google.cloud.vectorsearch.v1.DenseScannIndex.FeatureNormTypeB\x03\xe0A\x01R\x0ffeatureNormType\"P\n" +
+	"\x05_mode\"\xd4\x01\n" +
+	"\x0fDenseScannIndex\x12o\n" +
+	"\x11feature_norm_type\x18\x02 \x01(\x0e2=.google.cloud.vectorsearch.v1.DenseScannIndex.FeatureNormTypeB\x04\xe2A\x01\x01R\x0ffeatureNormType\"P\n" +
 	"\x0fFeatureNormType\x12!\n" +
 	"\x1dFEATURE_NORM_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04NONE\x10\x01\x12\x10\n" +
-	"\fUNIT_L2_NORM\x10\x022\x8d\x15\n" +
+	"\fUNIT_L2_NORM\x10\x022\xf2\x15\n" +
 	"\x13VectorSearchService\x12\xc0\x01\n" +
 	"\x0fListCollections\x124.google.cloud.vectorsearch.v1.ListCollectionsRequest\x1a5.google.cloud.vectorsearch.v1.ListCollectionsResponse\"@\xdaA\x06parent\x82\xd3\xe4\x93\x021\x12//v1/{parent=projects/*/locations/*}/collections\x12\xad\x01\n" +
 	"\rGetCollection\x122.google.cloud.vectorsearch.v1.GetCollectionRequest\x1a(.google.cloud.vectorsearch.v1.Collection\">\xdaA\x04name\x82\xd3\xe4\x93\x021\x12//v1/{name=projects/*/locations/*/collections/*}\x12\xf2\x01\n" +
@@ -2561,7 +2736,7 @@ const file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDesc = "" 
 	"\x11ImportDataObjects\x126.google.cloud.vectorsearch.v1.ImportDataObjectsRequest\x1a\x1d.google.longrunning.Operation\"\x85\x01\xcaA6\n" +
 	"\x19ImportDataObjectsResponse\x12\x19ImportDataObjectsMetadata\x82\xd3\xe4\x93\x02F:\x01*\"A/v1/{name=projects/*/locations/*/collections/*}:importDataObjects\x12\xf2\x01\n" +
 	"\x11ExportDataObjects\x126.google.cloud.vectorsearch.v1.ExportDataObjectsRequest\x1a\x1d.google.longrunning.Operation\"\x85\x01\xcaA6\n" +
-	"\x19ExportDataObjectsResponse\x12\x19ExportDataObjectsMetadata\x82\xd3\xe4\x93\x02F:\x01*\"A/v1/{name=projects/*/locations/*/collections/*}:exportDataObjects\x1aO\xcaA\x1bvectorsearch.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xe4\x01\n" +
+	"\x19ExportDataObjectsResponse\x12\x19ExportDataObjectsMetadata\x82\xd3\xe4\x93\x02F:\x01*\"A/v1/{name=projects/*/locations/*/collections/*}:exportDataObjects\x1a\xb3\x01\xcaA\x1bvectorsearch.googleapis.com\xd2A\x91\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/vectorsearch,https://www.googleapis.com/auth/vectorsearch.readonlyB\xe4\x01\n" +
 	" com.google.cloud.vectorsearch.v1B\x18VectorSearchServiceProtoP\x01ZDcloud.google.com/go/vectorsearch/apiv1/vectorsearchpb;vectorsearchpb\xaa\x02\x1cGoogle.Cloud.VectorSearch.V1\xca\x02\x1cGoogle\\Cloud\\VectorSearch\\V1\xea\x02\x1fGoogle::Cloud::VectorSearch::V1b\x06proto3"
 
 var (
@@ -2577,7 +2752,7 @@ func file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDescGZIP() 
 }
 
 var file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_goTypes = []any{
 	(ExportDataObjectsRequest_GcsExportDestination_Format)(0), // 0: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination.Format
 	(DedicatedInfrastructure_Mode)(0),                         // 1: google.cloud.vectorsearch.v1.DedicatedInfrastructure.Mode
@@ -2613,83 +2788,88 @@ var file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_goTypes = []any
 	nil,                                                       // 31: google.cloud.vectorsearch.v1.Index.LabelsEntry
 	(*ImportDataObjectsRequest_GcsImportConfig)(nil),          // 32: google.cloud.vectorsearch.v1.ImportDataObjectsRequest.GcsImportConfig
 	(*ExportDataObjectsRequest_GcsExportDestination)(nil),     // 33: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination
-	(*DedicatedInfrastructure_AutoscalingSpec)(nil),           // 34: google.cloud.vectorsearch.v1.DedicatedInfrastructure.AutoscalingSpec
-	(*timestamppb.Timestamp)(nil),                             // 35: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),                                   // 36: google.protobuf.Struct
-	(*EncryptionSpec)(nil),                                    // 37: google.cloud.vectorsearch.v1.EncryptionSpec
-	(*VertexEmbeddingConfig)(nil),                             // 38: google.cloud.vectorsearch.v1.VertexEmbeddingConfig
-	(*fieldmaskpb.FieldMask)(nil),                             // 39: google.protobuf.FieldMask
-	(DistanceMetric)(0),                                       // 40: google.cloud.vectorsearch.v1.DistanceMetric
-	(*status.Status)(nil),                                     // 41: google.rpc.Status
-	(*longrunningpb.Operation)(nil),                           // 42: google.longrunning.Operation
+	(*ExportDataObjectsRequest_FieldFilter)(nil),              // 34: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter
+	(*ExportDataObjectsRequest_FieldFilter_FieldList)(nil),    // 35: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter.FieldList
+	(*DedicatedInfrastructure_AutoscalingSpec)(nil),           // 36: google.cloud.vectorsearch.v1.DedicatedInfrastructure.AutoscalingSpec
+	(*timestamppb.Timestamp)(nil),                             // 37: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),                                   // 38: google.protobuf.Struct
+	(*EncryptionSpec)(nil),                                    // 39: google.cloud.vectorsearch.v1.EncryptionSpec
+	(*VertexEmbeddingConfig)(nil),                             // 40: google.cloud.vectorsearch.v1.VertexEmbeddingConfig
+	(*fieldmaskpb.FieldMask)(nil),                             // 41: google.protobuf.FieldMask
+	(DistanceMetric)(0),                                       // 42: google.cloud.vectorsearch.v1.DistanceMetric
+	(*status.Status)(nil),                                     // 43: google.rpc.Status
+	(*longrunningpb.Operation)(nil),                           // 44: google.longrunning.Operation
 }
 var file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_depIdxs = []int32{
-	35, // 0: google.cloud.vectorsearch.v1.Collection.create_time:type_name -> google.protobuf.Timestamp
-	35, // 1: google.cloud.vectorsearch.v1.Collection.update_time:type_name -> google.protobuf.Timestamp
+	37, // 0: google.cloud.vectorsearch.v1.Collection.create_time:type_name -> google.protobuf.Timestamp
+	37, // 1: google.cloud.vectorsearch.v1.Collection.update_time:type_name -> google.protobuf.Timestamp
 	29, // 2: google.cloud.vectorsearch.v1.Collection.labels:type_name -> google.cloud.vectorsearch.v1.Collection.LabelsEntry
 	30, // 3: google.cloud.vectorsearch.v1.Collection.vector_schema:type_name -> google.cloud.vectorsearch.v1.Collection.VectorSchemaEntry
-	36, // 4: google.cloud.vectorsearch.v1.Collection.data_schema:type_name -> google.protobuf.Struct
-	37, // 5: google.cloud.vectorsearch.v1.Collection.encryption_spec:type_name -> google.cloud.vectorsearch.v1.EncryptionSpec
+	38, // 4: google.cloud.vectorsearch.v1.Collection.data_schema:type_name -> google.protobuf.Struct
+	39, // 5: google.cloud.vectorsearch.v1.Collection.encryption_spec:type_name -> google.cloud.vectorsearch.v1.EncryptionSpec
 	5,  // 6: google.cloud.vectorsearch.v1.VectorField.dense_vector:type_name -> google.cloud.vectorsearch.v1.DenseVectorField
 	6,  // 7: google.cloud.vectorsearch.v1.VectorField.sparse_vector:type_name -> google.cloud.vectorsearch.v1.SparseVectorField
-	38, // 8: google.cloud.vectorsearch.v1.DenseVectorField.vertex_embedding_config:type_name -> google.cloud.vectorsearch.v1.VertexEmbeddingConfig
+	40, // 8: google.cloud.vectorsearch.v1.DenseVectorField.vertex_embedding_config:type_name -> google.cloud.vectorsearch.v1.VertexEmbeddingConfig
 	3,  // 9: google.cloud.vectorsearch.v1.ListCollectionsResponse.collections:type_name -> google.cloud.vectorsearch.v1.Collection
 	3,  // 10: google.cloud.vectorsearch.v1.CreateCollectionRequest.collection:type_name -> google.cloud.vectorsearch.v1.Collection
-	39, // 11: google.cloud.vectorsearch.v1.UpdateCollectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	41, // 11: google.cloud.vectorsearch.v1.UpdateCollectionRequest.update_mask:type_name -> google.protobuf.FieldMask
 	3,  // 12: google.cloud.vectorsearch.v1.UpdateCollectionRequest.collection:type_name -> google.cloud.vectorsearch.v1.Collection
 	27, // 13: google.cloud.vectorsearch.v1.Index.dedicated_infrastructure:type_name -> google.cloud.vectorsearch.v1.DedicatedInfrastructure
 	28, // 14: google.cloud.vectorsearch.v1.Index.dense_scann:type_name -> google.cloud.vectorsearch.v1.DenseScannIndex
 	31, // 15: google.cloud.vectorsearch.v1.Index.labels:type_name -> google.cloud.vectorsearch.v1.Index.LabelsEntry
-	35, // 16: google.cloud.vectorsearch.v1.Index.create_time:type_name -> google.protobuf.Timestamp
-	35, // 17: google.cloud.vectorsearch.v1.Index.update_time:type_name -> google.protobuf.Timestamp
-	40, // 18: google.cloud.vectorsearch.v1.Index.distance_metric:type_name -> google.cloud.vectorsearch.v1.DistanceMetric
+	37, // 16: google.cloud.vectorsearch.v1.Index.create_time:type_name -> google.protobuf.Timestamp
+	37, // 17: google.cloud.vectorsearch.v1.Index.update_time:type_name -> google.protobuf.Timestamp
+	42, // 18: google.cloud.vectorsearch.v1.Index.distance_metric:type_name -> google.cloud.vectorsearch.v1.DistanceMetric
 	13, // 19: google.cloud.vectorsearch.v1.CreateIndexRequest.index:type_name -> google.cloud.vectorsearch.v1.Index
 	13, // 20: google.cloud.vectorsearch.v1.UpdateIndexRequest.index:type_name -> google.cloud.vectorsearch.v1.Index
-	39, // 21: google.cloud.vectorsearch.v1.UpdateIndexRequest.update_mask:type_name -> google.protobuf.FieldMask
+	41, // 21: google.cloud.vectorsearch.v1.UpdateIndexRequest.update_mask:type_name -> google.protobuf.FieldMask
 	13, // 22: google.cloud.vectorsearch.v1.ListIndexesResponse.indexes:type_name -> google.cloud.vectorsearch.v1.Index
-	35, // 23: google.cloud.vectorsearch.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	35, // 24: google.cloud.vectorsearch.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
+	37, // 23: google.cloud.vectorsearch.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	37, // 24: google.cloud.vectorsearch.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
 	32, // 25: google.cloud.vectorsearch.v1.ImportDataObjectsRequest.gcs_import:type_name -> google.cloud.vectorsearch.v1.ImportDataObjectsRequest.GcsImportConfig
-	35, // 26: google.cloud.vectorsearch.v1.ImportDataObjectsMetadata.create_time:type_name -> google.protobuf.Timestamp
-	35, // 27: google.cloud.vectorsearch.v1.ImportDataObjectsMetadata.update_time:type_name -> google.protobuf.Timestamp
-	41, // 28: google.cloud.vectorsearch.v1.ImportDataObjectsResponse.status:type_name -> google.rpc.Status
+	37, // 26: google.cloud.vectorsearch.v1.ImportDataObjectsMetadata.create_time:type_name -> google.protobuf.Timestamp
+	37, // 27: google.cloud.vectorsearch.v1.ImportDataObjectsMetadata.update_time:type_name -> google.protobuf.Timestamp
+	43, // 28: google.cloud.vectorsearch.v1.ImportDataObjectsResponse.status:type_name -> google.rpc.Status
 	33, // 29: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.gcs_destination:type_name -> google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination
-	35, // 30: google.cloud.vectorsearch.v1.ExportDataObjectsMetadata.create_time:type_name -> google.protobuf.Timestamp
-	35, // 31: google.cloud.vectorsearch.v1.ExportDataObjectsMetadata.finish_time:type_name -> google.protobuf.Timestamp
-	1,  // 32: google.cloud.vectorsearch.v1.DedicatedInfrastructure.mode:type_name -> google.cloud.vectorsearch.v1.DedicatedInfrastructure.Mode
-	34, // 33: google.cloud.vectorsearch.v1.DedicatedInfrastructure.autoscaling_spec:type_name -> google.cloud.vectorsearch.v1.DedicatedInfrastructure.AutoscalingSpec
-	2,  // 34: google.cloud.vectorsearch.v1.DenseScannIndex.feature_norm_type:type_name -> google.cloud.vectorsearch.v1.DenseScannIndex.FeatureNormType
-	4,  // 35: google.cloud.vectorsearch.v1.Collection.VectorSchemaEntry.value:type_name -> google.cloud.vectorsearch.v1.VectorField
-	0,  // 36: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination.format:type_name -> google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination.Format
-	7,  // 37: google.cloud.vectorsearch.v1.VectorSearchService.ListCollections:input_type -> google.cloud.vectorsearch.v1.ListCollectionsRequest
-	9,  // 38: google.cloud.vectorsearch.v1.VectorSearchService.GetCollection:input_type -> google.cloud.vectorsearch.v1.GetCollectionRequest
-	10, // 39: google.cloud.vectorsearch.v1.VectorSearchService.CreateCollection:input_type -> google.cloud.vectorsearch.v1.CreateCollectionRequest
-	11, // 40: google.cloud.vectorsearch.v1.VectorSearchService.UpdateCollection:input_type -> google.cloud.vectorsearch.v1.UpdateCollectionRequest
-	12, // 41: google.cloud.vectorsearch.v1.VectorSearchService.DeleteCollection:input_type -> google.cloud.vectorsearch.v1.DeleteCollectionRequest
-	17, // 42: google.cloud.vectorsearch.v1.VectorSearchService.ListIndexes:input_type -> google.cloud.vectorsearch.v1.ListIndexesRequest
-	19, // 43: google.cloud.vectorsearch.v1.VectorSearchService.GetIndex:input_type -> google.cloud.vectorsearch.v1.GetIndexRequest
-	14, // 44: google.cloud.vectorsearch.v1.VectorSearchService.CreateIndex:input_type -> google.cloud.vectorsearch.v1.CreateIndexRequest
-	15, // 45: google.cloud.vectorsearch.v1.VectorSearchService.UpdateIndex:input_type -> google.cloud.vectorsearch.v1.UpdateIndexRequest
-	16, // 46: google.cloud.vectorsearch.v1.VectorSearchService.DeleteIndex:input_type -> google.cloud.vectorsearch.v1.DeleteIndexRequest
-	21, // 47: google.cloud.vectorsearch.v1.VectorSearchService.ImportDataObjects:input_type -> google.cloud.vectorsearch.v1.ImportDataObjectsRequest
-	24, // 48: google.cloud.vectorsearch.v1.VectorSearchService.ExportDataObjects:input_type -> google.cloud.vectorsearch.v1.ExportDataObjectsRequest
-	8,  // 49: google.cloud.vectorsearch.v1.VectorSearchService.ListCollections:output_type -> google.cloud.vectorsearch.v1.ListCollectionsResponse
-	3,  // 50: google.cloud.vectorsearch.v1.VectorSearchService.GetCollection:output_type -> google.cloud.vectorsearch.v1.Collection
-	42, // 51: google.cloud.vectorsearch.v1.VectorSearchService.CreateCollection:output_type -> google.longrunning.Operation
-	42, // 52: google.cloud.vectorsearch.v1.VectorSearchService.UpdateCollection:output_type -> google.longrunning.Operation
-	42, // 53: google.cloud.vectorsearch.v1.VectorSearchService.DeleteCollection:output_type -> google.longrunning.Operation
-	18, // 54: google.cloud.vectorsearch.v1.VectorSearchService.ListIndexes:output_type -> google.cloud.vectorsearch.v1.ListIndexesResponse
-	13, // 55: google.cloud.vectorsearch.v1.VectorSearchService.GetIndex:output_type -> google.cloud.vectorsearch.v1.Index
-	42, // 56: google.cloud.vectorsearch.v1.VectorSearchService.CreateIndex:output_type -> google.longrunning.Operation
-	42, // 57: google.cloud.vectorsearch.v1.VectorSearchService.UpdateIndex:output_type -> google.longrunning.Operation
-	42, // 58: google.cloud.vectorsearch.v1.VectorSearchService.DeleteIndex:output_type -> google.longrunning.Operation
-	42, // 59: google.cloud.vectorsearch.v1.VectorSearchService.ImportDataObjects:output_type -> google.longrunning.Operation
-	42, // 60: google.cloud.vectorsearch.v1.VectorSearchService.ExportDataObjects:output_type -> google.longrunning.Operation
-	49, // [49:61] is the sub-list for method output_type
-	37, // [37:49] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	34, // 30: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.field_filter:type_name -> google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter
+	37, // 31: google.cloud.vectorsearch.v1.ExportDataObjectsMetadata.create_time:type_name -> google.protobuf.Timestamp
+	37, // 32: google.cloud.vectorsearch.v1.ExportDataObjectsMetadata.finish_time:type_name -> google.protobuf.Timestamp
+	1,  // 33: google.cloud.vectorsearch.v1.DedicatedInfrastructure.mode:type_name -> google.cloud.vectorsearch.v1.DedicatedInfrastructure.Mode
+	36, // 34: google.cloud.vectorsearch.v1.DedicatedInfrastructure.autoscaling_spec:type_name -> google.cloud.vectorsearch.v1.DedicatedInfrastructure.AutoscalingSpec
+	2,  // 35: google.cloud.vectorsearch.v1.DenseScannIndex.feature_norm_type:type_name -> google.cloud.vectorsearch.v1.DenseScannIndex.FeatureNormType
+	4,  // 36: google.cloud.vectorsearch.v1.Collection.VectorSchemaEntry.value:type_name -> google.cloud.vectorsearch.v1.VectorField
+	0,  // 37: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination.format:type_name -> google.cloud.vectorsearch.v1.ExportDataObjectsRequest.GcsExportDestination.Format
+	35, // 38: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter.included_fields:type_name -> google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter.FieldList
+	35, // 39: google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter.excluded_fields:type_name -> google.cloud.vectorsearch.v1.ExportDataObjectsRequest.FieldFilter.FieldList
+	7,  // 40: google.cloud.vectorsearch.v1.VectorSearchService.ListCollections:input_type -> google.cloud.vectorsearch.v1.ListCollectionsRequest
+	9,  // 41: google.cloud.vectorsearch.v1.VectorSearchService.GetCollection:input_type -> google.cloud.vectorsearch.v1.GetCollectionRequest
+	10, // 42: google.cloud.vectorsearch.v1.VectorSearchService.CreateCollection:input_type -> google.cloud.vectorsearch.v1.CreateCollectionRequest
+	11, // 43: google.cloud.vectorsearch.v1.VectorSearchService.UpdateCollection:input_type -> google.cloud.vectorsearch.v1.UpdateCollectionRequest
+	12, // 44: google.cloud.vectorsearch.v1.VectorSearchService.DeleteCollection:input_type -> google.cloud.vectorsearch.v1.DeleteCollectionRequest
+	17, // 45: google.cloud.vectorsearch.v1.VectorSearchService.ListIndexes:input_type -> google.cloud.vectorsearch.v1.ListIndexesRequest
+	19, // 46: google.cloud.vectorsearch.v1.VectorSearchService.GetIndex:input_type -> google.cloud.vectorsearch.v1.GetIndexRequest
+	14, // 47: google.cloud.vectorsearch.v1.VectorSearchService.CreateIndex:input_type -> google.cloud.vectorsearch.v1.CreateIndexRequest
+	15, // 48: google.cloud.vectorsearch.v1.VectorSearchService.UpdateIndex:input_type -> google.cloud.vectorsearch.v1.UpdateIndexRequest
+	16, // 49: google.cloud.vectorsearch.v1.VectorSearchService.DeleteIndex:input_type -> google.cloud.vectorsearch.v1.DeleteIndexRequest
+	21, // 50: google.cloud.vectorsearch.v1.VectorSearchService.ImportDataObjects:input_type -> google.cloud.vectorsearch.v1.ImportDataObjectsRequest
+	24, // 51: google.cloud.vectorsearch.v1.VectorSearchService.ExportDataObjects:input_type -> google.cloud.vectorsearch.v1.ExportDataObjectsRequest
+	8,  // 52: google.cloud.vectorsearch.v1.VectorSearchService.ListCollections:output_type -> google.cloud.vectorsearch.v1.ListCollectionsResponse
+	3,  // 53: google.cloud.vectorsearch.v1.VectorSearchService.GetCollection:output_type -> google.cloud.vectorsearch.v1.Collection
+	44, // 54: google.cloud.vectorsearch.v1.VectorSearchService.CreateCollection:output_type -> google.longrunning.Operation
+	44, // 55: google.cloud.vectorsearch.v1.VectorSearchService.UpdateCollection:output_type -> google.longrunning.Operation
+	44, // 56: google.cloud.vectorsearch.v1.VectorSearchService.DeleteCollection:output_type -> google.longrunning.Operation
+	18, // 57: google.cloud.vectorsearch.v1.VectorSearchService.ListIndexes:output_type -> google.cloud.vectorsearch.v1.ListIndexesResponse
+	13, // 58: google.cloud.vectorsearch.v1.VectorSearchService.GetIndex:output_type -> google.cloud.vectorsearch.v1.Index
+	44, // 59: google.cloud.vectorsearch.v1.VectorSearchService.CreateIndex:output_type -> google.longrunning.Operation
+	44, // 60: google.cloud.vectorsearch.v1.VectorSearchService.UpdateIndex:output_type -> google.longrunning.Operation
+	44, // 61: google.cloud.vectorsearch.v1.VectorSearchService.DeleteIndex:output_type -> google.longrunning.Operation
+	44, // 62: google.cloud.vectorsearch.v1.VectorSearchService.ImportDataObjects:output_type -> google.longrunning.Operation
+	44, // 63: google.cloud.vectorsearch.v1.VectorSearchService.ExportDataObjects:output_type -> google.longrunning.Operation
+	52, // [52:64] is the sub-list for method output_type
+	40, // [40:52] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_init() }
@@ -2715,13 +2895,17 @@ func file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_init() {
 		(*ExportDataObjectsRequest_GcsDestination)(nil),
 	}
 	file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[24].OneofWrappers = []any{}
+	file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_msgTypes[31].OneofWrappers = []any{
+		(*ExportDataObjectsRequest_FieldFilter_IncludedFields)(nil),
+		(*ExportDataObjectsRequest_FieldFilter_ExcludedFields)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDesc), len(file_google_cloud_vectorsearch_v1_vectorsearch_service_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   32,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

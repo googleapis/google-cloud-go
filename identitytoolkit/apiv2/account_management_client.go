@@ -113,7 +113,7 @@ type AccountManagementClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *AccountManagementClient) Close() error {
 	return c.internalClient.Close()
@@ -222,6 +222,37 @@ func NewAccountManagementClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientMetrics(metrics))
 		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "identitytoolkit",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/identitytoolkit/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "identitytoolkit.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "identitytoolkit",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/identitytoolkit/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "identitytoolkit.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -247,7 +278,7 @@ func (c *accountManagementGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *accountManagementGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -315,6 +346,37 @@ func NewAccountManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 		callOpts.StartMfaEnrollment = append(callOpts.StartMfaEnrollment, gax.WithClientMetrics(metrics))
 		callOpts.WithdrawMfa = append(callOpts.WithdrawMfa, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "identitytoolkit",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/identitytoolkit/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "identitytoolkit.googleapis.com",
+			}),
+		)
+
+		callOpts.FinalizeMfaEnrollment = append(callOpts.FinalizeMfaEnrollment, gax.WithClientTracing(tracing))
+		callOpts.StartMfaEnrollment = append(callOpts.StartMfaEnrollment, gax.WithClientTracing(tracing))
+		callOpts.WithdrawMfa = append(callOpts.WithdrawMfa, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "identitytoolkit",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/identitytoolkit/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "identitytoolkit.googleapis.com",
+			}),
+		)
+
+		callOpts.FinalizeMfaEnrollment = append(callOpts.FinalizeMfaEnrollment, gax.WithClientLogging(logging))
+		callOpts.StartMfaEnrollment = append(callOpts.StartMfaEnrollment, gax.WithClientLogging(logging))
+		callOpts.WithdrawMfa = append(callOpts.WithdrawMfa, gax.WithClientLogging(logging))
+	}
 
 	return &AccountManagementClient{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -342,7 +404,7 @@ func (c *accountManagementRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *accountManagementRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.

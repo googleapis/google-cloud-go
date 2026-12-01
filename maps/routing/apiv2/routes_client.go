@@ -98,7 +98,7 @@ type RoutesClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *RoutesClient) Close() error {
 	return c.internalClient.Close()
@@ -272,6 +272,35 @@ func NewRoutesClient(ctx context.Context, opts ...option.ClientOption) (*RoutesC
 		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientMetrics(metrics))
 		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "routes",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routing/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "routes.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "routes",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routing/apiv2",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "routes.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeRoutes = append(client.CallOptions.ComputeRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.ComputeRouteMatrix = append(client.CallOptions.ComputeRouteMatrix, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -297,7 +326,7 @@ func (c *routesGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *routesGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -364,6 +393,35 @@ func NewRoutesRESTClient(ctx context.Context, opts ...option.ClientOption) (*Rou
 		callOpts.ComputeRoutes = append(callOpts.ComputeRoutes, gax.WithClientMetrics(metrics))
 		callOpts.ComputeRouteMatrix = append(callOpts.ComputeRouteMatrix, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "routes",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routing/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "routes.googleapis.com",
+			}),
+		)
+
+		callOpts.ComputeRoutes = append(callOpts.ComputeRoutes, gax.WithClientTracing(tracing))
+		callOpts.ComputeRouteMatrix = append(callOpts.ComputeRouteMatrix, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "routes",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routing/apiv2",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "routes.googleapis.com",
+			}),
+		)
+
+		callOpts.ComputeRoutes = append(callOpts.ComputeRoutes, gax.WithClientLogging(logging))
+		callOpts.ComputeRouteMatrix = append(callOpts.ComputeRouteMatrix, gax.WithClientLogging(logging))
+	}
 
 	return &RoutesClient{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -391,7 +449,7 @@ func (c *routesRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *routesRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.

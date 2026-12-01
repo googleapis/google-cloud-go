@@ -83,7 +83,10 @@ func TestRunTransaction(t *testing.T) {
 				},
 			}},
 		},
-		&pb.CommitResponse{CommitTime: aTimestamp3},
+		&pb.CommitResponse{
+			CommitTime:   aTimestamp3,
+			WriteResults: []*pb.WriteResult{{UpdateTime: aTimestamp3}},
+		},
 	)
 	var commitResponse CommitResponse
 	err = c.RunTransaction(ctx, func(_ context.Context, tx *Transaction) error {
@@ -102,10 +105,17 @@ func TestRunTransaction(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// validate commit time
+	// validate commit time and write results
 	commitTime := commitResponse.CommitTime()
 	if commitTime != aTimestamp3.AsTime() {
 		t.Fatalf("commit time %v should equal %v", commitTime, aTimestamp3)
+	}
+	writeResults, err := commitResponse.WriteResults()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(writeResults) != 1 || !writeResults[0].UpdateTime.Equal(aTimestamp3.AsTime()) {
+		t.Fatalf("got write results %+v, want 1 result with UpdateTime %v", writeResults, aTimestamp3.AsTime())
 	}
 
 	// Query
@@ -361,6 +371,27 @@ func TestTransactionErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("Read after write, with AggregationQuery.Transaction.Pipeline", func(t *testing.T) {
+		srv.reset()
+		srv.addRPC(beginReq, beginRes)
+		srv.addRPC(rollbackReq, &emptypb.Empty{})
+		err := c.RunTransaction(ctx, func(cbCtx context.Context, tx *Transaction) error {
+			if err := tx.Delete(c.Doc("C/a")); err != nil {
+				return err
+			}
+			p := c.Collection("C").NewAggregationQuery().WithCount("n").Transaction(tx).Pipeline()
+			it := p.Execute(cbCtx).Results()
+			it.Stop()
+			return it.err
+		})
+		if err != errReadAfterWrite {
+			t.Errorf("got <%v>, want <%v>", err, errReadAfterWrite)
+		}
+		if !srv.isEmpty() {
+			t.Errorf("Expected %+v requests but not received. srv.reqItems: %+v", len(srv.reqItems), srv.reqItems)
+		}
+	})
+
 	t.Run("Read after write fails even if the user ignores the read's error", func(t *testing.T) {
 		srv.reset()
 		srv.addRPC(beginReq, beginRes)
@@ -477,6 +508,97 @@ func TestTransactionErrors(t *testing.T) {
 		}
 		if !srv.isEmpty() {
 			t.Errorf("Expected %+v requests but not received. srv.reqItems: %+v", len(srv.reqItems), srv.reqItems)
+		}
+	})
+
+	t.Run("Cancel context during f", func(t *testing.T) {
+		srv.reset()
+		srv.addRPC(beginReq, beginRes)
+		srv.addRPC(rollbackReq, &emptypb.Empty{})
+
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		err := c.RunTransaction(ctx, func(ctx context.Context, tx *Transaction) error {
+			cancel() // Cancel context inside f
+			return ctx.Err()
+		})
+		if err != context.Canceled {
+			t.Errorf("got %v, want Canceled", err)
+		}
+		if !srv.isEmpty() {
+			t.Errorf("Expected all RPCs to be met, but got remaining: %+v", srv.reqItems)
+		}
+	})
+
+	t.Run("Commit fails with non-Aborted error, rollback sent", func(t *testing.T) {
+		srv.reset()
+		srv.addRPC(beginReq, beginRes)
+		srv.addRPC(commitReq, unknownErr)
+		srv.addRPC(rollbackReq, &emptypb.Empty{})
+
+		err := c.RunTransaction(ctx, func(ctx context.Context, tx *Transaction) error {
+			return nil
+		})
+		if status.Code(err) != codes.Unknown {
+			t.Errorf("got %v, want Unknown", err)
+		}
+		if !srv.isEmpty() {
+			t.Errorf("Expected all RPCs to be met, but got remaining: %+v", srv.reqItems)
+		}
+	})
+
+	t.Run("Commit fails with context deadline exceeded, rollback still sent", func(t *testing.T) {
+		srv.reset()
+		srv.addRPC(beginReq, beginRes)
+		srv.addRPC(commitReq, status.Error(codes.DeadlineExceeded, "context deadline exceeded"))
+		srv.addRPC(rollbackReq, &emptypb.Empty{})
+
+		err := c.RunTransaction(ctx, func(ctx context.Context, tx *Transaction) error {
+			return nil
+		})
+		if status.Code(err) != codes.DeadlineExceeded {
+			t.Errorf("got %v, want DeadlineExceeded", err)
+		}
+		if !srv.isEmpty() {
+			t.Errorf("Expected all RPCs to be met, but got remaining: %+v", srv.reqItems)
+		}
+	})
+
+	t.Run("Context cancelled before Commit reaches server, rollback still sent", func(t *testing.T) {
+		srv.reset()
+		srv.addRPC(beginReq, beginRes)
+		// Commit fails client-side due to cancelled context before reaching srv;
+		// Rollback is still sent to srv via detached context.
+		srv.addRPC(rollbackReq, &emptypb.Empty{})
+
+		txCtx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		err := c.RunTransaction(txCtx, func(ctx context.Context, tx *Transaction) error {
+			cancel()
+			return nil
+		})
+		if status.Code(err) != codes.Canceled {
+			t.Errorf("got %v, want Canceled", err)
+		}
+		if !srv.isEmpty() {
+			t.Errorf("Expected all RPCs to be met, but got remaining: %+v", srv.reqItems)
+		}
+	})
+
+	t.Run("Commit fails with Aborted, rollback sent", func(t *testing.T) {
+		srv.reset()
+		srv.addRPC(beginReq, beginRes)
+		srv.addRPC(commitReq, abortedErr)
+		srv.addRPC(rollbackReq, &emptypb.Empty{})
+
+		err := c.RunTransaction(ctx, func(ctx context.Context, tx *Transaction) error {
+			return nil
+		}, MaxAttempts(1))
+		if status.Code(err) != codes.Aborted {
+			t.Errorf("got %v, want Aborted", err)
+		}
+		if !srv.isEmpty() {
+			t.Errorf("Expected all RPCs to be met, but got remaining: %+v", srv.reqItems)
 		}
 	})
 }
@@ -822,6 +944,55 @@ func TestTransaction_WithReadOptions_Empty_AfterTransactionReadTime(t *testing.T
 		tx.WithReadOptions()
 		return nil
 	}, ReadOnly, TransactionReadTime(tm))
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRunTransaction_AggregationQueryPipeline(t *testing.T) {
+	ctx := context.Background()
+	c, srv, cleanup := newMock(t)
+	defer cleanup()
+
+	const db = "projects/projectID/databases/(default)"
+	tid := []byte{1}
+
+	beginReq := &pb.BeginTransactionRequest{Database: db}
+	beginRes := &pb.BeginTransactionResponse{Transaction: tid}
+	commitReq := &pb.CommitRequest{Database: db, Transaction: tid}
+
+	wantPipeReq, err := c.Collection("C").NewAggregationQuery().WithCount("n").Transaction(&Transaction{id: tid}).Pipeline().toExecutePipelineRequest()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	srv.addRPC(beginReq, beginRes)
+	srv.addRPC(wantPipeReq, []interface{}{
+		&pb.ExecutePipelineResponse{
+			Results: []*pb.Document{
+				{
+					Fields: map[string]*pb.Value{"n": intval(3)},
+				},
+			},
+			ExecutionTime: aTimestamp,
+		},
+	})
+	srv.addRPC(commitReq, &pb.CommitResponse{CommitTime: aTimestamp})
+
+	err = c.RunTransaction(ctx, func(cbCtx context.Context, tx *Transaction) error {
+		aq := c.Collection("C").NewAggregationQuery().WithCount("n").Transaction(tx)
+		results, err := aq.Pipeline().Execute(cbCtx).Results().GetAll()
+		if err != nil {
+			return err
+		}
+		if len(results) != 1 {
+			t.Fatalf("got %d results, want 1", len(results))
+		}
+		if got := results[0].Data()["n"]; got != int64(3) {
+			t.Fatalf("got n = %v, want 3", got)
+		}
+		return nil
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

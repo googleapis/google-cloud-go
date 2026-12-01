@@ -1,0 +1,48 @@
+{
+  "include-component-in-tag": true,
+  "packages": {
+    "agentplatform": {
+      "component": "agentplatform"
+    },
+    "bigtable": {
+      "component": "bigtable"
+    },
+    "chronicle": {
+      "component": "chronicle",
+      "extra-files": [
+        {
+          "jsonpath": "$.clientLibrary.version",
+          "path": "examples/apiv1/snippet_metadata.google.cloud.chronicle.v1.json",
+          "type": "json"
+        }
+      ]
+    },
+    "pubsub": {
+      "component": "pubsub",
+      "exclude-paths": [
+        "pubsub/v2"
+      ]
+    },
+    "pubsub/v2": {
+      "component": "pubsub"
+    },
+    "pubsublite": {
+      "component": "pubsublite"
+    },
+    "spanner": {
+      "component": "spanner"
+    },
+    "storage": {
+      "component": "storage"
+    },
+    "vertexai": {
+      "component": "vertexai"
+    }
+  },
+  "plugins": [
+    "sentence-case"
+  ],
+  "release-type": "go-librarian",
+  "separate-pull-requests": true,
+  "tag-separator": "/"
+}

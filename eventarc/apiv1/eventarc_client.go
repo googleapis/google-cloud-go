@@ -33,6 +33,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -813,7 +814,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -1339,6 +1340,127 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "eventarc",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/eventarc/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "eventarc.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetTrigger = append(client.CallOptions.GetTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTriggers = append(client.CallOptions.ListTriggers, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTrigger = append(client.CallOptions.CreateTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTrigger = append(client.CallOptions.UpdateTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTrigger = append(client.CallOptions.DeleteTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChannel = append(client.CallOptions.GetChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChannels = append(client.CallOptions.ListChannels, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateChannel = append(client.CallOptions.CreateChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateChannel = append(client.CallOptions.UpdateChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteChannel = append(client.CallOptions.DeleteChannel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProvider = append(client.CallOptions.GetProvider, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProviders = append(client.CallOptions.ListProviders, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChannelConnection = append(client.CallOptions.GetChannelConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChannelConnections = append(client.CallOptions.ListChannelConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateChannelConnection = append(client.CallOptions.CreateChannelConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteChannelConnection = append(client.CallOptions.DeleteChannelConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGoogleChannelConfig = append(client.CallOptions.GetGoogleChannelConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGoogleChannelConfig = append(client.CallOptions.UpdateGoogleChannelConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMessageBus = append(client.CallOptions.GetMessageBus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMessageBuses = append(client.CallOptions.ListMessageBuses, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMessageBusEnrollments = append(client.CallOptions.ListMessageBusEnrollments, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMessageBus = append(client.CallOptions.CreateMessageBus, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMessageBus = append(client.CallOptions.UpdateMessageBus, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMessageBus = append(client.CallOptions.DeleteMessageBus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEnrollment = append(client.CallOptions.GetEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEnrollments = append(client.CallOptions.ListEnrollments, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEnrollment = append(client.CallOptions.CreateEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEnrollment = append(client.CallOptions.UpdateEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEnrollment = append(client.CallOptions.DeleteEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPipeline = append(client.CallOptions.GetPipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPipelines = append(client.CallOptions.ListPipelines, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePipeline = append(client.CallOptions.CreatePipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePipeline = append(client.CallOptions.UpdatePipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePipeline = append(client.CallOptions.DeletePipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGoogleApiSource = append(client.CallOptions.GetGoogleApiSource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGoogleApiSources = append(client.CallOptions.ListGoogleApiSources, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGoogleApiSource = append(client.CallOptions.CreateGoogleApiSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGoogleApiSource = append(client.CallOptions.UpdateGoogleApiSource, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGoogleApiSource = append(client.CallOptions.DeleteGoogleApiSource, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "eventarc",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/eventarc/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "eventarc.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetTrigger = append(client.CallOptions.GetTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.ListTriggers = append(client.CallOptions.ListTriggers, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTrigger = append(client.CallOptions.CreateTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTrigger = append(client.CallOptions.UpdateTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTrigger = append(client.CallOptions.DeleteTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.GetChannel = append(client.CallOptions.GetChannel, gax.WithClientLogging(logging))
+		client.CallOptions.ListChannels = append(client.CallOptions.ListChannels, gax.WithClientLogging(logging))
+		client.CallOptions.CreateChannel = append(client.CallOptions.CreateChannel, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateChannel = append(client.CallOptions.UpdateChannel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteChannel = append(client.CallOptions.DeleteChannel, gax.WithClientLogging(logging))
+		client.CallOptions.GetProvider = append(client.CallOptions.GetProvider, gax.WithClientLogging(logging))
+		client.CallOptions.ListProviders = append(client.CallOptions.ListProviders, gax.WithClientLogging(logging))
+		client.CallOptions.GetChannelConnection = append(client.CallOptions.GetChannelConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ListChannelConnections = append(client.CallOptions.ListChannelConnections, gax.WithClientLogging(logging))
+		client.CallOptions.CreateChannelConnection = append(client.CallOptions.CreateChannelConnection, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteChannelConnection = append(client.CallOptions.DeleteChannelConnection, gax.WithClientLogging(logging))
+		client.CallOptions.GetGoogleChannelConfig = append(client.CallOptions.GetGoogleChannelConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGoogleChannelConfig = append(client.CallOptions.UpdateGoogleChannelConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetMessageBus = append(client.CallOptions.GetMessageBus, gax.WithClientLogging(logging))
+		client.CallOptions.ListMessageBuses = append(client.CallOptions.ListMessageBuses, gax.WithClientLogging(logging))
+		client.CallOptions.ListMessageBusEnrollments = append(client.CallOptions.ListMessageBusEnrollments, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMessageBus = append(client.CallOptions.CreateMessageBus, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMessageBus = append(client.CallOptions.UpdateMessageBus, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMessageBus = append(client.CallOptions.DeleteMessageBus, gax.WithClientLogging(logging))
+		client.CallOptions.GetEnrollment = append(client.CallOptions.GetEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.ListEnrollments = append(client.CallOptions.ListEnrollments, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEnrollment = append(client.CallOptions.CreateEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEnrollment = append(client.CallOptions.UpdateEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEnrollment = append(client.CallOptions.DeleteEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.GetPipeline = append(client.CallOptions.GetPipeline, gax.WithClientLogging(logging))
+		client.CallOptions.ListPipelines = append(client.CallOptions.ListPipelines, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePipeline = append(client.CallOptions.CreatePipeline, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePipeline = append(client.CallOptions.UpdatePipeline, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePipeline = append(client.CallOptions.DeletePipeline, gax.WithClientLogging(logging))
+		client.CallOptions.GetGoogleApiSource = append(client.CallOptions.GetGoogleApiSource, gax.WithClientLogging(logging))
+		client.CallOptions.ListGoogleApiSources = append(client.CallOptions.ListGoogleApiSources, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGoogleApiSource = append(client.CallOptions.CreateGoogleApiSource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGoogleApiSource = append(client.CallOptions.UpdateGoogleApiSource, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGoogleApiSource = append(client.CallOptions.DeleteGoogleApiSource, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -1375,7 +1497,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -1494,6 +1616,127 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "eventarc",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/eventarc/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "eventarc.googleapis.com",
+			}),
+		)
+
+		callOpts.GetTrigger = append(callOpts.GetTrigger, gax.WithClientTracing(tracing))
+		callOpts.ListTriggers = append(callOpts.ListTriggers, gax.WithClientTracing(tracing))
+		callOpts.CreateTrigger = append(callOpts.CreateTrigger, gax.WithClientTracing(tracing))
+		callOpts.UpdateTrigger = append(callOpts.UpdateTrigger, gax.WithClientTracing(tracing))
+		callOpts.DeleteTrigger = append(callOpts.DeleteTrigger, gax.WithClientTracing(tracing))
+		callOpts.GetChannel = append(callOpts.GetChannel, gax.WithClientTracing(tracing))
+		callOpts.ListChannels = append(callOpts.ListChannels, gax.WithClientTracing(tracing))
+		callOpts.CreateChannel = append(callOpts.CreateChannel, gax.WithClientTracing(tracing))
+		callOpts.UpdateChannel = append(callOpts.UpdateChannel, gax.WithClientTracing(tracing))
+		callOpts.DeleteChannel = append(callOpts.DeleteChannel, gax.WithClientTracing(tracing))
+		callOpts.GetProvider = append(callOpts.GetProvider, gax.WithClientTracing(tracing))
+		callOpts.ListProviders = append(callOpts.ListProviders, gax.WithClientTracing(tracing))
+		callOpts.GetChannelConnection = append(callOpts.GetChannelConnection, gax.WithClientTracing(tracing))
+		callOpts.ListChannelConnections = append(callOpts.ListChannelConnections, gax.WithClientTracing(tracing))
+		callOpts.CreateChannelConnection = append(callOpts.CreateChannelConnection, gax.WithClientTracing(tracing))
+		callOpts.DeleteChannelConnection = append(callOpts.DeleteChannelConnection, gax.WithClientTracing(tracing))
+		callOpts.GetGoogleChannelConfig = append(callOpts.GetGoogleChannelConfig, gax.WithClientTracing(tracing))
+		callOpts.UpdateGoogleChannelConfig = append(callOpts.UpdateGoogleChannelConfig, gax.WithClientTracing(tracing))
+		callOpts.GetMessageBus = append(callOpts.GetMessageBus, gax.WithClientTracing(tracing))
+		callOpts.ListMessageBuses = append(callOpts.ListMessageBuses, gax.WithClientTracing(tracing))
+		callOpts.ListMessageBusEnrollments = append(callOpts.ListMessageBusEnrollments, gax.WithClientTracing(tracing))
+		callOpts.CreateMessageBus = append(callOpts.CreateMessageBus, gax.WithClientTracing(tracing))
+		callOpts.UpdateMessageBus = append(callOpts.UpdateMessageBus, gax.WithClientTracing(tracing))
+		callOpts.DeleteMessageBus = append(callOpts.DeleteMessageBus, gax.WithClientTracing(tracing))
+		callOpts.GetEnrollment = append(callOpts.GetEnrollment, gax.WithClientTracing(tracing))
+		callOpts.ListEnrollments = append(callOpts.ListEnrollments, gax.WithClientTracing(tracing))
+		callOpts.CreateEnrollment = append(callOpts.CreateEnrollment, gax.WithClientTracing(tracing))
+		callOpts.UpdateEnrollment = append(callOpts.UpdateEnrollment, gax.WithClientTracing(tracing))
+		callOpts.DeleteEnrollment = append(callOpts.DeleteEnrollment, gax.WithClientTracing(tracing))
+		callOpts.GetPipeline = append(callOpts.GetPipeline, gax.WithClientTracing(tracing))
+		callOpts.ListPipelines = append(callOpts.ListPipelines, gax.WithClientTracing(tracing))
+		callOpts.CreatePipeline = append(callOpts.CreatePipeline, gax.WithClientTracing(tracing))
+		callOpts.UpdatePipeline = append(callOpts.UpdatePipeline, gax.WithClientTracing(tracing))
+		callOpts.DeletePipeline = append(callOpts.DeletePipeline, gax.WithClientTracing(tracing))
+		callOpts.GetGoogleApiSource = append(callOpts.GetGoogleApiSource, gax.WithClientTracing(tracing))
+		callOpts.ListGoogleApiSources = append(callOpts.ListGoogleApiSources, gax.WithClientTracing(tracing))
+		callOpts.CreateGoogleApiSource = append(callOpts.CreateGoogleApiSource, gax.WithClientTracing(tracing))
+		callOpts.UpdateGoogleApiSource = append(callOpts.UpdateGoogleApiSource, gax.WithClientTracing(tracing))
+		callOpts.DeleteGoogleApiSource = append(callOpts.DeleteGoogleApiSource, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "eventarc",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/eventarc/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "eventarc.googleapis.com",
+			}),
+		)
+
+		callOpts.GetTrigger = append(callOpts.GetTrigger, gax.WithClientLogging(logging))
+		callOpts.ListTriggers = append(callOpts.ListTriggers, gax.WithClientLogging(logging))
+		callOpts.CreateTrigger = append(callOpts.CreateTrigger, gax.WithClientLogging(logging))
+		callOpts.UpdateTrigger = append(callOpts.UpdateTrigger, gax.WithClientLogging(logging))
+		callOpts.DeleteTrigger = append(callOpts.DeleteTrigger, gax.WithClientLogging(logging))
+		callOpts.GetChannel = append(callOpts.GetChannel, gax.WithClientLogging(logging))
+		callOpts.ListChannels = append(callOpts.ListChannels, gax.WithClientLogging(logging))
+		callOpts.CreateChannel = append(callOpts.CreateChannel, gax.WithClientLogging(logging))
+		callOpts.UpdateChannel = append(callOpts.UpdateChannel, gax.WithClientLogging(logging))
+		callOpts.DeleteChannel = append(callOpts.DeleteChannel, gax.WithClientLogging(logging))
+		callOpts.GetProvider = append(callOpts.GetProvider, gax.WithClientLogging(logging))
+		callOpts.ListProviders = append(callOpts.ListProviders, gax.WithClientLogging(logging))
+		callOpts.GetChannelConnection = append(callOpts.GetChannelConnection, gax.WithClientLogging(logging))
+		callOpts.ListChannelConnections = append(callOpts.ListChannelConnections, gax.WithClientLogging(logging))
+		callOpts.CreateChannelConnection = append(callOpts.CreateChannelConnection, gax.WithClientLogging(logging))
+		callOpts.DeleteChannelConnection = append(callOpts.DeleteChannelConnection, gax.WithClientLogging(logging))
+		callOpts.GetGoogleChannelConfig = append(callOpts.GetGoogleChannelConfig, gax.WithClientLogging(logging))
+		callOpts.UpdateGoogleChannelConfig = append(callOpts.UpdateGoogleChannelConfig, gax.WithClientLogging(logging))
+		callOpts.GetMessageBus = append(callOpts.GetMessageBus, gax.WithClientLogging(logging))
+		callOpts.ListMessageBuses = append(callOpts.ListMessageBuses, gax.WithClientLogging(logging))
+		callOpts.ListMessageBusEnrollments = append(callOpts.ListMessageBusEnrollments, gax.WithClientLogging(logging))
+		callOpts.CreateMessageBus = append(callOpts.CreateMessageBus, gax.WithClientLogging(logging))
+		callOpts.UpdateMessageBus = append(callOpts.UpdateMessageBus, gax.WithClientLogging(logging))
+		callOpts.DeleteMessageBus = append(callOpts.DeleteMessageBus, gax.WithClientLogging(logging))
+		callOpts.GetEnrollment = append(callOpts.GetEnrollment, gax.WithClientLogging(logging))
+		callOpts.ListEnrollments = append(callOpts.ListEnrollments, gax.WithClientLogging(logging))
+		callOpts.CreateEnrollment = append(callOpts.CreateEnrollment, gax.WithClientLogging(logging))
+		callOpts.UpdateEnrollment = append(callOpts.UpdateEnrollment, gax.WithClientLogging(logging))
+		callOpts.DeleteEnrollment = append(callOpts.DeleteEnrollment, gax.WithClientLogging(logging))
+		callOpts.GetPipeline = append(callOpts.GetPipeline, gax.WithClientLogging(logging))
+		callOpts.ListPipelines = append(callOpts.ListPipelines, gax.WithClientLogging(logging))
+		callOpts.CreatePipeline = append(callOpts.CreatePipeline, gax.WithClientLogging(logging))
+		callOpts.UpdatePipeline = append(callOpts.UpdatePipeline, gax.WithClientLogging(logging))
+		callOpts.DeletePipeline = append(callOpts.DeletePipeline, gax.WithClientLogging(logging))
+		callOpts.GetGoogleApiSource = append(callOpts.GetGoogleApiSource, gax.WithClientLogging(logging))
+		callOpts.ListGoogleApiSources = append(callOpts.ListGoogleApiSources, gax.WithClientLogging(logging))
+		callOpts.CreateGoogleApiSource = append(callOpts.CreateGoogleApiSource, gax.WithClientLogging(logging))
+		callOpts.UpdateGoogleApiSource = append(callOpts.UpdateGoogleApiSource, gax.WithClientLogging(logging))
+		callOpts.DeleteGoogleApiSource = append(callOpts.DeleteGoogleApiSource, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -1531,7 +1774,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -1550,9 +1793,6 @@ func (c *gRPCClient) GetTrigger(ctx context.Context, req *eventarcpb.GetTriggerR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetTrigger")
 	}
@@ -1574,9 +1814,6 @@ func (c *gRPCClient) ListTriggers(ctx context.Context, req *eventarcpb.ListTrigg
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListTriggers")
 	}
@@ -1626,9 +1863,6 @@ func (c *gRPCClient) CreateTrigger(ctx context.Context, req *eventarcpb.CreateTr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateTrigger")
 	}
@@ -1642,8 +1876,12 @@ func (c *gRPCClient) CreateTrigger(ctx context.Context, req *eventarcpb.CreateTr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateTriggerOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateTriggerOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1665,8 +1903,12 @@ func (c *gRPCClient) UpdateTrigger(ctx context.Context, req *eventarcpb.UpdateTr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateTriggerOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateTriggerOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1675,9 +1917,6 @@ func (c *gRPCClient) DeleteTrigger(ctx context.Context, req *eventarcpb.DeleteTr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteTrigger")
 	}
@@ -1691,8 +1930,12 @@ func (c *gRPCClient) DeleteTrigger(ctx context.Context, req *eventarcpb.DeleteTr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteTriggerOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteTriggerOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1701,9 +1944,6 @@ func (c *gRPCClient) GetChannel(ctx context.Context, req *eventarcpb.GetChannelR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetChannel")
 	}
@@ -1725,9 +1965,6 @@ func (c *gRPCClient) ListChannels(ctx context.Context, req *eventarcpb.ListChann
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListChannels")
 	}
@@ -1777,9 +2014,6 @@ func (c *gRPCClient) CreateChannel(ctx context.Context, req *eventarcpb.CreateCh
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateChannel")
 	}
@@ -1793,8 +2027,12 @@ func (c *gRPCClient) CreateChannel(ctx context.Context, req *eventarcpb.CreateCh
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateChannelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateChannelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1816,8 +2054,12 @@ func (c *gRPCClient) UpdateChannel(ctx context.Context, req *eventarcpb.UpdateCh
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateChannelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateChannelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1826,9 +2068,6 @@ func (c *gRPCClient) DeleteChannel(ctx context.Context, req *eventarcpb.DeleteCh
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteChannel")
 	}
@@ -1842,8 +2081,12 @@ func (c *gRPCClient) DeleteChannel(ctx context.Context, req *eventarcpb.DeleteCh
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteChannelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteChannelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1852,9 +2095,6 @@ func (c *gRPCClient) GetProvider(ctx context.Context, req *eventarcpb.GetProvide
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetProvider")
 	}
@@ -1876,9 +2116,6 @@ func (c *gRPCClient) ListProviders(ctx context.Context, req *eventarcpb.ListProv
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListProviders")
 	}
@@ -1928,9 +2165,6 @@ func (c *gRPCClient) GetChannelConnection(ctx context.Context, req *eventarcpb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetChannelConnection")
 	}
@@ -1952,9 +2186,6 @@ func (c *gRPCClient) ListChannelConnections(ctx context.Context, req *eventarcpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListChannelConnections")
 	}
@@ -2004,9 +2235,6 @@ func (c *gRPCClient) CreateChannelConnection(ctx context.Context, req *eventarcp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateChannelConnection")
 	}
@@ -2020,8 +2248,12 @@ func (c *gRPCClient) CreateChannelConnection(ctx context.Context, req *eventarcp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateChannelConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateChannelConnectionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2030,9 +2262,6 @@ func (c *gRPCClient) DeleteChannelConnection(ctx context.Context, req *eventarcp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteChannelConnection")
 	}
@@ -2046,8 +2275,12 @@ func (c *gRPCClient) DeleteChannelConnection(ctx context.Context, req *eventarcp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteChannelConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteChannelConnectionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2056,9 +2289,6 @@ func (c *gRPCClient) GetGoogleChannelConfig(ctx context.Context, req *eventarcpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetGoogleChannelConfig")
 	}
@@ -2101,9 +2331,6 @@ func (c *gRPCClient) GetMessageBus(ctx context.Context, req *eventarcpb.GetMessa
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetMessageBus")
 	}
@@ -2125,9 +2352,6 @@ func (c *gRPCClient) ListMessageBuses(ctx context.Context, req *eventarcpb.ListM
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListMessageBuses")
 	}
@@ -2177,9 +2401,6 @@ func (c *gRPCClient) ListMessageBusEnrollments(ctx context.Context, req *eventar
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListMessageBusEnrollments")
 	}
@@ -2229,9 +2450,6 @@ func (c *gRPCClient) CreateMessageBus(ctx context.Context, req *eventarcpb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateMessageBus")
 	}
@@ -2245,8 +2463,12 @@ func (c *gRPCClient) CreateMessageBus(ctx context.Context, req *eventarcpb.Creat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateMessageBusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateMessageBusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2268,8 +2490,12 @@ func (c *gRPCClient) UpdateMessageBus(ctx context.Context, req *eventarcpb.Updat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateMessageBusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateMessageBusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2278,9 +2504,6 @@ func (c *gRPCClient) DeleteMessageBus(ctx context.Context, req *eventarcpb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteMessageBus")
 	}
@@ -2294,8 +2517,12 @@ func (c *gRPCClient) DeleteMessageBus(ctx context.Context, req *eventarcpb.Delet
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteMessageBusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteMessageBusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2304,9 +2531,6 @@ func (c *gRPCClient) GetEnrollment(ctx context.Context, req *eventarcpb.GetEnrol
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetEnrollment")
 	}
@@ -2328,9 +2552,6 @@ func (c *gRPCClient) ListEnrollments(ctx context.Context, req *eventarcpb.ListEn
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListEnrollments")
 	}
@@ -2380,9 +2601,6 @@ func (c *gRPCClient) CreateEnrollment(ctx context.Context, req *eventarcpb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateEnrollment")
 	}
@@ -2396,8 +2614,12 @@ func (c *gRPCClient) CreateEnrollment(ctx context.Context, req *eventarcpb.Creat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateEnrollmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateEnrollmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2419,8 +2641,12 @@ func (c *gRPCClient) UpdateEnrollment(ctx context.Context, req *eventarcpb.Updat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateEnrollmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateEnrollmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2429,9 +2655,6 @@ func (c *gRPCClient) DeleteEnrollment(ctx context.Context, req *eventarcpb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteEnrollment")
 	}
@@ -2445,8 +2668,12 @@ func (c *gRPCClient) DeleteEnrollment(ctx context.Context, req *eventarcpb.Delet
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteEnrollmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteEnrollmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2455,9 +2682,6 @@ func (c *gRPCClient) GetPipeline(ctx context.Context, req *eventarcpb.GetPipelin
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetPipeline")
 	}
@@ -2479,9 +2703,6 @@ func (c *gRPCClient) ListPipelines(ctx context.Context, req *eventarcpb.ListPipe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListPipelines")
 	}
@@ -2531,9 +2752,6 @@ func (c *gRPCClient) CreatePipeline(ctx context.Context, req *eventarcpb.CreateP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreatePipeline")
 	}
@@ -2547,8 +2765,12 @@ func (c *gRPCClient) CreatePipeline(ctx context.Context, req *eventarcpb.CreateP
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreatePipelineOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePipelineOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2570,8 +2792,12 @@ func (c *gRPCClient) UpdatePipeline(ctx context.Context, req *eventarcpb.UpdateP
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdatePipelineOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdatePipelineOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2580,9 +2806,6 @@ func (c *gRPCClient) DeletePipeline(ctx context.Context, req *eventarcpb.DeleteP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeletePipeline")
 	}
@@ -2596,8 +2819,12 @@ func (c *gRPCClient) DeletePipeline(ctx context.Context, req *eventarcpb.DeleteP
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeletePipelineOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeletePipelineOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2606,9 +2833,6 @@ func (c *gRPCClient) GetGoogleApiSource(ctx context.Context, req *eventarcpb.Get
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetGoogleApiSource")
 	}
@@ -2630,9 +2854,6 @@ func (c *gRPCClient) ListGoogleApiSources(ctx context.Context, req *eventarcpb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/ListGoogleApiSources")
 	}
@@ -2682,9 +2903,6 @@ func (c *gRPCClient) CreateGoogleApiSource(ctx context.Context, req *eventarcpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateGoogleApiSource")
 	}
@@ -2698,8 +2916,12 @@ func (c *gRPCClient) CreateGoogleApiSource(ctx context.Context, req *eventarcpb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateGoogleApiSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateGoogleApiSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2721,8 +2943,12 @@ func (c *gRPCClient) UpdateGoogleApiSource(ctx context.Context, req *eventarcpb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateGoogleApiSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateGoogleApiSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2731,9 +2957,6 @@ func (c *gRPCClient) DeleteGoogleApiSource(ctx context.Context, req *eventarcpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteGoogleApiSource")
 	}
@@ -2747,8 +2970,12 @@ func (c *gRPCClient) DeleteGoogleApiSource(ctx context.Context, req *eventarcpb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteGoogleApiSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteGoogleApiSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2827,9 +3054,6 @@ func (c *gRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -2851,9 +3075,6 @@ func (c *gRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -2875,9 +3096,6 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -3004,6 +3222,11 @@ func (c *restClient) GetTrigger(ctx context.Context, req *eventarcpb.GetTriggerR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3017,9 +3240,6 @@ func (c *restClient) GetTrigger(ctx context.Context, req *eventarcpb.GetTriggerR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/triggers/*}")
@@ -3072,6 +3292,11 @@ func (c *restClient) ListTriggers(ctx context.Context, req *eventarcpb.ListTrigg
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/triggers", req.GetParent())
@@ -3152,6 +3377,11 @@ func (c *restClient) CreateTrigger(ctx context.Context, req *eventarcpb.CreateTr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/triggers", req.GetParent())
 
 	params := url.Values{}
@@ -3169,9 +3399,6 @@ func (c *restClient) CreateTrigger(ctx context.Context, req *eventarcpb.CreateTr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/triggers")
@@ -3204,8 +3431,12 @@ func (c *restClient) CreateTrigger(ctx context.Context, req *eventarcpb.CreateTr
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateTriggerOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateTriggerOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3221,6 +3452,11 @@ func (c *restClient) UpdateTrigger(ctx context.Context, req *eventarcpb.UpdateTr
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetTrigger().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetTrigger().GetName())
@@ -3281,8 +3517,12 @@ func (c *restClient) UpdateTrigger(ctx context.Context, req *eventarcpb.UpdateTr
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateTriggerOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateTriggerOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3291,6 +3531,11 @@ func (c *restClient) UpdateTrigger(ctx context.Context, req *eventarcpb.UpdateTr
 func (c *restClient) DeleteTrigger(ctx context.Context, req *eventarcpb.DeleteTriggerRequest, opts ...gax.CallOption) (*DeleteTriggerOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3315,9 +3560,6 @@ func (c *restClient) DeleteTrigger(ctx context.Context, req *eventarcpb.DeleteTr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteTrigger")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/triggers/*}")
@@ -3350,8 +3592,12 @@ func (c *restClient) DeleteTrigger(ctx context.Context, req *eventarcpb.DeleteTr
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteTriggerOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteTriggerOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3360,6 +3606,11 @@ func (c *restClient) DeleteTrigger(ctx context.Context, req *eventarcpb.DeleteTr
 func (c *restClient) GetChannel(ctx context.Context, req *eventarcpb.GetChannelRequest, opts ...gax.CallOption) (*eventarcpb.Channel, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3375,9 +3626,6 @@ func (c *restClient) GetChannel(ctx context.Context, req *eventarcpb.GetChannelR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/channels/*}")
@@ -3430,6 +3678,11 @@ func (c *restClient) ListChannels(ctx context.Context, req *eventarcpb.ListChann
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/channels", req.GetParent())
@@ -3507,6 +3760,11 @@ func (c *restClient) CreateChannel(ctx context.Context, req *eventarcpb.CreateCh
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/channels", req.GetParent())
 
 	params := url.Values{}
@@ -3524,9 +3782,6 @@ func (c *restClient) CreateChannel(ctx context.Context, req *eventarcpb.CreateCh
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/channels")
@@ -3559,8 +3814,12 @@ func (c *restClient) CreateChannel(ctx context.Context, req *eventarcpb.CreateCh
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateChannelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateChannelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3576,6 +3835,11 @@ func (c *restClient) UpdateChannel(ctx context.Context, req *eventarcpb.UpdateCh
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetChannel().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetChannel().GetName())
@@ -3633,8 +3897,12 @@ func (c *restClient) UpdateChannel(ctx context.Context, req *eventarcpb.UpdateCh
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateChannelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateChannelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3643,6 +3911,11 @@ func (c *restClient) UpdateChannel(ctx context.Context, req *eventarcpb.UpdateCh
 func (c *restClient) DeleteChannel(ctx context.Context, req *eventarcpb.DeleteChannelRequest, opts ...gax.CallOption) (*DeleteChannelOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3661,9 +3934,6 @@ func (c *restClient) DeleteChannel(ctx context.Context, req *eventarcpb.DeleteCh
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteChannel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/channels/*}")
@@ -3696,8 +3966,12 @@ func (c *restClient) DeleteChannel(ctx context.Context, req *eventarcpb.DeleteCh
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteChannelOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteChannelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3706,6 +3980,11 @@ func (c *restClient) DeleteChannel(ctx context.Context, req *eventarcpb.DeleteCh
 func (c *restClient) GetProvider(ctx context.Context, req *eventarcpb.GetProviderRequest, opts ...gax.CallOption) (*eventarcpb.Provider, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3721,9 +4000,6 @@ func (c *restClient) GetProvider(ctx context.Context, req *eventarcpb.GetProvide
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetProvider")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/providers/*}")
@@ -3776,6 +4052,11 @@ func (c *restClient) ListProviders(ctx context.Context, req *eventarcpb.ListProv
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/providers", req.GetParent())
@@ -3849,6 +4130,11 @@ func (c *restClient) GetChannelConnection(ctx context.Context, req *eventarcpb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3862,9 +4148,6 @@ func (c *restClient) GetChannelConnection(ctx context.Context, req *eventarcpb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetChannelConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/channelConnections/*}")
@@ -3917,6 +4200,11 @@ func (c *restClient) ListChannelConnections(ctx context.Context, req *eventarcpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/channelConnections", req.GetParent())
@@ -3991,6 +4279,11 @@ func (c *restClient) CreateChannelConnection(ctx context.Context, req *eventarcp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/channelConnections", req.GetParent())
 
 	params := url.Values{}
@@ -4005,9 +4298,6 @@ func (c *restClient) CreateChannelConnection(ctx context.Context, req *eventarcp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateChannelConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/channelConnections")
@@ -4040,8 +4330,12 @@ func (c *restClient) CreateChannelConnection(ctx context.Context, req *eventarcp
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateChannelConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateChannelConnectionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4050,6 +4344,11 @@ func (c *restClient) CreateChannelConnection(ctx context.Context, req *eventarcp
 func (c *restClient) DeleteChannelConnection(ctx context.Context, req *eventarcpb.DeleteChannelConnectionRequest, opts ...gax.CallOption) (*DeleteChannelConnectionOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4065,9 +4364,6 @@ func (c *restClient) DeleteChannelConnection(ctx context.Context, req *eventarcp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteChannelConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/channelConnections/*}")
@@ -4100,8 +4396,12 @@ func (c *restClient) DeleteChannelConnection(ctx context.Context, req *eventarcp
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteChannelConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteChannelConnectionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4112,6 +4412,11 @@ func (c *restClient) DeleteChannelConnection(ctx context.Context, req *eventarcp
 func (c *restClient) GetGoogleChannelConfig(ctx context.Context, req *eventarcpb.GetGoogleChannelConfigRequest, opts ...gax.CallOption) (*eventarcpb.GoogleChannelConfig, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4127,9 +4432,6 @@ func (c *restClient) GetGoogleChannelConfig(ctx context.Context, req *eventarcpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetGoogleChannelConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/googleChannelConfig}")
@@ -4176,6 +4478,11 @@ func (c *restClient) UpdateGoogleChannelConfig(ctx context.Context, req *eventar
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGoogleChannelConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGoogleChannelConfig().GetName())
@@ -4239,6 +4546,11 @@ func (c *restClient) GetMessageBus(ctx context.Context, req *eventarcpb.GetMessa
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4252,9 +4564,6 @@ func (c *restClient) GetMessageBus(ctx context.Context, req *eventarcpb.GetMessa
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetMessageBus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/messageBuses/*}")
@@ -4307,6 +4616,11 @@ func (c *restClient) ListMessageBuses(ctx context.Context, req *eventarcpb.ListM
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/messageBuses", req.GetParent())
@@ -4393,6 +4707,11 @@ func (c *restClient) ListMessageBusEnrollments(ctx context.Context, req *eventar
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v:listEnrollments", req.GetParent())
 
 		params := url.Values{}
@@ -4465,6 +4784,11 @@ func (c *restClient) CreateMessageBus(ctx context.Context, req *eventarcpb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/messageBuses", req.GetParent())
 
 	params := url.Values{}
@@ -4482,9 +4806,6 @@ func (c *restClient) CreateMessageBus(ctx context.Context, req *eventarcpb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateMessageBus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/messageBuses")
@@ -4517,8 +4838,12 @@ func (c *restClient) CreateMessageBus(ctx context.Context, req *eventarcpb.Creat
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateMessageBusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateMessageBusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4534,6 +4859,11 @@ func (c *restClient) UpdateMessageBus(ctx context.Context, req *eventarcpb.Updat
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetMessageBus().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetMessageBus().GetName())
@@ -4594,8 +4924,12 @@ func (c *restClient) UpdateMessageBus(ctx context.Context, req *eventarcpb.Updat
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateMessageBusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateMessageBusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4604,6 +4938,11 @@ func (c *restClient) UpdateMessageBus(ctx context.Context, req *eventarcpb.Updat
 func (c *restClient) DeleteMessageBus(ctx context.Context, req *eventarcpb.DeleteMessageBusRequest, opts ...gax.CallOption) (*DeleteMessageBusOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4628,9 +4967,6 @@ func (c *restClient) DeleteMessageBus(ctx context.Context, req *eventarcpb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteMessageBus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/messageBuses/*}")
@@ -4663,8 +4999,12 @@ func (c *restClient) DeleteMessageBus(ctx context.Context, req *eventarcpb.Delet
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteMessageBusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteMessageBusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4673,6 +5013,11 @@ func (c *restClient) DeleteMessageBus(ctx context.Context, req *eventarcpb.Delet
 func (c *restClient) GetEnrollment(ctx context.Context, req *eventarcpb.GetEnrollmentRequest, opts ...gax.CallOption) (*eventarcpb.Enrollment, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4688,9 +5033,6 @@ func (c *restClient) GetEnrollment(ctx context.Context, req *eventarcpb.GetEnrol
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetEnrollment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/enrollments/*}")
@@ -4743,6 +5085,11 @@ func (c *restClient) ListEnrollments(ctx context.Context, req *eventarcpb.ListEn
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/enrollments", req.GetParent())
@@ -4823,6 +5170,11 @@ func (c *restClient) CreateEnrollment(ctx context.Context, req *eventarcpb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/enrollments", req.GetParent())
 
 	params := url.Values{}
@@ -4840,9 +5192,6 @@ func (c *restClient) CreateEnrollment(ctx context.Context, req *eventarcpb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateEnrollment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/enrollments")
@@ -4875,8 +5224,12 @@ func (c *restClient) CreateEnrollment(ctx context.Context, req *eventarcpb.Creat
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateEnrollmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateEnrollmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4892,6 +5245,11 @@ func (c *restClient) UpdateEnrollment(ctx context.Context, req *eventarcpb.Updat
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnrollment().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetEnrollment().GetName())
@@ -4952,8 +5310,12 @@ func (c *restClient) UpdateEnrollment(ctx context.Context, req *eventarcpb.Updat
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateEnrollmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateEnrollmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4962,6 +5324,11 @@ func (c *restClient) UpdateEnrollment(ctx context.Context, req *eventarcpb.Updat
 func (c *restClient) DeleteEnrollment(ctx context.Context, req *eventarcpb.DeleteEnrollmentRequest, opts ...gax.CallOption) (*DeleteEnrollmentOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4986,9 +5353,6 @@ func (c *restClient) DeleteEnrollment(ctx context.Context, req *eventarcpb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteEnrollment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/enrollments/*}")
@@ -5021,8 +5385,12 @@ func (c *restClient) DeleteEnrollment(ctx context.Context, req *eventarcpb.Delet
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteEnrollmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteEnrollmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5031,6 +5399,11 @@ func (c *restClient) DeleteEnrollment(ctx context.Context, req *eventarcpb.Delet
 func (c *restClient) GetPipeline(ctx context.Context, req *eventarcpb.GetPipelineRequest, opts ...gax.CallOption) (*eventarcpb.Pipeline, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5046,9 +5419,6 @@ func (c *restClient) GetPipeline(ctx context.Context, req *eventarcpb.GetPipelin
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetPipeline")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/pipelines/*}")
@@ -5101,6 +5471,11 @@ func (c *restClient) ListPipelines(ctx context.Context, req *eventarcpb.ListPipe
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/pipelines", req.GetParent())
@@ -5181,6 +5556,11 @@ func (c *restClient) CreatePipeline(ctx context.Context, req *eventarcpb.CreateP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/pipelines", req.GetParent())
 
 	params := url.Values{}
@@ -5198,9 +5578,6 @@ func (c *restClient) CreatePipeline(ctx context.Context, req *eventarcpb.CreateP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreatePipeline")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/pipelines")
@@ -5233,8 +5610,12 @@ func (c *restClient) CreatePipeline(ctx context.Context, req *eventarcpb.CreateP
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreatePipelineOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePipelineOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5250,6 +5631,11 @@ func (c *restClient) UpdatePipeline(ctx context.Context, req *eventarcpb.UpdateP
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPipeline().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetPipeline().GetName())
@@ -5310,8 +5696,12 @@ func (c *restClient) UpdatePipeline(ctx context.Context, req *eventarcpb.UpdateP
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdatePipelineOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdatePipelineOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5320,6 +5710,11 @@ func (c *restClient) UpdatePipeline(ctx context.Context, req *eventarcpb.UpdateP
 func (c *restClient) DeletePipeline(ctx context.Context, req *eventarcpb.DeletePipelineRequest, opts ...gax.CallOption) (*DeletePipelineOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5344,9 +5739,6 @@ func (c *restClient) DeletePipeline(ctx context.Context, req *eventarcpb.DeleteP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeletePipeline")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/pipelines/*}")
@@ -5379,8 +5771,12 @@ func (c *restClient) DeletePipeline(ctx context.Context, req *eventarcpb.DeleteP
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeletePipelineOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeletePipelineOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5389,6 +5785,11 @@ func (c *restClient) DeletePipeline(ctx context.Context, req *eventarcpb.DeleteP
 func (c *restClient) GetGoogleApiSource(ctx context.Context, req *eventarcpb.GetGoogleApiSourceRequest, opts ...gax.CallOption) (*eventarcpb.GoogleApiSource, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5404,9 +5805,6 @@ func (c *restClient) GetGoogleApiSource(ctx context.Context, req *eventarcpb.Get
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/GetGoogleApiSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/googleApiSources/*}")
@@ -5459,6 +5857,11 @@ func (c *restClient) ListGoogleApiSources(ctx context.Context, req *eventarcpb.L
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/googleApiSources", req.GetParent())
@@ -5539,6 +5942,11 @@ func (c *restClient) CreateGoogleApiSource(ctx context.Context, req *eventarcpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/googleApiSources", req.GetParent())
 
 	params := url.Values{}
@@ -5556,9 +5964,6 @@ func (c *restClient) CreateGoogleApiSource(ctx context.Context, req *eventarcpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/CreateGoogleApiSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/googleApiSources")
@@ -5591,8 +5996,12 @@ func (c *restClient) CreateGoogleApiSource(ctx context.Context, req *eventarcpb.
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.CreateGoogleApiSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateGoogleApiSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5608,6 +6017,11 @@ func (c *restClient) UpdateGoogleApiSource(ctx context.Context, req *eventarcpb.
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGoogleApiSource().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGoogleApiSource().GetName())
@@ -5668,8 +6082,12 @@ func (c *restClient) UpdateGoogleApiSource(ctx context.Context, req *eventarcpb.
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.UpdateGoogleApiSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateGoogleApiSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5678,6 +6096,11 @@ func (c *restClient) UpdateGoogleApiSource(ctx context.Context, req *eventarcpb.
 func (c *restClient) DeleteGoogleApiSource(ctx context.Context, req *eventarcpb.DeleteGoogleApiSourceRequest, opts ...gax.CallOption) (*DeleteGoogleApiSourceOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5702,9 +6125,6 @@ func (c *restClient) DeleteGoogleApiSource(ctx context.Context, req *eventarcpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//eventarc.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.eventarc.v1.Eventarc/DeleteGoogleApiSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/googleApiSources/*}")
@@ -5737,8 +6157,12 @@ func (c *restClient) DeleteGoogleApiSource(ctx context.Context, req *eventarcpb.
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*eventarc.DeleteGoogleApiSourceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteGoogleApiSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5747,6 +6171,11 @@ func (c *restClient) DeleteGoogleApiSource(ctx context.Context, req *eventarcpb.
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5814,6 +6243,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
@@ -5885,6 +6319,11 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -5901,9 +6340,6 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/triggers/*}:getIamPolicy")
@@ -5955,6 +6391,11 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -5968,9 +6409,6 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/triggers/*}:setIamPolicy")
@@ -6024,6 +6462,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -6037,9 +6480,6 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{resource=projects/*/locations/*/triggers/*}:testIamPermissions")
@@ -6087,6 +6527,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -6126,6 +6571,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6163,6 +6613,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -6230,6 +6685,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -6301,7 +6761,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created CreateChannelOperation, possibly from a different process.
 func (c *gRPCClient) CreateChannelOperation(name string) *CreateChannelOperation {
 	return &CreateChannelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateChannelOperation"),
 	}
 }
 
@@ -6310,7 +6770,7 @@ func (c *gRPCClient) CreateChannelOperation(name string) *CreateChannelOperation
 func (c *restClient) CreateChannelOperation(name string) *CreateChannelOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateChannelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateChannelOperation"),
 		pollPath: override,
 	}
 }
@@ -6319,7 +6779,7 @@ func (c *restClient) CreateChannelOperation(name string) *CreateChannelOperation
 // The name must be that of a previously created CreateChannelConnectionOperation, possibly from a different process.
 func (c *gRPCClient) CreateChannelConnectionOperation(name string) *CreateChannelConnectionOperation {
 	return &CreateChannelConnectionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateChannelConnectionOperation"),
 	}
 }
 
@@ -6328,7 +6788,7 @@ func (c *gRPCClient) CreateChannelConnectionOperation(name string) *CreateChanne
 func (c *restClient) CreateChannelConnectionOperation(name string) *CreateChannelConnectionOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateChannelConnectionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateChannelConnectionOperation"),
 		pollPath: override,
 	}
 }
@@ -6337,7 +6797,7 @@ func (c *restClient) CreateChannelConnectionOperation(name string) *CreateChanne
 // The name must be that of a previously created CreateEnrollmentOperation, possibly from a different process.
 func (c *gRPCClient) CreateEnrollmentOperation(name string) *CreateEnrollmentOperation {
 	return &CreateEnrollmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateEnrollmentOperation"),
 	}
 }
 
@@ -6346,7 +6806,7 @@ func (c *gRPCClient) CreateEnrollmentOperation(name string) *CreateEnrollmentOpe
 func (c *restClient) CreateEnrollmentOperation(name string) *CreateEnrollmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateEnrollmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateEnrollmentOperation"),
 		pollPath: override,
 	}
 }
@@ -6355,7 +6815,7 @@ func (c *restClient) CreateEnrollmentOperation(name string) *CreateEnrollmentOpe
 // The name must be that of a previously created CreateGoogleApiSourceOperation, possibly from a different process.
 func (c *gRPCClient) CreateGoogleApiSourceOperation(name string) *CreateGoogleApiSourceOperation {
 	return &CreateGoogleApiSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateGoogleApiSourceOperation"),
 	}
 }
 
@@ -6364,7 +6824,7 @@ func (c *gRPCClient) CreateGoogleApiSourceOperation(name string) *CreateGoogleAp
 func (c *restClient) CreateGoogleApiSourceOperation(name string) *CreateGoogleApiSourceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateGoogleApiSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateGoogleApiSourceOperation"),
 		pollPath: override,
 	}
 }
@@ -6373,7 +6833,7 @@ func (c *restClient) CreateGoogleApiSourceOperation(name string) *CreateGoogleAp
 // The name must be that of a previously created CreateMessageBusOperation, possibly from a different process.
 func (c *gRPCClient) CreateMessageBusOperation(name string) *CreateMessageBusOperation {
 	return &CreateMessageBusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateMessageBusOperation"),
 	}
 }
 
@@ -6382,7 +6842,7 @@ func (c *gRPCClient) CreateMessageBusOperation(name string) *CreateMessageBusOpe
 func (c *restClient) CreateMessageBusOperation(name string) *CreateMessageBusOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateMessageBusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateMessageBusOperation"),
 		pollPath: override,
 	}
 }
@@ -6391,7 +6851,7 @@ func (c *restClient) CreateMessageBusOperation(name string) *CreateMessageBusOpe
 // The name must be that of a previously created CreatePipelineOperation, possibly from a different process.
 func (c *gRPCClient) CreatePipelineOperation(name string) *CreatePipelineOperation {
 	return &CreatePipelineOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreatePipelineOperation"),
 	}
 }
 
@@ -6400,7 +6860,7 @@ func (c *gRPCClient) CreatePipelineOperation(name string) *CreatePipelineOperati
 func (c *restClient) CreatePipelineOperation(name string) *CreatePipelineOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreatePipelineOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreatePipelineOperation"),
 		pollPath: override,
 	}
 }
@@ -6409,7 +6869,7 @@ func (c *restClient) CreatePipelineOperation(name string) *CreatePipelineOperati
 // The name must be that of a previously created CreateTriggerOperation, possibly from a different process.
 func (c *gRPCClient) CreateTriggerOperation(name string) *CreateTriggerOperation {
 	return &CreateTriggerOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateTriggerOperation"),
 	}
 }
 
@@ -6418,7 +6878,7 @@ func (c *gRPCClient) CreateTriggerOperation(name string) *CreateTriggerOperation
 func (c *restClient) CreateTriggerOperation(name string) *CreateTriggerOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateTriggerOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.CreateTriggerOperation"),
 		pollPath: override,
 	}
 }
@@ -6427,7 +6887,7 @@ func (c *restClient) CreateTriggerOperation(name string) *CreateTriggerOperation
 // The name must be that of a previously created DeleteChannelOperation, possibly from a different process.
 func (c *gRPCClient) DeleteChannelOperation(name string) *DeleteChannelOperation {
 	return &DeleteChannelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteChannelOperation"),
 	}
 }
 
@@ -6436,7 +6896,7 @@ func (c *gRPCClient) DeleteChannelOperation(name string) *DeleteChannelOperation
 func (c *restClient) DeleteChannelOperation(name string) *DeleteChannelOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteChannelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteChannelOperation"),
 		pollPath: override,
 	}
 }
@@ -6445,7 +6905,7 @@ func (c *restClient) DeleteChannelOperation(name string) *DeleteChannelOperation
 // The name must be that of a previously created DeleteChannelConnectionOperation, possibly from a different process.
 func (c *gRPCClient) DeleteChannelConnectionOperation(name string) *DeleteChannelConnectionOperation {
 	return &DeleteChannelConnectionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteChannelConnectionOperation"),
 	}
 }
 
@@ -6454,7 +6914,7 @@ func (c *gRPCClient) DeleteChannelConnectionOperation(name string) *DeleteChanne
 func (c *restClient) DeleteChannelConnectionOperation(name string) *DeleteChannelConnectionOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteChannelConnectionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteChannelConnectionOperation"),
 		pollPath: override,
 	}
 }
@@ -6463,7 +6923,7 @@ func (c *restClient) DeleteChannelConnectionOperation(name string) *DeleteChanne
 // The name must be that of a previously created DeleteEnrollmentOperation, possibly from a different process.
 func (c *gRPCClient) DeleteEnrollmentOperation(name string) *DeleteEnrollmentOperation {
 	return &DeleteEnrollmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteEnrollmentOperation"),
 	}
 }
 
@@ -6472,7 +6932,7 @@ func (c *gRPCClient) DeleteEnrollmentOperation(name string) *DeleteEnrollmentOpe
 func (c *restClient) DeleteEnrollmentOperation(name string) *DeleteEnrollmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteEnrollmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteEnrollmentOperation"),
 		pollPath: override,
 	}
 }
@@ -6481,7 +6941,7 @@ func (c *restClient) DeleteEnrollmentOperation(name string) *DeleteEnrollmentOpe
 // The name must be that of a previously created DeleteGoogleApiSourceOperation, possibly from a different process.
 func (c *gRPCClient) DeleteGoogleApiSourceOperation(name string) *DeleteGoogleApiSourceOperation {
 	return &DeleteGoogleApiSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteGoogleApiSourceOperation"),
 	}
 }
 
@@ -6490,7 +6950,7 @@ func (c *gRPCClient) DeleteGoogleApiSourceOperation(name string) *DeleteGoogleAp
 func (c *restClient) DeleteGoogleApiSourceOperation(name string) *DeleteGoogleApiSourceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteGoogleApiSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteGoogleApiSourceOperation"),
 		pollPath: override,
 	}
 }
@@ -6499,7 +6959,7 @@ func (c *restClient) DeleteGoogleApiSourceOperation(name string) *DeleteGoogleAp
 // The name must be that of a previously created DeleteMessageBusOperation, possibly from a different process.
 func (c *gRPCClient) DeleteMessageBusOperation(name string) *DeleteMessageBusOperation {
 	return &DeleteMessageBusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteMessageBusOperation"),
 	}
 }
 
@@ -6508,7 +6968,7 @@ func (c *gRPCClient) DeleteMessageBusOperation(name string) *DeleteMessageBusOpe
 func (c *restClient) DeleteMessageBusOperation(name string) *DeleteMessageBusOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteMessageBusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteMessageBusOperation"),
 		pollPath: override,
 	}
 }
@@ -6517,7 +6977,7 @@ func (c *restClient) DeleteMessageBusOperation(name string) *DeleteMessageBusOpe
 // The name must be that of a previously created DeletePipelineOperation, possibly from a different process.
 func (c *gRPCClient) DeletePipelineOperation(name string) *DeletePipelineOperation {
 	return &DeletePipelineOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeletePipelineOperation"),
 	}
 }
 
@@ -6526,7 +6986,7 @@ func (c *gRPCClient) DeletePipelineOperation(name string) *DeletePipelineOperati
 func (c *restClient) DeletePipelineOperation(name string) *DeletePipelineOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeletePipelineOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeletePipelineOperation"),
 		pollPath: override,
 	}
 }
@@ -6535,7 +6995,7 @@ func (c *restClient) DeletePipelineOperation(name string) *DeletePipelineOperati
 // The name must be that of a previously created DeleteTriggerOperation, possibly from a different process.
 func (c *gRPCClient) DeleteTriggerOperation(name string) *DeleteTriggerOperation {
 	return &DeleteTriggerOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteTriggerOperation"),
 	}
 }
 
@@ -6544,7 +7004,7 @@ func (c *gRPCClient) DeleteTriggerOperation(name string) *DeleteTriggerOperation
 func (c *restClient) DeleteTriggerOperation(name string) *DeleteTriggerOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteTriggerOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.DeleteTriggerOperation"),
 		pollPath: override,
 	}
 }
@@ -6553,7 +7013,7 @@ func (c *restClient) DeleteTriggerOperation(name string) *DeleteTriggerOperation
 // The name must be that of a previously created UpdateChannelOperation, possibly from a different process.
 func (c *gRPCClient) UpdateChannelOperation(name string) *UpdateChannelOperation {
 	return &UpdateChannelOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateChannelOperation"),
 	}
 }
 
@@ -6562,7 +7022,7 @@ func (c *gRPCClient) UpdateChannelOperation(name string) *UpdateChannelOperation
 func (c *restClient) UpdateChannelOperation(name string) *UpdateChannelOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateChannelOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateChannelOperation"),
 		pollPath: override,
 	}
 }
@@ -6571,7 +7031,7 @@ func (c *restClient) UpdateChannelOperation(name string) *UpdateChannelOperation
 // The name must be that of a previously created UpdateEnrollmentOperation, possibly from a different process.
 func (c *gRPCClient) UpdateEnrollmentOperation(name string) *UpdateEnrollmentOperation {
 	return &UpdateEnrollmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateEnrollmentOperation"),
 	}
 }
 
@@ -6580,7 +7040,7 @@ func (c *gRPCClient) UpdateEnrollmentOperation(name string) *UpdateEnrollmentOpe
 func (c *restClient) UpdateEnrollmentOperation(name string) *UpdateEnrollmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateEnrollmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateEnrollmentOperation"),
 		pollPath: override,
 	}
 }
@@ -6589,7 +7049,7 @@ func (c *restClient) UpdateEnrollmentOperation(name string) *UpdateEnrollmentOpe
 // The name must be that of a previously created UpdateGoogleApiSourceOperation, possibly from a different process.
 func (c *gRPCClient) UpdateGoogleApiSourceOperation(name string) *UpdateGoogleApiSourceOperation {
 	return &UpdateGoogleApiSourceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateGoogleApiSourceOperation"),
 	}
 }
 
@@ -6598,7 +7058,7 @@ func (c *gRPCClient) UpdateGoogleApiSourceOperation(name string) *UpdateGoogleAp
 func (c *restClient) UpdateGoogleApiSourceOperation(name string) *UpdateGoogleApiSourceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateGoogleApiSourceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateGoogleApiSourceOperation"),
 		pollPath: override,
 	}
 }
@@ -6607,7 +7067,7 @@ func (c *restClient) UpdateGoogleApiSourceOperation(name string) *UpdateGoogleAp
 // The name must be that of a previously created UpdateMessageBusOperation, possibly from a different process.
 func (c *gRPCClient) UpdateMessageBusOperation(name string) *UpdateMessageBusOperation {
 	return &UpdateMessageBusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateMessageBusOperation"),
 	}
 }
 
@@ -6616,7 +7076,7 @@ func (c *gRPCClient) UpdateMessageBusOperation(name string) *UpdateMessageBusOpe
 func (c *restClient) UpdateMessageBusOperation(name string) *UpdateMessageBusOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateMessageBusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateMessageBusOperation"),
 		pollPath: override,
 	}
 }
@@ -6625,7 +7085,7 @@ func (c *restClient) UpdateMessageBusOperation(name string) *UpdateMessageBusOpe
 // The name must be that of a previously created UpdatePipelineOperation, possibly from a different process.
 func (c *gRPCClient) UpdatePipelineOperation(name string) *UpdatePipelineOperation {
 	return &UpdatePipelineOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdatePipelineOperation"),
 	}
 }
 
@@ -6634,7 +7094,7 @@ func (c *gRPCClient) UpdatePipelineOperation(name string) *UpdatePipelineOperati
 func (c *restClient) UpdatePipelineOperation(name string) *UpdatePipelineOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdatePipelineOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdatePipelineOperation"),
 		pollPath: override,
 	}
 }
@@ -6643,7 +7103,7 @@ func (c *restClient) UpdatePipelineOperation(name string) *UpdatePipelineOperati
 // The name must be that of a previously created UpdateTriggerOperation, possibly from a different process.
 func (c *gRPCClient) UpdateTriggerOperation(name string) *UpdateTriggerOperation {
 	return &UpdateTriggerOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateTriggerOperation"),
 	}
 }
 
@@ -6652,7 +7112,7 @@ func (c *gRPCClient) UpdateTriggerOperation(name string) *UpdateTriggerOperation
 func (c *restClient) UpdateTriggerOperation(name string) *UpdateTriggerOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateTriggerOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*eventarc.UpdateTriggerOperation"),
 		pollPath: override,
 	}
 }

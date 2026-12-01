@@ -30,6 +30,7 @@ import (
 	managedidentitiespb "cloud.google.com/go/managedidentities/apiv1/managedidentitiespb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -185,7 +186,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -421,6 +422,51 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DetachTrust = append(client.CallOptions.DetachTrust, gax.WithClientMetrics(metrics))
 		client.CallOptions.ValidateTrust = append(client.CallOptions.ValidateTrust, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "managedidentities",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/managedidentities/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "managedidentities.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMicrosoftAdDomain = append(client.CallOptions.CreateMicrosoftAdDomain, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetAdminPassword = append(client.CallOptions.ResetAdminPassword, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDomains = append(client.CallOptions.ListDomains, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDomain = append(client.CallOptions.GetDomain, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDomain = append(client.CallOptions.UpdateDomain, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDomain = append(client.CallOptions.DeleteDomain, gax.WithClientTracing(tracing))
+		client.CallOptions.AttachTrust = append(client.CallOptions.AttachTrust, gax.WithClientTracing(tracing))
+		client.CallOptions.ReconfigureTrust = append(client.CallOptions.ReconfigureTrust, gax.WithClientTracing(tracing))
+		client.CallOptions.DetachTrust = append(client.CallOptions.DetachTrust, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateTrust = append(client.CallOptions.ValidateTrust, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "managedidentities",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/managedidentities/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "managedidentities.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMicrosoftAdDomain = append(client.CallOptions.CreateMicrosoftAdDomain, gax.WithClientLogging(logging))
+		client.CallOptions.ResetAdminPassword = append(client.CallOptions.ResetAdminPassword, gax.WithClientLogging(logging))
+		client.CallOptions.ListDomains = append(client.CallOptions.ListDomains, gax.WithClientLogging(logging))
+		client.CallOptions.GetDomain = append(client.CallOptions.GetDomain, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDomain = append(client.CallOptions.UpdateDomain, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDomain = append(client.CallOptions.DeleteDomain, gax.WithClientLogging(logging))
+		client.CallOptions.AttachTrust = append(client.CallOptions.AttachTrust, gax.WithClientLogging(logging))
+		client.CallOptions.ReconfigureTrust = append(client.CallOptions.ReconfigureTrust, gax.WithClientLogging(logging))
+		client.CallOptions.DetachTrust = append(client.CallOptions.DetachTrust, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateTrust = append(client.CallOptions.ValidateTrust, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -457,7 +503,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -468,9 +514,6 @@ func (c *gRPCClient) CreateMicrosoftAdDomain(ctx context.Context, req *managedid
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/CreateMicrosoftAdDomain")
 	}
@@ -484,8 +527,12 @@ func (c *gRPCClient) CreateMicrosoftAdDomain(ctx context.Context, req *managedid
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*managedidentities.CreateMicrosoftAdDomainOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateMicrosoftAdDomainOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -494,9 +541,6 @@ func (c *gRPCClient) ResetAdminPassword(ctx context.Context, req *managedidentit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/ResetAdminPassword")
 	}
@@ -518,9 +562,6 @@ func (c *gRPCClient) ListDomains(ctx context.Context, req *managedidentitiespb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/ListDomains")
 	}
@@ -570,9 +611,6 @@ func (c *gRPCClient) GetDomain(ctx context.Context, req *managedidentitiespb.Get
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/GetDomain")
 	}
@@ -607,8 +645,12 @@ func (c *gRPCClient) UpdateDomain(ctx context.Context, req *managedidentitiespb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*managedidentities.UpdateDomainOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateDomainOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -617,9 +659,6 @@ func (c *gRPCClient) DeleteDomain(ctx context.Context, req *managedidentitiespb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/DeleteDomain")
 	}
@@ -633,8 +672,12 @@ func (c *gRPCClient) DeleteDomain(ctx context.Context, req *managedidentitiespb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*managedidentities.DeleteDomainOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteDomainOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -643,9 +686,6 @@ func (c *gRPCClient) AttachTrust(ctx context.Context, req *managedidentitiespb.A
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/AttachTrust")
 	}
@@ -659,8 +699,12 @@ func (c *gRPCClient) AttachTrust(ctx context.Context, req *managedidentitiespb.A
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*managedidentities.AttachTrustOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AttachTrustOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -669,9 +713,6 @@ func (c *gRPCClient) ReconfigureTrust(ctx context.Context, req *managedidentitie
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/ReconfigureTrust")
 	}
@@ -685,8 +726,12 @@ func (c *gRPCClient) ReconfigureTrust(ctx context.Context, req *managedidentitie
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*managedidentities.ReconfigureTrustOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReconfigureTrustOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -695,9 +740,6 @@ func (c *gRPCClient) DetachTrust(ctx context.Context, req *managedidentitiespb.D
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/DetachTrust")
 	}
@@ -711,8 +753,12 @@ func (c *gRPCClient) DetachTrust(ctx context.Context, req *managedidentitiespb.D
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*managedidentities.DetachTrustOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DetachTrustOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -721,9 +767,6 @@ func (c *gRPCClient) ValidateTrust(ctx context.Context, req *managedidentitiespb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//managedidentities.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedidentities.v1.ManagedIdentitiesService/ValidateTrust")
 	}
@@ -737,8 +780,12 @@ func (c *gRPCClient) ValidateTrust(ctx context.Context, req *managedidentitiespb
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*managedidentities.ValidateTrustOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ValidateTrustOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -746,7 +793,7 @@ func (c *gRPCClient) ValidateTrust(ctx context.Context, req *managedidentitiespb
 // The name must be that of a previously created AttachTrustOperation, possibly from a different process.
 func (c *gRPCClient) AttachTrustOperation(name string) *AttachTrustOperation {
 	return &AttachTrustOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*managedidentities.AttachTrustOperation"),
 	}
 }
 
@@ -754,7 +801,7 @@ func (c *gRPCClient) AttachTrustOperation(name string) *AttachTrustOperation {
 // The name must be that of a previously created CreateMicrosoftAdDomainOperation, possibly from a different process.
 func (c *gRPCClient) CreateMicrosoftAdDomainOperation(name string) *CreateMicrosoftAdDomainOperation {
 	return &CreateMicrosoftAdDomainOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*managedidentities.CreateMicrosoftAdDomainOperation"),
 	}
 }
 
@@ -762,7 +809,7 @@ func (c *gRPCClient) CreateMicrosoftAdDomainOperation(name string) *CreateMicros
 // The name must be that of a previously created DeleteDomainOperation, possibly from a different process.
 func (c *gRPCClient) DeleteDomainOperation(name string) *DeleteDomainOperation {
 	return &DeleteDomainOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*managedidentities.DeleteDomainOperation"),
 	}
 }
 
@@ -770,7 +817,7 @@ func (c *gRPCClient) DeleteDomainOperation(name string) *DeleteDomainOperation {
 // The name must be that of a previously created DetachTrustOperation, possibly from a different process.
 func (c *gRPCClient) DetachTrustOperation(name string) *DetachTrustOperation {
 	return &DetachTrustOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*managedidentities.DetachTrustOperation"),
 	}
 }
 
@@ -778,7 +825,7 @@ func (c *gRPCClient) DetachTrustOperation(name string) *DetachTrustOperation {
 // The name must be that of a previously created ReconfigureTrustOperation, possibly from a different process.
 func (c *gRPCClient) ReconfigureTrustOperation(name string) *ReconfigureTrustOperation {
 	return &ReconfigureTrustOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*managedidentities.ReconfigureTrustOperation"),
 	}
 }
 
@@ -786,7 +833,7 @@ func (c *gRPCClient) ReconfigureTrustOperation(name string) *ReconfigureTrustOpe
 // The name must be that of a previously created UpdateDomainOperation, possibly from a different process.
 func (c *gRPCClient) UpdateDomainOperation(name string) *UpdateDomainOperation {
 	return &UpdateDomainOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*managedidentities.UpdateDomainOperation"),
 	}
 }
 
@@ -794,6 +841,6 @@ func (c *gRPCClient) UpdateDomainOperation(name string) *UpdateDomainOperation {
 // The name must be that of a previously created ValidateTrustOperation, possibly from a different process.
 func (c *gRPCClient) ValidateTrustOperation(name string) *ValidateTrustOperation {
 	return &ValidateTrustOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*managedidentities.ValidateTrustOperation"),
 	}
 }

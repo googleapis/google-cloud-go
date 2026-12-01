@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"hash/crc32"
 	"io"
+	"time"
 
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	"github.com/googleapis/gax-go/v2"
@@ -32,7 +33,7 @@ import (
 )
 
 // Below is the legacy implementation of gRPC downloads using the ReadObject API.
-// It's used by gRPC if the experimental option WithGRPCBidiReads was not passed.
+// It's used by gRPC if the option WithGRPCBidiReads was not passed.
 // TODO: once BidiReadObject is in GA, remove this implementation.
 
 // Custom codec to be used for unmarshaling ReadObjectResponse messages.
@@ -82,7 +83,7 @@ func (bytesCodecReadObject) Name() string {
 
 // NewRangeReaderReadObject is the legacy (non-bidi) implementation of reads.
 func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params *newRangeReaderParams, opts ...storageOption) (r *Reader, err error) {
-	ctx, _ = startSpan(ctx, "grpcStorageClient.NewRangeReaderReadObject")
+	ctx, _ = startSpan(ctx, "grpcStorageClient.NewRangeReaderReadObject", rpcSystemGRPCOpt)
 	defer func() { endSpan(ctx, err) }()
 
 	s := callSettings(c.settings, opts...)
@@ -134,7 +135,7 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 		var err error
 		var decoder *readObjectResponseDecoder
 
-		err = run(cc, func(ctx context.Context) error {
+		openStream := func(ctx context.Context) error {
 			stream, err = c.raw.ReadObject(ctx, req, s.gax...)
 			if err != nil {
 				return err
@@ -156,7 +157,20 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 				databufs: databufs,
 			}
 			err = decoder.readFullObjectResponse()
+			recordReadObjectPayload(stream, decoder, err)
 			return err
+		}
+
+		err = run(cc, func(ctx context.Context) error {
+			decoder = nil
+			return executeWithReadStallTimeout(ctx, c.readStallMgr, params.bucket, openStream, func(stallTimeout time.Duration) {
+				target := stripPort(metricsStateFromContext(ctx).getTarget())
+				c.metrics.recordStallDuration(ctx, stallTimeout, "ReadObject", "grpc", target)
+				if decoder != nil && decoder.databufs != nil {
+					decoder.databufs.Free()
+					decoder = nil
+				}
+			})
 		}, s.retry, s.idempotent, withOperation("ReadObject"), withBucket(params.bucket), withObject(params.object))
 		if err != nil {
 			// Close the stream context we just created to ensure we don't leak
@@ -185,17 +199,30 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 	size := obj.GetSize()
 	var chunkCRC uint32
 	chunkCRCPresent := false
-	if msg.GetChecksummedData() != nil && msg.GetChecksummedData().Crc32C != nil {
+	if !params.disableCRCCheck &&
+		msg.GetChecksummedData() != nil &&
+		msg.GetChecksummedData().Crc32C != nil {
 		chunkCRCPresent = true
 		chunkCRC = *msg.GetChecksummedData().Crc32C
 	}
-	// Only support checksums when reading an entire object, not a range.
+	startOffset := params.offset
+	if params.offset < 0 {
+		startOffset = size + params.offset
+	}
+	// If caller has specified a negative start offset that's larger than the
+	// reported size, start at the beginning of the object.
+	if startOffset < 0 {
+		startOffset = 0
+	}
+
 	var (
 		wantCRC  uint32
 		checkCRC bool
 	)
 	if checksums := msg.GetObjectChecksums(); checksums != nil && checksums.Crc32C != nil {
-		if params.offset == 0 && params.length < 0 {
+		if !params.disableCRCCheck &&
+			startOffset == 0 &&
+			(params.length < 0 || (obj != nil && params.length >= size)) {
 			checkCRC = true
 		}
 		wantCRC = checksums.GetCrc32C()
@@ -227,8 +254,11 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 			zeroRange:       params.length == 0,
 			wantCRC:         wantCRC,
 			checkCRC:        checkCRC,
+			disableCRCCheck: params.disableCRCCheck,
 		},
 		checkCRC: checkCRC,
+		bucket:   params.bucket,
+		object:   params.object,
 	}
 
 	cr := msg.GetContentRange()
@@ -236,7 +266,9 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 		r.Attrs.StartOffset = cr.GetStart()
 		r.remain = cr.GetEnd() - cr.GetStart()
 	} else {
-		r.remain = size
+		// Without a content range, derive the expected byte count from the
+		// request rather than assuming the whole object is returned.
+		r.remain = rangeReaderRemain(size, startOffset, params.length)
 	}
 
 	// For a zero-length request, explicitly close the stream and set remaining
@@ -269,6 +301,7 @@ type gRPCReadObjectReader struct {
 	wantCRC         uint32 // the CRC32c value the server sent in the header
 	gotCRC          uint32 // running crc
 	gotChunkCRC     uint32 // running crc32c of chunk
+	disableCRCCheck bool
 }
 
 // Update the running CRC with the data in the slice, if CRC checking was enabled.
@@ -284,7 +317,7 @@ func (r *gRPCReadObjectReader) updateCRC(b []byte) {
 // Checks whether the CRC matches at the conclusion of a read, if CRC checking was enabled.
 func (r *gRPCReadObjectReader) runCRCCheck() error {
 	if r.checkCRC && r.gotCRC != r.wantCRC {
-		return fmt.Errorf("storage: bad CRC on read: got %d, want %d", r.gotCRC, r.wantCRC)
+		return fmt.Errorf("%w: bad CRC on read: got %d, want %d", errChecksumMismatch, r.gotCRC, r.wantCRC)
 	}
 	return nil
 }
@@ -292,7 +325,7 @@ func (r *gRPCReadObjectReader) runCRCCheck() error {
 // checkAndResetChunkCRC verifies the chunk CRC if present, and resets the chunk CRC state.
 func (r *gRPCReadObjectReader) checkAndResetChunkCRC() error {
 	if r.chunkCRCPresent && r.gotChunkCRC != r.wantChunkCRC {
-		return fmt.Errorf("storage: bad CRC on chunk read: got %d, want %d", r.gotChunkCRC, r.wantChunkCRC)
+		return fmt.Errorf("%w: bad CRC on chunk read: got %d, want %d", errChecksumMismatch, r.gotChunkCRC, r.wantChunkCRC)
 	}
 	r.gotChunkCRC = 0
 	r.chunkCRCPresent = false
@@ -342,12 +375,20 @@ func (r *gRPCReadObjectReader) Read(p []byte) (int, error) {
 	// Attempt to Recv the next message on the stream.
 	// This will update r.currMsg with the decoder for the new message.
 	err := r.recv()
+	if err == io.EOF {
+		if err := r.runCRCCheck(); err != nil {
+			return 0, err
+		}
+		return 0, io.EOF
+	}
 	if err != nil {
 		return 0, err
 	}
 
 	msg := r.currMsg.msg
-	if msg.GetChecksummedData() != nil && msg.GetChecksummedData().Crc32C != nil {
+	if !r.disableCRCCheck &&
+		msg.GetChecksummedData() != nil &&
+		msg.GetChecksummedData().Crc32C != nil {
 		r.wantChunkCRC = *msg.GetChecksummedData().Crc32C
 		r.chunkCRCPresent = true
 		r.gotChunkCRC = 0
@@ -434,7 +475,9 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 			return r.seen - alreadySeen, err
 		}
 		msg := r.currMsg.msg
-		if msg.ChecksummedData != nil && msg.ChecksummedData.Crc32C != nil {
+		if !r.disableCRCCheck &&
+			msg.ChecksummedData != nil &&
+			msg.ChecksummedData.Crc32C != nil {
 			r.gotChunkCRC = 0
 			r.wantChunkCRC = *msg.ChecksummedData.Crc32C
 			r.chunkCRCPresent = true
@@ -462,15 +505,43 @@ func (r *gRPCReadObjectReader) WriteTo(w io.Writer) (int64, error) {
 
 }
 
-// Close cancels the read stream's context in order for it to be closed and
-// collected, and frees any currently in use buffers.
+// Close drains a completed stream (bounded by defaultStreamDrainTimeout) so
+// the RPC ends cleanly, then cancels the context and frees buffers.
 func (r *gRPCReadObjectReader) Close() error {
+	if r.stream != nil && (r.size == r.seen || r.zeroRange) {
+		drainStreamOnCompletion(r.cancel, r.stream)
+	}
 	if r.cancel != nil {
 		r.cancel()
 	}
 	r.stream = nil
 	r.currMsg = nil
 	return nil
+}
+
+// defaultStreamDrainTimeout is the maximum duration allowed to drain trailing
+// messages and trailers from a completed gRPC read stream before cancellation.
+const defaultStreamDrainTimeout = 200 * time.Millisecond
+
+// drainStreamOnCompletion receives the remainder of a completed stream so that
+// the server's trailers are consumed and the attempt is not recorded as
+// CANCELLED. If the stream has not ended within defaultStreamDrainTimeout
+// (200 ms), cancel is called.
+func drainStreamOnCompletion(cancel context.CancelFunc, stream grpc.ClientStream) {
+	// Without cancel there is no way to bound the drain, so skip it.
+	if stream == nil || cancel == nil {
+		return
+	}
+	timer := time.AfterFunc(defaultStreamDrainTimeout, cancel)
+	defer timer.Stop()
+	for {
+		var drop mem.BufferSlice
+		if err := stream.RecvMsg(&drop); err != nil {
+			break
+		}
+		// Free the raw buffers to prevent memory leaks from the parsing loop.
+		drop.Free()
+	}
 }
 
 // recv attempts to Recv the next message on the stream and extract the object
@@ -488,7 +559,7 @@ func (r *gRPCReadObjectReader) recv() error {
 	databufs := mem.BufferSlice{}
 	err := r.stream.RecvMsg(&databufs)
 
-	if err != nil && r.settings.retry.runShouldRetry(err, nil) {
+	if err != nil && r.settings != nil && r.settings.retry.runShouldRetry(err, nil) {
 		// This will "close" the existing stream and immediately attempt to
 		// reopen the stream, but will backoff if further attempts are necessary.
 		// Reopening the stream Recvs the first message, so if retrying is
@@ -501,7 +572,9 @@ func (r *gRPCReadObjectReader) recv() error {
 	}
 
 	r.currMsg = &readObjectResponseDecoder{databufs: databufs}
-	return r.currMsg.readFullObjectResponse()
+	err = r.currMsg.readFullObjectResponse()
+	recordReadObjectPayload(r.stream, r.currMsg, err)
+	return err
 }
 
 // ReadObjectResponse field and subfield numbers.
@@ -660,7 +733,7 @@ func (d *readObjectResponseDecoder) writeToAndUpdateCRC(w io.Writer, updateCRC f
 		// Write all remaining data from the current buffer
 		n, err := w.Write(b)
 		written += int64(n)
-		updateCRC(b)
+		updateCRC(b[:n])
 		if err != nil {
 			return written, err
 		}

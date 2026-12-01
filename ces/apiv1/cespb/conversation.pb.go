@@ -110,6 +110,9 @@ const (
 	Conversation_SIMULATOR Conversation_Source = 2
 	// The conversation is from the evaluation.
 	Conversation_EVAL Conversation_Source = 3
+	// The conversation is from an agent tool. Agent tool runs the agent in a
+	// separate session, which is persisted for testing and debugging purposes.
+	Conversation_AGENT_TOOL Conversation_Source = 4
 )
 
 // Enum value maps for Conversation_Source.
@@ -119,12 +122,14 @@ var (
 		1: "LIVE",
 		2: "SIMULATOR",
 		3: "EVAL",
+		4: "AGENT_TOOL",
 	}
 	Conversation_Source_value = map[string]int32{
 		"SOURCE_UNSPECIFIED": 0,
 		"LIVE":               1,
 		"SIMULATOR":          2,
 		"EVAL":               3,
+		"AGENT_TOOL":         4,
 	}
 )
 
@@ -161,17 +166,19 @@ type Conversation_InputType int32
 const (
 	// Unspecified input type.
 	Conversation_INPUT_TYPE_UNSPECIFIED Conversation_InputType = 0
-	// The input message is text.
+	// Text input.
 	Conversation_INPUT_TYPE_TEXT Conversation_InputType = 1
-	// The input message is audio.
+	// Event input.
+	Conversation_INPUT_TYPE_EVENT Conversation_InputType = 7
+	// Audio input.
 	Conversation_INPUT_TYPE_AUDIO Conversation_InputType = 2
-	// The input message is image.
+	// Image input.
 	Conversation_INPUT_TYPE_IMAGE Conversation_InputType = 3
-	// The input message is blob file.
+	// Blob input.
 	Conversation_INPUT_TYPE_BLOB Conversation_InputType = 4
-	// The input message is client function tool response.
+	// Client function tool response input.
 	Conversation_INPUT_TYPE_TOOL_RESPONSE Conversation_InputType = 5
-	// The input message are variables.
+	// Variables input.
 	Conversation_INPUT_TYPE_VARIABLES Conversation_InputType = 6
 )
 
@@ -180,6 +187,7 @@ var (
 	Conversation_InputType_name = map[int32]string{
 		0: "INPUT_TYPE_UNSPECIFIED",
 		1: "INPUT_TYPE_TEXT",
+		7: "INPUT_TYPE_EVENT",
 		2: "INPUT_TYPE_AUDIO",
 		3: "INPUT_TYPE_IMAGE",
 		4: "INPUT_TYPE_BLOB",
@@ -189,6 +197,7 @@ var (
 	Conversation_InputType_value = map[string]int32{
 		"INPUT_TYPE_UNSPECIFIED":   0,
 		"INPUT_TYPE_TEXT":          1,
+		"INPUT_TYPE_EVENT":         7,
 		"INPUT_TYPE_AUDIO":         2,
 		"INPUT_TYPE_IMAGE":         3,
 		"INPUT_TYPE_BLOB":          4,
@@ -453,49 +462,52 @@ var File_google_cloud_ces_v1_conversation_proto protoreflect.FileDescriptor
 
 const file_google_cloud_ces_v1_conversation_proto_rawDesc = "" +
 	"\n" +
-	"&google/cloud/ces/v1/conversation.proto\x12\x13google.cloud.ces.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/cloud/ces/v1/common.proto\x1a!google/cloud/ces/v1/example.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\v\n" +
-	"\fConversation\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12>\n" +
+	"&google/cloud/ces/v1/conversation.proto\x12\x13google.cloud.ces.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/cloud/ces/v1/common.proto\x1a!google/cloud/ces/v1/example.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd1\v\n" +
+	"\fConversation\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12?\n" +
 	"\n" +
-	"start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12A\n" +
-	"\x05turns\x18\x06 \x03(\v2&.google.cloud.ces.v1.Conversation.TurnB\x03\xe0A\x02R\x05turns\x12\"\n" +
+	"start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12B\n" +
+	"\x05turns\x18\x06 \x03(\v2&.google.cloud.ces.v1.Conversation.TurnB\x04\xe2A\x01\x02R\x05turns\x12#\n" +
 	"\n" +
-	"turn_count\x18\a \x01(\x05B\x03\xe0A\x03R\tturnCount\x12T\n" +
-	"\fchannel_type\x18\b \x01(\x0e2-.google.cloud.ces.v1.Conversation.ChannelTypeB\x02\x18\x01R\vchannelType\x12E\n" +
-	"\x06source\x18\t \x01(\x0e2(.google.cloud.ces.v1.Conversation.SourceB\x03\xe0A\x03R\x06source\x12Q\n" +
+	"turn_count\x18\a \x01(\x05B\x04\xe2A\x01\x03R\tturnCount\x12T\n" +
+	"\fchannel_type\x18\b \x01(\x0e2-.google.cloud.ces.v1.Conversation.ChannelTypeB\x02\x18\x01R\vchannelType\x12F\n" +
+	"\x06source\x18\t \x01(\x0e2(.google.cloud.ces.v1.Conversation.SourceB\x04\xe2A\x01\x03R\x06source\x12R\n" +
 	"\vinput_types\x18\n" +
-	" \x03(\x0e2+.google.cloud.ces.v1.Conversation.InputTypeB\x03\xe0A\x03R\n" +
-	"inputTypes\x12A\n" +
-	"\ventry_agent\x18\v \x01(\tB \xe0A\x03\xfaA\x1a\n" +
+	" \x03(\x0e2+.google.cloud.ces.v1.Conversation.InputTypeB\x04\xe2A\x01\x03R\n" +
+	"inputTypes\x12B\n" +
+	"\ventry_agent\x18\v \x01(\tB!\xe2A\x01\x03\xfaA\x1a\n" +
 	"\x18ces.googleapis.com/AgentR\n" +
-	"entryAgent\x12E\n" +
+	"entryAgent\x12F\n" +
 	"\n" +
-	"deployment\x18\f \x01(\tB%\xe0A\x03\xfaA\x1f\n" +
+	"deployment\x18\f \x01(\tB&\xe2A\x01\x03\xfaA\x1f\n" +
 	"\x1dces.googleapis.com/DeploymentR\n" +
-	"deployment\x12F\n" +
-	"\vapp_version\x18\r \x01(\tB%\xe0A\x03\xfaA\x1f\n" +
+	"deployment\x12G\n" +
+	"\vapp_version\x18\r \x01(\tB&\xe2A\x01\x03\xfaA\x1f\n" +
 	"\x1dces.googleapis.com/AppVersionR\n" +
-	"appVersion\x12(\n" +
-	"\rlanguage_code\x18\x0e \x01(\tB\x03\xe0A\x03R\flanguageCode\x12<\n" +
-	"\bmessages\x18\x02 \x03(\v2\x1c.google.cloud.ces.v1.MessageB\x02\x18\x01R\bmessages\x1a\x82\x01\n" +
-	"\x04Turn\x12=\n" +
-	"\bmessages\x18\x01 \x03(\v2\x1c.google.cloud.ces.v1.MessageB\x03\xe0A\x01R\bmessages\x12;\n" +
-	"\troot_span\x18\x02 \x01(\v2\x19.google.cloud.ces.v1.SpanB\x03\xe0A\x01R\brootSpan\"P\n" +
+	"appVersion\x12)\n" +
+	"\rlanguage_code\x18\x0e \x01(\tB\x04\xe2A\x01\x03R\flanguageCode\x12<\n" +
+	"\bmessages\x18\x02 \x03(\v2\x1c.google.cloud.ces.v1.MessageB\x02\x18\x01R\bmessages\x1a\x84\x01\n" +
+	"\x04Turn\x12>\n" +
+	"\bmessages\x18\x01 \x03(\v2\x1c.google.cloud.ces.v1.MessageB\x04\xe2A\x01\x01R\bmessages\x12<\n" +
+	"\troot_span\x18\x02 \x01(\v2\x19.google.cloud.ces.v1.SpanB\x04\xe2A\x01\x01R\brootSpan\"P\n" +
 	"\vChannelType\x12\x1c\n" +
 	"\x18CHANNEL_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04TEXT\x10\x01\x12\t\n" +
 	"\x05AUDIO\x10\x02\x12\x0e\n" +
 	"\n" +
-	"MULTIMODAL\x10\x03\"C\n" +
+	"MULTIMODAL\x10\x03\"S\n" +
 	"\x06Source\x12\x16\n" +
 	"\x12SOURCE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04LIVE\x10\x01\x12\r\n" +
 	"\tSIMULATOR\x10\x02\x12\b\n" +
-	"\x04EVAL\x10\x03\"\xb5\x01\n" +
+	"\x04EVAL\x10\x03\x12\x0e\n" +
+	"\n" +
+	"AGENT_TOOL\x10\x04\"\xcb\x01\n" +
 	"\tInputType\x12\x1a\n" +
 	"\x16INPUT_TYPE_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fINPUT_TYPE_TEXT\x10\x01\x12\x14\n" +
+	"\x10INPUT_TYPE_EVENT\x10\a\x12\x14\n" +
 	"\x10INPUT_TYPE_AUDIO\x10\x02\x12\x14\n" +
 	"\x10INPUT_TYPE_IMAGE\x10\x03\x12\x13\n" +
 	"\x0fINPUT_TYPE_BLOB\x10\x04\x12\x1c\n" +

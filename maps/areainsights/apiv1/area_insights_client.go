@@ -115,7 +115,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -219,6 +219,33 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 		client.CallOptions.ComputeInsights = append(client.CallOptions.ComputeInsights, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "areainsights",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/areainsights/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "areainsights.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeInsights = append(client.CallOptions.ComputeInsights, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "areainsights",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/areainsights/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "areainsights.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ComputeInsights = append(client.CallOptions.ComputeInsights, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -244,7 +271,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -310,6 +337,33 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 
 		callOpts.ComputeInsights = append(callOpts.ComputeInsights, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "areainsights",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/areainsights/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "areainsights.googleapis.com",
+			}),
+		)
+
+		callOpts.ComputeInsights = append(callOpts.ComputeInsights, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "areainsights",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/areainsights/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "areainsights.googleapis.com",
+			}),
+		)
+
+		callOpts.ComputeInsights = append(callOpts.ComputeInsights, gax.WithClientLogging(logging))
+	}
 
 	return &Client{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -337,7 +391,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.

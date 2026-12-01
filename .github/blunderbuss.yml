@@ -1,10 +1,13 @@
 assign_issues_by:
 - labels:
   - 'api: bigtable'
+  to:
+  - sushanb
+- labels:
   - 'api: datastore'
   - 'api: firestore'
   to:
-  - bhshkh
+  - shollyman
 - labels:
   - 'api: storage'
   to:
@@ -12,11 +15,11 @@ assign_issues_by:
 - labels:
   - 'api: pubsub'
   to:
-  - hongalex
+  - shollyman
 - labels:
   - 'api: pubsublite'
   to:
-  - tmdiep
+  - brownsuga918
 - labels:
   - 'api: spanner'
   to:

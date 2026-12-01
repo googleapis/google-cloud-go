@@ -28,6 +28,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -57,6 +58,7 @@ type Tool struct {
 	//	*Tool_SystemTool
 	//	*Tool_AgentTool
 	//	*Tool_WidgetTool
+	//	*Tool_RemoteAgentTool
 	ToolType isTool_ToolType `protobuf_oneof:"tool_type"`
 	// Identifier. The resource name of the tool. Format:
 	//
@@ -74,6 +76,10 @@ type Tool struct {
 	DisplayName string `protobuf:"bytes,13,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Optional. The execution type of the tool.
 	ExecutionType ExecutionType `protobuf:"varint,12,opt,name=execution_type,json=executionType,proto3,enum=google.cloud.ces.v1beta.ExecutionType" json:"execution_type,omitempty"`
+	// Optional. The timeout for the tool execution. If not set, the default
+	// timeout is 30 seconds for `SYNCHRONOUS` tools and 60 seconds for
+	// `ASYNCHRONOUS` tools.
+	Timeout *durationpb.Duration `protobuf:"bytes,22,opt,name=timeout,proto3" json:"timeout,omitempty"`
 	// Output only. Timestamp when the tool was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// Output only. Timestamp when the tool was last updated.
@@ -87,8 +93,11 @@ type Tool struct {
 	GeneratedSummary string `protobuf:"bytes,15,opt,name=generated_summary,json=generatedSummary,proto3" json:"generated_summary,omitempty"`
 	// Optional. Configuration for tool behavior in fake mode.
 	ToolFakeConfig *ToolFakeConfig `protobuf:"bytes,20,opt,name=tool_fake_config,json=toolFakeConfig,proto3" json:"tool_fake_config,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Output only. Indicates whether the tool is read-only. If true, the tool
+	// cannot be modified by the user.
+	ReadOnly      bool `protobuf:"varint,29,opt,name=read_only,json=readOnly,proto3" json:"read_only,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Tool) Reset() {
@@ -227,6 +236,15 @@ func (x *Tool) GetWidgetTool() *WidgetTool {
 	return nil
 }
 
+func (x *Tool) GetRemoteAgentTool() *RemoteAgentTool {
+	if x != nil {
+		if x, ok := x.ToolType.(*Tool_RemoteAgentTool); ok {
+			return x.RemoteAgentTool
+		}
+	}
+	return nil
+}
+
 func (x *Tool) GetName() string {
 	if x != nil {
 		return x.Name
@@ -246,6 +264,13 @@ func (x *Tool) GetExecutionType() ExecutionType {
 		return x.ExecutionType
 	}
 	return ExecutionType_EXECUTION_TYPE_UNSPECIFIED
+}
+
+func (x *Tool) GetTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.Timeout
+	}
+	return nil
 }
 
 func (x *Tool) GetCreateTime() *timestamppb.Timestamp {
@@ -281,6 +306,13 @@ func (x *Tool) GetToolFakeConfig() *ToolFakeConfig {
 		return x.ToolFakeConfig
 	}
 	return nil
+}
+
+func (x *Tool) GetReadOnly() bool {
+	if x != nil {
+		return x.ReadOnly
+	}
+	return false
 }
 
 type isTool_ToolType interface {
@@ -343,6 +375,11 @@ type Tool_WidgetTool struct {
 	WidgetTool *WidgetTool `protobuf:"bytes,24,opt,name=widget_tool,json=widgetTool,proto3,oneof"`
 }
 
+type Tool_RemoteAgentTool struct {
+	// Optional. The remote agent tool.
+	RemoteAgentTool *RemoteAgentTool `protobuf:"bytes,25,opt,name=remote_agent_tool,json=remoteAgentTool,proto3,oneof"`
+}
+
 func (*Tool_ClientFunction) isTool_ToolType() {}
 
 func (*Tool_OpenApiTool) isTool_ToolType() {}
@@ -365,37 +402,42 @@ func (*Tool_AgentTool) isTool_ToolType() {}
 
 func (*Tool_WidgetTool) isTool_ToolType() {}
 
+func (*Tool_RemoteAgentTool) isTool_ToolType() {}
+
 var File_google_cloud_ces_v1beta_tool_proto protoreflect.FileDescriptor
 
 const file_google_cloud_ces_v1beta_tool_proto_rawDesc = "" +
 	"\n" +
-	"\"google/cloud/ces/v1beta/tool.proto\x12\x17google.cloud.ces.v1beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/ces/v1beta/agent_tool.proto\x1a-google/cloud/ces/v1beta/client_function.proto\x1a$google/cloud/ces/v1beta/common.proto\x1a,google/cloud/ces/v1beta/connector_tool.proto\x1a-google/cloud/ces/v1beta/data_store_tool.proto\x1a#google/cloud/ces/v1beta/fakes.proto\x1a.google/cloud/ces/v1beta/file_search_tool.proto\x1a0google/cloud/ces/v1beta/google_search_tool.proto\x1a&google/cloud/ces/v1beta/mcp_tool.proto\x1a+google/cloud/ces/v1beta/open_api_tool.proto\x1a-google/cloud/ces/v1beta/python_function.proto\x1a)google/cloud/ces/v1beta/system_tool.proto\x1a)google/cloud/ces/v1beta/widget_tool.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\v\n" +
-	"\x04Tool\x12W\n" +
-	"\x0fclient_function\x18\x02 \x01(\v2'.google.cloud.ces.v1beta.ClientFunctionB\x03\xe0A\x01H\x00R\x0eclientFunction\x12O\n" +
-	"\ropen_api_tool\x18\x03 \x01(\v2$.google.cloud.ces.v1beta.OpenApiToolB\x03\xe0A\x01H\x00R\vopenApiTool\x12^\n" +
-	"\x12google_search_tool\x18\x05 \x01(\v2).google.cloud.ces.v1beta.GoogleSearchToolB\x03\xe0A\x01H\x00R\x10googleSearchTool\x12T\n" +
-	"\x0econnector_tool\x18\b \x01(\v2&.google.cloud.ces.v1beta.ConnectorToolB\x03\xe0A\x01H\x00R\rconnectorTool\x12U\n" +
+	"\"google/cloud/ces/v1beta/tool.proto\x12\x17google.cloud.ces.v1beta\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/ces/v1beta/agent_card.proto\x1a(google/cloud/ces/v1beta/agent_tool.proto\x1a-google/cloud/ces/v1beta/client_function.proto\x1a$google/cloud/ces/v1beta/common.proto\x1a,google/cloud/ces/v1beta/connector_tool.proto\x1a-google/cloud/ces/v1beta/data_store_tool.proto\x1a#google/cloud/ces/v1beta/fakes.proto\x1a.google/cloud/ces/v1beta/file_search_tool.proto\x1a0google/cloud/ces/v1beta/google_search_tool.proto\x1a&google/cloud/ces/v1beta/mcp_tool.proto\x1a+google/cloud/ces/v1beta/open_api_tool.proto\x1a-google/cloud/ces/v1beta/python_function.proto\x1a)google/cloud/ces/v1beta/system_tool.proto\x1a)google/cloud/ces/v1beta/widget_tool.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x96\r\n" +
+	"\x04Tool\x12X\n" +
+	"\x0fclient_function\x18\x02 \x01(\v2'.google.cloud.ces.v1beta.ClientFunctionB\x04\xe2A\x01\x01H\x00R\x0eclientFunction\x12P\n" +
+	"\ropen_api_tool\x18\x03 \x01(\v2$.google.cloud.ces.v1beta.OpenApiToolB\x04\xe2A\x01\x01H\x00R\vopenApiTool\x12_\n" +
+	"\x12google_search_tool\x18\x05 \x01(\v2).google.cloud.ces.v1beta.GoogleSearchToolB\x04\xe2A\x01\x01H\x00R\x10googleSearchTool\x12U\n" +
+	"\x0econnector_tool\x18\b \x01(\v2&.google.cloud.ces.v1beta.ConnectorToolB\x04\xe2A\x01\x01H\x00R\rconnectorTool\x12V\n" +
 	"\x0fdata_store_tool\x18\n" +
-	" \x01(\v2&.google.cloud.ces.v1beta.DataStoreToolB\x03\xe0A\x01H\x00R\rdataStoreTool\x12W\n" +
-	"\x0fpython_function\x18\v \x01(\v2'.google.cloud.ces.v1beta.PythonFunctionB\x03\xe0A\x01H\x00R\x0epythonFunction\x12B\n" +
-	"\bmcp_tool\x18\x10 \x01(\v2 .google.cloud.ces.v1beta.McpToolB\x03\xe0A\x01H\x00R\amcpTool\x12X\n" +
-	"\x10file_search_tool\x18\x11 \x01(\v2'.google.cloud.ces.v1beta.FileSearchToolB\x03\xe0A\x01H\x00R\x0efileSearchTool\x12K\n" +
-	"\vsystem_tool\x18\x12 \x01(\v2#.google.cloud.ces.v1beta.SystemToolB\x03\xe0A\x01H\x00R\n" +
-	"systemTool\x12H\n" +
+	" \x01(\v2&.google.cloud.ces.v1beta.DataStoreToolB\x04\xe2A\x01\x01H\x00R\rdataStoreTool\x12X\n" +
+	"\x0fpython_function\x18\v \x01(\v2'.google.cloud.ces.v1beta.PythonFunctionB\x04\xe2A\x01\x01H\x00R\x0epythonFunction\x12C\n" +
+	"\bmcp_tool\x18\x10 \x01(\v2 .google.cloud.ces.v1beta.McpToolB\x04\xe2A\x01\x01H\x00R\amcpTool\x12Y\n" +
+	"\x10file_search_tool\x18\x11 \x01(\v2'.google.cloud.ces.v1beta.FileSearchToolB\x04\xe2A\x01\x01H\x00R\x0efileSearchTool\x12L\n" +
+	"\vsystem_tool\x18\x12 \x01(\v2#.google.cloud.ces.v1beta.SystemToolB\x04\xe2A\x01\x01H\x00R\n" +
+	"systemTool\x12I\n" +
 	"\n" +
-	"agent_tool\x18\x17 \x01(\v2\".google.cloud.ces.v1beta.AgentToolB\x03\xe0A\x01H\x00R\tagentTool\x12K\n" +
-	"\vwidget_tool\x18\x18 \x01(\v2#.google.cloud.ces.v1beta.WidgetToolB\x03\xe0A\x01H\x00R\n" +
-	"widgetTool\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\r \x01(\tB\x03\xe0A\x03R\vdisplayName\x12R\n" +
-	"\x0eexecution_type\x18\f \x01(\x0e2&.google.cloud.ces.v1beta.ExecutionTypeB\x03\xe0A\x01R\rexecutionType\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"agent_tool\x18\x17 \x01(\v2\".google.cloud.ces.v1beta.AgentToolB\x04\xe2A\x01\x01H\x00R\tagentTool\x12L\n" +
+	"\vwidget_tool\x18\x18 \x01(\v2#.google.cloud.ces.v1beta.WidgetToolB\x04\xe2A\x01\x01H\x00R\n" +
+	"widgetTool\x12\\\n" +
+	"\x11remote_agent_tool\x18\x19 \x01(\v2(.google.cloud.ces.v1beta.RemoteAgentToolB\x04\xe2A\x01\x01H\x00R\x0fremoteAgentTool\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\r \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12S\n" +
+	"\x0eexecution_type\x18\f \x01(\x0e2&.google.cloud.ces.v1beta.ExecutionTypeB\x04\xe2A\x01\x01R\rexecutionType\x129\n" +
+	"\atimeout\x18\x16 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\atimeout\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12\x12\n" +
-	"\x04etag\x18\x0e \x01(\tR\x04etag\x120\n" +
-	"\x11generated_summary\x18\x0f \x01(\tB\x03\xe0A\x03R\x10generatedSummary\x12V\n" +
-	"\x10tool_fake_config\x18\x14 \x01(\v2'.google.cloud.ces.v1beta.ToolFakeConfigB\x03\xe0A\x01R\x0etoolFakeConfig:j\xeaAg\n" +
+	"\x04etag\x18\x0e \x01(\tR\x04etag\x121\n" +
+	"\x11generated_summary\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\x10generatedSummary\x12W\n" +
+	"\x10tool_fake_config\x18\x14 \x01(\v2'.google.cloud.ces.v1beta.ToolFakeConfigB\x04\xe2A\x01\x01R\x0etoolFakeConfig\x12!\n" +
+	"\tread_only\x18\x1d \x01(\bB\x04\xe2A\x01\x03R\breadOnly:j\xeaAg\n" +
 	"\x17ces.googleapis.com/Tool\x12?projects/{project}/locations/{location}/apps/{app}/tools/{tool}*\x05tools2\x04toolB\v\n" +
 	"\ttool_typeBY\n" +
 	"\x1bcom.google.cloud.ces.v1betaB\tToolProtoP\x01Z-cloud.google.com/go/ces/apiv1beta/cespb;cespbb\x06proto3"
@@ -426,9 +468,11 @@ var file_google_cloud_ces_v1beta_tool_proto_goTypes = []any{
 	(*SystemTool)(nil),            // 9: google.cloud.ces.v1beta.SystemTool
 	(*AgentTool)(nil),             // 10: google.cloud.ces.v1beta.AgentTool
 	(*WidgetTool)(nil),            // 11: google.cloud.ces.v1beta.WidgetTool
-	(ExecutionType)(0),            // 12: google.cloud.ces.v1beta.ExecutionType
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
-	(*ToolFakeConfig)(nil),        // 14: google.cloud.ces.v1beta.ToolFakeConfig
+	(*RemoteAgentTool)(nil),       // 12: google.cloud.ces.v1beta.RemoteAgentTool
+	(ExecutionType)(0),            // 13: google.cloud.ces.v1beta.ExecutionType
+	(*durationpb.Duration)(nil),   // 14: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
+	(*ToolFakeConfig)(nil),        // 16: google.cloud.ces.v1beta.ToolFakeConfig
 }
 var file_google_cloud_ces_v1beta_tool_proto_depIdxs = []int32{
 	1,  // 0: google.cloud.ces.v1beta.Tool.client_function:type_name -> google.cloud.ces.v1beta.ClientFunction
@@ -442,15 +486,17 @@ var file_google_cloud_ces_v1beta_tool_proto_depIdxs = []int32{
 	9,  // 8: google.cloud.ces.v1beta.Tool.system_tool:type_name -> google.cloud.ces.v1beta.SystemTool
 	10, // 9: google.cloud.ces.v1beta.Tool.agent_tool:type_name -> google.cloud.ces.v1beta.AgentTool
 	11, // 10: google.cloud.ces.v1beta.Tool.widget_tool:type_name -> google.cloud.ces.v1beta.WidgetTool
-	12, // 11: google.cloud.ces.v1beta.Tool.execution_type:type_name -> google.cloud.ces.v1beta.ExecutionType
-	13, // 12: google.cloud.ces.v1beta.Tool.create_time:type_name -> google.protobuf.Timestamp
-	13, // 13: google.cloud.ces.v1beta.Tool.update_time:type_name -> google.protobuf.Timestamp
-	14, // 14: google.cloud.ces.v1beta.Tool.tool_fake_config:type_name -> google.cloud.ces.v1beta.ToolFakeConfig
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	12, // 11: google.cloud.ces.v1beta.Tool.remote_agent_tool:type_name -> google.cloud.ces.v1beta.RemoteAgentTool
+	13, // 12: google.cloud.ces.v1beta.Tool.execution_type:type_name -> google.cloud.ces.v1beta.ExecutionType
+	14, // 13: google.cloud.ces.v1beta.Tool.timeout:type_name -> google.protobuf.Duration
+	15, // 14: google.cloud.ces.v1beta.Tool.create_time:type_name -> google.protobuf.Timestamp
+	15, // 15: google.cloud.ces.v1beta.Tool.update_time:type_name -> google.protobuf.Timestamp
+	16, // 16: google.cloud.ces.v1beta.Tool.tool_fake_config:type_name -> google.cloud.ces.v1beta.ToolFakeConfig
+	17, // [17:17] is the sub-list for method output_type
+	17, // [17:17] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_ces_v1beta_tool_proto_init() }
@@ -458,6 +504,7 @@ func file_google_cloud_ces_v1beta_tool_proto_init() {
 	if File_google_cloud_ces_v1beta_tool_proto != nil {
 		return
 	}
+	file_google_cloud_ces_v1beta_agent_card_proto_init()
 	file_google_cloud_ces_v1beta_agent_tool_proto_init()
 	file_google_cloud_ces_v1beta_client_function_proto_init()
 	file_google_cloud_ces_v1beta_common_proto_init()
@@ -483,6 +530,7 @@ func file_google_cloud_ces_v1beta_tool_proto_init() {
 		(*Tool_SystemTool)(nil),
 		(*Tool_AgentTool)(nil),
 		(*Tool_WidgetTool)(nil),
+		(*Tool_RemoteAgentTool)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

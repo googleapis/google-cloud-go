@@ -201,7 +201,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -251,14 +251,21 @@ func (c *Client) GetLocation(ctx context.Context, req *locationpb.GetLocationReq
 }
 
 // ListLocations lists information about the supported locations for this service.
-// This method can be called in two ways:
 //
-//	List all public locations: Use the path GET /v1/locations.
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
 //
-//	List project-visible locations: Use the path
-//	GET /v1/projects/{project_id}/locations. This may include public
-//	locations as well as private or other locations specifically visible
-//	to the project.
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *Client) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	return c.internalClient.ListLocations(ctx, req, opts...)
 }
@@ -341,6 +348,43 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "confidentialcomputing",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/confidentialcomputing/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "confidentialcomputing.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateChallenge = append(client.CallOptions.CreateChallenge, gax.WithClientTracing(tracing))
+		client.CallOptions.VerifyAttestation = append(client.CallOptions.VerifyAttestation, gax.WithClientTracing(tracing))
+		client.CallOptions.VerifyConfidentialSpace = append(client.CallOptions.VerifyConfidentialSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.VerifyConfidentialGke = append(client.CallOptions.VerifyConfidentialGke, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "confidentialcomputing",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/confidentialcomputing/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "confidentialcomputing.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateChallenge = append(client.CallOptions.CreateChallenge, gax.WithClientLogging(logging))
+		client.CallOptions.VerifyAttestation = append(client.CallOptions.VerifyAttestation, gax.WithClientLogging(logging))
+		client.CallOptions.VerifyConfidentialSpace = append(client.CallOptions.VerifyConfidentialSpace, gax.WithClientLogging(logging))
+		client.CallOptions.VerifyConfidentialGke = append(client.CallOptions.VerifyConfidentialGke, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -366,7 +410,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -437,6 +481,43 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "confidentialcomputing",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/confidentialcomputing/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "confidentialcomputing.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateChallenge = append(callOpts.CreateChallenge, gax.WithClientTracing(tracing))
+		callOpts.VerifyAttestation = append(callOpts.VerifyAttestation, gax.WithClientTracing(tracing))
+		callOpts.VerifyConfidentialSpace = append(callOpts.VerifyConfidentialSpace, gax.WithClientTracing(tracing))
+		callOpts.VerifyConfidentialGke = append(callOpts.VerifyConfidentialGke, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "confidentialcomputing",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/confidentialcomputing/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "confidentialcomputing.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateChallenge = append(callOpts.CreateChallenge, gax.WithClientLogging(logging))
+		callOpts.VerifyAttestation = append(callOpts.VerifyAttestation, gax.WithClientLogging(logging))
+		callOpts.VerifyConfidentialSpace = append(callOpts.VerifyConfidentialSpace, gax.WithClientLogging(logging))
+		callOpts.VerifyConfidentialGke = append(callOpts.VerifyConfidentialGke, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+	}
 
 	return &Client{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -464,7 +545,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -483,9 +564,6 @@ func (c *gRPCClient) CreateChallenge(ctx context.Context, req *confidentialcompu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//confidentialcomputing.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.confidentialcomputing.v1.ConfidentialComputing/CreateChallenge")
 	}
@@ -507,9 +585,6 @@ func (c *gRPCClient) VerifyAttestation(ctx context.Context, req *confidentialcom
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//confidentialcomputing.googleapis.com/%v", req.GetChallenge()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.confidentialcomputing.v1.ConfidentialComputing/VerifyAttestation")
 	}
@@ -531,9 +606,6 @@ func (c *gRPCClient) VerifyConfidentialSpace(ctx context.Context, req *confident
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//confidentialcomputing.googleapis.com/%v", req.GetChallenge()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.confidentialcomputing.v1.ConfidentialComputing/VerifyConfidentialSpace")
 	}
@@ -555,9 +627,6 @@ func (c *gRPCClient) VerifyConfidentialGke(ctx context.Context, req *confidentia
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//confidentialcomputing.googleapis.com/%v", req.GetChallenge()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.confidentialcomputing.v1.ConfidentialComputing/VerifyConfidentialGke")
 	}
@@ -657,6 +726,11 @@ func (c *restClient) CreateChallenge(ctx context.Context, req *confidentialcompu
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/challenges", req.GetParent())
 
 	params := url.Values{}
@@ -670,9 +744,6 @@ func (c *restClient) CreateChallenge(ctx context.Context, req *confidentialcompu
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//confidentialcomputing.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.confidentialcomputing.v1.ConfidentialComputing/CreateChallenge")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/challenges")
@@ -721,6 +792,11 @@ func (c *restClient) VerifyAttestation(ctx context.Context, req *confidentialcom
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetChallenge(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:verifyAttestation", req.GetChallenge())
 
 	params := url.Values{}
@@ -734,9 +810,6 @@ func (c *restClient) VerifyAttestation(ctx context.Context, req *confidentialcom
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//confidentialcomputing.googleapis.com/%v", req.GetChallenge()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.confidentialcomputing.v1.ConfidentialComputing/VerifyAttestation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{challenge=projects/*/locations/*/challenges/*}:verifyAttestation")
@@ -785,6 +858,11 @@ func (c *restClient) VerifyConfidentialSpace(ctx context.Context, req *confident
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetChallenge(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:verifyConfidentialSpace", req.GetChallenge())
 
 	params := url.Values{}
@@ -798,9 +876,6 @@ func (c *restClient) VerifyConfidentialSpace(ctx context.Context, req *confident
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//confidentialcomputing.googleapis.com/%v", req.GetChallenge()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.confidentialcomputing.v1.ConfidentialComputing/VerifyConfidentialSpace")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{challenge=projects/*/locations/*/challenges/*}:verifyConfidentialSpace")
@@ -849,6 +924,11 @@ func (c *restClient) VerifyConfidentialGke(ctx context.Context, req *confidentia
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetChallenge(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:verifyConfidentialGke", req.GetChallenge())
 
 	params := url.Values{}
@@ -862,9 +942,6 @@ func (c *restClient) VerifyConfidentialGke(ctx context.Context, req *confidentia
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//confidentialcomputing.googleapis.com/%v", req.GetChallenge()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.confidentialcomputing.v1.ConfidentialComputing/VerifyConfidentialGke")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{challenge=projects/*/locations/*/challenges/*}:verifyConfidentialGke")
@@ -904,6 +981,11 @@ func (c *restClient) VerifyConfidentialGke(ctx context.Context, req *confidentia
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -955,14 +1037,21 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 }
 
 // ListLocations lists information about the supported locations for this service.
-// This method can be called in two ways:
 //
-//	List all public locations: Use the path GET /v1/locations.
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
 //
-//	List project-visible locations: Use the path
-//	GET /v1/projects/{project_id}/locations. This may include public
-//	locations as well as private or other locations specifically visible
-//	to the project.
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
@@ -979,6 +1068,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())

@@ -132,7 +132,7 @@ type AuthorizedCertificatesClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *AuthorizedCertificatesClient) Close() error {
 	return c.internalClient.Close()
@@ -257,6 +257,41 @@ func NewAuthorizedCertificatesClient(ctx context.Context, opts ...option.ClientO
 		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthorizedCertificates = append(client.CallOptions.ListAuthorizedCertificates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthorizedCertificate = append(client.CallOptions.GetAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAuthorizedCertificate = append(client.CallOptions.CreateAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListAuthorizedCertificates = append(client.CallOptions.ListAuthorizedCertificates, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthorizedCertificate = append(client.CallOptions.GetAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAuthorizedCertificate = append(client.CallOptions.CreateAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAuthorizedCertificate = append(client.CallOptions.UpdateAuthorizedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthorizedCertificate = append(client.CallOptions.DeleteAuthorizedCertificate, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -282,7 +317,7 @@ func (c *authorizedCertificatesGRPCClient) setGoogleClientInfo(keyval ...string)
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *authorizedCertificatesGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -353,6 +388,41 @@ func NewAuthorizedCertificatesRESTClient(ctx context.Context, opts ...option.Cli
 		callOpts.UpdateAuthorizedCertificate = append(callOpts.UpdateAuthorizedCertificate, gax.WithClientMetrics(metrics))
 		callOpts.DeleteAuthorizedCertificate = append(callOpts.DeleteAuthorizedCertificate, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		callOpts.ListAuthorizedCertificates = append(callOpts.ListAuthorizedCertificates, gax.WithClientTracing(tracing))
+		callOpts.GetAuthorizedCertificate = append(callOpts.GetAuthorizedCertificate, gax.WithClientTracing(tracing))
+		callOpts.CreateAuthorizedCertificate = append(callOpts.CreateAuthorizedCertificate, gax.WithClientTracing(tracing))
+		callOpts.UpdateAuthorizedCertificate = append(callOpts.UpdateAuthorizedCertificate, gax.WithClientTracing(tracing))
+		callOpts.DeleteAuthorizedCertificate = append(callOpts.DeleteAuthorizedCertificate, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		callOpts.ListAuthorizedCertificates = append(callOpts.ListAuthorizedCertificates, gax.WithClientLogging(logging))
+		callOpts.GetAuthorizedCertificate = append(callOpts.GetAuthorizedCertificate, gax.WithClientLogging(logging))
+		callOpts.CreateAuthorizedCertificate = append(callOpts.CreateAuthorizedCertificate, gax.WithClientLogging(logging))
+		callOpts.UpdateAuthorizedCertificate = append(callOpts.UpdateAuthorizedCertificate, gax.WithClientLogging(logging))
+		callOpts.DeleteAuthorizedCertificate = append(callOpts.DeleteAuthorizedCertificate, gax.WithClientLogging(logging))
+	}
 
 	return &AuthorizedCertificatesClient{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -380,7 +450,7 @@ func (c *authorizedCertificatesRESTClient) setGoogleClientInfo(keyval ...string)
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *authorizedCertificatesRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -542,6 +612,11 @@ func (c *authorizedCertificatesRESTClient) ListAuthorizedCertificates(ctx contex
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/authorizedCertificates", req.GetParent())
 
 		params := url.Values{}
@@ -610,6 +685,11 @@ func (c *authorizedCertificatesRESTClient) GetAuthorizedCertificate(ctx context.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -672,6 +752,11 @@ func (c *authorizedCertificatesRESTClient) CreateAuthorizedCertificate(ctx conte
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/authorizedCertificates", req.GetParent())
@@ -739,6 +824,11 @@ func (c *authorizedCertificatesRESTClient) UpdateAuthorizedCertificate(ctx conte
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -798,6 +888,11 @@ func (c *authorizedCertificatesRESTClient) UpdateAuthorizedCertificate(ctx conte
 func (c *authorizedCertificatesRESTClient) DeleteAuthorizedCertificate(ctx context.Context, req *appenginepb.DeleteAuthorizedCertificateRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())

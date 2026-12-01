@@ -44,7 +44,8 @@ const (
 type ChatRequest_ThinkingMode int32
 
 const (
-	// Unspecified thinking mode, agent will use THINKING mode by default.
+	// The default value. For BigQuery and Looker data sources, the agent uses
+	// FAST. For all other data sources, the agent uses THINKING.
 	ChatRequest_THINKING_MODE_UNSPECIFIED ChatRequest_ThinkingMode = 0
 	// Fast mode, answers quickly.
 	ChatRequest_FAST ChatRequest_ThinkingMode = 1
@@ -93,6 +94,56 @@ func (ChatRequest_ThinkingMode) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{9, 0}
 }
 
+// Model selection for the agent for BigQuery users.
+type ChatRequest_Model int32
+
+const (
+	// No model specified. Either preview or non preview model can be used.
+	ChatRequest_MODEL_UNSPECIFIED ChatRequest_Model = 0
+	// Use the most up-to-date non-preview model. This may constrain certain
+	// request level settings.
+	ChatRequest_LATEST_GA_MODEL ChatRequest_Model = 1
+)
+
+// Enum value maps for ChatRequest_Model.
+var (
+	ChatRequest_Model_name = map[int32]string{
+		0: "MODEL_UNSPECIFIED",
+		1: "LATEST_GA_MODEL",
+	}
+	ChatRequest_Model_value = map[string]int32{
+		"MODEL_UNSPECIFIED": 0,
+		"LATEST_GA_MODEL":   1,
+	}
+)
+
+func (x ChatRequest_Model) Enum() *ChatRequest_Model {
+	p := new(ChatRequest_Model)
+	*p = x
+	return p
+}
+
+func (x ChatRequest_Model) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ChatRequest_Model) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[1].Descriptor()
+}
+
+func (ChatRequest_Model) Type() protoreflect.EnumType {
+	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[1]
+}
+
+func (x ChatRequest_Model) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ChatRequest_Model.Descriptor instead.
+func (ChatRequest_Model) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{9, 1}
+}
+
 // List of context versions supported by DCS.
 // There are two versions of context. This is to maintain versioning for the
 // data agent.
@@ -134,11 +185,11 @@ func (x DataAgentContext_ContextVersion) String() string {
 }
 
 func (DataAgentContext_ContextVersion) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[1].Descriptor()
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[2].Descriptor()
 }
 
 func (DataAgentContext_ContextVersion) Type() protoreflect.EnumType {
-	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[1]
+	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[2]
 }
 
 func (x DataAgentContext_ContextVersion) Number() protoreflect.EnumNumber {
@@ -166,6 +217,9 @@ const (
 	// (`FINAL_RESPONSE`). These messages provide insight into the agent's
 	// actions.
 	TextMessage_PROGRESS TextMessage_TextType = 3
+	// The text is a list of follow-up questions suggested.
+	// Each item in parts is a follow-up question.
+	TextMessage_FOLLOWUP_QUESTIONS TextMessage_TextType = 4
 )
 
 // Enum value maps for TextMessage_TextType.
@@ -175,12 +229,14 @@ var (
 		1: "FINAL_RESPONSE",
 		2: "THOUGHT",
 		3: "PROGRESS",
+		4: "FOLLOWUP_QUESTIONS",
 	}
 	TextMessage_TextType_value = map[string]int32{
 		"TEXT_TYPE_UNSPECIFIED": 0,
 		"FINAL_RESPONSE":        1,
 		"THOUGHT":               2,
 		"PROGRESS":              3,
+		"FOLLOWUP_QUESTIONS":    4,
 	}
 )
 
@@ -195,11 +251,11 @@ func (x TextMessage_TextType) String() string {
 }
 
 func (TextMessage_TextType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[2].Descriptor()
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[3].Descriptor()
 }
 
 func (TextMessage_TextType) Type() protoreflect.EnumType {
-	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[2]
+	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[3]
 }
 
 func (x TextMessage_TextType) Number() protoreflect.EnumNumber {
@@ -208,18 +264,30 @@ func (x TextMessage_TextType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TextMessage_TextType.Descriptor instead.
 func (TextMessage_TextType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{16, 0}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{17, 0}
 }
 
+// Deprecated: The parent message is deprecated.
 // The selection mode for the clarification question.
+//
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 type ClarificationQuestion_SelectionMode int32
 
 const (
+	// Deprecated: The parent message is deprecated.
 	// Unspecified selection mode.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	ClarificationQuestion_SELECTION_MODE_UNSPECIFIED ClarificationQuestion_SelectionMode = 0
+	// Deprecated: The parent message is deprecated.
 	// The user can select only one option.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	ClarificationQuestion_SINGLE_SELECT ClarificationQuestion_SelectionMode = 1
+	// Deprecated: The parent message is deprecated.
 	// The user can select multiple options.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	ClarificationQuestion_MULTI_SELECT ClarificationQuestion_SelectionMode = 2
 )
 
@@ -248,11 +316,11 @@ func (x ClarificationQuestion_SelectionMode) String() string {
 }
 
 func (ClarificationQuestion_SelectionMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[3].Descriptor()
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[4].Descriptor()
 }
 
 func (ClarificationQuestion_SelectionMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[3]
+	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[4]
 }
 
 func (x ClarificationQuestion_SelectionMode) Number() protoreflect.EnumNumber {
@@ -261,21 +329,33 @@ func (x ClarificationQuestion_SelectionMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ClarificationQuestion_SelectionMode.Descriptor instead.
 func (ClarificationQuestion_SelectionMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{31, 0}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{32, 0}
 }
 
+// Deprecated: The parent message is deprecated.
 // The type of clarification question.
 // This enum may be extended with new values in the future.
+//
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 type ClarificationQuestion_ClarificationQuestionType int32
 
 const (
+	// Deprecated: The parent message is deprecated.
 	// Unspecified clarification question type.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	ClarificationQuestion_CLARIFICATION_QUESTION_TYPE_UNSPECIFIED ClarificationQuestion_ClarificationQuestionType = 0
+	// Deprecated: The parent message is deprecated.
 	// The clarification question is for filter values.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	ClarificationQuestion_FILTER_VALUES ClarificationQuestion_ClarificationQuestionType = 1
+	// Deprecated: The parent message is deprecated.
 	// The clarification question is for data fields. This is a generic term
 	// encompassing SQL columns, Looker fields (dimensions/measures), or
 	// nested data structure properties.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	ClarificationQuestion_FIELDS ClarificationQuestion_ClarificationQuestionType = 2
 )
 
@@ -304,11 +384,11 @@ func (x ClarificationQuestion_ClarificationQuestionType) String() string {
 }
 
 func (ClarificationQuestion_ClarificationQuestionType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[4].Descriptor()
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[5].Descriptor()
 }
 
 func (ClarificationQuestion_ClarificationQuestionType) Type() protoreflect.EnumType {
-	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[4]
+	return &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes[5]
 }
 
 func (x ClarificationQuestion_ClarificationQuestionType) Number() protoreflect.EnumNumber {
@@ -317,7 +397,7 @@ func (x ClarificationQuestion_ClarificationQuestionType) Number() protoreflect.E
 
 // Deprecated: Use ClarificationQuestion_ClarificationQuestionType.Descriptor instead.
 func (ClarificationQuestion_ClarificationQuestionType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{31, 1}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{32, 1}
 }
 
 // Request to query data from a natural language query.
@@ -411,8 +491,11 @@ type GenerationOptions struct {
 	// Optional. If true (default to false), the service may return a
 	// clarifying_question if the input query is ambiguous.
 	GenerateDisambiguationQuestion bool `protobuf:"varint,4,opt,name=generate_disambiguation_question,json=generateDisambiguationQuestion,proto3" json:"generate_disambiguation_question,omitempty"`
-	unknownFields                  protoimpl.UnknownFields
-	sizeCache                      protoimpl.SizeCache
+	// Optional. If true (default to false), returns internal debugging
+	// information.
+	GenerateDebugInfo bool `protobuf:"varint,5,opt,name=generate_debug_info,json=generateDebugInfo,proto3" json:"generate_debug_info,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *GenerationOptions) Reset() {
@@ -469,6 +552,13 @@ func (x *GenerationOptions) GetGenerateExplanation() bool {
 func (x *GenerationOptions) GetGenerateDisambiguationQuestion() bool {
 	if x != nil {
 		return x.GenerateDisambiguationQuestion
+	}
+	return false
+}
+
+func (x *GenerationOptions) GetGenerateDebugInfo() bool {
+	if x != nil {
+		return x.GenerateDebugInfo
 	}
 	return false
 }
@@ -534,9 +624,7 @@ func (x *QueryDataContext) GetParameterizedSecureViewParameters() *Parameterized
 type ParameterizedSecureViewParameters struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Named parameters for Parameterized Secure Views (PSV).
-	// The map keys are parameter names (e.g., `"user_id"`), and values are the
-	// corresponding parameter values (e.g., `"123"`).
-	Parameters    map[string]string `protobuf:"bytes,1,rep,name=parameters,proto3" json:"parameters,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Parameters    []*ParameterizedSecureViewParameters_Parameter `protobuf:"bytes,1,rep,name=parameters,proto3" json:"parameters,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -571,7 +659,7 @@ func (*ParameterizedSecureViewParameters) Descriptor() ([]byte, []int) {
 	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *ParameterizedSecureViewParameters) GetParameters() map[string]string {
+func (x *ParameterizedSecureViewParameters) GetParameters() []*ParameterizedSecureViewParameters_Parameter {
 	if x != nil {
 		return x.Parameters
 	}
@@ -601,8 +689,17 @@ type QueryDataResponse struct {
 	// question to the user for clarification. The returned represents the
 	// service's best effort based on the ambiguous input.
 	DisambiguationQuestion []string `protobuf:"bytes,5,rep,name=disambiguation_question,json=disambiguationQuestion,proto3" json:"disambiguation_question,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Detailed step-by-step pipeline execution information.
+	// Populated only if generation_options.generate_debug_info was true.
+	// Provided for debugging and transparency purposes only.
+	// The structure and content of this object is not guaranteed and may
+	// change at any time without notice. Do not write production code or
+	// business logic depending on the fields in this object.
+	PipelineDebugInfo *structpb.Struct `protobuf:"bytes,9,opt,name=pipeline_debug_info,json=pipelineDebugInfo,proto3" json:"pipeline_debug_info,omitempty"`
+	// Overall token usage for the request.
+	TokenUsage    *TokenUsage `protobuf:"bytes,10,opt,name=token_usage,json=tokenUsage,proto3" json:"token_usage,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *QueryDataResponse) Reset() {
@@ -670,6 +767,20 @@ func (x *QueryDataResponse) GetDisambiguationQuestion() []string {
 	return nil
 }
 
+func (x *QueryDataResponse) GetPipelineDebugInfo() *structpb.Struct {
+	if x != nil {
+		return x.PipelineDebugInfo
+	}
+	return nil
+}
+
+func (x *QueryDataResponse) GetTokenUsage() *TokenUsage {
+	if x != nil {
+		return x.TokenUsage
+	}
+	return nil
+}
+
 // The result of a query execution. The design is generic for all dialects.
 type ExecutedQueryResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -679,6 +790,9 @@ type ExecutedQueryResult struct {
 	Rows []*ExecutedQueryResult_Row `protobuf:"bytes,2,rep,name=rows,proto3" json:"rows,omitempty"`
 	// The total number of rows in the full result set, if known.
 	// This may be an estimate or an exact count.
+	// Note: if an internal limit (such as LIMIT 1000) was applied during query
+	// execution to guard against excessive data transfer, this count reflects the
+	// truncated result size rather than the unrestricted table result size.
 	TotalRowCount int64 `protobuf:"varint,3,opt,name=total_row_count,json=totalRowCount,proto3" json:"total_row_count,omitempty"`
 	// Set to true if the returned rows in `query_result` are a subset of the
 	// full result. This can happen, for example, if the query execution hits a
@@ -766,8 +880,9 @@ type ListMessagesRequest struct {
 	// `projects/{project}/locations/{location}/conversations/{conversation_id}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. Requested page size. Server may return fewer items than
-	// requested. The max page size is 100. All larger page sizes will be coerced
-	// to 100. If unspecified, server will pick 50 as an approperiate default.
+	// requested. The max page size is `100`. All larger page sizes will be
+	// coerced to `100`. If unspecified, server will pick `50` as an appropriate
+	// default.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Optional. A token identifying a page of results the server should return.
 	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
@@ -777,9 +892,14 @@ type ListMessagesRequest struct {
 	// ListMessages allows filtering by:
 	//   - create_time (e.g., `createTime > "2025-01-28T06:51:56-08:00"`)
 	//   - update_time
-	Filter        string `protobuf:"bytes,5,opt,name=filter,proto3" json:"filter,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Filter string `protobuf:"bytes,5,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Optional. If true, the wait for in-flight writes on the most recent turn is
+	// skipped. By default ListMessages waits for those writes to become durable
+	// so a caller reading right after a chat turn does not miss the tail of that
+	// turn's messages.
+	PendingWriteWaitSkipped bool `protobuf:"varint,7,opt,name=pending_write_wait_skipped,json=pendingWriteWaitSkipped,proto3" json:"pending_write_wait_skipped,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *ListMessagesRequest) Reset() {
@@ -838,6 +958,13 @@ func (x *ListMessagesRequest) GetFilter() string {
 		return x.Filter
 	}
 	return ""
+}
+
+func (x *ListMessagesRequest) GetPendingWriteWaitSkipped() bool {
+	if x != nil {
+		return x.PendingWriteWaitSkipped
+	}
+	return false
 }
 
 // Response for listing chat messages.
@@ -967,7 +1094,15 @@ type ChatRequest struct {
 	//	*ChatRequest_DataAgentContext
 	//	*ChatRequest_ClientManagedResourceContext
 	ContextProvider isChatRequest_ContextProvider `protobuf_oneof:"context_provider"`
-	// Optional. The Google Cloud project to be used for quota and billing.
+	// Optional settings to customize request behavior, specific to the target
+	// datasource.
+	//
+	// Types that are valid to be assigned to DatasourceSettings:
+	//
+	//	*ChatRequest_LookerSettings
+	DatasourceSettings isChatRequest_DatasourceSettings `protobuf_oneof:"datasource_settings"`
+	// Optional. Deprecated: Use `parent` field instead.
+	// The Google Cloud project to be used for quota and billing.
 	//
 	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	Project string `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
@@ -976,9 +1111,21 @@ type ChatRequest struct {
 	Parent string `protobuf:"bytes,3,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. Content of current conversation.
 	Messages []*Message `protobuf:"bytes,2,rep,name=messages,proto3" json:"messages,omitempty"`
+	// Optional. The credentials to use when calling the data source(s) specified
+	// in the context.
+	//
+	// This field can be used to provide credentials for various data sources.
+	// For example, when connecting to Looker, it currently supports both OAuth
+	// token and API key-based credentials, as described in
+	// [Authentication with an
+	// SDK](https://cloud.google.com/looker/docs/api-auth#authentication_with_an_sdk).
+	Credentials *Credentials `protobuf:"bytes,7,opt,name=credentials,proto3" json:"credentials,omitempty"`
 	// Optional. The thinking mode to use for the agent loop.
 	// Defaults to THINKING_MODE_UNSPECIFIED if not specified.
-	ThinkingMode  ChatRequest_ThinkingMode `protobuf:"varint,9,opt,name=thinking_mode,json=thinkingMode,proto3,enum=google.cloud.geminidataanalytics.v1beta.ChatRequest_ThinkingMode" json:"thinking_mode,omitempty"`
+	ThinkingMode ChatRequest_ThinkingMode `protobuf:"varint,9,opt,name=thinking_mode,json=thinkingMode,proto3,enum=google.cloud.geminidataanalytics.v1beta.ChatRequest_ThinkingMode" json:"thinking_mode,omitempty"`
+	// Optional. The model to use for the agent loop when processing the request.
+	// This setting only has an effect when context.options.model is not set.
+	Model         ChatRequest_Model `protobuf:"varint,11,opt,name=model,proto3,enum=google.cloud.geminidataanalytics.v1beta.ChatRequest_Model" json:"model,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1056,6 +1203,22 @@ func (x *ChatRequest) GetClientManagedResourceContext() *ClientManagedResourceCo
 	return nil
 }
 
+func (x *ChatRequest) GetDatasourceSettings() isChatRequest_DatasourceSettings {
+	if x != nil {
+		return x.DatasourceSettings
+	}
+	return nil
+}
+
+func (x *ChatRequest) GetLookerSettings() *LookerSettings {
+	if x != nil {
+		if x, ok := x.DatasourceSettings.(*ChatRequest_LookerSettings); ok {
+			return x.LookerSettings
+		}
+	}
+	return nil
+}
+
 // Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 func (x *ChatRequest) GetProject() string {
 	if x != nil {
@@ -1078,11 +1241,25 @@ func (x *ChatRequest) GetMessages() []*Message {
 	return nil
 }
 
+func (x *ChatRequest) GetCredentials() *Credentials {
+	if x != nil {
+		return x.Credentials
+	}
+	return nil
+}
+
 func (x *ChatRequest) GetThinkingMode() ChatRequest_ThinkingMode {
 	if x != nil {
 		return x.ThinkingMode
 	}
 	return ChatRequest_THINKING_MODE_UNSPECIFIED
+}
+
+func (x *ChatRequest) GetModel() ChatRequest_Model {
+	if x != nil {
+		return x.Model
+	}
+	return ChatRequest_MODEL_UNSPECIFIED
 }
 
 type isChatRequest_ContextProvider interface {
@@ -1124,17 +1301,31 @@ func (*ChatRequest_DataAgentContext) isChatRequest_ContextProvider() {}
 
 func (*ChatRequest_ClientManagedResourceContext) isChatRequest_ContextProvider() {}
 
+type isChatRequest_DatasourceSettings interface {
+	isChatRequest_DatasourceSettings()
+}
+
+type ChatRequest_LookerSettings struct {
+	// Optional. Looker specific settings.
+	LookerSettings *LookerSettings `protobuf:"bytes,13,opt,name=looker_settings,json=lookerSettings,proto3,oneof"`
+}
+
+func (*ChatRequest_LookerSettings) isChatRequest_DatasourceSettings() {}
+
 // Context for the chat request using a data agent.
 type DataAgentContext struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the data agent resource.
 	DataAgent string `protobuf:"bytes,1,opt,name=data_agent,json=dataAgent,proto3" json:"data_agent,omitempty"`
-	// Optional. The credentials to use when calling the Looker data source.
+	// Optional. Deprecated: Use credentials in ChatRequest.
+	// The credentials to use when calling the Looker data source.
 	//
 	// Currently supports both OAuth token and API key-based credentials, as
 	// described in
 	// [Authentication with an
 	// SDK](https://cloud.google.com/looker/docs/api-auth#authentication_with_an_sdk).
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	Credentials *Credentials `protobuf:"bytes,2,opt,name=credentials,proto3" json:"credentials,omitempty"`
 	// Optional. Version of context to be used by DCS (e.g. STAGING, PUBLISHED)
 	ContextVersion DataAgentContext_ContextVersion `protobuf:"varint,3,opt,name=context_version,json=contextVersion,proto3,enum=google.cloud.geminidataanalytics.v1beta.DataAgentContext_ContextVersion" json:"context_version,omitempty"`
@@ -1179,6 +1370,7 @@ func (x *DataAgentContext) GetDataAgent() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 func (x *DataAgentContext) GetCredentials() *Credentials {
 	if x != nil {
 		return x.Credentials
@@ -1425,6 +1617,57 @@ func (*Message_UserMessage) isMessage_Kind() {}
 
 func (*Message_SystemMessage) isMessage_Kind() {}
 
+// Message to hold Looker specific custom settings.
+type LookerSettings struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Whether to operate in Looker's Development Mode.
+	// If true, the API session will be switched to the "dev" workspace,
+	// allowing interaction with LookML changes in the user's development branch.
+	// If false or unset, the session remains in the default state (Production
+	// Mode).
+	// See https://cloud.google.com/looker/docs/dev-mode-prod-mode.
+	EnableDevMode bool `protobuf:"varint,1,opt,name=enable_dev_mode,json=enableDevMode,proto3" json:"enable_dev_mode,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LookerSettings) Reset() {
+	*x = LookerSettings{}
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LookerSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LookerSettings) ProtoMessage() {}
+
+func (x *LookerSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LookerSettings.ProtoReflect.Descriptor instead.
+func (*LookerSettings) Descriptor() ([]byte, []int) {
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *LookerSettings) GetEnableDevMode() bool {
+	if x != nil {
+		return x.EnableDevMode
+	}
+	return false
+}
+
 // A message from the user that is interacting with the system.
 type UserMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1440,7 +1683,7 @@ type UserMessage struct {
 
 func (x *UserMessage) Reset() {
 	*x = UserMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[14]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1452,7 +1695,7 @@ func (x *UserMessage) String() string {
 func (*UserMessage) ProtoMessage() {}
 
 func (x *UserMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[14]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1465,7 +1708,7 @@ func (x *UserMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserMessage.ProtoReflect.Descriptor instead.
 func (*UserMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UserMessage) GetKind() isUserMessage_Kind {
@@ -1496,7 +1739,7 @@ type UserMessage_Text struct {
 func (*UserMessage_Text) isUserMessage_Kind() {}
 
 // A message from the system in response to the user. This message can also be a
-// message from the user as historical context for multiturn conversations with
+// message from the user as historical context for multi-turn conversations with
 // the system.
 type SystemMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1516,14 +1759,16 @@ type SystemMessage struct {
 	// Identifies the group that the event belongs to. Similar events are deemed
 	// to be logically relevant to each other and should be shown together in
 	// the UI.
-	GroupId       *int32 `protobuf:"varint,12,opt,name=group_id,json=groupId,proto3,oneof" json:"group_id,omitempty"`
+	GroupId *int32 `protobuf:"varint,12,opt,name=group_id,json=groupId,proto3,oneof" json:"group_id,omitempty"`
+	// Output only. Citation information for the system message.
+	Citation      *Citation `protobuf:"bytes,15,opt,name=citation,proto3" json:"citation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SystemMessage) Reset() {
 	*x = SystemMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[15]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1535,7 +1780,7 @@ func (x *SystemMessage) String() string {
 func (*SystemMessage) ProtoMessage() {}
 
 func (x *SystemMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[15]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1548,7 +1793,7 @@ func (x *SystemMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SystemMessage.ProtoReflect.Descriptor instead.
 func (*SystemMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SystemMessage) GetKind() isSystemMessage_Kind {
@@ -1621,6 +1866,7 @@ func (x *SystemMessage) GetExampleQueries() *ExampleQueries {
 	return nil
 }
 
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 func (x *SystemMessage) GetClarification() *ClarificationMessage {
 	if x != nil {
 		if x, ok := x.Kind.(*SystemMessage_Clarification); ok {
@@ -1635,6 +1881,13 @@ func (x *SystemMessage) GetGroupId() int32 {
 		return *x.GroupId
 	}
 	return 0
+}
+
+func (x *SystemMessage) GetCitation() *Citation {
+	if x != nil {
+		return x.Citation
+	}
+	return nil
 }
 
 type isSystemMessage_Kind interface {
@@ -1677,7 +1930,10 @@ type SystemMessage_ExampleQueries struct {
 }
 
 type SystemMessage_Clarification struct {
-	// Optional. A message containing clarification questions.
+	// Optional. Deprecated: Use TextMessage with TextType.FINAL_RESPONSE
+	// instead. A message containing clarification questions.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	Clarification *ClarificationMessage `protobuf:"bytes,14,opt,name=clarification,proto3,oneof"`
 }
 
@@ -1713,7 +1969,7 @@ type TextMessage struct {
 
 func (x *TextMessage) Reset() {
 	*x = TextMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[16]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1725,7 +1981,7 @@ func (x *TextMessage) String() string {
 func (*TextMessage) ProtoMessage() {}
 
 func (x *TextMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[16]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1738,7 +1994,7 @@ func (x *TextMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TextMessage.ProtoReflect.Descriptor instead.
 func (*TextMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *TextMessage) GetParts() []string {
@@ -1779,7 +2035,7 @@ type SchemaMessage struct {
 
 func (x *SchemaMessage) Reset() {
 	*x = SchemaMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[17]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1791,7 +2047,7 @@ func (x *SchemaMessage) String() string {
 func (*SchemaMessage) ProtoMessage() {}
 
 func (x *SchemaMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[17]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1804,7 +2060,7 @@ func (x *SchemaMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchemaMessage.ProtoReflect.Descriptor instead.
 func (*SchemaMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SchemaMessage) GetKind() isSchemaMessage_Kind {
@@ -1861,7 +2117,7 @@ type SchemaQuery struct {
 
 func (x *SchemaQuery) Reset() {
 	*x = SchemaQuery{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[18]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1873,7 +2129,7 @@ func (x *SchemaQuery) String() string {
 func (*SchemaQuery) ProtoMessage() {}
 
 func (x *SchemaQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[18]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1886,7 +2142,7 @@ func (x *SchemaQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchemaQuery.ProtoReflect.Descriptor instead.
 func (*SchemaQuery) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{18}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SchemaQuery) GetQuestion() string {
@@ -1907,7 +2163,7 @@ type SchemaResult struct {
 
 func (x *SchemaResult) Reset() {
 	*x = SchemaResult{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[19]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1919,7 +2175,7 @@ func (x *SchemaResult) String() string {
 func (*SchemaResult) ProtoMessage() {}
 
 func (x *SchemaResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[19]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1932,7 +2188,7 @@ func (x *SchemaResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchemaResult.ProtoReflect.Descriptor instead.
 func (*SchemaResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{19}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SchemaResult) GetDatasources() []*Datasource {
@@ -1955,6 +2211,7 @@ type DataMessage struct {
 	//	*DataMessage_Result
 	//	*DataMessage_GeneratedLookerQuery
 	//	*DataMessage_BigQueryJob
+	//	*DataMessage_MatchedQuery
 	Kind          isDataMessage_Kind `protobuf_oneof:"kind"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1962,7 +2219,7 @@ type DataMessage struct {
 
 func (x *DataMessage) Reset() {
 	*x = DataMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[20]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1974,7 +2231,7 @@ func (x *DataMessage) String() string {
 func (*DataMessage) ProtoMessage() {}
 
 func (x *DataMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[20]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1987,7 +2244,7 @@ func (x *DataMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataMessage.ProtoReflect.Descriptor instead.
 func (*DataMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{20}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *DataMessage) GetKind() isDataMessage_Kind {
@@ -2043,6 +2300,15 @@ func (x *DataMessage) GetBigQueryJob() *BigQueryJob {
 	return nil
 }
 
+func (x *DataMessage) GetMatchedQuery() *MatchedQuery {
+	if x != nil {
+		if x, ok := x.Kind.(*DataMessage_MatchedQuery); ok {
+			return x.MatchedQuery
+		}
+	}
+	return nil
+}
+
 type isDataMessage_Kind interface {
 	isDataMessage_Kind()
 }
@@ -2063,8 +2329,8 @@ type DataMessage_Result struct {
 }
 
 type DataMessage_GeneratedLookerQuery struct {
-	// Looker Query generated by the system to retrieve data.
 	// Deprecated: generated looker query is now under DataQuery.looker.
+	// Looker Query generated by the system to retrieve data.
 	//
 	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	GeneratedLookerQuery *LookerQuery `protobuf:"bytes,4,opt,name=generated_looker_query,json=generatedLookerQuery,proto3,oneof"`
@@ -2073,6 +2339,11 @@ type DataMessage_GeneratedLookerQuery struct {
 type DataMessage_BigQueryJob struct {
 	// A BigQuery job executed by the system to retrieve data.
 	BigQueryJob *BigQueryJob `protobuf:"bytes,5,opt,name=big_query_job,json=bigQueryJob,proto3,oneof"`
+}
+
+type DataMessage_MatchedQuery struct {
+	// A pre-existing query that was matched to retrieve data.
+	MatchedQuery *MatchedQuery `protobuf:"bytes,6,opt,name=matched_query,json=matchedQuery,proto3,oneof"`
 }
 
 func (*DataMessage_Query) isDataMessage_Kind() {}
@@ -2084,6 +2355,8 @@ func (*DataMessage_Result) isDataMessage_Kind() {}
 func (*DataMessage_GeneratedLookerQuery) isDataMessage_Kind() {}
 
 func (*DataMessage_BigQueryJob) isDataMessage_Kind() {}
+
+func (*DataMessage_MatchedQuery) isDataMessage_Kind() {}
 
 // A query for retrieving data.
 type DataQuery struct {
@@ -2111,7 +2384,7 @@ type DataQuery struct {
 
 func (x *DataQuery) Reset() {
 	*x = DataQuery{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[21]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2123,7 +2396,7 @@ func (x *DataQuery) String() string {
 func (*DataQuery) ProtoMessage() {}
 
 func (x *DataQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[21]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2136,7 +2409,7 @@ func (x *DataQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataQuery.ProtoReflect.Descriptor instead.
 func (*DataQuery) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{21}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DataQuery) GetQueryType() isDataQuery_QueryType {
@@ -2217,7 +2490,7 @@ type DataResult struct {
 
 func (x *DataResult) Reset() {
 	*x = DataResult{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[22]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2229,7 +2502,7 @@ func (x *DataResult) String() string {
 func (*DataResult) ProtoMessage() {}
 
 func (x *DataResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[22]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2242,7 +2515,7 @@ func (x *DataResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataResult.ProtoReflect.Descriptor instead.
 func (*DataResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{22}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DataResult) GetName() string {
@@ -2307,7 +2580,7 @@ type BigQueryJob struct {
 
 func (x *BigQueryJob) Reset() {
 	*x = BigQueryJob{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[23]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2319,7 +2592,7 @@ func (x *BigQueryJob) String() string {
 func (*BigQueryJob) ProtoMessage() {}
 
 func (x *BigQueryJob) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[23]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2332,7 +2605,7 @@ func (x *BigQueryJob) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BigQueryJob.ProtoReflect.Descriptor instead.
 func (*BigQueryJob) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{23}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *BigQueryJob) GetProjectId() string {
@@ -2387,7 +2660,7 @@ type AnalysisMessage struct {
 
 func (x *AnalysisMessage) Reset() {
 	*x = AnalysisMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[24]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2399,7 +2672,7 @@ func (x *AnalysisMessage) String() string {
 func (*AnalysisMessage) ProtoMessage() {}
 
 func (x *AnalysisMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[24]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2412,7 +2685,7 @@ func (x *AnalysisMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalysisMessage.ProtoReflect.Descriptor instead.
 func (*AnalysisMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{24}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *AnalysisMessage) GetKind() isAnalysisMessage_Kind {
@@ -2471,7 +2744,7 @@ type AnalysisQuery struct {
 
 func (x *AnalysisQuery) Reset() {
 	*x = AnalysisQuery{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[25]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2483,7 +2756,7 @@ func (x *AnalysisQuery) String() string {
 func (*AnalysisQuery) ProtoMessage() {}
 
 func (x *AnalysisQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[25]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2496,7 +2769,7 @@ func (x *AnalysisQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalysisQuery.ProtoReflect.Descriptor instead.
 func (*AnalysisQuery) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{25}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *AnalysisQuery) GetQuestion() string {
@@ -2537,7 +2810,7 @@ type AnalysisEvent struct {
 
 func (x *AnalysisEvent) Reset() {
 	*x = AnalysisEvent{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[26]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2549,7 +2822,7 @@ func (x *AnalysisEvent) String() string {
 func (*AnalysisEvent) ProtoMessage() {}
 
 func (x *AnalysisEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[26]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2562,7 +2835,7 @@ func (x *AnalysisEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalysisEvent.ProtoReflect.Descriptor instead.
 func (*AnalysisEvent) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{26}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AnalysisEvent) GetKind() isAnalysisEvent_Kind {
@@ -2753,7 +3026,7 @@ type ChartMessage struct {
 
 func (x *ChartMessage) Reset() {
 	*x = ChartMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[27]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2765,7 +3038,7 @@ func (x *ChartMessage) String() string {
 func (*ChartMessage) ProtoMessage() {}
 
 func (x *ChartMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[27]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2778,7 +3051,7 @@ func (x *ChartMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChartMessage.ProtoReflect.Descriptor instead.
 func (*ChartMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{27}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ChartMessage) GetKind() isChartMessage_Kind {
@@ -2838,7 +3111,7 @@ type ChartQuery struct {
 
 func (x *ChartQuery) Reset() {
 	*x = ChartQuery{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[28]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2850,7 +3123,7 @@ func (x *ChartQuery) String() string {
 func (*ChartQuery) ProtoMessage() {}
 
 func (x *ChartQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[28]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2863,7 +3136,7 @@ func (x *ChartQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChartQuery.ProtoReflect.Descriptor instead.
 func (*ChartQuery) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{28}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ChartQuery) GetInstructions() string {
@@ -2894,7 +3167,7 @@ type ChartResult struct {
 
 func (x *ChartResult) Reset() {
 	*x = ChartResult{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[29]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2906,7 +3179,7 @@ func (x *ChartResult) String() string {
 func (*ChartResult) ProtoMessage() {}
 
 func (x *ChartResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[29]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2919,7 +3192,7 @@ func (x *ChartResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChartResult.ProtoReflect.Descriptor instead.
 func (*ChartResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{29}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ChartResult) GetVegaConfig() *structpb.Struct {
@@ -2960,7 +3233,7 @@ type ErrorMessage struct {
 
 func (x *ErrorMessage) Reset() {
 	*x = ErrorMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[30]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2972,7 +3245,7 @@ func (x *ErrorMessage) String() string {
 func (*ErrorMessage) ProtoMessage() {}
 
 func (x *ErrorMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[30]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2985,7 +3258,7 @@ func (x *ErrorMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ErrorMessage.ProtoReflect.Descriptor instead.
 func (*ErrorMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{30}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ErrorMessage) GetText() string {
@@ -2995,17 +3268,32 @@ func (x *ErrorMessage) GetText() string {
 	return ""
 }
 
+// Deprecated: Use TextMessage with TextType.FINAL_RESPONSE instead.
 // Represents a single question to the user to help clarify their query.
+//
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 type ClarificationQuestion struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The natural language question to ask the user.
+	// Required. Deprecated: The parent message is deprecated.
+	// The natural language question to ask the user.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	Question string `protobuf:"bytes,1,opt,name=question,proto3" json:"question,omitempty"`
-	// Required. The selection mode for this question.
+	// Required. Deprecated: The parent message is deprecated.
+	// The selection mode for this question.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	SelectionMode ClarificationQuestion_SelectionMode `protobuf:"varint,2,opt,name=selection_mode,json=selectionMode,proto3,enum=google.cloud.geminidataanalytics.v1beta.ClarificationQuestion_SelectionMode" json:"selection_mode,omitempty"`
-	// Required. A list of distinct options for the user to choose from.
+	// Required. Deprecated: The parent message is deprecated.
+	// A list of distinct options for the user to choose from.
 	// The number of options is limited to a maximum of 5.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	Options []string `protobuf:"bytes,3,rep,name=options,proto3" json:"options,omitempty"`
-	// Optional. The type of clarification question.
+	// Optional. Deprecated: The parent message is deprecated.
+	// The type of clarification question.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	ClarificationQuestionType ClarificationQuestion_ClarificationQuestionType `protobuf:"varint,4,opt,name=clarification_question_type,json=clarificationQuestionType,proto3,enum=google.cloud.geminidataanalytics.v1beta.ClarificationQuestion_ClarificationQuestionType" json:"clarification_question_type,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
@@ -3013,7 +3301,7 @@ type ClarificationQuestion struct {
 
 func (x *ClarificationQuestion) Reset() {
 	*x = ClarificationQuestion{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[31]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3025,7 +3313,7 @@ func (x *ClarificationQuestion) String() string {
 func (*ClarificationQuestion) ProtoMessage() {}
 
 func (x *ClarificationQuestion) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[31]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3038,9 +3326,10 @@ func (x *ClarificationQuestion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClarificationQuestion.ProtoReflect.Descriptor instead.
 func (*ClarificationQuestion) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{31}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{32}
 }
 
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 func (x *ClarificationQuestion) GetQuestion() string {
 	if x != nil {
 		return x.Question
@@ -3048,6 +3337,7 @@ func (x *ClarificationQuestion) GetQuestion() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 func (x *ClarificationQuestion) GetSelectionMode() ClarificationQuestion_SelectionMode {
 	if x != nil {
 		return x.SelectionMode
@@ -3055,6 +3345,7 @@ func (x *ClarificationQuestion) GetSelectionMode() ClarificationQuestion_Selecti
 	return ClarificationQuestion_SELECTION_MODE_UNSPECIFIED
 }
 
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 func (x *ClarificationQuestion) GetOptions() []string {
 	if x != nil {
 		return x.Options
@@ -3062,6 +3353,7 @@ func (x *ClarificationQuestion) GetOptions() []string {
 	return nil
 }
 
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 func (x *ClarificationQuestion) GetClarificationQuestionType() ClarificationQuestion_ClarificationQuestionType {
 	if x != nil {
 		return x.ClarificationQuestionType
@@ -3069,11 +3361,17 @@ func (x *ClarificationQuestion) GetClarificationQuestionType() ClarificationQues
 	return ClarificationQuestion_CLARIFICATION_QUESTION_TYPE_UNSPECIFIED
 }
 
+// Deprecated: Use TextMessage with TextType.FINAL_RESPONSE instead.
 // A message of questions to help clarify the user's query. This is returned
 // when the system cannot confidently answer the user's question.
+//
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 type ClarificationMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. A batch of clarification questions to ask the user.
+	// Required. Deprecated: The parent message is deprecated.
+	// A batch of clarification questions to ask the user.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 	Questions     []*ClarificationQuestion `protobuf:"bytes,1,rep,name=questions,proto3" json:"questions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3081,7 +3379,7 @@ type ClarificationMessage struct {
 
 func (x *ClarificationMessage) Reset() {
 	*x = ClarificationMessage{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[32]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3093,7 +3391,7 @@ func (x *ClarificationMessage) String() string {
 func (*ClarificationMessage) ProtoMessage() {}
 
 func (x *ClarificationMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[32]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3106,9 +3404,10 @@ func (x *ClarificationMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClarificationMessage.ProtoReflect.Descriptor instead.
 func (*ClarificationMessage) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{32}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{33}
 }
 
+// Deprecated: Marked as deprecated in google/cloud/geminidataanalytics/v1beta/data_chat_service.proto.
 func (x *ClarificationMessage) GetQuestions() []*ClarificationQuestion {
 	if x != nil {
 		return x.Questions
@@ -3130,7 +3429,7 @@ type ExampleQueries struct {
 
 func (x *ExampleQueries) Reset() {
 	*x = ExampleQueries{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[33]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3142,7 +3441,7 @@ func (x *ExampleQueries) String() string {
 func (*ExampleQueries) ProtoMessage() {}
 
 func (x *ExampleQueries) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[33]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3155,7 +3454,7 @@ func (x *ExampleQueries) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExampleQueries.ProtoReflect.Descriptor instead.
 func (*ExampleQueries) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{33}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ExampleQueries) GetExampleQueries() []*ExampleQuery {
@@ -3178,7 +3477,7 @@ type Blob struct {
 
 func (x *Blob) Reset() {
 	*x = Blob{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[34]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3190,7 +3489,7 @@ func (x *Blob) String() string {
 func (*Blob) ProtoMessage() {}
 
 func (x *Blob) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[34]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3203,7 +3502,7 @@ func (x *Blob) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Blob.ProtoReflect.Descriptor instead.
 func (*Blob) Descriptor() ([]byte, []int) {
-	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{34}
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *Blob) GetMimeType() string {
@@ -3220,6 +3519,61 @@ func (x *Blob) GetData() []byte {
 	return nil
 }
 
+// Represents a single parameter for Parameterized Secure Views.
+type ParameterizedSecureViewParameters_Parameter struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The parameter key (e.g., `"user_id"`).
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Required. The parameter value (e.g., `"123"`).
+	Value         string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ParameterizedSecureViewParameters_Parameter) Reset() {
+	*x = ParameterizedSecureViewParameters_Parameter{}
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ParameterizedSecureViewParameters_Parameter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ParameterizedSecureViewParameters_Parameter) ProtoMessage() {}
+
+func (x *ParameterizedSecureViewParameters_Parameter) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ParameterizedSecureViewParameters_Parameter.ProtoReflect.Descriptor instead.
+func (*ParameterizedSecureViewParameters_Parameter) Descriptor() ([]byte, []int) {
+	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescGZIP(), []int{3, 0}
+}
+
+func (x *ParameterizedSecureViewParameters_Parameter) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *ParameterizedSecureViewParameters_Parameter) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
 // Describes a single column in the result set.
 type ExecutedQueryResult_Column struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3233,7 +3587,7 @@ type ExecutedQueryResult_Column struct {
 
 func (x *ExecutedQueryResult_Column) Reset() {
 	*x = ExecutedQueryResult_Column{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[36]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3245,7 +3599,7 @@ func (x *ExecutedQueryResult_Column) String() string {
 func (*ExecutedQueryResult_Column) ProtoMessage() {}
 
 func (x *ExecutedQueryResult_Column) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[36]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3288,7 +3642,7 @@ type ExecutedQueryResult_Value struct {
 
 func (x *ExecutedQueryResult_Value) Reset() {
 	*x = ExecutedQueryResult_Value{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[37]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3300,7 +3654,7 @@ func (x *ExecutedQueryResult_Value) String() string {
 func (*ExecutedQueryResult_Value) ProtoMessage() {}
 
 func (x *ExecutedQueryResult_Value) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[37]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3334,7 +3688,7 @@ type ExecutedQueryResult_Row struct {
 
 func (x *ExecutedQueryResult_Row) Reset() {
 	*x = ExecutedQueryResult_Row{}
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[38]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3346,7 +3700,7 @@ func (x *ExecutedQueryResult_Row) String() string {
 func (*ExecutedQueryResult_Row) ProtoMessage() {}
 
 func (x *ExecutedQueryResult_Row) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[38]
+	mi := &file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3373,34 +3727,39 @@ var File_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto protore
 
 const file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDesc = "" +
 	"\n" +
-	"?google/cloud/geminidataanalytics/v1beta/data_chat_service.proto\x12'google.cloud.geminidataanalytics.v1beta\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/geminidataanalytics/v1beta/context.proto\x1a:google/cloud/geminidataanalytics/v1beta/conversation.proto\x1a9google/cloud/geminidataanalytics/v1beta/credentials.proto\x1a8google/cloud/geminidataanalytics/v1beta/datasource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbc\x02\n" +
-	"\x10QueryDataRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06prompt\x18\x02 \x01(\tB\x03\xe0A\x02R\x06prompt\x12X\n" +
-	"\acontext\x18\x03 \x01(\v29.google.cloud.geminidataanalytics.v1beta.QueryDataContextB\x03\xe0A\x02R\acontext\x12n\n" +
-	"\x12generation_options\x18\x04 \x01(\v2:.google.cloud.geminidataanalytics.v1beta.GenerationOptionsB\x03\xe0A\x01R\x11generationOptions\"\xa1\x02\n" +
-	"\x11GenerationOptions\x127\n" +
-	"\x15generate_query_result\x18\x01 \x01(\bB\x03\xe0A\x01R\x13generateQueryResult\x12L\n" +
-	" generate_natural_language_answer\x18\x02 \x01(\bB\x03\xe0A\x01R\x1dgenerateNaturalLanguageAnswer\x126\n" +
-	"\x14generate_explanation\x18\x03 \x01(\bB\x03\xe0A\x01R\x13generateExplanation\x12M\n" +
-	" generate_disambiguation_question\x18\x04 \x01(\bB\x03\xe0A\x01R\x1egenerateDisambiguationQuestion\"\xae\x02\n" +
-	"\x10QueryDataContext\x12w\n" +
-	"\x15datasource_references\x18\x01 \x01(\v2=.google.cloud.geminidataanalytics.v1beta.DatasourceReferencesB\x03\xe0A\x02R\x14datasourceReferences\x12\xa0\x01\n" +
-	"$parameterized_secure_view_parameters\x18\x02 \x01(\v2J.google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParametersB\x03\xe0A\x01R!parameterizedSecureViewParameters\"\xe3\x01\n" +
-	"!ParameterizedSecureViewParameters\x12\x7f\n" +
+	"?google/cloud/geminidataanalytics/v1beta/data_chat_service.proto\x12'google.cloud.geminidataanalytics.v1beta\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/geminidataanalytics/v1beta/context.proto\x1a:google/cloud/geminidataanalytics/v1beta/conversation.proto\x1a9google/cloud/geminidataanalytics/v1beta/credentials.proto\x1a8google/cloud/geminidataanalytics/v1beta/datasource.proto\x1a3google/cloud/geminidataanalytics/v1beta/usage.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc0\x02\n" +
+	"\x10QueryDataRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06prompt\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x06prompt\x12Y\n" +
+	"\acontext\x18\x03 \x01(\v29.google.cloud.geminidataanalytics.v1beta.QueryDataContextB\x04\xe2A\x01\x02R\acontext\x12o\n" +
+	"\x12generation_options\x18\x04 \x01(\v2:.google.cloud.geminidataanalytics.v1beta.GenerationOptionsB\x04\xe2A\x01\x01R\x11generationOptions\"\xdb\x02\n" +
+	"\x11GenerationOptions\x128\n" +
+	"\x15generate_query_result\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\x13generateQueryResult\x12M\n" +
+	" generate_natural_language_answer\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x1dgenerateNaturalLanguageAnswer\x127\n" +
+	"\x14generate_explanation\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x13generateExplanation\x12N\n" +
+	" generate_disambiguation_question\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x1egenerateDisambiguationQuestion\x124\n" +
+	"\x13generate_debug_info\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\x11generateDebugInfo\"\xb0\x02\n" +
+	"\x10QueryDataContext\x12x\n" +
+	"\x15datasource_references\x18\x01 \x01(\v2=.google.cloud.geminidataanalytics.v1beta.DatasourceReferencesB\x04\xe2A\x01\x02R\x14datasourceReferences\x12\xa1\x01\n" +
+	"$parameterized_secure_view_parameters\x18\x02 \x01(\v2J.google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParametersB\x04\xe2A\x01\x01R!parameterizedSecureViewParameters\"\xe0\x01\n" +
+	"!ParameterizedSecureViewParameters\x12z\n" +
 	"\n" +
-	"parameters\x18\x01 \x03(\v2Z.google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters.ParametersEntryB\x03\xe0A\x01R\n" +
-	"parameters\x1a=\n" +
-	"\x0fParametersEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbd\x02\n" +
+	"parameters\x18\x01 \x03(\v2T.google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters.ParameterB\x04\xe2A\x01\x01R\n" +
+	"parameters\x1a?\n" +
+	"\tParameter\x12\x16\n" +
+	"\x03key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03key\x12\x1a\n" +
+	"\x05value\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05value\"\xdc\x03\n" +
 	"\x11QueryDataResponse\x12'\n" +
 	"\x0fgenerated_query\x18\x01 \x01(\tR\x0egeneratedQuery\x12-\n" +
 	"\x12intent_explanation\x18\x02 \x01(\tR\x11intentExplanation\x12_\n" +
 	"\fquery_result\x18\x03 \x01(\v2<.google.cloud.geminidataanalytics.v1beta.ExecutedQueryResultR\vqueryResult\x126\n" +
 	"\x17natural_language_answer\x18\x04 \x01(\tR\x15naturalLanguageAnswer\x127\n" +
-	"\x17disambiguation_question\x18\x05 \x03(\tR\x16disambiguationQuestion\"\x81\x04\n" +
+	"\x17disambiguation_question\x18\x05 \x03(\tR\x16disambiguationQuestion\x12G\n" +
+	"\x13pipeline_debug_info\x18\t \x01(\v2\x17.google.protobuf.StructR\x11pipelineDebugInfo\x12T\n" +
+	"\vtoken_usage\x18\n" +
+	" \x01(\v23.google.cloud.geminidataanalytics.v1beta.TokenUsageR\n" +
+	"tokenUsage\"\x81\x04\n" +
 	"\x13ExecutedQueryResult\x12]\n" +
 	"\acolumns\x18\x01 \x03(\v2C.google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.ColumnR\acolumns\x12T\n" +
 	"\x04rows\x18\x02 \x03(\v2@.google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.RowR\x04rows\x12&\n" +
@@ -3413,127 +3772,140 @@ const file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDe
 	"\x05Value\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\tR\x05value\x1aa\n" +
 	"\x03Row\x12Z\n" +
-	"\x06values\x18\x01 \x03(\v2B.google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.ValueR\x06values\"\xc9\x01\n" +
-	"\x13ListMessagesRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/geminidataanalytics.googleapis.com/ConversationR\x06parent\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x06values\x18\x01 \x03(\v2B.google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.ValueR\x06values\"\x90\x02\n" +
+	"\x13ListMessagesRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/geminidataanalytics.googleapis.com/ConversationR\x06parent\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x05 \x01(\tB\x03\xe0A\x01R\x06filter\"\x93\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12A\n" +
+	"\x1apending_write_wait_skipped\x18\a \x01(\bB\x04\xe2A\x01\x01R\x17pendingWriteWaitSkipped\"\x93\x01\n" +
 	"\x14ListMessagesResponse\x12S\n" +
 	"\bmessages\x18\x01 \x03(\v27.google.cloud.geminidataanalytics.v1beta.StorageMessageR\bmessages\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"{\n" +
 	"\x0eStorageMessage\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\x12J\n" +
-	"\amessage\x18\x02 \x01(\v20.google.cloud.geminidataanalytics.v1beta.MessageR\amessage\"\xfa\x06\n" +
-	"\vChatRequest\x12^\n" +
-	"\x0einline_context\x18e \x01(\v20.google.cloud.geminidataanalytics.v1beta.ContextB\x03\xe0A\x01H\x00R\rinlineContext\x12|\n" +
-	"\x16conversation_reference\x18g \x01(\v2>.google.cloud.geminidataanalytics.v1beta.ConversationReferenceB\x03\xe0A\x01H\x00R\x15conversationReference\x12n\n" +
-	"\x12data_agent_context\x18h \x01(\v29.google.cloud.geminidataanalytics.v1beta.DataAgentContextB\x03\xe0A\x01H\x00R\x10dataAgentContext\x12\x93\x01\n" +
-	"\x1fclient_managed_resource_context\x18i \x01(\v2E.google.cloud.geminidataanalytics.v1beta.ClientManagedResourceContextB\x03\xe0A\x01H\x00R\x1cclientManagedResourceContext\x12O\n" +
-	"\aproject\x18\x01 \x01(\tB5\xe0A\x01\xfaA-\n" +
-	"+cloudresourcemanager.googleapis.com/Project\x18\x01R\aproject\x12\x1b\n" +
-	"\x06parent\x18\x03 \x01(\tB\x03\xe0A\x02R\x06parent\x12Q\n" +
-	"\bmessages\x18\x02 \x03(\v20.google.cloud.geminidataanalytics.v1beta.MessageB\x03\xe0A\x02R\bmessages\x12k\n" +
-	"\rthinking_mode\x18\t \x01(\x0e2A.google.cloud.geminidataanalytics.v1beta.ChatRequest.ThinkingModeB\x03\xe0A\x01R\fthinkingMode\"E\n" +
+	"\amessage\x18\x02 \x01(\v20.google.cloud.geminidataanalytics.v1beta.MessageR\amessage\"\xee\t\n" +
+	"\vChatRequest\x12_\n" +
+	"\x0einline_context\x18e \x01(\v20.google.cloud.geminidataanalytics.v1beta.ContextB\x04\xe2A\x01\x01H\x00R\rinlineContext\x12}\n" +
+	"\x16conversation_reference\x18g \x01(\v2>.google.cloud.geminidataanalytics.v1beta.ConversationReferenceB\x04\xe2A\x01\x01H\x00R\x15conversationReference\x12o\n" +
+	"\x12data_agent_context\x18h \x01(\v29.google.cloud.geminidataanalytics.v1beta.DataAgentContextB\x04\xe2A\x01\x01H\x00R\x10dataAgentContext\x12\x94\x01\n" +
+	"\x1fclient_managed_resource_context\x18i \x01(\v2E.google.cloud.geminidataanalytics.v1beta.ClientManagedResourceContextB\x04\xe2A\x01\x01H\x00R\x1cclientManagedResourceContext\x12h\n" +
+	"\x0flooker_settings\x18\r \x01(\v27.google.cloud.geminidataanalytics.v1beta.LookerSettingsB\x04\xe2A\x01\x01H\x01R\x0elookerSettings\x12P\n" +
+	"\aproject\x18\x01 \x01(\tB6\xe2A\x01\x01\xfaA-\n" +
+	"+cloudresourcemanager.googleapis.com/Project\x18\x01R\aproject\x12\x1c\n" +
+	"\x06parent\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x06parent\x12R\n" +
+	"\bmessages\x18\x02 \x03(\v20.google.cloud.geminidataanalytics.v1beta.MessageB\x04\xe2A\x01\x02R\bmessages\x12\\\n" +
+	"\vcredentials\x18\a \x01(\v24.google.cloud.geminidataanalytics.v1beta.CredentialsB\x04\xe2A\x01\x01R\vcredentials\x12l\n" +
+	"\rthinking_mode\x18\t \x01(\x0e2A.google.cloud.geminidataanalytics.v1beta.ChatRequest.ThinkingModeB\x04\xe2A\x01\x01R\fthinkingMode\x12V\n" +
+	"\x05model\x18\v \x01(\x0e2:.google.cloud.geminidataanalytics.v1beta.ChatRequest.ModelB\x04\xe2A\x01\x01R\x05model\"E\n" +
 	"\fThinkingMode\x12\x1d\n" +
 	"\x19THINKING_MODE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04FAST\x10\x01\x12\f\n" +
-	"\bTHINKING\x10\x02B\x12\n" +
-	"\x10context_provider\"\x8b\x03\n" +
-	"\x10DataAgentContext\x12S\n" +
+	"\bTHINKING\x10\x02\"3\n" +
+	"\x05Model\x12\x15\n" +
+	"\x11MODEL_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fLATEST_GA_MODEL\x10\x01B\x12\n" +
+	"\x10context_providerB\x15\n" +
+	"\x13datasource_settings\"\x90\x03\n" +
+	"\x10DataAgentContext\x12T\n" +
 	"\n" +
-	"data_agent\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
-	",geminidataanalytics.googleapis.com/DataAgentR\tdataAgent\x12[\n" +
-	"\vcredentials\x18\x02 \x01(\v24.google.cloud.geminidataanalytics.v1beta.CredentialsB\x03\xe0A\x01R\vcredentials\x12v\n" +
-	"\x0fcontext_version\x18\x03 \x01(\x0e2H.google.cloud.geminidataanalytics.v1beta.DataAgentContext.ContextVersionB\x03\xe0A\x01R\x0econtextVersion\"M\n" +
+	"data_agent\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",geminidataanalytics.googleapis.com/DataAgentR\tdataAgent\x12^\n" +
+	"\vcredentials\x18\x02 \x01(\v24.google.cloud.geminidataanalytics.v1beta.CredentialsB\x06\xe2A\x01\x01\x18\x01R\vcredentials\x12w\n" +
+	"\x0fcontext_version\x18\x03 \x01(\x0e2H.google.cloud.geminidataanalytics.v1beta.DataAgentContext.ContextVersionB\x04\xe2A\x01\x01R\x0econtextVersion\"M\n" +
 	"\x0eContextVersion\x12\x1f\n" +
 	"\x1bCONTEXT_VERSION_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aSTAGING\x10\x01\x12\r\n" +
-	"\tPUBLISHED\x10\x02\"\xe2\x01\n" +
-	"\x15ConversationReference\x12[\n" +
-	"\fconversation\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/geminidataanalytics.googleapis.com/ConversationR\fconversation\x12l\n" +
-	"\x12data_agent_context\x18\x03 \x01(\v29.google.cloud.geminidataanalytics.v1beta.DataAgentContextB\x03\xe0A\x02R\x10dataAgentContext\"\xca\x01\n" +
-	"\x1cClientManagedResourceContext\x12\\\n" +
-	"\x0einline_context\x18\x01 \x01(\v20.google.cloud.geminidataanalytics.v1beta.ContextB\x03\xe0A\x02R\rinlineContext\x12,\n" +
-	"\x0fconversation_id\x18\x02 \x01(\tB\x03\xe0A\x01R\x0econversationId\x12\x1e\n" +
-	"\bagent_id\x18\x03 \x01(\tB\x03\xe0A\x01R\aagentId\"\xb0\x02\n" +
+	"\tPUBLISHED\x10\x02\"\xe4\x01\n" +
+	"\x15ConversationReference\x12\\\n" +
+	"\fconversation\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/geminidataanalytics.googleapis.com/ConversationR\fconversation\x12m\n" +
+	"\x12data_agent_context\x18\x03 \x01(\v29.google.cloud.geminidataanalytics.v1beta.DataAgentContextB\x04\xe2A\x01\x02R\x10dataAgentContext\"\xcd\x01\n" +
+	"\x1cClientManagedResourceContext\x12]\n" +
+	"\x0einline_context\x18\x01 \x01(\v20.google.cloud.geminidataanalytics.v1beta.ContextB\x04\xe2A\x01\x02R\rinlineContext\x12-\n" +
+	"\x0fconversation_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0econversationId\x12\x1f\n" +
+	"\bagent_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\aagentId\"\xb2\x02\n" +
 	"\aMessage\x12Y\n" +
 	"\fuser_message\x18\x02 \x01(\v24.google.cloud.geminidataanalytics.v1beta.UserMessageH\x00R\vuserMessage\x12_\n" +
-	"\x0esystem_message\x18\x03 \x01(\v26.google.cloud.geminidataanalytics.v1beta.SystemMessageH\x00R\rsystemMessage\x12=\n" +
-	"\ttimestamp\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\ttimestamp\x12\"\n" +
+	"\x0esystem_message\x18\x03 \x01(\v26.google.cloud.geminidataanalytics.v1beta.SystemMessageH\x00R\rsystemMessage\x12>\n" +
+	"\ttimestamp\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\ttimestamp\x12#\n" +
 	"\n" +
-	"message_id\x18\x04 \x01(\tB\x03\xe0A\x01R\tmessageIdB\x06\n" +
-	"\x04kind\"+\n" +
+	"message_id\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tmessageIdB\x06\n" +
+	"\x04kind\">\n" +
+	"\x0eLookerSettings\x12,\n" +
+	"\x0fenable_dev_mode\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\renableDevMode\"+\n" +
 	"\vUserMessage\x12\x14\n" +
 	"\x04text\x18\x01 \x01(\tH\x00R\x04textB\x06\n" +
-	"\x04kind\"\xf9\x05\n" +
+	"\x04kind\"\xd2\x06\n" +
 	"\rSystemMessage\x12J\n" +
 	"\x04text\x18\x01 \x01(\v24.google.cloud.geminidataanalytics.v1beta.TextMessageH\x00R\x04text\x12P\n" +
 	"\x06schema\x18\x02 \x01(\v26.google.cloud.geminidataanalytics.v1beta.SchemaMessageH\x00R\x06schema\x12J\n" +
 	"\x04data\x18\x03 \x01(\v24.google.cloud.geminidataanalytics.v1beta.DataMessageH\x00R\x04data\x12V\n" +
 	"\banalysis\x18\x04 \x01(\v28.google.cloud.geminidataanalytics.v1beta.AnalysisMessageH\x00R\banalysis\x12M\n" +
 	"\x05chart\x18\x05 \x01(\v25.google.cloud.geminidataanalytics.v1beta.ChartMessageH\x00R\x05chart\x12M\n" +
-	"\x05error\x18\x06 \x01(\v25.google.cloud.geminidataanalytics.v1beta.ErrorMessageH\x00R\x05error\x12g\n" +
-	"\x0fexample_queries\x18\r \x01(\v27.google.cloud.geminidataanalytics.v1beta.ExampleQueriesB\x03\xe0A\x01H\x00R\x0eexampleQueries\x12j\n" +
-	"\rclarification\x18\x0e \x01(\v2=.google.cloud.geminidataanalytics.v1beta.ClarificationMessageB\x03\xe0A\x01H\x00R\rclarification\x12\x1e\n" +
-	"\bgroup_id\x18\f \x01(\x05H\x01R\agroupId\x88\x01\x01B\x06\n" +
+	"\x05error\x18\x06 \x01(\v25.google.cloud.geminidataanalytics.v1beta.ErrorMessageH\x00R\x05error\x12h\n" +
+	"\x0fexample_queries\x18\r \x01(\v27.google.cloud.geminidataanalytics.v1beta.ExampleQueriesB\x04\xe2A\x01\x01H\x00R\x0eexampleQueries\x12m\n" +
+	"\rclarification\x18\x0e \x01(\v2=.google.cloud.geminidataanalytics.v1beta.ClarificationMessageB\x06\xe2A\x01\x01\x18\x01H\x00R\rclarification\x12\x1e\n" +
+	"\bgroup_id\x18\f \x01(\x05H\x01R\agroupId\x88\x01\x01\x12S\n" +
+	"\bcitation\x18\x0f \x01(\v21.google.cloud.geminidataanalytics.v1beta.CitationB\x04\xe2A\x01\x03R\bcitationB\x06\n" +
 	"\x04kindB\v\n" +
-	"\t_group_id\"\x91\x02\n" +
-	"\vTextMessage\x12\x19\n" +
-	"\x05parts\x18\x01 \x03(\tB\x03\xe0A\x01R\x05parts\x12_\n" +
-	"\ttext_type\x18\x02 \x01(\x0e2=.google.cloud.geminidataanalytics.v1beta.TextMessage.TextTypeB\x03\xe0A\x01R\btextType\x120\n" +
-	"\x11thought_signature\x18\x03 \x01(\fB\x03\xe0A\x01R\x10thoughtSignature\"T\n" +
+	"\t_group_id\"\xac\x02\n" +
+	"\vTextMessage\x12\x1a\n" +
+	"\x05parts\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\x05parts\x12`\n" +
+	"\ttext_type\x18\x02 \x01(\x0e2=.google.cloud.geminidataanalytics.v1beta.TextMessage.TextTypeB\x04\xe2A\x01\x01R\btextType\x121\n" +
+	"\x11thought_signature\x18\x03 \x01(\fB\x04\xe2A\x01\x01R\x10thoughtSignature\"l\n" +
 	"\bTextType\x12\x19\n" +
 	"\x15TEXT_TYPE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eFINAL_RESPONSE\x10\x01\x12\v\n" +
 	"\aTHOUGHT\x10\x02\x12\f\n" +
-	"\bPROGRESS\x10\x03\"\xb6\x01\n" +
+	"\bPROGRESS\x10\x03\x12\x16\n" +
+	"\x12FOLLOWUP_QUESTIONS\x10\x04\"\xb6\x01\n" +
 	"\rSchemaMessage\x12L\n" +
 	"\x05query\x18\x01 \x01(\v24.google.cloud.geminidataanalytics.v1beta.SchemaQueryH\x00R\x05query\x12O\n" +
 	"\x06result\x18\x02 \x01(\v25.google.cloud.geminidataanalytics.v1beta.SchemaResultH\x00R\x06resultB\x06\n" +
-	"\x04kind\".\n" +
-	"\vSchemaQuery\x12\x1f\n" +
-	"\bquestion\x18\x01 \x01(\tB\x03\xe0A\x01R\bquestion\"j\n" +
-	"\fSchemaResult\x12Z\n" +
-	"\vdatasources\x18\x01 \x03(\v23.google.cloud.geminidataanalytics.v1beta.DatasourceB\x03\xe0A\x01R\vdatasources\"\xa5\x03\n" +
+	"\x04kind\"/\n" +
+	"\vSchemaQuery\x12 \n" +
+	"\bquestion\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\bquestion\"k\n" +
+	"\fSchemaResult\x12[\n" +
+	"\vdatasources\x18\x01 \x03(\v23.google.cloud.geminidataanalytics.v1beta.DatasourceB\x04\xe2A\x01\x01R\vdatasources\"\x83\x04\n" +
 	"\vDataMessage\x12J\n" +
 	"\x05query\x18\x01 \x01(\v22.google.cloud.geminidataanalytics.v1beta.DataQueryH\x00R\x05query\x12%\n" +
 	"\rgenerated_sql\x18\x02 \x01(\tH\x00R\fgeneratedSql\x12M\n" +
 	"\x06result\x18\x03 \x01(\v23.google.cloud.geminidataanalytics.v1beta.DataResultH\x00R\x06result\x12p\n" +
 	"\x16generated_looker_query\x18\x04 \x01(\v24.google.cloud.geminidataanalytics.v1beta.LookerQueryB\x02\x18\x01H\x00R\x14generatedLookerQuery\x12Z\n" +
-	"\rbig_query_job\x18\x05 \x01(\v24.google.cloud.geminidataanalytics.v1beta.BigQueryJobH\x00R\vbigQueryJobB\x06\n" +
-	"\x04kind\"\x84\x02\n" +
-	"\tDataQuery\x12S\n" +
-	"\x06looker\x18\x04 \x01(\v24.google.cloud.geminidataanalytics.v1beta.LookerQueryB\x03\xe0A\x01H\x00R\x06looker\x12\x1f\n" +
-	"\bquestion\x18\x01 \x01(\tB\x03\xe0A\x01R\bquestion\x12\x17\n" +
-	"\x04name\x18\x03 \x01(\tB\x03\xe0A\x01R\x04name\x12Z\n" +
-	"\vdatasources\x18\x02 \x03(\v23.google.cloud.geminidataanalytics.v1beta.DatasourceB\x03\xe0A\x01R\vdatasourcesB\f\n" +
+	"\rbig_query_job\x18\x05 \x01(\v24.google.cloud.geminidataanalytics.v1beta.BigQueryJobH\x00R\vbigQueryJob\x12\\\n" +
+	"\rmatched_query\x18\x06 \x01(\v25.google.cloud.geminidataanalytics.v1beta.MatchedQueryH\x00R\fmatchedQueryB\x06\n" +
+	"\x04kind\"\x88\x02\n" +
+	"\tDataQuery\x12T\n" +
+	"\x06looker\x18\x04 \x01(\v24.google.cloud.geminidataanalytics.v1beta.LookerQueryB\x04\xe2A\x01\x01H\x00R\x06looker\x12 \n" +
+	"\bquestion\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\bquestion\x12\x18\n" +
+	"\x04name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x04name\x12[\n" +
+	"\vdatasources\x18\x02 \x03(\v23.google.cloud.geminidataanalytics.v1beta.DatasourceB\x04\xe2A\x01\x01R\vdatasourcesB\f\n" +
 	"\n" +
-	"query_type\"\xea\x01\n" +
+	"query_type\"\xee\x01\n" +
 	"\n" +
-	"DataResult\x12\x17\n" +
-	"\x04name\x18\x03 \x01(\tB\x03\xe0A\x01R\x04name\x12L\n" +
-	"\x06schema\x18\x05 \x01(\v2/.google.cloud.geminidataanalytics.v1beta.SchemaB\x03\xe0A\x01R\x06schema\x120\n" +
-	"\x04data\x18\x02 \x03(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x04data\x12C\n" +
-	"\x0eformatted_data\x18\x06 \x03(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\rformattedData\"\xaf\x02\n" +
-	"\vBigQueryJob\x12\"\n" +
+	"DataResult\x12\x18\n" +
+	"\x04name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x04name\x12M\n" +
+	"\x06schema\x18\x05 \x01(\v2/.google.cloud.geminidataanalytics.v1beta.SchemaB\x04\xe2A\x01\x01R\x06schema\x121\n" +
+	"\x04data\x18\x02 \x03(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x04data\x12D\n" +
+	"\x0eformatted_data\x18\x06 \x03(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\rformattedData\"\xb4\x02\n" +
+	"\vBigQueryJob\x12#\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tprojectId\x12\x1a\n" +
-	"\x06job_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x05jobId\x12\x1f\n" +
-	"\blocation\x18\x05 \x01(\tB\x03\xe0A\x01R\blocation\x12q\n" +
-	"\x11destination_table\x18\x03 \x01(\v2?.google.cloud.geminidataanalytics.v1beta.BigQueryTableReferenceB\x03\xe0A\x01R\x10destinationTable\x12L\n" +
-	"\x06schema\x18\a \x01(\v2/.google.cloud.geminidataanalytics.v1beta.SchemaB\x03\xe0A\x01R\x06schema\"\xca\x01\n" +
+	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12\x1b\n" +
+	"\x06job_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05jobId\x12 \n" +
+	"\blocation\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\blocation\x12r\n" +
+	"\x11destination_table\x18\x03 \x01(\v2?.google.cloud.geminidataanalytics.v1beta.BigQueryTableReferenceB\x04\xe2A\x01\x01R\x10destinationTable\x12M\n" +
+	"\x06schema\x18\a \x01(\v2/.google.cloud.geminidataanalytics.v1beta.SchemaB\x04\xe2A\x01\x01R\x06schema\"\xca\x01\n" +
 	"\x0fAnalysisMessage\x12N\n" +
 	"\x05query\x18\x01 \x01(\v26.google.cloud.geminidataanalytics.v1beta.AnalysisQueryH\x00R\x05query\x12_\n" +
 	"\x0eprogress_event\x18\x02 \x01(\v26.google.cloud.geminidataanalytics.v1beta.AnalysisEventH\x00R\rprogressEventB\x06\n" +
-	"\x04kind\"a\n" +
-	"\rAnalysisQuery\x12\x1f\n" +
-	"\bquestion\x18\x01 \x01(\tB\x03\xe0A\x01R\bquestion\x12/\n" +
-	"\x11data_result_names\x18\x02 \x03(\tB\x03\xe0A\x01R\x0fdataResultNames\"\xcc\x03\n" +
+	"\x04kind\"c\n" +
+	"\rAnalysisQuery\x12 \n" +
+	"\bquestion\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\bquestion\x120\n" +
+	"\x11data_result_names\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x0fdataResultNames\"\xcc\x03\n" +
 	"\rAnalysisEvent\x12-\n" +
 	"\x11planner_reasoning\x18\x02 \x01(\tH\x00R\x10plannerReasoning\x12-\n" +
 	"\x11coder_instruction\x18\x03 \x01(\tH\x00R\x10coderInstruction\x12\x14\n" +
@@ -3550,42 +3922,42 @@ const file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDe
 	"\fChartMessage\x12K\n" +
 	"\x05query\x18\x01 \x01(\v23.google.cloud.geminidataanalytics.v1beta.ChartQueryH\x00R\x05query\x12N\n" +
 	"\x06result\x18\x02 \x01(\v24.google.cloud.geminidataanalytics.v1beta.ChartResultH\x00R\x06resultB\x06\n" +
-	"\x04kind\"d\n" +
+	"\x04kind\"f\n" +
 	"\n" +
-	"ChartQuery\x12'\n" +
-	"\finstructions\x18\x01 \x01(\tB\x03\xe0A\x01R\finstructions\x12-\n" +
-	"\x10data_result_name\x18\x02 \x01(\tB\x03\xe0A\x01R\x0edataResultName\"\x96\x01\n" +
-	"\vChartResult\x12=\n" +
-	"\vvega_config\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\n" +
-	"vegaConfig\x12H\n" +
-	"\x05image\x18\x03 \x01(\v2-.google.cloud.geminidataanalytics.v1beta.BlobB\x03\xe0A\x01R\x05image\"'\n" +
-	"\fErrorMessage\x12\x17\n" +
-	"\x04text\x18\x01 \x01(\tB\x03\xe0A\x03R\x04text\"\xb0\x04\n" +
-	"\x15ClarificationQuestion\x12\x1f\n" +
-	"\bquestion\x18\x01 \x01(\tB\x03\xe0A\x02R\bquestion\x12x\n" +
-	"\x0eselection_mode\x18\x02 \x01(\x0e2L.google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.SelectionModeB\x03\xe0A\x02R\rselectionMode\x12\x1d\n" +
-	"\aoptions\x18\x03 \x03(\tB\x03\xe0A\x02R\aoptions\x12\x9d\x01\n" +
-	"\x1bclarification_question_type\x18\x04 \x01(\x0e2X.google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.ClarificationQuestionTypeB\x03\xe0A\x01R\x19clarificationQuestionType\"T\n" +
-	"\rSelectionMode\x12\x1e\n" +
-	"\x1aSELECTION_MODE_UNSPECIFIED\x10\x00\x12\x11\n" +
-	"\rSINGLE_SELECT\x10\x01\x12\x10\n" +
-	"\fMULTI_SELECT\x10\x02\"g\n" +
-	"\x19ClarificationQuestionType\x12+\n" +
-	"'CLARIFICATION_QUESTION_TYPE_UNSPECIFIED\x10\x00\x12\x11\n" +
-	"\rFILTER_VALUES\x10\x01\x12\n" +
-	"\n" +
-	"\x06FIELDS\x10\x02\"y\n" +
-	"\x14ClarificationMessage\x12a\n" +
-	"\tquestions\x18\x01 \x03(\v2>.google.cloud.geminidataanalytics.v1beta.ClarificationQuestionB\x03\xe0A\x02R\tquestions\"u\n" +
-	"\x0eExampleQueries\x12c\n" +
-	"\x0fexample_queries\x18\x01 \x03(\v25.google.cloud.geminidataanalytics.v1beta.ExampleQueryB\x03\xe0A\x01R\x0eexampleQueries\"A\n" +
-	"\x04Blob\x12 \n" +
-	"\tmime_type\x18\x01 \x01(\tB\x03\xe0A\x02R\bmimeType\x12\x17\n" +
-	"\x04data\x18\x02 \x01(\fB\x03\xe0A\x02R\x04data2\xae\f\n" +
+	"ChartQuery\x12(\n" +
+	"\finstructions\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\finstructions\x12.\n" +
+	"\x10data_result_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0edataResultName\"\x98\x01\n" +
+	"\vChartResult\x12>\n" +
+	"\vvega_config\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\n" +
+	"vegaConfig\x12I\n" +
+	"\x05image\x18\x03 \x01(\v2-.google.cloud.geminidataanalytics.v1beta.BlobB\x04\xe2A\x01\x01R\x05image\"(\n" +
+	"\fErrorMessage\x12\x18\n" +
+	"\x04text\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04text\"\xe0\x04\n" +
+	"\x15ClarificationQuestion\x12\"\n" +
+	"\bquestion\x18\x01 \x01(\tB\x06\xe2A\x01\x02\x18\x01R\bquestion\x12{\n" +
+	"\x0eselection_mode\x18\x02 \x01(\x0e2L.google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.SelectionModeB\x06\xe2A\x01\x02\x18\x01R\rselectionMode\x12 \n" +
+	"\aoptions\x18\x03 \x03(\tB\x06\xe2A\x01\x02\x18\x01R\aoptions\x12\xa0\x01\n" +
+	"\x1bclarification_question_type\x18\x04 \x01(\x0e2X.google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.ClarificationQuestionTypeB\x06\xe2A\x01\x01\x18\x01R\x19clarificationQuestionType\"d\n" +
+	"\rSelectionMode\x12\"\n" +
+	"\x1aSELECTION_MODE_UNSPECIFIED\x10\x00\x1a\x02\b\x01\x12\x15\n" +
+	"\rSINGLE_SELECT\x10\x01\x1a\x02\b\x01\x12\x14\n" +
+	"\fMULTI_SELECT\x10\x02\x1a\x02\b\x01\x1a\x02\x18\x01\"w\n" +
+	"\x19ClarificationQuestionType\x12/\n" +
+	"'CLARIFICATION_QUESTION_TYPE_UNSPECIFIED\x10\x00\x1a\x02\b\x01\x12\x15\n" +
+	"\rFILTER_VALUES\x10\x01\x1a\x02\b\x01\x12\x0e\n" +
+	"\x06FIELDS\x10\x02\x1a\x02\b\x01\x1a\x02\x18\x01:\x02\x18\x01\"\x80\x01\n" +
+	"\x14ClarificationMessage\x12d\n" +
+	"\tquestions\x18\x01 \x03(\v2>.google.cloud.geminidataanalytics.v1beta.ClarificationQuestionB\x06\xe2A\x01\x02\x18\x01R\tquestions:\x02\x18\x01\"v\n" +
+	"\x0eExampleQueries\x12d\n" +
+	"\x0fexample_queries\x18\x01 \x03(\v25.google.cloud.geminidataanalytics.v1beta.ExampleQueryB\x04\xe2A\x01\x01R\x0eexampleQueries\"C\n" +
+	"\x04Blob\x12!\n" +
+	"\tmime_type\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bmimeType\x12\x18\n" +
+	"\x04data\x18\x02 \x01(\fB\x04\xe2A\x01\x02R\x04data2\xb5\x0e\n" +
 	"\x0fDataChatService\x12\xa9\x01\n" +
 	"\x04Chat\x124.google.cloud.geminidataanalytics.v1beta.ChatRequest\x1a0.google.cloud.geminidataanalytics.v1beta.Message\"7\x82\xd3\xe4\x93\x021:\x01*\",/v1beta/{parent=projects/*/locations/*}:chat0\x01\x12\x82\x02\n" +
 	"\x12CreateConversation\x12B.google.cloud.geminidataanalytics.v1beta.CreateConversationRequest\x1a5.google.cloud.geminidataanalytics.v1beta.Conversation\"q\xdaA#parent,conversation,conversation_id\x82\xd3\xe4\x93\x02E:\fconversation\"5/v1beta/{parent=projects/*/locations/*}/conversations\x12\xb6\x01\n" +
-	"\x12DeleteConversation\x12B.google.cloud.geminidataanalytics.v1beta.DeleteConversationRequest\x1a\x16.google.protobuf.Empty\"D\xdaA\x04name\x82\xd3\xe4\x93\x027*5/v1beta/{name=projects/*/locations/*/conversations/*}\x12\xcf\x01\n" +
+	"\x12DeleteConversation\x12B.google.cloud.geminidataanalytics.v1beta.DeleteConversationRequest\x1a\x16.google.protobuf.Empty\"D\xdaA\x04name\x82\xd3\xe4\x93\x027*5/v1beta/{name=projects/*/locations/*/conversations/*}\x12\x84\x02\n" +
+	"\x12UpdateConversation\x12B.google.cloud.geminidataanalytics.v1beta.UpdateConversationRequest\x1a5.google.cloud.geminidataanalytics.v1beta.Conversation\"s\xdaA\x18conversation,update_mask\x82\xd3\xe4\x93\x02R:\fconversation2B/v1beta/{conversation.name=projects/*/locations/*/conversations/*}\x12\xcf\x01\n" +
 	"\x0fGetConversation\x12?.google.cloud.geminidataanalytics.v1beta.GetConversationRequest\x1a5.google.cloud.geminidataanalytics.v1beta.Conversation\"D\xdaA\x04name\x82\xd3\xe4\x93\x027\x125/v1beta/{name=projects/*/locations/*/conversations/*}\x12\xe2\x01\n" +
 	"\x11ListConversations\x12A.google.cloud.geminidataanalytics.v1beta.ListConversationsRequest\x1aB.google.cloud.geminidataanalytics.v1beta.ListConversationsResponse\"F\xdaA\x06parent\x82\xd3\xe4\x93\x027\x125/v1beta/{parent=projects/*/locations/*}/conversations\x12\xde\x01\n" +
 	"\fListMessages\x12<.google.cloud.geminidataanalytics.v1beta.ListMessagesRequest\x1a=.google.cloud.geminidataanalytics.v1beta.ListMessagesResponse\"Q\xdaA\x06parent\x82\xd3\xe4\x93\x02B\x12@/v1beta/{parent=projects/*/locations/*/conversations/*}/messages\x12\xc0\x01\n" +
@@ -3604,148 +3976,163 @@ func file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDes
 	return file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDescData
 }
 
-var file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_goTypes = []any{
 	(ChatRequest_ThinkingMode)(0),                        // 0: google.cloud.geminidataanalytics.v1beta.ChatRequest.ThinkingMode
-	(DataAgentContext_ContextVersion)(0),                 // 1: google.cloud.geminidataanalytics.v1beta.DataAgentContext.ContextVersion
-	(TextMessage_TextType)(0),                            // 2: google.cloud.geminidataanalytics.v1beta.TextMessage.TextType
-	(ClarificationQuestion_SelectionMode)(0),             // 3: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.SelectionMode
-	(ClarificationQuestion_ClarificationQuestionType)(0), // 4: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.ClarificationQuestionType
-	(*QueryDataRequest)(nil),                             // 5: google.cloud.geminidataanalytics.v1beta.QueryDataRequest
-	(*GenerationOptions)(nil),                            // 6: google.cloud.geminidataanalytics.v1beta.GenerationOptions
-	(*QueryDataContext)(nil),                             // 7: google.cloud.geminidataanalytics.v1beta.QueryDataContext
-	(*ParameterizedSecureViewParameters)(nil),            // 8: google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters
-	(*QueryDataResponse)(nil),                            // 9: google.cloud.geminidataanalytics.v1beta.QueryDataResponse
-	(*ExecutedQueryResult)(nil),                          // 10: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult
-	(*ListMessagesRequest)(nil),                          // 11: google.cloud.geminidataanalytics.v1beta.ListMessagesRequest
-	(*ListMessagesResponse)(nil),                         // 12: google.cloud.geminidataanalytics.v1beta.ListMessagesResponse
-	(*StorageMessage)(nil),                               // 13: google.cloud.geminidataanalytics.v1beta.StorageMessage
-	(*ChatRequest)(nil),                                  // 14: google.cloud.geminidataanalytics.v1beta.ChatRequest
-	(*DataAgentContext)(nil),                             // 15: google.cloud.geminidataanalytics.v1beta.DataAgentContext
-	(*ConversationReference)(nil),                        // 16: google.cloud.geminidataanalytics.v1beta.ConversationReference
-	(*ClientManagedResourceContext)(nil),                 // 17: google.cloud.geminidataanalytics.v1beta.ClientManagedResourceContext
-	(*Message)(nil),                                      // 18: google.cloud.geminidataanalytics.v1beta.Message
-	(*UserMessage)(nil),                                  // 19: google.cloud.geminidataanalytics.v1beta.UserMessage
-	(*SystemMessage)(nil),                                // 20: google.cloud.geminidataanalytics.v1beta.SystemMessage
-	(*TextMessage)(nil),                                  // 21: google.cloud.geminidataanalytics.v1beta.TextMessage
-	(*SchemaMessage)(nil),                                // 22: google.cloud.geminidataanalytics.v1beta.SchemaMessage
-	(*SchemaQuery)(nil),                                  // 23: google.cloud.geminidataanalytics.v1beta.SchemaQuery
-	(*SchemaResult)(nil),                                 // 24: google.cloud.geminidataanalytics.v1beta.SchemaResult
-	(*DataMessage)(nil),                                  // 25: google.cloud.geminidataanalytics.v1beta.DataMessage
-	(*DataQuery)(nil),                                    // 26: google.cloud.geminidataanalytics.v1beta.DataQuery
-	(*DataResult)(nil),                                   // 27: google.cloud.geminidataanalytics.v1beta.DataResult
-	(*BigQueryJob)(nil),                                  // 28: google.cloud.geminidataanalytics.v1beta.BigQueryJob
-	(*AnalysisMessage)(nil),                              // 29: google.cloud.geminidataanalytics.v1beta.AnalysisMessage
-	(*AnalysisQuery)(nil),                                // 30: google.cloud.geminidataanalytics.v1beta.AnalysisQuery
-	(*AnalysisEvent)(nil),                                // 31: google.cloud.geminidataanalytics.v1beta.AnalysisEvent
-	(*ChartMessage)(nil),                                 // 32: google.cloud.geminidataanalytics.v1beta.ChartMessage
-	(*ChartQuery)(nil),                                   // 33: google.cloud.geminidataanalytics.v1beta.ChartQuery
-	(*ChartResult)(nil),                                  // 34: google.cloud.geminidataanalytics.v1beta.ChartResult
-	(*ErrorMessage)(nil),                                 // 35: google.cloud.geminidataanalytics.v1beta.ErrorMessage
-	(*ClarificationQuestion)(nil),                        // 36: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion
-	(*ClarificationMessage)(nil),                         // 37: google.cloud.geminidataanalytics.v1beta.ClarificationMessage
-	(*ExampleQueries)(nil),                               // 38: google.cloud.geminidataanalytics.v1beta.ExampleQueries
-	(*Blob)(nil),                                         // 39: google.cloud.geminidataanalytics.v1beta.Blob
-	nil,                                                  // 40: google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters.ParametersEntry
-	(*ExecutedQueryResult_Column)(nil),                   // 41: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Column
-	(*ExecutedQueryResult_Value)(nil),                    // 42: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Value
-	(*ExecutedQueryResult_Row)(nil),                      // 43: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Row
-	(*DatasourceReferences)(nil),                         // 44: google.cloud.geminidataanalytics.v1beta.DatasourceReferences
-	(*Context)(nil),                                      // 45: google.cloud.geminidataanalytics.v1beta.Context
-	(*Credentials)(nil),                                  // 46: google.cloud.geminidataanalytics.v1beta.Credentials
-	(*timestamppb.Timestamp)(nil),                        // 47: google.protobuf.Timestamp
-	(*Datasource)(nil),                                   // 48: google.cloud.geminidataanalytics.v1beta.Datasource
-	(*LookerQuery)(nil),                                  // 49: google.cloud.geminidataanalytics.v1beta.LookerQuery
-	(*Schema)(nil),                                       // 50: google.cloud.geminidataanalytics.v1beta.Schema
-	(*structpb.Struct)(nil),                              // 51: google.protobuf.Struct
-	(*BigQueryTableReference)(nil),                       // 52: google.cloud.geminidataanalytics.v1beta.BigQueryTableReference
-	(*ExampleQuery)(nil),                                 // 53: google.cloud.geminidataanalytics.v1beta.ExampleQuery
-	(*CreateConversationRequest)(nil),                    // 54: google.cloud.geminidataanalytics.v1beta.CreateConversationRequest
-	(*DeleteConversationRequest)(nil),                    // 55: google.cloud.geminidataanalytics.v1beta.DeleteConversationRequest
-	(*GetConversationRequest)(nil),                       // 56: google.cloud.geminidataanalytics.v1beta.GetConversationRequest
-	(*ListConversationsRequest)(nil),                     // 57: google.cloud.geminidataanalytics.v1beta.ListConversationsRequest
-	(*Conversation)(nil),                                 // 58: google.cloud.geminidataanalytics.v1beta.Conversation
-	(*emptypb.Empty)(nil),                                // 59: google.protobuf.Empty
-	(*ListConversationsResponse)(nil),                    // 60: google.cloud.geminidataanalytics.v1beta.ListConversationsResponse
+	(ChatRequest_Model)(0),                               // 1: google.cloud.geminidataanalytics.v1beta.ChatRequest.Model
+	(DataAgentContext_ContextVersion)(0),                 // 2: google.cloud.geminidataanalytics.v1beta.DataAgentContext.ContextVersion
+	(TextMessage_TextType)(0),                            // 3: google.cloud.geminidataanalytics.v1beta.TextMessage.TextType
+	(ClarificationQuestion_SelectionMode)(0),             // 4: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.SelectionMode
+	(ClarificationQuestion_ClarificationQuestionType)(0), // 5: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.ClarificationQuestionType
+	(*QueryDataRequest)(nil),                             // 6: google.cloud.geminidataanalytics.v1beta.QueryDataRequest
+	(*GenerationOptions)(nil),                            // 7: google.cloud.geminidataanalytics.v1beta.GenerationOptions
+	(*QueryDataContext)(nil),                             // 8: google.cloud.geminidataanalytics.v1beta.QueryDataContext
+	(*ParameterizedSecureViewParameters)(nil),            // 9: google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters
+	(*QueryDataResponse)(nil),                            // 10: google.cloud.geminidataanalytics.v1beta.QueryDataResponse
+	(*ExecutedQueryResult)(nil),                          // 11: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult
+	(*ListMessagesRequest)(nil),                          // 12: google.cloud.geminidataanalytics.v1beta.ListMessagesRequest
+	(*ListMessagesResponse)(nil),                         // 13: google.cloud.geminidataanalytics.v1beta.ListMessagesResponse
+	(*StorageMessage)(nil),                               // 14: google.cloud.geminidataanalytics.v1beta.StorageMessage
+	(*ChatRequest)(nil),                                  // 15: google.cloud.geminidataanalytics.v1beta.ChatRequest
+	(*DataAgentContext)(nil),                             // 16: google.cloud.geminidataanalytics.v1beta.DataAgentContext
+	(*ConversationReference)(nil),                        // 17: google.cloud.geminidataanalytics.v1beta.ConversationReference
+	(*ClientManagedResourceContext)(nil),                 // 18: google.cloud.geminidataanalytics.v1beta.ClientManagedResourceContext
+	(*Message)(nil),                                      // 19: google.cloud.geminidataanalytics.v1beta.Message
+	(*LookerSettings)(nil),                               // 20: google.cloud.geminidataanalytics.v1beta.LookerSettings
+	(*UserMessage)(nil),                                  // 21: google.cloud.geminidataanalytics.v1beta.UserMessage
+	(*SystemMessage)(nil),                                // 22: google.cloud.geminidataanalytics.v1beta.SystemMessage
+	(*TextMessage)(nil),                                  // 23: google.cloud.geminidataanalytics.v1beta.TextMessage
+	(*SchemaMessage)(nil),                                // 24: google.cloud.geminidataanalytics.v1beta.SchemaMessage
+	(*SchemaQuery)(nil),                                  // 25: google.cloud.geminidataanalytics.v1beta.SchemaQuery
+	(*SchemaResult)(nil),                                 // 26: google.cloud.geminidataanalytics.v1beta.SchemaResult
+	(*DataMessage)(nil),                                  // 27: google.cloud.geminidataanalytics.v1beta.DataMessage
+	(*DataQuery)(nil),                                    // 28: google.cloud.geminidataanalytics.v1beta.DataQuery
+	(*DataResult)(nil),                                   // 29: google.cloud.geminidataanalytics.v1beta.DataResult
+	(*BigQueryJob)(nil),                                  // 30: google.cloud.geminidataanalytics.v1beta.BigQueryJob
+	(*AnalysisMessage)(nil),                              // 31: google.cloud.geminidataanalytics.v1beta.AnalysisMessage
+	(*AnalysisQuery)(nil),                                // 32: google.cloud.geminidataanalytics.v1beta.AnalysisQuery
+	(*AnalysisEvent)(nil),                                // 33: google.cloud.geminidataanalytics.v1beta.AnalysisEvent
+	(*ChartMessage)(nil),                                 // 34: google.cloud.geminidataanalytics.v1beta.ChartMessage
+	(*ChartQuery)(nil),                                   // 35: google.cloud.geminidataanalytics.v1beta.ChartQuery
+	(*ChartResult)(nil),                                  // 36: google.cloud.geminidataanalytics.v1beta.ChartResult
+	(*ErrorMessage)(nil),                                 // 37: google.cloud.geminidataanalytics.v1beta.ErrorMessage
+	(*ClarificationQuestion)(nil),                        // 38: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion
+	(*ClarificationMessage)(nil),                         // 39: google.cloud.geminidataanalytics.v1beta.ClarificationMessage
+	(*ExampleQueries)(nil),                               // 40: google.cloud.geminidataanalytics.v1beta.ExampleQueries
+	(*Blob)(nil),                                         // 41: google.cloud.geminidataanalytics.v1beta.Blob
+	(*ParameterizedSecureViewParameters_Parameter)(nil),  // 42: google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters.Parameter
+	(*ExecutedQueryResult_Column)(nil),                   // 43: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Column
+	(*ExecutedQueryResult_Value)(nil),                    // 44: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Value
+	(*ExecutedQueryResult_Row)(nil),                      // 45: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Row
+	(*DatasourceReferences)(nil),                         // 46: google.cloud.geminidataanalytics.v1beta.DatasourceReferences
+	(*structpb.Struct)(nil),                              // 47: google.protobuf.Struct
+	(*TokenUsage)(nil),                                   // 48: google.cloud.geminidataanalytics.v1beta.TokenUsage
+	(*Context)(nil),                                      // 49: google.cloud.geminidataanalytics.v1beta.Context
+	(*Credentials)(nil),                                  // 50: google.cloud.geminidataanalytics.v1beta.Credentials
+	(*timestamppb.Timestamp)(nil),                        // 51: google.protobuf.Timestamp
+	(*Citation)(nil),                                     // 52: google.cloud.geminidataanalytics.v1beta.Citation
+	(*Datasource)(nil),                                   // 53: google.cloud.geminidataanalytics.v1beta.Datasource
+	(*LookerQuery)(nil),                                  // 54: google.cloud.geminidataanalytics.v1beta.LookerQuery
+	(*MatchedQuery)(nil),                                 // 55: google.cloud.geminidataanalytics.v1beta.MatchedQuery
+	(*Schema)(nil),                                       // 56: google.cloud.geminidataanalytics.v1beta.Schema
+	(*BigQueryTableReference)(nil),                       // 57: google.cloud.geminidataanalytics.v1beta.BigQueryTableReference
+	(*ExampleQuery)(nil),                                 // 58: google.cloud.geminidataanalytics.v1beta.ExampleQuery
+	(*CreateConversationRequest)(nil),                    // 59: google.cloud.geminidataanalytics.v1beta.CreateConversationRequest
+	(*DeleteConversationRequest)(nil),                    // 60: google.cloud.geminidataanalytics.v1beta.DeleteConversationRequest
+	(*UpdateConversationRequest)(nil),                    // 61: google.cloud.geminidataanalytics.v1beta.UpdateConversationRequest
+	(*GetConversationRequest)(nil),                       // 62: google.cloud.geminidataanalytics.v1beta.GetConversationRequest
+	(*ListConversationsRequest)(nil),                     // 63: google.cloud.geminidataanalytics.v1beta.ListConversationsRequest
+	(*Conversation)(nil),                                 // 64: google.cloud.geminidataanalytics.v1beta.Conversation
+	(*emptypb.Empty)(nil),                                // 65: google.protobuf.Empty
+	(*ListConversationsResponse)(nil),                    // 66: google.cloud.geminidataanalytics.v1beta.ListConversationsResponse
 }
 var file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_depIdxs = []int32{
-	7,  // 0: google.cloud.geminidataanalytics.v1beta.QueryDataRequest.context:type_name -> google.cloud.geminidataanalytics.v1beta.QueryDataContext
-	6,  // 1: google.cloud.geminidataanalytics.v1beta.QueryDataRequest.generation_options:type_name -> google.cloud.geminidataanalytics.v1beta.GenerationOptions
-	44, // 2: google.cloud.geminidataanalytics.v1beta.QueryDataContext.datasource_references:type_name -> google.cloud.geminidataanalytics.v1beta.DatasourceReferences
-	8,  // 3: google.cloud.geminidataanalytics.v1beta.QueryDataContext.parameterized_secure_view_parameters:type_name -> google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters
-	40, // 4: google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters.parameters:type_name -> google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters.ParametersEntry
-	10, // 5: google.cloud.geminidataanalytics.v1beta.QueryDataResponse.query_result:type_name -> google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult
-	41, // 6: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.columns:type_name -> google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Column
-	43, // 7: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.rows:type_name -> google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Row
-	13, // 8: google.cloud.geminidataanalytics.v1beta.ListMessagesResponse.messages:type_name -> google.cloud.geminidataanalytics.v1beta.StorageMessage
-	18, // 9: google.cloud.geminidataanalytics.v1beta.StorageMessage.message:type_name -> google.cloud.geminidataanalytics.v1beta.Message
-	45, // 10: google.cloud.geminidataanalytics.v1beta.ChatRequest.inline_context:type_name -> google.cloud.geminidataanalytics.v1beta.Context
-	16, // 11: google.cloud.geminidataanalytics.v1beta.ChatRequest.conversation_reference:type_name -> google.cloud.geminidataanalytics.v1beta.ConversationReference
-	15, // 12: google.cloud.geminidataanalytics.v1beta.ChatRequest.data_agent_context:type_name -> google.cloud.geminidataanalytics.v1beta.DataAgentContext
-	17, // 13: google.cloud.geminidataanalytics.v1beta.ChatRequest.client_managed_resource_context:type_name -> google.cloud.geminidataanalytics.v1beta.ClientManagedResourceContext
-	18, // 14: google.cloud.geminidataanalytics.v1beta.ChatRequest.messages:type_name -> google.cloud.geminidataanalytics.v1beta.Message
-	0,  // 15: google.cloud.geminidataanalytics.v1beta.ChatRequest.thinking_mode:type_name -> google.cloud.geminidataanalytics.v1beta.ChatRequest.ThinkingMode
-	46, // 16: google.cloud.geminidataanalytics.v1beta.DataAgentContext.credentials:type_name -> google.cloud.geminidataanalytics.v1beta.Credentials
-	1,  // 17: google.cloud.geminidataanalytics.v1beta.DataAgentContext.context_version:type_name -> google.cloud.geminidataanalytics.v1beta.DataAgentContext.ContextVersion
-	15, // 18: google.cloud.geminidataanalytics.v1beta.ConversationReference.data_agent_context:type_name -> google.cloud.geminidataanalytics.v1beta.DataAgentContext
-	45, // 19: google.cloud.geminidataanalytics.v1beta.ClientManagedResourceContext.inline_context:type_name -> google.cloud.geminidataanalytics.v1beta.Context
-	19, // 20: google.cloud.geminidataanalytics.v1beta.Message.user_message:type_name -> google.cloud.geminidataanalytics.v1beta.UserMessage
-	20, // 21: google.cloud.geminidataanalytics.v1beta.Message.system_message:type_name -> google.cloud.geminidataanalytics.v1beta.SystemMessage
-	47, // 22: google.cloud.geminidataanalytics.v1beta.Message.timestamp:type_name -> google.protobuf.Timestamp
-	21, // 23: google.cloud.geminidataanalytics.v1beta.SystemMessage.text:type_name -> google.cloud.geminidataanalytics.v1beta.TextMessage
-	22, // 24: google.cloud.geminidataanalytics.v1beta.SystemMessage.schema:type_name -> google.cloud.geminidataanalytics.v1beta.SchemaMessage
-	25, // 25: google.cloud.geminidataanalytics.v1beta.SystemMessage.data:type_name -> google.cloud.geminidataanalytics.v1beta.DataMessage
-	29, // 26: google.cloud.geminidataanalytics.v1beta.SystemMessage.analysis:type_name -> google.cloud.geminidataanalytics.v1beta.AnalysisMessage
-	32, // 27: google.cloud.geminidataanalytics.v1beta.SystemMessage.chart:type_name -> google.cloud.geminidataanalytics.v1beta.ChartMessage
-	35, // 28: google.cloud.geminidataanalytics.v1beta.SystemMessage.error:type_name -> google.cloud.geminidataanalytics.v1beta.ErrorMessage
-	38, // 29: google.cloud.geminidataanalytics.v1beta.SystemMessage.example_queries:type_name -> google.cloud.geminidataanalytics.v1beta.ExampleQueries
-	37, // 30: google.cloud.geminidataanalytics.v1beta.SystemMessage.clarification:type_name -> google.cloud.geminidataanalytics.v1beta.ClarificationMessage
-	2,  // 31: google.cloud.geminidataanalytics.v1beta.TextMessage.text_type:type_name -> google.cloud.geminidataanalytics.v1beta.TextMessage.TextType
-	23, // 32: google.cloud.geminidataanalytics.v1beta.SchemaMessage.query:type_name -> google.cloud.geminidataanalytics.v1beta.SchemaQuery
-	24, // 33: google.cloud.geminidataanalytics.v1beta.SchemaMessage.result:type_name -> google.cloud.geminidataanalytics.v1beta.SchemaResult
-	48, // 34: google.cloud.geminidataanalytics.v1beta.SchemaResult.datasources:type_name -> google.cloud.geminidataanalytics.v1beta.Datasource
-	26, // 35: google.cloud.geminidataanalytics.v1beta.DataMessage.query:type_name -> google.cloud.geminidataanalytics.v1beta.DataQuery
-	27, // 36: google.cloud.geminidataanalytics.v1beta.DataMessage.result:type_name -> google.cloud.geminidataanalytics.v1beta.DataResult
-	49, // 37: google.cloud.geminidataanalytics.v1beta.DataMessage.generated_looker_query:type_name -> google.cloud.geminidataanalytics.v1beta.LookerQuery
-	28, // 38: google.cloud.geminidataanalytics.v1beta.DataMessage.big_query_job:type_name -> google.cloud.geminidataanalytics.v1beta.BigQueryJob
-	49, // 39: google.cloud.geminidataanalytics.v1beta.DataQuery.looker:type_name -> google.cloud.geminidataanalytics.v1beta.LookerQuery
-	48, // 40: google.cloud.geminidataanalytics.v1beta.DataQuery.datasources:type_name -> google.cloud.geminidataanalytics.v1beta.Datasource
-	50, // 41: google.cloud.geminidataanalytics.v1beta.DataResult.schema:type_name -> google.cloud.geminidataanalytics.v1beta.Schema
-	51, // 42: google.cloud.geminidataanalytics.v1beta.DataResult.data:type_name -> google.protobuf.Struct
-	51, // 43: google.cloud.geminidataanalytics.v1beta.DataResult.formatted_data:type_name -> google.protobuf.Struct
-	52, // 44: google.cloud.geminidataanalytics.v1beta.BigQueryJob.destination_table:type_name -> google.cloud.geminidataanalytics.v1beta.BigQueryTableReference
-	50, // 45: google.cloud.geminidataanalytics.v1beta.BigQueryJob.schema:type_name -> google.cloud.geminidataanalytics.v1beta.Schema
-	30, // 46: google.cloud.geminidataanalytics.v1beta.AnalysisMessage.query:type_name -> google.cloud.geminidataanalytics.v1beta.AnalysisQuery
-	31, // 47: google.cloud.geminidataanalytics.v1beta.AnalysisMessage.progress_event:type_name -> google.cloud.geminidataanalytics.v1beta.AnalysisEvent
-	33, // 48: google.cloud.geminidataanalytics.v1beta.ChartMessage.query:type_name -> google.cloud.geminidataanalytics.v1beta.ChartQuery
-	34, // 49: google.cloud.geminidataanalytics.v1beta.ChartMessage.result:type_name -> google.cloud.geminidataanalytics.v1beta.ChartResult
-	51, // 50: google.cloud.geminidataanalytics.v1beta.ChartResult.vega_config:type_name -> google.protobuf.Struct
-	39, // 51: google.cloud.geminidataanalytics.v1beta.ChartResult.image:type_name -> google.cloud.geminidataanalytics.v1beta.Blob
-	3,  // 52: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.selection_mode:type_name -> google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.SelectionMode
-	4,  // 53: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.clarification_question_type:type_name -> google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.ClarificationQuestionType
-	36, // 54: google.cloud.geminidataanalytics.v1beta.ClarificationMessage.questions:type_name -> google.cloud.geminidataanalytics.v1beta.ClarificationQuestion
-	53, // 55: google.cloud.geminidataanalytics.v1beta.ExampleQueries.example_queries:type_name -> google.cloud.geminidataanalytics.v1beta.ExampleQuery
-	42, // 56: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Row.values:type_name -> google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Value
-	14, // 57: google.cloud.geminidataanalytics.v1beta.DataChatService.Chat:input_type -> google.cloud.geminidataanalytics.v1beta.ChatRequest
-	54, // 58: google.cloud.geminidataanalytics.v1beta.DataChatService.CreateConversation:input_type -> google.cloud.geminidataanalytics.v1beta.CreateConversationRequest
-	55, // 59: google.cloud.geminidataanalytics.v1beta.DataChatService.DeleteConversation:input_type -> google.cloud.geminidataanalytics.v1beta.DeleteConversationRequest
-	56, // 60: google.cloud.geminidataanalytics.v1beta.DataChatService.GetConversation:input_type -> google.cloud.geminidataanalytics.v1beta.GetConversationRequest
-	57, // 61: google.cloud.geminidataanalytics.v1beta.DataChatService.ListConversations:input_type -> google.cloud.geminidataanalytics.v1beta.ListConversationsRequest
-	11, // 62: google.cloud.geminidataanalytics.v1beta.DataChatService.ListMessages:input_type -> google.cloud.geminidataanalytics.v1beta.ListMessagesRequest
-	5,  // 63: google.cloud.geminidataanalytics.v1beta.DataChatService.QueryData:input_type -> google.cloud.geminidataanalytics.v1beta.QueryDataRequest
-	18, // 64: google.cloud.geminidataanalytics.v1beta.DataChatService.Chat:output_type -> google.cloud.geminidataanalytics.v1beta.Message
-	58, // 65: google.cloud.geminidataanalytics.v1beta.DataChatService.CreateConversation:output_type -> google.cloud.geminidataanalytics.v1beta.Conversation
-	59, // 66: google.cloud.geminidataanalytics.v1beta.DataChatService.DeleteConversation:output_type -> google.protobuf.Empty
-	58, // 67: google.cloud.geminidataanalytics.v1beta.DataChatService.GetConversation:output_type -> google.cloud.geminidataanalytics.v1beta.Conversation
-	60, // 68: google.cloud.geminidataanalytics.v1beta.DataChatService.ListConversations:output_type -> google.cloud.geminidataanalytics.v1beta.ListConversationsResponse
-	12, // 69: google.cloud.geminidataanalytics.v1beta.DataChatService.ListMessages:output_type -> google.cloud.geminidataanalytics.v1beta.ListMessagesResponse
-	9,  // 70: google.cloud.geminidataanalytics.v1beta.DataChatService.QueryData:output_type -> google.cloud.geminidataanalytics.v1beta.QueryDataResponse
-	64, // [64:71] is the sub-list for method output_type
-	57, // [57:64] is the sub-list for method input_type
-	57, // [57:57] is the sub-list for extension type_name
-	57, // [57:57] is the sub-list for extension extendee
-	0,  // [0:57] is the sub-list for field type_name
+	8,  // 0: google.cloud.geminidataanalytics.v1beta.QueryDataRequest.context:type_name -> google.cloud.geminidataanalytics.v1beta.QueryDataContext
+	7,  // 1: google.cloud.geminidataanalytics.v1beta.QueryDataRequest.generation_options:type_name -> google.cloud.geminidataanalytics.v1beta.GenerationOptions
+	46, // 2: google.cloud.geminidataanalytics.v1beta.QueryDataContext.datasource_references:type_name -> google.cloud.geminidataanalytics.v1beta.DatasourceReferences
+	9,  // 3: google.cloud.geminidataanalytics.v1beta.QueryDataContext.parameterized_secure_view_parameters:type_name -> google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters
+	42, // 4: google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters.parameters:type_name -> google.cloud.geminidataanalytics.v1beta.ParameterizedSecureViewParameters.Parameter
+	11, // 5: google.cloud.geminidataanalytics.v1beta.QueryDataResponse.query_result:type_name -> google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult
+	47, // 6: google.cloud.geminidataanalytics.v1beta.QueryDataResponse.pipeline_debug_info:type_name -> google.protobuf.Struct
+	48, // 7: google.cloud.geminidataanalytics.v1beta.QueryDataResponse.token_usage:type_name -> google.cloud.geminidataanalytics.v1beta.TokenUsage
+	43, // 8: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.columns:type_name -> google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Column
+	45, // 9: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.rows:type_name -> google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Row
+	14, // 10: google.cloud.geminidataanalytics.v1beta.ListMessagesResponse.messages:type_name -> google.cloud.geminidataanalytics.v1beta.StorageMessage
+	19, // 11: google.cloud.geminidataanalytics.v1beta.StorageMessage.message:type_name -> google.cloud.geminidataanalytics.v1beta.Message
+	49, // 12: google.cloud.geminidataanalytics.v1beta.ChatRequest.inline_context:type_name -> google.cloud.geminidataanalytics.v1beta.Context
+	17, // 13: google.cloud.geminidataanalytics.v1beta.ChatRequest.conversation_reference:type_name -> google.cloud.geminidataanalytics.v1beta.ConversationReference
+	16, // 14: google.cloud.geminidataanalytics.v1beta.ChatRequest.data_agent_context:type_name -> google.cloud.geminidataanalytics.v1beta.DataAgentContext
+	18, // 15: google.cloud.geminidataanalytics.v1beta.ChatRequest.client_managed_resource_context:type_name -> google.cloud.geminidataanalytics.v1beta.ClientManagedResourceContext
+	20, // 16: google.cloud.geminidataanalytics.v1beta.ChatRequest.looker_settings:type_name -> google.cloud.geminidataanalytics.v1beta.LookerSettings
+	19, // 17: google.cloud.geminidataanalytics.v1beta.ChatRequest.messages:type_name -> google.cloud.geminidataanalytics.v1beta.Message
+	50, // 18: google.cloud.geminidataanalytics.v1beta.ChatRequest.credentials:type_name -> google.cloud.geminidataanalytics.v1beta.Credentials
+	0,  // 19: google.cloud.geminidataanalytics.v1beta.ChatRequest.thinking_mode:type_name -> google.cloud.geminidataanalytics.v1beta.ChatRequest.ThinkingMode
+	1,  // 20: google.cloud.geminidataanalytics.v1beta.ChatRequest.model:type_name -> google.cloud.geminidataanalytics.v1beta.ChatRequest.Model
+	50, // 21: google.cloud.geminidataanalytics.v1beta.DataAgentContext.credentials:type_name -> google.cloud.geminidataanalytics.v1beta.Credentials
+	2,  // 22: google.cloud.geminidataanalytics.v1beta.DataAgentContext.context_version:type_name -> google.cloud.geminidataanalytics.v1beta.DataAgentContext.ContextVersion
+	16, // 23: google.cloud.geminidataanalytics.v1beta.ConversationReference.data_agent_context:type_name -> google.cloud.geminidataanalytics.v1beta.DataAgentContext
+	49, // 24: google.cloud.geminidataanalytics.v1beta.ClientManagedResourceContext.inline_context:type_name -> google.cloud.geminidataanalytics.v1beta.Context
+	21, // 25: google.cloud.geminidataanalytics.v1beta.Message.user_message:type_name -> google.cloud.geminidataanalytics.v1beta.UserMessage
+	22, // 26: google.cloud.geminidataanalytics.v1beta.Message.system_message:type_name -> google.cloud.geminidataanalytics.v1beta.SystemMessage
+	51, // 27: google.cloud.geminidataanalytics.v1beta.Message.timestamp:type_name -> google.protobuf.Timestamp
+	23, // 28: google.cloud.geminidataanalytics.v1beta.SystemMessage.text:type_name -> google.cloud.geminidataanalytics.v1beta.TextMessage
+	24, // 29: google.cloud.geminidataanalytics.v1beta.SystemMessage.schema:type_name -> google.cloud.geminidataanalytics.v1beta.SchemaMessage
+	27, // 30: google.cloud.geminidataanalytics.v1beta.SystemMessage.data:type_name -> google.cloud.geminidataanalytics.v1beta.DataMessage
+	31, // 31: google.cloud.geminidataanalytics.v1beta.SystemMessage.analysis:type_name -> google.cloud.geminidataanalytics.v1beta.AnalysisMessage
+	34, // 32: google.cloud.geminidataanalytics.v1beta.SystemMessage.chart:type_name -> google.cloud.geminidataanalytics.v1beta.ChartMessage
+	37, // 33: google.cloud.geminidataanalytics.v1beta.SystemMessage.error:type_name -> google.cloud.geminidataanalytics.v1beta.ErrorMessage
+	40, // 34: google.cloud.geminidataanalytics.v1beta.SystemMessage.example_queries:type_name -> google.cloud.geminidataanalytics.v1beta.ExampleQueries
+	39, // 35: google.cloud.geminidataanalytics.v1beta.SystemMessage.clarification:type_name -> google.cloud.geminidataanalytics.v1beta.ClarificationMessage
+	52, // 36: google.cloud.geminidataanalytics.v1beta.SystemMessage.citation:type_name -> google.cloud.geminidataanalytics.v1beta.Citation
+	3,  // 37: google.cloud.geminidataanalytics.v1beta.TextMessage.text_type:type_name -> google.cloud.geminidataanalytics.v1beta.TextMessage.TextType
+	25, // 38: google.cloud.geminidataanalytics.v1beta.SchemaMessage.query:type_name -> google.cloud.geminidataanalytics.v1beta.SchemaQuery
+	26, // 39: google.cloud.geminidataanalytics.v1beta.SchemaMessage.result:type_name -> google.cloud.geminidataanalytics.v1beta.SchemaResult
+	53, // 40: google.cloud.geminidataanalytics.v1beta.SchemaResult.datasources:type_name -> google.cloud.geminidataanalytics.v1beta.Datasource
+	28, // 41: google.cloud.geminidataanalytics.v1beta.DataMessage.query:type_name -> google.cloud.geminidataanalytics.v1beta.DataQuery
+	29, // 42: google.cloud.geminidataanalytics.v1beta.DataMessage.result:type_name -> google.cloud.geminidataanalytics.v1beta.DataResult
+	54, // 43: google.cloud.geminidataanalytics.v1beta.DataMessage.generated_looker_query:type_name -> google.cloud.geminidataanalytics.v1beta.LookerQuery
+	30, // 44: google.cloud.geminidataanalytics.v1beta.DataMessage.big_query_job:type_name -> google.cloud.geminidataanalytics.v1beta.BigQueryJob
+	55, // 45: google.cloud.geminidataanalytics.v1beta.DataMessage.matched_query:type_name -> google.cloud.geminidataanalytics.v1beta.MatchedQuery
+	54, // 46: google.cloud.geminidataanalytics.v1beta.DataQuery.looker:type_name -> google.cloud.geminidataanalytics.v1beta.LookerQuery
+	53, // 47: google.cloud.geminidataanalytics.v1beta.DataQuery.datasources:type_name -> google.cloud.geminidataanalytics.v1beta.Datasource
+	56, // 48: google.cloud.geminidataanalytics.v1beta.DataResult.schema:type_name -> google.cloud.geminidataanalytics.v1beta.Schema
+	47, // 49: google.cloud.geminidataanalytics.v1beta.DataResult.data:type_name -> google.protobuf.Struct
+	47, // 50: google.cloud.geminidataanalytics.v1beta.DataResult.formatted_data:type_name -> google.protobuf.Struct
+	57, // 51: google.cloud.geminidataanalytics.v1beta.BigQueryJob.destination_table:type_name -> google.cloud.geminidataanalytics.v1beta.BigQueryTableReference
+	56, // 52: google.cloud.geminidataanalytics.v1beta.BigQueryJob.schema:type_name -> google.cloud.geminidataanalytics.v1beta.Schema
+	32, // 53: google.cloud.geminidataanalytics.v1beta.AnalysisMessage.query:type_name -> google.cloud.geminidataanalytics.v1beta.AnalysisQuery
+	33, // 54: google.cloud.geminidataanalytics.v1beta.AnalysisMessage.progress_event:type_name -> google.cloud.geminidataanalytics.v1beta.AnalysisEvent
+	35, // 55: google.cloud.geminidataanalytics.v1beta.ChartMessage.query:type_name -> google.cloud.geminidataanalytics.v1beta.ChartQuery
+	36, // 56: google.cloud.geminidataanalytics.v1beta.ChartMessage.result:type_name -> google.cloud.geminidataanalytics.v1beta.ChartResult
+	47, // 57: google.cloud.geminidataanalytics.v1beta.ChartResult.vega_config:type_name -> google.protobuf.Struct
+	41, // 58: google.cloud.geminidataanalytics.v1beta.ChartResult.image:type_name -> google.cloud.geminidataanalytics.v1beta.Blob
+	4,  // 59: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.selection_mode:type_name -> google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.SelectionMode
+	5,  // 60: google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.clarification_question_type:type_name -> google.cloud.geminidataanalytics.v1beta.ClarificationQuestion.ClarificationQuestionType
+	38, // 61: google.cloud.geminidataanalytics.v1beta.ClarificationMessage.questions:type_name -> google.cloud.geminidataanalytics.v1beta.ClarificationQuestion
+	58, // 62: google.cloud.geminidataanalytics.v1beta.ExampleQueries.example_queries:type_name -> google.cloud.geminidataanalytics.v1beta.ExampleQuery
+	44, // 63: google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Row.values:type_name -> google.cloud.geminidataanalytics.v1beta.ExecutedQueryResult.Value
+	15, // 64: google.cloud.geminidataanalytics.v1beta.DataChatService.Chat:input_type -> google.cloud.geminidataanalytics.v1beta.ChatRequest
+	59, // 65: google.cloud.geminidataanalytics.v1beta.DataChatService.CreateConversation:input_type -> google.cloud.geminidataanalytics.v1beta.CreateConversationRequest
+	60, // 66: google.cloud.geminidataanalytics.v1beta.DataChatService.DeleteConversation:input_type -> google.cloud.geminidataanalytics.v1beta.DeleteConversationRequest
+	61, // 67: google.cloud.geminidataanalytics.v1beta.DataChatService.UpdateConversation:input_type -> google.cloud.geminidataanalytics.v1beta.UpdateConversationRequest
+	62, // 68: google.cloud.geminidataanalytics.v1beta.DataChatService.GetConversation:input_type -> google.cloud.geminidataanalytics.v1beta.GetConversationRequest
+	63, // 69: google.cloud.geminidataanalytics.v1beta.DataChatService.ListConversations:input_type -> google.cloud.geminidataanalytics.v1beta.ListConversationsRequest
+	12, // 70: google.cloud.geminidataanalytics.v1beta.DataChatService.ListMessages:input_type -> google.cloud.geminidataanalytics.v1beta.ListMessagesRequest
+	6,  // 71: google.cloud.geminidataanalytics.v1beta.DataChatService.QueryData:input_type -> google.cloud.geminidataanalytics.v1beta.QueryDataRequest
+	19, // 72: google.cloud.geminidataanalytics.v1beta.DataChatService.Chat:output_type -> google.cloud.geminidataanalytics.v1beta.Message
+	64, // 73: google.cloud.geminidataanalytics.v1beta.DataChatService.CreateConversation:output_type -> google.cloud.geminidataanalytics.v1beta.Conversation
+	65, // 74: google.cloud.geminidataanalytics.v1beta.DataChatService.DeleteConversation:output_type -> google.protobuf.Empty
+	64, // 75: google.cloud.geminidataanalytics.v1beta.DataChatService.UpdateConversation:output_type -> google.cloud.geminidataanalytics.v1beta.Conversation
+	64, // 76: google.cloud.geminidataanalytics.v1beta.DataChatService.GetConversation:output_type -> google.cloud.geminidataanalytics.v1beta.Conversation
+	66, // 77: google.cloud.geminidataanalytics.v1beta.DataChatService.ListConversations:output_type -> google.cloud.geminidataanalytics.v1beta.ListConversationsResponse
+	13, // 78: google.cloud.geminidataanalytics.v1beta.DataChatService.ListMessages:output_type -> google.cloud.geminidataanalytics.v1beta.ListMessagesResponse
+	10, // 79: google.cloud.geminidataanalytics.v1beta.DataChatService.QueryData:output_type -> google.cloud.geminidataanalytics.v1beta.QueryDataResponse
+	72, // [72:80] is the sub-list for method output_type
+	64, // [64:72] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_init() }
@@ -3757,20 +4144,22 @@ func file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_init()
 	file_google_cloud_geminidataanalytics_v1beta_conversation_proto_init()
 	file_google_cloud_geminidataanalytics_v1beta_credentials_proto_init()
 	file_google_cloud_geminidataanalytics_v1beta_datasource_proto_init()
+	file_google_cloud_geminidataanalytics_v1beta_usage_proto_init()
 	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[9].OneofWrappers = []any{
 		(*ChatRequest_InlineContext)(nil),
 		(*ChatRequest_ConversationReference)(nil),
 		(*ChatRequest_DataAgentContext)(nil),
 		(*ChatRequest_ClientManagedResourceContext)(nil),
+		(*ChatRequest_LookerSettings)(nil),
 	}
 	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[13].OneofWrappers = []any{
 		(*Message_UserMessage)(nil),
 		(*Message_SystemMessage)(nil),
 	}
-	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[14].OneofWrappers = []any{
+	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[15].OneofWrappers = []any{
 		(*UserMessage_Text)(nil),
 	}
-	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[15].OneofWrappers = []any{
+	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[16].OneofWrappers = []any{
 		(*SystemMessage_Text)(nil),
 		(*SystemMessage_Schema)(nil),
 		(*SystemMessage_Data)(nil),
@@ -3780,25 +4169,26 @@ func file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_init()
 		(*SystemMessage_ExampleQueries)(nil),
 		(*SystemMessage_Clarification)(nil),
 	}
-	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[17].OneofWrappers = []any{
+	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[18].OneofWrappers = []any{
 		(*SchemaMessage_Query)(nil),
 		(*SchemaMessage_Result)(nil),
 	}
-	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[20].OneofWrappers = []any{
+	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[21].OneofWrappers = []any{
 		(*DataMessage_Query)(nil),
 		(*DataMessage_GeneratedSql)(nil),
 		(*DataMessage_Result)(nil),
 		(*DataMessage_GeneratedLookerQuery)(nil),
 		(*DataMessage_BigQueryJob)(nil),
+		(*DataMessage_MatchedQuery)(nil),
 	}
-	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[21].OneofWrappers = []any{
+	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[22].OneofWrappers = []any{
 		(*DataQuery_Looker)(nil),
 	}
-	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[24].OneofWrappers = []any{
+	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[25].OneofWrappers = []any{
 		(*AnalysisMessage_Query)(nil),
 		(*AnalysisMessage_ProgressEvent)(nil),
 	}
-	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[26].OneofWrappers = []any{
+	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[27].OneofWrappers = []any{
 		(*AnalysisEvent_PlannerReasoning)(nil),
 		(*AnalysisEvent_CoderInstruction)(nil),
 		(*AnalysisEvent_Code)(nil),
@@ -3810,7 +4200,7 @@ func file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_init()
 		(*AnalysisEvent_ResultReferenceData)(nil),
 		(*AnalysisEvent_Error)(nil),
 	}
-	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[27].OneofWrappers = []any{
+	file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_msgTypes[28].OneofWrappers = []any{
 		(*ChartMessage_Query)(nil),
 		(*ChartMessage_Result)(nil),
 	}
@@ -3819,8 +4209,8 @@ func file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_init()
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDesc), len(file_google_cloud_geminidataanalytics_v1beta_data_chat_service_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   39,
+			NumEnums:      6,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

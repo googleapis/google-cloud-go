@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -142,7 +143,7 @@ type DomainMappingsClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *DomainMappingsClient) Close() error {
 	return c.internalClient.Close()
@@ -292,6 +293,41 @@ func NewDomainMappingsClient(ctx context.Context, opts ...option.ClientOption) (
 		client.CallOptions.UpdateDomainMapping = append(client.CallOptions.UpdateDomainMapping, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteDomainMapping = append(client.CallOptions.DeleteDomainMapping, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListDomainMappings = append(client.CallOptions.ListDomainMappings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDomainMapping = append(client.CallOptions.GetDomainMapping, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDomainMapping = append(client.CallOptions.CreateDomainMapping, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDomainMapping = append(client.CallOptions.UpdateDomainMapping, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDomainMapping = append(client.CallOptions.DeleteDomainMapping, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListDomainMappings = append(client.CallOptions.ListDomainMappings, gax.WithClientLogging(logging))
+		client.CallOptions.GetDomainMapping = append(client.CallOptions.GetDomainMapping, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDomainMapping = append(client.CallOptions.CreateDomainMapping, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDomainMapping = append(client.CallOptions.UpdateDomainMapping, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDomainMapping = append(client.CallOptions.DeleteDomainMapping, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -328,7 +364,7 @@ func (c *domainMappingsGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *domainMappingsGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -403,6 +439,41 @@ func NewDomainMappingsRESTClient(ctx context.Context, opts ...option.ClientOptio
 		callOpts.UpdateDomainMapping = append(callOpts.UpdateDomainMapping, gax.WithClientMetrics(metrics))
 		callOpts.DeleteDomainMapping = append(callOpts.DeleteDomainMapping, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		callOpts.ListDomainMappings = append(callOpts.ListDomainMappings, gax.WithClientTracing(tracing))
+		callOpts.GetDomainMapping = append(callOpts.GetDomainMapping, gax.WithClientTracing(tracing))
+		callOpts.CreateDomainMapping = append(callOpts.CreateDomainMapping, gax.WithClientTracing(tracing))
+		callOpts.UpdateDomainMapping = append(callOpts.UpdateDomainMapping, gax.WithClientTracing(tracing))
+		callOpts.DeleteDomainMapping = append(callOpts.DeleteDomainMapping, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "appengine",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/appengine/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "appengine.googleapis.com",
+			}),
+		)
+
+		callOpts.ListDomainMappings = append(callOpts.ListDomainMappings, gax.WithClientLogging(logging))
+		callOpts.GetDomainMapping = append(callOpts.GetDomainMapping, gax.WithClientLogging(logging))
+		callOpts.CreateDomainMapping = append(callOpts.CreateDomainMapping, gax.WithClientLogging(logging))
+		callOpts.UpdateDomainMapping = append(callOpts.UpdateDomainMapping, gax.WithClientLogging(logging))
+		callOpts.DeleteDomainMapping = append(callOpts.DeleteDomainMapping, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -440,7 +511,7 @@ func (c *domainMappingsRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *domainMappingsRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -542,8 +613,12 @@ func (c *domainMappingsGRPCClient) CreateDomainMapping(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.CreateDomainMappingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateDomainMappingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -565,8 +640,12 @@ func (c *domainMappingsGRPCClient) UpdateDomainMapping(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.UpdateDomainMappingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateDomainMappingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -588,8 +667,12 @@ func (c *domainMappingsGRPCClient) DeleteDomainMapping(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.DeleteDomainMappingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteDomainMappingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -610,6 +693,11 @@ func (c *domainMappingsRESTClient) ListDomainMappings(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/domainMappings", req.GetParent())
@@ -677,6 +765,11 @@ func (c *domainMappingsRESTClient) GetDomainMapping(ctx context.Context, req *ap
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -740,6 +833,11 @@ func (c *domainMappingsRESTClient) CreateDomainMapping(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/domainMappings", req.GetParent())
 
 	params := url.Values{}
@@ -788,8 +886,12 @@ func (c *domainMappingsRESTClient) CreateDomainMapping(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.CreateDomainMappingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateDomainMappingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -808,6 +910,11 @@ func (c *domainMappingsRESTClient) UpdateDomainMapping(ctx context.Context, req 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -862,8 +969,12 @@ func (c *domainMappingsRESTClient) UpdateDomainMapping(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.UpdateDomainMappingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateDomainMappingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -874,6 +985,11 @@ func (c *domainMappingsRESTClient) UpdateDomainMapping(ctx context.Context, req 
 func (c *domainMappingsRESTClient) DeleteDomainMapping(ctx context.Context, req *appenginepb.DeleteDomainMappingRequest, opts ...gax.CallOption) (*DeleteDomainMappingOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -921,8 +1037,12 @@ func (c *domainMappingsRESTClient) DeleteDomainMapping(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*appengine.DeleteDomainMappingOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteDomainMappingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -931,7 +1051,7 @@ func (c *domainMappingsRESTClient) DeleteDomainMapping(ctx context.Context, req 
 // The name must be that of a previously created CreateDomainMappingOperation, possibly from a different process.
 func (c *domainMappingsGRPCClient) CreateDomainMappingOperation(name string) *CreateDomainMappingOperation {
 	return &CreateDomainMappingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.CreateDomainMappingOperation"),
 	}
 }
 
@@ -940,7 +1060,7 @@ func (c *domainMappingsGRPCClient) CreateDomainMappingOperation(name string) *Cr
 func (c *domainMappingsRESTClient) CreateDomainMappingOperation(name string) *CreateDomainMappingOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateDomainMappingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.CreateDomainMappingOperation"),
 		pollPath: override,
 	}
 }
@@ -949,7 +1069,7 @@ func (c *domainMappingsRESTClient) CreateDomainMappingOperation(name string) *Cr
 // The name must be that of a previously created DeleteDomainMappingOperation, possibly from a different process.
 func (c *domainMappingsGRPCClient) DeleteDomainMappingOperation(name string) *DeleteDomainMappingOperation {
 	return &DeleteDomainMappingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.DeleteDomainMappingOperation"),
 	}
 }
 
@@ -958,7 +1078,7 @@ func (c *domainMappingsGRPCClient) DeleteDomainMappingOperation(name string) *De
 func (c *domainMappingsRESTClient) DeleteDomainMappingOperation(name string) *DeleteDomainMappingOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteDomainMappingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.DeleteDomainMappingOperation"),
 		pollPath: override,
 	}
 }
@@ -967,7 +1087,7 @@ func (c *domainMappingsRESTClient) DeleteDomainMappingOperation(name string) *De
 // The name must be that of a previously created UpdateDomainMappingOperation, possibly from a different process.
 func (c *domainMappingsGRPCClient) UpdateDomainMappingOperation(name string) *UpdateDomainMappingOperation {
 	return &UpdateDomainMappingOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.UpdateDomainMappingOperation"),
 	}
 }
 
@@ -976,7 +1096,7 @@ func (c *domainMappingsGRPCClient) UpdateDomainMappingOperation(name string) *Up
 func (c *domainMappingsRESTClient) UpdateDomainMappingOperation(name string) *UpdateDomainMappingOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateDomainMappingOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*appengine.UpdateDomainMappingOperation"),
 		pollPath: override,
 	}
 }

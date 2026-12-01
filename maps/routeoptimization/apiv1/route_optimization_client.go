@@ -32,6 +32,7 @@ import (
 	routeoptimizationpb "cloud.google.com/go/maps/routeoptimization/apiv1/routeoptimizationpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
@@ -168,7 +169,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -255,10 +256,6 @@ func (c *Client) BatchOptimizeToursOperation(name string) *BatchOptimizeToursOpe
 // The response field type is
 // OptimizeToursResponse,
 // if successful.
-//
-// Experimental: See
-// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request (at https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request)
-// for more details.
 func (c *Client) OptimizeToursLongRunning(ctx context.Context, req *routeoptimizationpb.OptimizeToursRequest, opts ...gax.CallOption) (*OptimizeToursLongRunningOperation, error) {
 	return c.internalClient.OptimizeToursLongRunning(ctx, req, opts...)
 }
@@ -288,14 +285,10 @@ func (c *Client) OptimizeToursLongRunningOperation(name string) *OptimizeToursLo
 // <parent>/operations/<operation_id> and can be used to track
 // progress of the computation. The
 // metadata field type is
-// OptimizeToursLongRunningMetadata.
+// OptimizeToursUriMetadata.
 // The response field type is
 // OptimizeToursUriResponse,
 // if successful.
-//
-// Experimental: See
-// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request (at https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request)
-// for more details.
 func (c *Client) OptimizeToursUri(ctx context.Context, req *routeoptimizationpb.OptimizeToursUriRequest, opts ...gax.CallOption) (*OptimizeToursUriOperation, error) {
 	return c.internalClient.OptimizeToursUri(ctx, req, opts...)
 }
@@ -419,6 +412,41 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "routeoptimization",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routeoptimization/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "routeoptimization.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientTracing(tracing))
+		client.CallOptions.OptimizeToursLongRunning = append(client.CallOptions.OptimizeToursLongRunning, gax.WithClientTracing(tracing))
+		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "routeoptimization",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routeoptimization/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "routeoptimization.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientLogging(logging))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientLogging(logging))
+		client.CallOptions.OptimizeToursLongRunning = append(client.CallOptions.OptimizeToursLongRunning, gax.WithClientLogging(logging))
+		client.CallOptions.OptimizeToursUri = append(client.CallOptions.OptimizeToursUri, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -455,7 +483,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -556,6 +584,41 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.OptimizeToursUri = append(callOpts.OptimizeToursUri, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "routeoptimization",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routeoptimization/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "routeoptimization.googleapis.com",
+			}),
+		)
+
+		callOpts.OptimizeTours = append(callOpts.OptimizeTours, gax.WithClientTracing(tracing))
+		callOpts.BatchOptimizeTours = append(callOpts.BatchOptimizeTours, gax.WithClientTracing(tracing))
+		callOpts.OptimizeToursLongRunning = append(callOpts.OptimizeToursLongRunning, gax.WithClientTracing(tracing))
+		callOpts.OptimizeToursUri = append(callOpts.OptimizeToursUri, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "routeoptimization",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/maps/routeoptimization/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "routeoptimization.googleapis.com",
+			}),
+		)
+
+		callOpts.OptimizeTours = append(callOpts.OptimizeTours, gax.WithClientLogging(logging))
+		callOpts.BatchOptimizeTours = append(callOpts.BatchOptimizeTours, gax.WithClientLogging(logging))
+		callOpts.OptimizeToursLongRunning = append(callOpts.OptimizeToursLongRunning, gax.WithClientLogging(logging))
+		callOpts.OptimizeToursUri = append(callOpts.OptimizeToursUri, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -593,7 +656,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -646,8 +709,12 @@ func (c *gRPCClient) BatchOptimizeTours(ctx context.Context, req *routeoptimizat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*routeoptimization.BatchOptimizeToursOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchOptimizeToursOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -669,8 +736,12 @@ func (c *gRPCClient) OptimizeToursLongRunning(ctx context.Context, req *routeopt
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*routeoptimization.OptimizeToursLongRunningOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &OptimizeToursLongRunningOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -692,8 +763,12 @@ func (c *gRPCClient) OptimizeToursUri(ctx context.Context, req *routeoptimizatio
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*routeoptimization.OptimizeToursUriOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &OptimizeToursUriOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -741,6 +816,11 @@ func (c *restClient) OptimizeTours(ctx context.Context, req *routeoptimizationpb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:optimizeTours", req.GetParent())
@@ -824,6 +904,11 @@ func (c *restClient) BatchOptimizeTours(ctx context.Context, req *routeoptimizat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:batchOptimizeTours", req.GetParent())
 
 	params := url.Values{}
@@ -869,8 +954,12 @@ func (c *restClient) BatchOptimizeTours(ctx context.Context, req *routeoptimizat
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*routeoptimization.BatchOptimizeToursOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchOptimizeToursOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -891,10 +980,6 @@ func (c *restClient) BatchOptimizeTours(ctx context.Context, req *routeoptimizat
 // The response field type is
 // OptimizeToursResponse,
 // if successful.
-//
-// Experimental: See
-// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request (at https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request)
-// for more details.
 func (c *restClient) OptimizeToursLongRunning(ctx context.Context, req *routeoptimizationpb.OptimizeToursRequest, opts ...gax.CallOption) (*OptimizeToursLongRunningOperation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	jsonReq, err := m.Marshal(req)
@@ -904,6 +989,11 @@ func (c *restClient) OptimizeToursLongRunning(ctx context.Context, req *routeopt
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:optimizeToursLongRunning", req.GetParent())
@@ -951,8 +1041,12 @@ func (c *restClient) OptimizeToursLongRunning(ctx context.Context, req *routeopt
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*routeoptimization.OptimizeToursLongRunningOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &OptimizeToursLongRunningOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -976,14 +1070,10 @@ func (c *restClient) OptimizeToursLongRunning(ctx context.Context, req *routeopt
 // <parent>/operations/<operation_id> and can be used to track
 // progress of the computation. The
 // metadata field type is
-// OptimizeToursLongRunningMetadata.
+// OptimizeToursUriMetadata.
 // The response field type is
 // OptimizeToursUriResponse,
 // if successful.
-//
-// Experimental: See
-// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request (at https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request)
-// for more details.
 func (c *restClient) OptimizeToursUri(ctx context.Context, req *routeoptimizationpb.OptimizeToursUriRequest, opts ...gax.CallOption) (*OptimizeToursUriOperation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	jsonReq, err := m.Marshal(req)
@@ -993,6 +1083,11 @@ func (c *restClient) OptimizeToursUri(ctx context.Context, req *routeoptimizatio
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:OptimizeToursUri", req.GetParent())
@@ -1040,8 +1135,12 @@ func (c *restClient) OptimizeToursUri(ctx context.Context, req *routeoptimizatio
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*routeoptimization.OptimizeToursUriOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &OptimizeToursUriOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1050,6 +1149,11 @@ func (c *restClient) OptimizeToursUri(ctx context.Context, req *routeoptimizatio
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1104,7 +1208,7 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 // The name must be that of a previously created BatchOptimizeToursOperation, possibly from a different process.
 func (c *gRPCClient) BatchOptimizeToursOperation(name string) *BatchOptimizeToursOperation {
 	return &BatchOptimizeToursOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*routeoptimization.BatchOptimizeToursOperation"),
 	}
 }
 
@@ -1113,7 +1217,7 @@ func (c *gRPCClient) BatchOptimizeToursOperation(name string) *BatchOptimizeTour
 func (c *restClient) BatchOptimizeToursOperation(name string) *BatchOptimizeToursOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &BatchOptimizeToursOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*routeoptimization.BatchOptimizeToursOperation"),
 		pollPath: override,
 	}
 }
@@ -1122,7 +1226,7 @@ func (c *restClient) BatchOptimizeToursOperation(name string) *BatchOptimizeTour
 // The name must be that of a previously created OptimizeToursLongRunningOperation, possibly from a different process.
 func (c *gRPCClient) OptimizeToursLongRunningOperation(name string) *OptimizeToursLongRunningOperation {
 	return &OptimizeToursLongRunningOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*routeoptimization.OptimizeToursLongRunningOperation"),
 	}
 }
 
@@ -1131,7 +1235,7 @@ func (c *gRPCClient) OptimizeToursLongRunningOperation(name string) *OptimizeTou
 func (c *restClient) OptimizeToursLongRunningOperation(name string) *OptimizeToursLongRunningOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &OptimizeToursLongRunningOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*routeoptimization.OptimizeToursLongRunningOperation"),
 		pollPath: override,
 	}
 }
@@ -1140,7 +1244,7 @@ func (c *restClient) OptimizeToursLongRunningOperation(name string) *OptimizeTou
 // The name must be that of a previously created OptimizeToursUriOperation, possibly from a different process.
 func (c *gRPCClient) OptimizeToursUriOperation(name string) *OptimizeToursUriOperation {
 	return &OptimizeToursUriOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*routeoptimization.OptimizeToursUriOperation"),
 	}
 }
 
@@ -1149,7 +1253,7 @@ func (c *gRPCClient) OptimizeToursUriOperation(name string) *OptimizeToursUriOpe
 func (c *restClient) OptimizeToursUriOperation(name string) *OptimizeToursUriOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &OptimizeToursUriOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*routeoptimization.OptimizeToursUriOperation"),
 		pollPath: override,
 	}
 }

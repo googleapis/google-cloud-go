@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -187,6 +187,10 @@ const (
 	// `supported_events` for a client request are sent as part of the same
 	// gRPC stream.
 	WireFormat_EXT_PROC_GRPC WireFormat = 1
+	// The extension service uses Envoy's `ext_authz` gRPC API. The backend
+	// service for the extension must use HTTP2 or H2C as the protocol.
+	// `EXT_AUTHZ_GRPC` is only supported for regional `AuthzExtension` resources.
+	WireFormat_EXT_AUTHZ_GRPC WireFormat = 3
 )
 
 // Enum value maps for WireFormat.
@@ -194,10 +198,12 @@ var (
 	WireFormat_name = map[int32]string{
 		0: "WIRE_FORMAT_UNSPECIFIED",
 		1: "EXT_PROC_GRPC",
+		3: "EXT_AUTHZ_GRPC",
 	}
 	WireFormat_value = map[string]int32{
 		"WIRE_FORMAT_UNSPECIFIED": 0,
 		"EXT_PROC_GRPC":           1,
+		"EXT_AUTHZ_GRPC":          3,
 	}
 )
 
@@ -226,6 +232,71 @@ func (x WireFormat) Number() protoreflect.EnumNumber {
 // Deprecated: Use WireFormat.Descriptor instead.
 func (WireFormat) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_networkservices_v1_dep_proto_rawDescGZIP(), []int{2}
+}
+
+// The send mode for body processing.
+type BodySendMode int32
+
+const (
+	// Default value. Do not use.
+	BodySendMode_BODY_SEND_MODE_UNSPECIFIED BodySendMode = 0
+	// Calls to the extension are executed in the streamed mode. Subsequent
+	// chunks will be sent only after the previous chunks have been processed.
+	//
+	// The content of the body chunks is sent one way to the extension. Extension
+	// may send modified chunks back.
+	//
+	// This is the default value if the processing mode is not specified.
+	BodySendMode_BODY_SEND_MODE_STREAMED BodySendMode = 1
+	// Calls are executed in the full duplex mode. Subsequent chunks will be sent
+	// for processing without waiting for the response for the previous chunk or
+	// for the response for `REQUEST_HEADERS` event.
+	//
+	// Extension can freely modify or chunk the body contents. If the extension
+	// doesn't send the body contents back, the next extension in the chain or the
+	// upstream will receive an empty body.
+	BodySendMode_BODY_SEND_MODE_FULL_DUPLEX_STREAMED BodySendMode = 2
+)
+
+// Enum value maps for BodySendMode.
+var (
+	BodySendMode_name = map[int32]string{
+		0: "BODY_SEND_MODE_UNSPECIFIED",
+		1: "BODY_SEND_MODE_STREAMED",
+		2: "BODY_SEND_MODE_FULL_DUPLEX_STREAMED",
+	}
+	BodySendMode_value = map[string]int32{
+		"BODY_SEND_MODE_UNSPECIFIED":          0,
+		"BODY_SEND_MODE_STREAMED":             1,
+		"BODY_SEND_MODE_FULL_DUPLEX_STREAMED": 2,
+	}
+)
+
+func (x BodySendMode) Enum() *BodySendMode {
+	p := new(BodySendMode)
+	*p = x
+	return p
+}
+
+func (x BodySendMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BodySendMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_networkservices_v1_dep_proto_enumTypes[3].Descriptor()
+}
+
+func (BodySendMode) Type() protoreflect.EnumType {
+	return &file_google_cloud_networkservices_v1_dep_proto_enumTypes[3]
+}
+
+func (x BodySendMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BodySendMode.Descriptor instead.
+func (BodySendMode) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_networkservices_v1_dep_proto_rawDescGZIP(), []int{3}
 }
 
 // A single extension chain wrapper that contains the match conditions and
@@ -2058,14 +2129,16 @@ type AuthzExtension struct {
 	// labels](/compute/docs/labeling-resources#requirements) for Google Cloud
 	// resources.
 	Labels map[string]string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Required. All backend services and forwarding rules referenced by this
+	// Optional. All backend services and forwarding rules referenced by this
 	// extension must share the same load balancing scheme. Supported values:
-	// `INTERNAL_MANAGED`, `EXTERNAL_MANAGED`. For more information, refer to
+	// `INTERNAL_MANAGED`, `EXTERNAL_MANAGED`. Can be omitted for AuthzExtensions
+	// that do not reference a backend service. For more information, refer to
 	// [Backend services
 	// overview](https://cloud.google.com/load-balancing/docs/backend-service).
 	LoadBalancingScheme LoadBalancingScheme `protobuf:"varint,6,opt,name=load_balancing_scheme,json=loadBalancingScheme,proto3,enum=google.cloud.networkservices.v1.LoadBalancingScheme" json:"load_balancing_scheme,omitempty"`
-	// Required. The `:authority` header in the gRPC request sent from Envoy
-	// to the extension service.
+	// Optional. The `:authority` header in the gRPC request sent from Envoy to
+	// the extension service. It is required when the `service` field points to a
+	// backend service or a wasm plugin.
 	Authority string `protobuf:"bytes,7,opt,name=authority,proto3" json:"authority,omitempty"`
 	// Required. The reference to the service that runs the extension.
 	//
@@ -2111,8 +2184,20 @@ type AuthzExtension struct {
 	// (from the client). If omitted, all headers are sent.
 	// Each element is a string indicating the header name.
 	ForwardHeaders []string `protobuf:"bytes,12,rep,name=forward_headers,json=forwardHeaders,proto3" json:"forward_headers,omitempty"`
+	// Optional. List of the Envoy attributes to forward to the extension server.
+	// The attributes provided here are included as part of the
+	// `ProcessingRequest.attributes` field (of type
+	// `map<string, google.protobuf.Struct>`), where the keys are the attribute
+	// names. Refer to the
+	// [documentation](https://cloud.google.com/service-extensions/docs/cel-matcher-language-reference#attributes)
+	// for the names of attributes that can be forwarded. If omitted, no
+	// attributes are sent. Each element is a string indicating the
+	// attribute name.
+	ForwardAttributes []string `protobuf:"bytes,13,rep,name=forward_attributes,json=forwardAttributes,proto3" json:"forward_attributes,omitempty"`
 	// Optional. The format of communication supported by the callout extension.
-	// If not specified, the default value `EXT_PROC_GRPC` is used.
+	// This field is supported only for regional `AuthzExtension` resources. If
+	// not specified, the default value `EXT_PROC_GRPC` is used. Global
+	// `AuthzExtension` resources use the `EXT_PROC_GRPC` wire format.
 	WireFormat    WireFormat `protobuf:"varint,14,opt,name=wire_format,json=wireFormat,proto3,enum=google.cloud.networkservices.v1.WireFormat" json:"wire_format,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2228,6 +2313,13 @@ func (x *AuthzExtension) GetMetadata() *structpb.Struct {
 func (x *AuthzExtension) GetForwardHeaders() []string {
 	if x != nil {
 		return x.ForwardHeaders
+	}
+	return nil
+}
+
+func (x *AuthzExtension) GetForwardAttributes() []string {
+	if x != nil {
+		return x.ForwardAttributes
 	}
 	return nil
 }
@@ -2722,12 +2814,14 @@ func (x *ExtensionChain_MatchCondition) GetCelExpression() string {
 // A single extension in the chain to execute for the matching request.
 type ExtensionChain_Extension struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The name for this extension.
+	// Optional. The name for this extension.
 	// The name is logged as part of the HTTP request logs.
 	// The name must conform with RFC-1034, is restricted to lower-cased
 	// letters, numbers and hyphens, and can have a maximum length of 63
 	// characters. Additionally, the first character must be a letter and the
 	// last a letter or a number.
+	//
+	// This field is required except for AuthzExtension.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The `:authority` header in the gRPC request sent from Envoy
 	// to the extension service.
@@ -2769,6 +2863,10 @@ type ExtensionChain_Extension struct {
 	//
 	// For the `LbEdgeExtension` resource, this field is required and must only
 	// contain `REQUEST_HEADERS` event.
+	//
+	// For the `AuthzExtension` resource, this field is optional.
+	// `REQUEST_HEADERS` is the only supported event. If unspecified,
+	// `REQUEST_HEADERS` event is assumed as supported.
 	SupportedEvents []EventType `protobuf:"varint,4,rep,packed,name=supported_events,json=supportedEvents,proto3,enum=google.cloud.networkservices.v1.EventType" json:"supported_events,omitempty"`
 	// Optional. Specifies the timeout for each individual message on the
 	// stream. The timeout must be between `10`-`10000` milliseconds. Required
@@ -2796,11 +2894,24 @@ type ExtensionChain_Extension struct {
 	// (from the client or backend). If omitted, all headers are sent.
 	// Each element is a string indicating the header name.
 	ForwardHeaders []string `protobuf:"bytes,7,rep,name=forward_headers,json=forwardHeaders,proto3" json:"forward_headers,omitempty"`
+	// Optional. List of the Envoy attributes to forward to the extension
+	// server. The attributes provided here are included as part of the
+	// `ProcessingRequest.attributes` field (of type
+	// `map<string, google.protobuf.Struct>`), where the keys are the attribute
+	// names. Refer to the
+	// [documentation](https://cloud.google.com/service-extensions/docs/cel-matcher-language-reference#attributes)
+	// for the names of attributes that can be forwarded. If omitted, no
+	// attributes are sent. Each element is a string indicating the
+	// attribute name.
+	ForwardAttributes []string `protobuf:"bytes,8,rep,name=forward_attributes,json=forwardAttributes,proto3" json:"forward_attributes,omitempty"`
 	// Optional. The metadata provided here is included as part of the
 	// `metadata_context` (of type `google.protobuf.Struct`) in the
 	// `ProcessingRequest` message sent to the extension server.
 	//
-	// The metadata is available under the namespace
+	// For `AuthzExtension` resources, the metadata is available under the
+	// namespace `com.google.authz_extension.<resource_name>`.
+	// For other types of extensions, the metadata is available under the
+	// namespace
 	// `com.google.<extension_type>.<resource_name>.<extension_chain_name>.<extension_name>`.
 	// For example:
 	// `com.google.lb_traffic_extension.lbtrafficextension1.chain1.ext1`.
@@ -2825,9 +2936,45 @@ type ExtensionChain_Extension struct {
 	// * The length of each key must be less than 64 characters.
 	// * The length of each value must be less than 1024 characters.
 	// * All values must be strings.
-	Metadata      *structpb.Struct `protobuf:"bytes,9,opt,name=metadata,proto3" json:"metadata,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Metadata *structpb.Struct `protobuf:"bytes,9,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Optional. Configures the send mode for request body processing.
+	//
+	// The field can only be set if `supported_events` includes `REQUEST_BODY`.
+	// If `supported_events` includes `REQUEST_BODY`,
+	// but `request_body_send_mode` is unset, the default value `STREAMED` is
+	// used.
+	//
+	// When this field is set to `FULL_DUPLEX_STREAMED`, `supported_events`
+	// must include both `REQUEST_BODY` and `REQUEST_TRAILERS`.
+	//
+	// This field can be set only for `LbTrafficExtension` and
+	// `LbRouteExtension` resources, and only when the `service` field of the
+	// extension points to a `BackendService`. Only `FULL_DUPLEX_STREAMED` mode
+	// is supported for `LbRouteExtension` resources.
+	RequestBodySendMode BodySendMode `protobuf:"varint,14,opt,name=request_body_send_mode,json=requestBodySendMode,proto3,enum=google.cloud.networkservices.v1.BodySendMode" json:"request_body_send_mode,omitempty"`
+	// Optional. Configures the send mode for response processing. If
+	// unspecified, the default value `STREAMED` is used.
+	//
+	// The field can only be set if `supported_events` includes `RESPONSE_BODY`.
+	// If `supported_events` includes `RESPONSE_BODY`, but
+	// `response_body_send_mode` is unset, the default value `STREAMED` is used.
+	//
+	// When this field is set to `FULL_DUPLEX_STREAMED`, `supported_events`
+	// must include both `RESPONSE_BODY` and `RESPONSE_TRAILERS`.
+	//
+	// This field can be set only for `LbTrafficExtension` resources, and only
+	// when the `service` field of the extension points to a `BackendService`.
+	ResponseBodySendMode BodySendMode `protobuf:"varint,15,opt,name=response_body_send_mode,json=responseBodySendMode,proto3,enum=google.cloud.networkservices.v1.BodySendMode" json:"response_body_send_mode,omitempty"`
+	// Optional. When set to `true`, the calls to the extension backend are
+	// performed asynchronously, without pausing the processing of the ongoing
+	// request. In this mode, only `STREAMED` (default) body processing is
+	// supported. Responses, if any, are ignored.
+	//
+	// Supported by regional `LbTrafficExtension` and `LbRouteExtension`
+	// resources.
+	ObservabilityMode bool `protobuf:"varint,16,opt,name=observability_mode,json=observabilityMode,proto3" json:"observability_mode,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ExtensionChain_Extension) Reset() {
@@ -2909,6 +3056,13 @@ func (x *ExtensionChain_Extension) GetForwardHeaders() []string {
 	return nil
 }
 
+func (x *ExtensionChain_Extension) GetForwardAttributes() []string {
+	if x != nil {
+		return x.ForwardAttributes
+	}
+	return nil
+}
+
 func (x *ExtensionChain_Extension) GetMetadata() *structpb.Struct {
 	if x != nil {
 		return x.Metadata
@@ -2916,223 +3070,249 @@ func (x *ExtensionChain_Extension) GetMetadata() *structpb.Struct {
 	return nil
 }
 
+func (x *ExtensionChain_Extension) GetRequestBodySendMode() BodySendMode {
+	if x != nil {
+		return x.RequestBodySendMode
+	}
+	return BodySendMode_BODY_SEND_MODE_UNSPECIFIED
+}
+
+func (x *ExtensionChain_Extension) GetResponseBodySendMode() BodySendMode {
+	if x != nil {
+		return x.ResponseBodySendMode
+	}
+	return BodySendMode_BODY_SEND_MODE_UNSPECIFIED
+}
+
+func (x *ExtensionChain_Extension) GetObservabilityMode() bool {
+	if x != nil {
+		return x.ObservabilityMode
+	}
+	return false
+}
+
 var File_google_cloud_networkservices_v1_dep_proto protoreflect.FileDescriptor
 
 const file_google_cloud_networkservices_v1_dep_proto_rawDesc = "" +
 	"\n" +
-	")google/cloud/networkservices/v1/dep.proto\x12\x1fgoogle.cloud.networkservices.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a,google/cloud/networkservices/v1/common.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbe\x05\n" +
-	"\x0eExtensionChain\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12l\n" +
-	"\x0fmatch_condition\x18\x02 \x01(\v2>.google.cloud.networkservices.v1.ExtensionChain.MatchConditionB\x03\xe0A\x02R\x0ematchCondition\x12^\n" +
+	")google/cloud/networkservices/v1/dep.proto\x12\x1fgoogle.cloud.networkservices.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a,google/cloud/networkservices/v1/common.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8a\b\n" +
+	"\x0eExtensionChain\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12m\n" +
+	"\x0fmatch_condition\x18\x02 \x01(\v2>.google.cloud.networkservices.v1.ExtensionChain.MatchConditionB\x04\xe2A\x01\x02R\x0ematchCondition\x12_\n" +
 	"\n" +
-	"extensions\x18\x03 \x03(\v29.google.cloud.networkservices.v1.ExtensionChain.ExtensionB\x03\xe0A\x02R\n" +
-	"extensions\x1a<\n" +
-	"\x0eMatchCondition\x12*\n" +
-	"\x0ecel_expression\x18\x01 \x01(\tB\x03\xe0A\x02R\rcelExpression\x1a\x86\x03\n" +
-	"\tExtension\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12!\n" +
-	"\tauthority\x18\x02 \x01(\tB\x03\xe0A\x01R\tauthority\x12\x1d\n" +
-	"\aservice\x18\x03 \x01(\tB\x03\xe0A\x02R\aservice\x12Z\n" +
-	"\x10supported_events\x18\x04 \x03(\x0e2*.google.cloud.networkservices.v1.EventTypeB\x03\xe0A\x01R\x0fsupportedEvents\x128\n" +
-	"\atimeout\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x01R\atimeout\x12 \n" +
-	"\tfail_open\x18\x06 \x01(\bB\x03\xe0A\x01R\bfailOpen\x12,\n" +
-	"\x0fforward_headers\x18\a \x03(\tB\x03\xe0A\x01R\x0eforwardHeaders\x128\n" +
-	"\bmetadata\x18\t \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\bmetadata\"\xe5\x06\n" +
-	"\x12LbTrafficExtension\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xe0A\x02\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12%\n" +
-	"\vdescription\x18\t \x01(\tB\x03\xe0A\x01R\vdescription\x12\\\n" +
-	"\x06labels\x18\x04 \x03(\v2?.google.cloud.networkservices.v1.LbTrafficExtension.LabelsEntryB\x03\xe0A\x01R\x06labels\x12.\n" +
-	"\x10forwarding_rules\x18\x05 \x03(\tB\x03\xe0A\x01R\x0fforwardingRules\x12_\n" +
-	"\x10extension_chains\x18\a \x03(\v2/.google.cloud.networkservices.v1.ExtensionChainB\x03\xe0A\x02R\x0fextensionChains\x12m\n" +
-	"\x15load_balancing_scheme\x18\b \x01(\x0e24.google.cloud.networkservices.v1.LoadBalancingSchemeB\x03\xe0A\x02R\x13loadBalancingScheme\x128\n" +
+	"extensions\x18\x03 \x03(\v29.google.cloud.networkservices.v1.ExtensionChain.ExtensionB\x04\xe2A\x01\x02R\n" +
+	"extensions\x1a=\n" +
+	"\x0eMatchCondition\x12+\n" +
+	"\x0ecel_expression\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\rcelExpression\x1a\xce\x05\n" +
+	"\tExtension\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x04name\x12\"\n" +
+	"\tauthority\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tauthority\x12\x1e\n" +
+	"\aservice\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\aservice\x12[\n" +
+	"\x10supported_events\x18\x04 \x03(\x0e2*.google.cloud.networkservices.v1.EventTypeB\x04\xe2A\x01\x01R\x0fsupportedEvents\x129\n" +
+	"\atimeout\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\atimeout\x12!\n" +
+	"\tfail_open\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\bfailOpen\x12-\n" +
+	"\x0fforward_headers\x18\a \x03(\tB\x04\xe2A\x01\x01R\x0eforwardHeaders\x123\n" +
+	"\x12forward_attributes\x18\b \x03(\tB\x04\xe2A\x01\x01R\x11forwardAttributes\x129\n" +
+	"\bmetadata\x18\t \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\bmetadata\x12h\n" +
+	"\x16request_body_send_mode\x18\x0e \x01(\x0e2-.google.cloud.networkservices.v1.BodySendModeB\x04\xe2A\x01\x01R\x13requestBodySendMode\x12j\n" +
+	"\x17response_body_send_mode\x18\x0f \x01(\x0e2-.google.cloud.networkservices.v1.BodySendModeB\x04\xe2A\x01\x01R\x14responseBodySendMode\x123\n" +
+	"\x12observability_mode\x18\x10 \x01(\bB\x04\xe2A\x01\x01R\x11observabilityMode\"\xec\x06\n" +
+	"\x12LbTrafficExtension\x12\x19\n" +
+	"\x04name\x18\x01 \x01(\tB\x05\xe2A\x02\x02\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12&\n" +
+	"\vdescription\x18\t \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12]\n" +
+	"\x06labels\x18\x04 \x03(\v2?.google.cloud.networkservices.v1.LbTrafficExtension.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12/\n" +
+	"\x10forwarding_rules\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x0fforwardingRules\x12`\n" +
+	"\x10extension_chains\x18\a \x03(\v2/.google.cloud.networkservices.v1.ExtensionChainB\x04\xe2A\x01\x02R\x0fextensionChains\x12n\n" +
+	"\x15load_balancing_scheme\x18\b \x01(\x0e24.google.cloud.networkservices.v1.LoadBalancingSchemeB\x04\xe2A\x01\x02R\x13loadBalancingScheme\x129\n" +
 	"\bmetadata\x18\n" +
-	" \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\bmetadata\x1a9\n" +
+	" \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\bmetadata\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xb4\x01\xeaA\xb0\x01\n" +
-	"1networkservices.googleapis.com/LbTrafficExtension\x12Rprojects/{project}/locations/{location}/lbTrafficExtensions/{lb_traffic_extension}*\x13lbTrafficExtensions2\x12lbTrafficExtension\"\xf6\x01\n" +
-	"\x1eListLbTrafficExtensionsRequest\x12Q\n" +
-	"\x06parent\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\x121networkservices.googleapis.com/LbTrafficExtensionR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"1networkservices.googleapis.com/LbTrafficExtension\x12Rprojects/{project}/locations/{location}/lbTrafficExtensions/{lb_traffic_extension}*\x13lbTrafficExtensions2\x12lbTrafficExtension\"\xfb\x01\n" +
+	"\x1eListLbTrafficExtensionsRequest\x12R\n" +
+	"\x06parent\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\x121networkservices.googleapis.com/LbTrafficExtensionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xd4\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xd4\x01\n" +
 	"\x1fListLbTrafficExtensionsResponse\x12g\n" +
 	"\x15lb_traffic_extensions\x18\x01 \x03(\v23.google.cloud.networkservices.v1.LbTrafficExtensionR\x13lbTrafficExtensions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"m\n" +
-	"\x1cGetLbTrafficExtensionRequest\x12M\n" +
-	"\x04name\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\n" +
-	"1networkservices.googleapis.com/LbTrafficExtensionR\x04name\"\xc8\x02\n" +
-	"\x1fCreateLbTrafficExtensionRequest\x12Q\n" +
-	"\x06parent\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\x121networkservices.googleapis.com/LbTrafficExtensionR\x06parent\x12:\n" +
-	"\x17lb_traffic_extension_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x14lbTrafficExtensionId\x12j\n" +
-	"\x14lb_traffic_extension\x18\x03 \x01(\v23.google.cloud.networkservices.v1.LbTrafficExtensionB\x03\xe0A\x02R\x12lbTrafficExtension\x12*\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"n\n" +
+	"\x1cGetLbTrafficExtensionRequest\x12N\n" +
+	"\x04name\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1networkservices.googleapis.com/LbTrafficExtensionR\x04name\"\xcc\x02\n" +
+	"\x1fCreateLbTrafficExtensionRequest\x12R\n" +
+	"\x06parent\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\x121networkservices.googleapis.com/LbTrafficExtensionR\x06parent\x12;\n" +
+	"\x17lb_traffic_extension_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x14lbTrafficExtensionId\x12k\n" +
+	"\x14lb_traffic_extension\x18\x03 \x01(\v23.google.cloud.networkservices.v1.LbTrafficExtensionB\x04\xe2A\x01\x02R\x12lbTrafficExtension\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xfb\x01\n" +
-	"\x1fUpdateLbTrafficExtensionRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12j\n" +
-	"\x14lb_traffic_extension\x18\x02 \x01(\v23.google.cloud.networkservices.v1.LbTrafficExtensionB\x03\xe0A\x02R\x12lbTrafficExtension\x12*\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xfe\x01\n" +
+	"\x1fUpdateLbTrafficExtensionRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12k\n" +
+	"\x14lb_traffic_extension\x18\x02 \x01(\v23.google.cloud.networkservices.v1.LbTrafficExtensionB\x04\xe2A\x01\x02R\x12lbTrafficExtension\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x9c\x01\n" +
-	"\x1fDeleteLbTrafficExtensionRequest\x12M\n" +
-	"\x04name\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\n" +
-	"1networkservices.googleapis.com/LbTrafficExtensionR\x04name\x12*\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x9e\x01\n" +
+	"\x1fDeleteLbTrafficExtensionRequest\x12N\n" +
+	"\x04name\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1networkservices.googleapis.com/LbTrafficExtensionR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd7\x06\n" +
-	"\x10LbRouteExtension\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xe0A\x02\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12%\n" +
-	"\vdescription\x18\t \x01(\tB\x03\xe0A\x01R\vdescription\x12Z\n" +
-	"\x06labels\x18\x04 \x03(\v2=.google.cloud.networkservices.v1.LbRouteExtension.LabelsEntryB\x03\xe0A\x01R\x06labels\x12.\n" +
-	"\x10forwarding_rules\x18\x05 \x03(\tB\x03\xe0A\x02R\x0fforwardingRules\x12_\n" +
-	"\x10extension_chains\x18\a \x03(\v2/.google.cloud.networkservices.v1.ExtensionChainB\x03\xe0A\x02R\x0fextensionChains\x12m\n" +
-	"\x15load_balancing_scheme\x18\b \x01(\x0e24.google.cloud.networkservices.v1.LoadBalancingSchemeB\x03\xe0A\x02R\x13loadBalancingScheme\x128\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xde\x06\n" +
+	"\x10LbRouteExtension\x12\x19\n" +
+	"\x04name\x18\x01 \x01(\tB\x05\xe2A\x02\x02\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12&\n" +
+	"\vdescription\x18\t \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12[\n" +
+	"\x06labels\x18\x04 \x03(\v2=.google.cloud.networkservices.v1.LbRouteExtension.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12/\n" +
+	"\x10forwarding_rules\x18\x05 \x03(\tB\x04\xe2A\x01\x02R\x0fforwardingRules\x12`\n" +
+	"\x10extension_chains\x18\a \x03(\v2/.google.cloud.networkservices.v1.ExtensionChainB\x04\xe2A\x01\x02R\x0fextensionChains\x12n\n" +
+	"\x15load_balancing_scheme\x18\b \x01(\x0e24.google.cloud.networkservices.v1.LoadBalancingSchemeB\x04\xe2A\x01\x02R\x13loadBalancingScheme\x129\n" +
 	"\bmetadata\x18\n" +
-	" \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\bmetadata\x1a9\n" +
+	" \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\bmetadata\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xaa\x01\xeaA\xa6\x01\n" +
-	"/networkservices.googleapis.com/LbRouteExtension\x12Nprojects/{project}/locations/{location}/lbRouteExtensions/{lb_route_extension}*\x11lbRouteExtensions2\x10lbRouteExtension\"\xf2\x01\n" +
-	"\x1cListLbRouteExtensionsRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\x12/networkservices.googleapis.com/LbRouteExtensionR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"/networkservices.googleapis.com/LbRouteExtension\x12Nprojects/{project}/locations/{location}/lbRouteExtensions/{lb_route_extension}*\x11lbRouteExtensions2\x10lbRouteExtension\"\xf7\x01\n" +
+	"\x1cListLbRouteExtensionsRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\x12/networkservices.googleapis.com/LbRouteExtensionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xcc\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xcc\x01\n" +
 	"\x1dListLbRouteExtensionsResponse\x12a\n" +
 	"\x13lb_route_extensions\x18\x01 \x03(\v21.google.cloud.networkservices.v1.LbRouteExtensionR\x11lbRouteExtensions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"i\n" +
-	"\x1aGetLbRouteExtensionRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/networkservices.googleapis.com/LbRouteExtensionR\x04name\"\xba\x02\n" +
-	"\x1dCreateLbRouteExtensionRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\x12/networkservices.googleapis.com/LbRouteExtensionR\x06parent\x126\n" +
-	"\x15lb_route_extension_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x12lbRouteExtensionId\x12d\n" +
-	"\x12lb_route_extension\x18\x03 \x01(\v21.google.cloud.networkservices.v1.LbRouteExtensionB\x03\xe0A\x02R\x10lbRouteExtension\x12*\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"j\n" +
+	"\x1aGetLbRouteExtensionRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/networkservices.googleapis.com/LbRouteExtensionR\x04name\"\xbe\x02\n" +
+	"\x1dCreateLbRouteExtensionRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\x12/networkservices.googleapis.com/LbRouteExtensionR\x06parent\x127\n" +
+	"\x15lb_route_extension_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x12lbRouteExtensionId\x12e\n" +
+	"\x12lb_route_extension\x18\x03 \x01(\v21.google.cloud.networkservices.v1.LbRouteExtensionB\x04\xe2A\x01\x02R\x10lbRouteExtension\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xf3\x01\n" +
-	"\x1dUpdateLbRouteExtensionRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12d\n" +
-	"\x12lb_route_extension\x18\x02 \x01(\v21.google.cloud.networkservices.v1.LbRouteExtensionB\x03\xe0A\x02R\x10lbRouteExtension\x12*\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xf6\x01\n" +
+	"\x1dUpdateLbRouteExtensionRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12e\n" +
+	"\x12lb_route_extension\x18\x02 \x01(\v21.google.cloud.networkservices.v1.LbRouteExtensionB\x04\xe2A\x01\x02R\x10lbRouteExtension\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x98\x01\n" +
-	"\x1dDeleteLbRouteExtensionRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/networkservices.googleapis.com/LbRouteExtensionR\x04name\x12*\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x9a\x01\n" +
+	"\x1dDeleteLbRouteExtensionRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/networkservices.googleapis.com/LbRouteExtensionR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x96\x06\n" +
-	"\x0fLbEdgeExtension\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xe0A\x02\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12%\n" +
-	"\vdescription\x18\t \x01(\tB\x03\xe0A\x01R\vdescription\x12Y\n" +
-	"\x06labels\x18\x04 \x03(\v2<.google.cloud.networkservices.v1.LbEdgeExtension.LabelsEntryB\x03\xe0A\x01R\x06labels\x12.\n" +
-	"\x10forwarding_rules\x18\x05 \x03(\tB\x03\xe0A\x02R\x0fforwardingRules\x12_\n" +
-	"\x10extension_chains\x18\x06 \x03(\v2/.google.cloud.networkservices.v1.ExtensionChainB\x03\xe0A\x02R\x0fextensionChains\x12m\n" +
-	"\x15load_balancing_scheme\x18\a \x01(\x0e24.google.cloud.networkservices.v1.LoadBalancingSchemeB\x03\xe0A\x02R\x13loadBalancingScheme\x1a9\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x9c\x06\n" +
+	"\x0fLbEdgeExtension\x12\x19\n" +
+	"\x04name\x18\x01 \x01(\tB\x05\xe2A\x02\x02\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12&\n" +
+	"\vdescription\x18\t \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12Z\n" +
+	"\x06labels\x18\x04 \x03(\v2<.google.cloud.networkservices.v1.LbEdgeExtension.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12/\n" +
+	"\x10forwarding_rules\x18\x05 \x03(\tB\x04\xe2A\x01\x02R\x0fforwardingRules\x12`\n" +
+	"\x10extension_chains\x18\x06 \x03(\v2/.google.cloud.networkservices.v1.ExtensionChainB\x04\xe2A\x01\x02R\x0fextensionChains\x12n\n" +
+	"\x15load_balancing_scheme\x18\a \x01(\x0e24.google.cloud.networkservices.v1.LoadBalancingSchemeB\x04\xe2A\x01\x02R\x13loadBalancingScheme\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xa5\x01\xeaA\xa1\x01\n" +
-	".networkservices.googleapis.com/LbEdgeExtension\x12Lprojects/{project}/locations/{location}/lbEdgeExtensions/{lb_edge_extension}*\x10lbEdgeExtensions2\x0flbEdgeExtension\"\xf0\x01\n" +
-	"\x1bListLbEdgeExtensionsRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.networkservices.googleapis.com/LbEdgeExtensionR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	".networkservices.googleapis.com/LbEdgeExtension\x12Lprojects/{project}/locations/{location}/lbEdgeExtensions/{lb_edge_extension}*\x10lbEdgeExtensions2\x0flbEdgeExtension\"\xf5\x01\n" +
+	"\x1bListLbEdgeExtensionsRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.networkservices.googleapis.com/LbEdgeExtensionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xc8\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xc8\x01\n" +
 	"\x1cListLbEdgeExtensionsResponse\x12^\n" +
 	"\x12lb_edge_extensions\x18\x01 \x03(\v20.google.cloud.networkservices.v1.LbEdgeExtensionR\x10lbEdgeExtensions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"g\n" +
-	"\x19GetLbEdgeExtensionRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".networkservices.googleapis.com/LbEdgeExtensionR\x04name\"\xb3\x02\n" +
-	"\x1cCreateLbEdgeExtensionRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\x12.networkservices.googleapis.com/LbEdgeExtensionR\x06parent\x124\n" +
-	"\x14lb_edge_extension_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x11lbEdgeExtensionId\x12a\n" +
-	"\x11lb_edge_extension\x18\x03 \x01(\v20.google.cloud.networkservices.v1.LbEdgeExtensionB\x03\xe0A\x02R\x0flbEdgeExtension\x12*\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"h\n" +
+	"\x19GetLbEdgeExtensionRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".networkservices.googleapis.com/LbEdgeExtensionR\x04name\"\xb7\x02\n" +
+	"\x1cCreateLbEdgeExtensionRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.networkservices.googleapis.com/LbEdgeExtensionR\x06parent\x125\n" +
+	"\x14lb_edge_extension_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x11lbEdgeExtensionId\x12b\n" +
+	"\x11lb_edge_extension\x18\x03 \x01(\v20.google.cloud.networkservices.v1.LbEdgeExtensionB\x04\xe2A\x01\x02R\x0flbEdgeExtension\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xef\x01\n" +
-	"\x1cUpdateLbEdgeExtensionRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\x12a\n" +
-	"\x11lb_edge_extension\x18\x02 \x01(\v20.google.cloud.networkservices.v1.LbEdgeExtensionB\x03\xe0A\x02R\x0flbEdgeExtension\x12*\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xf2\x01\n" +
+	"\x1cUpdateLbEdgeExtensionRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12b\n" +
+	"\x11lb_edge_extension\x18\x02 \x01(\v20.google.cloud.networkservices.v1.LbEdgeExtensionB\x04\xe2A\x01\x02R\x0flbEdgeExtension\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x96\x01\n" +
-	"\x1cDeleteLbEdgeExtensionRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".networkservices.googleapis.com/LbEdgeExtensionR\x04name\x12*\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x98\x01\n" +
+	"\x1cDeleteLbEdgeExtensionRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".networkservices.googleapis.com/LbEdgeExtensionR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd6\a\n" +
-	"\x0eAuthzExtension\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xe0A\x02\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12%\n" +
-	"\vdescription\x18\x04 \x01(\tB\x03\xe0A\x01R\vdescription\x12X\n" +
-	"\x06labels\x18\x05 \x03(\v2;.google.cloud.networkservices.v1.AuthzExtension.LabelsEntryB\x03\xe0A\x01R\x06labels\x12m\n" +
-	"\x15load_balancing_scheme\x18\x06 \x01(\x0e24.google.cloud.networkservices.v1.LoadBalancingSchemeB\x03\xe0A\x02R\x13loadBalancingScheme\x12!\n" +
-	"\tauthority\x18\a \x01(\tB\x03\xe0A\x02R\tauthority\x12\x1d\n" +
-	"\aservice\x18\b \x01(\tB\x03\xe0A\x02R\aservice\x128\n" +
-	"\atimeout\x18\t \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x02R\atimeout\x12 \n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x96\b\n" +
+	"\x0eAuthzExtension\x12\x19\n" +
+	"\x04name\x18\x01 \x01(\tB\x05\xe2A\x02\x02\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12&\n" +
+	"\vdescription\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12Y\n" +
+	"\x06labels\x18\x05 \x03(\v2;.google.cloud.networkservices.v1.AuthzExtension.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12n\n" +
+	"\x15load_balancing_scheme\x18\x06 \x01(\x0e24.google.cloud.networkservices.v1.LoadBalancingSchemeB\x04\xe2A\x01\x01R\x13loadBalancingScheme\x12\"\n" +
+	"\tauthority\x18\a \x01(\tB\x04\xe2A\x01\x01R\tauthority\x12\x1e\n" +
+	"\aservice\x18\b \x01(\tB\x04\xe2A\x01\x02R\aservice\x129\n" +
+	"\atimeout\x18\t \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x02R\atimeout\x12!\n" +
 	"\tfail_open\x18\n" +
-	" \x01(\bB\x03\xe0A\x01R\bfailOpen\x128\n" +
-	"\bmetadata\x18\v \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\bmetadata\x12,\n" +
-	"\x0fforward_headers\x18\f \x03(\tB\x03\xe0A\x01R\x0eforwardHeaders\x12Q\n" +
-	"\vwire_format\x18\x0e \x01(\x0e2+.google.cloud.networkservices.v1.WireFormatB\x03\xe0A\x01R\n" +
+	" \x01(\bB\x04\xe2A\x01\x01R\bfailOpen\x129\n" +
+	"\bmetadata\x18\v \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\bmetadata\x12-\n" +
+	"\x0fforward_headers\x18\f \x03(\tB\x04\xe2A\x01\x01R\x0eforwardHeaders\x123\n" +
+	"\x12forward_attributes\x18\r \x03(\tB\x04\xe2A\x01\x01R\x11forwardAttributes\x12R\n" +
+	"\vwire_format\x18\x0e \x01(\x0e2+.google.cloud.networkservices.v1.WireFormatB\x04\xe2A\x01\x01R\n" +
 	"wireFormat\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x9f\x01\xeaA\x9b\x01\n" +
-	"-networkservices.googleapis.com/AuthzExtension\x12Iprojects/{project}/locations/{location}/authzExtensions/{authz_extension}*\x0fauthzExtensions2\x0eauthzExtension\"\xee\x01\n" +
-	"\x1aListAuthzExtensionsRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-networkservices.googleapis.com/AuthzExtensionR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"-networkservices.googleapis.com/AuthzExtension\x12Iprojects/{project}/locations/{location}/authzExtensions/{authz_extension}*\x0fauthzExtensions2\x0eauthzExtension\"\xf3\x01\n" +
+	"\x1aListAuthzExtensionsRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-networkservices.googleapis.com/AuthzExtensionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xc3\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xc3\x01\n" +
 	"\x1bListAuthzExtensionsResponse\x12Z\n" +
 	"\x10authz_extensions\x18\x01 \x03(\v2/.google.cloud.networkservices.v1.AuthzExtensionR\x0fauthzExtensions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"e\n" +
-	"\x18GetAuthzExtensionRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-networkservices.googleapis.com/AuthzExtensionR\x04name\"\xaa\x02\n" +
-	"\x1bCreateAuthzExtensionRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\x12-networkservices.googleapis.com/AuthzExtensionR\x06parent\x121\n" +
-	"\x12authz_extension_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x10authzExtensionId\x12]\n" +
-	"\x0fauthz_extension\x18\x03 \x01(\v2/.google.cloud.networkservices.v1.AuthzExtensionB\x03\xe0A\x02R\x0eauthzExtension\x12*\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"f\n" +
+	"\x18GetAuthzExtensionRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-networkservices.googleapis.com/AuthzExtensionR\x04name\"\xae\x02\n" +
+	"\x1bCreateAuthzExtensionRequest\x12N\n" +
+	"\x06parent\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\x12-networkservices.googleapis.com/AuthzExtensionR\x06parent\x122\n" +
+	"\x12authz_extension_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x10authzExtensionId\x12^\n" +
+	"\x0fauthz_extension\x18\x03 \x01(\v2/.google.cloud.networkservices.v1.AuthzExtensionB\x04\xe2A\x01\x02R\x0eauthzExtension\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xea\x01\n" +
-	"\x1bUpdateAuthzExtensionRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12]\n" +
-	"\x0fauthz_extension\x18\x02 \x01(\v2/.google.cloud.networkservices.v1.AuthzExtensionB\x03\xe0A\x02R\x0eauthzExtension\x12*\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xed\x01\n" +
+	"\x1bUpdateAuthzExtensionRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12^\n" +
+	"\x0fauthz_extension\x18\x02 \x01(\v2/.google.cloud.networkservices.v1.AuthzExtensionB\x04\xe2A\x01\x02R\x0eauthzExtension\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x94\x01\n" +
-	"\x1bDeleteAuthzExtensionRequest\x12I\n" +
-	"\x04name\x18\x01 \x01(\tB5\xe0A\x02\xfaA/\n" +
-	"-networkservices.googleapis.com/AuthzExtensionR\x04name\x12*\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x96\x01\n" +
+	"\x1bDeleteAuthzExtensionRequest\x12J\n" +
+	"\x04name\x18\x01 \x01(\tB6\xe2A\x01\x02\xfaA/\n" +
+	"-networkservices.googleapis.com/AuthzExtensionR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\v\xe0A\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId*\xa4\x01\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId*\xa4\x01\n" +
 	"\tEventType\x12\x1a\n" +
 	"\x16EVENT_TYPE_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fREQUEST_HEADERS\x10\x01\x12\x10\n" +
@@ -3144,11 +3324,16 @@ const file_google_cloud_networkservices_v1_dep_proto_rawDesc = "" +
 	"\x13LoadBalancingScheme\x12%\n" +
 	"!LOAD_BALANCING_SCHEME_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10INTERNAL_MANAGED\x10\x01\x12\x14\n" +
-	"\x10EXTERNAL_MANAGED\x10\x02*<\n" +
+	"\x10EXTERNAL_MANAGED\x10\x02*P\n" +
 	"\n" +
 	"WireFormat\x12\x1b\n" +
 	"\x17WIRE_FORMAT_UNSPECIFIED\x10\x00\x12\x11\n" +
-	"\rEXT_PROC_GRPC\x10\x012\xf9'\n" +
+	"\rEXT_PROC_GRPC\x10\x01\x12\x12\n" +
+	"\x0eEXT_AUTHZ_GRPC\x10\x03*t\n" +
+	"\fBodySendMode\x12\x1e\n" +
+	"\x1aBODY_SEND_MODE_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17BODY_SEND_MODE_STREAMED\x10\x01\x12'\n" +
+	"#BODY_SEND_MODE_FULL_DUPLEX_STREAMED\x10\x022\xf9'\n" +
 	"\n" +
 	"DepService\x12\xe6\x01\n" +
 	"\x17ListLbTrafficExtensions\x12?.google.cloud.networkservices.v1.ListLbTrafficExtensionsRequest\x1a@.google.cloud.networkservices.v1.ListLbTrafficExtensionsResponse\"H\xdaA\x06parent\x82\xd3\xe4\x93\x029\x127/v1/{parent=projects/*/locations/*}/lbTrafficExtensions\x12\xd3\x01\n" +
@@ -3197,144 +3382,147 @@ func file_google_cloud_networkservices_v1_dep_proto_rawDescGZIP() []byte {
 	return file_google_cloud_networkservices_v1_dep_proto_rawDescData
 }
 
-var file_google_cloud_networkservices_v1_dep_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_google_cloud_networkservices_v1_dep_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_google_cloud_networkservices_v1_dep_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_google_cloud_networkservices_v1_dep_proto_goTypes = []any{
 	(EventType)(0),                          // 0: google.cloud.networkservices.v1.EventType
 	(LoadBalancingScheme)(0),                // 1: google.cloud.networkservices.v1.LoadBalancingScheme
 	(WireFormat)(0),                         // 2: google.cloud.networkservices.v1.WireFormat
-	(*ExtensionChain)(nil),                  // 3: google.cloud.networkservices.v1.ExtensionChain
-	(*LbTrafficExtension)(nil),              // 4: google.cloud.networkservices.v1.LbTrafficExtension
-	(*ListLbTrafficExtensionsRequest)(nil),  // 5: google.cloud.networkservices.v1.ListLbTrafficExtensionsRequest
-	(*ListLbTrafficExtensionsResponse)(nil), // 6: google.cloud.networkservices.v1.ListLbTrafficExtensionsResponse
-	(*GetLbTrafficExtensionRequest)(nil),    // 7: google.cloud.networkservices.v1.GetLbTrafficExtensionRequest
-	(*CreateLbTrafficExtensionRequest)(nil), // 8: google.cloud.networkservices.v1.CreateLbTrafficExtensionRequest
-	(*UpdateLbTrafficExtensionRequest)(nil), // 9: google.cloud.networkservices.v1.UpdateLbTrafficExtensionRequest
-	(*DeleteLbTrafficExtensionRequest)(nil), // 10: google.cloud.networkservices.v1.DeleteLbTrafficExtensionRequest
-	(*LbRouteExtension)(nil),                // 11: google.cloud.networkservices.v1.LbRouteExtension
-	(*ListLbRouteExtensionsRequest)(nil),    // 12: google.cloud.networkservices.v1.ListLbRouteExtensionsRequest
-	(*ListLbRouteExtensionsResponse)(nil),   // 13: google.cloud.networkservices.v1.ListLbRouteExtensionsResponse
-	(*GetLbRouteExtensionRequest)(nil),      // 14: google.cloud.networkservices.v1.GetLbRouteExtensionRequest
-	(*CreateLbRouteExtensionRequest)(nil),   // 15: google.cloud.networkservices.v1.CreateLbRouteExtensionRequest
-	(*UpdateLbRouteExtensionRequest)(nil),   // 16: google.cloud.networkservices.v1.UpdateLbRouteExtensionRequest
-	(*DeleteLbRouteExtensionRequest)(nil),   // 17: google.cloud.networkservices.v1.DeleteLbRouteExtensionRequest
-	(*LbEdgeExtension)(nil),                 // 18: google.cloud.networkservices.v1.LbEdgeExtension
-	(*ListLbEdgeExtensionsRequest)(nil),     // 19: google.cloud.networkservices.v1.ListLbEdgeExtensionsRequest
-	(*ListLbEdgeExtensionsResponse)(nil),    // 20: google.cloud.networkservices.v1.ListLbEdgeExtensionsResponse
-	(*GetLbEdgeExtensionRequest)(nil),       // 21: google.cloud.networkservices.v1.GetLbEdgeExtensionRequest
-	(*CreateLbEdgeExtensionRequest)(nil),    // 22: google.cloud.networkservices.v1.CreateLbEdgeExtensionRequest
-	(*UpdateLbEdgeExtensionRequest)(nil),    // 23: google.cloud.networkservices.v1.UpdateLbEdgeExtensionRequest
-	(*DeleteLbEdgeExtensionRequest)(nil),    // 24: google.cloud.networkservices.v1.DeleteLbEdgeExtensionRequest
-	(*AuthzExtension)(nil),                  // 25: google.cloud.networkservices.v1.AuthzExtension
-	(*ListAuthzExtensionsRequest)(nil),      // 26: google.cloud.networkservices.v1.ListAuthzExtensionsRequest
-	(*ListAuthzExtensionsResponse)(nil),     // 27: google.cloud.networkservices.v1.ListAuthzExtensionsResponse
-	(*GetAuthzExtensionRequest)(nil),        // 28: google.cloud.networkservices.v1.GetAuthzExtensionRequest
-	(*CreateAuthzExtensionRequest)(nil),     // 29: google.cloud.networkservices.v1.CreateAuthzExtensionRequest
-	(*UpdateAuthzExtensionRequest)(nil),     // 30: google.cloud.networkservices.v1.UpdateAuthzExtensionRequest
-	(*DeleteAuthzExtensionRequest)(nil),     // 31: google.cloud.networkservices.v1.DeleteAuthzExtensionRequest
-	(*ExtensionChain_MatchCondition)(nil),   // 32: google.cloud.networkservices.v1.ExtensionChain.MatchCondition
-	(*ExtensionChain_Extension)(nil),        // 33: google.cloud.networkservices.v1.ExtensionChain.Extension
-	nil,                                     // 34: google.cloud.networkservices.v1.LbTrafficExtension.LabelsEntry
-	nil,                                     // 35: google.cloud.networkservices.v1.LbRouteExtension.LabelsEntry
-	nil,                                     // 36: google.cloud.networkservices.v1.LbEdgeExtension.LabelsEntry
-	nil,                                     // 37: google.cloud.networkservices.v1.AuthzExtension.LabelsEntry
-	(*timestamppb.Timestamp)(nil),           // 38: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),                 // 39: google.protobuf.Struct
-	(*fieldmaskpb.FieldMask)(nil),           // 40: google.protobuf.FieldMask
-	(*durationpb.Duration)(nil),             // 41: google.protobuf.Duration
-	(*longrunningpb.Operation)(nil),         // 42: google.longrunning.Operation
+	(BodySendMode)(0),                       // 3: google.cloud.networkservices.v1.BodySendMode
+	(*ExtensionChain)(nil),                  // 4: google.cloud.networkservices.v1.ExtensionChain
+	(*LbTrafficExtension)(nil),              // 5: google.cloud.networkservices.v1.LbTrafficExtension
+	(*ListLbTrafficExtensionsRequest)(nil),  // 6: google.cloud.networkservices.v1.ListLbTrafficExtensionsRequest
+	(*ListLbTrafficExtensionsResponse)(nil), // 7: google.cloud.networkservices.v1.ListLbTrafficExtensionsResponse
+	(*GetLbTrafficExtensionRequest)(nil),    // 8: google.cloud.networkservices.v1.GetLbTrafficExtensionRequest
+	(*CreateLbTrafficExtensionRequest)(nil), // 9: google.cloud.networkservices.v1.CreateLbTrafficExtensionRequest
+	(*UpdateLbTrafficExtensionRequest)(nil), // 10: google.cloud.networkservices.v1.UpdateLbTrafficExtensionRequest
+	(*DeleteLbTrafficExtensionRequest)(nil), // 11: google.cloud.networkservices.v1.DeleteLbTrafficExtensionRequest
+	(*LbRouteExtension)(nil),                // 12: google.cloud.networkservices.v1.LbRouteExtension
+	(*ListLbRouteExtensionsRequest)(nil),    // 13: google.cloud.networkservices.v1.ListLbRouteExtensionsRequest
+	(*ListLbRouteExtensionsResponse)(nil),   // 14: google.cloud.networkservices.v1.ListLbRouteExtensionsResponse
+	(*GetLbRouteExtensionRequest)(nil),      // 15: google.cloud.networkservices.v1.GetLbRouteExtensionRequest
+	(*CreateLbRouteExtensionRequest)(nil),   // 16: google.cloud.networkservices.v1.CreateLbRouteExtensionRequest
+	(*UpdateLbRouteExtensionRequest)(nil),   // 17: google.cloud.networkservices.v1.UpdateLbRouteExtensionRequest
+	(*DeleteLbRouteExtensionRequest)(nil),   // 18: google.cloud.networkservices.v1.DeleteLbRouteExtensionRequest
+	(*LbEdgeExtension)(nil),                 // 19: google.cloud.networkservices.v1.LbEdgeExtension
+	(*ListLbEdgeExtensionsRequest)(nil),     // 20: google.cloud.networkservices.v1.ListLbEdgeExtensionsRequest
+	(*ListLbEdgeExtensionsResponse)(nil),    // 21: google.cloud.networkservices.v1.ListLbEdgeExtensionsResponse
+	(*GetLbEdgeExtensionRequest)(nil),       // 22: google.cloud.networkservices.v1.GetLbEdgeExtensionRequest
+	(*CreateLbEdgeExtensionRequest)(nil),    // 23: google.cloud.networkservices.v1.CreateLbEdgeExtensionRequest
+	(*UpdateLbEdgeExtensionRequest)(nil),    // 24: google.cloud.networkservices.v1.UpdateLbEdgeExtensionRequest
+	(*DeleteLbEdgeExtensionRequest)(nil),    // 25: google.cloud.networkservices.v1.DeleteLbEdgeExtensionRequest
+	(*AuthzExtension)(nil),                  // 26: google.cloud.networkservices.v1.AuthzExtension
+	(*ListAuthzExtensionsRequest)(nil),      // 27: google.cloud.networkservices.v1.ListAuthzExtensionsRequest
+	(*ListAuthzExtensionsResponse)(nil),     // 28: google.cloud.networkservices.v1.ListAuthzExtensionsResponse
+	(*GetAuthzExtensionRequest)(nil),        // 29: google.cloud.networkservices.v1.GetAuthzExtensionRequest
+	(*CreateAuthzExtensionRequest)(nil),     // 30: google.cloud.networkservices.v1.CreateAuthzExtensionRequest
+	(*UpdateAuthzExtensionRequest)(nil),     // 31: google.cloud.networkservices.v1.UpdateAuthzExtensionRequest
+	(*DeleteAuthzExtensionRequest)(nil),     // 32: google.cloud.networkservices.v1.DeleteAuthzExtensionRequest
+	(*ExtensionChain_MatchCondition)(nil),   // 33: google.cloud.networkservices.v1.ExtensionChain.MatchCondition
+	(*ExtensionChain_Extension)(nil),        // 34: google.cloud.networkservices.v1.ExtensionChain.Extension
+	nil,                                     // 35: google.cloud.networkservices.v1.LbTrafficExtension.LabelsEntry
+	nil,                                     // 36: google.cloud.networkservices.v1.LbRouteExtension.LabelsEntry
+	nil,                                     // 37: google.cloud.networkservices.v1.LbEdgeExtension.LabelsEntry
+	nil,                                     // 38: google.cloud.networkservices.v1.AuthzExtension.LabelsEntry
+	(*timestamppb.Timestamp)(nil),           // 39: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),                 // 40: google.protobuf.Struct
+	(*fieldmaskpb.FieldMask)(nil),           // 41: google.protobuf.FieldMask
+	(*durationpb.Duration)(nil),             // 42: google.protobuf.Duration
+	(*longrunningpb.Operation)(nil),         // 43: google.longrunning.Operation
 }
 var file_google_cloud_networkservices_v1_dep_proto_depIdxs = []int32{
-	32, // 0: google.cloud.networkservices.v1.ExtensionChain.match_condition:type_name -> google.cloud.networkservices.v1.ExtensionChain.MatchCondition
-	33, // 1: google.cloud.networkservices.v1.ExtensionChain.extensions:type_name -> google.cloud.networkservices.v1.ExtensionChain.Extension
-	38, // 2: google.cloud.networkservices.v1.LbTrafficExtension.create_time:type_name -> google.protobuf.Timestamp
-	38, // 3: google.cloud.networkservices.v1.LbTrafficExtension.update_time:type_name -> google.protobuf.Timestamp
-	34, // 4: google.cloud.networkservices.v1.LbTrafficExtension.labels:type_name -> google.cloud.networkservices.v1.LbTrafficExtension.LabelsEntry
-	3,  // 5: google.cloud.networkservices.v1.LbTrafficExtension.extension_chains:type_name -> google.cloud.networkservices.v1.ExtensionChain
+	33, // 0: google.cloud.networkservices.v1.ExtensionChain.match_condition:type_name -> google.cloud.networkservices.v1.ExtensionChain.MatchCondition
+	34, // 1: google.cloud.networkservices.v1.ExtensionChain.extensions:type_name -> google.cloud.networkservices.v1.ExtensionChain.Extension
+	39, // 2: google.cloud.networkservices.v1.LbTrafficExtension.create_time:type_name -> google.protobuf.Timestamp
+	39, // 3: google.cloud.networkservices.v1.LbTrafficExtension.update_time:type_name -> google.protobuf.Timestamp
+	35, // 4: google.cloud.networkservices.v1.LbTrafficExtension.labels:type_name -> google.cloud.networkservices.v1.LbTrafficExtension.LabelsEntry
+	4,  // 5: google.cloud.networkservices.v1.LbTrafficExtension.extension_chains:type_name -> google.cloud.networkservices.v1.ExtensionChain
 	1,  // 6: google.cloud.networkservices.v1.LbTrafficExtension.load_balancing_scheme:type_name -> google.cloud.networkservices.v1.LoadBalancingScheme
-	39, // 7: google.cloud.networkservices.v1.LbTrafficExtension.metadata:type_name -> google.protobuf.Struct
-	4,  // 8: google.cloud.networkservices.v1.ListLbTrafficExtensionsResponse.lb_traffic_extensions:type_name -> google.cloud.networkservices.v1.LbTrafficExtension
-	4,  // 9: google.cloud.networkservices.v1.CreateLbTrafficExtensionRequest.lb_traffic_extension:type_name -> google.cloud.networkservices.v1.LbTrafficExtension
-	40, // 10: google.cloud.networkservices.v1.UpdateLbTrafficExtensionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	4,  // 11: google.cloud.networkservices.v1.UpdateLbTrafficExtensionRequest.lb_traffic_extension:type_name -> google.cloud.networkservices.v1.LbTrafficExtension
-	38, // 12: google.cloud.networkservices.v1.LbRouteExtension.create_time:type_name -> google.protobuf.Timestamp
-	38, // 13: google.cloud.networkservices.v1.LbRouteExtension.update_time:type_name -> google.protobuf.Timestamp
-	35, // 14: google.cloud.networkservices.v1.LbRouteExtension.labels:type_name -> google.cloud.networkservices.v1.LbRouteExtension.LabelsEntry
-	3,  // 15: google.cloud.networkservices.v1.LbRouteExtension.extension_chains:type_name -> google.cloud.networkservices.v1.ExtensionChain
+	40, // 7: google.cloud.networkservices.v1.LbTrafficExtension.metadata:type_name -> google.protobuf.Struct
+	5,  // 8: google.cloud.networkservices.v1.ListLbTrafficExtensionsResponse.lb_traffic_extensions:type_name -> google.cloud.networkservices.v1.LbTrafficExtension
+	5,  // 9: google.cloud.networkservices.v1.CreateLbTrafficExtensionRequest.lb_traffic_extension:type_name -> google.cloud.networkservices.v1.LbTrafficExtension
+	41, // 10: google.cloud.networkservices.v1.UpdateLbTrafficExtensionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	5,  // 11: google.cloud.networkservices.v1.UpdateLbTrafficExtensionRequest.lb_traffic_extension:type_name -> google.cloud.networkservices.v1.LbTrafficExtension
+	39, // 12: google.cloud.networkservices.v1.LbRouteExtension.create_time:type_name -> google.protobuf.Timestamp
+	39, // 13: google.cloud.networkservices.v1.LbRouteExtension.update_time:type_name -> google.protobuf.Timestamp
+	36, // 14: google.cloud.networkservices.v1.LbRouteExtension.labels:type_name -> google.cloud.networkservices.v1.LbRouteExtension.LabelsEntry
+	4,  // 15: google.cloud.networkservices.v1.LbRouteExtension.extension_chains:type_name -> google.cloud.networkservices.v1.ExtensionChain
 	1,  // 16: google.cloud.networkservices.v1.LbRouteExtension.load_balancing_scheme:type_name -> google.cloud.networkservices.v1.LoadBalancingScheme
-	39, // 17: google.cloud.networkservices.v1.LbRouteExtension.metadata:type_name -> google.protobuf.Struct
-	11, // 18: google.cloud.networkservices.v1.ListLbRouteExtensionsResponse.lb_route_extensions:type_name -> google.cloud.networkservices.v1.LbRouteExtension
-	11, // 19: google.cloud.networkservices.v1.CreateLbRouteExtensionRequest.lb_route_extension:type_name -> google.cloud.networkservices.v1.LbRouteExtension
-	40, // 20: google.cloud.networkservices.v1.UpdateLbRouteExtensionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	11, // 21: google.cloud.networkservices.v1.UpdateLbRouteExtensionRequest.lb_route_extension:type_name -> google.cloud.networkservices.v1.LbRouteExtension
-	38, // 22: google.cloud.networkservices.v1.LbEdgeExtension.create_time:type_name -> google.protobuf.Timestamp
-	38, // 23: google.cloud.networkservices.v1.LbEdgeExtension.update_time:type_name -> google.protobuf.Timestamp
-	36, // 24: google.cloud.networkservices.v1.LbEdgeExtension.labels:type_name -> google.cloud.networkservices.v1.LbEdgeExtension.LabelsEntry
-	3,  // 25: google.cloud.networkservices.v1.LbEdgeExtension.extension_chains:type_name -> google.cloud.networkservices.v1.ExtensionChain
+	40, // 17: google.cloud.networkservices.v1.LbRouteExtension.metadata:type_name -> google.protobuf.Struct
+	12, // 18: google.cloud.networkservices.v1.ListLbRouteExtensionsResponse.lb_route_extensions:type_name -> google.cloud.networkservices.v1.LbRouteExtension
+	12, // 19: google.cloud.networkservices.v1.CreateLbRouteExtensionRequest.lb_route_extension:type_name -> google.cloud.networkservices.v1.LbRouteExtension
+	41, // 20: google.cloud.networkservices.v1.UpdateLbRouteExtensionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	12, // 21: google.cloud.networkservices.v1.UpdateLbRouteExtensionRequest.lb_route_extension:type_name -> google.cloud.networkservices.v1.LbRouteExtension
+	39, // 22: google.cloud.networkservices.v1.LbEdgeExtension.create_time:type_name -> google.protobuf.Timestamp
+	39, // 23: google.cloud.networkservices.v1.LbEdgeExtension.update_time:type_name -> google.protobuf.Timestamp
+	37, // 24: google.cloud.networkservices.v1.LbEdgeExtension.labels:type_name -> google.cloud.networkservices.v1.LbEdgeExtension.LabelsEntry
+	4,  // 25: google.cloud.networkservices.v1.LbEdgeExtension.extension_chains:type_name -> google.cloud.networkservices.v1.ExtensionChain
 	1,  // 26: google.cloud.networkservices.v1.LbEdgeExtension.load_balancing_scheme:type_name -> google.cloud.networkservices.v1.LoadBalancingScheme
-	18, // 27: google.cloud.networkservices.v1.ListLbEdgeExtensionsResponse.lb_edge_extensions:type_name -> google.cloud.networkservices.v1.LbEdgeExtension
-	18, // 28: google.cloud.networkservices.v1.CreateLbEdgeExtensionRequest.lb_edge_extension:type_name -> google.cloud.networkservices.v1.LbEdgeExtension
-	40, // 29: google.cloud.networkservices.v1.UpdateLbEdgeExtensionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	18, // 30: google.cloud.networkservices.v1.UpdateLbEdgeExtensionRequest.lb_edge_extension:type_name -> google.cloud.networkservices.v1.LbEdgeExtension
-	38, // 31: google.cloud.networkservices.v1.AuthzExtension.create_time:type_name -> google.protobuf.Timestamp
-	38, // 32: google.cloud.networkservices.v1.AuthzExtension.update_time:type_name -> google.protobuf.Timestamp
-	37, // 33: google.cloud.networkservices.v1.AuthzExtension.labels:type_name -> google.cloud.networkservices.v1.AuthzExtension.LabelsEntry
+	19, // 27: google.cloud.networkservices.v1.ListLbEdgeExtensionsResponse.lb_edge_extensions:type_name -> google.cloud.networkservices.v1.LbEdgeExtension
+	19, // 28: google.cloud.networkservices.v1.CreateLbEdgeExtensionRequest.lb_edge_extension:type_name -> google.cloud.networkservices.v1.LbEdgeExtension
+	41, // 29: google.cloud.networkservices.v1.UpdateLbEdgeExtensionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	19, // 30: google.cloud.networkservices.v1.UpdateLbEdgeExtensionRequest.lb_edge_extension:type_name -> google.cloud.networkservices.v1.LbEdgeExtension
+	39, // 31: google.cloud.networkservices.v1.AuthzExtension.create_time:type_name -> google.protobuf.Timestamp
+	39, // 32: google.cloud.networkservices.v1.AuthzExtension.update_time:type_name -> google.protobuf.Timestamp
+	38, // 33: google.cloud.networkservices.v1.AuthzExtension.labels:type_name -> google.cloud.networkservices.v1.AuthzExtension.LabelsEntry
 	1,  // 34: google.cloud.networkservices.v1.AuthzExtension.load_balancing_scheme:type_name -> google.cloud.networkservices.v1.LoadBalancingScheme
-	41, // 35: google.cloud.networkservices.v1.AuthzExtension.timeout:type_name -> google.protobuf.Duration
-	39, // 36: google.cloud.networkservices.v1.AuthzExtension.metadata:type_name -> google.protobuf.Struct
+	42, // 35: google.cloud.networkservices.v1.AuthzExtension.timeout:type_name -> google.protobuf.Duration
+	40, // 36: google.cloud.networkservices.v1.AuthzExtension.metadata:type_name -> google.protobuf.Struct
 	2,  // 37: google.cloud.networkservices.v1.AuthzExtension.wire_format:type_name -> google.cloud.networkservices.v1.WireFormat
-	25, // 38: google.cloud.networkservices.v1.ListAuthzExtensionsResponse.authz_extensions:type_name -> google.cloud.networkservices.v1.AuthzExtension
-	25, // 39: google.cloud.networkservices.v1.CreateAuthzExtensionRequest.authz_extension:type_name -> google.cloud.networkservices.v1.AuthzExtension
-	40, // 40: google.cloud.networkservices.v1.UpdateAuthzExtensionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	25, // 41: google.cloud.networkservices.v1.UpdateAuthzExtensionRequest.authz_extension:type_name -> google.cloud.networkservices.v1.AuthzExtension
+	26, // 38: google.cloud.networkservices.v1.ListAuthzExtensionsResponse.authz_extensions:type_name -> google.cloud.networkservices.v1.AuthzExtension
+	26, // 39: google.cloud.networkservices.v1.CreateAuthzExtensionRequest.authz_extension:type_name -> google.cloud.networkservices.v1.AuthzExtension
+	41, // 40: google.cloud.networkservices.v1.UpdateAuthzExtensionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	26, // 41: google.cloud.networkservices.v1.UpdateAuthzExtensionRequest.authz_extension:type_name -> google.cloud.networkservices.v1.AuthzExtension
 	0,  // 42: google.cloud.networkservices.v1.ExtensionChain.Extension.supported_events:type_name -> google.cloud.networkservices.v1.EventType
-	41, // 43: google.cloud.networkservices.v1.ExtensionChain.Extension.timeout:type_name -> google.protobuf.Duration
-	39, // 44: google.cloud.networkservices.v1.ExtensionChain.Extension.metadata:type_name -> google.protobuf.Struct
-	5,  // 45: google.cloud.networkservices.v1.DepService.ListLbTrafficExtensions:input_type -> google.cloud.networkservices.v1.ListLbTrafficExtensionsRequest
-	7,  // 46: google.cloud.networkservices.v1.DepService.GetLbTrafficExtension:input_type -> google.cloud.networkservices.v1.GetLbTrafficExtensionRequest
-	8,  // 47: google.cloud.networkservices.v1.DepService.CreateLbTrafficExtension:input_type -> google.cloud.networkservices.v1.CreateLbTrafficExtensionRequest
-	9,  // 48: google.cloud.networkservices.v1.DepService.UpdateLbTrafficExtension:input_type -> google.cloud.networkservices.v1.UpdateLbTrafficExtensionRequest
-	10, // 49: google.cloud.networkservices.v1.DepService.DeleteLbTrafficExtension:input_type -> google.cloud.networkservices.v1.DeleteLbTrafficExtensionRequest
-	12, // 50: google.cloud.networkservices.v1.DepService.ListLbRouteExtensions:input_type -> google.cloud.networkservices.v1.ListLbRouteExtensionsRequest
-	14, // 51: google.cloud.networkservices.v1.DepService.GetLbRouteExtension:input_type -> google.cloud.networkservices.v1.GetLbRouteExtensionRequest
-	15, // 52: google.cloud.networkservices.v1.DepService.CreateLbRouteExtension:input_type -> google.cloud.networkservices.v1.CreateLbRouteExtensionRequest
-	16, // 53: google.cloud.networkservices.v1.DepService.UpdateLbRouteExtension:input_type -> google.cloud.networkservices.v1.UpdateLbRouteExtensionRequest
-	17, // 54: google.cloud.networkservices.v1.DepService.DeleteLbRouteExtension:input_type -> google.cloud.networkservices.v1.DeleteLbRouteExtensionRequest
-	19, // 55: google.cloud.networkservices.v1.DepService.ListLbEdgeExtensions:input_type -> google.cloud.networkservices.v1.ListLbEdgeExtensionsRequest
-	21, // 56: google.cloud.networkservices.v1.DepService.GetLbEdgeExtension:input_type -> google.cloud.networkservices.v1.GetLbEdgeExtensionRequest
-	22, // 57: google.cloud.networkservices.v1.DepService.CreateLbEdgeExtension:input_type -> google.cloud.networkservices.v1.CreateLbEdgeExtensionRequest
-	23, // 58: google.cloud.networkservices.v1.DepService.UpdateLbEdgeExtension:input_type -> google.cloud.networkservices.v1.UpdateLbEdgeExtensionRequest
-	24, // 59: google.cloud.networkservices.v1.DepService.DeleteLbEdgeExtension:input_type -> google.cloud.networkservices.v1.DeleteLbEdgeExtensionRequest
-	26, // 60: google.cloud.networkservices.v1.DepService.ListAuthzExtensions:input_type -> google.cloud.networkservices.v1.ListAuthzExtensionsRequest
-	28, // 61: google.cloud.networkservices.v1.DepService.GetAuthzExtension:input_type -> google.cloud.networkservices.v1.GetAuthzExtensionRequest
-	29, // 62: google.cloud.networkservices.v1.DepService.CreateAuthzExtension:input_type -> google.cloud.networkservices.v1.CreateAuthzExtensionRequest
-	30, // 63: google.cloud.networkservices.v1.DepService.UpdateAuthzExtension:input_type -> google.cloud.networkservices.v1.UpdateAuthzExtensionRequest
-	31, // 64: google.cloud.networkservices.v1.DepService.DeleteAuthzExtension:input_type -> google.cloud.networkservices.v1.DeleteAuthzExtensionRequest
-	6,  // 65: google.cloud.networkservices.v1.DepService.ListLbTrafficExtensions:output_type -> google.cloud.networkservices.v1.ListLbTrafficExtensionsResponse
-	4,  // 66: google.cloud.networkservices.v1.DepService.GetLbTrafficExtension:output_type -> google.cloud.networkservices.v1.LbTrafficExtension
-	42, // 67: google.cloud.networkservices.v1.DepService.CreateLbTrafficExtension:output_type -> google.longrunning.Operation
-	42, // 68: google.cloud.networkservices.v1.DepService.UpdateLbTrafficExtension:output_type -> google.longrunning.Operation
-	42, // 69: google.cloud.networkservices.v1.DepService.DeleteLbTrafficExtension:output_type -> google.longrunning.Operation
-	13, // 70: google.cloud.networkservices.v1.DepService.ListLbRouteExtensions:output_type -> google.cloud.networkservices.v1.ListLbRouteExtensionsResponse
-	11, // 71: google.cloud.networkservices.v1.DepService.GetLbRouteExtension:output_type -> google.cloud.networkservices.v1.LbRouteExtension
-	42, // 72: google.cloud.networkservices.v1.DepService.CreateLbRouteExtension:output_type -> google.longrunning.Operation
-	42, // 73: google.cloud.networkservices.v1.DepService.UpdateLbRouteExtension:output_type -> google.longrunning.Operation
-	42, // 74: google.cloud.networkservices.v1.DepService.DeleteLbRouteExtension:output_type -> google.longrunning.Operation
-	20, // 75: google.cloud.networkservices.v1.DepService.ListLbEdgeExtensions:output_type -> google.cloud.networkservices.v1.ListLbEdgeExtensionsResponse
-	18, // 76: google.cloud.networkservices.v1.DepService.GetLbEdgeExtension:output_type -> google.cloud.networkservices.v1.LbEdgeExtension
-	42, // 77: google.cloud.networkservices.v1.DepService.CreateLbEdgeExtension:output_type -> google.longrunning.Operation
-	42, // 78: google.cloud.networkservices.v1.DepService.UpdateLbEdgeExtension:output_type -> google.longrunning.Operation
-	42, // 79: google.cloud.networkservices.v1.DepService.DeleteLbEdgeExtension:output_type -> google.longrunning.Operation
-	27, // 80: google.cloud.networkservices.v1.DepService.ListAuthzExtensions:output_type -> google.cloud.networkservices.v1.ListAuthzExtensionsResponse
-	25, // 81: google.cloud.networkservices.v1.DepService.GetAuthzExtension:output_type -> google.cloud.networkservices.v1.AuthzExtension
-	42, // 82: google.cloud.networkservices.v1.DepService.CreateAuthzExtension:output_type -> google.longrunning.Operation
-	42, // 83: google.cloud.networkservices.v1.DepService.UpdateAuthzExtension:output_type -> google.longrunning.Operation
-	42, // 84: google.cloud.networkservices.v1.DepService.DeleteAuthzExtension:output_type -> google.longrunning.Operation
-	65, // [65:85] is the sub-list for method output_type
-	45, // [45:65] is the sub-list for method input_type
-	45, // [45:45] is the sub-list for extension type_name
-	45, // [45:45] is the sub-list for extension extendee
-	0,  // [0:45] is the sub-list for field type_name
+	42, // 43: google.cloud.networkservices.v1.ExtensionChain.Extension.timeout:type_name -> google.protobuf.Duration
+	40, // 44: google.cloud.networkservices.v1.ExtensionChain.Extension.metadata:type_name -> google.protobuf.Struct
+	3,  // 45: google.cloud.networkservices.v1.ExtensionChain.Extension.request_body_send_mode:type_name -> google.cloud.networkservices.v1.BodySendMode
+	3,  // 46: google.cloud.networkservices.v1.ExtensionChain.Extension.response_body_send_mode:type_name -> google.cloud.networkservices.v1.BodySendMode
+	6,  // 47: google.cloud.networkservices.v1.DepService.ListLbTrafficExtensions:input_type -> google.cloud.networkservices.v1.ListLbTrafficExtensionsRequest
+	8,  // 48: google.cloud.networkservices.v1.DepService.GetLbTrafficExtension:input_type -> google.cloud.networkservices.v1.GetLbTrafficExtensionRequest
+	9,  // 49: google.cloud.networkservices.v1.DepService.CreateLbTrafficExtension:input_type -> google.cloud.networkservices.v1.CreateLbTrafficExtensionRequest
+	10, // 50: google.cloud.networkservices.v1.DepService.UpdateLbTrafficExtension:input_type -> google.cloud.networkservices.v1.UpdateLbTrafficExtensionRequest
+	11, // 51: google.cloud.networkservices.v1.DepService.DeleteLbTrafficExtension:input_type -> google.cloud.networkservices.v1.DeleteLbTrafficExtensionRequest
+	13, // 52: google.cloud.networkservices.v1.DepService.ListLbRouteExtensions:input_type -> google.cloud.networkservices.v1.ListLbRouteExtensionsRequest
+	15, // 53: google.cloud.networkservices.v1.DepService.GetLbRouteExtension:input_type -> google.cloud.networkservices.v1.GetLbRouteExtensionRequest
+	16, // 54: google.cloud.networkservices.v1.DepService.CreateLbRouteExtension:input_type -> google.cloud.networkservices.v1.CreateLbRouteExtensionRequest
+	17, // 55: google.cloud.networkservices.v1.DepService.UpdateLbRouteExtension:input_type -> google.cloud.networkservices.v1.UpdateLbRouteExtensionRequest
+	18, // 56: google.cloud.networkservices.v1.DepService.DeleteLbRouteExtension:input_type -> google.cloud.networkservices.v1.DeleteLbRouteExtensionRequest
+	20, // 57: google.cloud.networkservices.v1.DepService.ListLbEdgeExtensions:input_type -> google.cloud.networkservices.v1.ListLbEdgeExtensionsRequest
+	22, // 58: google.cloud.networkservices.v1.DepService.GetLbEdgeExtension:input_type -> google.cloud.networkservices.v1.GetLbEdgeExtensionRequest
+	23, // 59: google.cloud.networkservices.v1.DepService.CreateLbEdgeExtension:input_type -> google.cloud.networkservices.v1.CreateLbEdgeExtensionRequest
+	24, // 60: google.cloud.networkservices.v1.DepService.UpdateLbEdgeExtension:input_type -> google.cloud.networkservices.v1.UpdateLbEdgeExtensionRequest
+	25, // 61: google.cloud.networkservices.v1.DepService.DeleteLbEdgeExtension:input_type -> google.cloud.networkservices.v1.DeleteLbEdgeExtensionRequest
+	27, // 62: google.cloud.networkservices.v1.DepService.ListAuthzExtensions:input_type -> google.cloud.networkservices.v1.ListAuthzExtensionsRequest
+	29, // 63: google.cloud.networkservices.v1.DepService.GetAuthzExtension:input_type -> google.cloud.networkservices.v1.GetAuthzExtensionRequest
+	30, // 64: google.cloud.networkservices.v1.DepService.CreateAuthzExtension:input_type -> google.cloud.networkservices.v1.CreateAuthzExtensionRequest
+	31, // 65: google.cloud.networkservices.v1.DepService.UpdateAuthzExtension:input_type -> google.cloud.networkservices.v1.UpdateAuthzExtensionRequest
+	32, // 66: google.cloud.networkservices.v1.DepService.DeleteAuthzExtension:input_type -> google.cloud.networkservices.v1.DeleteAuthzExtensionRequest
+	7,  // 67: google.cloud.networkservices.v1.DepService.ListLbTrafficExtensions:output_type -> google.cloud.networkservices.v1.ListLbTrafficExtensionsResponse
+	5,  // 68: google.cloud.networkservices.v1.DepService.GetLbTrafficExtension:output_type -> google.cloud.networkservices.v1.LbTrafficExtension
+	43, // 69: google.cloud.networkservices.v1.DepService.CreateLbTrafficExtension:output_type -> google.longrunning.Operation
+	43, // 70: google.cloud.networkservices.v1.DepService.UpdateLbTrafficExtension:output_type -> google.longrunning.Operation
+	43, // 71: google.cloud.networkservices.v1.DepService.DeleteLbTrafficExtension:output_type -> google.longrunning.Operation
+	14, // 72: google.cloud.networkservices.v1.DepService.ListLbRouteExtensions:output_type -> google.cloud.networkservices.v1.ListLbRouteExtensionsResponse
+	12, // 73: google.cloud.networkservices.v1.DepService.GetLbRouteExtension:output_type -> google.cloud.networkservices.v1.LbRouteExtension
+	43, // 74: google.cloud.networkservices.v1.DepService.CreateLbRouteExtension:output_type -> google.longrunning.Operation
+	43, // 75: google.cloud.networkservices.v1.DepService.UpdateLbRouteExtension:output_type -> google.longrunning.Operation
+	43, // 76: google.cloud.networkservices.v1.DepService.DeleteLbRouteExtension:output_type -> google.longrunning.Operation
+	21, // 77: google.cloud.networkservices.v1.DepService.ListLbEdgeExtensions:output_type -> google.cloud.networkservices.v1.ListLbEdgeExtensionsResponse
+	19, // 78: google.cloud.networkservices.v1.DepService.GetLbEdgeExtension:output_type -> google.cloud.networkservices.v1.LbEdgeExtension
+	43, // 79: google.cloud.networkservices.v1.DepService.CreateLbEdgeExtension:output_type -> google.longrunning.Operation
+	43, // 80: google.cloud.networkservices.v1.DepService.UpdateLbEdgeExtension:output_type -> google.longrunning.Operation
+	43, // 81: google.cloud.networkservices.v1.DepService.DeleteLbEdgeExtension:output_type -> google.longrunning.Operation
+	28, // 82: google.cloud.networkservices.v1.DepService.ListAuthzExtensions:output_type -> google.cloud.networkservices.v1.ListAuthzExtensionsResponse
+	26, // 83: google.cloud.networkservices.v1.DepService.GetAuthzExtension:output_type -> google.cloud.networkservices.v1.AuthzExtension
+	43, // 84: google.cloud.networkservices.v1.DepService.CreateAuthzExtension:output_type -> google.longrunning.Operation
+	43, // 85: google.cloud.networkservices.v1.DepService.UpdateAuthzExtension:output_type -> google.longrunning.Operation
+	43, // 86: google.cloud.networkservices.v1.DepService.DeleteAuthzExtension:output_type -> google.longrunning.Operation
+	67, // [67:87] is the sub-list for method output_type
+	47, // [47:67] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_networkservices_v1_dep_proto_init() }
@@ -3348,7 +3536,7 @@ func file_google_cloud_networkservices_v1_dep_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_networkservices_v1_dep_proto_rawDesc), len(file_google_cloud_networkservices_v1_dep_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      4,
 			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,

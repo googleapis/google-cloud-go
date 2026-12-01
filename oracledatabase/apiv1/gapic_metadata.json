@@ -15,6 +15,11 @@
                 "CancelOperation"
               ]
             },
+            "ConfigureExascaleCloudExadataInfrastructure": {
+              "methods": [
+                "ConfigureExascaleCloudExadataInfrastructure"
+              ]
+            },
             "CreateAutonomousDatabase": {
               "methods": [
                 "CreateAutonomousDatabase"
@@ -43,6 +48,26 @@
             "CreateExascaleDbStorageVault": {
               "methods": [
                 "CreateExascaleDbStorageVault"
+              ]
+            },
+            "CreateGoldengateConnection": {
+              "methods": [
+                "CreateGoldengateConnection"
+              ]
+            },
+            "CreateGoldengateConnectionAssignment": {
+              "methods": [
+                "CreateGoldengateConnectionAssignment"
+              ]
+            },
+            "CreateGoldengateDeployment": {
+              "methods": [
+                "CreateGoldengateDeployment"
+              ]
+            },
+            "CreateOdbDnsZone": {
+              "methods": [
+                "CreateOdbDnsZone"
               ]
             },
             "CreateOdbNetwork": {
@@ -85,6 +110,26 @@
                 "DeleteExascaleDbStorageVault"
               ]
             },
+            "DeleteGoldengateConnection": {
+              "methods": [
+                "DeleteGoldengateConnection"
+              ]
+            },
+            "DeleteGoldengateConnectionAssignment": {
+              "methods": [
+                "DeleteGoldengateConnectionAssignment"
+              ]
+            },
+            "DeleteGoldengateDeployment": {
+              "methods": [
+                "DeleteGoldengateDeployment"
+              ]
+            },
+            "DeleteOdbDnsZone": {
+              "methods": [
+                "DeleteOdbDnsZone"
+              ]
+            },
             "DeleteOdbNetwork": {
               "methods": [
                 "DeleteOdbNetwork"
@@ -113,6 +158,11 @@
             "GetAutonomousDatabase": {
               "methods": [
                 "GetAutonomousDatabase"
+              ]
+            },
+            "GetAutonomousDatabaseRefreshableClones": {
+              "methods": [
+                "GetAutonomousDatabaseRefreshableClones"
               ]
             },
             "GetCloudExadataInfrastructure": {
@@ -145,9 +195,29 @@
                 "GetExascaleDbStorageVault"
               ]
             },
+            "GetGoldengateConnection": {
+              "methods": [
+                "GetGoldengateConnection"
+              ]
+            },
+            "GetGoldengateConnectionAssignment": {
+              "methods": [
+                "GetGoldengateConnectionAssignment"
+              ]
+            },
+            "GetGoldengateDeployment": {
+              "methods": [
+                "GetGoldengateDeployment"
+              ]
+            },
             "GetLocation": {
               "methods": [
                 "GetLocation"
+              ]
+            },
+            "GetOdbDnsZone": {
+              "methods": [
+                "GetOdbDnsZone"
               ]
             },
             "GetOdbNetwork": {
@@ -260,6 +330,41 @@
                 "ListGiVersions"
               ]
             },
+            "ListGoldengateConnectionAssignments": {
+              "methods": [
+                "ListGoldengateConnectionAssignments"
+              ]
+            },
+            "ListGoldengateConnectionTypes": {
+              "methods": [
+                "ListGoldengateConnectionTypes"
+              ]
+            },
+            "ListGoldengateConnections": {
+              "methods": [
+                "ListGoldengateConnections"
+              ]
+            },
+            "ListGoldengateDeploymentEnvironments": {
+              "methods": [
+                "ListGoldengateDeploymentEnvironments"
+              ]
+            },
+            "ListGoldengateDeploymentTypes": {
+              "methods": [
+                "ListGoldengateDeploymentTypes"
+              ]
+            },
+            "ListGoldengateDeploymentVersions": {
+              "methods": [
+                "ListGoldengateDeploymentVersions"
+              ]
+            },
+            "ListGoldengateDeployments": {
+              "methods": [
+                "ListGoldengateDeployments"
+              ]
+            },
             "ListLocations": {
               "methods": [
                 "ListLocations"
@@ -268,6 +373,11 @@
             "ListMinorVersions": {
               "methods": [
                 "ListMinorVersions"
+              ]
+            },
+            "ListOdbDnsZones": {
+              "methods": [
+                "ListOdbDnsZones"
               ]
             },
             "ListOdbNetworks": {
@@ -290,6 +400,11 @@
                 "ListPluggableDatabases"
               ]
             },
+            "RefreshAutonomousDatabase": {
+              "methods": [
+                "RefreshAutonomousDatabase"
+              ]
+            },
             "RemoveVirtualMachineExadbVmCluster": {
               "methods": [
                 "RemoveVirtualMachineExadbVmCluster"
@@ -310,14 +425,29 @@
                 "StartAutonomousDatabase"
               ]
             },
+            "StartGoldengateDeployment": {
+              "methods": [
+                "StartGoldengateDeployment"
+              ]
+            },
             "StopAutonomousDatabase": {
               "methods": [
                 "StopAutonomousDatabase"
               ]
             },
+            "StopGoldengateDeployment": {
+              "methods": [
+                "StopGoldengateDeployment"
+              ]
+            },
             "SwitchoverAutonomousDatabase": {
               "methods": [
                 "SwitchoverAutonomousDatabase"
+              ]
+            },
+            "TestGoldengateConnectionAssignment": {
+              "methods": [
+                "TestGoldengateConnectionAssignment"
               ]
             },
             "UpdateAutonomousDatabase": {
@@ -340,6 +470,11 @@
                 "CancelOperation"
               ]
             },
+            "ConfigureExascaleCloudExadataInfrastructure": {
+              "methods": [
+                "ConfigureExascaleCloudExadataInfrastructure"
+              ]
+            },
             "CreateAutonomousDatabase": {
               "methods": [
                 "CreateAutonomousDatabase"
@@ -368,6 +503,26 @@
             "CreateExascaleDbStorageVault": {
               "methods": [
                 "CreateExascaleDbStorageVault"
+              ]
+            },
+            "CreateGoldengateConnection": {
+              "methods": [
+                "CreateGoldengateConnection"
+              ]
+            },
+            "CreateGoldengateConnectionAssignment": {
+              "methods": [
+                "CreateGoldengateConnectionAssignment"
+              ]
+            },
+            "CreateGoldengateDeployment": {
+              "methods": [
+                "CreateGoldengateDeployment"
+              ]
+            },
+            "CreateOdbDnsZone": {
+              "methods": [
+                "CreateOdbDnsZone"
               ]
             },
             "CreateOdbNetwork": {
@@ -410,6 +565,26 @@
                 "DeleteExascaleDbStorageVault"
               ]
             },
+            "DeleteGoldengateConnection": {
+              "methods": [
+                "DeleteGoldengateConnection"
+              ]
+            },
+            "DeleteGoldengateConnectionAssignment": {
+              "methods": [
+                "DeleteGoldengateConnectionAssignment"
+              ]
+            },
+            "DeleteGoldengateDeployment": {
+              "methods": [
+                "DeleteGoldengateDeployment"
+              ]
+            },
+            "DeleteOdbDnsZone": {
+              "methods": [
+                "DeleteOdbDnsZone"
+              ]
+            },
             "DeleteOdbNetwork": {
               "methods": [
                 "DeleteOdbNetwork"
@@ -438,6 +613,11 @@
             "GetAutonomousDatabase": {
               "methods": [
                 "GetAutonomousDatabase"
+              ]
+            },
+            "GetAutonomousDatabaseRefreshableClones": {
+              "methods": [
+                "GetAutonomousDatabaseRefreshableClones"
               ]
             },
             "GetCloudExadataInfrastructure": {
@@ -470,9 +650,29 @@
                 "GetExascaleDbStorageVault"
               ]
             },
+            "GetGoldengateConnection": {
+              "methods": [
+                "GetGoldengateConnection"
+              ]
+            },
+            "GetGoldengateConnectionAssignment": {
+              "methods": [
+                "GetGoldengateConnectionAssignment"
+              ]
+            },
+            "GetGoldengateDeployment": {
+              "methods": [
+                "GetGoldengateDeployment"
+              ]
+            },
             "GetLocation": {
               "methods": [
                 "GetLocation"
+              ]
+            },
+            "GetOdbDnsZone": {
+              "methods": [
+                "GetOdbDnsZone"
               ]
             },
             "GetOdbNetwork": {
@@ -585,6 +785,41 @@
                 "ListGiVersions"
               ]
             },
+            "ListGoldengateConnectionAssignments": {
+              "methods": [
+                "ListGoldengateConnectionAssignments"
+              ]
+            },
+            "ListGoldengateConnectionTypes": {
+              "methods": [
+                "ListGoldengateConnectionTypes"
+              ]
+            },
+            "ListGoldengateConnections": {
+              "methods": [
+                "ListGoldengateConnections"
+              ]
+            },
+            "ListGoldengateDeploymentEnvironments": {
+              "methods": [
+                "ListGoldengateDeploymentEnvironments"
+              ]
+            },
+            "ListGoldengateDeploymentTypes": {
+              "methods": [
+                "ListGoldengateDeploymentTypes"
+              ]
+            },
+            "ListGoldengateDeploymentVersions": {
+              "methods": [
+                "ListGoldengateDeploymentVersions"
+              ]
+            },
+            "ListGoldengateDeployments": {
+              "methods": [
+                "ListGoldengateDeployments"
+              ]
+            },
             "ListLocations": {
               "methods": [
                 "ListLocations"
@@ -593,6 +828,11 @@
             "ListMinorVersions": {
               "methods": [
                 "ListMinorVersions"
+              ]
+            },
+            "ListOdbDnsZones": {
+              "methods": [
+                "ListOdbDnsZones"
               ]
             },
             "ListOdbNetworks": {
@@ -615,6 +855,11 @@
                 "ListPluggableDatabases"
               ]
             },
+            "RefreshAutonomousDatabase": {
+              "methods": [
+                "RefreshAutonomousDatabase"
+              ]
+            },
             "RemoveVirtualMachineExadbVmCluster": {
               "methods": [
                 "RemoveVirtualMachineExadbVmCluster"
@@ -635,14 +880,29 @@
                 "StartAutonomousDatabase"
               ]
             },
+            "StartGoldengateDeployment": {
+              "methods": [
+                "StartGoldengateDeployment"
+              ]
+            },
             "StopAutonomousDatabase": {
               "methods": [
                 "StopAutonomousDatabase"
               ]
             },
+            "StopGoldengateDeployment": {
+              "methods": [
+                "StopGoldengateDeployment"
+              ]
+            },
             "SwitchoverAutonomousDatabase": {
               "methods": [
                 "SwitchoverAutonomousDatabase"
+              ]
+            },
+            "TestGoldengateConnectionAssignment": {
+              "methods": [
+                "TestGoldengateConnectionAssignment"
               ]
             },
             "UpdateAutonomousDatabase": {

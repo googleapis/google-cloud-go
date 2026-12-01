@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -211,7 +212,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -392,6 +393,45 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ReactivateSubscription = append(client.CallOptions.ReactivateSubscription, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "workspaceevents",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/apps/events/subscriptions/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "workspaceevents.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSubscription = append(client.CallOptions.CreateSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSubscription = append(client.CallOptions.DeleteSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSubscription = append(client.CallOptions.GetSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubscriptions = append(client.CallOptions.ListSubscriptions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSubscription = append(client.CallOptions.UpdateSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ReactivateSubscription = append(client.CallOptions.ReactivateSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "workspaceevents",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/apps/events/subscriptions/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "workspaceevents.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateSubscription = append(client.CallOptions.CreateSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSubscription = append(client.CallOptions.DeleteSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.GetSubscription = append(client.CallOptions.GetSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubscriptions = append(client.CallOptions.ListSubscriptions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSubscription = append(client.CallOptions.UpdateSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ReactivateSubscription = append(client.CallOptions.ReactivateSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -428,7 +468,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -505,6 +545,45 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ReactivateSubscription = append(callOpts.ReactivateSubscription, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "workspaceevents",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/apps/events/subscriptions/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "workspaceevents.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateSubscription = append(callOpts.CreateSubscription, gax.WithClientTracing(tracing))
+		callOpts.DeleteSubscription = append(callOpts.DeleteSubscription, gax.WithClientTracing(tracing))
+		callOpts.GetSubscription = append(callOpts.GetSubscription, gax.WithClientTracing(tracing))
+		callOpts.ListSubscriptions = append(callOpts.ListSubscriptions, gax.WithClientTracing(tracing))
+		callOpts.UpdateSubscription = append(callOpts.UpdateSubscription, gax.WithClientTracing(tracing))
+		callOpts.ReactivateSubscription = append(callOpts.ReactivateSubscription, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "workspaceevents",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/apps/events/subscriptions/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "workspaceevents.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateSubscription = append(callOpts.CreateSubscription, gax.WithClientLogging(logging))
+		callOpts.DeleteSubscription = append(callOpts.DeleteSubscription, gax.WithClientLogging(logging))
+		callOpts.GetSubscription = append(callOpts.GetSubscription, gax.WithClientLogging(logging))
+		callOpts.ListSubscriptions = append(callOpts.ListSubscriptions, gax.WithClientLogging(logging))
+		callOpts.UpdateSubscription = append(callOpts.UpdateSubscription, gax.WithClientLogging(logging))
+		callOpts.ReactivateSubscription = append(callOpts.ReactivateSubscription, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -542,7 +621,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -571,8 +650,12 @@ func (c *gRPCClient) CreateSubscription(ctx context.Context, req *subscriptionsp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*subscriptions.CreateSubscriptionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSubscriptionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -581,9 +664,6 @@ func (c *gRPCClient) DeleteSubscription(ctx context.Context, req *subscriptionsp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workspaceevents.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1beta.SubscriptionsService/DeleteSubscription")
 	}
@@ -597,8 +677,12 @@ func (c *gRPCClient) DeleteSubscription(ctx context.Context, req *subscriptionsp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*subscriptions.DeleteSubscriptionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSubscriptionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -607,9 +691,6 @@ func (c *gRPCClient) GetSubscription(ctx context.Context, req *subscriptionspb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workspaceevents.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1beta.SubscriptionsService/GetSubscription")
 	}
@@ -690,8 +771,12 @@ func (c *gRPCClient) UpdateSubscription(ctx context.Context, req *subscriptionsp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*subscriptions.UpdateSubscriptionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSubscriptionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -700,9 +785,6 @@ func (c *gRPCClient) ReactivateSubscription(ctx context.Context, req *subscripti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workspaceevents.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1beta.SubscriptionsService/ReactivateSubscription")
 	}
@@ -716,8 +798,12 @@ func (c *gRPCClient) ReactivateSubscription(ctx context.Context, req *subscripti
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*subscriptions.ReactivateSubscriptionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReactivateSubscriptionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -802,8 +888,12 @@ func (c *restClient) CreateSubscription(ctx context.Context, req *subscriptionsp
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*subscriptions.CreateSubscriptionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSubscriptionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -814,6 +904,11 @@ func (c *restClient) CreateSubscription(ctx context.Context, req *subscriptionsp
 func (c *restClient) DeleteSubscription(ctx context.Context, req *subscriptionspb.DeleteSubscriptionRequest, opts ...gax.CallOption) (*DeleteSubscriptionOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -838,9 +933,6 @@ func (c *restClient) DeleteSubscription(ctx context.Context, req *subscriptionsp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workspaceevents.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1beta.SubscriptionsService/DeleteSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=subscriptions/*}")
@@ -873,8 +965,12 @@ func (c *restClient) DeleteSubscription(ctx context.Context, req *subscriptionsp
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*subscriptions.DeleteSubscriptionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSubscriptionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -885,6 +981,11 @@ func (c *restClient) DeleteSubscription(ctx context.Context, req *subscriptionsp
 func (c *restClient) GetSubscription(ctx context.Context, req *subscriptionspb.GetSubscriptionRequest, opts ...gax.CallOption) (*subscriptionspb.Subscription, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -900,9 +1001,6 @@ func (c *restClient) GetSubscription(ctx context.Context, req *subscriptionspb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workspaceevents.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1beta.SubscriptionsService/GetSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=subscriptions/*}")
@@ -1034,6 +1132,11 @@ func (c *restClient) UpdateSubscription(ctx context.Context, req *subscriptionsp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSubscription().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetSubscription().GetName())
 
 	params := url.Values{}
@@ -1089,8 +1192,12 @@ func (c *restClient) UpdateSubscription(ctx context.Context, req *subscriptionsp
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*subscriptions.UpdateSubscriptionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSubscriptionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1114,6 +1221,11 @@ func (c *restClient) ReactivateSubscription(ctx context.Context, req *subscripti
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:reactivate", req.GetName())
 
 	params := url.Values{}
@@ -1127,9 +1239,6 @@ func (c *restClient) ReactivateSubscription(ctx context.Context, req *subscripti
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workspaceevents.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1beta.SubscriptionsService/ReactivateSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=subscriptions/*}:reactivate")
@@ -1162,8 +1271,12 @@ func (c *restClient) ReactivateSubscription(ctx context.Context, req *subscripti
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*subscriptions.ReactivateSubscriptionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReactivateSubscriptionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1172,6 +1285,11 @@ func (c *restClient) ReactivateSubscription(ctx context.Context, req *subscripti
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -1226,7 +1344,7 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 // The name must be that of a previously created CreateSubscriptionOperation, possibly from a different process.
 func (c *gRPCClient) CreateSubscriptionOperation(name string) *CreateSubscriptionOperation {
 	return &CreateSubscriptionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*subscriptions.CreateSubscriptionOperation"),
 	}
 }
 
@@ -1235,7 +1353,7 @@ func (c *gRPCClient) CreateSubscriptionOperation(name string) *CreateSubscriptio
 func (c *restClient) CreateSubscriptionOperation(name string) *CreateSubscriptionOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &CreateSubscriptionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*subscriptions.CreateSubscriptionOperation"),
 		pollPath: override,
 	}
 }
@@ -1244,7 +1362,7 @@ func (c *restClient) CreateSubscriptionOperation(name string) *CreateSubscriptio
 // The name must be that of a previously created DeleteSubscriptionOperation, possibly from a different process.
 func (c *gRPCClient) DeleteSubscriptionOperation(name string) *DeleteSubscriptionOperation {
 	return &DeleteSubscriptionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*subscriptions.DeleteSubscriptionOperation"),
 	}
 }
 
@@ -1253,7 +1371,7 @@ func (c *gRPCClient) DeleteSubscriptionOperation(name string) *DeleteSubscriptio
 func (c *restClient) DeleteSubscriptionOperation(name string) *DeleteSubscriptionOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteSubscriptionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*subscriptions.DeleteSubscriptionOperation"),
 		pollPath: override,
 	}
 }
@@ -1262,7 +1380,7 @@ func (c *restClient) DeleteSubscriptionOperation(name string) *DeleteSubscriptio
 // The name must be that of a previously created ReactivateSubscriptionOperation, possibly from a different process.
 func (c *gRPCClient) ReactivateSubscriptionOperation(name string) *ReactivateSubscriptionOperation {
 	return &ReactivateSubscriptionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*subscriptions.ReactivateSubscriptionOperation"),
 	}
 }
 
@@ -1271,7 +1389,7 @@ func (c *gRPCClient) ReactivateSubscriptionOperation(name string) *ReactivateSub
 func (c *restClient) ReactivateSubscriptionOperation(name string) *ReactivateSubscriptionOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &ReactivateSubscriptionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*subscriptions.ReactivateSubscriptionOperation"),
 		pollPath: override,
 	}
 }
@@ -1280,7 +1398,7 @@ func (c *restClient) ReactivateSubscriptionOperation(name string) *ReactivateSub
 // The name must be that of a previously created UpdateSubscriptionOperation, possibly from a different process.
 func (c *gRPCClient) UpdateSubscriptionOperation(name string) *UpdateSubscriptionOperation {
 	return &UpdateSubscriptionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*subscriptions.UpdateSubscriptionOperation"),
 	}
 }
 
@@ -1289,7 +1407,7 @@ func (c *gRPCClient) UpdateSubscriptionOperation(name string) *UpdateSubscriptio
 func (c *restClient) UpdateSubscriptionOperation(name string) *UpdateSubscriptionOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &UpdateSubscriptionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*subscriptions.UpdateSubscriptionOperation"),
 		pollPath: override,
 	}
 }

@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -355,6 +355,185 @@ func (DBWorkload) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDescGZIP(), []int{3}
 }
 
+// The refresh mode of a refreshable clone.
+type SourceConfig_RefreshableMode int32
+
+const (
+	// Default unspecified value.
+	SourceConfig_REFRESHABLE_MODE_UNSPECIFIED SourceConfig_RefreshableMode = 0
+	// Automatic refresh.
+	SourceConfig_AUTOMATIC SourceConfig_RefreshableMode = 1
+	// Manual refresh.
+	SourceConfig_MANUAL SourceConfig_RefreshableMode = 2
+)
+
+// Enum value maps for SourceConfig_RefreshableMode.
+var (
+	SourceConfig_RefreshableMode_name = map[int32]string{
+		0: "REFRESHABLE_MODE_UNSPECIFIED",
+		1: "AUTOMATIC",
+		2: "MANUAL",
+	}
+	SourceConfig_RefreshableMode_value = map[string]int32{
+		"REFRESHABLE_MODE_UNSPECIFIED": 0,
+		"AUTOMATIC":                    1,
+		"MANUAL":                       2,
+	}
+)
+
+func (x SourceConfig_RefreshableMode) Enum() *SourceConfig_RefreshableMode {
+	p := new(SourceConfig_RefreshableMode)
+	*p = x
+	return p
+}
+
+func (x SourceConfig_RefreshableMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SourceConfig_RefreshableMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[4].Descriptor()
+}
+
+func (SourceConfig_RefreshableMode) Type() protoreflect.EnumType {
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[4]
+}
+
+func (x SourceConfig_RefreshableMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SourceConfig_RefreshableMode.Descriptor instead.
+func (SourceConfig_RefreshableMode) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDescGZIP(), []int{1, 0}
+}
+
+// Specifies the source of the database. For example, a clone or peer from an
+// existing database.
+// This enum may be expanded to include other source types in the future.
+type SourceConfig_SourceType int32
+
+const (
+	// Default unspecified value.
+	SourceConfig_SOURCE_TYPE_UNSPECIFIED SourceConfig_SourceType = 0
+	// Clone database from an existing database specified in
+	// autonomous_database field.
+	SourceConfig_CLONE_DATABASE SourceConfig_SourceType = 1
+	// Create a cross-region disaster recovery peer adb from an existing adb.
+	SourceConfig_CROSS_REGION_DISASTER_RECOVERY SourceConfig_SourceType = 2
+	// Create a refreshable clone from an existing database specified in
+	// autonomous_database field.
+	SourceConfig_CLONE_TO_REFRESHABLE SourceConfig_SourceType = 3
+	// Create clone from the backup resource.
+	SourceConfig_BACKUP_FROM_ID SourceConfig_SourceType = 4
+	// Create clone from backup specified by backup_time
+	// field, or use latest available backup if use_latest_available_backup is
+	// true. The autonomous_database field must specify the source database
+	// to clone from.
+	SourceConfig_BACKUP_FROM_TIMESTAMP SourceConfig_SourceType = 5
+)
+
+// Enum value maps for SourceConfig_SourceType.
+var (
+	SourceConfig_SourceType_name = map[int32]string{
+		0: "SOURCE_TYPE_UNSPECIFIED",
+		1: "CLONE_DATABASE",
+		2: "CROSS_REGION_DISASTER_RECOVERY",
+		3: "CLONE_TO_REFRESHABLE",
+		4: "BACKUP_FROM_ID",
+		5: "BACKUP_FROM_TIMESTAMP",
+	}
+	SourceConfig_SourceType_value = map[string]int32{
+		"SOURCE_TYPE_UNSPECIFIED":        0,
+		"CLONE_DATABASE":                 1,
+		"CROSS_REGION_DISASTER_RECOVERY": 2,
+		"CLONE_TO_REFRESHABLE":           3,
+		"BACKUP_FROM_ID":                 4,
+		"BACKUP_FROM_TIMESTAMP":          5,
+	}
+)
+
+func (x SourceConfig_SourceType) Enum() *SourceConfig_SourceType {
+	p := new(SourceConfig_SourceType)
+	*p = x
+	return p
+}
+
+func (x SourceConfig_SourceType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SourceConfig_SourceType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[5].Descriptor()
+}
+
+func (SourceConfig_SourceType) Type() protoreflect.EnumType {
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[5]
+}
+
+func (x SourceConfig_SourceType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SourceConfig_SourceType.Descriptor instead.
+func (SourceConfig_SourceType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDescGZIP(), []int{1, 1}
+}
+
+// The clone type of the Autonomous Database.
+type SourceConfig_CloneType int32
+
+const (
+	// Default unspecified value.
+	SourceConfig_CLONE_TYPE_UNSPECIFIED SourceConfig_CloneType = 0
+	// Creates a new database with the source database's data and metadata.
+	SourceConfig_FULL SourceConfig_CloneType = 1
+	// Creates a new database that includes all the source database schema
+	// metadata, but none of the source database data.
+	SourceConfig_METADATA SourceConfig_CloneType = 2
+)
+
+// Enum value maps for SourceConfig_CloneType.
+var (
+	SourceConfig_CloneType_name = map[int32]string{
+		0: "CLONE_TYPE_UNSPECIFIED",
+		1: "FULL",
+		2: "METADATA",
+	}
+	SourceConfig_CloneType_value = map[string]int32{
+		"CLONE_TYPE_UNSPECIFIED": 0,
+		"FULL":                   1,
+		"METADATA":               2,
+	}
+)
+
+func (x SourceConfig_CloneType) Enum() *SourceConfig_CloneType {
+	p := new(SourceConfig_CloneType)
+	*p = x
+	return p
+}
+
+func (x SourceConfig_CloneType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SourceConfig_CloneType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[6].Descriptor()
+}
+
+func (SourceConfig_CloneType) Type() protoreflect.EnumType {
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[6]
+}
+
+func (x SourceConfig_CloneType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SourceConfig_CloneType.Descriptor instead.
+func (SourceConfig_CloneType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDescGZIP(), []int{1, 2}
+}
+
 // The editions available for the Autonomous Database.
 type AutonomousDatabaseProperties_DatabaseEdition int32
 
@@ -392,11 +571,11 @@ func (x AutonomousDatabaseProperties_DatabaseEdition) String() string {
 }
 
 func (AutonomousDatabaseProperties_DatabaseEdition) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[4].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[7].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_DatabaseEdition) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[4]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[7]
 }
 
 func (x AutonomousDatabaseProperties_DatabaseEdition) Number() protoreflect.EnumNumber {
@@ -445,11 +624,11 @@ func (x AutonomousDatabaseProperties_LicenseType) String() string {
 }
 
 func (AutonomousDatabaseProperties_LicenseType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[5].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[8].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_LicenseType) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[5]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[8]
 }
 
 func (x AutonomousDatabaseProperties_LicenseType) Number() protoreflect.EnumNumber {
@@ -499,11 +678,11 @@ func (x AutonomousDatabaseProperties_MaintenanceScheduleType) String() string {
 }
 
 func (AutonomousDatabaseProperties_MaintenanceScheduleType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[6].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[9].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_MaintenanceScheduleType) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[6]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[9]
 }
 
 func (x AutonomousDatabaseProperties_MaintenanceScheduleType) Number() protoreflect.EnumNumber {
@@ -525,6 +704,8 @@ const (
 	AutonomousDatabaseProperties_ADG AutonomousDatabaseProperties_LocalDisasterRecoveryType = 1
 	// Backup based recovery.
 	AutonomousDatabaseProperties_BACKUP_BASED AutonomousDatabaseProperties_LocalDisasterRecoveryType = 2
+	// Local disaster recovery is not available.
+	AutonomousDatabaseProperties_NOT_AVAILABLE AutonomousDatabaseProperties_LocalDisasterRecoveryType = 3
 )
 
 // Enum value maps for AutonomousDatabaseProperties_LocalDisasterRecoveryType.
@@ -533,11 +714,13 @@ var (
 		0: "LOCAL_DISASTER_RECOVERY_TYPE_UNSPECIFIED",
 		1: "ADG",
 		2: "BACKUP_BASED",
+		3: "NOT_AVAILABLE",
 	}
 	AutonomousDatabaseProperties_LocalDisasterRecoveryType_value = map[string]int32{
 		"LOCAL_DISASTER_RECOVERY_TYPE_UNSPECIFIED": 0,
-		"ADG":          1,
-		"BACKUP_BASED": 2,
+		"ADG":           1,
+		"BACKUP_BASED":  2,
+		"NOT_AVAILABLE": 3,
 	}
 )
 
@@ -552,11 +735,11 @@ func (x AutonomousDatabaseProperties_LocalDisasterRecoveryType) String() string 
 }
 
 func (AutonomousDatabaseProperties_LocalDisasterRecoveryType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[7].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[10].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_LocalDisasterRecoveryType) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[7]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[10]
 }
 
 func (x AutonomousDatabaseProperties_LocalDisasterRecoveryType) Number() protoreflect.EnumNumber {
@@ -617,11 +800,11 @@ func (x AutonomousDatabaseProperties_DataSafeState) String() string {
 }
 
 func (AutonomousDatabaseProperties_DataSafeState) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[8].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[11].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_DataSafeState) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[8]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[11]
 }
 
 func (x AutonomousDatabaseProperties_DataSafeState) Number() protoreflect.EnumNumber {
@@ -686,11 +869,11 @@ func (x AutonomousDatabaseProperties_DatabaseManagementState) String() string {
 }
 
 func (AutonomousDatabaseProperties_DatabaseManagementState) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[9].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[12].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_DatabaseManagementState) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[9]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[12]
 }
 
 func (x AutonomousDatabaseProperties_DatabaseManagementState) Number() protoreflect.EnumNumber {
@@ -739,11 +922,11 @@ func (x AutonomousDatabaseProperties_OpenMode) String() string {
 }
 
 func (AutonomousDatabaseProperties_OpenMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[10].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[13].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_OpenMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[10]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[13]
 }
 
 func (x AutonomousDatabaseProperties_OpenMode) Number() protoreflect.EnumNumber {
@@ -792,11 +975,11 @@ func (x AutonomousDatabaseProperties_PermissionLevel) String() string {
 }
 
 func (AutonomousDatabaseProperties_PermissionLevel) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[11].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[14].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_PermissionLevel) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[11]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[14]
 }
 
 func (x AutonomousDatabaseProperties_PermissionLevel) Number() protoreflect.EnumNumber {
@@ -847,11 +1030,11 @@ func (x AutonomousDatabaseProperties_RefreshableMode) String() string {
 }
 
 func (AutonomousDatabaseProperties_RefreshableMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[12].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[15].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_RefreshableMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[12]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[15]
 }
 
 func (x AutonomousDatabaseProperties_RefreshableMode) Number() protoreflect.EnumNumber {
@@ -900,11 +1083,11 @@ func (x AutonomousDatabaseProperties_RefreshableState) String() string {
 }
 
 func (AutonomousDatabaseProperties_RefreshableState) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[13].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[16].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_RefreshableState) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[13]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[16]
 }
 
 func (x AutonomousDatabaseProperties_RefreshableState) Number() protoreflect.EnumNumber {
@@ -965,11 +1148,11 @@ func (x AutonomousDatabaseProperties_Role) String() string {
 }
 
 func (AutonomousDatabaseProperties_Role) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[14].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[17].Descriptor()
 }
 
 func (AutonomousDatabaseProperties_Role) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[14]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[17]
 }
 
 func (x AutonomousDatabaseProperties_Role) Number() protoreflect.EnumNumber {
@@ -1018,11 +1201,11 @@ func (x EncryptionKey_Provider) String() string {
 }
 
 func (EncryptionKey_Provider) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[15].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[18].Descriptor()
 }
 
 func (EncryptionKey_Provider) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[15]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[18]
 }
 
 func (x EncryptionKey_Provider) Number() protoreflect.EnumNumber {
@@ -1083,11 +1266,11 @@ func (x DatabaseConnectionStringProfile_ConsumerGroup) String() string {
 }
 
 func (DatabaseConnectionStringProfile_ConsumerGroup) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[16].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[19].Descriptor()
 }
 
 func (DatabaseConnectionStringProfile_ConsumerGroup) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[16]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[19]
 }
 
 func (x DatabaseConnectionStringProfile_ConsumerGroup) Number() protoreflect.EnumNumber {
@@ -1136,11 +1319,11 @@ func (x DatabaseConnectionStringProfile_HostFormat) String() string {
 }
 
 func (DatabaseConnectionStringProfile_HostFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[17].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[20].Descriptor()
 }
 
 func (DatabaseConnectionStringProfile_HostFormat) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[17]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[20]
 }
 
 func (x DatabaseConnectionStringProfile_HostFormat) Number() protoreflect.EnumNumber {
@@ -1189,11 +1372,11 @@ func (x DatabaseConnectionStringProfile_Protocol) String() string {
 }
 
 func (DatabaseConnectionStringProfile_Protocol) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[18].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[21].Descriptor()
 }
 
 func (DatabaseConnectionStringProfile_Protocol) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[18]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[21]
 }
 
 func (x DatabaseConnectionStringProfile_Protocol) Number() protoreflect.EnumNumber {
@@ -1242,11 +1425,11 @@ func (x DatabaseConnectionStringProfile_SessionMode) String() string {
 }
 
 func (DatabaseConnectionStringProfile_SessionMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[19].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[22].Descriptor()
 }
 
 func (DatabaseConnectionStringProfile_SessionMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[19]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[22]
 }
 
 func (x DatabaseConnectionStringProfile_SessionMode) Number() protoreflect.EnumNumber {
@@ -1299,11 +1482,11 @@ func (x DatabaseConnectionStringProfile_SyntaxFormat) String() string {
 }
 
 func (DatabaseConnectionStringProfile_SyntaxFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[20].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[23].Descriptor()
 }
 
 func (DatabaseConnectionStringProfile_SyntaxFormat) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[20]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[23]
 }
 
 func (x DatabaseConnectionStringProfile_SyntaxFormat) Number() protoreflect.EnumNumber {
@@ -1352,11 +1535,11 @@ func (x DatabaseConnectionStringProfile_TLSAuthentication) String() string {
 }
 
 func (DatabaseConnectionStringProfile_TLSAuthentication) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[21].Descriptor()
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[24].Descriptor()
 }
 
 func (DatabaseConnectionStringProfile_TLSAuthentication) Type() protoreflect.EnumType {
-	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[21]
+	return &file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes[24]
 }
 
 func (x DatabaseConnectionStringProfile_TLSAuthentication) Number() protoreflect.EnumNumber {
@@ -1376,40 +1559,49 @@ type AutonomousDatabase struct {
 	// format:
 	// projects/{project}/locations/{region}/autonomousDatabases/{autonomous_database}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. The name of the Autonomous Database. The database name must be
-	// unique in the project. The name must begin with a letter and can contain a
-	// maximum of 30 alphanumeric characters.
+	// Optional. Immutable. The name of the Autonomous Database. The database name
+	// must be unique in the project. The name must begin with a letter and can
+	// contain a maximum of 30 alphanumeric characters.
 	Database string `protobuf:"bytes,2,opt,name=database,proto3" json:"database,omitempty"`
-	// Optional. The display name for the Autonomous Database. The name does not
-	// have to be unique within your project.
+	// Optional. Immutable. The display name for the Autonomous Database. The name
+	// does not have to be unique within your project.
 	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Output only. The ID of the subscription entitlement associated with the
 	// Autonomous Database.
 	EntitlementId string `protobuf:"bytes,5,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
-	// Optional. The password for the default ADMIN user.
+	// Optional. Immutable. The password for the default ADMIN user.
+	// Note: Only one of `admin_password_secret_version` or `admin_password` can
+	// be populated.
 	AdminPassword string `protobuf:"bytes,6,opt,name=admin_password,json=adminPassword,proto3" json:"admin_password,omitempty"`
+	// Optional. Immutable. The resource name of a secret version in Secret
+	// Manager which contains the database admin user's password. Format:
+	// projects/{project}/secrets/{secret}/versions/{version}. Note: Only one of
+	// `admin_password_secret_version` or `admin_password` can be populated.
+	AdminPasswordSecretVersion string `protobuf:"bytes,18,opt,name=admin_password_secret_version,json=adminPasswordSecretVersion,proto3" json:"admin_password_secret_version,omitempty"`
 	// Optional. The properties of the Autonomous Database.
 	Properties *AutonomousDatabaseProperties `protobuf:"bytes,7,opt,name=properties,proto3" json:"properties,omitempty"`
 	// Optional. The labels or tags associated with the Autonomous Database.
 	Labels map[string]string `protobuf:"bytes,8,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Optional. The name of the VPC network used by the Autonomous Database in
-	// the following format: projects/{project}/global/networks/{network}
+	// Optional. Immutable. The name of the VPC network used by the Autonomous
+	// Database in the following format:
+	// projects/{project}/global/networks/{network}
 	Network string `protobuf:"bytes,9,opt,name=network,proto3" json:"network,omitempty"`
-	// Optional. The subnet CIDR range for the Autonomous Database.
+	// Optional. Immutable. The subnet CIDR range for the Autonomous Database.
 	Cidr string `protobuf:"bytes,10,opt,name=cidr,proto3" json:"cidr,omitempty"`
-	// Optional. The name of the OdbNetwork associated with the Autonomous
-	// Database. Format:
+	// Optional. Immutable. The name of the OdbNetwork associated with the
+	// Autonomous Database. Format:
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network} It is
 	// optional but if specified, this should match the parent ODBNetwork of the
 	// OdbSubnet.
 	OdbNetwork string `protobuf:"bytes,16,opt,name=odb_network,json=odbNetwork,proto3" json:"odb_network,omitempty"`
-	// Optional. The name of the OdbSubnet associated with the Autonomous
-	// Database. Format:
+	// Optional. Immutable. The name of the OdbSubnet associated with the
+	// Autonomous Database. Format:
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}
 	OdbSubnet string `protobuf:"bytes,17,opt,name=odb_subnet,json=odbSubnet,proto3" json:"odb_subnet,omitempty"`
-	// Optional. The source Autonomous Database configuration for the standby
-	// Autonomous Database. The source Autonomous Database is configured while
-	// creating the Peer Autonomous Database and can't be updated after creation.
+	// Optional. Immutable. The source Autonomous Database configuration for the
+	// standby Autonomous Database. The source Autonomous Database is configured
+	// while creating the Peer Autonomous Database and can't be updated after
+	// creation.
 	SourceConfig *SourceConfig `protobuf:"bytes,11,opt,name=source_config,json=sourceConfig,proto3" json:"source_config,omitempty"`
 	// Output only. The peer Autonomous Database names of the given Autonomous
 	// Database.
@@ -1484,6 +1676,13 @@ func (x *AutonomousDatabase) GetEntitlementId() string {
 func (x *AutonomousDatabase) GetAdminPassword() string {
 	if x != nil {
 		return x.AdminPassword
+	}
+	return ""
+}
+
+func (x *AutonomousDatabase) GetAdminPasswordSecretVersion() string {
+	if x != nil {
+		return x.AdminPasswordSecretVersion
 	}
 	return ""
 }
@@ -1567,8 +1766,38 @@ type SourceConfig struct {
 	// Optional. This field specifies if the replication of automatic backups is
 	// enabled when creating a Data Guard.
 	AutomaticBackupsReplicationEnabled bool `protobuf:"varint,2,opt,name=automatic_backups_replication_enabled,json=automaticBackupsReplicationEnabled,proto3" json:"automatic_backups_replication_enabled,omitempty"`
-	unknownFields                      protoimpl.UnknownFields
-	sizeCache                          protoimpl.SizeCache
+	// Optional. The source type of the Autonomous Database.
+	SourceType SourceConfig_SourceType `protobuf:"varint,3,opt,name=source_type,json=sourceType,proto3,enum=google.cloud.oracledatabase.v1.SourceConfig_SourceType" json:"source_type,omitempty"`
+	// Optional. The clone type of the Autonomous Database. This field is only
+	// applicable in case of cloning
+	CloneType SourceConfig_CloneType `protobuf:"varint,4,opt,name=clone_type,json=cloneType,proto3,enum=google.cloud.oracledatabase.v1.SourceConfig_CloneType" json:"clone_type,omitempty"`
+	// Optional. The refresh mode of the clone.
+	RefreshableMode SourceConfig_RefreshableMode `protobuf:"varint,5,opt,name=refreshable_mode,json=refreshableMode,proto3,enum=google.cloud.oracledatabase.v1.SourceConfig_RefreshableMode" json:"refreshable_mode,omitempty"`
+	// Optional. The frequency in seconds a refreshable clone is refreshed after
+	// auto-refresh is enabled.
+	AutoRefreshFrequencySeconds int32 `protobuf:"varint,6,opt,name=auto_refresh_frequency_seconds,json=autoRefreshFrequencySeconds,proto3" json:"auto_refresh_frequency_seconds,omitempty"`
+	// Optional. The time, in seconds, the data of the automatic refreshable clone
+	// lags the primary database at the point of refresh.
+	AutoRefreshPointLagSeconds *int32 `protobuf:"varint,7,opt,name=auto_refresh_point_lag_seconds,json=autoRefreshPointLagSeconds,proto3,oneof" json:"auto_refresh_point_lag_seconds,omitempty"`
+	// Optional. The date and time that auto-refreshing will begin for an
+	// Autonomous Database refreshable clone. This value controls only the start
+	// time for the first refresh operation.
+	AutoRefreshStartTime *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=auto_refresh_start_time,json=autoRefreshStartTime,proto3" json:"auto_refresh_start_time,omitempty"`
+	// Optional. The name of the Autonomous Database Backup resource with the
+	// format:
+	// projects/{project}/locations/{region}/autonomousDatabaseBackups/{autonomous_database_backup}
+	// Required when source_type is BACKUP_FROM_ID.
+	AutonomousDatabaseBackup string `protobuf:"bytes,9,opt,name=autonomous_database_backup,json=autonomousDatabaseBackup,proto3" json:"autonomous_database_backup,omitempty"`
+	// Optional. The timestamp specified for the point-in-time clone of the source
+	// Autonomous Database. This field is only applicable
+	// in case of BACKUP_FROM_TIMESTAMP source type and when
+	// use_latest_available_backup is false.
+	BackupTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=backup_time,json=backupTime,proto3" json:"backup_time,omitempty"`
+	// Optional. Clone from latest available backup timestamp. This field is only
+	// applicable in case of BACKUP_FROM_TIMESTAMP source type.
+	UseLatestAvailableBackup bool `protobuf:"varint,11,opt,name=use_latest_available_backup,json=useLatestAvailableBackup,proto3" json:"use_latest_available_backup,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *SourceConfig) Reset() {
@@ -1615,58 +1844,129 @@ func (x *SourceConfig) GetAutomaticBackupsReplicationEnabled() bool {
 	return false
 }
 
+func (x *SourceConfig) GetSourceType() SourceConfig_SourceType {
+	if x != nil {
+		return x.SourceType
+	}
+	return SourceConfig_SOURCE_TYPE_UNSPECIFIED
+}
+
+func (x *SourceConfig) GetCloneType() SourceConfig_CloneType {
+	if x != nil {
+		return x.CloneType
+	}
+	return SourceConfig_CLONE_TYPE_UNSPECIFIED
+}
+
+func (x *SourceConfig) GetRefreshableMode() SourceConfig_RefreshableMode {
+	if x != nil {
+		return x.RefreshableMode
+	}
+	return SourceConfig_REFRESHABLE_MODE_UNSPECIFIED
+}
+
+func (x *SourceConfig) GetAutoRefreshFrequencySeconds() int32 {
+	if x != nil {
+		return x.AutoRefreshFrequencySeconds
+	}
+	return 0
+}
+
+func (x *SourceConfig) GetAutoRefreshPointLagSeconds() int32 {
+	if x != nil && x.AutoRefreshPointLagSeconds != nil {
+		return *x.AutoRefreshPointLagSeconds
+	}
+	return 0
+}
+
+func (x *SourceConfig) GetAutoRefreshStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AutoRefreshStartTime
+	}
+	return nil
+}
+
+func (x *SourceConfig) GetAutonomousDatabaseBackup() string {
+	if x != nil {
+		return x.AutonomousDatabaseBackup
+	}
+	return ""
+}
+
+func (x *SourceConfig) GetBackupTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.BackupTime
+	}
+	return nil
+}
+
+func (x *SourceConfig) GetUseLatestAvailableBackup() bool {
+	if x != nil {
+		return x.UseLatestAvailableBackup
+	}
+	return false
+}
+
 // The properties of an Autonomous Database.
 type AutonomousDatabaseProperties struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. OCID of the Autonomous Database.
 	// https://docs.oracle.com/en-us/iaas/Content/General/Concepts/identifiers.htm#Oracle
 	Ocid string `protobuf:"bytes,1,opt,name=ocid,proto3" json:"ocid,omitempty"`
-	// Optional. The number of compute servers for the Autonomous Database.
+	// Optional. Immutable. The number of compute servers for the Autonomous
+	// Database.
 	ComputeCount float32 `protobuf:"fixed32,2,opt,name=compute_count,json=computeCount,proto3" json:"compute_count,omitempty"`
-	// Optional. The number of CPU cores to be made available to the database.
+	// Optional. Immutable. The number of CPU cores to be made available to the
+	// database.
 	CpuCoreCount int32 `protobuf:"varint,3,opt,name=cpu_core_count,json=cpuCoreCount,proto3" json:"cpu_core_count,omitempty"`
-	// Optional. The size of the data stored in the database, in terabytes.
+	// Optional. Immutable. The size of the data stored in the database, in
+	// terabytes.
 	DataStorageSizeTb int32 `protobuf:"varint,4,opt,name=data_storage_size_tb,json=dataStorageSizeTb,proto3" json:"data_storage_size_tb,omitempty"`
-	// Optional. The size of the data stored in the database, in gigabytes.
+	// Optional. Immutable. The size of the data stored in the database, in
+	// gigabytes.
 	DataStorageSizeGb int32 `protobuf:"varint,63,opt,name=data_storage_size_gb,json=dataStorageSizeGb,proto3" json:"data_storage_size_gb,omitempty"`
-	// Required. The workload type of the Autonomous Database.
+	// Required. Immutable. The workload type of the Autonomous Database.
 	DbWorkload DBWorkload `protobuf:"varint,5,opt,name=db_workload,json=dbWorkload,proto3,enum=google.cloud.oracledatabase.v1.DBWorkload" json:"db_workload,omitempty"`
-	// Optional. The edition of the Autonomous Databases.
+	// Optional. Immutable. The edition of the Autonomous Databases.
 	DbEdition AutonomousDatabaseProperties_DatabaseEdition `protobuf:"varint,6,opt,name=db_edition,json=dbEdition,proto3,enum=google.cloud.oracledatabase.v1.AutonomousDatabaseProperties_DatabaseEdition" json:"db_edition,omitempty"`
-	// Optional. The character set for the Autonomous Database. The default is
-	// AL32UTF8.
+	// Optional. Immutable. The character set for the Autonomous Database. The
+	// default is AL32UTF8.
 	CharacterSet string `protobuf:"bytes,8,opt,name=character_set,json=characterSet,proto3" json:"character_set,omitempty"`
-	// Optional. The national character set for the Autonomous Database. The
-	// default is AL16UTF16.
+	// Optional. Immutable. The national character set for the Autonomous
+	// Database. The default is AL16UTF16.
 	NCharacterSet string `protobuf:"bytes,9,opt,name=n_character_set,json=nCharacterSet,proto3" json:"n_character_set,omitempty"`
-	// Optional. The private endpoint IP address for the Autonomous Database.
+	// Optional. Immutable. The private endpoint IP address for the Autonomous
+	// Database.
 	PrivateEndpointIp string `protobuf:"bytes,10,opt,name=private_endpoint_ip,json=privateEndpointIp,proto3" json:"private_endpoint_ip,omitempty"`
-	// Optional. The private endpoint label for the Autonomous Database.
+	// Optional. Immutable. The private endpoint label for the Autonomous
+	// Database.
 	PrivateEndpointLabel string `protobuf:"bytes,11,opt,name=private_endpoint_label,json=privateEndpointLabel,proto3" json:"private_endpoint_label,omitempty"`
-	// Optional. The Oracle Database version for the Autonomous Database.
+	// Optional. Immutable. The Oracle Database version for the Autonomous
+	// Database.
 	DbVersion string `protobuf:"bytes,12,opt,name=db_version,json=dbVersion,proto3" json:"db_version,omitempty"`
-	// Optional. This field indicates if auto scaling is enabled for the
-	// Autonomous Database CPU core count.
+	// Optional. Immutable. This field indicates if auto scaling is enabled for
+	// the Autonomous Database CPU core count.
 	IsAutoScalingEnabled bool `protobuf:"varint,14,opt,name=is_auto_scaling_enabled,json=isAutoScalingEnabled,proto3" json:"is_auto_scaling_enabled,omitempty"`
-	// Optional. This field indicates if auto scaling is enabled for the
-	// Autonomous Database storage.
+	// Optional. Immutable. This field indicates if auto scaling is enabled for
+	// the Autonomous Database storage.
 	IsStorageAutoScalingEnabled bool `protobuf:"varint,15,opt,name=is_storage_auto_scaling_enabled,json=isStorageAutoScalingEnabled,proto3" json:"is_storage_auto_scaling_enabled,omitempty"`
-	// Required. The license type used for the Autonomous Database.
+	// Required. Immutable. The license type used for the Autonomous Database.
 	LicenseType AutonomousDatabaseProperties_LicenseType `protobuf:"varint,16,opt,name=license_type,json=licenseType,proto3,enum=google.cloud.oracledatabase.v1.AutonomousDatabaseProperties_LicenseType" json:"license_type,omitempty"`
-	// Optional. The list of customer contacts.
+	// Optional. Immutable. The list of customer contacts.
 	CustomerContacts []*CustomerContact `protobuf:"bytes,17,rep,name=customer_contacts,json=customerContacts,proto3" json:"customer_contacts,omitempty"`
-	// Optional. The ID of the Oracle Cloud Infrastructure vault secret.
+	// Optional. Immutable. The ID of the Oracle Cloud Infrastructure vault
+	// secret.
 	SecretId string `protobuf:"bytes,18,opt,name=secret_id,json=secretId,proto3" json:"secret_id,omitempty"`
-	// Optional. The ID of the Oracle Cloud Infrastructure vault.
+	// Optional. Immutable. The ID of the Oracle Cloud Infrastructure vault.
 	VaultId string `protobuf:"bytes,19,opt,name=vault_id,json=vaultId,proto3" json:"vault_id,omitempty"`
-	// Optional. The maintenance schedule of the Autonomous Database.
+	// Optional. Immutable. The maintenance schedule of the Autonomous Database.
 	MaintenanceScheduleType AutonomousDatabaseProperties_MaintenanceScheduleType `protobuf:"varint,20,opt,name=maintenance_schedule_type,json=maintenanceScheduleType,proto3,enum=google.cloud.oracledatabase.v1.AutonomousDatabaseProperties_MaintenanceScheduleType" json:"maintenance_schedule_type,omitempty"`
-	// Optional. This field specifies if the Autonomous Database requires mTLS
-	// connections.
+	// Optional. Immutable. This field specifies if the Autonomous Database
+	// requires mTLS connections.
 	MtlsConnectionRequired bool `protobuf:"varint,34,opt,name=mtls_connection_required,json=mtlsConnectionRequired,proto3" json:"mtls_connection_required,omitempty"`
-	// Optional. The retention period for the Autonomous Database. This field is
-	// specified in days, can range from 1 day to 60 days, and has a default value
-	// of 60 days.
+	// Optional. Immutable. The retention period for the Autonomous Database. This
+	// field is specified in days, can range from 1 day to 60 days, and has a
+	// default value of 60 days.
 	BackupRetentionPeriodDays int32 `protobuf:"varint,57,opt,name=backup_retention_period_days,json=backupRetentionPeriodDays,proto3" json:"backup_retention_period_days,omitempty"`
 	// Output only. The amount of storage currently being used for user and system
 	// data, in terabytes.
@@ -1706,11 +2006,18 @@ type AutonomousDatabaseProperties struct {
 	// Output only. The memory assigned to in-memory tables in an Autonomous
 	// Database.
 	MemoryTableGbs int32 `protobuf:"varint,32,opt,name=memory_table_gbs,json=memoryTableGbs,proto3" json:"memory_table_gbs,omitempty"`
-	// Output only. This field indicates whether the Autonomous Database has local
-	// (in-region) Data Guard enabled.
+	// Output only. Deprecated: Please use `local_data_guard_enabled` instead.
+	// This field indicates whether the Autonomous Database has local (in-region)
+	// Data Guard enabled.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/oracledatabase/v1/autonomous_database.proto.
 	IsLocalDataGuardEnabled bool `protobuf:"varint,33,opt,name=is_local_data_guard_enabled,json=isLocalDataGuardEnabled,proto3" json:"is_local_data_guard_enabled,omitempty"`
-	// Output only. This field indicates the maximum data loss limit for an
-	// Autonomous Database, in seconds.
+	// Output only. Deprecated: Please use
+	// `local_adg_auto_failover_max_data_loss_limit_duration` instead.
+	// This field indicates the maximum data loss limit for an Autonomous
+	// Database, in seconds.
+	//
+	// Deprecated: Marked as deprecated in google/cloud/oracledatabase/v1/autonomous_database.proto.
 	LocalAdgAutoFailoverMaxDataLossLimit int32 `protobuf:"varint,35,opt,name=local_adg_auto_failover_max_data_loss_limit,json=localAdgAutoFailoverMaxDataLossLimit,proto3" json:"local_adg_auto_failover_max_data_loss_limit,omitempty"`
 	// Output only. The details of the Autonomous Data Guard standby database.
 	LocalStandbyDb *AutonomousDatabaseStandbySummary `protobuf:"bytes,36,opt,name=local_standby_db,json=localStandbyDb,proto3" json:"local_standby_db,omitempty"`
@@ -1772,7 +2079,8 @@ type AutonomousDatabaseProperties struct {
 	MaintenanceBeginTime *timestamppb.Timestamp `protobuf:"bytes,65,opt,name=maintenance_begin_time,json=maintenanceBeginTime,proto3" json:"maintenance_begin_time,omitempty"`
 	// Output only. The date and time when maintenance will end.
 	MaintenanceEndTime *timestamppb.Timestamp `protobuf:"bytes,66,opt,name=maintenance_end_time,json=maintenanceEndTime,proto3" json:"maintenance_end_time,omitempty"`
-	// Optional. The list of allowlisted IP addresses for the Autonomous Database.
+	// Optional. Immutable. The list of allowlisted IP addresses for the
+	// Autonomous Database.
 	AllowlistedIps []string `protobuf:"bytes,67,rep,name=allowlisted_ips,json=allowlistedIps,proto3" json:"allowlisted_ips,omitempty"`
 	// Optional. The encryption key used to encrypt the Autonomous Database.
 	// Updating this field will add a new entry in the
@@ -1784,8 +2092,19 @@ type AutonomousDatabaseProperties struct {
 	// Output only. An Oracle-managed Google Cloud service account on which
 	// customers can grant roles to access resources in the customer project.
 	ServiceAgentEmail string `protobuf:"bytes,70,opt,name=service_agent_email,json=serviceAgentEmail,proto3" json:"service_agent_email,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Optional. Indicates whether the Autonomous Database has a local (in-region)
+	// standby database. Not applicable to cross-region Data Guard or dedicated
+	// Exadata infrastructure.
+	LocalDataGuardEnabled *bool `protobuf:"varint,71,opt,name=local_data_guard_enabled,json=localDataGuardEnabled,proto3,oneof" json:"local_data_guard_enabled,omitempty"`
+	// Optional. This field indicates the maximum data loss limit for an
+	// Autonomous Database, in seconds.
+	LocalAdgAutoFailoverMaxDataLossLimitDuration *int32 `protobuf:"varint,72,opt,name=local_adg_auto_failover_max_data_loss_limit_duration,json=localAdgAutoFailoverMaxDataLossLimitDuration,proto3,oneof" json:"local_adg_auto_failover_max_data_loss_limit_duration,omitempty"`
+	// Optional. Indicates if the Autonomous Database is a refreshable clone. This
+	// field is used in update flow to connect / disconnect a refreshable clone
+	// from its source database.
+	RefreshableClone *bool `protobuf:"varint,73,opt,name=refreshable_clone,json=refreshableClone,proto3,oneof" json:"refreshable_clone,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AutonomousDatabaseProperties) Reset() {
@@ -2049,6 +2368,7 @@ func (x *AutonomousDatabaseProperties) GetMemoryTableGbs() int32 {
 	return 0
 }
 
+// Deprecated: Marked as deprecated in google/cloud/oracledatabase/v1/autonomous_database.proto.
 func (x *AutonomousDatabaseProperties) GetIsLocalDataGuardEnabled() bool {
 	if x != nil {
 		return x.IsLocalDataGuardEnabled
@@ -2056,6 +2376,7 @@ func (x *AutonomousDatabaseProperties) GetIsLocalDataGuardEnabled() bool {
 	return false
 }
 
+// Deprecated: Marked as deprecated in google/cloud/oracledatabase/v1/autonomous_database.proto.
 func (x *AutonomousDatabaseProperties) GetLocalAdgAutoFailoverMaxDataLossLimit() int32 {
 	if x != nil {
 		return x.LocalAdgAutoFailoverMaxDataLossLimit
@@ -2257,6 +2578,27 @@ func (x *AutonomousDatabaseProperties) GetServiceAgentEmail() string {
 		return x.ServiceAgentEmail
 	}
 	return ""
+}
+
+func (x *AutonomousDatabaseProperties) GetLocalDataGuardEnabled() bool {
+	if x != nil && x.LocalDataGuardEnabled != nil {
+		return *x.LocalDataGuardEnabled
+	}
+	return false
+}
+
+func (x *AutonomousDatabaseProperties) GetLocalAdgAutoFailoverMaxDataLossLimitDuration() int32 {
+	if x != nil && x.LocalAdgAutoFailoverMaxDataLossLimitDuration != nil {
+		return *x.LocalAdgAutoFailoverMaxDataLossLimitDuration
+	}
+	return 0
+}
+
+func (x *AutonomousDatabaseProperties) GetRefreshableClone() bool {
+	if x != nil && x.RefreshableClone != nil {
+		return *x.RefreshableClone
+	}
+	return false
 }
 
 // The history of the encryption keys used to encrypt the Autonomous Database.
@@ -2986,115 +3328,207 @@ func (x *ScheduledOperationDetails) GetStopTime() *timeofday.TimeOfDay {
 	return nil
 }
 
+// An Autonomous Database refreshable clone
+type AutonomousDatabaseRefreshableClone struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. The GCP resource name of the Autonomous Database.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Output only. The Google Cloud region where the refreshable clone exists.
+	Region        string `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AutonomousDatabaseRefreshableClone) Reset() {
+	*x = AutonomousDatabaseRefreshableClone{}
+	mi := &file_google_cloud_oracledatabase_v1_autonomous_database_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AutonomousDatabaseRefreshableClone) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AutonomousDatabaseRefreshableClone) ProtoMessage() {}
+
+func (x *AutonomousDatabaseRefreshableClone) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_autonomous_database_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AutonomousDatabaseRefreshableClone.ProtoReflect.Descriptor instead.
+func (*AutonomousDatabaseRefreshableClone) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *AutonomousDatabaseRefreshableClone) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AutonomousDatabaseRefreshableClone) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
 var File_google_cloud_oracledatabase_v1_autonomous_database_proto protoreflect.FileDescriptor
 
 const file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/oracledatabase/v1/autonomous_database.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x1bgoogle/type/timeofday.proto\"\x8a\n" +
+	"8google/cloud/oracledatabase/v1/autonomous_database.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x1bgoogle/type/timeofday.proto\"\x9a\v\n" +
+	"\x12AutonomousDatabase\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12!\n" +
+	"\bdatabase\x18\x02 \x01(\tB\x05\xe2A\x02\x01\x05R\bdatabase\x12(\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\x05\xe2A\x02\x01\x05R\vdisplayName\x12+\n" +
+	"\x0eentitlement_id\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12,\n" +
+	"\x0eadmin_password\x18\x06 \x01(\tB\x05\xe2A\x02\x01\x05R\radminPassword\x12w\n" +
+	"\x1dadmin_password_secret_version\x18\x12 \x01(\tB4\xe2A\x02\x01\x05\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x1aadminPasswordSecretVersion\x12b\n" +
 	"\n" +
-	"\x12AutonomousDatabase\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x1f\n" +
-	"\bdatabase\x18\x02 \x01(\tB\x03\xe0A\x01R\bdatabase\x12&\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\x03\xe0A\x01R\vdisplayName\x12*\n" +
-	"\x0eentitlement_id\x18\x05 \x01(\tB\x03\xe0A\x03R\rentitlementId\x12*\n" +
-	"\x0eadmin_password\x18\x06 \x01(\tB\x03\xe0A\x01R\radminPassword\x12a\n" +
-	"\n" +
-	"properties\x18\a \x01(\v2<.google.cloud.oracledatabase.v1.AutonomousDatabasePropertiesB\x03\xe0A\x01R\n" +
-	"properties\x12[\n" +
-	"\x06labels\x18\b \x03(\v2>.google.cloud.oracledatabase.v1.AutonomousDatabase.LabelsEntryB\x03\xe0A\x01R\x06labels\x12@\n" +
-	"\anetwork\x18\t \x01(\tB&\xe0A\x01\xfaA \n" +
-	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12\x17\n" +
+	"properties\x18\a \x01(\v2<.google.cloud.oracledatabase.v1.AutonomousDatabasePropertiesB\x04\xe2A\x01\x01R\n" +
+	"properties\x12\\\n" +
+	"\x06labels\x18\b \x03(\v2>.google.cloud.oracledatabase.v1.AutonomousDatabase.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12B\n" +
+	"\anetwork\x18\t \x01(\tB(\xe2A\x02\x01\x05\xfaA \n" +
+	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12\x19\n" +
 	"\x04cidr\x18\n" +
-	" \x01(\tB\x03\xe0A\x01R\x04cidr\x12Q\n" +
-	"\vodb_network\x18\x10 \x01(\tB0\xe0A\x01\xfaA*\n" +
+	" \x01(\tB\x05\xe2A\x02\x01\x05R\x04cidr\x12S\n" +
+	"\vodb_network\x18\x10 \x01(\tB2\xe2A\x02\x01\x05\xfaA*\n" +
 	"(oracledatabase.googleapis.com/OdbNetworkR\n" +
-	"odbNetwork\x12N\n" +
+	"odbNetwork\x12P\n" +
 	"\n" +
-	"odb_subnet\x18\x11 \x01(\tB/\xe0A\x01\xfaA)\n" +
-	"'oracledatabase.googleapis.com/OdbSubnetR\todbSubnet\x12V\n" +
-	"\rsource_config\x18\v \x01(\v2,.google.cloud.oracledatabase.v1.SourceConfigB\x03\xe0A\x01R\fsourceConfig\x12t\n" +
-	"\x19peer_autonomous_databases\x18\f \x03(\tB8\xe0A\x03\xfaA2\n" +
-	"0oracledatabase.googleapis.com/AutonomousDatabaseR\x17peerAutonomousDatabases\x12@\n" +
-	"\vcreate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12|\n" +
-	"%disaster_recovery_supported_locations\x18\x0f \x03(\tB)\xe0A\x03\xfaA#\n" +
+	"odb_subnet\x18\x11 \x01(\tB1\xe2A\x02\x01\x05\xfaA)\n" +
+	"'oracledatabase.googleapis.com/OdbSubnetR\todbSubnet\x12X\n" +
+	"\rsource_config\x18\v \x01(\v2,.google.cloud.oracledatabase.v1.SourceConfigB\x05\xe2A\x02\x01\x05R\fsourceConfig\x12u\n" +
+	"\x19peer_autonomous_databases\x18\f \x03(\tB9\xe2A\x01\x03\xfaA2\n" +
+	"0oracledatabase.googleapis.com/AutonomousDatabaseR\x17peerAutonomousDatabases\x12A\n" +
+	"\vcreate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12}\n" +
+	"%disaster_recovery_supported_locations\x18\x0f \x03(\tB*\xe2A\x01\x03\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\"disasterRecoverySupportedLocations\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xb2\x01\xeaA\xae\x01\n" +
-	"0oracledatabase.googleapis.com/AutonomousDatabase\x12Qprojects/{project}/locations/{location}/autonomousDatabases/{autonomous_database}*\x13autonomousDatabases2\x12autonomousDatabase\"\xd1\x01\n" +
-	"\fSourceConfig\x12i\n" +
-	"\x13autonomous_database\x18\x01 \x01(\tB8\xe0A\x01\xfaA2\n" +
-	"0oracledatabase.googleapis.com/AutonomousDatabaseR\x12autonomousDatabase\x12V\n" +
-	"%automatic_backups_replication_enabled\x18\x02 \x01(\bB\x03\xe0A\x01R\"automaticBackupsReplicationEnabled\"\xa01\n" +
-	"\x1cAutonomousDatabaseProperties\x12\x17\n" +
-	"\x04ocid\x18\x01 \x01(\tB\x03\xe0A\x03R\x04ocid\x12(\n" +
-	"\rcompute_count\x18\x02 \x01(\x02B\x03\xe0A\x01R\fcomputeCount\x12)\n" +
-	"\x0ecpu_core_count\x18\x03 \x01(\x05B\x03\xe0A\x01R\fcpuCoreCount\x124\n" +
-	"\x14data_storage_size_tb\x18\x04 \x01(\x05B\x03\xe0A\x01R\x11dataStorageSizeTb\x124\n" +
-	"\x14data_storage_size_gb\x18? \x01(\x05B\x03\xe0A\x01R\x11dataStorageSizeGb\x12P\n" +
-	"\vdb_workload\x18\x05 \x01(\x0e2*.google.cloud.oracledatabase.v1.DBWorkloadB\x03\xe0A\x02R\n" +
-	"dbWorkload\x12p\n" +
+	"0oracledatabase.googleapis.com/AutonomousDatabase\x12Qprojects/{project}/locations/{location}/autonomousDatabases/{autonomous_database}*\x13autonomousDatabases2\x12autonomousDatabase\"\xda\n" +
 	"\n" +
-	"db_edition\x18\x06 \x01(\x0e2L.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseEditionB\x03\xe0A\x01R\tdbEdition\x12(\n" +
-	"\rcharacter_set\x18\b \x01(\tB\x03\xe0A\x01R\fcharacterSet\x12+\n" +
-	"\x0fn_character_set\x18\t \x01(\tB\x03\xe0A\x01R\rnCharacterSet\x123\n" +
+	"\fSourceConfig\x12j\n" +
+	"\x13autonomous_database\x18\x01 \x01(\tB9\xe2A\x01\x01\xfaA2\n" +
+	"0oracledatabase.googleapis.com/AutonomousDatabaseR\x12autonomousDatabase\x12W\n" +
+	"%automatic_backups_replication_enabled\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\"automaticBackupsReplicationEnabled\x12^\n" +
+	"\vsource_type\x18\x03 \x01(\x0e27.google.cloud.oracledatabase.v1.SourceConfig.SourceTypeB\x04\xe2A\x01\x01R\n" +
+	"sourceType\x12[\n" +
+	"\n" +
+	"clone_type\x18\x04 \x01(\x0e26.google.cloud.oracledatabase.v1.SourceConfig.CloneTypeB\x04\xe2A\x01\x01R\tcloneType\x12m\n" +
+	"\x10refreshable_mode\x18\x05 \x01(\x0e2<.google.cloud.oracledatabase.v1.SourceConfig.RefreshableModeB\x04\xe2A\x01\x01R\x0frefreshableMode\x12I\n" +
+	"\x1eauto_refresh_frequency_seconds\x18\x06 \x01(\x05B\x04\xe2A\x01\x01R\x1bautoRefreshFrequencySeconds\x12M\n" +
+	"\x1eauto_refresh_point_lag_seconds\x18\a \x01(\x05B\x04\xe2A\x01\x01H\x00R\x1aautoRefreshPointLagSeconds\x88\x01\x01\x12W\n" +
+	"\x17auto_refresh_start_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\x14autoRefreshStartTime\x12}\n" +
+	"\x1aautonomous_database_backup\x18\t \x01(\tB?\xe2A\x01\x01\xfaA8\n" +
+	"6oracledatabase.googleapis.com/AutonomousDatabaseBackupR\x18autonomousDatabaseBackup\x12A\n" +
+	"\vbackup_time\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\n" +
+	"backupTime\x12C\n" +
+	"\x1buse_latest_available_backup\x18\v \x01(\bB\x04\xe2A\x01\x01R\x18useLatestAvailableBackup\"N\n" +
+	"\x0fRefreshableMode\x12 \n" +
+	"\x1cREFRESHABLE_MODE_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tAUTOMATIC\x10\x01\x12\n" +
+	"\n" +
+	"\x06MANUAL\x10\x02\"\xaa\x01\n" +
+	"\n" +
+	"SourceType\x12\x1b\n" +
+	"\x17SOURCE_TYPE_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eCLONE_DATABASE\x10\x01\x12\"\n" +
+	"\x1eCROSS_REGION_DISASTER_RECOVERY\x10\x02\x12\x18\n" +
+	"\x14CLONE_TO_REFRESHABLE\x10\x03\x12\x12\n" +
+	"\x0eBACKUP_FROM_ID\x10\x04\x12\x19\n" +
+	"\x15BACKUP_FROM_TIMESTAMP\x10\x05\"?\n" +
+	"\tCloneType\x12\x1a\n" +
+	"\x16CLONE_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
+	"\x04FULL\x10\x01\x12\f\n" +
+	"\bMETADATA\x10\x02B!\n" +
+	"\x1f_auto_refresh_point_lag_seconds\"\xeb4\n" +
+	"\x1cAutonomousDatabaseProperties\x12\x18\n" +
+	"\x04ocid\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04ocid\x12*\n" +
+	"\rcompute_count\x18\x02 \x01(\x02B\x05\xe2A\x02\x01\x05R\fcomputeCount\x12+\n" +
+	"\x0ecpu_core_count\x18\x03 \x01(\x05B\x05\xe2A\x02\x01\x05R\fcpuCoreCount\x126\n" +
+	"\x14data_storage_size_tb\x18\x04 \x01(\x05B\x05\xe2A\x02\x01\x05R\x11dataStorageSizeTb\x126\n" +
+	"\x14data_storage_size_gb\x18? \x01(\x05B\x05\xe2A\x02\x01\x05R\x11dataStorageSizeGb\x12R\n" +
+	"\vdb_workload\x18\x05 \x01(\x0e2*.google.cloud.oracledatabase.v1.DBWorkloadB\x05\xe2A\x02\x02\x05R\n" +
+	"dbWorkload\x12r\n" +
+	"\n" +
+	"db_edition\x18\x06 \x01(\x0e2L.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseEditionB\x05\xe2A\x02\x01\x05R\tdbEdition\x12*\n" +
+	"\rcharacter_set\x18\b \x01(\tB\x05\xe2A\x02\x01\x05R\fcharacterSet\x12-\n" +
+	"\x0fn_character_set\x18\t \x01(\tB\x05\xe2A\x02\x01\x05R\rnCharacterSet\x125\n" +
 	"\x13private_endpoint_ip\x18\n" +
-	" \x01(\tB\x03\xe0A\x01R\x11privateEndpointIp\x129\n" +
-	"\x16private_endpoint_label\x18\v \x01(\tB\x03\xe0A\x01R\x14privateEndpointLabel\x12\"\n" +
+	" \x01(\tB\x05\xe2A\x02\x01\x05R\x11privateEndpointIp\x12;\n" +
+	"\x16private_endpoint_label\x18\v \x01(\tB\x05\xe2A\x02\x01\x05R\x14privateEndpointLabel\x12$\n" +
 	"\n" +
-	"db_version\x18\f \x01(\tB\x03\xe0A\x01R\tdbVersion\x12:\n" +
-	"\x17is_auto_scaling_enabled\x18\x0e \x01(\bB\x03\xe0A\x01R\x14isAutoScalingEnabled\x12I\n" +
-	"\x1fis_storage_auto_scaling_enabled\x18\x0f \x01(\bB\x03\xe0A\x01R\x1bisStorageAutoScalingEnabled\x12p\n" +
-	"\flicense_type\x18\x10 \x01(\x0e2H.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LicenseTypeB\x03\xe0A\x02R\vlicenseType\x12a\n" +
-	"\x11customer_contacts\x18\x11 \x03(\v2/.google.cloud.oracledatabase.v1.CustomerContactB\x03\xe0A\x01R\x10customerContacts\x12 \n" +
-	"\tsecret_id\x18\x12 \x01(\tB\x03\xe0A\x01R\bsecretId\x12\x1e\n" +
-	"\bvault_id\x18\x13 \x01(\tB\x03\xe0A\x01R\avaultId\x12\x95\x01\n" +
-	"\x19maintenance_schedule_type\x18\x14 \x01(\x0e2T.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.MaintenanceScheduleTypeB\x03\xe0A\x01R\x17maintenanceScheduleType\x12=\n" +
-	"\x18mtls_connection_required\x18\" \x01(\bB\x03\xe0A\x01R\x16mtlsConnectionRequired\x12D\n" +
-	"\x1cbackup_retention_period_days\x189 \x01(\x05B\x03\xe0A\x01R\x19backupRetentionPeriodDays\x12J\n" +
-	" actual_used_data_storage_size_tb\x18\x15 \x01(\x01B\x03\xe0A\x03R\x1bactualUsedDataStorageSizeTb\x12>\n" +
-	"\x19allocated_storage_size_tb\x18\x16 \x01(\x01B\x03\xe0A\x03R\x16allocatedStorageSizeTb\x12^\n" +
-	"\fapex_details\x18\x17 \x01(\v26.google.cloud.oracledatabase.v1.AutonomousDatabaseApexB\x03\xe0A\x03R\vapexDetails\x12P\n" +
-	" are_primary_allowlisted_ips_used\x18\x18 \x01(\bB\x03\xe0A\x03H\x00R\x1carePrimaryAllowlistedIpsUsed\x88\x01\x01\x120\n" +
-	"\x11lifecycle_details\x18\x19 \x01(\tB\x03\xe0A\x03R\x10lifecycleDetails\x12@\n" +
-	"\x05state\x18\x1a \x01(\x0e2%.google.cloud.oracledatabase.v1.StateB\x03\xe0A\x03R\x05state\x12L\n" +
-	" autonomous_container_database_id\x18\x1b \x01(\tB\x03\xe0A\x03R\x1dautonomousContainerDatabaseId\x12A\n" +
-	"\x1aavailable_upgrade_versions\x18\x1c \x03(\tB\x03\xe0A\x03R\x18availableUpgradeVersions\x12w\n" +
-	"\x12connection_strings\x18\x1d \x01(\v2C.google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStringsB\x03\xe0A\x03R\x11connectionStrings\x12n\n" +
-	"\x0fconnection_urls\x18\x1e \x01(\v2@.google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionUrlsB\x03\xe0A\x03R\x0econnectionUrls\x12a\n" +
-	"\x1dfailed_data_recovery_duration\x18\x1f \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x03R\x1afailedDataRecoveryDuration\x12-\n" +
-	"\x10memory_table_gbs\x18  \x01(\x05B\x03\xe0A\x03R\x0ememoryTableGbs\x12A\n" +
-	"\x1bis_local_data_guard_enabled\x18! \x01(\bB\x03\xe0A\x03R\x17isLocalDataGuardEnabled\x12^\n" +
-	"+local_adg_auto_failover_max_data_loss_limit\x18# \x01(\x05B\x03\xe0A\x03R$localAdgAutoFailoverMaxDataLossLimit\x12o\n" +
-	"\x10local_standby_db\x18$ \x01(\v2@.google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummaryB\x03\xe0A\x03R\x0elocalStandbyDb\x12N\n" +
-	"\"memory_per_oracle_compute_unit_gbs\x18% \x01(\x05B\x03\xe0A\x03R\x1dmemoryPerOracleComputeUnitGbs\x12\x9c\x01\n" +
-	"\x1clocal_disaster_recovery_type\x18& \x01(\x0e2V.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LocalDisasterRecoveryTypeB\x03\xe0A\x03R\x19localDisasterRecoveryType\x12w\n" +
-	"\x0fdata_safe_state\x18' \x01(\x0e2J.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DataSafeStateB\x03\xe0A\x03R\rdataSafeState\x12\x95\x01\n" +
-	"\x19database_management_state\x18( \x01(\x0e2T.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseManagementStateB\x03\xe0A\x03R\x17databaseManagementState\x12g\n" +
-	"\topen_mode\x18) \x01(\x0e2E.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.OpenModeB\x03\xe0A\x03R\bopenMode\x12x\n" +
-	"\x19operations_insights_state\x18* \x01(\x0e27.google.cloud.oracledatabase.v1.OperationsInsightsStateB\x03\xe0A\x03R\x17operationsInsightsState\x12#\n" +
-	"\vpeer_db_ids\x18+ \x03(\tB\x03\xe0A\x03R\tpeerDbIds\x12|\n" +
-	"\x10permission_level\x18, \x01(\x0e2L.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.PermissionLevelB\x03\xe0A\x03R\x0fpermissionLevel\x12.\n" +
-	"\x10private_endpoint\x18- \x01(\tB\x03\xe0A\x03R\x0fprivateEndpoint\x12|\n" +
-	"\x10refreshable_mode\x18. \x01(\x0e2L.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableModeB\x03\xe0A\x03R\x0frefreshableMode\x12\x7f\n" +
-	"\x11refreshable_state\x18/ \x01(\x0e2M.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableStateB\x03\xe0A\x03R\x10refreshableState\x12Z\n" +
-	"\x04role\x180 \x01(\x0e2A.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RoleB\x03\xe0A\x03R\x04role\x12~\n" +
-	"\x1bscheduled_operation_details\x18@ \x03(\v29.google.cloud.oracledatabase.v1.ScheduledOperationDetailsB\x03\xe0A\x03R\x19scheduledOperationDetails\x126\n" +
-	"\x15sql_web_developer_url\x182 \x01(\tB\x03\xe0A\x03R\x12sqlWebDeveloperUrl\x12;\n" +
-	"\x17supported_clone_regions\x183 \x03(\tB\x03\xe0A\x03R\x15supportedCloneRegions\x12?\n" +
-	"\x1aused_data_storage_size_tbs\x185 \x01(\x05B\x03\xe0A\x03R\x16usedDataStorageSizeTbs\x12\x1c\n" +
-	"\aoci_url\x186 \x01(\tB\x03\xe0A\x03R\x06ociUrl\x12N\n" +
-	"\"total_auto_backup_storage_size_gbs\x18; \x01(\x02B\x03\xe0A\x03R\x1dtotalAutoBackupStorageSizeGbs\x12[\n" +
-	"\x1anext_long_term_backup_time\x18< \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x16nextLongTermBackupTime\x12_\n" +
-	"\x1cdata_guard_role_changed_time\x18= \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x18dataGuardRoleChangedTime\x12m\n" +
-	"#disaster_recovery_role_changed_time\x18> \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x1fdisasterRecoveryRoleChangedTime\x12U\n" +
-	"\x16maintenance_begin_time\x18A \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x14maintenanceBeginTime\x12Q\n" +
-	"\x14maintenance_end_time\x18B \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x12maintenanceEndTime\x12,\n" +
-	"\x0fallowlisted_ips\x18C \x03(\tB\x03\xe0A\x01R\x0eallowlistedIps\x12Y\n" +
-	"\x0eencryption_key\x18D \x01(\v2-.google.cloud.oracledatabase.v1.EncryptionKeyB\x03\xe0A\x01R\rencryptionKey\x12\x83\x01\n" +
-	"\x1eencryption_key_history_entries\x18E \x03(\v29.google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntryB\x03\xe0A\x03R\x1bencryptionKeyHistoryEntries\x123\n" +
-	"\x13service_agent_email\x18F \x01(\tB\x03\xe0A\x03R\x11serviceAgentEmail\"a\n" +
+	"db_version\x18\f \x01(\tB\x05\xe2A\x02\x01\x05R\tdbVersion\x12<\n" +
+	"\x17is_auto_scaling_enabled\x18\x0e \x01(\bB\x05\xe2A\x02\x01\x05R\x14isAutoScalingEnabled\x12K\n" +
+	"\x1fis_storage_auto_scaling_enabled\x18\x0f \x01(\bB\x05\xe2A\x02\x01\x05R\x1bisStorageAutoScalingEnabled\x12r\n" +
+	"\flicense_type\x18\x10 \x01(\x0e2H.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LicenseTypeB\x05\xe2A\x02\x02\x05R\vlicenseType\x12c\n" +
+	"\x11customer_contacts\x18\x11 \x03(\v2/.google.cloud.oracledatabase.v1.CustomerContactB\x05\xe2A\x02\x01\x05R\x10customerContacts\x12\"\n" +
+	"\tsecret_id\x18\x12 \x01(\tB\x05\xe2A\x02\x01\x05R\bsecretId\x12 \n" +
+	"\bvault_id\x18\x13 \x01(\tB\x05\xe2A\x02\x01\x05R\avaultId\x12\x97\x01\n" +
+	"\x19maintenance_schedule_type\x18\x14 \x01(\x0e2T.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.MaintenanceScheduleTypeB\x05\xe2A\x02\x01\x05R\x17maintenanceScheduleType\x12?\n" +
+	"\x18mtls_connection_required\x18\" \x01(\bB\x05\xe2A\x02\x01\x05R\x16mtlsConnectionRequired\x12F\n" +
+	"\x1cbackup_retention_period_days\x189 \x01(\x05B\x05\xe2A\x02\x01\x05R\x19backupRetentionPeriodDays\x12K\n" +
+	" actual_used_data_storage_size_tb\x18\x15 \x01(\x01B\x04\xe2A\x01\x03R\x1bactualUsedDataStorageSizeTb\x12?\n" +
+	"\x19allocated_storage_size_tb\x18\x16 \x01(\x01B\x04\xe2A\x01\x03R\x16allocatedStorageSizeTb\x12_\n" +
+	"\fapex_details\x18\x17 \x01(\v26.google.cloud.oracledatabase.v1.AutonomousDatabaseApexB\x04\xe2A\x01\x03R\vapexDetails\x12Q\n" +
+	" are_primary_allowlisted_ips_used\x18\x18 \x01(\bB\x04\xe2A\x01\x03H\x00R\x1carePrimaryAllowlistedIpsUsed\x88\x01\x01\x121\n" +
+	"\x11lifecycle_details\x18\x19 \x01(\tB\x04\xe2A\x01\x03R\x10lifecycleDetails\x12A\n" +
+	"\x05state\x18\x1a \x01(\x0e2%.google.cloud.oracledatabase.v1.StateB\x04\xe2A\x01\x03R\x05state\x12M\n" +
+	" autonomous_container_database_id\x18\x1b \x01(\tB\x04\xe2A\x01\x03R\x1dautonomousContainerDatabaseId\x12B\n" +
+	"\x1aavailable_upgrade_versions\x18\x1c \x03(\tB\x04\xe2A\x01\x03R\x18availableUpgradeVersions\x12x\n" +
+	"\x12connection_strings\x18\x1d \x01(\v2C.google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStringsB\x04\xe2A\x01\x03R\x11connectionStrings\x12o\n" +
+	"\x0fconnection_urls\x18\x1e \x01(\v2@.google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionUrlsB\x04\xe2A\x01\x03R\x0econnectionUrls\x12b\n" +
+	"\x1dfailed_data_recovery_duration\x18\x1f \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x03R\x1afailedDataRecoveryDuration\x12.\n" +
+	"\x10memory_table_gbs\x18  \x01(\x05B\x04\xe2A\x01\x03R\x0ememoryTableGbs\x12D\n" +
+	"\x1bis_local_data_guard_enabled\x18! \x01(\bB\x06\xe2A\x01\x03\x18\x01R\x17isLocalDataGuardEnabled\x12a\n" +
+	"+local_adg_auto_failover_max_data_loss_limit\x18# \x01(\x05B\x06\xe2A\x01\x03\x18\x01R$localAdgAutoFailoverMaxDataLossLimit\x12p\n" +
+	"\x10local_standby_db\x18$ \x01(\v2@.google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummaryB\x04\xe2A\x01\x03R\x0elocalStandbyDb\x12O\n" +
+	"\"memory_per_oracle_compute_unit_gbs\x18% \x01(\x05B\x04\xe2A\x01\x03R\x1dmemoryPerOracleComputeUnitGbs\x12\x9d\x01\n" +
+	"\x1clocal_disaster_recovery_type\x18& \x01(\x0e2V.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LocalDisasterRecoveryTypeB\x04\xe2A\x01\x03R\x19localDisasterRecoveryType\x12x\n" +
+	"\x0fdata_safe_state\x18' \x01(\x0e2J.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DataSafeStateB\x04\xe2A\x01\x03R\rdataSafeState\x12\x96\x01\n" +
+	"\x19database_management_state\x18( \x01(\x0e2T.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseManagementStateB\x04\xe2A\x01\x03R\x17databaseManagementState\x12h\n" +
+	"\topen_mode\x18) \x01(\x0e2E.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.OpenModeB\x04\xe2A\x01\x03R\bopenMode\x12y\n" +
+	"\x19operations_insights_state\x18* \x01(\x0e27.google.cloud.oracledatabase.v1.OperationsInsightsStateB\x04\xe2A\x01\x03R\x17operationsInsightsState\x12$\n" +
+	"\vpeer_db_ids\x18+ \x03(\tB\x04\xe2A\x01\x03R\tpeerDbIds\x12}\n" +
+	"\x10permission_level\x18, \x01(\x0e2L.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.PermissionLevelB\x04\xe2A\x01\x03R\x0fpermissionLevel\x12/\n" +
+	"\x10private_endpoint\x18- \x01(\tB\x04\xe2A\x01\x03R\x0fprivateEndpoint\x12}\n" +
+	"\x10refreshable_mode\x18. \x01(\x0e2L.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableModeB\x04\xe2A\x01\x03R\x0frefreshableMode\x12\x80\x01\n" +
+	"\x11refreshable_state\x18/ \x01(\x0e2M.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableStateB\x04\xe2A\x01\x03R\x10refreshableState\x12[\n" +
+	"\x04role\x180 \x01(\x0e2A.google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RoleB\x04\xe2A\x01\x03R\x04role\x12\x7f\n" +
+	"\x1bscheduled_operation_details\x18@ \x03(\v29.google.cloud.oracledatabase.v1.ScheduledOperationDetailsB\x04\xe2A\x01\x03R\x19scheduledOperationDetails\x127\n" +
+	"\x15sql_web_developer_url\x182 \x01(\tB\x04\xe2A\x01\x03R\x12sqlWebDeveloperUrl\x12<\n" +
+	"\x17supported_clone_regions\x183 \x03(\tB\x04\xe2A\x01\x03R\x15supportedCloneRegions\x12@\n" +
+	"\x1aused_data_storage_size_tbs\x185 \x01(\x05B\x04\xe2A\x01\x03R\x16usedDataStorageSizeTbs\x12\x1d\n" +
+	"\aoci_url\x186 \x01(\tB\x04\xe2A\x01\x03R\x06ociUrl\x12O\n" +
+	"\"total_auto_backup_storage_size_gbs\x18; \x01(\x02B\x04\xe2A\x01\x03R\x1dtotalAutoBackupStorageSizeGbs\x12\\\n" +
+	"\x1anext_long_term_backup_time\x18< \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x16nextLongTermBackupTime\x12`\n" +
+	"\x1cdata_guard_role_changed_time\x18= \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x18dataGuardRoleChangedTime\x12n\n" +
+	"#disaster_recovery_role_changed_time\x18> \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x1fdisasterRecoveryRoleChangedTime\x12V\n" +
+	"\x16maintenance_begin_time\x18A \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x14maintenanceBeginTime\x12R\n" +
+	"\x14maintenance_end_time\x18B \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x12maintenanceEndTime\x12.\n" +
+	"\x0fallowlisted_ips\x18C \x03(\tB\x05\xe2A\x02\x01\x05R\x0eallowlistedIps\x12Z\n" +
+	"\x0eencryption_key\x18D \x01(\v2-.google.cloud.oracledatabase.v1.EncryptionKeyB\x04\xe2A\x01\x01R\rencryptionKey\x12\x84\x01\n" +
+	"\x1eencryption_key_history_entries\x18E \x03(\v29.google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntryB\x04\xe2A\x01\x03R\x1bencryptionKeyHistoryEntries\x124\n" +
+	"\x13service_agent_email\x18F \x01(\tB\x04\xe2A\x01\x03R\x11serviceAgentEmail\x12B\n" +
+	"\x18local_data_guard_enabled\x18G \x01(\bB\x04\xe2A\x01\x01H\x01R\x15localDataGuardEnabled\x88\x01\x01\x12u\n" +
+	"4local_adg_auto_failover_max_data_loss_limit_duration\x18H \x01(\x05B\x04\xe2A\x01\x01H\x02R,localAdgAutoFailoverMaxDataLossLimitDuration\x88\x01\x01\x126\n" +
+	"\x11refreshable_clone\x18I \x01(\bB\x04\xe2A\x01\x01H\x03R\x10refreshableClone\x88\x01\x01\"a\n" +
 	"\x0fDatabaseEdition\x12 \n" +
 	"\x1cDATABASE_EDITION_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10STANDARD_EDITION\x10\x01\x12\x16\n" +
@@ -3106,11 +3540,12 @@ const file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDesc = ""
 	"\x17MaintenanceScheduleType\x12)\n" +
 	"%MAINTENANCE_SCHEDULE_TYPE_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05EARLY\x10\x01\x12\v\n" +
-	"\aREGULAR\x10\x02\"d\n" +
+	"\aREGULAR\x10\x02\"w\n" +
 	"\x19LocalDisasterRecoveryType\x12,\n" +
 	"(LOCAL_DISASTER_RECOVERY_TYPE_UNSPECIFIED\x10\x00\x12\a\n" +
 	"\x03ADG\x10\x01\x12\x10\n" +
-	"\fBACKUP_BASED\x10\x02\"\x84\x01\n" +
+	"\fBACKUP_BASED\x10\x02\x12\x11\n" +
+	"\rNOT_AVAILABLE\x10\x03\"\x84\x01\n" +
 	"\rDataSafeState\x12\x1f\n" +
 	"\x1bDATA_SAFE_STATE_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vREGISTERING\x10\x01\x12\x0e\n" +
@@ -3155,41 +3590,44 @@ const file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDesc = ""
 	"\x10DISABLED_STANDBY\x10\x03\x12\x0f\n" +
 	"\vBACKUP_COPY\x10\x04\x12\x14\n" +
 	"\x10SNAPSHOT_STANDBY\x10\x05B#\n" +
-	"!_are_primary_allowlisted_ips_used\"\xc0\x01\n" +
-	"\x19EncryptionKeyHistoryEntry\x12Y\n" +
-	"\x0eencryption_key\x18\x01 \x01(\v2-.google.cloud.oracledatabase.v1.EncryptionKeyB\x03\xe0A\x03R\rencryptionKey\x12H\n" +
-	"\x0factivation_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0eactivationTime\"\xfa\x01\n" +
-	"\rEncryptionKey\x12W\n" +
-	"\bprovider\x18\x01 \x01(\x0e26.google.cloud.oracledatabase.v1.EncryptionKey.ProviderB\x03\xe0A\x01R\bprovider\x12B\n" +
-	"\akms_key\x18\x02 \x01(\tB)\xe0A\x01\xfaA#\n" +
+	"!_are_primary_allowlisted_ips_usedB\x1b\n" +
+	"\x19_local_data_guard_enabledB7\n" +
+	"5_local_adg_auto_failover_max_data_loss_limit_durationB\x14\n" +
+	"\x12_refreshable_clone\"\xc2\x01\n" +
+	"\x19EncryptionKeyHistoryEntry\x12Z\n" +
+	"\x0eencryption_key\x18\x01 \x01(\v2-.google.cloud.oracledatabase.v1.EncryptionKeyB\x04\xe2A\x01\x03R\rencryptionKey\x12I\n" +
+	"\x0factivation_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0eactivationTime\"\xfc\x01\n" +
+	"\rEncryptionKey\x12X\n" +
+	"\bprovider\x18\x01 \x01(\x0e26.google.cloud.oracledatabase.v1.EncryptionKey.ProviderB\x04\xe2A\x01\x01R\bprovider\x12C\n" +
+	"\akms_key\x18\x02 \x01(\tB*\xe2A\x01\x01\xfaA#\n" +
 	"!cloudkms.googleapis.com/CryptoKeyR\x06kmsKey\"L\n" +
 	"\bProvider\x12\x18\n" +
 	"\x14PROVIDER_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eGOOGLE_MANAGED\x10\x01\x12\x12\n" +
-	"\x0eORACLE_MANAGED\x10\x02\"h\n" +
-	"\x16AutonomousDatabaseApex\x12&\n" +
-	"\fapex_version\x18\x01 \x01(\tB\x03\xe0A\x03R\vapexVersion\x12&\n" +
-	"\fords_version\x18\x02 \x01(\tB\x03\xe0A\x03R\vordsVersion\"\xe8\x02\n" +
-	"#AutonomousDatabaseConnectionStrings\x12o\n" +
-	"\x16all_connection_strings\x18\x01 \x01(\v24.google.cloud.oracledatabase.v1.AllConnectionStringsB\x03\xe0A\x03R\x14allConnectionStrings\x12!\n" +
-	"\tdedicated\x18\x02 \x01(\tB\x03\xe0A\x03R\tdedicated\x12\x17\n" +
-	"\x04high\x18\x03 \x01(\tB\x03\xe0A\x03R\x04high\x12\x15\n" +
-	"\x03low\x18\x04 \x01(\tB\x03\xe0A\x03R\x03low\x12\x1b\n" +
-	"\x06medium\x18\x05 \x01(\tB\x03\xe0A\x03R\x06medium\x12`\n" +
-	"\bprofiles\x18\x06 \x03(\v2?.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfileB\x03\xe0A\x03R\bprofiles\"\xa6\n" +
+	"\x0eORACLE_MANAGED\x10\x02\"j\n" +
+	"\x16AutonomousDatabaseApex\x12'\n" +
+	"\fapex_version\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\vapexVersion\x12'\n" +
+	"\fords_version\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vordsVersion\"\xee\x02\n" +
+	"#AutonomousDatabaseConnectionStrings\x12p\n" +
+	"\x16all_connection_strings\x18\x01 \x01(\v24.google.cloud.oracledatabase.v1.AllConnectionStringsB\x04\xe2A\x01\x03R\x14allConnectionStrings\x12\"\n" +
+	"\tdedicated\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\tdedicated\x12\x18\n" +
+	"\x04high\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x04high\x12\x16\n" +
+	"\x03low\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x03low\x12\x1c\n" +
+	"\x06medium\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x06medium\x12a\n" +
+	"\bprofiles\x18\x06 \x03(\v2?.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfileB\x04\xe2A\x01\x03R\bprofiles\"\xaf\n" +
 	"\n" +
-	"\x1fDatabaseConnectionStringProfile\x12y\n" +
-	"\x0econsumer_group\x18\x01 \x01(\x0e2M.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.ConsumerGroupB\x03\xe0A\x03R\rconsumerGroup\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x03R\vdisplayName\x12p\n" +
-	"\vhost_format\x18\x03 \x01(\x0e2J.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.HostFormatB\x03\xe0A\x03R\n" +
-	"hostFormat\x12$\n" +
-	"\vis_regional\x18\x04 \x01(\bB\x03\xe0A\x03R\n" +
-	"isRegional\x12i\n" +
-	"\bprotocol\x18\x05 \x01(\x0e2H.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.ProtocolB\x03\xe0A\x03R\bprotocol\x12s\n" +
-	"\fsession_mode\x18\x06 \x01(\x0e2K.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SessionModeB\x03\xe0A\x03R\vsessionMode\x12v\n" +
-	"\rsyntax_format\x18\a \x01(\x0e2L.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SyntaxFormatB\x03\xe0A\x03R\fsyntaxFormat\x12\x85\x01\n" +
-	"\x12tls_authentication\x18\b \x01(\x0e2Q.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.TLSAuthenticationB\x03\xe0A\x03R\x11tlsAuthentication\x12\x19\n" +
-	"\x05value\x18\t \x01(\tB\x03\xe0A\x03R\x05value\"d\n" +
+	"\x1fDatabaseConnectionStringProfile\x12z\n" +
+	"\x0econsumer_group\x18\x01 \x01(\x0e2M.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.ConsumerGroupB\x04\xe2A\x01\x03R\rconsumerGroup\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12q\n" +
+	"\vhost_format\x18\x03 \x01(\x0e2J.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.HostFormatB\x04\xe2A\x01\x03R\n" +
+	"hostFormat\x12%\n" +
+	"\vis_regional\x18\x04 \x01(\bB\x04\xe2A\x01\x03R\n" +
+	"isRegional\x12j\n" +
+	"\bprotocol\x18\x05 \x01(\x0e2H.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.ProtocolB\x04\xe2A\x01\x03R\bprotocol\x12t\n" +
+	"\fsession_mode\x18\x06 \x01(\x0e2K.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SessionModeB\x04\xe2A\x01\x03R\vsessionMode\x12w\n" +
+	"\rsyntax_format\x18\a \x01(\x0e2L.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SyntaxFormatB\x04\xe2A\x01\x03R\fsyntaxFormat\x12\x86\x01\n" +
+	"\x12tls_authentication\x18\b \x01(\x0e2Q.google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.TLSAuthenticationB\x04\xe2A\x01\x03R\x11tlsAuthentication\x12\x1a\n" +
+	"\x05value\x18\t \x01(\tB\x04\xe2A\x01\x03R\x05value\"d\n" +
 	"\rConsumerGroup\x12\x1e\n" +
 	"\x1aCONSUMER_GROUP_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04HIGH\x10\x01\x12\n" +
@@ -3222,32 +3660,36 @@ const file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDesc = ""
 	"\n" +
 	"\x06SERVER\x10\x01\x12\n" +
 	"\n" +
-	"\x06MUTUAL\x10\x02\"c\n" +
-	"\x14AllConnectionStrings\x12\x17\n" +
-	"\x04high\x18\x01 \x01(\tB\x03\xe0A\x03R\x04high\x12\x15\n" +
-	"\x03low\x18\x02 \x01(\tB\x03\xe0A\x03R\x03low\x12\x1b\n" +
-	"\x06medium\x18\x03 \x01(\tB\x03\xe0A\x03R\x06medium\"\xbe\x03\n" +
-	" AutonomousDatabaseConnectionUrls\x12\x1e\n" +
-	"\bapex_uri\x18\x01 \x01(\tB\x03\xe0A\x03R\aapexUri\x12;\n" +
-	"\x17database_transforms_uri\x18\x02 \x01(\tB\x03\xe0A\x03R\x15databaseTransformsUri\x12-\n" +
-	"\x10graph_studio_uri\x18\x03 \x01(\tB\x03\xe0A\x03R\x0egraphStudioUri\x12F\n" +
-	"\x1dmachine_learning_notebook_uri\x18\x04 \x01(\tB\x03\xe0A\x03R\x1amachineLearningNotebookUri\x12S\n" +
-	"$machine_learning_user_management_uri\x18\x05 \x01(\tB\x03\xe0A\x03R machineLearningUserManagementUri\x12%\n" +
-	"\fmongo_db_uri\x18\x06 \x01(\tB\x03\xe0A\x03R\n" +
-	"mongoDbUri\x12\x1e\n" +
-	"\bords_uri\x18\a \x01(\tB\x03\xe0A\x03R\aordsUri\x12*\n" +
-	"\x0fsql_dev_web_uri\x18\b \x01(\tB\x03\xe0A\x03R\fsqlDevWebUri\"\xb2\x03\n" +
-	" AutonomousDatabaseStandbySummary\x12J\n" +
-	"\x11lag_time_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x03R\x0flagTimeDuration\x120\n" +
-	"\x11lifecycle_details\x18\x02 \x01(\tB\x03\xe0A\x03R\x10lifecycleDetails\x12@\n" +
-	"\x05state\x18\x03 \x01(\x0e2%.google.cloud.oracledatabase.v1.StateB\x03\xe0A\x03R\x05state\x12_\n" +
-	"\x1cdata_guard_role_changed_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x18dataGuardRoleChangedTime\x12m\n" +
-	"#disaster_recovery_role_changed_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x1fdisasterRecoveryRoleChangedTime\"\xce\x01\n" +
-	"\x19ScheduledOperationDetails\x12;\n" +
-	"\vday_of_week\x18\x01 \x01(\x0e2\x16.google.type.DayOfWeekB\x03\xe0A\x03R\tdayOfWeek\x12:\n" +
+	"\x06MUTUAL\x10\x02\"f\n" +
+	"\x14AllConnectionStrings\x12\x18\n" +
+	"\x04high\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04high\x12\x16\n" +
+	"\x03low\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x03low\x12\x1c\n" +
+	"\x06medium\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x06medium\"\xc6\x03\n" +
+	" AutonomousDatabaseConnectionUrls\x12\x1f\n" +
+	"\bapex_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\aapexUri\x12<\n" +
+	"\x17database_transforms_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x15databaseTransformsUri\x12.\n" +
+	"\x10graph_studio_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x0egraphStudioUri\x12G\n" +
+	"\x1dmachine_learning_notebook_uri\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x1amachineLearningNotebookUri\x12T\n" +
+	"$machine_learning_user_management_uri\x18\x05 \x01(\tB\x04\xe2A\x01\x03R machineLearningUserManagementUri\x12&\n" +
+	"\fmongo_db_uri\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"mongoDbUri\x12\x1f\n" +
+	"\bords_uri\x18\a \x01(\tB\x04\xe2A\x01\x03R\aordsUri\x12+\n" +
+	"\x0fsql_dev_web_uri\x18\b \x01(\tB\x04\xe2A\x01\x03R\fsqlDevWebUri\"\xb7\x03\n" +
+	" AutonomousDatabaseStandbySummary\x12K\n" +
+	"\x11lag_time_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x03R\x0flagTimeDuration\x121\n" +
+	"\x11lifecycle_details\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x10lifecycleDetails\x12A\n" +
+	"\x05state\x18\x03 \x01(\x0e2%.google.cloud.oracledatabase.v1.StateB\x04\xe2A\x01\x03R\x05state\x12`\n" +
+	"\x1cdata_guard_role_changed_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x18dataGuardRoleChangedTime\x12n\n" +
+	"#disaster_recovery_role_changed_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x1fdisasterRecoveryRoleChangedTime\"\xd1\x01\n" +
+	"\x19ScheduledOperationDetails\x12<\n" +
+	"\vday_of_week\x18\x01 \x01(\x0e2\x16.google.type.DayOfWeekB\x04\xe2A\x01\x03R\tdayOfWeek\x12;\n" +
 	"\n" +
-	"start_time\x18\x04 \x01(\v2\x16.google.type.TimeOfDayB\x03\xe0A\x03R\tstartTime\x128\n" +
-	"\tstop_time\x18\x05 \x01(\v2\x16.google.type.TimeOfDayB\x03\xe0A\x03R\bstopTime*B\n" +
+	"start_time\x18\x04 \x01(\v2\x16.google.type.TimeOfDayB\x04\xe2A\x01\x03R\tstartTime\x129\n" +
+	"\tstop_time\x18\x05 \x01(\v2\x16.google.type.TimeOfDayB\x04\xe2A\x01\x03R\bstopTime\"\x91\x01\n" +
+	"\"AutonomousDatabaseRefreshableClone\x12M\n" +
+	"\x04name\x18\x01 \x01(\tB9\xe2A\x01\x03\xfaA2\n" +
+	"0oracledatabase.googleapis.com/AutonomousDatabaseR\x04name\x12\x1c\n" +
+	"\x06region\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x06region*B\n" +
 	"\fGenerateType\x12\x1d\n" +
 	"\x19GENERATE_TYPE_UNSPECIFIED\x10\x00\x12\a\n" +
 	"\x03ALL\x10\x01\x12\n" +
@@ -3309,106 +3751,115 @@ func file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDescGZIP()
 	return file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDescData
 }
 
-var file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes = make([]protoimpl.EnumInfo, 22)
-var file_google_cloud_oracledatabase_v1_autonomous_database_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_google_cloud_oracledatabase_v1_autonomous_database_proto_enumTypes = make([]protoimpl.EnumInfo, 25)
+var file_google_cloud_oracledatabase_v1_autonomous_database_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_google_cloud_oracledatabase_v1_autonomous_database_proto_goTypes = []any{
-	(GenerateType)(0),            // 0: google.cloud.oracledatabase.v1.GenerateType
-	(State)(0),                   // 1: google.cloud.oracledatabase.v1.State
-	(OperationsInsightsState)(0), // 2: google.cloud.oracledatabase.v1.OperationsInsightsState
-	(DBWorkload)(0),              // 3: google.cloud.oracledatabase.v1.DBWorkload
-	(AutonomousDatabaseProperties_DatabaseEdition)(0),           // 4: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseEdition
-	(AutonomousDatabaseProperties_LicenseType)(0),               // 5: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LicenseType
-	(AutonomousDatabaseProperties_MaintenanceScheduleType)(0),   // 6: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.MaintenanceScheduleType
-	(AutonomousDatabaseProperties_LocalDisasterRecoveryType)(0), // 7: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LocalDisasterRecoveryType
-	(AutonomousDatabaseProperties_DataSafeState)(0),             // 8: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DataSafeState
-	(AutonomousDatabaseProperties_DatabaseManagementState)(0),   // 9: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseManagementState
-	(AutonomousDatabaseProperties_OpenMode)(0),                  // 10: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.OpenMode
-	(AutonomousDatabaseProperties_PermissionLevel)(0),           // 11: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.PermissionLevel
-	(AutonomousDatabaseProperties_RefreshableMode)(0),           // 12: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableMode
-	(AutonomousDatabaseProperties_RefreshableState)(0),          // 13: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableState
-	(AutonomousDatabaseProperties_Role)(0),                      // 14: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.Role
-	(EncryptionKey_Provider)(0),                                 // 15: google.cloud.oracledatabase.v1.EncryptionKey.Provider
-	(DatabaseConnectionStringProfile_ConsumerGroup)(0),          // 16: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.ConsumerGroup
-	(DatabaseConnectionStringProfile_HostFormat)(0),             // 17: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.HostFormat
-	(DatabaseConnectionStringProfile_Protocol)(0),               // 18: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.Protocol
-	(DatabaseConnectionStringProfile_SessionMode)(0),            // 19: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SessionMode
-	(DatabaseConnectionStringProfile_SyntaxFormat)(0),           // 20: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SyntaxFormat
-	(DatabaseConnectionStringProfile_TLSAuthentication)(0),      // 21: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.TLSAuthentication
-	(*AutonomousDatabase)(nil),                                  // 22: google.cloud.oracledatabase.v1.AutonomousDatabase
-	(*SourceConfig)(nil),                                        // 23: google.cloud.oracledatabase.v1.SourceConfig
-	(*AutonomousDatabaseProperties)(nil),                        // 24: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties
-	(*EncryptionKeyHistoryEntry)(nil),                           // 25: google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntry
-	(*EncryptionKey)(nil),                                       // 26: google.cloud.oracledatabase.v1.EncryptionKey
-	(*AutonomousDatabaseApex)(nil),                              // 27: google.cloud.oracledatabase.v1.AutonomousDatabaseApex
-	(*AutonomousDatabaseConnectionStrings)(nil),                 // 28: google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStrings
-	(*DatabaseConnectionStringProfile)(nil),                     // 29: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile
-	(*AllConnectionStrings)(nil),                                // 30: google.cloud.oracledatabase.v1.AllConnectionStrings
-	(*AutonomousDatabaseConnectionUrls)(nil),                    // 31: google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionUrls
-	(*AutonomousDatabaseStandbySummary)(nil),                    // 32: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary
-	(*ScheduledOperationDetails)(nil),                           // 33: google.cloud.oracledatabase.v1.ScheduledOperationDetails
-	nil,                                                         // 34: google.cloud.oracledatabase.v1.AutonomousDatabase.LabelsEntry
-	(*timestamppb.Timestamp)(nil),                               // 35: google.protobuf.Timestamp
-	(*CustomerContact)(nil),                                     // 36: google.cloud.oracledatabase.v1.CustomerContact
-	(*durationpb.Duration)(nil),                                 // 37: google.protobuf.Duration
-	(dayofweek.DayOfWeek)(0),                                    // 38: google.type.DayOfWeek
-	(*timeofday.TimeOfDay)(nil),                                 // 39: google.type.TimeOfDay
+	(GenerateType)(0),                                           // 0: google.cloud.oracledatabase.v1.GenerateType
+	(State)(0),                                                  // 1: google.cloud.oracledatabase.v1.State
+	(OperationsInsightsState)(0),                                // 2: google.cloud.oracledatabase.v1.OperationsInsightsState
+	(DBWorkload)(0),                                             // 3: google.cloud.oracledatabase.v1.DBWorkload
+	(SourceConfig_RefreshableMode)(0),                           // 4: google.cloud.oracledatabase.v1.SourceConfig.RefreshableMode
+	(SourceConfig_SourceType)(0),                                // 5: google.cloud.oracledatabase.v1.SourceConfig.SourceType
+	(SourceConfig_CloneType)(0),                                 // 6: google.cloud.oracledatabase.v1.SourceConfig.CloneType
+	(AutonomousDatabaseProperties_DatabaseEdition)(0),           // 7: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseEdition
+	(AutonomousDatabaseProperties_LicenseType)(0),               // 8: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LicenseType
+	(AutonomousDatabaseProperties_MaintenanceScheduleType)(0),   // 9: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.MaintenanceScheduleType
+	(AutonomousDatabaseProperties_LocalDisasterRecoveryType)(0), // 10: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LocalDisasterRecoveryType
+	(AutonomousDatabaseProperties_DataSafeState)(0),             // 11: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DataSafeState
+	(AutonomousDatabaseProperties_DatabaseManagementState)(0),   // 12: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseManagementState
+	(AutonomousDatabaseProperties_OpenMode)(0),                  // 13: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.OpenMode
+	(AutonomousDatabaseProperties_PermissionLevel)(0),           // 14: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.PermissionLevel
+	(AutonomousDatabaseProperties_RefreshableMode)(0),           // 15: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableMode
+	(AutonomousDatabaseProperties_RefreshableState)(0),          // 16: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableState
+	(AutonomousDatabaseProperties_Role)(0),                      // 17: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.Role
+	(EncryptionKey_Provider)(0),                                 // 18: google.cloud.oracledatabase.v1.EncryptionKey.Provider
+	(DatabaseConnectionStringProfile_ConsumerGroup)(0),          // 19: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.ConsumerGroup
+	(DatabaseConnectionStringProfile_HostFormat)(0),             // 20: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.HostFormat
+	(DatabaseConnectionStringProfile_Protocol)(0),               // 21: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.Protocol
+	(DatabaseConnectionStringProfile_SessionMode)(0),            // 22: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SessionMode
+	(DatabaseConnectionStringProfile_SyntaxFormat)(0),           // 23: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SyntaxFormat
+	(DatabaseConnectionStringProfile_TLSAuthentication)(0),      // 24: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.TLSAuthentication
+	(*AutonomousDatabase)(nil),                                  // 25: google.cloud.oracledatabase.v1.AutonomousDatabase
+	(*SourceConfig)(nil),                                        // 26: google.cloud.oracledatabase.v1.SourceConfig
+	(*AutonomousDatabaseProperties)(nil),                        // 27: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties
+	(*EncryptionKeyHistoryEntry)(nil),                           // 28: google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntry
+	(*EncryptionKey)(nil),                                       // 29: google.cloud.oracledatabase.v1.EncryptionKey
+	(*AutonomousDatabaseApex)(nil),                              // 30: google.cloud.oracledatabase.v1.AutonomousDatabaseApex
+	(*AutonomousDatabaseConnectionStrings)(nil),                 // 31: google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStrings
+	(*DatabaseConnectionStringProfile)(nil),                     // 32: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile
+	(*AllConnectionStrings)(nil),                                // 33: google.cloud.oracledatabase.v1.AllConnectionStrings
+	(*AutonomousDatabaseConnectionUrls)(nil),                    // 34: google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionUrls
+	(*AutonomousDatabaseStandbySummary)(nil),                    // 35: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary
+	(*ScheduledOperationDetails)(nil),                           // 36: google.cloud.oracledatabase.v1.ScheduledOperationDetails
+	(*AutonomousDatabaseRefreshableClone)(nil),                  // 37: google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClone
+	nil,                           // 38: google.cloud.oracledatabase.v1.AutonomousDatabase.LabelsEntry
+	(*timestamppb.Timestamp)(nil), // 39: google.protobuf.Timestamp
+	(*CustomerContact)(nil),       // 40: google.cloud.oracledatabase.v1.CustomerContact
+	(*durationpb.Duration)(nil),   // 41: google.protobuf.Duration
+	(dayofweek.DayOfWeek)(0),      // 42: google.type.DayOfWeek
+	(*timeofday.TimeOfDay)(nil),   // 43: google.type.TimeOfDay
 }
 var file_google_cloud_oracledatabase_v1_autonomous_database_proto_depIdxs = []int32{
-	24, // 0: google.cloud.oracledatabase.v1.AutonomousDatabase.properties:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties
-	34, // 1: google.cloud.oracledatabase.v1.AutonomousDatabase.labels:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabase.LabelsEntry
-	23, // 2: google.cloud.oracledatabase.v1.AutonomousDatabase.source_config:type_name -> google.cloud.oracledatabase.v1.SourceConfig
-	35, // 3: google.cloud.oracledatabase.v1.AutonomousDatabase.create_time:type_name -> google.protobuf.Timestamp
-	3,  // 4: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.db_workload:type_name -> google.cloud.oracledatabase.v1.DBWorkload
-	4,  // 5: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.db_edition:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseEdition
-	5,  // 6: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.license_type:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LicenseType
-	36, // 7: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.customer_contacts:type_name -> google.cloud.oracledatabase.v1.CustomerContact
-	6,  // 8: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.maintenance_schedule_type:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.MaintenanceScheduleType
-	27, // 9: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.apex_details:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseApex
-	1,  // 10: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.state:type_name -> google.cloud.oracledatabase.v1.State
-	28, // 11: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.connection_strings:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStrings
-	31, // 12: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.connection_urls:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionUrls
-	37, // 13: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.failed_data_recovery_duration:type_name -> google.protobuf.Duration
-	32, // 14: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.local_standby_db:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary
-	7,  // 15: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.local_disaster_recovery_type:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LocalDisasterRecoveryType
-	8,  // 16: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.data_safe_state:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DataSafeState
-	9,  // 17: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.database_management_state:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseManagementState
-	10, // 18: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.open_mode:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.OpenMode
-	2,  // 19: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.operations_insights_state:type_name -> google.cloud.oracledatabase.v1.OperationsInsightsState
-	11, // 20: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.permission_level:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.PermissionLevel
-	12, // 21: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.refreshable_mode:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableMode
-	13, // 22: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.refreshable_state:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableState
-	14, // 23: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.role:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.Role
-	33, // 24: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.scheduled_operation_details:type_name -> google.cloud.oracledatabase.v1.ScheduledOperationDetails
-	35, // 25: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.next_long_term_backup_time:type_name -> google.protobuf.Timestamp
-	35, // 26: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.data_guard_role_changed_time:type_name -> google.protobuf.Timestamp
-	35, // 27: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.disaster_recovery_role_changed_time:type_name -> google.protobuf.Timestamp
-	35, // 28: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.maintenance_begin_time:type_name -> google.protobuf.Timestamp
-	35, // 29: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.maintenance_end_time:type_name -> google.protobuf.Timestamp
-	26, // 30: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.encryption_key:type_name -> google.cloud.oracledatabase.v1.EncryptionKey
-	25, // 31: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.encryption_key_history_entries:type_name -> google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntry
-	26, // 32: google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntry.encryption_key:type_name -> google.cloud.oracledatabase.v1.EncryptionKey
-	35, // 33: google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntry.activation_time:type_name -> google.protobuf.Timestamp
-	15, // 34: google.cloud.oracledatabase.v1.EncryptionKey.provider:type_name -> google.cloud.oracledatabase.v1.EncryptionKey.Provider
-	30, // 35: google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStrings.all_connection_strings:type_name -> google.cloud.oracledatabase.v1.AllConnectionStrings
-	29, // 36: google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStrings.profiles:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile
-	16, // 37: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.consumer_group:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.ConsumerGroup
-	17, // 38: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.host_format:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.HostFormat
-	18, // 39: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.protocol:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.Protocol
-	19, // 40: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.session_mode:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SessionMode
-	20, // 41: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.syntax_format:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SyntaxFormat
-	21, // 42: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.tls_authentication:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.TLSAuthentication
-	37, // 43: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary.lag_time_duration:type_name -> google.protobuf.Duration
-	1,  // 44: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary.state:type_name -> google.cloud.oracledatabase.v1.State
-	35, // 45: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary.data_guard_role_changed_time:type_name -> google.protobuf.Timestamp
-	35, // 46: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary.disaster_recovery_role_changed_time:type_name -> google.protobuf.Timestamp
-	38, // 47: google.cloud.oracledatabase.v1.ScheduledOperationDetails.day_of_week:type_name -> google.type.DayOfWeek
-	39, // 48: google.cloud.oracledatabase.v1.ScheduledOperationDetails.start_time:type_name -> google.type.TimeOfDay
-	39, // 49: google.cloud.oracledatabase.v1.ScheduledOperationDetails.stop_time:type_name -> google.type.TimeOfDay
-	50, // [50:50] is the sub-list for method output_type
-	50, // [50:50] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	27, // 0: google.cloud.oracledatabase.v1.AutonomousDatabase.properties:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties
+	38, // 1: google.cloud.oracledatabase.v1.AutonomousDatabase.labels:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabase.LabelsEntry
+	26, // 2: google.cloud.oracledatabase.v1.AutonomousDatabase.source_config:type_name -> google.cloud.oracledatabase.v1.SourceConfig
+	39, // 3: google.cloud.oracledatabase.v1.AutonomousDatabase.create_time:type_name -> google.protobuf.Timestamp
+	5,  // 4: google.cloud.oracledatabase.v1.SourceConfig.source_type:type_name -> google.cloud.oracledatabase.v1.SourceConfig.SourceType
+	6,  // 5: google.cloud.oracledatabase.v1.SourceConfig.clone_type:type_name -> google.cloud.oracledatabase.v1.SourceConfig.CloneType
+	4,  // 6: google.cloud.oracledatabase.v1.SourceConfig.refreshable_mode:type_name -> google.cloud.oracledatabase.v1.SourceConfig.RefreshableMode
+	39, // 7: google.cloud.oracledatabase.v1.SourceConfig.auto_refresh_start_time:type_name -> google.protobuf.Timestamp
+	39, // 8: google.cloud.oracledatabase.v1.SourceConfig.backup_time:type_name -> google.protobuf.Timestamp
+	3,  // 9: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.db_workload:type_name -> google.cloud.oracledatabase.v1.DBWorkload
+	7,  // 10: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.db_edition:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseEdition
+	8,  // 11: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.license_type:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LicenseType
+	40, // 12: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.customer_contacts:type_name -> google.cloud.oracledatabase.v1.CustomerContact
+	9,  // 13: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.maintenance_schedule_type:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.MaintenanceScheduleType
+	30, // 14: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.apex_details:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseApex
+	1,  // 15: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.state:type_name -> google.cloud.oracledatabase.v1.State
+	31, // 16: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.connection_strings:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStrings
+	34, // 17: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.connection_urls:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionUrls
+	41, // 18: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.failed_data_recovery_duration:type_name -> google.protobuf.Duration
+	35, // 19: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.local_standby_db:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary
+	10, // 20: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.local_disaster_recovery_type:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.LocalDisasterRecoveryType
+	11, // 21: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.data_safe_state:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DataSafeState
+	12, // 22: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.database_management_state:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.DatabaseManagementState
+	13, // 23: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.open_mode:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.OpenMode
+	2,  // 24: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.operations_insights_state:type_name -> google.cloud.oracledatabase.v1.OperationsInsightsState
+	14, // 25: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.permission_level:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.PermissionLevel
+	15, // 26: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.refreshable_mode:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableMode
+	16, // 27: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.refreshable_state:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.RefreshableState
+	17, // 28: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.role:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.Role
+	36, // 29: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.scheduled_operation_details:type_name -> google.cloud.oracledatabase.v1.ScheduledOperationDetails
+	39, // 30: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.next_long_term_backup_time:type_name -> google.protobuf.Timestamp
+	39, // 31: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.data_guard_role_changed_time:type_name -> google.protobuf.Timestamp
+	39, // 32: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.disaster_recovery_role_changed_time:type_name -> google.protobuf.Timestamp
+	39, // 33: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.maintenance_begin_time:type_name -> google.protobuf.Timestamp
+	39, // 34: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.maintenance_end_time:type_name -> google.protobuf.Timestamp
+	29, // 35: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.encryption_key:type_name -> google.cloud.oracledatabase.v1.EncryptionKey
+	28, // 36: google.cloud.oracledatabase.v1.AutonomousDatabaseProperties.encryption_key_history_entries:type_name -> google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntry
+	29, // 37: google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntry.encryption_key:type_name -> google.cloud.oracledatabase.v1.EncryptionKey
+	39, // 38: google.cloud.oracledatabase.v1.EncryptionKeyHistoryEntry.activation_time:type_name -> google.protobuf.Timestamp
+	18, // 39: google.cloud.oracledatabase.v1.EncryptionKey.provider:type_name -> google.cloud.oracledatabase.v1.EncryptionKey.Provider
+	33, // 40: google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStrings.all_connection_strings:type_name -> google.cloud.oracledatabase.v1.AllConnectionStrings
+	32, // 41: google.cloud.oracledatabase.v1.AutonomousDatabaseConnectionStrings.profiles:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile
+	19, // 42: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.consumer_group:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.ConsumerGroup
+	20, // 43: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.host_format:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.HostFormat
+	21, // 44: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.protocol:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.Protocol
+	22, // 45: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.session_mode:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SessionMode
+	23, // 46: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.syntax_format:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.SyntaxFormat
+	24, // 47: google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.tls_authentication:type_name -> google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.TLSAuthentication
+	41, // 48: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary.lag_time_duration:type_name -> google.protobuf.Duration
+	1,  // 49: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary.state:type_name -> google.cloud.oracledatabase.v1.State
+	39, // 50: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary.data_guard_role_changed_time:type_name -> google.protobuf.Timestamp
+	39, // 51: google.cloud.oracledatabase.v1.AutonomousDatabaseStandbySummary.disaster_recovery_role_changed_time:type_name -> google.protobuf.Timestamp
+	42, // 52: google.cloud.oracledatabase.v1.ScheduledOperationDetails.day_of_week:type_name -> google.type.DayOfWeek
+	43, // 53: google.cloud.oracledatabase.v1.ScheduledOperationDetails.start_time:type_name -> google.type.TimeOfDay
+	43, // 54: google.cloud.oracledatabase.v1.ScheduledOperationDetails.stop_time:type_name -> google.type.TimeOfDay
+	55, // [55:55] is the sub-list for method output_type
+	55, // [55:55] is the sub-list for method input_type
+	55, // [55:55] is the sub-list for extension type_name
+	55, // [55:55] is the sub-list for extension extendee
+	0,  // [0:55] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_autonomous_database_proto_init() }
@@ -3417,14 +3868,15 @@ func file_google_cloud_oracledatabase_v1_autonomous_database_proto_init() {
 		return
 	}
 	file_google_cloud_oracledatabase_v1_common_proto_init()
+	file_google_cloud_oracledatabase_v1_autonomous_database_proto_msgTypes[1].OneofWrappers = []any{}
 	file_google_cloud_oracledatabase_v1_autonomous_database_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDesc)),
-			NumEnums:      22,
-			NumMessages:   13,
+			NumEnums:      25,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

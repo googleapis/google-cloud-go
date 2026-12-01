@@ -783,6 +783,344 @@
         }
       }
     },
+    "FeedsService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "FeedsClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "CreateFeed": {
+              "methods": [
+                "CreateFeed"
+              ]
+            },
+            "DeleteFeed": {
+              "methods": [
+                "DeleteFeed"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "DisableFeed": {
+              "methods": [
+                "DisableFeed"
+              ]
+            },
+            "EnableFeed": {
+              "methods": [
+                "EnableFeed"
+              ]
+            },
+            "FetchServiceAccountForCustomer": {
+              "methods": [
+                "FetchServiceAccountForCustomer"
+              ]
+            },
+            "GenerateSecret": {
+              "methods": [
+                "GenerateSecret"
+              ]
+            },
+            "GetFeed": {
+              "methods": [
+                "GetFeed"
+              ]
+            },
+            "GetFeedPack": {
+              "methods": [
+                "GetFeedPack"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ImportPushLogs": {
+              "methods": [
+                "ImportPushLogs"
+              ]
+            },
+            "ListFeedPacks": {
+              "methods": [
+                "ListFeedPacks"
+              ]
+            },
+            "ListFeedSourceTypeSchemas": {
+              "methods": [
+                "ListFeedSourceTypeSchemas"
+              ]
+            },
+            "ListFeeds": {
+              "methods": [
+                "ListFeeds"
+              ]
+            },
+            "ListLogTypeSchemas": {
+              "methods": [
+                "ListLogTypeSchemas"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "UpdateFeed": {
+              "methods": [
+                "UpdateFeed"
+              ]
+            }
+          }
+        },
+        "rest": {
+          "libraryClient": "FeedsClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "CreateFeed": {
+              "methods": [
+                "CreateFeed"
+              ]
+            },
+            "DeleteFeed": {
+              "methods": [
+                "DeleteFeed"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "DisableFeed": {
+              "methods": [
+                "DisableFeed"
+              ]
+            },
+            "EnableFeed": {
+              "methods": [
+                "EnableFeed"
+              ]
+            },
+            "FetchServiceAccountForCustomer": {
+              "methods": [
+                "FetchServiceAccountForCustomer"
+              ]
+            },
+            "GenerateSecret": {
+              "methods": [
+                "GenerateSecret"
+              ]
+            },
+            "GetFeed": {
+              "methods": [
+                "GetFeed"
+              ]
+            },
+            "GetFeedPack": {
+              "methods": [
+                "GetFeedPack"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ImportPushLogs": {
+              "methods": [
+                "ImportPushLogs"
+              ]
+            },
+            "ListFeedPacks": {
+              "methods": [
+                "ListFeedPacks"
+              ]
+            },
+            "ListFeedSourceTypeSchemas": {
+              "methods": [
+                "ListFeedSourceTypeSchemas"
+              ]
+            },
+            "ListFeeds": {
+              "methods": [
+                "ListFeeds"
+              ]
+            },
+            "ListLogTypeSchemas": {
+              "methods": [
+                "ListLogTypeSchemas"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "UpdateFeed": {
+              "methods": [
+                "UpdateFeed"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "FindingsRefinementService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "FindingsRefinementClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "ComputeAllFindingsRefinementActivities": {
+              "methods": [
+                "ComputeAllFindingsRefinementActivities"
+              ]
+            },
+            "ComputeFindingsRefinementActivity": {
+              "methods": [
+                "ComputeFindingsRefinementActivity"
+              ]
+            },
+            "CreateFindingsRefinement": {
+              "methods": [
+                "CreateFindingsRefinement"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetFindingsRefinement": {
+              "methods": [
+                "GetFindingsRefinement"
+              ]
+            },
+            "GetFindingsRefinementDeployment": {
+              "methods": [
+                "GetFindingsRefinementDeployment"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListAllFindingsRefinementDeployments": {
+              "methods": [
+                "ListAllFindingsRefinementDeployments"
+              ]
+            },
+            "ListFindingsRefinements": {
+              "methods": [
+                "ListFindingsRefinements"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "UpdateFindingsRefinement": {
+              "methods": [
+                "UpdateFindingsRefinement"
+              ]
+            },
+            "UpdateFindingsRefinementDeployment": {
+              "methods": [
+                "UpdateFindingsRefinementDeployment"
+              ]
+            }
+          }
+        },
+        "rest": {
+          "libraryClient": "FindingsRefinementClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "ComputeAllFindingsRefinementActivities": {
+              "methods": [
+                "ComputeAllFindingsRefinementActivities"
+              ]
+            },
+            "ComputeFindingsRefinementActivity": {
+              "methods": [
+                "ComputeFindingsRefinementActivity"
+              ]
+            },
+            "CreateFindingsRefinement": {
+              "methods": [
+                "CreateFindingsRefinement"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetFindingsRefinement": {
+              "methods": [
+                "GetFindingsRefinement"
+              ]
+            },
+            "GetFindingsRefinementDeployment": {
+              "methods": [
+                "GetFindingsRefinementDeployment"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListAllFindingsRefinementDeployments": {
+              "methods": [
+                "ListAllFindingsRefinementDeployments"
+              ]
+            },
+            "ListFindingsRefinements": {
+              "methods": [
+                "ListFindingsRefinements"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "UpdateFindingsRefinement": {
+              "methods": [
+                "UpdateFindingsRefinement"
+              ]
+            },
+            "UpdateFindingsRefinementDeployment": {
+              "methods": [
+                "UpdateFindingsRefinementDeployment"
+              ]
+            }
+          }
+        }
+      }
+    },
     "InstanceService": {
       "clients": {
         "grpc": {
@@ -1065,6 +1403,11 @@
               "methods": [
                 "UpdateReferenceList"
               ]
+            },
+            "VerifyReferenceList": {
+              "methods": [
+                "VerifyReferenceList"
+              ]
             }
           }
         },
@@ -1109,6 +1452,75 @@
             "UpdateReferenceList": {
               "methods": [
                 "UpdateReferenceList"
+              ]
+            },
+            "VerifyReferenceList": {
+              "methods": [
+                "VerifyReferenceList"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "RuleExecutionErrorService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "RuleExecutionErrorClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "ListRuleExecutionErrors": {
+              "methods": [
+                "ListRuleExecutionErrors"
+              ]
+            }
+          }
+        },
+        "rest": {
+          "libraryClient": "RuleExecutionErrorClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "ListRuleExecutionErrors": {
+              "methods": [
+                "ListRuleExecutionErrors"
               ]
             }
           }
@@ -1199,6 +1611,11 @@
               "methods": [
                 "UpdateRuleDeployment"
               ]
+            },
+            "VerifyRuleText": {
+              "methods": [
+                "VerifyRuleText"
+              ]
             }
           }
         },
@@ -1283,6 +1700,85 @@
             "UpdateRuleDeployment": {
               "methods": [
                 "UpdateRuleDeployment"
+              ]
+            },
+            "VerifyRuleText": {
+              "methods": [
+                "VerifyRuleText"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "SearchService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "SearchClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "ListSearchedResults": {
+              "methods": [
+                "ListSearchedResults"
+              ]
+            },
+            "Search": {
+              "methods": [
+                "Search"
+              ]
+            }
+          }
+        },
+        "rest": {
+          "libraryClient": "SearchClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "ListSearchedResults": {
+              "methods": [
+                "ListSearchedResults"
+              ]
+            },
+            "Search": {
+              "methods": [
+                "Search"
               ]
             }
           }

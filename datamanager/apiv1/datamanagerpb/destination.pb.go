@@ -121,6 +121,10 @@ const (
 	ProductAccount_GOOGLE_ANALYTICS_PROPERTY ProductAccount_AccountType = 5
 	// Google Ad Manager audience link.
 	ProductAccount_GOOGLE_AD_MANAGER_AUDIENCE_LINK ProductAccount_AccountType = 6
+	// Floodlight configuration.
+	ProductAccount_FLOODLIGHT_CONFIG ProductAccount_AccountType = 7
+	// Google Ad Manager.
+	ProductAccount_GOOGLE_AD_MANAGER ProductAccount_AccountType = 8
 )
 
 // Enum value maps for ProductAccount_AccountType.
@@ -133,6 +137,8 @@ var (
 		4: "DATA_PARTNER",
 		5: "GOOGLE_ANALYTICS_PROPERTY",
 		6: "GOOGLE_AD_MANAGER_AUDIENCE_LINK",
+		7: "FLOODLIGHT_CONFIG",
+		8: "GOOGLE_AD_MANAGER",
 	}
 	ProductAccount_AccountType_value = map[string]int32{
 		"ACCOUNT_TYPE_UNSPECIFIED":        0,
@@ -142,6 +148,8 @@ var (
 		"DATA_PARTNER":                    4,
 		"GOOGLE_ANALYTICS_PROPERTY":       5,
 		"GOOGLE_AD_MANAGER_AUDIENCE_LINK": 6,
+		"FLOODLIGHT_CONFIG":               7,
+		"GOOGLE_AD_MANAGER":               8,
 	}
 )
 
@@ -198,9 +206,12 @@ type Destination struct {
 	LinkedAccount *ProductAccount `protobuf:"bytes,3,opt,name=linked_account,json=linkedAccount,proto3" json:"linked_account,omitempty"`
 	// Required. The account to send the data to or remove the data from.
 	OperatingAccount *ProductAccount `protobuf:"bytes,4,opt,name=operating_account,json=operatingAccount,proto3" json:"operating_account,omitempty"`
-	// Required. The object within the product account to ingest into. For
+	// Optional. The object within the product account to ingest into. For
 	// example, a Google Ads audience ID, a Display & Video 360 audience ID or a
 	// Google Ads conversion action ID.
+	//
+	// This field is optional for Google Ad Manager event ingestion and User
+	// ingestion. Required for all other use cases.
 	ProductDestinationId string `protobuf:"bytes,5,opt,name=product_destination_id,json=productDestinationId,proto3" json:"product_destination_id,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
@@ -282,7 +293,7 @@ type ProductAccount struct {
 	Product Product `protobuf:"varint,1,opt,name=product,proto3,enum=google.ads.datamanager.v1.Product" json:"product,omitempty"`
 	// Required. The ID of the account. For example, your Google Ads account ID.
 	AccountId string `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	// Optional. The type of the account. For example, `GOOGLE_ADS`.
+	// Required. The type of the account. For example, `GOOGLE_ADS`.
 	// Either `account_type` or the deprecated `product` is required.
 	// If both are set, the values must match.
 	AccountType   ProductAccount_AccountType `protobuf:"varint,3,opt,name=account_type,json=accountType,proto3,enum=google.ads.datamanager.v1.ProductAccount_AccountType" json:"account_type,omitempty"`
@@ -346,18 +357,18 @@ var File_google_ads_datamanager_v1_destination_proto protoreflect.FileDescriptor
 
 const file_google_ads_datamanager_v1_destination_proto_rawDesc = "" +
 	"\n" +
-	"+google/ads/datamanager/v1/destination.proto\x12\x19google.ads.datamanager.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xf4\x02\n" +
-	"\vDestination\x12!\n" +
-	"\treference\x18\x01 \x01(\tB\x03\xe0A\x01R\treference\x12S\n" +
-	"\rlogin_account\x18\x02 \x01(\v2).google.ads.datamanager.v1.ProductAccountB\x03\xe0A\x01R\floginAccount\x12U\n" +
-	"\x0elinked_account\x18\x03 \x01(\v2).google.ads.datamanager.v1.ProductAccountB\x03\xe0A\x01R\rlinkedAccount\x12[\n" +
-	"\x11operating_account\x18\x04 \x01(\v2).google.ads.datamanager.v1.ProductAccountB\x03\xe0A\x02R\x10operatingAccount\x129\n" +
-	"\x16product_destination_id\x18\x05 \x01(\tB\x03\xe0A\x02R\x14productDestinationId\"\xa2\x03\n" +
+	"+google/ads/datamanager/v1/destination.proto\x12\x19google.ads.datamanager.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xf9\x02\n" +
+	"\vDestination\x12\"\n" +
+	"\treference\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\treference\x12T\n" +
+	"\rlogin_account\x18\x02 \x01(\v2).google.ads.datamanager.v1.ProductAccountB\x04\xe2A\x01\x01R\floginAccount\x12V\n" +
+	"\x0elinked_account\x18\x03 \x01(\v2).google.ads.datamanager.v1.ProductAccountB\x04\xe2A\x01\x01R\rlinkedAccount\x12\\\n" +
+	"\x11operating_account\x18\x04 \x01(\v2).google.ads.datamanager.v1.ProductAccountB\x04\xe2A\x01\x02R\x10operatingAccount\x12:\n" +
+	"\x16product_destination_id\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x14productDestinationId\"\xd2\x03\n" +
 	"\x0eProductAccount\x12@\n" +
-	"\aproduct\x18\x01 \x01(\x0e2\".google.ads.datamanager.v1.ProductB\x02\x18\x01R\aproduct\x12\"\n" +
+	"\aproduct\x18\x01 \x01(\x0e2\".google.ads.datamanager.v1.ProductB\x02\x18\x01R\aproduct\x12#\n" +
 	"\n" +
-	"account_id\x18\x02 \x01(\tB\x03\xe0A\x02R\taccountId\x12]\n" +
-	"\faccount_type\x18\x03 \x01(\x0e25.google.ads.datamanager.v1.ProductAccount.AccountTypeB\x03\xe0A\x01R\vaccountType\"\xca\x01\n" +
+	"account_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\taccountId\x12^\n" +
+	"\faccount_type\x18\x03 \x01(\x0e25.google.ads.datamanager.v1.ProductAccount.AccountTypeB\x04\xe2A\x01\x02R\vaccountType\"\xf8\x01\n" +
 	"\vAccountType\x12\x1c\n" +
 	"\x18ACCOUNT_TYPE_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
@@ -366,7 +377,9 @@ const file_google_ads_datamanager_v1_destination_proto_rawDesc = "" +
 	"\x18DISPLAY_VIDEO_ADVERTISER\x10\x03\x12\x10\n" +
 	"\fDATA_PARTNER\x10\x04\x12\x1d\n" +
 	"\x19GOOGLE_ANALYTICS_PROPERTY\x10\x05\x12#\n" +
-	"\x1fGOOGLE_AD_MANAGER_AUDIENCE_LINK\x10\x06*\x81\x01\n" +
+	"\x1fGOOGLE_AD_MANAGER_AUDIENCE_LINK\x10\x06\x12\x15\n" +
+	"\x11FLOODLIGHT_CONFIG\x10\a\x12\x15\n" +
+	"\x11GOOGLE_AD_MANAGER\x10\b*\x81\x01\n" +
 	"\aProduct\x12\x17\n" +
 	"\x13PRODUCT_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +

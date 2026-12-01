@@ -42,6 +42,7 @@ const (
 	ChatService_GetMessage_FullMethodName                     = "/google.chat.v1.ChatService/GetMessage"
 	ChatService_UpdateMessage_FullMethodName                  = "/google.chat.v1.ChatService/UpdateMessage"
 	ChatService_DeleteMessage_FullMethodName                  = "/google.chat.v1.ChatService/DeleteMessage"
+	ChatService_SearchMessages_FullMethodName                 = "/google.chat.v1.ChatService/SearchMessages"
 	ChatService_GetAttachment_FullMethodName                  = "/google.chat.v1.ChatService/GetAttachment"
 	ChatService_UploadAttachment_FullMethodName               = "/google.chat.v1.ChatService/UploadAttachment"
 	ChatService_ListSpaces_FullMethodName                     = "/google.chat.v1.ChatService/ListSpaces"
@@ -60,6 +61,9 @@ const (
 	ChatService_CreateReaction_FullMethodName                 = "/google.chat.v1.ChatService/CreateReaction"
 	ChatService_ListReactions_FullMethodName                  = "/google.chat.v1.ChatService/ListReactions"
 	ChatService_DeleteReaction_FullMethodName                 = "/google.chat.v1.ChatService/DeleteReaction"
+	ChatService_ListMessagePins_FullMethodName                = "/google.chat.v1.ChatService/ListMessagePins"
+	ChatService_CreateMessagePin_FullMethodName               = "/google.chat.v1.ChatService/CreateMessagePin"
+	ChatService_DeleteMessagePin_FullMethodName               = "/google.chat.v1.ChatService/DeleteMessagePin"
 	ChatService_CreateCustomEmoji_FullMethodName              = "/google.chat.v1.ChatService/CreateCustomEmoji"
 	ChatService_GetCustomEmoji_FullMethodName                 = "/google.chat.v1.ChatService/GetCustomEmoji"
 	ChatService_ListCustomEmojis_FullMethodName               = "/google.chat.v1.ChatService/ListCustomEmojis"
@@ -67,6 +71,11 @@ const (
 	ChatService_GetSpaceReadState_FullMethodName              = "/google.chat.v1.ChatService/GetSpaceReadState"
 	ChatService_UpdateSpaceReadState_FullMethodName           = "/google.chat.v1.ChatService/UpdateSpaceReadState"
 	ChatService_GetThreadReadState_FullMethodName             = "/google.chat.v1.ChatService/GetThreadReadState"
+	ChatService_GetAvailability_FullMethodName                = "/google.chat.v1.ChatService/GetAvailability"
+	ChatService_MarkAsActive_FullMethodName                   = "/google.chat.v1.ChatService/MarkAsActive"
+	ChatService_MarkAsAway_FullMethodName                     = "/google.chat.v1.ChatService/MarkAsAway"
+	ChatService_MarkAsDoNotDisturb_FullMethodName             = "/google.chat.v1.ChatService/MarkAsDoNotDisturb"
+	ChatService_UpdateAvailability_FullMethodName             = "/google.chat.v1.ChatService/UpdateAvailability"
 	ChatService_GetSpaceEvent_FullMethodName                  = "/google.chat.v1.ChatService/GetSpaceEvent"
 	ChatService_ListSpaceEvents_FullMethodName                = "/google.chat.v1.ChatService/ListSpaceEvents"
 	ChatService_GetSpaceNotificationSetting_FullMethodName    = "/google.chat.v1.ChatService/GetSpaceNotificationSetting"
@@ -78,6 +87,7 @@ const (
 	ChatService_PositionSection_FullMethodName                = "/google.chat.v1.ChatService/PositionSection"
 	ChatService_ListSectionItems_FullMethodName               = "/google.chat.v1.ChatService/ListSectionItems"
 	ChatService_MoveSectionItem_FullMethodName                = "/google.chat.v1.ChatService/MoveSectionItem"
+	ChatService_ReplaceMessageCards_FullMethodName            = "/google.chat.v1.ChatService/ReplaceMessageCards"
 )
 
 // ChatServiceClient is the client API for ChatService service.
@@ -295,6 +305,34 @@ type ChatServiceClient interface {
 	// When using app authentication, requests can only delete messages
 	// created by the calling Chat app.
 	DeleteMessage(ctx context.Context, in *DeleteMessageRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Searches for messages in Google Chat that the calling user has access to.
+	// Returns a list of messages matching the search criteria.
+	//
+	// To search across all spaces the user has access to, set `parent` to
+	// `spaces/-`. Using any other value for `parent` results in an
+	// `INVALID_ARGUMENT` error. The returned messages have their `name` field
+	// populated with the full resource name, which includes the specific `space`
+	// in which the message resides.
+	//
+	// This API doesn't return all message types. The types of messages listed
+	// below aren't included in the response. Use
+	// [ListMessages][google.chat.v1.ChatService.ListMessages] to list all
+	// messages.
+	//
+	// - Private Messages that are visible to the authenticated user.
+	// - Messages posted by Chat apps in spaces or group chats.
+	// - Messages in a Chat app DM.
+	// - Messages from blocked users.
+	// - Messages in spaces that the caller has muted.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//   - `https://www.googleapis.com/auth/chat.messages`
+	SearchMessages(ctx context.Context, in *SearchMessagesRequest, opts ...grpc.CallOption) (*SearchMessagesResponse, error)
 	// Gets the metadata of a message attachment. The attachment data is fetched
 	// using the [media
 	// API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
@@ -349,17 +387,28 @@ type ChatServiceClient interface {
 	// [`spaces.search()`](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/search)
 	// method using Workspace administrator privileges instead.
 	ListSpaces(ctx context.Context, in *ListSpacesRequest, opts ...grpc.CallOption) (*ListSpacesResponse, error)
-	// Returns a list of spaces in a Google Workspace organization based on an
-	// administrator's search. In the request, set `use_admin_access` to `true`.
-	// For an example, see [Search for and manage
+	// Returns a list of spaces in a Google Workspace organization. For an
+	// example, see [Search for and manage
 	// spaces](https://developers.google.com/workspace/chat/search-manage-admin).
 	//
-	// Requires [user
+	// When `use_admin_access` is set to `false`, the results are limited to
+	// spaces where the calling user is a joined member. To search with
+	// administrator privileges, set `use_admin_access` to `true`.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [User
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following authorization scopes:
+	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//   - `https://www.googleapis.com/auth/chat.spaces`
+	//
+	// - [User
 	// authentication with administrator
 	// privileges](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user#admin-privileges)
 	// and one of the following [authorization
 	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
-	//
 	//   - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
 	//   - `https://www.googleapis.com/auth/chat.admin.spaces`
 	SearchSpaces(ctx context.Context, in *SearchSpacesRequest, opts ...grpc.CallOption) (*SearchSpacesResponse, error)
@@ -774,6 +823,40 @@ type ChatServiceClient interface {
 	//   - `https://www.googleapis.com/auth/chat.messages`
 	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
 	DeleteReaction(ctx context.Context, in *DeleteReactionRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Lists message pins in a space. Users can pin important messages in spaces
+	// for easy access. For more information, see [Pin or unpin a conversation in
+	// Google Chat](https://support.google.com/chat/answer/15622437).
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.spaces.pins.readonly`
+	//   - `https://www.googleapis.com/auth/chat.spaces.pins`
+	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//   - `https://www.googleapis.com/auth/chat.spaces`
+	ListMessagePins(ctx context.Context, in *ListMessagePinsRequest, opts ...grpc.CallOption) (*ListMessagePinsResponse, error)
+	// Creates a message pin.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.spaces.pins`
+	//   - `https://www.googleapis.com/auth/chat.spaces`
+	CreateMessagePin(ctx context.Context, in *CreateMessagePinRequest, opts ...grpc.CallOption) (*MessagePin, error)
+	// Deletes a message pin.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.spaces.pins`
+	//   - `https://www.googleapis.com/auth/chat.spaces`
+	DeleteMessagePin(ctx context.Context, in *DeleteMessagePinRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Creates a custom emoji.
 	//
 	// Custom emojis are only available for Google Workspace accounts, and the
@@ -881,6 +964,77 @@ type ChatServiceClient interface {
 	//   - `https://www.googleapis.com/auth/chat.users.readstate.readonly`
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	GetThreadReadState(ctx context.Context, in *GetThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error)
+	// Returns availability information for a human user in Google Chat. For
+	// example, this can be used to check if a user is online or away, or to
+	// retrieve their custom status message.
+	//
+	// This method only retrieves the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability.readonly`
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	GetAvailability(ctx context.Context, in *GetAvailabilityRequest, opts ...grpc.CallOption) (*Availability, error)
+	// Marks user as `ACTIVE` in Google Chat.
+	//
+	// Sets the user's availability state to `ACTIVE`. The `ACTIVE` state
+	// lasts until the specified expiration, at which point the user's state
+	// becomes `AWAY`. Note that if the user is actively using Chat, the `ACTIVE`
+	// state duration may extend beyond the provided expiration.
+	//
+	// This method only updates the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	MarkAsActive(ctx context.Context, in *MarkAsActiveRequest, opts ...grpc.CallOption) (*Availability, error)
+	// Marks user as `AWAY` in Google Chat.
+	//
+	// Sets the user's state to away and is not affected by the user's
+	// activity.
+	//
+	// This method only updates the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	MarkAsAway(ctx context.Context, in *MarkAsAwayRequest, opts ...grpc.CallOption) (*Availability, error)
+	// Marks user as `DO_NOT_DISTURB` in Google Chat.
+	//
+	// Sets a user's availability state to `DO_NOT_DISTURB` until a specified
+	// expiration time.
+	// When in `DO_NOT_DISTURB`, users typically won't receive notifications.
+	//
+	// This method only updates the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	MarkAsDoNotDisturb(ctx context.Context, in *MarkAsDoNotDisturbRequest, opts ...grpc.CallOption) (*Availability, error)
+	// Updates availability information for a human user. Only the `custom_status`
+	// field can be updated through this method.
+	//
+	// This method only updates the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	UpdateAvailability(ctx context.Context, in *UpdateAvailabilityRequest, opts ...grpc.CallOption) (*Availability, error)
 	// Returns an event from a Google Chat space. The [event
 	// payload](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.spaceEvents#SpaceEvent.FIELDS.oneof_payload)
 	// contains the most recent version of the resource that changed. For example,
@@ -1079,6 +1233,20 @@ type ChatServiceClient interface {
 	//
 	//   - `https://www.googleapis.com/auth/chat.users.sections`
 	MoveSectionItem(ctx context.Context, in *MoveSectionItemRequest, opts ...grpc.CallOption) (*MoveSectionItemResponse, error)
+	// Replaces the cards included in a message.
+	//
+	// A Chat app can only replace cards on a human-created message if the message
+	// already contains cards, and the cards were created by the app.
+	//
+	// If the app replaces the cards with an empty list, the cards are removed.
+	// After removing the cards, the app cannot add cards back to the message.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	ReplaceMessageCards(ctx context.Context, in *ReplaceMessageCardsRequest, opts ...grpc.CallOption) (*ReplaceMessageCardsResponse, error)
 }
 
 type chatServiceClient struct {
@@ -1146,6 +1314,15 @@ func (c *chatServiceClient) UpdateMessage(ctx context.Context, in *UpdateMessage
 func (c *chatServiceClient) DeleteMessage(ctx context.Context, in *DeleteMessageRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, ChatService_DeleteMessage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) SearchMessages(ctx context.Context, in *SearchMessagesRequest, opts ...grpc.CallOption) (*SearchMessagesResponse, error) {
+	out := new(SearchMessagesResponse)
+	err := c.cc.Invoke(ctx, ChatService_SearchMessages_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1314,6 +1491,33 @@ func (c *chatServiceClient) DeleteReaction(ctx context.Context, in *DeleteReacti
 	return out, nil
 }
 
+func (c *chatServiceClient) ListMessagePins(ctx context.Context, in *ListMessagePinsRequest, opts ...grpc.CallOption) (*ListMessagePinsResponse, error) {
+	out := new(ListMessagePinsResponse)
+	err := c.cc.Invoke(ctx, ChatService_ListMessagePins_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) CreateMessagePin(ctx context.Context, in *CreateMessagePinRequest, opts ...grpc.CallOption) (*MessagePin, error) {
+	out := new(MessagePin)
+	err := c.cc.Invoke(ctx, ChatService_CreateMessagePin_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) DeleteMessagePin(ctx context.Context, in *DeleteMessagePinRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ChatService_DeleteMessagePin_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *chatServiceClient) CreateCustomEmoji(ctx context.Context, in *CreateCustomEmojiRequest, opts ...grpc.CallOption) (*CustomEmoji, error) {
 	out := new(CustomEmoji)
 	err := c.cc.Invoke(ctx, ChatService_CreateCustomEmoji_FullMethodName, in, out, opts...)
@@ -1371,6 +1575,51 @@ func (c *chatServiceClient) UpdateSpaceReadState(ctx context.Context, in *Update
 func (c *chatServiceClient) GetThreadReadState(ctx context.Context, in *GetThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error) {
 	out := new(ThreadReadState)
 	err := c.cc.Invoke(ctx, ChatService_GetThreadReadState_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) GetAvailability(ctx context.Context, in *GetAvailabilityRequest, opts ...grpc.CallOption) (*Availability, error) {
+	out := new(Availability)
+	err := c.cc.Invoke(ctx, ChatService_GetAvailability_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) MarkAsActive(ctx context.Context, in *MarkAsActiveRequest, opts ...grpc.CallOption) (*Availability, error) {
+	out := new(Availability)
+	err := c.cc.Invoke(ctx, ChatService_MarkAsActive_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) MarkAsAway(ctx context.Context, in *MarkAsAwayRequest, opts ...grpc.CallOption) (*Availability, error) {
+	out := new(Availability)
+	err := c.cc.Invoke(ctx, ChatService_MarkAsAway_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) MarkAsDoNotDisturb(ctx context.Context, in *MarkAsDoNotDisturbRequest, opts ...grpc.CallOption) (*Availability, error) {
+	out := new(Availability)
+	err := c.cc.Invoke(ctx, ChatService_MarkAsDoNotDisturb_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) UpdateAvailability(ctx context.Context, in *UpdateAvailabilityRequest, opts ...grpc.CallOption) (*Availability, error) {
+	out := new(Availability)
+	err := c.cc.Invoke(ctx, ChatService_UpdateAvailability_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1470,6 +1719,15 @@ func (c *chatServiceClient) ListSectionItems(ctx context.Context, in *ListSectio
 func (c *chatServiceClient) MoveSectionItem(ctx context.Context, in *MoveSectionItemRequest, opts ...grpc.CallOption) (*MoveSectionItemResponse, error) {
 	out := new(MoveSectionItemResponse)
 	err := c.cc.Invoke(ctx, ChatService_MoveSectionItem_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) ReplaceMessageCards(ctx context.Context, in *ReplaceMessageCardsRequest, opts ...grpc.CallOption) (*ReplaceMessageCardsResponse, error) {
+	out := new(ReplaceMessageCardsResponse)
+	err := c.cc.Invoke(ctx, ChatService_ReplaceMessageCards_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1691,6 +1949,34 @@ type ChatServiceServer interface {
 	// When using app authentication, requests can only delete messages
 	// created by the calling Chat app.
 	DeleteMessage(context.Context, *DeleteMessageRequest) (*emptypb.Empty, error)
+	// Searches for messages in Google Chat that the calling user has access to.
+	// Returns a list of messages matching the search criteria.
+	//
+	// To search across all spaces the user has access to, set `parent` to
+	// `spaces/-`. Using any other value for `parent` results in an
+	// `INVALID_ARGUMENT` error. The returned messages have their `name` field
+	// populated with the full resource name, which includes the specific `space`
+	// in which the message resides.
+	//
+	// This API doesn't return all message types. The types of messages listed
+	// below aren't included in the response. Use
+	// [ListMessages][google.chat.v1.ChatService.ListMessages] to list all
+	// messages.
+	//
+	// - Private Messages that are visible to the authenticated user.
+	// - Messages posted by Chat apps in spaces or group chats.
+	// - Messages in a Chat app DM.
+	// - Messages from blocked users.
+	// - Messages in spaces that the caller has muted.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//   - `https://www.googleapis.com/auth/chat.messages`
+	SearchMessages(context.Context, *SearchMessagesRequest) (*SearchMessagesResponse, error)
 	// Gets the metadata of a message attachment. The attachment data is fetched
 	// using the [media
 	// API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
@@ -1745,17 +2031,28 @@ type ChatServiceServer interface {
 	// [`spaces.search()`](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/search)
 	// method using Workspace administrator privileges instead.
 	ListSpaces(context.Context, *ListSpacesRequest) (*ListSpacesResponse, error)
-	// Returns a list of spaces in a Google Workspace organization based on an
-	// administrator's search. In the request, set `use_admin_access` to `true`.
-	// For an example, see [Search for and manage
+	// Returns a list of spaces in a Google Workspace organization. For an
+	// example, see [Search for and manage
 	// spaces](https://developers.google.com/workspace/chat/search-manage-admin).
 	//
-	// Requires [user
+	// When `use_admin_access` is set to `false`, the results are limited to
+	// spaces where the calling user is a joined member. To search with
+	// administrator privileges, set `use_admin_access` to `true`.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [User
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following authorization scopes:
+	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//   - `https://www.googleapis.com/auth/chat.spaces`
+	//
+	// - [User
 	// authentication with administrator
 	// privileges](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user#admin-privileges)
 	// and one of the following [authorization
 	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
-	//
 	//   - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
 	//   - `https://www.googleapis.com/auth/chat.admin.spaces`
 	SearchSpaces(context.Context, *SearchSpacesRequest) (*SearchSpacesResponse, error)
@@ -2170,6 +2467,40 @@ type ChatServiceServer interface {
 	//   - `https://www.googleapis.com/auth/chat.messages`
 	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
 	DeleteReaction(context.Context, *DeleteReactionRequest) (*emptypb.Empty, error)
+	// Lists message pins in a space. Users can pin important messages in spaces
+	// for easy access. For more information, see [Pin or unpin a conversation in
+	// Google Chat](https://support.google.com/chat/answer/15622437).
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.spaces.pins.readonly`
+	//   - `https://www.googleapis.com/auth/chat.spaces.pins`
+	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//   - `https://www.googleapis.com/auth/chat.spaces`
+	ListMessagePins(context.Context, *ListMessagePinsRequest) (*ListMessagePinsResponse, error)
+	// Creates a message pin.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.spaces.pins`
+	//   - `https://www.googleapis.com/auth/chat.spaces`
+	CreateMessagePin(context.Context, *CreateMessagePinRequest) (*MessagePin, error)
+	// Deletes a message pin.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.spaces.pins`
+	//   - `https://www.googleapis.com/auth/chat.spaces`
+	DeleteMessagePin(context.Context, *DeleteMessagePinRequest) (*emptypb.Empty, error)
 	// Creates a custom emoji.
 	//
 	// Custom emojis are only available for Google Workspace accounts, and the
@@ -2277,6 +2608,77 @@ type ChatServiceServer interface {
 	//   - `https://www.googleapis.com/auth/chat.users.readstate.readonly`
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	GetThreadReadState(context.Context, *GetThreadReadStateRequest) (*ThreadReadState, error)
+	// Returns availability information for a human user in Google Chat. For
+	// example, this can be used to check if a user is online or away, or to
+	// retrieve their custom status message.
+	//
+	// This method only retrieves the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability.readonly`
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	GetAvailability(context.Context, *GetAvailabilityRequest) (*Availability, error)
+	// Marks user as `ACTIVE` in Google Chat.
+	//
+	// Sets the user's availability state to `ACTIVE`. The `ACTIVE` state
+	// lasts until the specified expiration, at which point the user's state
+	// becomes `AWAY`. Note that if the user is actively using Chat, the `ACTIVE`
+	// state duration may extend beyond the provided expiration.
+	//
+	// This method only updates the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	MarkAsActive(context.Context, *MarkAsActiveRequest) (*Availability, error)
+	// Marks user as `AWAY` in Google Chat.
+	//
+	// Sets the user's state to away and is not affected by the user's
+	// activity.
+	//
+	// This method only updates the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	MarkAsAway(context.Context, *MarkAsAwayRequest) (*Availability, error)
+	// Marks user as `DO_NOT_DISTURB` in Google Chat.
+	//
+	// Sets a user's availability state to `DO_NOT_DISTURB` until a specified
+	// expiration time.
+	// When in `DO_NOT_DISTURB`, users typically won't receive notifications.
+	//
+	// This method only updates the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	MarkAsDoNotDisturb(context.Context, *MarkAsDoNotDisturbRequest) (*Availability, error)
+	// Updates availability information for a human user. Only the `custom_status`
+	// field can be updated through this method.
+	//
+	// This method only updates the authenticated user's availability.
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following [authorization
+	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.availability`
+	UpdateAvailability(context.Context, *UpdateAvailabilityRequest) (*Availability, error)
 	// Returns an event from a Google Chat space. The [event
 	// payload](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.spaceEvents#SpaceEvent.FIELDS.oneof_payload)
 	// contains the most recent version of the resource that changed. For example,
@@ -2475,6 +2877,20 @@ type ChatServiceServer interface {
 	//
 	//   - `https://www.googleapis.com/auth/chat.users.sections`
 	MoveSectionItem(context.Context, *MoveSectionItemRequest) (*MoveSectionItemResponse, error)
+	// Replaces the cards included in a message.
+	//
+	// A Chat app can only replace cards on a human-created message if the message
+	// already contains cards, and the cards were created by the app.
+	//
+	// If the app replaces the cards with an empty list, the cards are removed.
+	// After removing the cards, the app cannot add cards back to the message.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	ReplaceMessageCards(context.Context, *ReplaceMessageCardsRequest) (*ReplaceMessageCardsResponse, error)
 }
 
 // UnimplementedChatServiceServer should be embedded to have forward compatible implementations.
@@ -2501,6 +2917,9 @@ func (UnimplementedChatServiceServer) UpdateMessage(context.Context, *UpdateMess
 }
 func (UnimplementedChatServiceServer) DeleteMessage(context.Context, *DeleteMessageRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteMessage not implemented")
+}
+func (UnimplementedChatServiceServer) SearchMessages(context.Context, *SearchMessagesRequest) (*SearchMessagesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchMessages not implemented")
 }
 func (UnimplementedChatServiceServer) GetAttachment(context.Context, *GetAttachmentRequest) (*Attachment, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAttachment not implemented")
@@ -2556,6 +2975,15 @@ func (UnimplementedChatServiceServer) ListReactions(context.Context, *ListReacti
 func (UnimplementedChatServiceServer) DeleteReaction(context.Context, *DeleteReactionRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteReaction not implemented")
 }
+func (UnimplementedChatServiceServer) ListMessagePins(context.Context, *ListMessagePinsRequest) (*ListMessagePinsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListMessagePins not implemented")
+}
+func (UnimplementedChatServiceServer) CreateMessagePin(context.Context, *CreateMessagePinRequest) (*MessagePin, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateMessagePin not implemented")
+}
+func (UnimplementedChatServiceServer) DeleteMessagePin(context.Context, *DeleteMessagePinRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteMessagePin not implemented")
+}
 func (UnimplementedChatServiceServer) CreateCustomEmoji(context.Context, *CreateCustomEmojiRequest) (*CustomEmoji, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateCustomEmoji not implemented")
 }
@@ -2576,6 +3004,21 @@ func (UnimplementedChatServiceServer) UpdateSpaceReadState(context.Context, *Upd
 }
 func (UnimplementedChatServiceServer) GetThreadReadState(context.Context, *GetThreadReadStateRequest) (*ThreadReadState, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetThreadReadState not implemented")
+}
+func (UnimplementedChatServiceServer) GetAvailability(context.Context, *GetAvailabilityRequest) (*Availability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetAvailability not implemented")
+}
+func (UnimplementedChatServiceServer) MarkAsActive(context.Context, *MarkAsActiveRequest) (*Availability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method MarkAsActive not implemented")
+}
+func (UnimplementedChatServiceServer) MarkAsAway(context.Context, *MarkAsAwayRequest) (*Availability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method MarkAsAway not implemented")
+}
+func (UnimplementedChatServiceServer) MarkAsDoNotDisturb(context.Context, *MarkAsDoNotDisturbRequest) (*Availability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method MarkAsDoNotDisturb not implemented")
+}
+func (UnimplementedChatServiceServer) UpdateAvailability(context.Context, *UpdateAvailabilityRequest) (*Availability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateAvailability not implemented")
 }
 func (UnimplementedChatServiceServer) GetSpaceEvent(context.Context, *GetSpaceEventRequest) (*SpaceEvent, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetSpaceEvent not implemented")
@@ -2609,6 +3052,9 @@ func (UnimplementedChatServiceServer) ListSectionItems(context.Context, *ListSec
 }
 func (UnimplementedChatServiceServer) MoveSectionItem(context.Context, *MoveSectionItemRequest) (*MoveSectionItemResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method MoveSectionItem not implemented")
+}
+func (UnimplementedChatServiceServer) ReplaceMessageCards(context.Context, *ReplaceMessageCardsRequest) (*ReplaceMessageCardsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReplaceMessageCards not implemented")
 }
 
 // UnsafeChatServiceServer may be embedded to opt out of forward compatibility for this service.
@@ -2744,6 +3190,24 @@ func _ChatService_DeleteMessage_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ChatServiceServer).DeleteMessage(ctx, req.(*DeleteMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_SearchMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchMessagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).SearchMessages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_SearchMessages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).SearchMessages(ctx, req.(*SearchMessagesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3072,6 +3536,60 @@ func _ChatService_DeleteReaction_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_ListMessagePins_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMessagePinsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).ListMessagePins(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_ListMessagePins_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).ListMessagePins(ctx, req.(*ListMessagePinsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_CreateMessagePin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateMessagePinRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).CreateMessagePin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_CreateMessagePin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).CreateMessagePin(ctx, req.(*CreateMessagePinRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_DeleteMessagePin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteMessagePinRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).DeleteMessagePin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_DeleteMessagePin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).DeleteMessagePin(ctx, req.(*DeleteMessagePinRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ChatService_CreateCustomEmoji_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateCustomEmojiRequest)
 	if err := dec(in); err != nil {
@@ -3194,6 +3712,96 @@ func _ChatService_GetThreadReadState_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ChatServiceServer).GetThreadReadState(ctx, req.(*GetThreadReadStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_GetAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAvailabilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).GetAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_GetAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).GetAvailability(ctx, req.(*GetAvailabilityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_MarkAsActive_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarkAsActiveRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).MarkAsActive(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_MarkAsActive_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).MarkAsActive(ctx, req.(*MarkAsActiveRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_MarkAsAway_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarkAsAwayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).MarkAsAway(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_MarkAsAway_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).MarkAsAway(ctx, req.(*MarkAsAwayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_MarkAsDoNotDisturb_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarkAsDoNotDisturbRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).MarkAsDoNotDisturb(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_MarkAsDoNotDisturb_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).MarkAsDoNotDisturb(ctx, req.(*MarkAsDoNotDisturbRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_UpdateAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateAvailabilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).UpdateAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_UpdateAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).UpdateAvailability(ctx, req.(*UpdateAvailabilityRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3396,6 +4004,24 @@ func _ChatService_MoveSectionItem_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_ReplaceMessageCards_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReplaceMessageCardsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).ReplaceMessageCards(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_ReplaceMessageCards_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).ReplaceMessageCards(ctx, req.(*ReplaceMessageCardsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ChatService_ServiceDesc is the grpc.ServiceDesc for ChatService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -3430,6 +4056,10 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteMessage",
 			Handler:    _ChatService_DeleteMessage_Handler,
+		},
+		{
+			MethodName: "SearchMessages",
+			Handler:    _ChatService_SearchMessages_Handler,
 		},
 		{
 			MethodName: "GetAttachment",
@@ -3504,6 +4134,18 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ChatService_DeleteReaction_Handler,
 		},
 		{
+			MethodName: "ListMessagePins",
+			Handler:    _ChatService_ListMessagePins_Handler,
+		},
+		{
+			MethodName: "CreateMessagePin",
+			Handler:    _ChatService_CreateMessagePin_Handler,
+		},
+		{
+			MethodName: "DeleteMessagePin",
+			Handler:    _ChatService_DeleteMessagePin_Handler,
+		},
+		{
 			MethodName: "CreateCustomEmoji",
 			Handler:    _ChatService_CreateCustomEmoji_Handler,
 		},
@@ -3530,6 +4172,26 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetThreadReadState",
 			Handler:    _ChatService_GetThreadReadState_Handler,
+		},
+		{
+			MethodName: "GetAvailability",
+			Handler:    _ChatService_GetAvailability_Handler,
+		},
+		{
+			MethodName: "MarkAsActive",
+			Handler:    _ChatService_MarkAsActive_Handler,
+		},
+		{
+			MethodName: "MarkAsAway",
+			Handler:    _ChatService_MarkAsAway_Handler,
+		},
+		{
+			MethodName: "MarkAsDoNotDisturb",
+			Handler:    _ChatService_MarkAsDoNotDisturb_Handler,
+		},
+		{
+			MethodName: "UpdateAvailability",
+			Handler:    _ChatService_UpdateAvailability_Handler,
 		},
 		{
 			MethodName: "GetSpaceEvent",
@@ -3574,6 +4236,10 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "MoveSectionItem",
 			Handler:    _ChatService_MoveSectionItem_Handler,
+		},
+		{
+			MethodName: "ReplaceMessageCards",
+			Handler:    _ChatService_ReplaceMessageCards_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

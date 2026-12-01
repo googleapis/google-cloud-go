@@ -112,33 +112,45 @@ const (
 	ChannelProfile_GOOGLE_TELEPHONY_PLATFORM ChannelProfile_ChannelType = 5
 	// Contact Center as a Service (CCaaS) channel.
 	ChannelProfile_CONTACT_CENTER_AS_A_SERVICE ChannelProfile_ChannelType = 6
+	// Contact Center as a Service (CCaaS Chat) channel.
+	ChannelProfile_CONTACT_CENTER_AS_A_SERVICE_CHAT ChannelProfile_ChannelType = 11
 	// Five9 channel.
 	ChannelProfile_FIVE9 ChannelProfile_ChannelType = 7
 	// Third party contact center integration channel.
 	ChannelProfile_CONTACT_CENTER_INTEGRATION ChannelProfile_ChannelType = 8
+	// WhatsApp channel.
+	ChannelProfile_WHATSAPP ChannelProfile_ChannelType = 9
+	// Instagram channel.
+	ChannelProfile_INSTAGRAM ChannelProfile_ChannelType = 10
 )
 
 // Enum value maps for ChannelProfile_ChannelType.
 var (
 	ChannelProfile_ChannelType_name = map[int32]string{
-		0: "UNKNOWN",
-		2: "WEB_UI",
-		3: "API",
-		4: "TWILIO",
-		5: "GOOGLE_TELEPHONY_PLATFORM",
-		6: "CONTACT_CENTER_AS_A_SERVICE",
-		7: "FIVE9",
-		8: "CONTACT_CENTER_INTEGRATION",
+		0:  "UNKNOWN",
+		2:  "WEB_UI",
+		3:  "API",
+		4:  "TWILIO",
+		5:  "GOOGLE_TELEPHONY_PLATFORM",
+		6:  "CONTACT_CENTER_AS_A_SERVICE",
+		11: "CONTACT_CENTER_AS_A_SERVICE_CHAT",
+		7:  "FIVE9",
+		8:  "CONTACT_CENTER_INTEGRATION",
+		9:  "WHATSAPP",
+		10: "INSTAGRAM",
 	}
 	ChannelProfile_ChannelType_value = map[string]int32{
-		"UNKNOWN":                     0,
-		"WEB_UI":                      2,
-		"API":                         3,
-		"TWILIO":                      4,
-		"GOOGLE_TELEPHONY_PLATFORM":   5,
-		"CONTACT_CENTER_AS_A_SERVICE": 6,
-		"FIVE9":                       7,
-		"CONTACT_CENTER_INTEGRATION":  8,
+		"UNKNOWN":                          0,
+		"WEB_UI":                           2,
+		"API":                              3,
+		"TWILIO":                           4,
+		"GOOGLE_TELEPHONY_PLATFORM":        5,
+		"CONTACT_CENTER_AS_A_SERVICE":      6,
+		"CONTACT_CENTER_AS_A_SERVICE_CHAT": 11,
+		"FIVE9":                            7,
+		"CONTACT_CENTER_INTEGRATION":       8,
+		"WHATSAPP":                         9,
+		"INSTAGRAM":                        10,
 	}
 )
 
@@ -723,8 +735,12 @@ type ChannelProfile struct {
 	// Optional. The noise suppression level of the channel profile.
 	// Available values are "low", "moderate", "high", "very_high".
 	NoiseSuppressionLevel string `protobuf:"bytes,8,opt,name=noise_suppression_level,json=noiseSuppressionLevel,proto3" json:"noise_suppression_level,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Optional. Configuration specific to WhatsApp deployments.
+	WhatsappConfig *ChannelProfile_WhatsAppConfig `protobuf:"bytes,9,opt,name=whatsapp_config,json=whatsappConfig,proto3" json:"whatsapp_config,omitempty"`
+	// Optional. Configuration specific to Instagram deployments.
+	InstagramConfig *ChannelProfile_InstagramConfig `protobuf:"bytes,10,opt,name=instagram_config,json=instagramConfig,proto3" json:"instagram_config,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ChannelProfile) Reset() {
@@ -804,6 +820,20 @@ func (x *ChannelProfile) GetNoiseSuppressionLevel() string {
 		return x.NoiseSuppressionLevel
 	}
 	return ""
+}
+
+func (x *ChannelProfile) GetWhatsappConfig() *ChannelProfile_WhatsAppConfig {
+	if x != nil {
+		return x.WhatsappConfig
+	}
+	return nil
+}
+
+func (x *ChannelProfile) GetInstagramConfig() *ChannelProfile_InstagramConfig {
+	if x != nil {
+		return x.InstagramConfig
+	}
+	return nil
 }
 
 // A span is a unit of work or a single operation during the request processing.
@@ -1283,6 +1313,170 @@ func (x *ChannelProfile_WebWidgetConfig) GetSecuritySettings() *ChannelProfile_W
 	return nil
 }
 
+// Configuration specific to WhatsApp deployments.
+type ChannelProfile_WhatsAppConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The WhatsApp Business Account ID.
+	WabaId string `protobuf:"bytes,1,opt,name=waba_id,json=wabaId,proto3" json:"waba_id,omitempty"`
+	// Required. The Meta phone number ID.
+	PhoneNumberId string `protobuf:"bytes,2,opt,name=phone_number_id,json=phoneNumberId,proto3" json:"phone_number_id,omitempty"`
+	// Optional. The phone number in E.164 format.
+	PhoneNumber string `protobuf:"bytes,3,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"`
+	// Output only. The fetched Meta business page name.
+	DisplayName string `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Output only. The fetched Meta business profile thumbnail URL.
+	ThumbnailUrl string `protobuf:"bytes,5,opt,name=thumbnail_url,json=thumbnailUrl,proto3" json:"thumbnail_url,omitempty"`
+	// Output only. The description of the Meta business page or profile.
+	Description   string `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChannelProfile_WhatsAppConfig) Reset() {
+	*x = ChannelProfile_WhatsAppConfig{}
+	mi := &file_google_cloud_ces_v1_common_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChannelProfile_WhatsAppConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChannelProfile_WhatsAppConfig) ProtoMessage() {}
+
+func (x *ChannelProfile_WhatsAppConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_ces_v1_common_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChannelProfile_WhatsAppConfig.ProtoReflect.Descriptor instead.
+func (*ChannelProfile_WhatsAppConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1_common_proto_rawDescGZIP(), []int{5, 2}
+}
+
+func (x *ChannelProfile_WhatsAppConfig) GetWabaId() string {
+	if x != nil {
+		return x.WabaId
+	}
+	return ""
+}
+
+func (x *ChannelProfile_WhatsAppConfig) GetPhoneNumberId() string {
+	if x != nil {
+		return x.PhoneNumberId
+	}
+	return ""
+}
+
+func (x *ChannelProfile_WhatsAppConfig) GetPhoneNumber() string {
+	if x != nil {
+		return x.PhoneNumber
+	}
+	return ""
+}
+
+func (x *ChannelProfile_WhatsAppConfig) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *ChannelProfile_WhatsAppConfig) GetThumbnailUrl() string {
+	if x != nil {
+		return x.ThumbnailUrl
+	}
+	return ""
+}
+
+func (x *ChannelProfile_WhatsAppConfig) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+// Configuration specific to Instagram deployments.
+type ChannelProfile_InstagramConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Instagram Account ID.
+	InstagramAccountId string `protobuf:"bytes,1,opt,name=instagram_account_id,json=instagramAccountId,proto3" json:"instagram_account_id,omitempty"`
+	// Output only. The fetched Meta business page name.
+	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Output only. The fetched Meta business profile thumbnail URL.
+	ThumbnailUrl string `protobuf:"bytes,3,opt,name=thumbnail_url,json=thumbnailUrl,proto3" json:"thumbnail_url,omitempty"`
+	// Output only. The description of the Meta business page or profile.
+	Description   string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChannelProfile_InstagramConfig) Reset() {
+	*x = ChannelProfile_InstagramConfig{}
+	mi := &file_google_cloud_ces_v1_common_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChannelProfile_InstagramConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChannelProfile_InstagramConfig) ProtoMessage() {}
+
+func (x *ChannelProfile_InstagramConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_ces_v1_common_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChannelProfile_InstagramConfig.ProtoReflect.Descriptor instead.
+func (*ChannelProfile_InstagramConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_ces_v1_common_proto_rawDescGZIP(), []int{5, 3}
+}
+
+func (x *ChannelProfile_InstagramConfig) GetInstagramAccountId() string {
+	if x != nil {
+		return x.InstagramAccountId
+	}
+	return ""
+}
+
+func (x *ChannelProfile_InstagramConfig) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *ChannelProfile_InstagramConfig) GetThumbnailUrl() string {
+	if x != nil {
+		return x.ThumbnailUrl
+	}
+	return ""
+}
+
+func (x *ChannelProfile_InstagramConfig) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
 // Security settings for the web widget.
 type ChannelProfile_WebWidgetConfig_SecuritySettings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1310,7 +1504,7 @@ type ChannelProfile_WebWidgetConfig_SecuritySettings struct {
 
 func (x *ChannelProfile_WebWidgetConfig_SecuritySettings) Reset() {
 	*x = ChannelProfile_WebWidgetConfig_SecuritySettings{}
-	mi := &file_google_cloud_ces_v1_common_proto_msgTypes[14]
+	mi := &file_google_cloud_ces_v1_common_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1322,7 +1516,7 @@ func (x *ChannelProfile_WebWidgetConfig_SecuritySettings) String() string {
 func (*ChannelProfile_WebWidgetConfig_SecuritySettings) ProtoMessage() {}
 
 func (x *ChannelProfile_WebWidgetConfig_SecuritySettings) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_ces_v1_common_proto_msgTypes[14]
+	mi := &file_google_cloud_ces_v1_common_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1370,68 +1564,71 @@ var File_google_cloud_ces_v1_common_proto protoreflect.FileDescriptor
 
 const file_google_cloud_ces_v1_common_proto_rawDesc = "" +
 	"\n" +
-	" google/cloud/ces/v1/common.proto\x12\x13google.cloud.ces.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcb\x01\n" +
-	"\bCallback\x12&\n" +
-	"\vpython_code\x18\x01 \x01(\tB\x03\xe0A\x02H\x00R\n" +
-	"pythonCode\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x01R\vdescription\x12\x1f\n" +
-	"\bdisabled\x18\x02 \x01(\bB\x03\xe0A\x01R\bdisabled\x12C\n" +
-	"\x1bproactive_execution_enabled\x18\x04 \x01(\bB\x03\xe0A\x01R\x19proactiveExecutionEnabledB\n" +
+	" google/cloud/ces/v1/common.proto\x12\x13google.cloud.ces.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\x01\n" +
+	"\bCallback\x12'\n" +
+	"\vpython_code\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\n" +
+	"pythonCode\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12 \n" +
+	"\bdisabled\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\bdisabled\x12D\n" +
+	"\x1bproactive_execution_enabled\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x19proactiveExecutionEnabledB\n" +
 	"\n" +
-	"\bcallback\"f\n" +
-	"\rModelSettings\x12\x19\n" +
-	"\x05model\x18\x01 \x01(\tB\x03\xe0A\x01R\x05model\x12*\n" +
-	"\vtemperature\x18\x02 \x01(\x01B\x03\xe0A\x01H\x00R\vtemperature\x88\x01\x01B\x0e\n" +
-	"\f_temperature\"\xf7\x04\n" +
-	"\rTriggerAction\x12m\n" +
-	"\x13respond_immediately\x18\x01 \x01(\v25.google.cloud.ces.v1.TriggerAction.RespondImmediatelyB\x03\xe0A\x01H\x00R\x12respondImmediately\x12^\n" +
-	"\x0etransfer_agent\x18\x02 \x01(\v20.google.cloud.ces.v1.TriggerAction.TransferAgentB\x03\xe0A\x01H\x00R\rtransferAgent\x12g\n" +
-	"\x11generative_answer\x18\x03 \x01(\v23.google.cloud.ces.v1.TriggerAction.GenerativeAnswerB\x03\xe0A\x01H\x00R\x10generativeAnswer\x1aD\n" +
-	"\bResponse\x12\x17\n" +
-	"\x04text\x18\x01 \x01(\tB\x03\xe0A\x02R\x04text\x12\x1f\n" +
-	"\bdisabled\x18\x02 \x01(\bB\x03\xe0A\x01R\bdisabled\x1ad\n" +
-	"\x12RespondImmediately\x12N\n" +
-	"\tresponses\x18\x01 \x03(\v2+.google.cloud.ces.v1.TriggerAction.ResponseB\x03\xe0A\x02R\tresponses\x1a/\n" +
-	"\x10GenerativeAnswer\x12\x1b\n" +
-	"\x06prompt\x18\x01 \x01(\tB\x03\xe0A\x02R\x06prompt\x1aG\n" +
-	"\rTransferAgent\x126\n" +
-	"\x05agent\x18\x01 \x01(\tB \xe0A\x02\xfaA\x1a\n" +
+	"\bcallback\"h\n" +
+	"\rModelSettings\x12\x1a\n" +
+	"\x05model\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x05model\x12+\n" +
+	"\vtemperature\x18\x02 \x01(\x01B\x04\xe2A\x01\x01H\x00R\vtemperature\x88\x01\x01B\x0e\n" +
+	"\f_temperature\"\xff\x04\n" +
+	"\rTriggerAction\x12n\n" +
+	"\x13respond_immediately\x18\x01 \x01(\v25.google.cloud.ces.v1.TriggerAction.RespondImmediatelyB\x04\xe2A\x01\x01H\x00R\x12respondImmediately\x12_\n" +
+	"\x0etransfer_agent\x18\x02 \x01(\v20.google.cloud.ces.v1.TriggerAction.TransferAgentB\x04\xe2A\x01\x01H\x00R\rtransferAgent\x12h\n" +
+	"\x11generative_answer\x18\x03 \x01(\v23.google.cloud.ces.v1.TriggerAction.GenerativeAnswerB\x04\xe2A\x01\x01H\x00R\x10generativeAnswer\x1aF\n" +
+	"\bResponse\x12\x18\n" +
+	"\x04text\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04text\x12 \n" +
+	"\bdisabled\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\bdisabled\x1ae\n" +
+	"\x12RespondImmediately\x12O\n" +
+	"\tresponses\x18\x01 \x03(\v2+.google.cloud.ces.v1.TriggerAction.ResponseB\x04\xe2A\x01\x02R\tresponses\x1a0\n" +
+	"\x10GenerativeAnswer\x12\x1c\n" +
+	"\x06prompt\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06prompt\x1aH\n" +
+	"\rTransferAgent\x127\n" +
+	"\x05agent\x18\x01 \x01(\tB!\xe2A\x01\x02\xfaA\x1a\n" +
 	"\x18ces.googleapis.com/AgentR\x05agentB\b\n" +
-	"\x06action\"\x9d\x01\n" +
-	"\tTlsConfig\x12E\n" +
-	"\bca_certs\x18\x01 \x03(\v2%.google.cloud.ces.v1.TlsConfig.CaCertB\x03\xe0A\x02R\acaCerts\x1aI\n" +
-	"\x06CaCert\x12&\n" +
-	"\fdisplay_name\x18\x01 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12\x17\n" +
-	"\x04cert\x18\x02 \x01(\fB\x03\xe0A\x02R\x04cert\"c\n" +
-	"\x16ServiceDirectoryConfig\x12I\n" +
-	"\aservice\x18\x01 \x01(\tB/\xe0A\x02\xfaA)\n" +
-	"'servicedirectory.googleapis.com/ServiceR\aservice\"\xbc\f\n" +
-	"\x0eChannelProfile\x12\"\n" +
+	"\x06action\"\xa0\x01\n" +
+	"\tTlsConfig\x12F\n" +
+	"\bca_certs\x18\x01 \x03(\v2%.google.cloud.ces.v1.TlsConfig.CaCertB\x04\xe2A\x01\x02R\acaCerts\x1aK\n" +
+	"\x06CaCert\x12'\n" +
+	"\fdisplay_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12\x18\n" +
+	"\x04cert\x18\x02 \x01(\fB\x04\xe2A\x01\x02R\x04cert\"d\n" +
+	"\x16ServiceDirectoryConfig\x12J\n" +
+	"\aservice\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"'servicedirectory.googleapis.com/ServiceR\aservice\"\xa5\x12\n" +
+	"\x0eChannelProfile\x12#\n" +
 	"\n" +
-	"profile_id\x18\x01 \x01(\tB\x03\xe0A\x01R\tprofileId\x12W\n" +
-	"\fchannel_type\x18\x03 \x01(\x0e2/.google.cloud.ces.v1.ChannelProfile.ChannelTypeB\x03\xe0A\x01R\vchannelType\x12c\n" +
-	"\x10persona_property\x18\x02 \x01(\v23.google.cloud.ces.v1.ChannelProfile.PersonaPropertyB\x03\xe0A\x01R\x0fpersonaProperty\x12&\n" +
-	"\fdisable_dtmf\x18\x04 \x01(\bB\x03\xe0A\x01R\vdisableDtmf\x12<\n" +
-	"\x18disable_barge_in_control\x18\x05 \x01(\bB\x03\xe0A\x01R\x15disableBargeInControl\x12d\n" +
-	"\x11web_widget_config\x18\a \x01(\v23.google.cloud.ces.v1.ChannelProfile.WebWidgetConfigB\x03\xe0A\x01R\x0fwebWidgetConfig\x12;\n" +
-	"\x17noise_suppression_level\x18\b \x01(\tB\x03\xe0A\x01R\x15noiseSuppressionLevel\x1a\x9e\x01\n" +
-	"\x0fPersonaProperty\x12Z\n" +
-	"\apersona\x18\x01 \x01(\x0e2;.google.cloud.ces.v1.ChannelProfile.PersonaProperty.PersonaB\x03\xe0A\x01R\apersona\"/\n" +
+	"profile_id\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\tprofileId\x12X\n" +
+	"\fchannel_type\x18\x03 \x01(\x0e2/.google.cloud.ces.v1.ChannelProfile.ChannelTypeB\x04\xe2A\x01\x01R\vchannelType\x12d\n" +
+	"\x10persona_property\x18\x02 \x01(\v23.google.cloud.ces.v1.ChannelProfile.PersonaPropertyB\x04\xe2A\x01\x01R\x0fpersonaProperty\x12'\n" +
+	"\fdisable_dtmf\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\vdisableDtmf\x12=\n" +
+	"\x18disable_barge_in_control\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\x15disableBargeInControl\x12e\n" +
+	"\x11web_widget_config\x18\a \x01(\v23.google.cloud.ces.v1.ChannelProfile.WebWidgetConfigB\x04\xe2A\x01\x01R\x0fwebWidgetConfig\x12<\n" +
+	"\x17noise_suppression_level\x18\b \x01(\tB\x04\xe2A\x01\x01R\x15noiseSuppressionLevel\x12a\n" +
+	"\x0fwhatsapp_config\x18\t \x01(\v22.google.cloud.ces.v1.ChannelProfile.WhatsAppConfigB\x04\xe2A\x01\x01R\x0ewhatsappConfig\x12d\n" +
+	"\x10instagram_config\x18\n" +
+	" \x01(\v23.google.cloud.ces.v1.ChannelProfile.InstagramConfigB\x04\xe2A\x01\x01R\x0finstagramConfig\x1a\x9f\x01\n" +
+	"\x0fPersonaProperty\x12[\n" +
+	"\apersona\x18\x01 \x01(\x0e2;.google.cloud.ces.v1.ChannelProfile.PersonaProperty.PersonaB\x04\xe2A\x01\x01R\apersona\"/\n" +
 	"\aPersona\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\v\n" +
 	"\aCONCISE\x10\x01\x12\n" +
 	"\n" +
-	"\x06CHATTY\x10\x02\x1a\xf4\x05\n" +
-	"\x0fWebWidgetConfig\x12]\n" +
-	"\bmodality\x18\x01 \x01(\x0e2<.google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.ModalityB\x03\xe0A\x01R\bmodality\x12T\n" +
-	"\x05theme\x18\x02 \x01(\x0e29.google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.ThemeB\x03\xe0A\x01R\x05theme\x12-\n" +
-	"\x10web_widget_title\x18\x03 \x01(\tB\x03\xe0A\x01R\x0ewebWidgetTitle\x12v\n" +
-	"\x11security_settings\x18\x04 \x01(\v2D.google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettingsB\x03\xe0A\x01R\x10securitySettings\x1a\xdc\x01\n" +
-	"\x10SecuritySettings\x125\n" +
-	"\x14enable_public_access\x18\x01 \x01(\bB\x03\xe0A\x01R\x12enablePublicAccess\x123\n" +
-	"\x13enable_origin_check\x18\x04 \x01(\bB\x03\xe0A\x01R\x11enableOriginCheck\x12,\n" +
-	"\x0fallowed_origins\x18\x02 \x03(\tB\x03\xe0A\x01R\x0eallowedOrigins\x12.\n" +
-	"\x10enable_recaptcha\x18\x03 \x01(\bB\x03\xe0A\x01R\x0fenableRecaptcha\"q\n" +
+	"\x06CHATTY\x10\x02\x1a\xfc\x05\n" +
+	"\x0fWebWidgetConfig\x12^\n" +
+	"\bmodality\x18\x01 \x01(\x0e2<.google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.ModalityB\x04\xe2A\x01\x01R\bmodality\x12U\n" +
+	"\x05theme\x18\x02 \x01(\x0e29.google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.ThemeB\x04\xe2A\x01\x01R\x05theme\x12.\n" +
+	"\x10web_widget_title\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0ewebWidgetTitle\x12w\n" +
+	"\x11security_settings\x18\x04 \x01(\v2D.google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettingsB\x04\xe2A\x01\x01R\x10securitySettings\x1a\xe0\x01\n" +
+	"\x10SecuritySettings\x126\n" +
+	"\x14enable_public_access\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\x12enablePublicAccess\x124\n" +
+	"\x13enable_origin_check\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x11enableOriginCheck\x12-\n" +
+	"\x0fallowed_origins\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x0eallowedOrigins\x12/\n" +
+	"\x10enable_recaptcha\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x0fenableRecaptcha\"q\n" +
 	"\bModality\x12\x18\n" +
 	"\x14MODALITY_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eCHAT_AND_VOICE\x10\x01\x12\x0e\n" +
@@ -1442,7 +1639,19 @@ const file_google_cloud_ces_v1_common_proto_rawDesc = "" +
 	"\x05Theme\x12\x15\n" +
 	"\x11THEME_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05LIGHT\x10\x01\x12\b\n" +
-	"\x04DARK\x10\x02\"\xa6\x01\n" +
+	"\x04DARK\x10\x02\x1a\x82\x02\n" +
+	"\x0eWhatsAppConfig\x12\x1d\n" +
+	"\awaba_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06wabaId\x12,\n" +
+	"\x0fphone_number_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\rphoneNumberId\x12'\n" +
+	"\fphone_number\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vphoneNumber\x12'\n" +
+	"\fdisplay_name\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12)\n" +
+	"\rthumbnail_url\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\fthumbnailUrl\x12&\n" +
+	"\vdescription\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\vdescription\x1a\xc5\x01\n" +
+	"\x0fInstagramConfig\x126\n" +
+	"\x14instagram_account_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x12instagramAccountId\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12)\n" +
+	"\rthumbnail_url\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\fthumbnailUrl\x12&\n" +
+	"\vdescription\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\vdescription\"\xe9\x01\n" +
 	"\vChannelType\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\n" +
 	"\n" +
@@ -1451,19 +1660,23 @@ const file_google_cloud_ces_v1_common_proto_rawDesc = "" +
 	"\n" +
 	"\x06TWILIO\x10\x04\x12\x1d\n" +
 	"\x19GOOGLE_TELEPHONY_PLATFORM\x10\x05\x12\x1f\n" +
-	"\x1bCONTACT_CENTER_AS_A_SERVICE\x10\x06\x12\t\n" +
+	"\x1bCONTACT_CENTER_AS_A_SERVICE\x10\x06\x12$\n" +
+	" CONTACT_CENTER_AS_A_SERVICE_CHAT\x10\v\x12\t\n" +
 	"\x05FIVE9\x10\a\x12\x1e\n" +
-	"\x1aCONTACT_CENTER_INTEGRATION\x10\b\"\xd6\x02\n" +
-	"\x04Span\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12>\n" +
+	"\x1aCONTACT_CENTER_INTEGRATION\x10\b\x12\f\n" +
+	"\bWHATSAPP\x10\t\x12\r\n" +
+	"\tINSTAGRAM\x10\n" +
+	"\"\xdc\x02\n" +
+	"\x04Span\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12?\n" +
 	"\n" +
-	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12:\n" +
-	"\bduration\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x03R\bduration\x12<\n" +
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12;\n" +
+	"\bduration\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x03R\bduration\x12=\n" +
 	"\n" +
-	"attributes\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x03R\n" +
-	"attributes\x12?\n" +
-	"\vchild_spans\x18\x05 \x03(\v2\x19.google.cloud.ces.v1.SpanB\x03\xe0A\x03R\n" +
+	"attributes\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x03R\n" +
+	"attributes\x12@\n" +
+	"\vchild_spans\x18\x05 \x03(\v2\x19.google.cloud.ces.v1.SpanB\x04\xe2A\x01\x03R\n" +
 	"childSpans*R\n" +
 	"\rExecutionType\x12\x1e\n" +
 	"\x1aEXECUTION_TYPE_UNSPECIFIED\x10\x00\x12\x0f\n" +
@@ -1485,7 +1698,7 @@ func file_google_cloud_ces_v1_common_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_ces_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_google_cloud_ces_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_google_cloud_ces_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_google_cloud_ces_v1_common_proto_goTypes = []any{
 	(ExecutionType)(0),                                      // 0: google.cloud.ces.v1.ExecutionType
 	(ChannelProfile_ChannelType)(0),                         // 1: google.cloud.ces.v1.ChannelProfile.ChannelType
@@ -1506,10 +1719,12 @@ var file_google_cloud_ces_v1_common_proto_goTypes = []any{
 	(*TlsConfig_CaCert)(nil),                                // 16: google.cloud.ces.v1.TlsConfig.CaCert
 	(*ChannelProfile_PersonaProperty)(nil),                  // 17: google.cloud.ces.v1.ChannelProfile.PersonaProperty
 	(*ChannelProfile_WebWidgetConfig)(nil),                  // 18: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig
-	(*ChannelProfile_WebWidgetConfig_SecuritySettings)(nil), // 19: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings
-	(*timestamppb.Timestamp)(nil),                           // 20: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),                             // 21: google.protobuf.Duration
-	(*structpb.Struct)(nil),                                 // 22: google.protobuf.Struct
+	(*ChannelProfile_WhatsAppConfig)(nil),                   // 19: google.cloud.ces.v1.ChannelProfile.WhatsAppConfig
+	(*ChannelProfile_InstagramConfig)(nil),                  // 20: google.cloud.ces.v1.ChannelProfile.InstagramConfig
+	(*ChannelProfile_WebWidgetConfig_SecuritySettings)(nil), // 21: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings
+	(*timestamppb.Timestamp)(nil),                           // 22: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                             // 23: google.protobuf.Duration
+	(*structpb.Struct)(nil),                                 // 24: google.protobuf.Struct
 }
 var file_google_cloud_ces_v1_common_proto_depIdxs = []int32{
 	13, // 0: google.cloud.ces.v1.TriggerAction.respond_immediately:type_name -> google.cloud.ces.v1.TriggerAction.RespondImmediately
@@ -1519,21 +1734,23 @@ var file_google_cloud_ces_v1_common_proto_depIdxs = []int32{
 	1,  // 4: google.cloud.ces.v1.ChannelProfile.channel_type:type_name -> google.cloud.ces.v1.ChannelProfile.ChannelType
 	17, // 5: google.cloud.ces.v1.ChannelProfile.persona_property:type_name -> google.cloud.ces.v1.ChannelProfile.PersonaProperty
 	18, // 6: google.cloud.ces.v1.ChannelProfile.web_widget_config:type_name -> google.cloud.ces.v1.ChannelProfile.WebWidgetConfig
-	20, // 7: google.cloud.ces.v1.Span.start_time:type_name -> google.protobuf.Timestamp
-	20, // 8: google.cloud.ces.v1.Span.end_time:type_name -> google.protobuf.Timestamp
-	21, // 9: google.cloud.ces.v1.Span.duration:type_name -> google.protobuf.Duration
-	22, // 10: google.cloud.ces.v1.Span.attributes:type_name -> google.protobuf.Struct
-	11, // 11: google.cloud.ces.v1.Span.child_spans:type_name -> google.cloud.ces.v1.Span
-	12, // 12: google.cloud.ces.v1.TriggerAction.RespondImmediately.responses:type_name -> google.cloud.ces.v1.TriggerAction.Response
-	2,  // 13: google.cloud.ces.v1.ChannelProfile.PersonaProperty.persona:type_name -> google.cloud.ces.v1.ChannelProfile.PersonaProperty.Persona
-	3,  // 14: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.modality:type_name -> google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.Modality
-	4,  // 15: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.theme:type_name -> google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.Theme
-	19, // 16: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.security_settings:type_name -> google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	19, // 7: google.cloud.ces.v1.ChannelProfile.whatsapp_config:type_name -> google.cloud.ces.v1.ChannelProfile.WhatsAppConfig
+	20, // 8: google.cloud.ces.v1.ChannelProfile.instagram_config:type_name -> google.cloud.ces.v1.ChannelProfile.InstagramConfig
+	22, // 9: google.cloud.ces.v1.Span.start_time:type_name -> google.protobuf.Timestamp
+	22, // 10: google.cloud.ces.v1.Span.end_time:type_name -> google.protobuf.Timestamp
+	23, // 11: google.cloud.ces.v1.Span.duration:type_name -> google.protobuf.Duration
+	24, // 12: google.cloud.ces.v1.Span.attributes:type_name -> google.protobuf.Struct
+	11, // 13: google.cloud.ces.v1.Span.child_spans:type_name -> google.cloud.ces.v1.Span
+	12, // 14: google.cloud.ces.v1.TriggerAction.RespondImmediately.responses:type_name -> google.cloud.ces.v1.TriggerAction.Response
+	2,  // 15: google.cloud.ces.v1.ChannelProfile.PersonaProperty.persona:type_name -> google.cloud.ces.v1.ChannelProfile.PersonaProperty.Persona
+	3,  // 16: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.modality:type_name -> google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.Modality
+	4,  // 17: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.theme:type_name -> google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.Theme
+	21, // 18: google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.security_settings:type_name -> google.cloud.ces.v1.ChannelProfile.WebWidgetConfig.SecuritySettings
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_ces_v1_common_proto_init() }
@@ -1556,7 +1773,7 @@ func file_google_cloud_ces_v1_common_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_ces_v1_common_proto_rawDesc), len(file_google_cloud_ces_v1_common_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

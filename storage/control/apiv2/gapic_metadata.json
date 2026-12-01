@@ -25,6 +25,11 @@
                 "CreateManagedFolder"
               ]
             },
+            "CreateRapidCache": {
+              "methods": [
+                "CreateRapidCache"
+              ]
+            },
             "DeleteFolder": {
               "methods": [
                 "DeleteFolder"
@@ -43,6 +48,11 @@
             "DisableAnywhereCache": {
               "methods": [
                 "DisableAnywhereCache"
+              ]
+            },
+            "DisableRapidCache": {
+              "methods": [
+                "DisableRapidCache"
               ]
             },
             "GetAnywhereCache": {
@@ -65,6 +75,16 @@
                 "GetIamPolicy"
               ]
             },
+            "GetIntelligenceFinding": {
+              "methods": [
+                "GetIntelligenceFinding"
+              ]
+            },
+            "GetIntelligenceFindingRevision": {
+              "methods": [
+                "GetIntelligenceFindingRevision"
+              ]
+            },
             "GetManagedFolder": {
               "methods": [
                 "GetManagedFolder"
@@ -78,6 +98,11 @@
             "GetProjectIntelligenceConfig": {
               "methods": [
                 "GetProjectIntelligenceConfig"
+              ]
+            },
+            "GetRapidCache": {
+              "methods": [
+                "GetRapidCache"
               ]
             },
             "GetStorageLayout": {
@@ -95,9 +120,24 @@
                 "ListFolders"
               ]
             },
+            "ListIntelligenceFindingRevisions": {
+              "methods": [
+                "ListIntelligenceFindingRevisions"
+              ]
+            },
+            "ListIntelligenceFindings": {
+              "methods": [
+                "ListIntelligenceFindings"
+              ]
+            },
             "ListManagedFolders": {
               "methods": [
                 "ListManagedFolders"
+              ]
+            },
+            "ListRapidCaches": {
+              "methods": [
+                "ListRapidCaches"
               ]
             },
             "PauseAnywhereCache": {
@@ -120,6 +160,11 @@
                 "SetIamPolicy"
               ]
             },
+            "SummarizeIntelligenceFindings": {
+              "methods": [
+                "SummarizeIntelligenceFindings"
+              ]
+            },
             "TestIamPermissions": {
               "methods": [
                 "TestIamPermissions"
@@ -135,6 +180,11 @@
                 "UpdateFolderIntelligenceConfig"
               ]
             },
+            "UpdateManagedFolder": {
+              "methods": [
+                "UpdateManagedFolder"
+              ]
+            },
             "UpdateOrganizationIntelligenceConfig": {
               "methods": [
                 "UpdateOrganizationIntelligenceConfig"
@@ -143,6 +193,16 @@
             "UpdateProjectIntelligenceConfig": {
               "methods": [
                 "UpdateProjectIntelligenceConfig"
+              ]
+            },
+            "UpdateRapidCache": {
+              "methods": [
+                "UpdateRapidCache"
+              ]
+            },
+            "ViewObjectFullContext": {
+              "methods": [
+                "ViewObjectFullContext"
               ]
             }
           }
@@ -165,6 +225,11 @@
                 "CreateManagedFolder"
               ]
             },
+            "CreateRapidCache": {
+              "methods": [
+                "CreateRapidCache"
+              ]
+            },
             "DeleteFolder": {
               "methods": [
                 "DeleteFolder"
@@ -183,6 +248,11 @@
             "DisableAnywhereCache": {
               "methods": [
                 "DisableAnywhereCache"
+              ]
+            },
+            "DisableRapidCache": {
+              "methods": [
+                "DisableRapidCache"
               ]
             },
             "GetAnywhereCache": {
@@ -205,6 +275,16 @@
                 "GetIamPolicy"
               ]
             },
+            "GetIntelligenceFinding": {
+              "methods": [
+                "GetIntelligenceFinding"
+              ]
+            },
+            "GetIntelligenceFindingRevision": {
+              "methods": [
+                "GetIntelligenceFindingRevision"
+              ]
+            },
             "GetManagedFolder": {
               "methods": [
                 "GetManagedFolder"
@@ -218,6 +298,11 @@
             "GetProjectIntelligenceConfig": {
               "methods": [
                 "GetProjectIntelligenceConfig"
+              ]
+            },
+            "GetRapidCache": {
+              "methods": [
+                "GetRapidCache"
               ]
             },
             "GetStorageLayout": {
@@ -235,9 +320,24 @@
                 "ListFolders"
               ]
             },
+            "ListIntelligenceFindingRevisions": {
+              "methods": [
+                "ListIntelligenceFindingRevisions"
+              ]
+            },
+            "ListIntelligenceFindings": {
+              "methods": [
+                "ListIntelligenceFindings"
+              ]
+            },
             "ListManagedFolders": {
               "methods": [
                 "ListManagedFolders"
+              ]
+            },
+            "ListRapidCaches": {
+              "methods": [
+                "ListRapidCaches"
               ]
             },
             "PauseAnywhereCache": {
@@ -260,6 +360,11 @@
                 "SetIamPolicy"
               ]
             },
+            "SummarizeIntelligenceFindings": {
+              "methods": [
+                "SummarizeIntelligenceFindings"
+              ]
+            },
             "TestIamPermissions": {
               "methods": [
                 "TestIamPermissions"
@@ -275,6 +380,11 @@
                 "UpdateFolderIntelligenceConfig"
               ]
             },
+            "UpdateManagedFolder": {
+              "methods": [
+                "UpdateManagedFolder"
+              ]
+            },
             "UpdateOrganizationIntelligenceConfig": {
               "methods": [
                 "UpdateOrganizationIntelligenceConfig"
@@ -283,6 +393,16 @@
             "UpdateProjectIntelligenceConfig": {
               "methods": [
                 "UpdateProjectIntelligenceConfig"
+              ]
+            },
+            "UpdateRapidCache": {
+              "methods": [
+                "UpdateRapidCache"
+              ]
+            },
+            "ViewObjectFullContext": {
+              "methods": [
+                "ViewObjectFullContext"
               ]
             }
           }

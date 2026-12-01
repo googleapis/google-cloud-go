@@ -30,6 +30,7 @@ import (
 	stitcherpb "cloud.google.com/go/video/stitcher/apiv1/stitcherpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -323,7 +324,7 @@ type VideoStitcherClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *VideoStitcherClient) Close() error {
 	return c.internalClient.Close()
@@ -713,6 +714,99 @@ func NewVideoStitcherClient(ctx context.Context, opts ...option.ClientOption) (*
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "videostitcher",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/video/stitcher/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "videostitcher.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCdnKey = append(client.CallOptions.CreateCdnKey, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCdnKeys = append(client.CallOptions.ListCdnKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCdnKey = append(client.CallOptions.GetCdnKey, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCdnKey = append(client.CallOptions.DeleteCdnKey, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCdnKey = append(client.CallOptions.UpdateCdnKey, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVodSession = append(client.CallOptions.CreateVodSession, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVodSession = append(client.CallOptions.GetVodSession, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVodStitchDetails = append(client.CallOptions.ListVodStitchDetails, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVodStitchDetail = append(client.CallOptions.GetVodStitchDetail, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVodAdTagDetails = append(client.CallOptions.ListVodAdTagDetails, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVodAdTagDetail = append(client.CallOptions.GetVodAdTagDetail, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLiveAdTagDetails = append(client.CallOptions.ListLiveAdTagDetails, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLiveAdTagDetail = append(client.CallOptions.GetLiveAdTagDetail, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSlate = append(client.CallOptions.CreateSlate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSlates = append(client.CallOptions.ListSlates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSlate = append(client.CallOptions.GetSlate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSlate = append(client.CallOptions.UpdateSlate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSlate = append(client.CallOptions.DeleteSlate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateLiveSession = append(client.CallOptions.CreateLiveSession, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLiveSession = append(client.CallOptions.GetLiveSession, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateLiveConfig = append(client.CallOptions.CreateLiveConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLiveConfigs = append(client.CallOptions.ListLiveConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLiveConfig = append(client.CallOptions.GetLiveConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteLiveConfig = append(client.CallOptions.DeleteLiveConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLiveConfig = append(client.CallOptions.UpdateLiveConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVodConfig = append(client.CallOptions.CreateVodConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVodConfigs = append(client.CallOptions.ListVodConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVodConfig = append(client.CallOptions.GetVodConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVodConfig = append(client.CallOptions.DeleteVodConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateVodConfig = append(client.CallOptions.UpdateVodConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "videostitcher",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/video/stitcher/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "videostitcher.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateCdnKey = append(client.CallOptions.CreateCdnKey, gax.WithClientLogging(logging))
+		client.CallOptions.ListCdnKeys = append(client.CallOptions.ListCdnKeys, gax.WithClientLogging(logging))
+		client.CallOptions.GetCdnKey = append(client.CallOptions.GetCdnKey, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCdnKey = append(client.CallOptions.DeleteCdnKey, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCdnKey = append(client.CallOptions.UpdateCdnKey, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVodSession = append(client.CallOptions.CreateVodSession, gax.WithClientLogging(logging))
+		client.CallOptions.GetVodSession = append(client.CallOptions.GetVodSession, gax.WithClientLogging(logging))
+		client.CallOptions.ListVodStitchDetails = append(client.CallOptions.ListVodStitchDetails, gax.WithClientLogging(logging))
+		client.CallOptions.GetVodStitchDetail = append(client.CallOptions.GetVodStitchDetail, gax.WithClientLogging(logging))
+		client.CallOptions.ListVodAdTagDetails = append(client.CallOptions.ListVodAdTagDetails, gax.WithClientLogging(logging))
+		client.CallOptions.GetVodAdTagDetail = append(client.CallOptions.GetVodAdTagDetail, gax.WithClientLogging(logging))
+		client.CallOptions.ListLiveAdTagDetails = append(client.CallOptions.ListLiveAdTagDetails, gax.WithClientLogging(logging))
+		client.CallOptions.GetLiveAdTagDetail = append(client.CallOptions.GetLiveAdTagDetail, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSlate = append(client.CallOptions.CreateSlate, gax.WithClientLogging(logging))
+		client.CallOptions.ListSlates = append(client.CallOptions.ListSlates, gax.WithClientLogging(logging))
+		client.CallOptions.GetSlate = append(client.CallOptions.GetSlate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSlate = append(client.CallOptions.UpdateSlate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSlate = append(client.CallOptions.DeleteSlate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateLiveSession = append(client.CallOptions.CreateLiveSession, gax.WithClientLogging(logging))
+		client.CallOptions.GetLiveSession = append(client.CallOptions.GetLiveSession, gax.WithClientLogging(logging))
+		client.CallOptions.CreateLiveConfig = append(client.CallOptions.CreateLiveConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListLiveConfigs = append(client.CallOptions.ListLiveConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetLiveConfig = append(client.CallOptions.GetLiveConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteLiveConfig = append(client.CallOptions.DeleteLiveConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLiveConfig = append(client.CallOptions.UpdateLiveConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVodConfig = append(client.CallOptions.CreateVodConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListVodConfigs = append(client.CallOptions.ListVodConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetVodConfig = append(client.CallOptions.GetVodConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVodConfig = append(client.CallOptions.DeleteVodConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateVodConfig = append(client.CallOptions.UpdateVodConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -749,7 +843,7 @@ func (c *videoStitcherGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *videoStitcherGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -760,9 +854,6 @@ func (c *videoStitcherGRPCClient) CreateCdnKey(ctx context.Context, req *stitche
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/CreateCdnKey")
 	}
@@ -776,8 +867,12 @@ func (c *videoStitcherGRPCClient) CreateCdnKey(ctx context.Context, req *stitche
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.CreateCdnKeyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateCdnKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -786,9 +881,6 @@ func (c *videoStitcherGRPCClient) ListCdnKeys(ctx context.Context, req *stitcher
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/ListCdnKeys")
 	}
@@ -838,9 +930,6 @@ func (c *videoStitcherGRPCClient) GetCdnKey(ctx context.Context, req *stitcherpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetCdnKey")
 	}
@@ -862,9 +951,6 @@ func (c *videoStitcherGRPCClient) DeleteCdnKey(ctx context.Context, req *stitche
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/DeleteCdnKey")
 	}
@@ -878,8 +964,12 @@ func (c *videoStitcherGRPCClient) DeleteCdnKey(ctx context.Context, req *stitche
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.DeleteCdnKeyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteCdnKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -901,8 +991,12 @@ func (c *videoStitcherGRPCClient) UpdateCdnKey(ctx context.Context, req *stitche
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.UpdateCdnKeyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateCdnKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -911,9 +1005,6 @@ func (c *videoStitcherGRPCClient) CreateVodSession(ctx context.Context, req *sti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/CreateVodSession")
 	}
@@ -935,9 +1026,6 @@ func (c *videoStitcherGRPCClient) GetVodSession(ctx context.Context, req *stitch
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetVodSession")
 	}
@@ -959,9 +1047,6 @@ func (c *videoStitcherGRPCClient) ListVodStitchDetails(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/ListVodStitchDetails")
 	}
@@ -1011,9 +1096,6 @@ func (c *videoStitcherGRPCClient) GetVodStitchDetail(ctx context.Context, req *s
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetVodStitchDetail")
 	}
@@ -1035,9 +1117,6 @@ func (c *videoStitcherGRPCClient) ListVodAdTagDetails(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/ListVodAdTagDetails")
 	}
@@ -1087,9 +1166,6 @@ func (c *videoStitcherGRPCClient) GetVodAdTagDetail(ctx context.Context, req *st
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetVodAdTagDetail")
 	}
@@ -1111,9 +1187,6 @@ func (c *videoStitcherGRPCClient) ListLiveAdTagDetails(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/ListLiveAdTagDetails")
 	}
@@ -1163,9 +1236,6 @@ func (c *videoStitcherGRPCClient) GetLiveAdTagDetail(ctx context.Context, req *s
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetLiveAdTagDetail")
 	}
@@ -1187,9 +1257,6 @@ func (c *videoStitcherGRPCClient) CreateSlate(ctx context.Context, req *stitcher
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/CreateSlate")
 	}
@@ -1203,8 +1270,12 @@ func (c *videoStitcherGRPCClient) CreateSlate(ctx context.Context, req *stitcher
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.CreateSlateOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSlateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1213,9 +1284,6 @@ func (c *videoStitcherGRPCClient) ListSlates(ctx context.Context, req *stitcherp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/ListSlates")
 	}
@@ -1265,9 +1333,6 @@ func (c *videoStitcherGRPCClient) GetSlate(ctx context.Context, req *stitcherpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetSlate")
 	}
@@ -1302,8 +1367,12 @@ func (c *videoStitcherGRPCClient) UpdateSlate(ctx context.Context, req *stitcher
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.UpdateSlateOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSlateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1312,9 +1381,6 @@ func (c *videoStitcherGRPCClient) DeleteSlate(ctx context.Context, req *stitcher
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/DeleteSlate")
 	}
@@ -1328,8 +1394,12 @@ func (c *videoStitcherGRPCClient) DeleteSlate(ctx context.Context, req *stitcher
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.DeleteSlateOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSlateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1338,9 +1408,6 @@ func (c *videoStitcherGRPCClient) CreateLiveSession(ctx context.Context, req *st
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/CreateLiveSession")
 	}
@@ -1362,9 +1429,6 @@ func (c *videoStitcherGRPCClient) GetLiveSession(ctx context.Context, req *stitc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetLiveSession")
 	}
@@ -1386,9 +1450,6 @@ func (c *videoStitcherGRPCClient) CreateLiveConfig(ctx context.Context, req *sti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/CreateLiveConfig")
 	}
@@ -1402,8 +1463,12 @@ func (c *videoStitcherGRPCClient) CreateLiveConfig(ctx context.Context, req *sti
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.CreateLiveConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateLiveConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1412,9 +1477,6 @@ func (c *videoStitcherGRPCClient) ListLiveConfigs(ctx context.Context, req *stit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/ListLiveConfigs")
 	}
@@ -1464,9 +1526,6 @@ func (c *videoStitcherGRPCClient) GetLiveConfig(ctx context.Context, req *stitch
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetLiveConfig")
 	}
@@ -1488,9 +1547,6 @@ func (c *videoStitcherGRPCClient) DeleteLiveConfig(ctx context.Context, req *sti
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/DeleteLiveConfig")
 	}
@@ -1504,8 +1560,12 @@ func (c *videoStitcherGRPCClient) DeleteLiveConfig(ctx context.Context, req *sti
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.DeleteLiveConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteLiveConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1527,8 +1587,12 @@ func (c *videoStitcherGRPCClient) UpdateLiveConfig(ctx context.Context, req *sti
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.UpdateLiveConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateLiveConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1537,9 +1601,6 @@ func (c *videoStitcherGRPCClient) CreateVodConfig(ctx context.Context, req *stit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/CreateVodConfig")
 	}
@@ -1553,8 +1614,12 @@ func (c *videoStitcherGRPCClient) CreateVodConfig(ctx context.Context, req *stit
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.CreateVodConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateVodConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1563,9 +1628,6 @@ func (c *videoStitcherGRPCClient) ListVodConfigs(ctx context.Context, req *stitc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/ListVodConfigs")
 	}
@@ -1615,9 +1677,6 @@ func (c *videoStitcherGRPCClient) GetVodConfig(ctx context.Context, req *stitche
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/GetVodConfig")
 	}
@@ -1639,9 +1698,6 @@ func (c *videoStitcherGRPCClient) DeleteVodConfig(ctx context.Context, req *stit
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//videostitcher.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.stitcher.v1.VideoStitcherService/DeleteVodConfig")
 	}
@@ -1655,8 +1711,12 @@ func (c *videoStitcherGRPCClient) DeleteVodConfig(ctx context.Context, req *stit
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.DeleteVodConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteVodConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1678,8 +1738,12 @@ func (c *videoStitcherGRPCClient) UpdateVodConfig(ctx context.Context, req *stit
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*stitcher.UpdateVodConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateVodConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1791,7 +1855,7 @@ func (c *videoStitcherGRPCClient) ListOperations(ctx context.Context, req *longr
 // The name must be that of a previously created CreateCdnKeyOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) CreateCdnKeyOperation(name string) *CreateCdnKeyOperation {
 	return &CreateCdnKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.CreateCdnKeyOperation"),
 	}
 }
 
@@ -1799,7 +1863,7 @@ func (c *videoStitcherGRPCClient) CreateCdnKeyOperation(name string) *CreateCdnK
 // The name must be that of a previously created CreateLiveConfigOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) CreateLiveConfigOperation(name string) *CreateLiveConfigOperation {
 	return &CreateLiveConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.CreateLiveConfigOperation"),
 	}
 }
 
@@ -1807,7 +1871,7 @@ func (c *videoStitcherGRPCClient) CreateLiveConfigOperation(name string) *Create
 // The name must be that of a previously created CreateSlateOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) CreateSlateOperation(name string) *CreateSlateOperation {
 	return &CreateSlateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.CreateSlateOperation"),
 	}
 }
 
@@ -1815,7 +1879,7 @@ func (c *videoStitcherGRPCClient) CreateSlateOperation(name string) *CreateSlate
 // The name must be that of a previously created CreateVodConfigOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) CreateVodConfigOperation(name string) *CreateVodConfigOperation {
 	return &CreateVodConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.CreateVodConfigOperation"),
 	}
 }
 
@@ -1823,7 +1887,7 @@ func (c *videoStitcherGRPCClient) CreateVodConfigOperation(name string) *CreateV
 // The name must be that of a previously created DeleteCdnKeyOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) DeleteCdnKeyOperation(name string) *DeleteCdnKeyOperation {
 	return &DeleteCdnKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.DeleteCdnKeyOperation"),
 	}
 }
 
@@ -1831,7 +1895,7 @@ func (c *videoStitcherGRPCClient) DeleteCdnKeyOperation(name string) *DeleteCdnK
 // The name must be that of a previously created DeleteLiveConfigOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) DeleteLiveConfigOperation(name string) *DeleteLiveConfigOperation {
 	return &DeleteLiveConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.DeleteLiveConfigOperation"),
 	}
 }
 
@@ -1839,7 +1903,7 @@ func (c *videoStitcherGRPCClient) DeleteLiveConfigOperation(name string) *Delete
 // The name must be that of a previously created DeleteSlateOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) DeleteSlateOperation(name string) *DeleteSlateOperation {
 	return &DeleteSlateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.DeleteSlateOperation"),
 	}
 }
 
@@ -1847,7 +1911,7 @@ func (c *videoStitcherGRPCClient) DeleteSlateOperation(name string) *DeleteSlate
 // The name must be that of a previously created DeleteVodConfigOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) DeleteVodConfigOperation(name string) *DeleteVodConfigOperation {
 	return &DeleteVodConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.DeleteVodConfigOperation"),
 	}
 }
 
@@ -1855,7 +1919,7 @@ func (c *videoStitcherGRPCClient) DeleteVodConfigOperation(name string) *DeleteV
 // The name must be that of a previously created UpdateCdnKeyOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) UpdateCdnKeyOperation(name string) *UpdateCdnKeyOperation {
 	return &UpdateCdnKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.UpdateCdnKeyOperation"),
 	}
 }
 
@@ -1863,7 +1927,7 @@ func (c *videoStitcherGRPCClient) UpdateCdnKeyOperation(name string) *UpdateCdnK
 // The name must be that of a previously created UpdateLiveConfigOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) UpdateLiveConfigOperation(name string) *UpdateLiveConfigOperation {
 	return &UpdateLiveConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.UpdateLiveConfigOperation"),
 	}
 }
 
@@ -1871,7 +1935,7 @@ func (c *videoStitcherGRPCClient) UpdateLiveConfigOperation(name string) *Update
 // The name must be that of a previously created UpdateSlateOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) UpdateSlateOperation(name string) *UpdateSlateOperation {
 	return &UpdateSlateOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.UpdateSlateOperation"),
 	}
 }
 
@@ -1879,6 +1943,6 @@ func (c *videoStitcherGRPCClient) UpdateSlateOperation(name string) *UpdateSlate
 // The name must be that of a previously created UpdateVodConfigOperation, possibly from a different process.
 func (c *videoStitcherGRPCClient) UpdateVodConfigOperation(name string) *UpdateVodConfigOperation {
 	return &UpdateVodConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*stitcher.UpdateVodConfigOperation"),
 	}
 }

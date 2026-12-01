@@ -1,5 +1,53 @@
 # Changes
 
+## [1.5.0](https://github.com/googleapis/google-cloud-go/compare/longrunning/v1.4.1...longrunning/v1.5.0) (2026-11-03)
+
+
+### Features
+
+* **longrunning:** Add a helper for IBV ([#20807](https://github.com/googleapis/google-cloud-go/issues/20807)) ([f20abf1](https://github.com/googleapis/google-cloud-go/commit/f20abf1e43e3d5a0276f967412b1bf691eee6c29))
+
+## [1.4.1](https://github.com/googleapis/google-cloud-go/compare/longrunning/v1.4.0...longrunning/v1.4.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+
+## [1.4.0](https://github.com/googleapis/google-cloud-go/compare/longrunning/v1.3.0...longrunning/v1.4.0) (2026-10-22)
+
+
+### Features
+
+* Update API sources and regenerate ([#20728](https://github.com/googleapis/google-cloud-go/issues/20728)) ([ab1da9d](https://github.com/googleapis/google-cloud-go/commit/ab1da9d200416594ae18fa7a2944961f1c92c928))
+
+## [1.3.0](https://github.com/googleapis/google-cloud-go/compare/longrunning/v1.2.0...longrunning/v1.3.0) (2026-09-23)
+
+
+### Features
+
+* **all:** Update supported go versions ([#20520](https://github.com/googleapis/google-cloud-go/issues/20520)) ([90413d3](https://github.com/googleapis/google-cloud-go/commit/90413d3e9d381ef4b92e3c496d98b023c5b2d8cc))
+
+## [1.2.0](https://github.com/googleapis/google-cloud-go/compare/longrunning/v1.1.0...longrunning/v1.2.0) (2026-07-08)
+
+
+### Features
+
+* **o11y:** Instrument LRO loop with poll attempt and sleep child spans ([#20089](https://github.com/googleapis/google-cloud-go/issues/20089)) ([1c513de](https://github.com/googleapis/google-cloud-go/commit/1c513decf2bdadf29dacf2049934500aae4165c5))
+* **o11y:** Wrap wait loop in T2 LRO Wait span with feature gating ([#20055](https://github.com/googleapis/google-cloud-go/issues/20055)) ([05f3d64](https://github.com/googleapis/google-cloud-go/commit/05f3d6498b3564141bdeb3f54c0d068f1291243a))
+
+
+### Bug Fixes
+
+* **longrunning:** Correct go min version ([#20101](https://github.com/googleapis/google-cloud-go/issues/20101)) ([7e21cfb](https://github.com/googleapis/google-cloud-go/commit/7e21cfb2d91eb425a7d7a3f39ab706b4e8363bad))
+
+## [1.1.0](https://github.com/googleapis/google-cloud-go/compare/longrunning/v1.0.0...longrunning/v1.1.0) (2026-06-26)
+
+
+### Features
+
+* **o11y:** Add experimental trace fields and construction API ([#19968](https://github.com/googleapis/google-cloud-go/issues/19968)) ([c71dd55](https://github.com/googleapis/google-cloud-go/commit/c71dd55685bf2437011b580973a7c28d7ade93b0)), closes [#19969](https://github.com/googleapis/google-cloud-go/issues/19969)
+
 ## [1.0.0](https://github.com/googleapis/google-cloud-go/releases/tag/longrunning%2Fv1.0.0) (2026-05-08)
 
 ## [0.13.0](https://github.com/googleapis/google-cloud-go/releases/tag/longrunning%2Fv0.13.0) (2026-05-07)
@@ -205,4 +253,3 @@
 ## v0.1.0
 
 Initial release.
-

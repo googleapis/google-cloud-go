@@ -32,6 +32,7 @@ import (
 	netapppb "cloud.google.com/go/netapp/apiv1/netapppb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -61,6 +62,8 @@ type CallOptions struct {
 	UpdateVolume                []gax.CallOption
 	DeleteVolume                []gax.CallOption
 	RevertVolume                []gax.CallOption
+	StartSplit                  []gax.CallOption
+	GetSplitStatus              []gax.CallOption
 	EstablishVolumePeering      []gax.CallOption
 	ListSnapshots               []gax.CallOption
 	GetSnapshot                 []gax.CallOption
@@ -119,6 +122,9 @@ type CallOptions struct {
 	ExecuteOntapGet             []gax.CallOption
 	ExecuteOntapDelete          []gax.CallOption
 	ExecuteOntapPatch           []gax.CallOption
+	RestoreVolume               []gax.CallOption
+	ListBackupConfigs           []gax.CallOption
+	UpdateBackupConfig          []gax.CallOption
 	GetLocation                 []gax.CallOption
 	ListLocations               []gax.CallOption
 	CancelOperation             []gax.CallOption
@@ -215,6 +221,8 @@ func defaultCallOptions() *CallOptions {
 		RevertVolume: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		StartSplit:             []gax.CallOption{},
+		GetSplitStatus:         []gax.CallOption{},
 		EstablishVolumePeering: []gax.CallOption{},
 		ListSnapshots: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
@@ -479,6 +487,9 @@ func defaultCallOptions() *CallOptions {
 		ExecuteOntapGet:    []gax.CallOption{},
 		ExecuteOntapDelete: []gax.CallOption{},
 		ExecuteOntapPatch:  []gax.CallOption{},
+		RestoreVolume:      []gax.CallOption{},
+		ListBackupConfigs:  []gax.CallOption{},
+		UpdateBackupConfig: []gax.CallOption{},
 		GetLocation:        []gax.CallOption{},
 		ListLocations:      []gax.CallOption{},
 		CancelOperation:    []gax.CallOption{},
@@ -557,6 +568,8 @@ func defaultRESTCallOptions() *CallOptions {
 		RevertVolume: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		StartSplit:             []gax.CallOption{},
+		GetSplitStatus:         []gax.CallOption{},
 		EstablishVolumePeering: []gax.CallOption{},
 		ListSnapshots: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
@@ -807,6 +820,9 @@ func defaultRESTCallOptions() *CallOptions {
 		ExecuteOntapGet:    []gax.CallOption{},
 		ExecuteOntapDelete: []gax.CallOption{},
 		ExecuteOntapPatch:  []gax.CallOption{},
+		RestoreVolume:      []gax.CallOption{},
+		ListBackupConfigs:  []gax.CallOption{},
+		UpdateBackupConfig: []gax.CallOption{},
 		GetLocation:        []gax.CallOption{},
 		ListLocations:      []gax.CallOption{},
 		CancelOperation:    []gax.CallOption{},
@@ -843,6 +859,9 @@ type internalClient interface {
 	DeleteVolumeOperation(name string) *DeleteVolumeOperation
 	RevertVolume(context.Context, *netapppb.RevertVolumeRequest, ...gax.CallOption) (*RevertVolumeOperation, error)
 	RevertVolumeOperation(name string) *RevertVolumeOperation
+	StartSplit(context.Context, *netapppb.StartSplitRequest, ...gax.CallOption) (*StartSplitOperation, error)
+	StartSplitOperation(name string) *StartSplitOperation
+	GetSplitStatus(context.Context, *netapppb.GetSplitStatusRequest, ...gax.CallOption) (*netapppb.SplitStatus, error)
 	EstablishVolumePeering(context.Context, *netapppb.EstablishVolumePeeringRequest, ...gax.CallOption) (*EstablishVolumePeeringOperation, error)
 	EstablishVolumePeeringOperation(name string) *EstablishVolumePeeringOperation
 	ListSnapshots(context.Context, *netapppb.ListSnapshotsRequest, ...gax.CallOption) *SnapshotIterator
@@ -936,6 +955,11 @@ type internalClient interface {
 	ExecuteOntapGet(context.Context, *netapppb.ExecuteOntapGetRequest, ...gax.CallOption) (*netapppb.ExecuteOntapGetResponse, error)
 	ExecuteOntapDelete(context.Context, *netapppb.ExecuteOntapDeleteRequest, ...gax.CallOption) (*netapppb.ExecuteOntapDeleteResponse, error)
 	ExecuteOntapPatch(context.Context, *netapppb.ExecuteOntapPatchRequest, ...gax.CallOption) (*netapppb.ExecuteOntapPatchResponse, error)
+	RestoreVolume(context.Context, *netapppb.RestoreVolumeRequest, ...gax.CallOption) (*RestoreVolumeOperation, error)
+	RestoreVolumeOperation(name string) *RestoreVolumeOperation
+	ListBackupConfigs(context.Context, *netapppb.ListBackupConfigsRequest, ...gax.CallOption) *VolumeBackupConfigIterator
+	UpdateBackupConfig(context.Context, *netapppb.UpdateBackupConfigRequest, ...gax.CallOption) (*UpdateBackupConfigOperation, error)
+	UpdateBackupConfigOperation(name string) *UpdateBackupConfigOperation
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
 	CancelOperation(context.Context, *longrunningpb.CancelOperationRequest, ...gax.CallOption) error
@@ -963,7 +987,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -1105,6 +1129,27 @@ func (c *Client) RevertVolume(ctx context.Context, req *netapppb.RevertVolumeReq
 // The name must be that of a previously created RevertVolumeOperation, possibly from a different process.
 func (c *Client) RevertVolumeOperation(name string) *RevertVolumeOperation {
 	return c.internalClient.RevertVolumeOperation(name)
+}
+
+// StartSplit splits a clone volume from its source volume.
+// This operation will only work for volumes which have clone_details
+// set(clones).
+// For volumes that are not clones, this operation will return an error.
+func (c *Client) StartSplit(ctx context.Context, req *netapppb.StartSplitRequest, opts ...gax.CallOption) (*StartSplitOperation, error) {
+	return c.internalClient.StartSplit(ctx, req, opts...)
+}
+
+// StartSplitOperation returns a new StartSplitOperation from a given name.
+// The name must be that of a previously created StartSplitOperation, possibly from a different process.
+func (c *Client) StartSplitOperation(name string) *StartSplitOperation {
+	return c.internalClient.StartSplitOperation(name)
+}
+
+// GetSplitStatus retrieves the current state, progress, and details of a split operation for
+// a volume. This method is relevant when the volume is a clone. For volumes
+// that are not clones, this method will return an error.
+func (c *Client) GetSplitStatus(ctx context.Context, req *netapppb.GetSplitStatusRequest, opts ...gax.CallOption) (*netapppb.SplitStatus, error) {
+	return c.internalClient.GetSplitStatus(ctx, req, opts...)
 }
 
 // EstablishVolumePeering establish volume peering. This is used to establish cluster and svm
@@ -1596,28 +1641,55 @@ func (c *Client) DeleteHostGroupOperation(name string) *DeleteHostGroupOperation
 	return c.internalClient.DeleteHostGroupOperation(name)
 }
 
-// ExecuteOntapPost ExecuteOntapPost dispatches the ONTAP POST request to the
+// ExecuteOntapPost ExecuteOntapPost sends the ONTAP POST request to the
 // StoragePool cluster.
 func (c *Client) ExecuteOntapPost(ctx context.Context, req *netapppb.ExecuteOntapPostRequest, opts ...gax.CallOption) (*netapppb.ExecuteOntapPostResponse, error) {
 	return c.internalClient.ExecuteOntapPost(ctx, req, opts...)
 }
 
-// ExecuteOntapGet ExecuteOntapGet dispatches the ONTAP GET request to the
+// ExecuteOntapGet ExecuteOntapGet sends the ONTAP GET request to the
 // StoragePool cluster.
 func (c *Client) ExecuteOntapGet(ctx context.Context, req *netapppb.ExecuteOntapGetRequest, opts ...gax.CallOption) (*netapppb.ExecuteOntapGetResponse, error) {
 	return c.internalClient.ExecuteOntapGet(ctx, req, opts...)
 }
 
-// ExecuteOntapDelete ExecuteOntapDelete dispatches the ONTAP DELETE request to the
+// ExecuteOntapDelete ExecuteOntapDelete sends the ONTAP DELETE request to the
 // StoragePool cluster.
 func (c *Client) ExecuteOntapDelete(ctx context.Context, req *netapppb.ExecuteOntapDeleteRequest, opts ...gax.CallOption) (*netapppb.ExecuteOntapDeleteResponse, error) {
 	return c.internalClient.ExecuteOntapDelete(ctx, req, opts...)
 }
 
-// ExecuteOntapPatch ExecuteOntapPatch dispatches the ONTAP PATCH request to the
+// ExecuteOntapPatch ExecuteOntapPatch sends the ONTAP PATCH request to the
 // StoragePool cluster.
 func (c *Client) ExecuteOntapPatch(ctx context.Context, req *netapppb.ExecuteOntapPatchRequest, opts ...gax.CallOption) (*netapppb.ExecuteOntapPatchResponse, error) {
 	return c.internalClient.ExecuteOntapPatch(ctx, req, opts...)
+}
+
+// RestoreVolume restores a backup to an ONTAP-mode volume.
+func (c *Client) RestoreVolume(ctx context.Context, req *netapppb.RestoreVolumeRequest, opts ...gax.CallOption) (*RestoreVolumeOperation, error) {
+	return c.internalClient.RestoreVolume(ctx, req, opts...)
+}
+
+// RestoreVolumeOperation returns a new RestoreVolumeOperation from a given name.
+// The name must be that of a previously created RestoreVolumeOperation, possibly from a different process.
+func (c *Client) RestoreVolumeOperation(name string) *RestoreVolumeOperation {
+	return c.internalClient.RestoreVolumeOperation(name)
+}
+
+// ListBackupConfigs lists backup configurations for all volumes in an ONTAP-mode Storage Pool.
+func (c *Client) ListBackupConfigs(ctx context.Context, req *netapppb.ListBackupConfigsRequest, opts ...gax.CallOption) *VolumeBackupConfigIterator {
+	return c.internalClient.ListBackupConfigs(ctx, req, opts...)
+}
+
+// UpdateBackupConfig updates the backup configuration for an ONTAP-mode volume.
+func (c *Client) UpdateBackupConfig(ctx context.Context, req *netapppb.UpdateBackupConfigRequest, opts ...gax.CallOption) (*UpdateBackupConfigOperation, error) {
+	return c.internalClient.UpdateBackupConfig(ctx, req, opts...)
+}
+
+// UpdateBackupConfigOperation returns a new UpdateBackupConfigOperation from a given name.
+// The name must be that of a previously created UpdateBackupConfigOperation, possibly from a different process.
+func (c *Client) UpdateBackupConfigOperation(name string) *UpdateBackupConfigOperation {
+	return c.internalClient.UpdateBackupConfigOperation(name)
 }
 
 // GetLocation gets information about a location.
@@ -1757,6 +1829,8 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteVolume = append(client.CallOptions.DeleteVolume, gax.WithClientMetrics(metrics))
 		client.CallOptions.RevertVolume = append(client.CallOptions.RevertVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartSplit = append(client.CallOptions.StartSplit, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSplitStatus = append(client.CallOptions.GetSplitStatus, gax.WithClientMetrics(metrics))
 		client.CallOptions.EstablishVolumePeering = append(client.CallOptions.EstablishVolumePeering, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientMetrics(metrics))
@@ -1815,12 +1889,204 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ExecuteOntapGet = append(client.CallOptions.ExecuteOntapGet, gax.WithClientMetrics(metrics))
 		client.CallOptions.ExecuteOntapDelete = append(client.CallOptions.ExecuteOntapDelete, gax.WithClientMetrics(metrics))
 		client.CallOptions.ExecuteOntapPatch = append(client.CallOptions.ExecuteOntapPatch, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestoreVolume = append(client.CallOptions.RestoreVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupConfigs = append(client.CallOptions.ListBackupConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupConfig = append(client.CallOptions.UpdateBackupConfig, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "netapp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/netapp/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "netapp.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListStoragePools = append(client.CallOptions.ListStoragePools, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateStoragePool = append(client.CallOptions.CreateStoragePool, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStoragePool = append(client.CallOptions.GetStoragePool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateStoragePool = append(client.CallOptions.UpdateStoragePool, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStoragePool = append(client.CallOptions.DeleteStoragePool, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateDirectoryService = append(client.CallOptions.ValidateDirectoryService, gax.WithClientTracing(tracing))
+		client.CallOptions.SwitchActiveReplicaZone = append(client.CallOptions.SwitchActiveReplicaZone, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVolume = append(client.CallOptions.CreateVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVolume = append(client.CallOptions.DeleteVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.RevertVolume = append(client.CallOptions.RevertVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.StartSplit = append(client.CallOptions.StartSplit, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSplitStatus = append(client.CallOptions.GetSplitStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.EstablishVolumePeering = append(client.CallOptions.EstablishVolumePeering, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSnapshot = append(client.CallOptions.DeleteSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSnapshot = append(client.CallOptions.UpdateSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.ListActiveDirectories = append(client.CallOptions.ListActiveDirectories, gax.WithClientTracing(tracing))
+		client.CallOptions.GetActiveDirectory = append(client.CallOptions.GetActiveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateActiveDirectory = append(client.CallOptions.CreateActiveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateActiveDirectory = append(client.CallOptions.UpdateActiveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteActiveDirectory = append(client.CallOptions.DeleteActiveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.ListKmsConfigs = append(client.CallOptions.ListKmsConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateKmsConfig = append(client.CallOptions.CreateKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetKmsConfig = append(client.CallOptions.GetKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateKmsConfig = append(client.CallOptions.UpdateKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.EncryptVolumes = append(client.CallOptions.EncryptVolumes, gax.WithClientTracing(tracing))
+		client.CallOptions.VerifyKmsConfig = append(client.CallOptions.VerifyKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteKmsConfig = append(client.CallOptions.DeleteKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReplications = append(client.CallOptions.ListReplications, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReplication = append(client.CallOptions.GetReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReplication = append(client.CallOptions.CreateReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReplication = append(client.CallOptions.DeleteReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReplication = append(client.CallOptions.UpdateReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.StopReplication = append(client.CallOptions.StopReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeReplication = append(client.CallOptions.ResumeReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.ReverseReplicationDirection = append(client.CallOptions.ReverseReplicationDirection, gax.WithClientTracing(tracing))
+		client.CallOptions.EstablishPeering = append(client.CallOptions.EstablishPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.SyncReplication = append(client.CallOptions.SyncReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupVault = append(client.CallOptions.CreateBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupVault = append(client.CallOptions.GetBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupVaults = append(client.CallOptions.ListBackupVaults, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupVault = append(client.CallOptions.UpdateBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupVault = append(client.CallOptions.DeleteBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupPolicy = append(client.CallOptions.CreateBackupPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPolicy = append(client.CallOptions.GetBackupPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPolicies = append(client.CallOptions.ListBackupPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupPolicy = append(client.CallOptions.UpdateBackupPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupPolicy = append(client.CallOptions.DeleteBackupPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQuotaRules = append(client.CallOptions.ListQuotaRules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQuotaRule = append(client.CallOptions.GetQuotaRule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQuotaRule = append(client.CallOptions.CreateQuotaRule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQuotaRule = append(client.CallOptions.UpdateQuotaRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQuotaRule = append(client.CallOptions.DeleteQuotaRule, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreBackupFiles = append(client.CallOptions.RestoreBackupFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHostGroups = append(client.CallOptions.ListHostGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHostGroup = append(client.CallOptions.GetHostGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHostGroup = append(client.CallOptions.CreateHostGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHostGroup = append(client.CallOptions.UpdateHostGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHostGroup = append(client.CallOptions.DeleteHostGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteOntapPost = append(client.CallOptions.ExecuteOntapPost, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteOntapGet = append(client.CallOptions.ExecuteOntapGet, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteOntapDelete = append(client.CallOptions.ExecuteOntapDelete, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteOntapPatch = append(client.CallOptions.ExecuteOntapPatch, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreVolume = append(client.CallOptions.RestoreVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupConfigs = append(client.CallOptions.ListBackupConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupConfig = append(client.CallOptions.UpdateBackupConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "netapp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/netapp/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "netapp.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListStoragePools = append(client.CallOptions.ListStoragePools, gax.WithClientLogging(logging))
+		client.CallOptions.CreateStoragePool = append(client.CallOptions.CreateStoragePool, gax.WithClientLogging(logging))
+		client.CallOptions.GetStoragePool = append(client.CallOptions.GetStoragePool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateStoragePool = append(client.CallOptions.UpdateStoragePool, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStoragePool = append(client.CallOptions.DeleteStoragePool, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateDirectoryService = append(client.CallOptions.ValidateDirectoryService, gax.WithClientLogging(logging))
+		client.CallOptions.SwitchActiveReplicaZone = append(client.CallOptions.SwitchActiveReplicaZone, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVolume = append(client.CallOptions.CreateVolume, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVolume = append(client.CallOptions.DeleteVolume, gax.WithClientLogging(logging))
+		client.CallOptions.RevertVolume = append(client.CallOptions.RevertVolume, gax.WithClientLogging(logging))
+		client.CallOptions.StartSplit = append(client.CallOptions.StartSplit, gax.WithClientLogging(logging))
+		client.CallOptions.GetSplitStatus = append(client.CallOptions.GetSplitStatus, gax.WithClientLogging(logging))
+		client.CallOptions.EstablishVolumePeering = append(client.CallOptions.EstablishVolumePeering, gax.WithClientLogging(logging))
+		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientLogging(logging))
+		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSnapshot = append(client.CallOptions.DeleteSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSnapshot = append(client.CallOptions.UpdateSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.ListActiveDirectories = append(client.CallOptions.ListActiveDirectories, gax.WithClientLogging(logging))
+		client.CallOptions.GetActiveDirectory = append(client.CallOptions.GetActiveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.CreateActiveDirectory = append(client.CallOptions.CreateActiveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateActiveDirectory = append(client.CallOptions.UpdateActiveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteActiveDirectory = append(client.CallOptions.DeleteActiveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.ListKmsConfigs = append(client.CallOptions.ListKmsConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateKmsConfig = append(client.CallOptions.CreateKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetKmsConfig = append(client.CallOptions.GetKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateKmsConfig = append(client.CallOptions.UpdateKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.EncryptVolumes = append(client.CallOptions.EncryptVolumes, gax.WithClientLogging(logging))
+		client.CallOptions.VerifyKmsConfig = append(client.CallOptions.VerifyKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteKmsConfig = append(client.CallOptions.DeleteKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListReplications = append(client.CallOptions.ListReplications, gax.WithClientLogging(logging))
+		client.CallOptions.GetReplication = append(client.CallOptions.GetReplication, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReplication = append(client.CallOptions.CreateReplication, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReplication = append(client.CallOptions.DeleteReplication, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReplication = append(client.CallOptions.UpdateReplication, gax.WithClientLogging(logging))
+		client.CallOptions.StopReplication = append(client.CallOptions.StopReplication, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeReplication = append(client.CallOptions.ResumeReplication, gax.WithClientLogging(logging))
+		client.CallOptions.ReverseReplicationDirection = append(client.CallOptions.ReverseReplicationDirection, gax.WithClientLogging(logging))
+		client.CallOptions.EstablishPeering = append(client.CallOptions.EstablishPeering, gax.WithClientLogging(logging))
+		client.CallOptions.SyncReplication = append(client.CallOptions.SyncReplication, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupVault = append(client.CallOptions.CreateBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupVault = append(client.CallOptions.GetBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupVaults = append(client.CallOptions.ListBackupVaults, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupVault = append(client.CallOptions.UpdateBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupVault = append(client.CallOptions.DeleteBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupPolicy = append(client.CallOptions.CreateBackupPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPolicy = append(client.CallOptions.GetBackupPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPolicies = append(client.CallOptions.ListBackupPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupPolicy = append(client.CallOptions.UpdateBackupPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupPolicy = append(client.CallOptions.DeleteBackupPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListQuotaRules = append(client.CallOptions.ListQuotaRules, gax.WithClientLogging(logging))
+		client.CallOptions.GetQuotaRule = append(client.CallOptions.GetQuotaRule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQuotaRule = append(client.CallOptions.CreateQuotaRule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQuotaRule = append(client.CallOptions.UpdateQuotaRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQuotaRule = append(client.CallOptions.DeleteQuotaRule, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreBackupFiles = append(client.CallOptions.RestoreBackupFiles, gax.WithClientLogging(logging))
+		client.CallOptions.ListHostGroups = append(client.CallOptions.ListHostGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetHostGroup = append(client.CallOptions.GetHostGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHostGroup = append(client.CallOptions.CreateHostGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHostGroup = append(client.CallOptions.UpdateHostGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHostGroup = append(client.CallOptions.DeleteHostGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteOntapPost = append(client.CallOptions.ExecuteOntapPost, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteOntapGet = append(client.CallOptions.ExecuteOntapGet, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteOntapDelete = append(client.CallOptions.ExecuteOntapDelete, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteOntapPatch = append(client.CallOptions.ExecuteOntapPatch, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreVolume = append(client.CallOptions.RestoreVolume, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupConfigs = append(client.CallOptions.ListBackupConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupConfig = append(client.CallOptions.UpdateBackupConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
@@ -1858,7 +2124,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -1940,6 +2206,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.UpdateVolume = append(callOpts.UpdateVolume, gax.WithClientMetrics(metrics))
 		callOpts.DeleteVolume = append(callOpts.DeleteVolume, gax.WithClientMetrics(metrics))
 		callOpts.RevertVolume = append(callOpts.RevertVolume, gax.WithClientMetrics(metrics))
+		callOpts.StartSplit = append(callOpts.StartSplit, gax.WithClientMetrics(metrics))
+		callOpts.GetSplitStatus = append(callOpts.GetSplitStatus, gax.WithClientMetrics(metrics))
 		callOpts.EstablishVolumePeering = append(callOpts.EstablishVolumePeering, gax.WithClientMetrics(metrics))
 		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientMetrics(metrics))
 		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientMetrics(metrics))
@@ -1998,12 +2266,204 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ExecuteOntapGet = append(callOpts.ExecuteOntapGet, gax.WithClientMetrics(metrics))
 		callOpts.ExecuteOntapDelete = append(callOpts.ExecuteOntapDelete, gax.WithClientMetrics(metrics))
 		callOpts.ExecuteOntapPatch = append(callOpts.ExecuteOntapPatch, gax.WithClientMetrics(metrics))
+		callOpts.RestoreVolume = append(callOpts.RestoreVolume, gax.WithClientMetrics(metrics))
+		callOpts.ListBackupConfigs = append(callOpts.ListBackupConfigs, gax.WithClientMetrics(metrics))
+		callOpts.UpdateBackupConfig = append(callOpts.UpdateBackupConfig, gax.WithClientMetrics(metrics))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
 		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "netapp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/netapp/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "netapp.googleapis.com",
+			}),
+		)
+
+		callOpts.ListStoragePools = append(callOpts.ListStoragePools, gax.WithClientTracing(tracing))
+		callOpts.CreateStoragePool = append(callOpts.CreateStoragePool, gax.WithClientTracing(tracing))
+		callOpts.GetStoragePool = append(callOpts.GetStoragePool, gax.WithClientTracing(tracing))
+		callOpts.UpdateStoragePool = append(callOpts.UpdateStoragePool, gax.WithClientTracing(tracing))
+		callOpts.DeleteStoragePool = append(callOpts.DeleteStoragePool, gax.WithClientTracing(tracing))
+		callOpts.ValidateDirectoryService = append(callOpts.ValidateDirectoryService, gax.WithClientTracing(tracing))
+		callOpts.SwitchActiveReplicaZone = append(callOpts.SwitchActiveReplicaZone, gax.WithClientTracing(tracing))
+		callOpts.ListVolumes = append(callOpts.ListVolumes, gax.WithClientTracing(tracing))
+		callOpts.GetVolume = append(callOpts.GetVolume, gax.WithClientTracing(tracing))
+		callOpts.CreateVolume = append(callOpts.CreateVolume, gax.WithClientTracing(tracing))
+		callOpts.UpdateVolume = append(callOpts.UpdateVolume, gax.WithClientTracing(tracing))
+		callOpts.DeleteVolume = append(callOpts.DeleteVolume, gax.WithClientTracing(tracing))
+		callOpts.RevertVolume = append(callOpts.RevertVolume, gax.WithClientTracing(tracing))
+		callOpts.StartSplit = append(callOpts.StartSplit, gax.WithClientTracing(tracing))
+		callOpts.GetSplitStatus = append(callOpts.GetSplitStatus, gax.WithClientTracing(tracing))
+		callOpts.EstablishVolumePeering = append(callOpts.EstablishVolumePeering, gax.WithClientTracing(tracing))
+		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientTracing(tracing))
+		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientTracing(tracing))
+		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientTracing(tracing))
+		callOpts.DeleteSnapshot = append(callOpts.DeleteSnapshot, gax.WithClientTracing(tracing))
+		callOpts.UpdateSnapshot = append(callOpts.UpdateSnapshot, gax.WithClientTracing(tracing))
+		callOpts.ListActiveDirectories = append(callOpts.ListActiveDirectories, gax.WithClientTracing(tracing))
+		callOpts.GetActiveDirectory = append(callOpts.GetActiveDirectory, gax.WithClientTracing(tracing))
+		callOpts.CreateActiveDirectory = append(callOpts.CreateActiveDirectory, gax.WithClientTracing(tracing))
+		callOpts.UpdateActiveDirectory = append(callOpts.UpdateActiveDirectory, gax.WithClientTracing(tracing))
+		callOpts.DeleteActiveDirectory = append(callOpts.DeleteActiveDirectory, gax.WithClientTracing(tracing))
+		callOpts.ListKmsConfigs = append(callOpts.ListKmsConfigs, gax.WithClientTracing(tracing))
+		callOpts.CreateKmsConfig = append(callOpts.CreateKmsConfig, gax.WithClientTracing(tracing))
+		callOpts.GetKmsConfig = append(callOpts.GetKmsConfig, gax.WithClientTracing(tracing))
+		callOpts.UpdateKmsConfig = append(callOpts.UpdateKmsConfig, gax.WithClientTracing(tracing))
+		callOpts.EncryptVolumes = append(callOpts.EncryptVolumes, gax.WithClientTracing(tracing))
+		callOpts.VerifyKmsConfig = append(callOpts.VerifyKmsConfig, gax.WithClientTracing(tracing))
+		callOpts.DeleteKmsConfig = append(callOpts.DeleteKmsConfig, gax.WithClientTracing(tracing))
+		callOpts.ListReplications = append(callOpts.ListReplications, gax.WithClientTracing(tracing))
+		callOpts.GetReplication = append(callOpts.GetReplication, gax.WithClientTracing(tracing))
+		callOpts.CreateReplication = append(callOpts.CreateReplication, gax.WithClientTracing(tracing))
+		callOpts.DeleteReplication = append(callOpts.DeleteReplication, gax.WithClientTracing(tracing))
+		callOpts.UpdateReplication = append(callOpts.UpdateReplication, gax.WithClientTracing(tracing))
+		callOpts.StopReplication = append(callOpts.StopReplication, gax.WithClientTracing(tracing))
+		callOpts.ResumeReplication = append(callOpts.ResumeReplication, gax.WithClientTracing(tracing))
+		callOpts.ReverseReplicationDirection = append(callOpts.ReverseReplicationDirection, gax.WithClientTracing(tracing))
+		callOpts.EstablishPeering = append(callOpts.EstablishPeering, gax.WithClientTracing(tracing))
+		callOpts.SyncReplication = append(callOpts.SyncReplication, gax.WithClientTracing(tracing))
+		callOpts.CreateBackupVault = append(callOpts.CreateBackupVault, gax.WithClientTracing(tracing))
+		callOpts.GetBackupVault = append(callOpts.GetBackupVault, gax.WithClientTracing(tracing))
+		callOpts.ListBackupVaults = append(callOpts.ListBackupVaults, gax.WithClientTracing(tracing))
+		callOpts.UpdateBackupVault = append(callOpts.UpdateBackupVault, gax.WithClientTracing(tracing))
+		callOpts.DeleteBackupVault = append(callOpts.DeleteBackupVault, gax.WithClientTracing(tracing))
+		callOpts.CreateBackup = append(callOpts.CreateBackup, gax.WithClientTracing(tracing))
+		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientTracing(tracing))
+		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientTracing(tracing))
+		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientTracing(tracing))
+		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientTracing(tracing))
+		callOpts.CreateBackupPolicy = append(callOpts.CreateBackupPolicy, gax.WithClientTracing(tracing))
+		callOpts.GetBackupPolicy = append(callOpts.GetBackupPolicy, gax.WithClientTracing(tracing))
+		callOpts.ListBackupPolicies = append(callOpts.ListBackupPolicies, gax.WithClientTracing(tracing))
+		callOpts.UpdateBackupPolicy = append(callOpts.UpdateBackupPolicy, gax.WithClientTracing(tracing))
+		callOpts.DeleteBackupPolicy = append(callOpts.DeleteBackupPolicy, gax.WithClientTracing(tracing))
+		callOpts.ListQuotaRules = append(callOpts.ListQuotaRules, gax.WithClientTracing(tracing))
+		callOpts.GetQuotaRule = append(callOpts.GetQuotaRule, gax.WithClientTracing(tracing))
+		callOpts.CreateQuotaRule = append(callOpts.CreateQuotaRule, gax.WithClientTracing(tracing))
+		callOpts.UpdateQuotaRule = append(callOpts.UpdateQuotaRule, gax.WithClientTracing(tracing))
+		callOpts.DeleteQuotaRule = append(callOpts.DeleteQuotaRule, gax.WithClientTracing(tracing))
+		callOpts.RestoreBackupFiles = append(callOpts.RestoreBackupFiles, gax.WithClientTracing(tracing))
+		callOpts.ListHostGroups = append(callOpts.ListHostGroups, gax.WithClientTracing(tracing))
+		callOpts.GetHostGroup = append(callOpts.GetHostGroup, gax.WithClientTracing(tracing))
+		callOpts.CreateHostGroup = append(callOpts.CreateHostGroup, gax.WithClientTracing(tracing))
+		callOpts.UpdateHostGroup = append(callOpts.UpdateHostGroup, gax.WithClientTracing(tracing))
+		callOpts.DeleteHostGroup = append(callOpts.DeleteHostGroup, gax.WithClientTracing(tracing))
+		callOpts.ExecuteOntapPost = append(callOpts.ExecuteOntapPost, gax.WithClientTracing(tracing))
+		callOpts.ExecuteOntapGet = append(callOpts.ExecuteOntapGet, gax.WithClientTracing(tracing))
+		callOpts.ExecuteOntapDelete = append(callOpts.ExecuteOntapDelete, gax.WithClientTracing(tracing))
+		callOpts.ExecuteOntapPatch = append(callOpts.ExecuteOntapPatch, gax.WithClientTracing(tracing))
+		callOpts.RestoreVolume = append(callOpts.RestoreVolume, gax.WithClientTracing(tracing))
+		callOpts.ListBackupConfigs = append(callOpts.ListBackupConfigs, gax.WithClientTracing(tracing))
+		callOpts.UpdateBackupConfig = append(callOpts.UpdateBackupConfig, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "netapp",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/netapp/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "netapp.googleapis.com",
+			}),
+		)
+
+		callOpts.ListStoragePools = append(callOpts.ListStoragePools, gax.WithClientLogging(logging))
+		callOpts.CreateStoragePool = append(callOpts.CreateStoragePool, gax.WithClientLogging(logging))
+		callOpts.GetStoragePool = append(callOpts.GetStoragePool, gax.WithClientLogging(logging))
+		callOpts.UpdateStoragePool = append(callOpts.UpdateStoragePool, gax.WithClientLogging(logging))
+		callOpts.DeleteStoragePool = append(callOpts.DeleteStoragePool, gax.WithClientLogging(logging))
+		callOpts.ValidateDirectoryService = append(callOpts.ValidateDirectoryService, gax.WithClientLogging(logging))
+		callOpts.SwitchActiveReplicaZone = append(callOpts.SwitchActiveReplicaZone, gax.WithClientLogging(logging))
+		callOpts.ListVolumes = append(callOpts.ListVolumes, gax.WithClientLogging(logging))
+		callOpts.GetVolume = append(callOpts.GetVolume, gax.WithClientLogging(logging))
+		callOpts.CreateVolume = append(callOpts.CreateVolume, gax.WithClientLogging(logging))
+		callOpts.UpdateVolume = append(callOpts.UpdateVolume, gax.WithClientLogging(logging))
+		callOpts.DeleteVolume = append(callOpts.DeleteVolume, gax.WithClientLogging(logging))
+		callOpts.RevertVolume = append(callOpts.RevertVolume, gax.WithClientLogging(logging))
+		callOpts.StartSplit = append(callOpts.StartSplit, gax.WithClientLogging(logging))
+		callOpts.GetSplitStatus = append(callOpts.GetSplitStatus, gax.WithClientLogging(logging))
+		callOpts.EstablishVolumePeering = append(callOpts.EstablishVolumePeering, gax.WithClientLogging(logging))
+		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientLogging(logging))
+		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientLogging(logging))
+		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientLogging(logging))
+		callOpts.DeleteSnapshot = append(callOpts.DeleteSnapshot, gax.WithClientLogging(logging))
+		callOpts.UpdateSnapshot = append(callOpts.UpdateSnapshot, gax.WithClientLogging(logging))
+		callOpts.ListActiveDirectories = append(callOpts.ListActiveDirectories, gax.WithClientLogging(logging))
+		callOpts.GetActiveDirectory = append(callOpts.GetActiveDirectory, gax.WithClientLogging(logging))
+		callOpts.CreateActiveDirectory = append(callOpts.CreateActiveDirectory, gax.WithClientLogging(logging))
+		callOpts.UpdateActiveDirectory = append(callOpts.UpdateActiveDirectory, gax.WithClientLogging(logging))
+		callOpts.DeleteActiveDirectory = append(callOpts.DeleteActiveDirectory, gax.WithClientLogging(logging))
+		callOpts.ListKmsConfigs = append(callOpts.ListKmsConfigs, gax.WithClientLogging(logging))
+		callOpts.CreateKmsConfig = append(callOpts.CreateKmsConfig, gax.WithClientLogging(logging))
+		callOpts.GetKmsConfig = append(callOpts.GetKmsConfig, gax.WithClientLogging(logging))
+		callOpts.UpdateKmsConfig = append(callOpts.UpdateKmsConfig, gax.WithClientLogging(logging))
+		callOpts.EncryptVolumes = append(callOpts.EncryptVolumes, gax.WithClientLogging(logging))
+		callOpts.VerifyKmsConfig = append(callOpts.VerifyKmsConfig, gax.WithClientLogging(logging))
+		callOpts.DeleteKmsConfig = append(callOpts.DeleteKmsConfig, gax.WithClientLogging(logging))
+		callOpts.ListReplications = append(callOpts.ListReplications, gax.WithClientLogging(logging))
+		callOpts.GetReplication = append(callOpts.GetReplication, gax.WithClientLogging(logging))
+		callOpts.CreateReplication = append(callOpts.CreateReplication, gax.WithClientLogging(logging))
+		callOpts.DeleteReplication = append(callOpts.DeleteReplication, gax.WithClientLogging(logging))
+		callOpts.UpdateReplication = append(callOpts.UpdateReplication, gax.WithClientLogging(logging))
+		callOpts.StopReplication = append(callOpts.StopReplication, gax.WithClientLogging(logging))
+		callOpts.ResumeReplication = append(callOpts.ResumeReplication, gax.WithClientLogging(logging))
+		callOpts.ReverseReplicationDirection = append(callOpts.ReverseReplicationDirection, gax.WithClientLogging(logging))
+		callOpts.EstablishPeering = append(callOpts.EstablishPeering, gax.WithClientLogging(logging))
+		callOpts.SyncReplication = append(callOpts.SyncReplication, gax.WithClientLogging(logging))
+		callOpts.CreateBackupVault = append(callOpts.CreateBackupVault, gax.WithClientLogging(logging))
+		callOpts.GetBackupVault = append(callOpts.GetBackupVault, gax.WithClientLogging(logging))
+		callOpts.ListBackupVaults = append(callOpts.ListBackupVaults, gax.WithClientLogging(logging))
+		callOpts.UpdateBackupVault = append(callOpts.UpdateBackupVault, gax.WithClientLogging(logging))
+		callOpts.DeleteBackupVault = append(callOpts.DeleteBackupVault, gax.WithClientLogging(logging))
+		callOpts.CreateBackup = append(callOpts.CreateBackup, gax.WithClientLogging(logging))
+		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientLogging(logging))
+		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientLogging(logging))
+		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientLogging(logging))
+		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientLogging(logging))
+		callOpts.CreateBackupPolicy = append(callOpts.CreateBackupPolicy, gax.WithClientLogging(logging))
+		callOpts.GetBackupPolicy = append(callOpts.GetBackupPolicy, gax.WithClientLogging(logging))
+		callOpts.ListBackupPolicies = append(callOpts.ListBackupPolicies, gax.WithClientLogging(logging))
+		callOpts.UpdateBackupPolicy = append(callOpts.UpdateBackupPolicy, gax.WithClientLogging(logging))
+		callOpts.DeleteBackupPolicy = append(callOpts.DeleteBackupPolicy, gax.WithClientLogging(logging))
+		callOpts.ListQuotaRules = append(callOpts.ListQuotaRules, gax.WithClientLogging(logging))
+		callOpts.GetQuotaRule = append(callOpts.GetQuotaRule, gax.WithClientLogging(logging))
+		callOpts.CreateQuotaRule = append(callOpts.CreateQuotaRule, gax.WithClientLogging(logging))
+		callOpts.UpdateQuotaRule = append(callOpts.UpdateQuotaRule, gax.WithClientLogging(logging))
+		callOpts.DeleteQuotaRule = append(callOpts.DeleteQuotaRule, gax.WithClientLogging(logging))
+		callOpts.RestoreBackupFiles = append(callOpts.RestoreBackupFiles, gax.WithClientLogging(logging))
+		callOpts.ListHostGroups = append(callOpts.ListHostGroups, gax.WithClientLogging(logging))
+		callOpts.GetHostGroup = append(callOpts.GetHostGroup, gax.WithClientLogging(logging))
+		callOpts.CreateHostGroup = append(callOpts.CreateHostGroup, gax.WithClientLogging(logging))
+		callOpts.UpdateHostGroup = append(callOpts.UpdateHostGroup, gax.WithClientLogging(logging))
+		callOpts.DeleteHostGroup = append(callOpts.DeleteHostGroup, gax.WithClientLogging(logging))
+		callOpts.ExecuteOntapPost = append(callOpts.ExecuteOntapPost, gax.WithClientLogging(logging))
+		callOpts.ExecuteOntapGet = append(callOpts.ExecuteOntapGet, gax.WithClientLogging(logging))
+		callOpts.ExecuteOntapDelete = append(callOpts.ExecuteOntapDelete, gax.WithClientLogging(logging))
+		callOpts.ExecuteOntapPatch = append(callOpts.ExecuteOntapPatch, gax.WithClientLogging(logging))
+		callOpts.RestoreVolume = append(callOpts.RestoreVolume, gax.WithClientLogging(logging))
+		callOpts.ListBackupConfigs = append(callOpts.ListBackupConfigs, gax.WithClientLogging(logging))
+		callOpts.UpdateBackupConfig = append(callOpts.UpdateBackupConfig, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -2042,7 +2502,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -2061,9 +2521,6 @@ func (c *gRPCClient) ListStoragePools(ctx context.Context, req *netapppb.ListSto
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListStoragePools")
 	}
@@ -2113,9 +2570,6 @@ func (c *gRPCClient) CreateStoragePool(ctx context.Context, req *netapppb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateStoragePool")
 	}
@@ -2129,8 +2583,12 @@ func (c *gRPCClient) CreateStoragePool(ctx context.Context, req *netapppb.Create
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateStoragePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateStoragePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2139,9 +2597,6 @@ func (c *gRPCClient) GetStoragePool(ctx context.Context, req *netapppb.GetStorag
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetStoragePool")
 	}
@@ -2176,8 +2631,12 @@ func (c *gRPCClient) UpdateStoragePool(ctx context.Context, req *netapppb.Update
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateStoragePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateStoragePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2186,9 +2645,6 @@ func (c *gRPCClient) DeleteStoragePool(ctx context.Context, req *netapppb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteStoragePool")
 	}
@@ -2202,8 +2658,12 @@ func (c *gRPCClient) DeleteStoragePool(ctx context.Context, req *netapppb.Delete
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteStoragePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteStoragePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2212,9 +2672,6 @@ func (c *gRPCClient) ValidateDirectoryService(ctx context.Context, req *netapppb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ValidateDirectoryService")
 	}
@@ -2228,8 +2685,12 @@ func (c *gRPCClient) ValidateDirectoryService(ctx context.Context, req *netapppb
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.ValidateDirectoryServiceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ValidateDirectoryServiceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2238,9 +2699,6 @@ func (c *gRPCClient) SwitchActiveReplicaZone(ctx context.Context, req *netapppb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/SwitchActiveReplicaZone")
 	}
@@ -2254,8 +2712,12 @@ func (c *gRPCClient) SwitchActiveReplicaZone(ctx context.Context, req *netapppb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.SwitchActiveReplicaZoneOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &SwitchActiveReplicaZoneOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2264,9 +2726,6 @@ func (c *gRPCClient) ListVolumes(ctx context.Context, req *netapppb.ListVolumesR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListVolumes")
 	}
@@ -2316,9 +2775,6 @@ func (c *gRPCClient) GetVolume(ctx context.Context, req *netapppb.GetVolumeReque
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetVolume")
 	}
@@ -2340,9 +2796,6 @@ func (c *gRPCClient) CreateVolume(ctx context.Context, req *netapppb.CreateVolum
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateVolume")
 	}
@@ -2356,8 +2809,12 @@ func (c *gRPCClient) CreateVolume(ctx context.Context, req *netapppb.CreateVolum
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateVolumeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2379,8 +2836,12 @@ func (c *gRPCClient) UpdateVolume(ctx context.Context, req *netapppb.UpdateVolum
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateVolumeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2389,9 +2850,6 @@ func (c *gRPCClient) DeleteVolume(ctx context.Context, req *netapppb.DeleteVolum
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteVolume")
 	}
@@ -2405,8 +2863,12 @@ func (c *gRPCClient) DeleteVolume(ctx context.Context, req *netapppb.DeleteVolum
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteVolumeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2415,9 +2877,6 @@ func (c *gRPCClient) RevertVolume(ctx context.Context, req *netapppb.RevertVolum
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RevertVolume")
 	}
@@ -2431,9 +2890,61 @@ func (c *gRPCClient) RevertVolume(ctx context.Context, req *netapppb.RevertVolum
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.RevertVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RevertVolumeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
+}
+
+func (c *gRPCClient) StartSplit(ctx context.Context, req *netapppb.StartSplitRequest, opts ...gax.CallOption) (*StartSplitOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/StartSplit")
+	}
+	opts = append((*c.CallOptions).StartSplit[0:len((*c.CallOptions).StartSplit):len((*c.CallOptions).StartSplit)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.StartSplit, req, settings.GRPC, c.logger, "StartSplit")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.StartSplitOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &StartSplitOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) GetSplitStatus(ctx context.Context, req *netapppb.GetSplitStatusRequest, opts ...gax.CallOption) (*netapppb.SplitStatus, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetSplitStatus")
+	}
+	opts = append((*c.CallOptions).GetSplitStatus[0:len((*c.CallOptions).GetSplitStatus):len((*c.CallOptions).GetSplitStatus)], opts...)
+	var resp *netapppb.SplitStatus
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetSplitStatus, req, settings.GRPC, c.logger, "GetSplitStatus")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
 }
 
 func (c *gRPCClient) EstablishVolumePeering(ctx context.Context, req *netapppb.EstablishVolumePeeringRequest, opts ...gax.CallOption) (*EstablishVolumePeeringOperation, error) {
@@ -2441,9 +2952,6 @@ func (c *gRPCClient) EstablishVolumePeering(ctx context.Context, req *netapppb.E
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EstablishVolumePeering")
 	}
@@ -2457,8 +2965,12 @@ func (c *gRPCClient) EstablishVolumePeering(ctx context.Context, req *netapppb.E
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.EstablishVolumePeeringOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &EstablishVolumePeeringOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2467,9 +2979,6 @@ func (c *gRPCClient) ListSnapshots(ctx context.Context, req *netapppb.ListSnapsh
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListSnapshots")
 	}
@@ -2519,9 +3028,6 @@ func (c *gRPCClient) GetSnapshot(ctx context.Context, req *netapppb.GetSnapshotR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetSnapshot")
 	}
@@ -2543,9 +3049,6 @@ func (c *gRPCClient) CreateSnapshot(ctx context.Context, req *netapppb.CreateSna
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateSnapshot")
 	}
@@ -2559,8 +3062,12 @@ func (c *gRPCClient) CreateSnapshot(ctx context.Context, req *netapppb.CreateSna
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2569,9 +3076,6 @@ func (c *gRPCClient) DeleteSnapshot(ctx context.Context, req *netapppb.DeleteSna
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteSnapshot")
 	}
@@ -2585,8 +3089,12 @@ func (c *gRPCClient) DeleteSnapshot(ctx context.Context, req *netapppb.DeleteSna
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2608,8 +3116,12 @@ func (c *gRPCClient) UpdateSnapshot(ctx context.Context, req *netapppb.UpdateSna
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2618,9 +3130,6 @@ func (c *gRPCClient) ListActiveDirectories(ctx context.Context, req *netapppb.Li
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListActiveDirectories")
 	}
@@ -2670,9 +3179,6 @@ func (c *gRPCClient) GetActiveDirectory(ctx context.Context, req *netapppb.GetAc
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetActiveDirectory")
 	}
@@ -2694,9 +3200,6 @@ func (c *gRPCClient) CreateActiveDirectory(ctx context.Context, req *netapppb.Cr
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateActiveDirectory")
 	}
@@ -2710,8 +3213,12 @@ func (c *gRPCClient) CreateActiveDirectory(ctx context.Context, req *netapppb.Cr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateActiveDirectoryOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateActiveDirectoryOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2733,8 +3240,12 @@ func (c *gRPCClient) UpdateActiveDirectory(ctx context.Context, req *netapppb.Up
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateActiveDirectoryOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateActiveDirectoryOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2743,9 +3254,6 @@ func (c *gRPCClient) DeleteActiveDirectory(ctx context.Context, req *netapppb.De
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteActiveDirectory")
 	}
@@ -2759,8 +3267,12 @@ func (c *gRPCClient) DeleteActiveDirectory(ctx context.Context, req *netapppb.De
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteActiveDirectoryOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteActiveDirectoryOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2769,9 +3281,6 @@ func (c *gRPCClient) ListKmsConfigs(ctx context.Context, req *netapppb.ListKmsCo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListKmsConfigs")
 	}
@@ -2821,9 +3330,6 @@ func (c *gRPCClient) CreateKmsConfig(ctx context.Context, req *netapppb.CreateKm
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateKmsConfig")
 	}
@@ -2837,8 +3343,12 @@ func (c *gRPCClient) CreateKmsConfig(ctx context.Context, req *netapppb.CreateKm
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateKmsConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateKmsConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2847,9 +3357,6 @@ func (c *gRPCClient) GetKmsConfig(ctx context.Context, req *netapppb.GetKmsConfi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetKmsConfig")
 	}
@@ -2884,8 +3391,12 @@ func (c *gRPCClient) UpdateKmsConfig(ctx context.Context, req *netapppb.UpdateKm
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateKmsConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateKmsConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2894,9 +3405,6 @@ func (c *gRPCClient) EncryptVolumes(ctx context.Context, req *netapppb.EncryptVo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EncryptVolumes")
 	}
@@ -2910,8 +3418,12 @@ func (c *gRPCClient) EncryptVolumes(ctx context.Context, req *netapppb.EncryptVo
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.EncryptVolumesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &EncryptVolumesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2920,9 +3432,6 @@ func (c *gRPCClient) VerifyKmsConfig(ctx context.Context, req *netapppb.VerifyKm
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/VerifyKmsConfig")
 	}
@@ -2944,9 +3453,6 @@ func (c *gRPCClient) DeleteKmsConfig(ctx context.Context, req *netapppb.DeleteKm
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteKmsConfig")
 	}
@@ -2960,8 +3466,12 @@ func (c *gRPCClient) DeleteKmsConfig(ctx context.Context, req *netapppb.DeleteKm
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteKmsConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteKmsConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -2970,9 +3480,6 @@ func (c *gRPCClient) ListReplications(ctx context.Context, req *netapppb.ListRep
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListReplications")
 	}
@@ -3022,9 +3529,6 @@ func (c *gRPCClient) GetReplication(ctx context.Context, req *netapppb.GetReplic
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetReplication")
 	}
@@ -3046,9 +3550,6 @@ func (c *gRPCClient) CreateReplication(ctx context.Context, req *netapppb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateReplication")
 	}
@@ -3062,8 +3563,12 @@ func (c *gRPCClient) CreateReplication(ctx context.Context, req *netapppb.Create
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3072,9 +3577,6 @@ func (c *gRPCClient) DeleteReplication(ctx context.Context, req *netapppb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteReplication")
 	}
@@ -3088,8 +3590,12 @@ func (c *gRPCClient) DeleteReplication(ctx context.Context, req *netapppb.Delete
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3111,8 +3617,12 @@ func (c *gRPCClient) UpdateReplication(ctx context.Context, req *netapppb.Update
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3121,9 +3631,6 @@ func (c *gRPCClient) StopReplication(ctx context.Context, req *netapppb.StopRepl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/StopReplication")
 	}
@@ -3137,8 +3644,12 @@ func (c *gRPCClient) StopReplication(ctx context.Context, req *netapppb.StopRepl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.StopReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StopReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3147,9 +3658,6 @@ func (c *gRPCClient) ResumeReplication(ctx context.Context, req *netapppb.Resume
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ResumeReplication")
 	}
@@ -3163,8 +3671,12 @@ func (c *gRPCClient) ResumeReplication(ctx context.Context, req *netapppb.Resume
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.ResumeReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ResumeReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3173,9 +3685,6 @@ func (c *gRPCClient) ReverseReplicationDirection(ctx context.Context, req *netap
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ReverseReplicationDirection")
 	}
@@ -3189,8 +3698,12 @@ func (c *gRPCClient) ReverseReplicationDirection(ctx context.Context, req *netap
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.ReverseReplicationDirectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReverseReplicationDirectionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3199,9 +3712,6 @@ func (c *gRPCClient) EstablishPeering(ctx context.Context, req *netapppb.Establi
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EstablishPeering")
 	}
@@ -3215,8 +3725,12 @@ func (c *gRPCClient) EstablishPeering(ctx context.Context, req *netapppb.Establi
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.EstablishPeeringOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &EstablishPeeringOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3225,9 +3739,6 @@ func (c *gRPCClient) SyncReplication(ctx context.Context, req *netapppb.SyncRepl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/SyncReplication")
 	}
@@ -3241,8 +3752,12 @@ func (c *gRPCClient) SyncReplication(ctx context.Context, req *netapppb.SyncRepl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.SyncReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &SyncReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3251,9 +3766,6 @@ func (c *gRPCClient) CreateBackupVault(ctx context.Context, req *netapppb.Create
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackupVault")
 	}
@@ -3267,8 +3779,12 @@ func (c *gRPCClient) CreateBackupVault(ctx context.Context, req *netapppb.Create
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateBackupVaultOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateBackupVaultOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3277,9 +3793,6 @@ func (c *gRPCClient) GetBackupVault(ctx context.Context, req *netapppb.GetBackup
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetBackupVault")
 	}
@@ -3301,9 +3814,6 @@ func (c *gRPCClient) ListBackupVaults(ctx context.Context, req *netapppb.ListBac
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListBackupVaults")
 	}
@@ -3366,8 +3876,12 @@ func (c *gRPCClient) UpdateBackupVault(ctx context.Context, req *netapppb.Update
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateBackupVaultOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateBackupVaultOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3376,9 +3890,6 @@ func (c *gRPCClient) DeleteBackupVault(ctx context.Context, req *netapppb.Delete
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackupVault")
 	}
@@ -3392,8 +3903,12 @@ func (c *gRPCClient) DeleteBackupVault(ctx context.Context, req *netapppb.Delete
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteBackupVaultOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteBackupVaultOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3402,9 +3917,6 @@ func (c *gRPCClient) CreateBackup(ctx context.Context, req *netapppb.CreateBacku
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackup")
 	}
@@ -3418,8 +3930,12 @@ func (c *gRPCClient) CreateBackup(ctx context.Context, req *netapppb.CreateBacku
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateBackupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateBackupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3428,9 +3944,6 @@ func (c *gRPCClient) GetBackup(ctx context.Context, req *netapppb.GetBackupReque
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetBackup")
 	}
@@ -3452,9 +3965,6 @@ func (c *gRPCClient) ListBackups(ctx context.Context, req *netapppb.ListBackupsR
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListBackups")
 	}
@@ -3504,9 +4014,6 @@ func (c *gRPCClient) DeleteBackup(ctx context.Context, req *netapppb.DeleteBacku
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackup")
 	}
@@ -3520,8 +4027,12 @@ func (c *gRPCClient) DeleteBackup(ctx context.Context, req *netapppb.DeleteBacku
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteBackupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteBackupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3543,8 +4054,12 @@ func (c *gRPCClient) UpdateBackup(ctx context.Context, req *netapppb.UpdateBacku
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateBackupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateBackupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3553,9 +4068,6 @@ func (c *gRPCClient) CreateBackupPolicy(ctx context.Context, req *netapppb.Creat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackupPolicy")
 	}
@@ -3569,8 +4081,12 @@ func (c *gRPCClient) CreateBackupPolicy(ctx context.Context, req *netapppb.Creat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateBackupPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateBackupPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3579,9 +4095,6 @@ func (c *gRPCClient) GetBackupPolicy(ctx context.Context, req *netapppb.GetBacku
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetBackupPolicy")
 	}
@@ -3603,9 +4116,6 @@ func (c *gRPCClient) ListBackupPolicies(ctx context.Context, req *netapppb.ListB
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListBackupPolicies")
 	}
@@ -3668,8 +4178,12 @@ func (c *gRPCClient) UpdateBackupPolicy(ctx context.Context, req *netapppb.Updat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateBackupPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateBackupPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3678,9 +4192,6 @@ func (c *gRPCClient) DeleteBackupPolicy(ctx context.Context, req *netapppb.Delet
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackupPolicy")
 	}
@@ -3694,8 +4205,12 @@ func (c *gRPCClient) DeleteBackupPolicy(ctx context.Context, req *netapppb.Delet
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteBackupPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteBackupPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3704,9 +4219,6 @@ func (c *gRPCClient) ListQuotaRules(ctx context.Context, req *netapppb.ListQuota
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListQuotaRules")
 	}
@@ -3756,9 +4268,6 @@ func (c *gRPCClient) GetQuotaRule(ctx context.Context, req *netapppb.GetQuotaRul
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetQuotaRule")
 	}
@@ -3780,9 +4289,6 @@ func (c *gRPCClient) CreateQuotaRule(ctx context.Context, req *netapppb.CreateQu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateQuotaRule")
 	}
@@ -3796,8 +4302,12 @@ func (c *gRPCClient) CreateQuotaRule(ctx context.Context, req *netapppb.CreateQu
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateQuotaRuleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateQuotaRuleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3819,8 +4329,12 @@ func (c *gRPCClient) UpdateQuotaRule(ctx context.Context, req *netapppb.UpdateQu
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateQuotaRuleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateQuotaRuleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3829,9 +4343,6 @@ func (c *gRPCClient) DeleteQuotaRule(ctx context.Context, req *netapppb.DeleteQu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteQuotaRule")
 	}
@@ -3845,8 +4356,12 @@ func (c *gRPCClient) DeleteQuotaRule(ctx context.Context, req *netapppb.DeleteQu
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteQuotaRuleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteQuotaRuleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3855,9 +4370,6 @@ func (c *gRPCClient) RestoreBackupFiles(ctx context.Context, req *netapppb.Resto
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RestoreBackupFiles")
 	}
@@ -3871,8 +4383,12 @@ func (c *gRPCClient) RestoreBackupFiles(ctx context.Context, req *netapppb.Resto
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.RestoreBackupFilesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RestoreBackupFilesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3881,9 +4397,6 @@ func (c *gRPCClient) ListHostGroups(ctx context.Context, req *netapppb.ListHostG
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListHostGroups")
 	}
@@ -3933,9 +4446,6 @@ func (c *gRPCClient) GetHostGroup(ctx context.Context, req *netapppb.GetHostGrou
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetHostGroup")
 	}
@@ -3957,9 +4467,6 @@ func (c *gRPCClient) CreateHostGroup(ctx context.Context, req *netapppb.CreateHo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateHostGroup")
 	}
@@ -3973,8 +4480,12 @@ func (c *gRPCClient) CreateHostGroup(ctx context.Context, req *netapppb.CreateHo
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateHostGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateHostGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -3996,8 +4507,12 @@ func (c *gRPCClient) UpdateHostGroup(ctx context.Context, req *netapppb.UpdateHo
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateHostGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateHostGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -4006,9 +4521,6 @@ func (c *gRPCClient) DeleteHostGroup(ctx context.Context, req *netapppb.DeleteHo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteHostGroup")
 	}
@@ -4022,8 +4534,12 @@ func (c *gRPCClient) DeleteHostGroup(ctx context.Context, req *netapppb.DeleteHo
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteHostGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteHostGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -4109,6 +4625,109 @@ func (c *gRPCClient) ExecuteOntapPatch(ctx context.Context, req *netapppb.Execut
 		return nil, err
 	}
 	return resp, nil
+}
+
+func (c *gRPCClient) RestoreVolume(ctx context.Context, req *netapppb.RestoreVolumeRequest, opts ...gax.CallOption) (*RestoreVolumeOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RestoreVolume")
+	}
+	opts = append((*c.CallOptions).RestoreVolume[0:len((*c.CallOptions).RestoreVolume):len((*c.CallOptions).RestoreVolume)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.RestoreVolume, req, settings.GRPC, c.logger, "RestoreVolume")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.RestoreVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &RestoreVolumeOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) ListBackupConfigs(ctx context.Context, req *netapppb.ListBackupConfigsRequest, opts ...gax.CallOption) *VolumeBackupConfigIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListBackupConfigs")
+	}
+	opts = append((*c.CallOptions).ListBackupConfigs[0:len((*c.CallOptions).ListBackupConfigs):len((*c.CallOptions).ListBackupConfigs)], opts...)
+	it := &VolumeBackupConfigIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*netapppb.VolumeBackupConfig, string, error) {
+		resp := &netapppb.ListBackupConfigsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListBackupConfigs, req, settings.GRPC, c.logger, "ListBackupConfigs")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetVolumeBackupConfigs(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) UpdateBackupConfig(ctx context.Context, req *netapppb.UpdateBackupConfigRequest, opts ...gax.CallOption) (*UpdateBackupConfigOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateBackupConfig")
+	}
+	opts = append((*c.CallOptions).UpdateBackupConfig[0:len((*c.CallOptions).UpdateBackupConfig):len((*c.CallOptions).UpdateBackupConfig)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateBackupConfig, req, settings.GRPC, c.logger, "UpdateBackupConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateBackupConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateBackupConfigOperation{
+		lro: lro,
+	}, nil
 }
 
 func (c *gRPCClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
@@ -4304,6 +4923,11 @@ func (c *restClient) ListStoragePools(ctx context.Context, req *netapppb.ListSto
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/storagePools", req.GetParent())
 
 		params := url.Values{}
@@ -4382,6 +5006,11 @@ func (c *restClient) CreateStoragePool(ctx context.Context, req *netapppb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/storagePools", req.GetParent())
 
 	params := url.Values{}
@@ -4396,9 +5025,6 @@ func (c *restClient) CreateStoragePool(ctx context.Context, req *netapppb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateStoragePool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/storagePools")
@@ -4431,8 +5057,12 @@ func (c *restClient) CreateStoragePool(ctx context.Context, req *netapppb.Create
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateStoragePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateStoragePoolOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4441,6 +5071,11 @@ func (c *restClient) CreateStoragePool(ctx context.Context, req *netapppb.Create
 func (c *restClient) GetStoragePool(ctx context.Context, req *netapppb.GetStoragePoolRequest, opts ...gax.CallOption) (*netapppb.StoragePool, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4456,9 +5091,6 @@ func (c *restClient) GetStoragePool(ctx context.Context, req *netapppb.GetStorag
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetStoragePool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}")
@@ -4505,6 +5137,11 @@ func (c *restClient) UpdateStoragePool(ctx context.Context, req *netapppb.Update
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetStoragePool().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetStoragePool().GetName())
@@ -4559,8 +5196,12 @@ func (c *restClient) UpdateStoragePool(ctx context.Context, req *netapppb.Update
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateStoragePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateStoragePoolOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4569,6 +5210,11 @@ func (c *restClient) UpdateStoragePool(ctx context.Context, req *netapppb.Update
 func (c *restClient) DeleteStoragePool(ctx context.Context, req *netapppb.DeleteStoragePoolRequest, opts ...gax.CallOption) (*DeleteStoragePoolOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -4584,9 +5230,6 @@ func (c *restClient) DeleteStoragePool(ctx context.Context, req *netapppb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteStoragePool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}")
@@ -4619,8 +5262,12 @@ func (c *restClient) DeleteStoragePool(ctx context.Context, req *netapppb.Delete
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteStoragePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteStoragePoolOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4638,6 +5285,11 @@ func (c *restClient) ValidateDirectoryService(ctx context.Context, req *netapppb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:validateDirectoryService", req.GetName())
 
 	params := url.Values{}
@@ -4651,9 +5303,6 @@ func (c *restClient) ValidateDirectoryService(ctx context.Context, req *netapppb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ValidateDirectoryService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}:validateDirectoryService")
@@ -4686,8 +5335,12 @@ func (c *restClient) ValidateDirectoryService(ctx context.Context, req *netapppb
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.ValidateDirectoryServiceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ValidateDirectoryServiceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4705,6 +5358,11 @@ func (c *restClient) SwitchActiveReplicaZone(ctx context.Context, req *netapppb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:switch", req.GetName())
 
 	params := url.Values{}
@@ -4718,9 +5376,6 @@ func (c *restClient) SwitchActiveReplicaZone(ctx context.Context, req *netapppb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/SwitchActiveReplicaZone")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}:switch")
@@ -4753,8 +5408,12 @@ func (c *restClient) SwitchActiveReplicaZone(ctx context.Context, req *netapppb.
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.SwitchActiveReplicaZoneOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &SwitchActiveReplicaZoneOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4776,6 +5435,11 @@ func (c *restClient) ListVolumes(ctx context.Context, req *netapppb.ListVolumesR
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/volumes", req.GetParent())
@@ -4849,6 +5513,11 @@ func (c *restClient) GetVolume(ctx context.Context, req *netapppb.GetVolumeReque
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4862,9 +5531,6 @@ func (c *restClient) GetVolume(ctx context.Context, req *netapppb.GetVolumeReque
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}")
@@ -4913,6 +5579,11 @@ func (c *restClient) CreateVolume(ctx context.Context, req *netapppb.CreateVolum
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/volumes", req.GetParent())
 
 	params := url.Values{}
@@ -4927,9 +5598,6 @@ func (c *restClient) CreateVolume(ctx context.Context, req *netapppb.CreateVolum
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/volumes")
@@ -4962,8 +5630,12 @@ func (c *restClient) CreateVolume(ctx context.Context, req *netapppb.CreateVolum
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateVolumeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -4979,6 +5651,11 @@ func (c *restClient) UpdateVolume(ctx context.Context, req *netapppb.UpdateVolum
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetVolume().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetVolume().GetName())
@@ -5033,8 +5710,12 @@ func (c *restClient) UpdateVolume(ctx context.Context, req *netapppb.UpdateVolum
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateVolumeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5043,6 +5724,11 @@ func (c *restClient) UpdateVolume(ctx context.Context, req *netapppb.UpdateVolum
 func (c *restClient) DeleteVolume(ctx context.Context, req *netapppb.DeleteVolumeRequest, opts ...gax.CallOption) (*DeleteVolumeOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5061,9 +5747,6 @@ func (c *restClient) DeleteVolume(ctx context.Context, req *netapppb.DeleteVolum
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}")
@@ -5096,8 +5779,12 @@ func (c *restClient) DeleteVolume(ctx context.Context, req *netapppb.DeleteVolum
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteVolumeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5116,6 +5803,11 @@ func (c *restClient) RevertVolume(ctx context.Context, req *netapppb.RevertVolum
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:revert", req.GetName())
 
 	params := url.Values{}
@@ -5129,9 +5821,6 @@ func (c *restClient) RevertVolume(ctx context.Context, req *netapppb.RevertVolum
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RevertVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:revert")
@@ -5164,10 +5853,150 @@ func (c *restClient) RevertVolume(ctx context.Context, req *netapppb.RevertVolum
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.RevertVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RevertVolumeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
+}
+
+// StartSplit splits a clone volume from its source volume.
+// This operation will only work for volumes which have clone_details
+// set(clones).
+// For volumes that are not clones, this operation will return an error.
+func (c *restClient) StartSplit(ctx context.Context, req *netapppb.StartSplitRequest, opts ...gax.CallOption) (*StartSplitOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:startSplit", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/StartSplit")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:startSplit")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "StartSplit")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.StartSplitOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &StartSplitOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// GetSplitStatus retrieves the current state, progress, and details of a split operation for
+// a volume. This method is relevant when the volume is a clone. For volumes
+// that are not clones, this method will return an error.
+func (c *restClient) GetSplitStatus(ctx context.Context, req *netapppb.GetSplitStatusRequest, opts ...gax.CallOption) (*netapppb.SplitStatus, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:getSplitStatus", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetSplitStatus")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:getSplitStatus")
+	}
+	opts = append((*c.CallOptions).GetSplitStatus[0:len((*c.CallOptions).GetSplitStatus):len((*c.CallOptions).GetSplitStatus)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &netapppb.SplitStatus{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetSplitStatus")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
 }
 
 // EstablishVolumePeering establish volume peering. This is used to establish cluster and svm
@@ -5183,6 +6012,11 @@ func (c *restClient) EstablishVolumePeering(ctx context.Context, req *netapppb.E
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:establishPeering", req.GetName())
 
 	params := url.Values{}
@@ -5196,9 +6030,6 @@ func (c *restClient) EstablishVolumePeering(ctx context.Context, req *netapppb.E
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EstablishVolumePeering")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:establishPeering")
@@ -5231,8 +6062,12 @@ func (c *restClient) EstablishVolumePeering(ctx context.Context, req *netapppb.E
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.EstablishVolumePeeringOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &EstablishVolumePeeringOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5254,6 +6089,11 @@ func (c *restClient) ListSnapshots(ctx context.Context, req *netapppb.ListSnapsh
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/snapshots", req.GetParent())
@@ -5327,6 +6167,11 @@ func (c *restClient) GetSnapshot(ctx context.Context, req *netapppb.GetSnapshotR
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5340,9 +6185,6 @@ func (c *restClient) GetSnapshot(ctx context.Context, req *netapppb.GetSnapshotR
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/snapshots/*}")
@@ -5391,6 +6233,11 @@ func (c *restClient) CreateSnapshot(ctx context.Context, req *netapppb.CreateSna
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/snapshots", req.GetParent())
 
 	params := url.Values{}
@@ -5405,9 +6252,6 @@ func (c *restClient) CreateSnapshot(ctx context.Context, req *netapppb.CreateSna
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/snapshots")
@@ -5440,8 +6284,12 @@ func (c *restClient) CreateSnapshot(ctx context.Context, req *netapppb.CreateSna
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5450,6 +6298,11 @@ func (c *restClient) CreateSnapshot(ctx context.Context, req *netapppb.CreateSna
 func (c *restClient) DeleteSnapshot(ctx context.Context, req *netapppb.DeleteSnapshotRequest, opts ...gax.CallOption) (*DeleteSnapshotOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5465,9 +6318,6 @@ func (c *restClient) DeleteSnapshot(ctx context.Context, req *netapppb.DeleteSna
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/snapshots/*}")
@@ -5500,8 +6350,12 @@ func (c *restClient) DeleteSnapshot(ctx context.Context, req *netapppb.DeleteSna
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5517,6 +6371,11 @@ func (c *restClient) UpdateSnapshot(ctx context.Context, req *netapppb.UpdateSna
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSnapshot().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSnapshot().GetName())
@@ -5571,8 +6430,12 @@ func (c *restClient) UpdateSnapshot(ctx context.Context, req *netapppb.UpdateSna
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5594,6 +6457,11 @@ func (c *restClient) ListActiveDirectories(ctx context.Context, req *netapppb.Li
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/activeDirectories", req.GetParent())
@@ -5667,6 +6535,11 @@ func (c *restClient) GetActiveDirectory(ctx context.Context, req *netapppb.GetAc
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -5680,9 +6553,6 @@ func (c *restClient) GetActiveDirectory(ctx context.Context, req *netapppb.GetAc
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetActiveDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/activeDirectories/*}")
@@ -5732,6 +6602,11 @@ func (c *restClient) CreateActiveDirectory(ctx context.Context, req *netapppb.Cr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/activeDirectories", req.GetParent())
 
 	params := url.Values{}
@@ -5746,9 +6621,6 @@ func (c *restClient) CreateActiveDirectory(ctx context.Context, req *netapppb.Cr
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateActiveDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/activeDirectories")
@@ -5781,8 +6653,12 @@ func (c *restClient) CreateActiveDirectory(ctx context.Context, req *netapppb.Cr
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateActiveDirectoryOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateActiveDirectoryOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5798,6 +6674,11 @@ func (c *restClient) UpdateActiveDirectory(ctx context.Context, req *netapppb.Up
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetActiveDirectory().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetActiveDirectory().GetName())
@@ -5852,8 +6733,12 @@ func (c *restClient) UpdateActiveDirectory(ctx context.Context, req *netapppb.Up
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateActiveDirectoryOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateActiveDirectoryOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5862,6 +6747,11 @@ func (c *restClient) UpdateActiveDirectory(ctx context.Context, req *netapppb.Up
 func (c *restClient) DeleteActiveDirectory(ctx context.Context, req *netapppb.DeleteActiveDirectoryRequest, opts ...gax.CallOption) (*DeleteActiveDirectoryOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -5877,9 +6767,6 @@ func (c *restClient) DeleteActiveDirectory(ctx context.Context, req *netapppb.De
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteActiveDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/activeDirectories/*}")
@@ -5912,8 +6799,12 @@ func (c *restClient) DeleteActiveDirectory(ctx context.Context, req *netapppb.De
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteActiveDirectoryOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteActiveDirectoryOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -5935,6 +6826,11 @@ func (c *restClient) ListKmsConfigs(ctx context.Context, req *netapppb.ListKmsCo
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/kmsConfigs", req.GetParent())
@@ -6015,6 +6911,11 @@ func (c *restClient) CreateKmsConfig(ctx context.Context, req *netapppb.CreateKm
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/kmsConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -6029,9 +6930,6 @@ func (c *restClient) CreateKmsConfig(ctx context.Context, req *netapppb.CreateKm
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateKmsConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/kmsConfigs")
@@ -6064,8 +6962,12 @@ func (c *restClient) CreateKmsConfig(ctx context.Context, req *netapppb.CreateKm
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateKmsConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateKmsConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6074,6 +6976,11 @@ func (c *restClient) CreateKmsConfig(ctx context.Context, req *netapppb.CreateKm
 func (c *restClient) GetKmsConfig(ctx context.Context, req *netapppb.GetKmsConfigRequest, opts ...gax.CallOption) (*netapppb.KmsConfig, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -6089,9 +6996,6 @@ func (c *restClient) GetKmsConfig(ctx context.Context, req *netapppb.GetKmsConfi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetKmsConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/kmsConfigs/*}")
@@ -6138,6 +7042,11 @@ func (c *restClient) UpdateKmsConfig(ctx context.Context, req *netapppb.UpdateKm
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetKmsConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetKmsConfig().GetName())
@@ -6192,8 +7101,12 @@ func (c *restClient) UpdateKmsConfig(ctx context.Context, req *netapppb.UpdateKm
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateKmsConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateKmsConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6211,6 +7124,11 @@ func (c *restClient) EncryptVolumes(ctx context.Context, req *netapppb.EncryptVo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:encrypt", req.GetName())
 
 	params := url.Values{}
@@ -6224,9 +7142,6 @@ func (c *restClient) EncryptVolumes(ctx context.Context, req *netapppb.EncryptVo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EncryptVolumes")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/kmsConfigs/*}:encrypt")
@@ -6259,8 +7174,12 @@ func (c *restClient) EncryptVolumes(ctx context.Context, req *netapppb.EncryptVo
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.EncryptVolumesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &EncryptVolumesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6277,6 +7196,11 @@ func (c *restClient) VerifyKmsConfig(ctx context.Context, req *netapppb.VerifyKm
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:verify", req.GetName())
 
 	params := url.Values{}
@@ -6290,9 +7214,6 @@ func (c *restClient) VerifyKmsConfig(ctx context.Context, req *netapppb.VerifyKm
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/VerifyKmsConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/kmsConfigs/*}:verify")
@@ -6334,6 +7255,11 @@ func (c *restClient) DeleteKmsConfig(ctx context.Context, req *netapppb.DeleteKm
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6347,9 +7273,6 @@ func (c *restClient) DeleteKmsConfig(ctx context.Context, req *netapppb.DeleteKm
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteKmsConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/kmsConfigs/*}")
@@ -6382,8 +7305,12 @@ func (c *restClient) DeleteKmsConfig(ctx context.Context, req *netapppb.DeleteKm
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteKmsConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteKmsConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6405,6 +7332,11 @@ func (c *restClient) ListReplications(ctx context.Context, req *netapppb.ListRep
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/replications", req.GetParent())
@@ -6478,6 +7410,11 @@ func (c *restClient) GetReplication(ctx context.Context, req *netapppb.GetReplic
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -6491,9 +7428,6 @@ func (c *restClient) GetReplication(ctx context.Context, req *netapppb.GetReplic
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}")
@@ -6542,6 +7476,11 @@ func (c *restClient) CreateReplication(ctx context.Context, req *netapppb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/replications", req.GetParent())
 
 	params := url.Values{}
@@ -6556,9 +7495,6 @@ func (c *restClient) CreateReplication(ctx context.Context, req *netapppb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/replications")
@@ -6591,8 +7527,12 @@ func (c *restClient) CreateReplication(ctx context.Context, req *netapppb.Create
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6601,6 +7541,11 @@ func (c *restClient) CreateReplication(ctx context.Context, req *netapppb.Create
 func (c *restClient) DeleteReplication(ctx context.Context, req *netapppb.DeleteReplicationRequest, opts ...gax.CallOption) (*DeleteReplicationOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -6616,9 +7561,6 @@ func (c *restClient) DeleteReplication(ctx context.Context, req *netapppb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}")
@@ -6651,8 +7593,12 @@ func (c *restClient) DeleteReplication(ctx context.Context, req *netapppb.Delete
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6668,6 +7614,11 @@ func (c *restClient) UpdateReplication(ctx context.Context, req *netapppb.Update
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetReplication().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetReplication().GetName())
@@ -6722,8 +7673,12 @@ func (c *restClient) UpdateReplication(ctx context.Context, req *netapppb.Update
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6740,6 +7695,11 @@ func (c *restClient) StopReplication(ctx context.Context, req *netapppb.StopRepl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:stop", req.GetName())
 
 	params := url.Values{}
@@ -6753,9 +7713,6 @@ func (c *restClient) StopReplication(ctx context.Context, req *netapppb.StopRepl
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/StopReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:stop")
@@ -6788,8 +7745,12 @@ func (c *restClient) StopReplication(ctx context.Context, req *netapppb.StopRepl
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.StopReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StopReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6806,6 +7767,11 @@ func (c *restClient) ResumeReplication(ctx context.Context, req *netapppb.Resume
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:resume", req.GetName())
 
 	params := url.Values{}
@@ -6819,9 +7785,6 @@ func (c *restClient) ResumeReplication(ctx context.Context, req *netapppb.Resume
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ResumeReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:resume")
@@ -6854,8 +7817,12 @@ func (c *restClient) ResumeReplication(ctx context.Context, req *netapppb.Resume
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.ResumeReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ResumeReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6873,6 +7840,11 @@ func (c *restClient) ReverseReplicationDirection(ctx context.Context, req *netap
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:reverseDirection", req.GetName())
 
 	params := url.Values{}
@@ -6886,9 +7858,6 @@ func (c *restClient) ReverseReplicationDirection(ctx context.Context, req *netap
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ReverseReplicationDirection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:reverseDirection")
@@ -6921,8 +7890,12 @@ func (c *restClient) ReverseReplicationDirection(ctx context.Context, req *netap
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.ReverseReplicationDirectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ReverseReplicationDirectionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -6939,6 +7912,11 @@ func (c *restClient) EstablishPeering(ctx context.Context, req *netapppb.Establi
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:establishPeering", req.GetName())
 
 	params := url.Values{}
@@ -6952,9 +7930,6 @@ func (c *restClient) EstablishPeering(ctx context.Context, req *netapppb.Establi
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EstablishPeering")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:establishPeering")
@@ -6987,8 +7962,12 @@ func (c *restClient) EstablishPeering(ctx context.Context, req *netapppb.Establi
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.EstablishPeeringOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &EstablishPeeringOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7006,6 +7985,11 @@ func (c *restClient) SyncReplication(ctx context.Context, req *netapppb.SyncRepl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:sync", req.GetName())
 
 	params := url.Values{}
@@ -7019,9 +8003,6 @@ func (c *restClient) SyncReplication(ctx context.Context, req *netapppb.SyncRepl
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/SyncReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:sync")
@@ -7054,8 +8035,12 @@ func (c *restClient) SyncReplication(ctx context.Context, req *netapppb.SyncRepl
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.SyncReplicationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &SyncReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7073,6 +8058,11 @@ func (c *restClient) CreateBackupVault(ctx context.Context, req *netapppb.Create
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/backupVaults", req.GetParent())
 
 	params := url.Values{}
@@ -7087,9 +8077,6 @@ func (c *restClient) CreateBackupVault(ctx context.Context, req *netapppb.Create
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupVaults")
@@ -7122,8 +8109,12 @@ func (c *restClient) CreateBackupVault(ctx context.Context, req *netapppb.Create
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateBackupVaultOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateBackupVaultOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7132,6 +8123,11 @@ func (c *restClient) CreateBackupVault(ctx context.Context, req *netapppb.Create
 func (c *restClient) GetBackupVault(ctx context.Context, req *netapppb.GetBackupVaultRequest, opts ...gax.CallOption) (*netapppb.BackupVault, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -7147,9 +8143,6 @@ func (c *restClient) GetBackupVault(ctx context.Context, req *netapppb.GetBackup
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupVaults/*}")
@@ -7202,6 +8195,11 @@ func (c *restClient) ListBackupVaults(ctx context.Context, req *netapppb.ListBac
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/backupVaults", req.GetParent())
@@ -7282,6 +8280,11 @@ func (c *restClient) UpdateBackupVault(ctx context.Context, req *netapppb.Update
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBackupVault().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBackupVault().GetName())
 
 	params := url.Values{}
@@ -7334,8 +8337,12 @@ func (c *restClient) UpdateBackupVault(ctx context.Context, req *netapppb.Update
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateBackupVaultOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateBackupVaultOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7344,6 +8351,11 @@ func (c *restClient) UpdateBackupVault(ctx context.Context, req *netapppb.Update
 func (c *restClient) DeleteBackupVault(ctx context.Context, req *netapppb.DeleteBackupVaultRequest, opts ...gax.CallOption) (*DeleteBackupVaultOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -7359,9 +8371,6 @@ func (c *restClient) DeleteBackupVault(ctx context.Context, req *netapppb.Delete
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupVaults/*}")
@@ -7394,8 +8403,12 @@ func (c *restClient) DeleteBackupVault(ctx context.Context, req *netapppb.Delete
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteBackupVaultOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteBackupVaultOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7416,6 +8429,11 @@ func (c *restClient) CreateBackup(ctx context.Context, req *netapppb.CreateBacku
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/backups", req.GetParent())
 
 	params := url.Values{}
@@ -7430,9 +8448,6 @@ func (c *restClient) CreateBackup(ctx context.Context, req *netapppb.CreateBacku
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/backupVaults/*}/backups")
@@ -7465,8 +8480,12 @@ func (c *restClient) CreateBackup(ctx context.Context, req *netapppb.CreateBacku
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateBackupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateBackupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7475,6 +8494,11 @@ func (c *restClient) CreateBackup(ctx context.Context, req *netapppb.CreateBacku
 func (c *restClient) GetBackup(ctx context.Context, req *netapppb.GetBackupRequest, opts ...gax.CallOption) (*netapppb.Backup, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -7490,9 +8514,6 @@ func (c *restClient) GetBackup(ctx context.Context, req *netapppb.GetBackupReque
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupVaults/*/backups/*}")
@@ -7545,6 +8566,11 @@ func (c *restClient) ListBackups(ctx context.Context, req *netapppb.ListBackupsR
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/backups", req.GetParent())
@@ -7618,6 +8644,11 @@ func (c *restClient) DeleteBackup(ctx context.Context, req *netapppb.DeleteBacku
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -7631,9 +8662,6 @@ func (c *restClient) DeleteBackup(ctx context.Context, req *netapppb.DeleteBacku
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupVaults/*/backups/*}")
@@ -7666,8 +8694,12 @@ func (c *restClient) DeleteBackup(ctx context.Context, req *netapppb.DeleteBacku
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteBackupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteBackupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7683,6 +8715,11 @@ func (c *restClient) UpdateBackup(ctx context.Context, req *netapppb.UpdateBacku
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBackup().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBackup().GetName())
@@ -7737,8 +8774,12 @@ func (c *restClient) UpdateBackup(ctx context.Context, req *netapppb.UpdateBacku
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateBackupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateBackupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7756,6 +8797,11 @@ func (c *restClient) CreateBackupPolicy(ctx context.Context, req *netapppb.Creat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/backupPolicies", req.GetParent())
 
 	params := url.Values{}
@@ -7770,9 +8816,6 @@ func (c *restClient) CreateBackupPolicy(ctx context.Context, req *netapppb.Creat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackupPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupPolicies")
@@ -7805,8 +8848,12 @@ func (c *restClient) CreateBackupPolicy(ctx context.Context, req *netapppb.Creat
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateBackupPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateBackupPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -7815,6 +8862,11 @@ func (c *restClient) CreateBackupPolicy(ctx context.Context, req *netapppb.Creat
 func (c *restClient) GetBackupPolicy(ctx context.Context, req *netapppb.GetBackupPolicyRequest, opts ...gax.CallOption) (*netapppb.BackupPolicy, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -7830,9 +8882,6 @@ func (c *restClient) GetBackupPolicy(ctx context.Context, req *netapppb.GetBacku
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetBackupPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupPolicies/*}")
@@ -7885,6 +8934,11 @@ func (c *restClient) ListBackupPolicies(ctx context.Context, req *netapppb.ListB
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/backupPolicies", req.GetParent())
@@ -7965,6 +9019,11 @@ func (c *restClient) UpdateBackupPolicy(ctx context.Context, req *netapppb.Updat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBackupPolicy().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBackupPolicy().GetName())
 
 	params := url.Values{}
@@ -8017,8 +9076,12 @@ func (c *restClient) UpdateBackupPolicy(ctx context.Context, req *netapppb.Updat
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateBackupPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateBackupPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8027,6 +9090,11 @@ func (c *restClient) UpdateBackupPolicy(ctx context.Context, req *netapppb.Updat
 func (c *restClient) DeleteBackupPolicy(ctx context.Context, req *netapppb.DeleteBackupPolicyRequest, opts ...gax.CallOption) (*DeleteBackupPolicyOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8042,9 +9110,6 @@ func (c *restClient) DeleteBackupPolicy(ctx context.Context, req *netapppb.Delet
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackupPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupPolicies/*}")
@@ -8077,8 +9142,12 @@ func (c *restClient) DeleteBackupPolicy(ctx context.Context, req *netapppb.Delet
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteBackupPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteBackupPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8100,6 +9169,11 @@ func (c *restClient) ListQuotaRules(ctx context.Context, req *netapppb.ListQuota
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/quotaRules", req.GetParent())
@@ -8173,6 +9247,11 @@ func (c *restClient) GetQuotaRule(ctx context.Context, req *netapppb.GetQuotaRul
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8186,9 +9265,6 @@ func (c *restClient) GetQuotaRule(ctx context.Context, req *netapppb.GetQuotaRul
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetQuotaRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/quotaRules/*}")
@@ -8237,6 +9313,11 @@ func (c *restClient) CreateQuotaRule(ctx context.Context, req *netapppb.CreateQu
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/quotaRules", req.GetParent())
 
 	params := url.Values{}
@@ -8251,9 +9332,6 @@ func (c *restClient) CreateQuotaRule(ctx context.Context, req *netapppb.CreateQu
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateQuotaRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/quotaRules")
@@ -8286,8 +9364,12 @@ func (c *restClient) CreateQuotaRule(ctx context.Context, req *netapppb.CreateQu
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateQuotaRuleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateQuotaRuleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8303,6 +9385,11 @@ func (c *restClient) UpdateQuotaRule(ctx context.Context, req *netapppb.UpdateQu
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetQuotaRule().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetQuotaRule().GetName())
@@ -8357,8 +9444,12 @@ func (c *restClient) UpdateQuotaRule(ctx context.Context, req *netapppb.UpdateQu
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateQuotaRuleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateQuotaRuleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8367,6 +9458,11 @@ func (c *restClient) UpdateQuotaRule(ctx context.Context, req *netapppb.UpdateQu
 func (c *restClient) DeleteQuotaRule(ctx context.Context, req *netapppb.DeleteQuotaRuleRequest, opts ...gax.CallOption) (*DeleteQuotaRuleOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8382,9 +9478,6 @@ func (c *restClient) DeleteQuotaRule(ctx context.Context, req *netapppb.DeleteQu
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteQuotaRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/quotaRules/*}")
@@ -8417,8 +9510,12 @@ func (c *restClient) DeleteQuotaRule(ctx context.Context, req *netapppb.DeleteQu
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteQuotaRuleOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteQuotaRuleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8435,6 +9532,11 @@ func (c *restClient) RestoreBackupFiles(ctx context.Context, req *netapppb.Resto
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:restore", req.GetName())
 
 	params := url.Values{}
@@ -8448,9 +9550,6 @@ func (c *restClient) RestoreBackupFiles(ctx context.Context, req *netapppb.Resto
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RestoreBackupFiles")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:restore")
@@ -8483,8 +9582,12 @@ func (c *restClient) RestoreBackupFiles(ctx context.Context, req *netapppb.Resto
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.RestoreBackupFilesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RestoreBackupFilesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8507,6 +9610,11 @@ func (c *restClient) ListHostGroups(ctx context.Context, req *netapppb.ListHostG
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/hostGroups", req.GetParent())
@@ -8580,6 +9688,11 @@ func (c *restClient) GetHostGroup(ctx context.Context, req *netapppb.GetHostGrou
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -8593,9 +9706,6 @@ func (c *restClient) GetHostGroup(ctx context.Context, req *netapppb.GetHostGrou
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/GetHostGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/hostGroups/*}")
@@ -8644,6 +9754,11 @@ func (c *restClient) CreateHostGroup(ctx context.Context, req *netapppb.CreateHo
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/hostGroups", req.GetParent())
 
 	params := url.Values{}
@@ -8658,9 +9773,6 @@ func (c *restClient) CreateHostGroup(ctx context.Context, req *netapppb.CreateHo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateHostGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/hostGroups")
@@ -8693,8 +9805,12 @@ func (c *restClient) CreateHostGroup(ctx context.Context, req *netapppb.CreateHo
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.CreateHostGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateHostGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8710,6 +9826,11 @@ func (c *restClient) UpdateHostGroup(ctx context.Context, req *netapppb.UpdateHo
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetHostGroup().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetHostGroup().GetName())
@@ -8764,8 +9885,12 @@ func (c *restClient) UpdateHostGroup(ctx context.Context, req *netapppb.UpdateHo
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateHostGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateHostGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -8774,6 +9899,11 @@ func (c *restClient) UpdateHostGroup(ctx context.Context, req *netapppb.UpdateHo
 func (c *restClient) DeleteHostGroup(ctx context.Context, req *netapppb.DeleteHostGroupRequest, opts ...gax.CallOption) (*DeleteHostGroupOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -8789,9 +9919,6 @@ func (c *restClient) DeleteHostGroup(ctx context.Context, req *netapppb.DeleteHo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//netapp.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteHostGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/hostGroups/*}")
@@ -8824,13 +9951,17 @@ func (c *restClient) DeleteHostGroup(ctx context.Context, req *netapppb.DeleteHo
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.DeleteHostGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteHostGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
 
-// ExecuteOntapPost ExecuteOntapPost dispatches the ONTAP POST request to the
+// ExecuteOntapPost ExecuteOntapPost sends the ONTAP POST request to the
 // StoragePool cluster.
 func (c *restClient) ExecuteOntapPost(ctx context.Context, req *netapppb.ExecuteOntapPostRequest, opts ...gax.CallOption) (*netapppb.ExecuteOntapPostResponse, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -8841,6 +9972,11 @@ func (c *restClient) ExecuteOntapPost(ctx context.Context, req *netapppb.Execute
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetOntapPath(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetOntapPath())
@@ -8891,11 +10027,16 @@ func (c *restClient) ExecuteOntapPost(ctx context.Context, req *netapppb.Execute
 	return resp, nil
 }
 
-// ExecuteOntapGet ExecuteOntapGet dispatches the ONTAP GET request to the
+// ExecuteOntapGet ExecuteOntapGet sends the ONTAP GET request to the
 // StoragePool cluster.
 func (c *restClient) ExecuteOntapGet(ctx context.Context, req *netapppb.ExecuteOntapGetRequest, opts ...gax.CallOption) (*netapppb.ExecuteOntapGetResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetOntapPath(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetOntapPath())
@@ -8946,11 +10087,16 @@ func (c *restClient) ExecuteOntapGet(ctx context.Context, req *netapppb.ExecuteO
 	return resp, nil
 }
 
-// ExecuteOntapDelete ExecuteOntapDelete dispatches the ONTAP DELETE request to the
+// ExecuteOntapDelete ExecuteOntapDelete sends the ONTAP DELETE request to the
 // StoragePool cluster.
 func (c *restClient) ExecuteOntapDelete(ctx context.Context, req *netapppb.ExecuteOntapDeleteRequest, opts ...gax.CallOption) (*netapppb.ExecuteOntapDeleteResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetOntapPath(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetOntapPath())
@@ -9001,7 +10147,7 @@ func (c *restClient) ExecuteOntapDelete(ctx context.Context, req *netapppb.Execu
 	return resp, nil
 }
 
-// ExecuteOntapPatch ExecuteOntapPatch dispatches the ONTAP PATCH request to the
+// ExecuteOntapPatch ExecuteOntapPatch sends the ONTAP PATCH request to the
 // StoragePool cluster.
 func (c *restClient) ExecuteOntapPatch(ctx context.Context, req *netapppb.ExecuteOntapPatchRequest, opts ...gax.CallOption) (*netapppb.ExecuteOntapPatchResponse, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -9012,6 +10158,11 @@ func (c *restClient) ExecuteOntapPatch(ctx context.Context, req *netapppb.Execut
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetOntapPath(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetOntapPath())
@@ -9062,10 +10213,248 @@ func (c *restClient) ExecuteOntapPatch(ctx context.Context, req *netapppb.Execut
 	return resp, nil
 }
 
+// RestoreVolume restores a backup to an ONTAP-mode volume.
+func (c *restClient) RestoreVolume(ctx context.Context, req *netapppb.RestoreVolumeRequest, opts ...gax.CallOption) (*RestoreVolumeOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:restoreVolume", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RestoreVolume")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}:restoreVolume")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "RestoreVolume")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.RestoreVolumeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &RestoreVolumeOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// ListBackupConfigs lists backup configurations for all volumes in an ONTAP-mode Storage Pool.
+func (c *restClient) ListBackupConfigs(ctx context.Context, req *netapppb.ListBackupConfigsRequest, opts ...gax.CallOption) *VolumeBackupConfigIterator {
+	it := &VolumeBackupConfigIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*netapppb.VolumeBackupConfig, string, error) {
+		resp := &netapppb.ListBackupConfigsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/backupConfigs", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
+		if req.GetOrderBy() != "" {
+			params.Add("orderBy", fmt.Sprintf("%v", req.GetOrderBy()))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupConfigs")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetVolumeBackupConfigs(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// UpdateBackupConfig updates the backup configuration for an ONTAP-mode volume.
+func (c *restClient) UpdateBackupConfig(ctx context.Context, req *netapppb.UpdateBackupConfigRequest, opts ...gax.CallOption) (*UpdateBackupConfigOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:updateBackupConfig", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateBackupConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}:updateBackupConfig")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateBackupConfig")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*netapp.UpdateBackupConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateBackupConfigOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // GetLocation gets information about a location.
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -9150,6 +10539,11 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/locations", req.GetName())
 
 		params := url.Values{}
@@ -9224,6 +10618,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -9263,6 +10662,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -9300,6 +10704,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -9367,6 +10776,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -9438,7 +10852,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created CreateActiveDirectoryOperation, possibly from a different process.
 func (c *gRPCClient) CreateActiveDirectoryOperation(name string) *CreateActiveDirectoryOperation {
 	return &CreateActiveDirectoryOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateActiveDirectoryOperation"),
 	}
 }
 
@@ -9447,7 +10861,7 @@ func (c *gRPCClient) CreateActiveDirectoryOperation(name string) *CreateActiveDi
 func (c *restClient) CreateActiveDirectoryOperation(name string) *CreateActiveDirectoryOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateActiveDirectoryOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateActiveDirectoryOperation"),
 		pollPath: override,
 	}
 }
@@ -9456,7 +10870,7 @@ func (c *restClient) CreateActiveDirectoryOperation(name string) *CreateActiveDi
 // The name must be that of a previously created CreateBackupOperation, possibly from a different process.
 func (c *gRPCClient) CreateBackupOperation(name string) *CreateBackupOperation {
 	return &CreateBackupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateBackupOperation"),
 	}
 }
 
@@ -9465,7 +10879,7 @@ func (c *gRPCClient) CreateBackupOperation(name string) *CreateBackupOperation {
 func (c *restClient) CreateBackupOperation(name string) *CreateBackupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateBackupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateBackupOperation"),
 		pollPath: override,
 	}
 }
@@ -9474,7 +10888,7 @@ func (c *restClient) CreateBackupOperation(name string) *CreateBackupOperation {
 // The name must be that of a previously created CreateBackupPolicyOperation, possibly from a different process.
 func (c *gRPCClient) CreateBackupPolicyOperation(name string) *CreateBackupPolicyOperation {
 	return &CreateBackupPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateBackupPolicyOperation"),
 	}
 }
 
@@ -9483,7 +10897,7 @@ func (c *gRPCClient) CreateBackupPolicyOperation(name string) *CreateBackupPolic
 func (c *restClient) CreateBackupPolicyOperation(name string) *CreateBackupPolicyOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateBackupPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateBackupPolicyOperation"),
 		pollPath: override,
 	}
 }
@@ -9492,7 +10906,7 @@ func (c *restClient) CreateBackupPolicyOperation(name string) *CreateBackupPolic
 // The name must be that of a previously created CreateBackupVaultOperation, possibly from a different process.
 func (c *gRPCClient) CreateBackupVaultOperation(name string) *CreateBackupVaultOperation {
 	return &CreateBackupVaultOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateBackupVaultOperation"),
 	}
 }
 
@@ -9501,7 +10915,7 @@ func (c *gRPCClient) CreateBackupVaultOperation(name string) *CreateBackupVaultO
 func (c *restClient) CreateBackupVaultOperation(name string) *CreateBackupVaultOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateBackupVaultOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateBackupVaultOperation"),
 		pollPath: override,
 	}
 }
@@ -9510,7 +10924,7 @@ func (c *restClient) CreateBackupVaultOperation(name string) *CreateBackupVaultO
 // The name must be that of a previously created CreateHostGroupOperation, possibly from a different process.
 func (c *gRPCClient) CreateHostGroupOperation(name string) *CreateHostGroupOperation {
 	return &CreateHostGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateHostGroupOperation"),
 	}
 }
 
@@ -9519,7 +10933,7 @@ func (c *gRPCClient) CreateHostGroupOperation(name string) *CreateHostGroupOpera
 func (c *restClient) CreateHostGroupOperation(name string) *CreateHostGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateHostGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateHostGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -9528,7 +10942,7 @@ func (c *restClient) CreateHostGroupOperation(name string) *CreateHostGroupOpera
 // The name must be that of a previously created CreateKmsConfigOperation, possibly from a different process.
 func (c *gRPCClient) CreateKmsConfigOperation(name string) *CreateKmsConfigOperation {
 	return &CreateKmsConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateKmsConfigOperation"),
 	}
 }
 
@@ -9537,7 +10951,7 @@ func (c *gRPCClient) CreateKmsConfigOperation(name string) *CreateKmsConfigOpera
 func (c *restClient) CreateKmsConfigOperation(name string) *CreateKmsConfigOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateKmsConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateKmsConfigOperation"),
 		pollPath: override,
 	}
 }
@@ -9546,7 +10960,7 @@ func (c *restClient) CreateKmsConfigOperation(name string) *CreateKmsConfigOpera
 // The name must be that of a previously created CreateQuotaRuleOperation, possibly from a different process.
 func (c *gRPCClient) CreateQuotaRuleOperation(name string) *CreateQuotaRuleOperation {
 	return &CreateQuotaRuleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateQuotaRuleOperation"),
 	}
 }
 
@@ -9555,7 +10969,7 @@ func (c *gRPCClient) CreateQuotaRuleOperation(name string) *CreateQuotaRuleOpera
 func (c *restClient) CreateQuotaRuleOperation(name string) *CreateQuotaRuleOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateQuotaRuleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateQuotaRuleOperation"),
 		pollPath: override,
 	}
 }
@@ -9564,7 +10978,7 @@ func (c *restClient) CreateQuotaRuleOperation(name string) *CreateQuotaRuleOpera
 // The name must be that of a previously created CreateReplicationOperation, possibly from a different process.
 func (c *gRPCClient) CreateReplicationOperation(name string) *CreateReplicationOperation {
 	return &CreateReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateReplicationOperation"),
 	}
 }
 
@@ -9573,7 +10987,7 @@ func (c *gRPCClient) CreateReplicationOperation(name string) *CreateReplicationO
 func (c *restClient) CreateReplicationOperation(name string) *CreateReplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateReplicationOperation"),
 		pollPath: override,
 	}
 }
@@ -9582,7 +10996,7 @@ func (c *restClient) CreateReplicationOperation(name string) *CreateReplicationO
 // The name must be that of a previously created CreateSnapshotOperation, possibly from a different process.
 func (c *gRPCClient) CreateSnapshotOperation(name string) *CreateSnapshotOperation {
 	return &CreateSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateSnapshotOperation"),
 	}
 }
 
@@ -9591,7 +11005,7 @@ func (c *gRPCClient) CreateSnapshotOperation(name string) *CreateSnapshotOperati
 func (c *restClient) CreateSnapshotOperation(name string) *CreateSnapshotOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateSnapshotOperation"),
 		pollPath: override,
 	}
 }
@@ -9600,7 +11014,7 @@ func (c *restClient) CreateSnapshotOperation(name string) *CreateSnapshotOperati
 // The name must be that of a previously created CreateStoragePoolOperation, possibly from a different process.
 func (c *gRPCClient) CreateStoragePoolOperation(name string) *CreateStoragePoolOperation {
 	return &CreateStoragePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateStoragePoolOperation"),
 	}
 }
 
@@ -9609,7 +11023,7 @@ func (c *gRPCClient) CreateStoragePoolOperation(name string) *CreateStoragePoolO
 func (c *restClient) CreateStoragePoolOperation(name string) *CreateStoragePoolOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateStoragePoolOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateStoragePoolOperation"),
 		pollPath: override,
 	}
 }
@@ -9618,7 +11032,7 @@ func (c *restClient) CreateStoragePoolOperation(name string) *CreateStoragePoolO
 // The name must be that of a previously created CreateVolumeOperation, possibly from a different process.
 func (c *gRPCClient) CreateVolumeOperation(name string) *CreateVolumeOperation {
 	return &CreateVolumeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateVolumeOperation"),
 	}
 }
 
@@ -9627,7 +11041,7 @@ func (c *gRPCClient) CreateVolumeOperation(name string) *CreateVolumeOperation {
 func (c *restClient) CreateVolumeOperation(name string) *CreateVolumeOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateVolumeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.CreateVolumeOperation"),
 		pollPath: override,
 	}
 }
@@ -9636,7 +11050,7 @@ func (c *restClient) CreateVolumeOperation(name string) *CreateVolumeOperation {
 // The name must be that of a previously created DeleteActiveDirectoryOperation, possibly from a different process.
 func (c *gRPCClient) DeleteActiveDirectoryOperation(name string) *DeleteActiveDirectoryOperation {
 	return &DeleteActiveDirectoryOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteActiveDirectoryOperation"),
 	}
 }
 
@@ -9645,7 +11059,7 @@ func (c *gRPCClient) DeleteActiveDirectoryOperation(name string) *DeleteActiveDi
 func (c *restClient) DeleteActiveDirectoryOperation(name string) *DeleteActiveDirectoryOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteActiveDirectoryOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteActiveDirectoryOperation"),
 		pollPath: override,
 	}
 }
@@ -9654,7 +11068,7 @@ func (c *restClient) DeleteActiveDirectoryOperation(name string) *DeleteActiveDi
 // The name must be that of a previously created DeleteBackupOperation, possibly from a different process.
 func (c *gRPCClient) DeleteBackupOperation(name string) *DeleteBackupOperation {
 	return &DeleteBackupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteBackupOperation"),
 	}
 }
 
@@ -9663,7 +11077,7 @@ func (c *gRPCClient) DeleteBackupOperation(name string) *DeleteBackupOperation {
 func (c *restClient) DeleteBackupOperation(name string) *DeleteBackupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteBackupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteBackupOperation"),
 		pollPath: override,
 	}
 }
@@ -9672,7 +11086,7 @@ func (c *restClient) DeleteBackupOperation(name string) *DeleteBackupOperation {
 // The name must be that of a previously created DeleteBackupPolicyOperation, possibly from a different process.
 func (c *gRPCClient) DeleteBackupPolicyOperation(name string) *DeleteBackupPolicyOperation {
 	return &DeleteBackupPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteBackupPolicyOperation"),
 	}
 }
 
@@ -9681,7 +11095,7 @@ func (c *gRPCClient) DeleteBackupPolicyOperation(name string) *DeleteBackupPolic
 func (c *restClient) DeleteBackupPolicyOperation(name string) *DeleteBackupPolicyOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteBackupPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteBackupPolicyOperation"),
 		pollPath: override,
 	}
 }
@@ -9690,7 +11104,7 @@ func (c *restClient) DeleteBackupPolicyOperation(name string) *DeleteBackupPolic
 // The name must be that of a previously created DeleteBackupVaultOperation, possibly from a different process.
 func (c *gRPCClient) DeleteBackupVaultOperation(name string) *DeleteBackupVaultOperation {
 	return &DeleteBackupVaultOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteBackupVaultOperation"),
 	}
 }
 
@@ -9699,7 +11113,7 @@ func (c *gRPCClient) DeleteBackupVaultOperation(name string) *DeleteBackupVaultO
 func (c *restClient) DeleteBackupVaultOperation(name string) *DeleteBackupVaultOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteBackupVaultOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteBackupVaultOperation"),
 		pollPath: override,
 	}
 }
@@ -9708,7 +11122,7 @@ func (c *restClient) DeleteBackupVaultOperation(name string) *DeleteBackupVaultO
 // The name must be that of a previously created DeleteHostGroupOperation, possibly from a different process.
 func (c *gRPCClient) DeleteHostGroupOperation(name string) *DeleteHostGroupOperation {
 	return &DeleteHostGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteHostGroupOperation"),
 	}
 }
 
@@ -9717,7 +11131,7 @@ func (c *gRPCClient) DeleteHostGroupOperation(name string) *DeleteHostGroupOpera
 func (c *restClient) DeleteHostGroupOperation(name string) *DeleteHostGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteHostGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteHostGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -9726,7 +11140,7 @@ func (c *restClient) DeleteHostGroupOperation(name string) *DeleteHostGroupOpera
 // The name must be that of a previously created DeleteKmsConfigOperation, possibly from a different process.
 func (c *gRPCClient) DeleteKmsConfigOperation(name string) *DeleteKmsConfigOperation {
 	return &DeleteKmsConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteKmsConfigOperation"),
 	}
 }
 
@@ -9735,7 +11149,7 @@ func (c *gRPCClient) DeleteKmsConfigOperation(name string) *DeleteKmsConfigOpera
 func (c *restClient) DeleteKmsConfigOperation(name string) *DeleteKmsConfigOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteKmsConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteKmsConfigOperation"),
 		pollPath: override,
 	}
 }
@@ -9744,7 +11158,7 @@ func (c *restClient) DeleteKmsConfigOperation(name string) *DeleteKmsConfigOpera
 // The name must be that of a previously created DeleteQuotaRuleOperation, possibly from a different process.
 func (c *gRPCClient) DeleteQuotaRuleOperation(name string) *DeleteQuotaRuleOperation {
 	return &DeleteQuotaRuleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteQuotaRuleOperation"),
 	}
 }
 
@@ -9753,7 +11167,7 @@ func (c *gRPCClient) DeleteQuotaRuleOperation(name string) *DeleteQuotaRuleOpera
 func (c *restClient) DeleteQuotaRuleOperation(name string) *DeleteQuotaRuleOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteQuotaRuleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteQuotaRuleOperation"),
 		pollPath: override,
 	}
 }
@@ -9762,7 +11176,7 @@ func (c *restClient) DeleteQuotaRuleOperation(name string) *DeleteQuotaRuleOpera
 // The name must be that of a previously created DeleteReplicationOperation, possibly from a different process.
 func (c *gRPCClient) DeleteReplicationOperation(name string) *DeleteReplicationOperation {
 	return &DeleteReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteReplicationOperation"),
 	}
 }
 
@@ -9771,7 +11185,7 @@ func (c *gRPCClient) DeleteReplicationOperation(name string) *DeleteReplicationO
 func (c *restClient) DeleteReplicationOperation(name string) *DeleteReplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteReplicationOperation"),
 		pollPath: override,
 	}
 }
@@ -9780,7 +11194,7 @@ func (c *restClient) DeleteReplicationOperation(name string) *DeleteReplicationO
 // The name must be that of a previously created DeleteSnapshotOperation, possibly from a different process.
 func (c *gRPCClient) DeleteSnapshotOperation(name string) *DeleteSnapshotOperation {
 	return &DeleteSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteSnapshotOperation"),
 	}
 }
 
@@ -9789,7 +11203,7 @@ func (c *gRPCClient) DeleteSnapshotOperation(name string) *DeleteSnapshotOperati
 func (c *restClient) DeleteSnapshotOperation(name string) *DeleteSnapshotOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteSnapshotOperation"),
 		pollPath: override,
 	}
 }
@@ -9798,7 +11212,7 @@ func (c *restClient) DeleteSnapshotOperation(name string) *DeleteSnapshotOperati
 // The name must be that of a previously created DeleteStoragePoolOperation, possibly from a different process.
 func (c *gRPCClient) DeleteStoragePoolOperation(name string) *DeleteStoragePoolOperation {
 	return &DeleteStoragePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteStoragePoolOperation"),
 	}
 }
 
@@ -9807,7 +11221,7 @@ func (c *gRPCClient) DeleteStoragePoolOperation(name string) *DeleteStoragePoolO
 func (c *restClient) DeleteStoragePoolOperation(name string) *DeleteStoragePoolOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteStoragePoolOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteStoragePoolOperation"),
 		pollPath: override,
 	}
 }
@@ -9816,7 +11230,7 @@ func (c *restClient) DeleteStoragePoolOperation(name string) *DeleteStoragePoolO
 // The name must be that of a previously created DeleteVolumeOperation, possibly from a different process.
 func (c *gRPCClient) DeleteVolumeOperation(name string) *DeleteVolumeOperation {
 	return &DeleteVolumeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteVolumeOperation"),
 	}
 }
 
@@ -9825,7 +11239,7 @@ func (c *gRPCClient) DeleteVolumeOperation(name string) *DeleteVolumeOperation {
 func (c *restClient) DeleteVolumeOperation(name string) *DeleteVolumeOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteVolumeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.DeleteVolumeOperation"),
 		pollPath: override,
 	}
 }
@@ -9834,7 +11248,7 @@ func (c *restClient) DeleteVolumeOperation(name string) *DeleteVolumeOperation {
 // The name must be that of a previously created EncryptVolumesOperation, possibly from a different process.
 func (c *gRPCClient) EncryptVolumesOperation(name string) *EncryptVolumesOperation {
 	return &EncryptVolumesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.EncryptVolumesOperation"),
 	}
 }
 
@@ -9843,7 +11257,7 @@ func (c *gRPCClient) EncryptVolumesOperation(name string) *EncryptVolumesOperati
 func (c *restClient) EncryptVolumesOperation(name string) *EncryptVolumesOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &EncryptVolumesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.EncryptVolumesOperation"),
 		pollPath: override,
 	}
 }
@@ -9852,7 +11266,7 @@ func (c *restClient) EncryptVolumesOperation(name string) *EncryptVolumesOperati
 // The name must be that of a previously created EstablishPeeringOperation, possibly from a different process.
 func (c *gRPCClient) EstablishPeeringOperation(name string) *EstablishPeeringOperation {
 	return &EstablishPeeringOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.EstablishPeeringOperation"),
 	}
 }
 
@@ -9861,7 +11275,7 @@ func (c *gRPCClient) EstablishPeeringOperation(name string) *EstablishPeeringOpe
 func (c *restClient) EstablishPeeringOperation(name string) *EstablishPeeringOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &EstablishPeeringOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.EstablishPeeringOperation"),
 		pollPath: override,
 	}
 }
@@ -9870,7 +11284,7 @@ func (c *restClient) EstablishPeeringOperation(name string) *EstablishPeeringOpe
 // The name must be that of a previously created EstablishVolumePeeringOperation, possibly from a different process.
 func (c *gRPCClient) EstablishVolumePeeringOperation(name string) *EstablishVolumePeeringOperation {
 	return &EstablishVolumePeeringOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.EstablishVolumePeeringOperation"),
 	}
 }
 
@@ -9879,7 +11293,7 @@ func (c *gRPCClient) EstablishVolumePeeringOperation(name string) *EstablishVolu
 func (c *restClient) EstablishVolumePeeringOperation(name string) *EstablishVolumePeeringOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &EstablishVolumePeeringOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.EstablishVolumePeeringOperation"),
 		pollPath: override,
 	}
 }
@@ -9888,7 +11302,7 @@ func (c *restClient) EstablishVolumePeeringOperation(name string) *EstablishVolu
 // The name must be that of a previously created RestoreBackupFilesOperation, possibly from a different process.
 func (c *gRPCClient) RestoreBackupFilesOperation(name string) *RestoreBackupFilesOperation {
 	return &RestoreBackupFilesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.RestoreBackupFilesOperation"),
 	}
 }
 
@@ -9897,7 +11311,25 @@ func (c *gRPCClient) RestoreBackupFilesOperation(name string) *RestoreBackupFile
 func (c *restClient) RestoreBackupFilesOperation(name string) *RestoreBackupFilesOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &RestoreBackupFilesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.RestoreBackupFilesOperation"),
+		pollPath: override,
+	}
+}
+
+// RestoreVolumeOperation returns a new RestoreVolumeOperation from a given name.
+// The name must be that of a previously created RestoreVolumeOperation, possibly from a different process.
+func (c *gRPCClient) RestoreVolumeOperation(name string) *RestoreVolumeOperation {
+	return &RestoreVolumeOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.RestoreVolumeOperation"),
+	}
+}
+
+// RestoreVolumeOperation returns a new RestoreVolumeOperation from a given name.
+// The name must be that of a previously created RestoreVolumeOperation, possibly from a different process.
+func (c *restClient) RestoreVolumeOperation(name string) *RestoreVolumeOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &RestoreVolumeOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.RestoreVolumeOperation"),
 		pollPath: override,
 	}
 }
@@ -9906,7 +11338,7 @@ func (c *restClient) RestoreBackupFilesOperation(name string) *RestoreBackupFile
 // The name must be that of a previously created ResumeReplicationOperation, possibly from a different process.
 func (c *gRPCClient) ResumeReplicationOperation(name string) *ResumeReplicationOperation {
 	return &ResumeReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.ResumeReplicationOperation"),
 	}
 }
 
@@ -9915,7 +11347,7 @@ func (c *gRPCClient) ResumeReplicationOperation(name string) *ResumeReplicationO
 func (c *restClient) ResumeReplicationOperation(name string) *ResumeReplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ResumeReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.ResumeReplicationOperation"),
 		pollPath: override,
 	}
 }
@@ -9924,7 +11356,7 @@ func (c *restClient) ResumeReplicationOperation(name string) *ResumeReplicationO
 // The name must be that of a previously created ReverseReplicationDirectionOperation, possibly from a different process.
 func (c *gRPCClient) ReverseReplicationDirectionOperation(name string) *ReverseReplicationDirectionOperation {
 	return &ReverseReplicationDirectionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.ReverseReplicationDirectionOperation"),
 	}
 }
 
@@ -9933,7 +11365,7 @@ func (c *gRPCClient) ReverseReplicationDirectionOperation(name string) *ReverseR
 func (c *restClient) ReverseReplicationDirectionOperation(name string) *ReverseReplicationDirectionOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ReverseReplicationDirectionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.ReverseReplicationDirectionOperation"),
 		pollPath: override,
 	}
 }
@@ -9942,7 +11374,7 @@ func (c *restClient) ReverseReplicationDirectionOperation(name string) *ReverseR
 // The name must be that of a previously created RevertVolumeOperation, possibly from a different process.
 func (c *gRPCClient) RevertVolumeOperation(name string) *RevertVolumeOperation {
 	return &RevertVolumeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.RevertVolumeOperation"),
 	}
 }
 
@@ -9951,7 +11383,25 @@ func (c *gRPCClient) RevertVolumeOperation(name string) *RevertVolumeOperation {
 func (c *restClient) RevertVolumeOperation(name string) *RevertVolumeOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &RevertVolumeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.RevertVolumeOperation"),
+		pollPath: override,
+	}
+}
+
+// StartSplitOperation returns a new StartSplitOperation from a given name.
+// The name must be that of a previously created StartSplitOperation, possibly from a different process.
+func (c *gRPCClient) StartSplitOperation(name string) *StartSplitOperation {
+	return &StartSplitOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.StartSplitOperation"),
+	}
+}
+
+// StartSplitOperation returns a new StartSplitOperation from a given name.
+// The name must be that of a previously created StartSplitOperation, possibly from a different process.
+func (c *restClient) StartSplitOperation(name string) *StartSplitOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &StartSplitOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.StartSplitOperation"),
 		pollPath: override,
 	}
 }
@@ -9960,7 +11410,7 @@ func (c *restClient) RevertVolumeOperation(name string) *RevertVolumeOperation {
 // The name must be that of a previously created StopReplicationOperation, possibly from a different process.
 func (c *gRPCClient) StopReplicationOperation(name string) *StopReplicationOperation {
 	return &StopReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.StopReplicationOperation"),
 	}
 }
 
@@ -9969,7 +11419,7 @@ func (c *gRPCClient) StopReplicationOperation(name string) *StopReplicationOpera
 func (c *restClient) StopReplicationOperation(name string) *StopReplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &StopReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.StopReplicationOperation"),
 		pollPath: override,
 	}
 }
@@ -9978,7 +11428,7 @@ func (c *restClient) StopReplicationOperation(name string) *StopReplicationOpera
 // The name must be that of a previously created SwitchActiveReplicaZoneOperation, possibly from a different process.
 func (c *gRPCClient) SwitchActiveReplicaZoneOperation(name string) *SwitchActiveReplicaZoneOperation {
 	return &SwitchActiveReplicaZoneOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.SwitchActiveReplicaZoneOperation"),
 	}
 }
 
@@ -9987,7 +11437,7 @@ func (c *gRPCClient) SwitchActiveReplicaZoneOperation(name string) *SwitchActive
 func (c *restClient) SwitchActiveReplicaZoneOperation(name string) *SwitchActiveReplicaZoneOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &SwitchActiveReplicaZoneOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.SwitchActiveReplicaZoneOperation"),
 		pollPath: override,
 	}
 }
@@ -9996,7 +11446,7 @@ func (c *restClient) SwitchActiveReplicaZoneOperation(name string) *SwitchActive
 // The name must be that of a previously created SyncReplicationOperation, possibly from a different process.
 func (c *gRPCClient) SyncReplicationOperation(name string) *SyncReplicationOperation {
 	return &SyncReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.SyncReplicationOperation"),
 	}
 }
 
@@ -10005,7 +11455,7 @@ func (c *gRPCClient) SyncReplicationOperation(name string) *SyncReplicationOpera
 func (c *restClient) SyncReplicationOperation(name string) *SyncReplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &SyncReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.SyncReplicationOperation"),
 		pollPath: override,
 	}
 }
@@ -10014,7 +11464,7 @@ func (c *restClient) SyncReplicationOperation(name string) *SyncReplicationOpera
 // The name must be that of a previously created UpdateActiveDirectoryOperation, possibly from a different process.
 func (c *gRPCClient) UpdateActiveDirectoryOperation(name string) *UpdateActiveDirectoryOperation {
 	return &UpdateActiveDirectoryOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateActiveDirectoryOperation"),
 	}
 }
 
@@ -10023,7 +11473,7 @@ func (c *gRPCClient) UpdateActiveDirectoryOperation(name string) *UpdateActiveDi
 func (c *restClient) UpdateActiveDirectoryOperation(name string) *UpdateActiveDirectoryOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateActiveDirectoryOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateActiveDirectoryOperation"),
 		pollPath: override,
 	}
 }
@@ -10032,7 +11482,7 @@ func (c *restClient) UpdateActiveDirectoryOperation(name string) *UpdateActiveDi
 // The name must be that of a previously created UpdateBackupOperation, possibly from a different process.
 func (c *gRPCClient) UpdateBackupOperation(name string) *UpdateBackupOperation {
 	return &UpdateBackupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateBackupOperation"),
 	}
 }
 
@@ -10041,7 +11491,25 @@ func (c *gRPCClient) UpdateBackupOperation(name string) *UpdateBackupOperation {
 func (c *restClient) UpdateBackupOperation(name string) *UpdateBackupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateBackupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateBackupOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateBackupConfigOperation returns a new UpdateBackupConfigOperation from a given name.
+// The name must be that of a previously created UpdateBackupConfigOperation, possibly from a different process.
+func (c *gRPCClient) UpdateBackupConfigOperation(name string) *UpdateBackupConfigOperation {
+	return &UpdateBackupConfigOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateBackupConfigOperation"),
+	}
+}
+
+// UpdateBackupConfigOperation returns a new UpdateBackupConfigOperation from a given name.
+// The name must be that of a previously created UpdateBackupConfigOperation, possibly from a different process.
+func (c *restClient) UpdateBackupConfigOperation(name string) *UpdateBackupConfigOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateBackupConfigOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateBackupConfigOperation"),
 		pollPath: override,
 	}
 }
@@ -10050,7 +11518,7 @@ func (c *restClient) UpdateBackupOperation(name string) *UpdateBackupOperation {
 // The name must be that of a previously created UpdateBackupPolicyOperation, possibly from a different process.
 func (c *gRPCClient) UpdateBackupPolicyOperation(name string) *UpdateBackupPolicyOperation {
 	return &UpdateBackupPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateBackupPolicyOperation"),
 	}
 }
 
@@ -10059,7 +11527,7 @@ func (c *gRPCClient) UpdateBackupPolicyOperation(name string) *UpdateBackupPolic
 func (c *restClient) UpdateBackupPolicyOperation(name string) *UpdateBackupPolicyOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateBackupPolicyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateBackupPolicyOperation"),
 		pollPath: override,
 	}
 }
@@ -10068,7 +11536,7 @@ func (c *restClient) UpdateBackupPolicyOperation(name string) *UpdateBackupPolic
 // The name must be that of a previously created UpdateBackupVaultOperation, possibly from a different process.
 func (c *gRPCClient) UpdateBackupVaultOperation(name string) *UpdateBackupVaultOperation {
 	return &UpdateBackupVaultOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateBackupVaultOperation"),
 	}
 }
 
@@ -10077,7 +11545,7 @@ func (c *gRPCClient) UpdateBackupVaultOperation(name string) *UpdateBackupVaultO
 func (c *restClient) UpdateBackupVaultOperation(name string) *UpdateBackupVaultOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateBackupVaultOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateBackupVaultOperation"),
 		pollPath: override,
 	}
 }
@@ -10086,7 +11554,7 @@ func (c *restClient) UpdateBackupVaultOperation(name string) *UpdateBackupVaultO
 // The name must be that of a previously created UpdateHostGroupOperation, possibly from a different process.
 func (c *gRPCClient) UpdateHostGroupOperation(name string) *UpdateHostGroupOperation {
 	return &UpdateHostGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateHostGroupOperation"),
 	}
 }
 
@@ -10095,7 +11563,7 @@ func (c *gRPCClient) UpdateHostGroupOperation(name string) *UpdateHostGroupOpera
 func (c *restClient) UpdateHostGroupOperation(name string) *UpdateHostGroupOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateHostGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateHostGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -10104,7 +11572,7 @@ func (c *restClient) UpdateHostGroupOperation(name string) *UpdateHostGroupOpera
 // The name must be that of a previously created UpdateKmsConfigOperation, possibly from a different process.
 func (c *gRPCClient) UpdateKmsConfigOperation(name string) *UpdateKmsConfigOperation {
 	return &UpdateKmsConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateKmsConfigOperation"),
 	}
 }
 
@@ -10113,7 +11581,7 @@ func (c *gRPCClient) UpdateKmsConfigOperation(name string) *UpdateKmsConfigOpera
 func (c *restClient) UpdateKmsConfigOperation(name string) *UpdateKmsConfigOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateKmsConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateKmsConfigOperation"),
 		pollPath: override,
 	}
 }
@@ -10122,7 +11590,7 @@ func (c *restClient) UpdateKmsConfigOperation(name string) *UpdateKmsConfigOpera
 // The name must be that of a previously created UpdateQuotaRuleOperation, possibly from a different process.
 func (c *gRPCClient) UpdateQuotaRuleOperation(name string) *UpdateQuotaRuleOperation {
 	return &UpdateQuotaRuleOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateQuotaRuleOperation"),
 	}
 }
 
@@ -10131,7 +11599,7 @@ func (c *gRPCClient) UpdateQuotaRuleOperation(name string) *UpdateQuotaRuleOpera
 func (c *restClient) UpdateQuotaRuleOperation(name string) *UpdateQuotaRuleOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateQuotaRuleOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateQuotaRuleOperation"),
 		pollPath: override,
 	}
 }
@@ -10140,7 +11608,7 @@ func (c *restClient) UpdateQuotaRuleOperation(name string) *UpdateQuotaRuleOpera
 // The name must be that of a previously created UpdateReplicationOperation, possibly from a different process.
 func (c *gRPCClient) UpdateReplicationOperation(name string) *UpdateReplicationOperation {
 	return &UpdateReplicationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateReplicationOperation"),
 	}
 }
 
@@ -10149,7 +11617,7 @@ func (c *gRPCClient) UpdateReplicationOperation(name string) *UpdateReplicationO
 func (c *restClient) UpdateReplicationOperation(name string) *UpdateReplicationOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateReplicationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateReplicationOperation"),
 		pollPath: override,
 	}
 }
@@ -10158,7 +11626,7 @@ func (c *restClient) UpdateReplicationOperation(name string) *UpdateReplicationO
 // The name must be that of a previously created UpdateSnapshotOperation, possibly from a different process.
 func (c *gRPCClient) UpdateSnapshotOperation(name string) *UpdateSnapshotOperation {
 	return &UpdateSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateSnapshotOperation"),
 	}
 }
 
@@ -10167,7 +11635,7 @@ func (c *gRPCClient) UpdateSnapshotOperation(name string) *UpdateSnapshotOperati
 func (c *restClient) UpdateSnapshotOperation(name string) *UpdateSnapshotOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateSnapshotOperation"),
 		pollPath: override,
 	}
 }
@@ -10176,7 +11644,7 @@ func (c *restClient) UpdateSnapshotOperation(name string) *UpdateSnapshotOperati
 // The name must be that of a previously created UpdateStoragePoolOperation, possibly from a different process.
 func (c *gRPCClient) UpdateStoragePoolOperation(name string) *UpdateStoragePoolOperation {
 	return &UpdateStoragePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateStoragePoolOperation"),
 	}
 }
 
@@ -10185,7 +11653,7 @@ func (c *gRPCClient) UpdateStoragePoolOperation(name string) *UpdateStoragePoolO
 func (c *restClient) UpdateStoragePoolOperation(name string) *UpdateStoragePoolOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateStoragePoolOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateStoragePoolOperation"),
 		pollPath: override,
 	}
 }
@@ -10194,7 +11662,7 @@ func (c *restClient) UpdateStoragePoolOperation(name string) *UpdateStoragePoolO
 // The name must be that of a previously created UpdateVolumeOperation, possibly from a different process.
 func (c *gRPCClient) UpdateVolumeOperation(name string) *UpdateVolumeOperation {
 	return &UpdateVolumeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateVolumeOperation"),
 	}
 }
 
@@ -10203,7 +11671,7 @@ func (c *gRPCClient) UpdateVolumeOperation(name string) *UpdateVolumeOperation {
 func (c *restClient) UpdateVolumeOperation(name string) *UpdateVolumeOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateVolumeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.UpdateVolumeOperation"),
 		pollPath: override,
 	}
 }
@@ -10212,7 +11680,7 @@ func (c *restClient) UpdateVolumeOperation(name string) *UpdateVolumeOperation {
 // The name must be that of a previously created ValidateDirectoryServiceOperation, possibly from a different process.
 func (c *gRPCClient) ValidateDirectoryServiceOperation(name string) *ValidateDirectoryServiceOperation {
 	return &ValidateDirectoryServiceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.ValidateDirectoryServiceOperation"),
 	}
 }
 
@@ -10221,7 +11689,7 @@ func (c *gRPCClient) ValidateDirectoryServiceOperation(name string) *ValidateDir
 func (c *restClient) ValidateDirectoryServiceOperation(name string) *ValidateDirectoryServiceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ValidateDirectoryServiceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*netapp.ValidateDirectoryServiceOperation"),
 		pollPath: override,
 	}
 }

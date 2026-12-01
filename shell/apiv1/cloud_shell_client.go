@@ -32,6 +32,7 @@ import (
 	shellpb "cloud.google.com/go/shell/apiv1/shellpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
@@ -167,7 +168,7 @@ type CloudShellClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *CloudShellClient) Close() error {
 	return c.internalClient.Close()
@@ -335,6 +336,41 @@ func NewCloudShellClient(ctx context.Context, opts ...option.ClientOption) (*Clo
 		client.CallOptions.AddPublicKey = append(client.CallOptions.AddPublicKey, gax.WithClientMetrics(metrics))
 		client.CallOptions.RemovePublicKey = append(client.CallOptions.RemovePublicKey, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudshell",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shell/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudshell.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.StartEnvironment = append(client.CallOptions.StartEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.AuthorizeEnvironment = append(client.CallOptions.AuthorizeEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.AddPublicKey = append(client.CallOptions.AddPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.RemovePublicKey = append(client.CallOptions.RemovePublicKey, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudshell",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shell/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudshell.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.StartEnvironment = append(client.CallOptions.StartEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.AuthorizeEnvironment = append(client.CallOptions.AuthorizeEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.AddPublicKey = append(client.CallOptions.AddPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.RemovePublicKey = append(client.CallOptions.RemovePublicKey, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -371,7 +407,7 @@ func (c *cloudShellGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *cloudShellGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -452,6 +488,41 @@ func NewCloudShellRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		callOpts.AddPublicKey = append(callOpts.AddPublicKey, gax.WithClientMetrics(metrics))
 		callOpts.RemovePublicKey = append(callOpts.RemovePublicKey, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudshell",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shell/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudshell.googleapis.com",
+			}),
+		)
+
+		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientTracing(tracing))
+		callOpts.StartEnvironment = append(callOpts.StartEnvironment, gax.WithClientTracing(tracing))
+		callOpts.AuthorizeEnvironment = append(callOpts.AuthorizeEnvironment, gax.WithClientTracing(tracing))
+		callOpts.AddPublicKey = append(callOpts.AddPublicKey, gax.WithClientTracing(tracing))
+		callOpts.RemovePublicKey = append(callOpts.RemovePublicKey, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudshell",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shell/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudshell.googleapis.com",
+			}),
+		)
+
+		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientLogging(logging))
+		callOpts.StartEnvironment = append(callOpts.StartEnvironment, gax.WithClientLogging(logging))
+		callOpts.AuthorizeEnvironment = append(callOpts.AuthorizeEnvironment, gax.WithClientLogging(logging))
+		callOpts.AddPublicKey = append(callOpts.AddPublicKey, gax.WithClientLogging(logging))
+		callOpts.RemovePublicKey = append(callOpts.RemovePublicKey, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -489,7 +560,7 @@ func (c *cloudShellRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *cloudShellRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -508,9 +579,6 @@ func (c *cloudShellGRPCClient) GetEnvironment(ctx context.Context, req *shellpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudshell.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.shell.v1.CloudShellService/GetEnvironment")
 	}
@@ -545,8 +613,12 @@ func (c *cloudShellGRPCClient) StartEnvironment(ctx context.Context, req *shellp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*shell.StartEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StartEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -568,8 +640,12 @@ func (c *cloudShellGRPCClient) AuthorizeEnvironment(ctx context.Context, req *sh
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*shell.AuthorizeEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AuthorizeEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -591,8 +667,12 @@ func (c *cloudShellGRPCClient) AddPublicKey(ctx context.Context, req *shellpb.Ad
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*shell.AddPublicKeyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AddPublicKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -614,8 +694,12 @@ func (c *cloudShellGRPCClient) RemovePublicKey(ctx context.Context, req *shellpb
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*shell.RemovePublicKeyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RemovePublicKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -623,6 +707,11 @@ func (c *cloudShellGRPCClient) RemovePublicKey(ctx context.Context, req *shellpb
 func (c *cloudShellRESTClient) GetEnvironment(ctx context.Context, req *shellpb.GetEnvironmentRequest, opts ...gax.CallOption) (*shellpb.Environment, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -638,9 +727,6 @@ func (c *cloudShellRESTClient) GetEnvironment(ctx context.Context, req *shellpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudshell.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.shell.v1.CloudShellService/GetEnvironment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=users/*/environments/*}")
@@ -693,6 +779,11 @@ func (c *cloudShellRESTClient) StartEnvironment(ctx context.Context, req *shellp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:start", req.GetName())
 
 	params := url.Values{}
@@ -738,8 +829,12 @@ func (c *cloudShellRESTClient) StartEnvironment(ctx context.Context, req *shellp
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*shell.StartEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StartEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -757,6 +852,11 @@ func (c *cloudShellRESTClient) AuthorizeEnvironment(ctx context.Context, req *sh
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:authorize", req.GetName())
@@ -804,8 +904,12 @@ func (c *cloudShellRESTClient) AuthorizeEnvironment(ctx context.Context, req *sh
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*shell.AuthorizeEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AuthorizeEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -822,6 +926,11 @@ func (c *cloudShellRESTClient) AddPublicKey(ctx context.Context, req *shellpb.Ad
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:addPublicKey", req.GetEnvironment())
@@ -869,8 +978,12 @@ func (c *cloudShellRESTClient) AddPublicKey(ctx context.Context, req *shellpb.Ad
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*shell.AddPublicKeyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AddPublicKeyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -888,6 +1001,11 @@ func (c *cloudShellRESTClient) RemovePublicKey(ctx context.Context, req *shellpb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:removePublicKey", req.GetEnvironment())
@@ -935,8 +1053,12 @@ func (c *cloudShellRESTClient) RemovePublicKey(ctx context.Context, req *shellpb
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*shell.RemovePublicKeyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RemovePublicKeyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -945,7 +1067,7 @@ func (c *cloudShellRESTClient) RemovePublicKey(ctx context.Context, req *shellpb
 // The name must be that of a previously created AddPublicKeyOperation, possibly from a different process.
 func (c *cloudShellGRPCClient) AddPublicKeyOperation(name string) *AddPublicKeyOperation {
 	return &AddPublicKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*shell.AddPublicKeyOperation"),
 	}
 }
 
@@ -954,7 +1076,7 @@ func (c *cloudShellGRPCClient) AddPublicKeyOperation(name string) *AddPublicKeyO
 func (c *cloudShellRESTClient) AddPublicKeyOperation(name string) *AddPublicKeyOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &AddPublicKeyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*shell.AddPublicKeyOperation"),
 		pollPath: override,
 	}
 }
@@ -963,7 +1085,7 @@ func (c *cloudShellRESTClient) AddPublicKeyOperation(name string) *AddPublicKeyO
 // The name must be that of a previously created AuthorizeEnvironmentOperation, possibly from a different process.
 func (c *cloudShellGRPCClient) AuthorizeEnvironmentOperation(name string) *AuthorizeEnvironmentOperation {
 	return &AuthorizeEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*shell.AuthorizeEnvironmentOperation"),
 	}
 }
 
@@ -972,7 +1094,7 @@ func (c *cloudShellGRPCClient) AuthorizeEnvironmentOperation(name string) *Autho
 func (c *cloudShellRESTClient) AuthorizeEnvironmentOperation(name string) *AuthorizeEnvironmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &AuthorizeEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*shell.AuthorizeEnvironmentOperation"),
 		pollPath: override,
 	}
 }
@@ -981,7 +1103,7 @@ func (c *cloudShellRESTClient) AuthorizeEnvironmentOperation(name string) *Autho
 // The name must be that of a previously created RemovePublicKeyOperation, possibly from a different process.
 func (c *cloudShellGRPCClient) RemovePublicKeyOperation(name string) *RemovePublicKeyOperation {
 	return &RemovePublicKeyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*shell.RemovePublicKeyOperation"),
 	}
 }
 
@@ -990,7 +1112,7 @@ func (c *cloudShellGRPCClient) RemovePublicKeyOperation(name string) *RemovePubl
 func (c *cloudShellRESTClient) RemovePublicKeyOperation(name string) *RemovePublicKeyOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &RemovePublicKeyOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*shell.RemovePublicKeyOperation"),
 		pollPath: override,
 	}
 }
@@ -999,7 +1121,7 @@ func (c *cloudShellRESTClient) RemovePublicKeyOperation(name string) *RemovePubl
 // The name must be that of a previously created StartEnvironmentOperation, possibly from a different process.
 func (c *cloudShellGRPCClient) StartEnvironmentOperation(name string) *StartEnvironmentOperation {
 	return &StartEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*shell.StartEnvironmentOperation"),
 	}
 }
 
@@ -1008,7 +1130,7 @@ func (c *cloudShellGRPCClient) StartEnvironmentOperation(name string) *StartEnvi
 func (c *cloudShellRESTClient) StartEnvironmentOperation(name string) *StartEnvironmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &StartEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*shell.StartEnvironmentOperation"),
 		pollPath: override,
 	}
 }

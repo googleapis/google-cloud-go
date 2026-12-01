@@ -33,6 +33,7 @@ import (
 	workstationspb "cloud.google.com/go/workstations/apiv1beta/workstationspb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -68,6 +69,7 @@ type CallOptions struct {
 	StartWorkstation             []gax.CallOption
 	StopWorkstation              []gax.CallOption
 	GenerateAccessToken          []gax.CallOption
+	PushCredentials              []gax.CallOption
 	GetIamPolicy                 []gax.CallOption
 	SetIamPolicy                 []gax.CallOption
 	TestIamPermissions           []gax.CallOption
@@ -235,6 +237,7 @@ func defaultCallOptions() *CallOptions {
 				})
 			}),
 		},
+		PushCredentials:    []gax.CallOption{},
 		GetIamPolicy:       []gax.CallOption{},
 		SetIamPolicy:       []gax.CallOption{},
 		TestIamPermissions: []gax.CallOption{},
@@ -379,6 +382,7 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusServiceUnavailable)
 			}),
 		},
+		PushCredentials:    []gax.CallOption{},
 		GetIamPolicy:       []gax.CallOption{},
 		SetIamPolicy:       []gax.CallOption{},
 		TestIamPermissions: []gax.CallOption{},
@@ -425,6 +429,8 @@ type internalClient interface {
 	StopWorkstation(context.Context, *workstationspb.StopWorkstationRequest, ...gax.CallOption) (*StopWorkstationOperation, error)
 	StopWorkstationOperation(name string) *StopWorkstationOperation
 	GenerateAccessToken(context.Context, *workstationspb.GenerateAccessTokenRequest, ...gax.CallOption) (*workstationspb.GenerateAccessTokenResponse, error)
+	PushCredentials(context.Context, *workstationspb.PushCredentialsRequest, ...gax.CallOption) (*PushCredentialsOperation, error)
+	PushCredentialsOperation(name string) *PushCredentialsOperation
 	GetIamPolicy(context.Context, *iampb.GetIamPolicyRequest, ...gax.CallOption) (*iampb.Policy, error)
 	SetIamPolicy(context.Context, *iampb.SetIamPolicyRequest, ...gax.CallOption) (*iampb.Policy, error)
 	TestIamPermissions(context.Context, *iampb.TestIamPermissionsRequest, ...gax.CallOption) (*iampb.TestIamPermissionsResponse, error)
@@ -453,7 +459,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -639,8 +645,23 @@ func (c *Client) StopWorkstationOperation(name string) *StopWorkstationOperation
 
 // GenerateAccessToken returns a short-lived credential that can be used to send authenticated and
 // authorized traffic to a workstation.
+// Once generated this token cannot be revoked and is good for the lifetime
+// of the token.
 func (c *Client) GenerateAccessToken(ctx context.Context, req *workstationspb.GenerateAccessTokenRequest, opts ...gax.CallOption) (*workstationspb.GenerateAccessTokenResponse, error) {
 	return c.internalClient.GenerateAccessToken(ctx, req, opts...)
+}
+
+// PushCredentials pushes credentials to a running workstation on behalf of a user. Once
+// complete, supported credential types (application_default_credentials) are
+// made available to processes running in the user container.
+func (c *Client) PushCredentials(ctx context.Context, req *workstationspb.PushCredentialsRequest, opts ...gax.CallOption) (*PushCredentialsOperation, error) {
+	return c.internalClient.PushCredentials(ctx, req, opts...)
+}
+
+// PushCredentialsOperation returns a new PushCredentialsOperation from a given name.
+// The name must be that of a previously created PushCredentialsOperation, possibly from a different process.
+func (c *Client) PushCredentialsOperation(name string) *PushCredentialsOperation {
+	return c.internalClient.PushCredentialsOperation(name)
 }
 
 // GetIamPolicy gets the access control policy for a resource. Returns an empty policy
@@ -788,6 +809,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.StartWorkstation = append(client.CallOptions.StartWorkstation, gax.WithClientMetrics(metrics))
 		client.CallOptions.StopWorkstation = append(client.CallOptions.StopWorkstation, gax.WithClientMetrics(metrics))
 		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientMetrics(metrics))
+		client.CallOptions.PushCredentials = append(client.CallOptions.PushCredentials, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
@@ -795,6 +817,87 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "workstations",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/workstations/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "workstations.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetWorkstationCluster = append(client.CallOptions.GetWorkstationCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkstationClusters = append(client.CallOptions.ListWorkstationClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkstationCluster = append(client.CallOptions.CreateWorkstationCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkstationCluster = append(client.CallOptions.UpdateWorkstationCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkstationCluster = append(client.CallOptions.DeleteWorkstationCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkstationConfig = append(client.CallOptions.GetWorkstationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkstationConfigs = append(client.CallOptions.ListWorkstationConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUsableWorkstationConfigs = append(client.CallOptions.ListUsableWorkstationConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkstationConfig = append(client.CallOptions.CreateWorkstationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkstationConfig = append(client.CallOptions.UpdateWorkstationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkstationConfig = append(client.CallOptions.DeleteWorkstationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkstation = append(client.CallOptions.GetWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkstations = append(client.CallOptions.ListWorkstations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUsableWorkstations = append(client.CallOptions.ListUsableWorkstations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkstation = append(client.CallOptions.CreateWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkstation = append(client.CallOptions.UpdateWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkstation = append(client.CallOptions.DeleteWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.StartWorkstation = append(client.CallOptions.StartWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.StopWorkstation = append(client.CallOptions.StopWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientTracing(tracing))
+		client.CallOptions.PushCredentials = append(client.CallOptions.PushCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "workstations",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/workstations/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "workstations.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetWorkstationCluster = append(client.CallOptions.GetWorkstationCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkstationClusters = append(client.CallOptions.ListWorkstationClusters, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkstationCluster = append(client.CallOptions.CreateWorkstationCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkstationCluster = append(client.CallOptions.UpdateWorkstationCluster, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkstationCluster = append(client.CallOptions.DeleteWorkstationCluster, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkstationConfig = append(client.CallOptions.GetWorkstationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkstationConfigs = append(client.CallOptions.ListWorkstationConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListUsableWorkstationConfigs = append(client.CallOptions.ListUsableWorkstationConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkstationConfig = append(client.CallOptions.CreateWorkstationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkstationConfig = append(client.CallOptions.UpdateWorkstationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkstationConfig = append(client.CallOptions.DeleteWorkstationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkstation = append(client.CallOptions.GetWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkstations = append(client.CallOptions.ListWorkstations, gax.WithClientLogging(logging))
+		client.CallOptions.ListUsableWorkstations = append(client.CallOptions.ListUsableWorkstations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkstation = append(client.CallOptions.CreateWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkstation = append(client.CallOptions.UpdateWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkstation = append(client.CallOptions.DeleteWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.StartWorkstation = append(client.CallOptions.StartWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.StopWorkstation = append(client.CallOptions.StopWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientLogging(logging))
+		client.CallOptions.PushCredentials = append(client.CallOptions.PushCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
@@ -832,7 +935,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -921,6 +1024,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.StartWorkstation = append(callOpts.StartWorkstation, gax.WithClientMetrics(metrics))
 		callOpts.StopWorkstation = append(callOpts.StopWorkstation, gax.WithClientMetrics(metrics))
 		callOpts.GenerateAccessToken = append(callOpts.GenerateAccessToken, gax.WithClientMetrics(metrics))
+		callOpts.PushCredentials = append(callOpts.PushCredentials, gax.WithClientMetrics(metrics))
 		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
 		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
 		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
@@ -928,6 +1032,87 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "workstations",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/workstations/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "workstations.googleapis.com",
+			}),
+		)
+
+		callOpts.GetWorkstationCluster = append(callOpts.GetWorkstationCluster, gax.WithClientTracing(tracing))
+		callOpts.ListWorkstationClusters = append(callOpts.ListWorkstationClusters, gax.WithClientTracing(tracing))
+		callOpts.CreateWorkstationCluster = append(callOpts.CreateWorkstationCluster, gax.WithClientTracing(tracing))
+		callOpts.UpdateWorkstationCluster = append(callOpts.UpdateWorkstationCluster, gax.WithClientTracing(tracing))
+		callOpts.DeleteWorkstationCluster = append(callOpts.DeleteWorkstationCluster, gax.WithClientTracing(tracing))
+		callOpts.GetWorkstationConfig = append(callOpts.GetWorkstationConfig, gax.WithClientTracing(tracing))
+		callOpts.ListWorkstationConfigs = append(callOpts.ListWorkstationConfigs, gax.WithClientTracing(tracing))
+		callOpts.ListUsableWorkstationConfigs = append(callOpts.ListUsableWorkstationConfigs, gax.WithClientTracing(tracing))
+		callOpts.CreateWorkstationConfig = append(callOpts.CreateWorkstationConfig, gax.WithClientTracing(tracing))
+		callOpts.UpdateWorkstationConfig = append(callOpts.UpdateWorkstationConfig, gax.WithClientTracing(tracing))
+		callOpts.DeleteWorkstationConfig = append(callOpts.DeleteWorkstationConfig, gax.WithClientTracing(tracing))
+		callOpts.GetWorkstation = append(callOpts.GetWorkstation, gax.WithClientTracing(tracing))
+		callOpts.ListWorkstations = append(callOpts.ListWorkstations, gax.WithClientTracing(tracing))
+		callOpts.ListUsableWorkstations = append(callOpts.ListUsableWorkstations, gax.WithClientTracing(tracing))
+		callOpts.CreateWorkstation = append(callOpts.CreateWorkstation, gax.WithClientTracing(tracing))
+		callOpts.UpdateWorkstation = append(callOpts.UpdateWorkstation, gax.WithClientTracing(tracing))
+		callOpts.DeleteWorkstation = append(callOpts.DeleteWorkstation, gax.WithClientTracing(tracing))
+		callOpts.StartWorkstation = append(callOpts.StartWorkstation, gax.WithClientTracing(tracing))
+		callOpts.StopWorkstation = append(callOpts.StopWorkstation, gax.WithClientTracing(tracing))
+		callOpts.GenerateAccessToken = append(callOpts.GenerateAccessToken, gax.WithClientTracing(tracing))
+		callOpts.PushCredentials = append(callOpts.PushCredentials, gax.WithClientTracing(tracing))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "workstations",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/workstations/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "workstations.googleapis.com",
+			}),
+		)
+
+		callOpts.GetWorkstationCluster = append(callOpts.GetWorkstationCluster, gax.WithClientLogging(logging))
+		callOpts.ListWorkstationClusters = append(callOpts.ListWorkstationClusters, gax.WithClientLogging(logging))
+		callOpts.CreateWorkstationCluster = append(callOpts.CreateWorkstationCluster, gax.WithClientLogging(logging))
+		callOpts.UpdateWorkstationCluster = append(callOpts.UpdateWorkstationCluster, gax.WithClientLogging(logging))
+		callOpts.DeleteWorkstationCluster = append(callOpts.DeleteWorkstationCluster, gax.WithClientLogging(logging))
+		callOpts.GetWorkstationConfig = append(callOpts.GetWorkstationConfig, gax.WithClientLogging(logging))
+		callOpts.ListWorkstationConfigs = append(callOpts.ListWorkstationConfigs, gax.WithClientLogging(logging))
+		callOpts.ListUsableWorkstationConfigs = append(callOpts.ListUsableWorkstationConfigs, gax.WithClientLogging(logging))
+		callOpts.CreateWorkstationConfig = append(callOpts.CreateWorkstationConfig, gax.WithClientLogging(logging))
+		callOpts.UpdateWorkstationConfig = append(callOpts.UpdateWorkstationConfig, gax.WithClientLogging(logging))
+		callOpts.DeleteWorkstationConfig = append(callOpts.DeleteWorkstationConfig, gax.WithClientLogging(logging))
+		callOpts.GetWorkstation = append(callOpts.GetWorkstation, gax.WithClientLogging(logging))
+		callOpts.ListWorkstations = append(callOpts.ListWorkstations, gax.WithClientLogging(logging))
+		callOpts.ListUsableWorkstations = append(callOpts.ListUsableWorkstations, gax.WithClientLogging(logging))
+		callOpts.CreateWorkstation = append(callOpts.CreateWorkstation, gax.WithClientLogging(logging))
+		callOpts.UpdateWorkstation = append(callOpts.UpdateWorkstation, gax.WithClientLogging(logging))
+		callOpts.DeleteWorkstation = append(callOpts.DeleteWorkstation, gax.WithClientLogging(logging))
+		callOpts.StartWorkstation = append(callOpts.StartWorkstation, gax.WithClientLogging(logging))
+		callOpts.StopWorkstation = append(callOpts.StopWorkstation, gax.WithClientLogging(logging))
+		callOpts.GenerateAccessToken = append(callOpts.GenerateAccessToken, gax.WithClientLogging(logging))
+		callOpts.PushCredentials = append(callOpts.PushCredentials, gax.WithClientLogging(logging))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -966,7 +1151,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -985,9 +1170,6 @@ func (c *gRPCClient) GetWorkstationCluster(ctx context.Context, req *workstation
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/GetWorkstationCluster")
 	}
@@ -1009,9 +1191,6 @@ func (c *gRPCClient) ListWorkstationClusters(ctx context.Context, req *workstati
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListWorkstationClusters")
 	}
@@ -1061,9 +1240,6 @@ func (c *gRPCClient) CreateWorkstationCluster(ctx context.Context, req *workstat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstationCluster")
 	}
@@ -1077,8 +1253,12 @@ func (c *gRPCClient) CreateWorkstationCluster(ctx context.Context, req *workstat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.CreateWorkstationClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateWorkstationClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1100,8 +1280,12 @@ func (c *gRPCClient) UpdateWorkstationCluster(ctx context.Context, req *workstat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.UpdateWorkstationClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateWorkstationClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1110,9 +1294,6 @@ func (c *gRPCClient) DeleteWorkstationCluster(ctx context.Context, req *workstat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstationCluster")
 	}
@@ -1126,8 +1307,12 @@ func (c *gRPCClient) DeleteWorkstationCluster(ctx context.Context, req *workstat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.DeleteWorkstationClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteWorkstationClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1136,9 +1321,6 @@ func (c *gRPCClient) GetWorkstationConfig(ctx context.Context, req *workstations
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/GetWorkstationConfig")
 	}
@@ -1160,9 +1342,6 @@ func (c *gRPCClient) ListWorkstationConfigs(ctx context.Context, req *workstatio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListWorkstationConfigs")
 	}
@@ -1212,9 +1391,6 @@ func (c *gRPCClient) ListUsableWorkstationConfigs(ctx context.Context, req *work
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListUsableWorkstationConfigs")
 	}
@@ -1264,9 +1440,6 @@ func (c *gRPCClient) CreateWorkstationConfig(ctx context.Context, req *workstati
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstationConfig")
 	}
@@ -1280,8 +1453,12 @@ func (c *gRPCClient) CreateWorkstationConfig(ctx context.Context, req *workstati
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.CreateWorkstationConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateWorkstationConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1303,8 +1480,12 @@ func (c *gRPCClient) UpdateWorkstationConfig(ctx context.Context, req *workstati
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.UpdateWorkstationConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateWorkstationConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1313,9 +1494,6 @@ func (c *gRPCClient) DeleteWorkstationConfig(ctx context.Context, req *workstati
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstationConfig")
 	}
@@ -1329,8 +1507,12 @@ func (c *gRPCClient) DeleteWorkstationConfig(ctx context.Context, req *workstati
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.DeleteWorkstationConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteWorkstationConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1339,9 +1521,6 @@ func (c *gRPCClient) GetWorkstation(ctx context.Context, req *workstationspb.Get
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/GetWorkstation")
 	}
@@ -1363,9 +1542,6 @@ func (c *gRPCClient) ListWorkstations(ctx context.Context, req *workstationspb.L
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListWorkstations")
 	}
@@ -1415,9 +1591,6 @@ func (c *gRPCClient) ListUsableWorkstations(ctx context.Context, req *workstatio
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListUsableWorkstations")
 	}
@@ -1467,9 +1640,6 @@ func (c *gRPCClient) CreateWorkstation(ctx context.Context, req *workstationspb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstation")
 	}
@@ -1483,8 +1653,12 @@ func (c *gRPCClient) CreateWorkstation(ctx context.Context, req *workstationspb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.CreateWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1506,8 +1680,12 @@ func (c *gRPCClient) UpdateWorkstation(ctx context.Context, req *workstationspb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.UpdateWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1516,9 +1694,6 @@ func (c *gRPCClient) DeleteWorkstation(ctx context.Context, req *workstationspb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstation")
 	}
@@ -1532,8 +1707,12 @@ func (c *gRPCClient) DeleteWorkstation(ctx context.Context, req *workstationspb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.DeleteWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1542,9 +1721,6 @@ func (c *gRPCClient) StartWorkstation(ctx context.Context, req *workstationspb.S
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/StartWorkstation")
 	}
@@ -1558,8 +1734,12 @@ func (c *gRPCClient) StartWorkstation(ctx context.Context, req *workstationspb.S
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.StartWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StartWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1568,9 +1748,6 @@ func (c *gRPCClient) StopWorkstation(ctx context.Context, req *workstationspb.St
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/StopWorkstation")
 	}
@@ -1584,8 +1761,12 @@ func (c *gRPCClient) StopWorkstation(ctx context.Context, req *workstationspb.St
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.StopWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StopWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1594,9 +1775,6 @@ func (c *gRPCClient) GenerateAccessToken(ctx context.Context, req *workstationsp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetWorkstation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/GenerateAccessToken")
 	}
@@ -1613,14 +1791,38 @@ func (c *gRPCClient) GenerateAccessToken(ctx context.Context, req *workstationsp
 	return resp, nil
 }
 
+func (c *gRPCClient) PushCredentials(ctx context.Context, req *workstationspb.PushCredentialsRequest, opts ...gax.CallOption) (*PushCredentialsOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "workstation", url.QueryEscape(req.GetWorkstation()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/PushCredentials")
+	}
+	opts = append((*c.CallOptions).PushCredentials[0:len((*c.CallOptions).PushCredentials):len((*c.CallOptions).PushCredentials)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.PushCredentials, req, settings.GRPC, c.logger, "PushCredentials")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.PushCredentialsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &PushCredentialsOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRequest, opts ...gax.CallOption) (*iampb.Policy, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "resource", url.QueryEscape(req.GetResource()))}
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1642,9 +1844,6 @@ func (c *gRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1666,9 +1865,6 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1795,6 +1991,11 @@ func (c *restClient) GetWorkstationCluster(ctx context.Context, req *workstation
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -1808,9 +2009,6 @@ func (c *restClient) GetWorkstationCluster(ctx context.Context, req *workstation
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/GetWorkstationCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*}")
@@ -1865,10 +2063,18 @@ func (c *restClient) ListWorkstationClusters(ctx context.Context, req *workstati
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/workstationClusters", req.GetParent())
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
 		}
@@ -1937,6 +2143,11 @@ func (c *restClient) CreateWorkstationCluster(ctx context.Context, req *workstat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/workstationClusters", req.GetParent())
 
 	params := url.Values{}
@@ -1954,9 +2165,6 @@ func (c *restClient) CreateWorkstationCluster(ctx context.Context, req *workstat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstationCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/workstationClusters")
@@ -1989,8 +2197,12 @@ func (c *restClient) CreateWorkstationCluster(ctx context.Context, req *workstat
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.CreateWorkstationClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateWorkstationClusterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2006,6 +2218,11 @@ func (c *restClient) UpdateWorkstationCluster(ctx context.Context, req *workstat
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkstationCluster().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetWorkstationCluster().GetName())
@@ -2066,8 +2283,12 @@ func (c *restClient) UpdateWorkstationCluster(ctx context.Context, req *workstat
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.UpdateWorkstationClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateWorkstationClusterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2076,6 +2297,11 @@ func (c *restClient) UpdateWorkstationCluster(ctx context.Context, req *workstat
 func (c *restClient) DeleteWorkstationCluster(ctx context.Context, req *workstationspb.DeleteWorkstationClusterRequest, opts ...gax.CallOption) (*DeleteWorkstationClusterOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2100,9 +2326,6 @@ func (c *restClient) DeleteWorkstationCluster(ctx context.Context, req *workstat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstationCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*}")
@@ -2135,8 +2358,12 @@ func (c *restClient) DeleteWorkstationCluster(ctx context.Context, req *workstat
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.DeleteWorkstationClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteWorkstationClusterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2145,6 +2372,11 @@ func (c *restClient) DeleteWorkstationCluster(ctx context.Context, req *workstat
 func (c *restClient) GetWorkstationConfig(ctx context.Context, req *workstationspb.GetWorkstationConfigRequest, opts ...gax.CallOption) (*workstationspb.WorkstationConfig, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2160,9 +2392,6 @@ func (c *restClient) GetWorkstationConfig(ctx context.Context, req *workstations
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/GetWorkstationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}")
@@ -2217,10 +2446,18 @@ func (c *restClient) ListWorkstationConfigs(ctx context.Context, req *workstatio
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/workstationConfigs", req.GetParent())
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
 		}
@@ -2296,6 +2533,11 @@ func (c *restClient) ListUsableWorkstationConfigs(ctx context.Context, req *work
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/workstationConfigs:listUsable", req.GetParent())
 
 		params := url.Values{}
@@ -2368,6 +2610,11 @@ func (c *restClient) CreateWorkstationConfig(ctx context.Context, req *workstati
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/workstationConfigs", req.GetParent())
 
 	params := url.Values{}
@@ -2385,9 +2632,6 @@ func (c *restClient) CreateWorkstationConfig(ctx context.Context, req *workstati
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/workstationClusters/*}/workstationConfigs")
@@ -2420,8 +2664,12 @@ func (c *restClient) CreateWorkstationConfig(ctx context.Context, req *workstati
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.CreateWorkstationConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateWorkstationConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2437,6 +2685,11 @@ func (c *restClient) UpdateWorkstationConfig(ctx context.Context, req *workstati
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkstationConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetWorkstationConfig().GetName())
@@ -2497,8 +2750,12 @@ func (c *restClient) UpdateWorkstationConfig(ctx context.Context, req *workstati
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.UpdateWorkstationConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateWorkstationConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2507,6 +2764,11 @@ func (c *restClient) UpdateWorkstationConfig(ctx context.Context, req *workstati
 func (c *restClient) DeleteWorkstationConfig(ctx context.Context, req *workstationspb.DeleteWorkstationConfigRequest, opts ...gax.CallOption) (*DeleteWorkstationConfigOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2531,9 +2793,6 @@ func (c *restClient) DeleteWorkstationConfig(ctx context.Context, req *workstati
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}")
@@ -2566,8 +2825,12 @@ func (c *restClient) DeleteWorkstationConfig(ctx context.Context, req *workstati
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.DeleteWorkstationConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteWorkstationConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2576,6 +2839,11 @@ func (c *restClient) DeleteWorkstationConfig(ctx context.Context, req *workstati
 func (c *restClient) GetWorkstation(ctx context.Context, req *workstationspb.GetWorkstationRequest, opts ...gax.CallOption) (*workstationspb.Workstation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2591,9 +2859,6 @@ func (c *restClient) GetWorkstation(ctx context.Context, req *workstationspb.Get
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/GetWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}")
@@ -2648,10 +2913,18 @@ func (c *restClient) ListWorkstations(ctx context.Context, req *workstationspb.L
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/workstations", req.GetParent())
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
 		}
@@ -2727,6 +3000,11 @@ func (c *restClient) ListUsableWorkstations(ctx context.Context, req *workstatio
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/workstations:listUsable", req.GetParent())
 
 		params := url.Values{}
@@ -2799,6 +3077,11 @@ func (c *restClient) CreateWorkstation(ctx context.Context, req *workstationspb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v/workstations", req.GetParent())
 
 	params := url.Values{}
@@ -2816,9 +3099,6 @@ func (c *restClient) CreateWorkstation(ctx context.Context, req *workstationspb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}/workstations")
@@ -2851,8 +3131,12 @@ func (c *restClient) CreateWorkstation(ctx context.Context, req *workstationspb.
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.CreateWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2868,6 +3152,11 @@ func (c *restClient) UpdateWorkstation(ctx context.Context, req *workstationspb.
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkstation().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetWorkstation().GetName())
@@ -2928,8 +3217,12 @@ func (c *restClient) UpdateWorkstation(ctx context.Context, req *workstationspb.
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.UpdateWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2938,6 +3231,11 @@ func (c *restClient) UpdateWorkstation(ctx context.Context, req *workstationspb.
 func (c *restClient) DeleteWorkstation(ctx context.Context, req *workstationspb.DeleteWorkstationRequest, opts ...gax.CallOption) (*DeleteWorkstationOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -2959,9 +3257,6 @@ func (c *restClient) DeleteWorkstation(ctx context.Context, req *workstationspb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}")
@@ -2994,8 +3289,12 @@ func (c *restClient) DeleteWorkstation(ctx context.Context, req *workstationspb.
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.DeleteWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3012,6 +3311,11 @@ func (c *restClient) StartWorkstation(ctx context.Context, req *workstationspb.S
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:start", req.GetName())
 
 	params := url.Values{}
@@ -3025,9 +3329,6 @@ func (c *restClient) StartWorkstation(ctx context.Context, req *workstationspb.S
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/StartWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}:start")
@@ -3060,8 +3361,12 @@ func (c *restClient) StartWorkstation(ctx context.Context, req *workstationspb.S
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.StartWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StartWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3078,6 +3383,11 @@ func (c *restClient) StopWorkstation(ctx context.Context, req *workstationspb.St
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:stop", req.GetName())
 
 	params := url.Values{}
@@ -3091,9 +3401,6 @@ func (c *restClient) StopWorkstation(ctx context.Context, req *workstationspb.St
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/StopWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}:stop")
@@ -3126,14 +3433,20 @@ func (c *restClient) StopWorkstation(ctx context.Context, req *workstationspb.St
 	}
 
 	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.StopWorkstationOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &StopWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
 
 // GenerateAccessToken returns a short-lived credential that can be used to send authenticated and
 // authorized traffic to a workstation.
+// Once generated this token cannot be revoked and is good for the lifetime
+// of the token.
 func (c *restClient) GenerateAccessToken(ctx context.Context, req *workstationspb.GenerateAccessTokenRequest, opts ...gax.CallOption) (*workstationspb.GenerateAccessTokenResponse, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	jsonReq, err := m.Marshal(req)
@@ -3143,6 +3456,11 @@ func (c *restClient) GenerateAccessToken(ctx context.Context, req *workstationsp
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkstation(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:generateAccessToken", req.GetWorkstation())
@@ -3158,9 +3476,6 @@ func (c *restClient) GenerateAccessToken(ctx context.Context, req *workstationsp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//workstations.googleapis.com/%v", req.GetWorkstation()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/GenerateAccessToken")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{workstation=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}:generateAccessToken")
@@ -3196,11 +3511,90 @@ func (c *restClient) GenerateAccessToken(ctx context.Context, req *workstationsp
 	return resp, nil
 }
 
+// PushCredentials pushes credentials to a running workstation on behalf of a user. Once
+// complete, supported credential types (application_default_credentials) are
+// made available to processes running in the user container.
+func (c *restClient) PushCredentials(ctx context.Context, req *workstationspb.PushCredentialsRequest, opts ...gax.CallOption) (*PushCredentialsOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetWorkstation(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1beta/%v:pushCredentials", req.GetWorkstation())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "workstation", url.QueryEscape(req.GetWorkstation()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/PushCredentials")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{workstation=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}:pushCredentials")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "PushCredentials")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1beta/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*workstations.PushCredentialsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &PushCredentialsOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // GetIamPolicy gets the access control policy for a resource. Returns an empty policy
 // if the resource exists and does not have a policy set.
 func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRequest, opts ...gax.CallOption) (*iampb.Policy, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:getIamPolicy", req.GetResource())
@@ -3219,9 +3613,6 @@ func (c *restClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{resource=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}:getIamPolicy")
@@ -3273,6 +3664,11 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3286,9 +3682,6 @@ func (c *restClient) SetIamPolicy(ctx context.Context, req *iampb.SetIamPolicyRe
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{resource=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}:setIamPolicy")
@@ -3342,6 +3735,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -3355,9 +3753,6 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{resource=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}:testIamPermissions")
@@ -3405,6 +3800,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -3444,6 +3844,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -3481,6 +3886,11 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta/%v", req.GetName())
@@ -3548,6 +3958,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta/%v/operations", req.GetName())
@@ -3619,7 +4034,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created CreateWorkstationOperation, possibly from a different process.
 func (c *gRPCClient) CreateWorkstationOperation(name string) *CreateWorkstationOperation {
 	return &CreateWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.CreateWorkstationOperation"),
 	}
 }
 
@@ -3628,7 +4043,7 @@ func (c *gRPCClient) CreateWorkstationOperation(name string) *CreateWorkstationO
 func (c *restClient) CreateWorkstationOperation(name string) *CreateWorkstationOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &CreateWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.CreateWorkstationOperation"),
 		pollPath: override,
 	}
 }
@@ -3637,7 +4052,7 @@ func (c *restClient) CreateWorkstationOperation(name string) *CreateWorkstationO
 // The name must be that of a previously created CreateWorkstationClusterOperation, possibly from a different process.
 func (c *gRPCClient) CreateWorkstationClusterOperation(name string) *CreateWorkstationClusterOperation {
 	return &CreateWorkstationClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.CreateWorkstationClusterOperation"),
 	}
 }
 
@@ -3646,7 +4061,7 @@ func (c *gRPCClient) CreateWorkstationClusterOperation(name string) *CreateWorks
 func (c *restClient) CreateWorkstationClusterOperation(name string) *CreateWorkstationClusterOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &CreateWorkstationClusterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.CreateWorkstationClusterOperation"),
 		pollPath: override,
 	}
 }
@@ -3655,7 +4070,7 @@ func (c *restClient) CreateWorkstationClusterOperation(name string) *CreateWorks
 // The name must be that of a previously created CreateWorkstationConfigOperation, possibly from a different process.
 func (c *gRPCClient) CreateWorkstationConfigOperation(name string) *CreateWorkstationConfigOperation {
 	return &CreateWorkstationConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.CreateWorkstationConfigOperation"),
 	}
 }
 
@@ -3664,7 +4079,7 @@ func (c *gRPCClient) CreateWorkstationConfigOperation(name string) *CreateWorkst
 func (c *restClient) CreateWorkstationConfigOperation(name string) *CreateWorkstationConfigOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &CreateWorkstationConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.CreateWorkstationConfigOperation"),
 		pollPath: override,
 	}
 }
@@ -3673,7 +4088,7 @@ func (c *restClient) CreateWorkstationConfigOperation(name string) *CreateWorkst
 // The name must be that of a previously created DeleteWorkstationOperation, possibly from a different process.
 func (c *gRPCClient) DeleteWorkstationOperation(name string) *DeleteWorkstationOperation {
 	return &DeleteWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.DeleteWorkstationOperation"),
 	}
 }
 
@@ -3682,7 +4097,7 @@ func (c *gRPCClient) DeleteWorkstationOperation(name string) *DeleteWorkstationO
 func (c *restClient) DeleteWorkstationOperation(name string) *DeleteWorkstationOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.DeleteWorkstationOperation"),
 		pollPath: override,
 	}
 }
@@ -3691,7 +4106,7 @@ func (c *restClient) DeleteWorkstationOperation(name string) *DeleteWorkstationO
 // The name must be that of a previously created DeleteWorkstationClusterOperation, possibly from a different process.
 func (c *gRPCClient) DeleteWorkstationClusterOperation(name string) *DeleteWorkstationClusterOperation {
 	return &DeleteWorkstationClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.DeleteWorkstationClusterOperation"),
 	}
 }
 
@@ -3700,7 +4115,7 @@ func (c *gRPCClient) DeleteWorkstationClusterOperation(name string) *DeleteWorks
 func (c *restClient) DeleteWorkstationClusterOperation(name string) *DeleteWorkstationClusterOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteWorkstationClusterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.DeleteWorkstationClusterOperation"),
 		pollPath: override,
 	}
 }
@@ -3709,7 +4124,7 @@ func (c *restClient) DeleteWorkstationClusterOperation(name string) *DeleteWorks
 // The name must be that of a previously created DeleteWorkstationConfigOperation, possibly from a different process.
 func (c *gRPCClient) DeleteWorkstationConfigOperation(name string) *DeleteWorkstationConfigOperation {
 	return &DeleteWorkstationConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.DeleteWorkstationConfigOperation"),
 	}
 }
 
@@ -3718,7 +4133,25 @@ func (c *gRPCClient) DeleteWorkstationConfigOperation(name string) *DeleteWorkst
 func (c *restClient) DeleteWorkstationConfigOperation(name string) *DeleteWorkstationConfigOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &DeleteWorkstationConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.DeleteWorkstationConfigOperation"),
+		pollPath: override,
+	}
+}
+
+// PushCredentialsOperation returns a new PushCredentialsOperation from a given name.
+// The name must be that of a previously created PushCredentialsOperation, possibly from a different process.
+func (c *gRPCClient) PushCredentialsOperation(name string) *PushCredentialsOperation {
+	return &PushCredentialsOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.PushCredentialsOperation"),
+	}
+}
+
+// PushCredentialsOperation returns a new PushCredentialsOperation from a given name.
+// The name must be that of a previously created PushCredentialsOperation, possibly from a different process.
+func (c *restClient) PushCredentialsOperation(name string) *PushCredentialsOperation {
+	override := fmt.Sprintf("/v1beta/%s", name)
+	return &PushCredentialsOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.PushCredentialsOperation"),
 		pollPath: override,
 	}
 }
@@ -3727,7 +4160,7 @@ func (c *restClient) DeleteWorkstationConfigOperation(name string) *DeleteWorkst
 // The name must be that of a previously created StartWorkstationOperation, possibly from a different process.
 func (c *gRPCClient) StartWorkstationOperation(name string) *StartWorkstationOperation {
 	return &StartWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.StartWorkstationOperation"),
 	}
 }
 
@@ -3736,7 +4169,7 @@ func (c *gRPCClient) StartWorkstationOperation(name string) *StartWorkstationOpe
 func (c *restClient) StartWorkstationOperation(name string) *StartWorkstationOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &StartWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.StartWorkstationOperation"),
 		pollPath: override,
 	}
 }
@@ -3745,7 +4178,7 @@ func (c *restClient) StartWorkstationOperation(name string) *StartWorkstationOpe
 // The name must be that of a previously created StopWorkstationOperation, possibly from a different process.
 func (c *gRPCClient) StopWorkstationOperation(name string) *StopWorkstationOperation {
 	return &StopWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.StopWorkstationOperation"),
 	}
 }
 
@@ -3754,7 +4187,7 @@ func (c *gRPCClient) StopWorkstationOperation(name string) *StopWorkstationOpera
 func (c *restClient) StopWorkstationOperation(name string) *StopWorkstationOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &StopWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.StopWorkstationOperation"),
 		pollPath: override,
 	}
 }
@@ -3763,7 +4196,7 @@ func (c *restClient) StopWorkstationOperation(name string) *StopWorkstationOpera
 // The name must be that of a previously created UpdateWorkstationOperation, possibly from a different process.
 func (c *gRPCClient) UpdateWorkstationOperation(name string) *UpdateWorkstationOperation {
 	return &UpdateWorkstationOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.UpdateWorkstationOperation"),
 	}
 }
 
@@ -3772,7 +4205,7 @@ func (c *gRPCClient) UpdateWorkstationOperation(name string) *UpdateWorkstationO
 func (c *restClient) UpdateWorkstationOperation(name string) *UpdateWorkstationOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &UpdateWorkstationOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.UpdateWorkstationOperation"),
 		pollPath: override,
 	}
 }
@@ -3781,7 +4214,7 @@ func (c *restClient) UpdateWorkstationOperation(name string) *UpdateWorkstationO
 // The name must be that of a previously created UpdateWorkstationClusterOperation, possibly from a different process.
 func (c *gRPCClient) UpdateWorkstationClusterOperation(name string) *UpdateWorkstationClusterOperation {
 	return &UpdateWorkstationClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.UpdateWorkstationClusterOperation"),
 	}
 }
 
@@ -3790,7 +4223,7 @@ func (c *gRPCClient) UpdateWorkstationClusterOperation(name string) *UpdateWorks
 func (c *restClient) UpdateWorkstationClusterOperation(name string) *UpdateWorkstationClusterOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &UpdateWorkstationClusterOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.UpdateWorkstationClusterOperation"),
 		pollPath: override,
 	}
 }
@@ -3799,7 +4232,7 @@ func (c *restClient) UpdateWorkstationClusterOperation(name string) *UpdateWorks
 // The name must be that of a previously created UpdateWorkstationConfigOperation, possibly from a different process.
 func (c *gRPCClient) UpdateWorkstationConfigOperation(name string) *UpdateWorkstationConfigOperation {
 	return &UpdateWorkstationConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.UpdateWorkstationConfigOperation"),
 	}
 }
 
@@ -3808,7 +4241,7 @@ func (c *gRPCClient) UpdateWorkstationConfigOperation(name string) *UpdateWorkst
 func (c *restClient) UpdateWorkstationConfigOperation(name string) *UpdateWorkstationConfigOperation {
 	override := fmt.Sprintf("/v1beta/%s", name)
 	return &UpdateWorkstationConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*workstations.UpdateWorkstationConfigOperation"),
 		pollPath: override,
 	}
 }

@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -180,7 +181,7 @@ type ConsumerProcurementClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *ConsumerProcurementClient) Close() error {
 	return c.internalClient.Close()
@@ -354,6 +355,43 @@ func NewConsumerProcurementClient(ctx context.Context, opts ...option.ClientOpti
 		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.PlaceOrder = append(client.CallOptions.PlaceOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrder = append(client.CallOptions.GetOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrders = append(client.CallOptions.ListOrders, gax.WithClientTracing(tracing))
+		client.CallOptions.ModifyOrder = append(client.CallOptions.ModifyOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.PlaceOrder = append(client.CallOptions.PlaceOrder, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrder = append(client.CallOptions.GetOrder, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrders = append(client.CallOptions.ListOrders, gax.WithClientLogging(logging))
+		client.CallOptions.ModifyOrder = append(client.CallOptions.ModifyOrder, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOrder = append(client.CallOptions.CancelOrder, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -390,7 +428,7 @@ func (c *consumerProcurementGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *consumerProcurementGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -473,6 +511,43 @@ func NewConsumerProcurementRESTClient(ctx context.Context, opts ...option.Client
 		callOpts.CancelOrder = append(callOpts.CancelOrder, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		callOpts.PlaceOrder = append(callOpts.PlaceOrder, gax.WithClientTracing(tracing))
+		callOpts.GetOrder = append(callOpts.GetOrder, gax.WithClientTracing(tracing))
+		callOpts.ListOrders = append(callOpts.ListOrders, gax.WithClientTracing(tracing))
+		callOpts.ModifyOrder = append(callOpts.ModifyOrder, gax.WithClientTracing(tracing))
+		callOpts.CancelOrder = append(callOpts.CancelOrder, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "cloudcommerceconsumerprocurement",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/commerce/consumer/procurement/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "cloudcommerceconsumerprocurement.googleapis.com",
+			}),
+		)
+
+		callOpts.PlaceOrder = append(callOpts.PlaceOrder, gax.WithClientLogging(logging))
+		callOpts.GetOrder = append(callOpts.GetOrder, gax.WithClientLogging(logging))
+		callOpts.ListOrders = append(callOpts.ListOrders, gax.WithClientLogging(logging))
+		callOpts.ModifyOrder = append(callOpts.ModifyOrder, gax.WithClientLogging(logging))
+		callOpts.CancelOrder = append(callOpts.CancelOrder, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -510,7 +585,7 @@ func (c *consumerProcurementRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *consumerProcurementRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -529,9 +604,6 @@ func (c *consumerProcurementGRPCClient) PlaceOrder(ctx context.Context, req *pro
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudcommerceconsumerprocurement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerce.consumer.procurement.v1.ConsumerProcurementService/PlaceOrder")
 	}
@@ -545,8 +617,12 @@ func (c *consumerProcurementGRPCClient) PlaceOrder(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*procurement.PlaceOrderOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PlaceOrderOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -638,8 +714,12 @@ func (c *consumerProcurementGRPCClient) ModifyOrder(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*procurement.ModifyOrderOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ModifyOrderOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -661,8 +741,12 @@ func (c *consumerProcurementGRPCClient) CancelOrder(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*procurement.CancelOrderOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelOrderOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -708,6 +792,11 @@ func (c *consumerProcurementRESTClient) PlaceOrder(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/orders:place", req.GetParent())
 
 	params := url.Values{}
@@ -721,9 +810,6 @@ func (c *consumerProcurementRESTClient) PlaceOrder(ctx context.Context, req *pro
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//cloudcommerceconsumerprocurement.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.commerce.consumer.procurement.v1.ConsumerProcurementService/PlaceOrder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=billingAccounts/*}/orders:place")
@@ -756,8 +842,12 @@ func (c *consumerProcurementRESTClient) PlaceOrder(ctx context.Context, req *pro
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*procurement.PlaceOrderOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PlaceOrderOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -767,6 +857,11 @@ func (c *consumerProcurementRESTClient) PlaceOrder(ctx context.Context, req *pro
 func (c *consumerProcurementRESTClient) GetOrder(ctx context.Context, req *procurementpb.GetOrderRequest, opts ...gax.CallOption) (*procurementpb.Order, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -836,6 +931,11 @@ func (c *consumerProcurementRESTClient) ListOrders(ctx context.Context, req *pro
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/orders", req.GetParent())
@@ -913,6 +1013,11 @@ func (c *consumerProcurementRESTClient) ModifyOrder(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:modify", req.GetName())
 
 	params := url.Values{}
@@ -958,8 +1063,12 @@ func (c *consumerProcurementRESTClient) ModifyOrder(ctx context.Context, req *pr
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*procurement.ModifyOrderOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ModifyOrderOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -976,6 +1085,11 @@ func (c *consumerProcurementRESTClient) CancelOrder(ctx context.Context, req *pr
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
@@ -1023,8 +1137,12 @@ func (c *consumerProcurementRESTClient) CancelOrder(ctx context.Context, req *pr
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*procurement.CancelOrderOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CancelOrderOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1033,6 +1151,11 @@ func (c *consumerProcurementRESTClient) CancelOrder(ctx context.Context, req *pr
 func (c *consumerProcurementRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1087,7 +1210,7 @@ func (c *consumerProcurementRESTClient) GetOperation(ctx context.Context, req *l
 // The name must be that of a previously created CancelOrderOperation, possibly from a different process.
 func (c *consumerProcurementGRPCClient) CancelOrderOperation(name string) *CancelOrderOperation {
 	return &CancelOrderOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*procurement.CancelOrderOperation"),
 	}
 }
 
@@ -1096,7 +1219,7 @@ func (c *consumerProcurementGRPCClient) CancelOrderOperation(name string) *Cance
 func (c *consumerProcurementRESTClient) CancelOrderOperation(name string) *CancelOrderOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CancelOrderOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*procurement.CancelOrderOperation"),
 		pollPath: override,
 	}
 }
@@ -1105,7 +1228,7 @@ func (c *consumerProcurementRESTClient) CancelOrderOperation(name string) *Cance
 // The name must be that of a previously created ModifyOrderOperation, possibly from a different process.
 func (c *consumerProcurementGRPCClient) ModifyOrderOperation(name string) *ModifyOrderOperation {
 	return &ModifyOrderOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*procurement.ModifyOrderOperation"),
 	}
 }
 
@@ -1114,7 +1237,7 @@ func (c *consumerProcurementGRPCClient) ModifyOrderOperation(name string) *Modif
 func (c *consumerProcurementRESTClient) ModifyOrderOperation(name string) *ModifyOrderOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ModifyOrderOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*procurement.ModifyOrderOperation"),
 		pollPath: override,
 	}
 }
@@ -1123,7 +1246,7 @@ func (c *consumerProcurementRESTClient) ModifyOrderOperation(name string) *Modif
 // The name must be that of a previously created PlaceOrderOperation, possibly from a different process.
 func (c *consumerProcurementGRPCClient) PlaceOrderOperation(name string) *PlaceOrderOperation {
 	return &PlaceOrderOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*procurement.PlaceOrderOperation"),
 	}
 }
 
@@ -1132,7 +1255,7 @@ func (c *consumerProcurementGRPCClient) PlaceOrderOperation(name string) *PlaceO
 func (c *consumerProcurementRESTClient) PlaceOrderOperation(name string) *PlaceOrderOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &PlaceOrderOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*procurement.PlaceOrderOperation"),
 		pollPath: override,
 	}
 }

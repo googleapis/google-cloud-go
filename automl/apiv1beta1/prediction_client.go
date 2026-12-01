@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
@@ -117,7 +118,7 @@ type PredictionClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *PredictionClient) Close() error {
 	return c.internalClient.Close()
@@ -274,6 +275,35 @@ func NewPredictionClient(ctx context.Context, opts ...option.ClientOption) (*Pre
 		client.CallOptions.Predict = append(client.CallOptions.Predict, gax.WithClientMetrics(metrics))
 		client.CallOptions.BatchPredict = append(client.CallOptions.BatchPredict, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "automl",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/automl/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "automl.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.Predict = append(client.CallOptions.Predict, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchPredict = append(client.CallOptions.BatchPredict, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "automl",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/automl/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "automl.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.Predict = append(client.CallOptions.Predict, gax.WithClientLogging(logging))
+		client.CallOptions.BatchPredict = append(client.CallOptions.BatchPredict, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -310,7 +340,7 @@ func (c *predictionGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *predictionGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -385,6 +415,35 @@ func NewPredictionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		callOpts.Predict = append(callOpts.Predict, gax.WithClientMetrics(metrics))
 		callOpts.BatchPredict = append(callOpts.BatchPredict, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "automl",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/automl/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "automl.googleapis.com",
+			}),
+		)
+
+		callOpts.Predict = append(callOpts.Predict, gax.WithClientTracing(tracing))
+		callOpts.BatchPredict = append(callOpts.BatchPredict, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "automl",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/automl/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "automl.googleapis.com",
+			}),
+		)
+
+		callOpts.Predict = append(callOpts.Predict, gax.WithClientLogging(logging))
+		callOpts.BatchPredict = append(callOpts.BatchPredict, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -422,7 +481,7 @@ func (c *predictionRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *predictionRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -441,9 +500,6 @@ func (c *predictionGRPCClient) Predict(ctx context.Context, req *automlpb.Predic
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//automl.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.PredictionService/Predict")
 	}
@@ -465,9 +521,6 @@ func (c *predictionGRPCClient) BatchPredict(ctx context.Context, req *automlpb.B
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//automl.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.PredictionService/BatchPredict")
 	}
@@ -481,8 +534,12 @@ func (c *predictionGRPCClient) BatchPredict(ctx context.Context, req *automlpb.B
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*automl.BatchPredictOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchPredictOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -523,6 +580,11 @@ func (c *predictionRESTClient) Predict(ctx context.Context, req *automlpb.Predic
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:predict", req.GetName())
 
 	params := url.Values{}
@@ -536,9 +598,6 @@ func (c *predictionRESTClient) Predict(ctx context.Context, req *automlpb.Predic
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//automl.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.PredictionService/Predict")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/models/*}:predict")
@@ -602,6 +661,11 @@ func (c *predictionRESTClient) BatchPredict(ctx context.Context, req *automlpb.B
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:batchPredict", req.GetName())
 
 	params := url.Values{}
@@ -615,9 +679,6 @@ func (c *predictionRESTClient) BatchPredict(ctx context.Context, req *automlpb.B
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//automl.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.PredictionService/BatchPredict")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/models/*}:batchPredict")
@@ -650,8 +711,12 @@ func (c *predictionRESTClient) BatchPredict(ctx context.Context, req *automlpb.B
 	}
 
 	override := fmt.Sprintf("/v1beta1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*automl.BatchPredictOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchPredictOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -660,7 +725,7 @@ func (c *predictionRESTClient) BatchPredict(ctx context.Context, req *automlpb.B
 // The name must be that of a previously created BatchPredictOperation, possibly from a different process.
 func (c *predictionGRPCClient) BatchPredictOperation(name string) *BatchPredictOperation {
 	return &BatchPredictOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*automl.BatchPredictOperation"),
 	}
 }
 
@@ -669,7 +734,7 @@ func (c *predictionGRPCClient) BatchPredictOperation(name string) *BatchPredictO
 func (c *predictionRESTClient) BatchPredictOperation(name string) *BatchPredictOperation {
 	override := fmt.Sprintf("/v1beta1/%s", name)
 	return &BatchPredictOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*automl.BatchPredictOperation"),
 		pollPath: override,
 	}
 }

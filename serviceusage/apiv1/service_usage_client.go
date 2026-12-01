@@ -32,6 +32,7 @@ import (
 	serviceusagepb "cloud.google.com/go/serviceusage/apiv1/serviceusagepb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -162,7 +163,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -351,6 +352,47 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "serviceusage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/serviceusage/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "serviceusage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.EnableService = append(client.CallOptions.EnableService, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableService = append(client.CallOptions.DisableService, gax.WithClientTracing(tracing))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchEnableServices = append(client.CallOptions.BatchEnableServices, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetServices = append(client.CallOptions.BatchGetServices, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "serviceusage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/serviceusage/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "serviceusage.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.EnableService = append(client.CallOptions.EnableService, gax.WithClientLogging(logging))
+		client.CallOptions.DisableService = append(client.CallOptions.DisableService, gax.WithClientLogging(logging))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientLogging(logging))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientLogging(logging))
+		client.CallOptions.BatchEnableServices = append(client.CallOptions.BatchEnableServices, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetServices = append(client.CallOptions.BatchGetServices, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -387,7 +429,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -469,6 +511,47 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "serviceusage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/serviceusage/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "serviceusage.googleapis.com",
+			}),
+		)
+
+		callOpts.EnableService = append(callOpts.EnableService, gax.WithClientTracing(tracing))
+		callOpts.DisableService = append(callOpts.DisableService, gax.WithClientTracing(tracing))
+		callOpts.GetService = append(callOpts.GetService, gax.WithClientTracing(tracing))
+		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientTracing(tracing))
+		callOpts.BatchEnableServices = append(callOpts.BatchEnableServices, gax.WithClientTracing(tracing))
+		callOpts.BatchGetServices = append(callOpts.BatchGetServices, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "serviceusage",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/serviceusage/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "serviceusage.googleapis.com",
+			}),
+		)
+
+		callOpts.EnableService = append(callOpts.EnableService, gax.WithClientLogging(logging))
+		callOpts.DisableService = append(callOpts.DisableService, gax.WithClientLogging(logging))
+		callOpts.GetService = append(callOpts.GetService, gax.WithClientLogging(logging))
+		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientLogging(logging))
+		callOpts.BatchEnableServices = append(callOpts.BatchEnableServices, gax.WithClientLogging(logging))
+		callOpts.BatchGetServices = append(callOpts.BatchGetServices, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -506,7 +589,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -538,8 +621,12 @@ func (c *gRPCClient) EnableService(ctx context.Context, req *serviceusagepb.Enab
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*serviceusage.EnableServiceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &EnableServiceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -561,8 +648,12 @@ func (c *gRPCClient) DisableService(ctx context.Context, req *serviceusagepb.Dis
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*serviceusage.DisableServiceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DisableServiceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -654,8 +745,12 @@ func (c *gRPCClient) BatchEnableServices(ctx context.Context, req *serviceusagep
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*serviceusage.BatchEnableServicesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchEnableServicesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -759,6 +854,11 @@ func (c *restClient) EnableService(ctx context.Context, req *serviceusagepb.Enab
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:enable", req.GetName())
 
 	// Build HTTP headers from client and context metadata.
@@ -799,8 +899,12 @@ func (c *restClient) EnableService(ctx context.Context, req *serviceusagepb.Enab
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*serviceusage.EnableServiceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &EnableServiceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -821,6 +925,11 @@ func (c *restClient) DisableService(ctx context.Context, req *serviceusagepb.Dis
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:disable", req.GetName())
@@ -863,8 +972,12 @@ func (c *restClient) DisableService(ctx context.Context, req *serviceusagepb.Dis
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*serviceusage.DisableServiceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DisableServiceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -873,6 +986,11 @@ func (c *restClient) DisableService(ctx context.Context, req *serviceusagepb.Dis
 func (c *restClient) GetService(ctx context.Context, req *serviceusagepb.GetServiceRequest, opts ...gax.CallOption) (*serviceusagepb.Service, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -947,6 +1065,11 @@ func (c *restClient) ListServices(ctx context.Context, req *serviceusagepb.ListS
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/services", req.GetParent())
@@ -1024,6 +1147,11 @@ func (c *restClient) BatchEnableServices(ctx context.Context, req *serviceusagep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/services:batchEnable", req.GetParent())
 
 	// Build HTTP headers from client and context metadata.
@@ -1064,8 +1192,12 @@ func (c *restClient) BatchEnableServices(ctx context.Context, req *serviceusagep
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*serviceusage.BatchEnableServicesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchEnableServicesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1075,6 +1207,11 @@ func (c *restClient) BatchEnableServices(ctx context.Context, req *serviceusagep
 func (c *restClient) BatchGetServices(ctx context.Context, req *serviceusagepb.BatchGetServicesRequest, opts ...gax.CallOption) (*serviceusagepb.BatchGetServicesResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/services:batchGet", req.GetParent())
@@ -1133,6 +1270,11 @@ func (c *restClient) BatchGetServices(ctx context.Context, req *serviceusagepb.B
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1268,7 +1410,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created BatchEnableServicesOperation, possibly from a different process.
 func (c *gRPCClient) BatchEnableServicesOperation(name string) *BatchEnableServicesOperation {
 	return &BatchEnableServicesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*serviceusage.BatchEnableServicesOperation"),
 	}
 }
 
@@ -1277,7 +1419,7 @@ func (c *gRPCClient) BatchEnableServicesOperation(name string) *BatchEnableServi
 func (c *restClient) BatchEnableServicesOperation(name string) *BatchEnableServicesOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &BatchEnableServicesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*serviceusage.BatchEnableServicesOperation"),
 		pollPath: override,
 	}
 }
@@ -1286,7 +1428,7 @@ func (c *restClient) BatchEnableServicesOperation(name string) *BatchEnableServi
 // The name must be that of a previously created DisableServiceOperation, possibly from a different process.
 func (c *gRPCClient) DisableServiceOperation(name string) *DisableServiceOperation {
 	return &DisableServiceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*serviceusage.DisableServiceOperation"),
 	}
 }
 
@@ -1295,7 +1437,7 @@ func (c *gRPCClient) DisableServiceOperation(name string) *DisableServiceOperati
 func (c *restClient) DisableServiceOperation(name string) *DisableServiceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DisableServiceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*serviceusage.DisableServiceOperation"),
 		pollPath: override,
 	}
 }
@@ -1304,7 +1446,7 @@ func (c *restClient) DisableServiceOperation(name string) *DisableServiceOperati
 // The name must be that of a previously created EnableServiceOperation, possibly from a different process.
 func (c *gRPCClient) EnableServiceOperation(name string) *EnableServiceOperation {
 	return &EnableServiceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*serviceusage.EnableServiceOperation"),
 	}
 }
 
@@ -1313,7 +1455,7 @@ func (c *gRPCClient) EnableServiceOperation(name string) *EnableServiceOperation
 func (c *restClient) EnableServiceOperation(name string) *EnableServiceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &EnableServiceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*serviceusage.EnableServiceOperation"),
 		pollPath: override,
 	}
 }

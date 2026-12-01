@@ -79,7 +79,7 @@ const (
 	ErrorReason_INVALID_AUDIENCE_MEMBER ErrorReason = 16
 	// Maximum number of audience members allowed per request is 10,000.
 	ErrorReason_TOO_MANY_AUDIENCE_MEMBERS ErrorReason = 17
-	// Maximum number of user identifiers allowed per audience member is 10.
+	// Maximum number of user identifiers allowed per record is 10.
 	ErrorReason_TOO_MANY_USER_IDENTIFIERS ErrorReason = 18
 	// Maximum number of destinations allowed per request is 10.
 	ErrorReason_TOO_MANY_DESTINATIONS ErrorReason = 19
@@ -104,6 +104,8 @@ const (
 	ErrorReason_INVALID_CONVERSION_ACTION_ID ErrorReason = 28
 	// The conversion action type is not valid.
 	ErrorReason_INVALID_CONVERSION_ACTION_TYPE ErrorReason = 29
+	// Encryption is not supported for this request.
+	ErrorReason_ENCRYPTION_NOT_SUPPORTED ErrorReason = 132
 	// The currency code is not supported.
 	ErrorReason_INVALID_CURRENCY_CODE ErrorReason = 30
 	// This event is not valid.
@@ -125,6 +127,8 @@ const (
 	// Unsupported linked account for data partner authorization.
 	ErrorReason_UNSUPPORTED_LINKED_ACCOUNT_FOR_DATA_PARTNER ErrorReason = 38
 	// Events data contains no user identifiers or ad identifiers.
+	// For Floodlight Event ingestion this error indicates requests contains no ad
+	// identifiers.
 	ErrorReason_NO_IDENTIFIERS_PROVIDED ErrorReason = 39
 	// The property type is not supported.
 	ErrorReason_INVALID_PROPERTY_TYPE ErrorReason = 40
@@ -150,10 +154,14 @@ const (
 	ErrorReason_INVALID_REQUEST_ID ErrorReason = 48
 	// An event had 2 or more Google Analytics destinations.
 	ErrorReason_MULTIPLE_DESTINATIONS_FOR_GOOGLE_ANALYTICS_EVENT ErrorReason = 49
-	// The field value is too long.
+	// Length of the field value is too long.
 	ErrorReason_FIELD_VALUE_TOO_LONG ErrorReason = 50
+	// Length of the field value is too short.
+	ErrorReason_FIELD_VALUE_TOO_SHORT ErrorReason = 106
 	// Too many elements in a list in the request.
 	ErrorReason_TOO_MANY_ELEMENTS ErrorReason = 51
+	// Too few elements in a list in the request.
+	ErrorReason_TOO_FEW_ELEMENTS ErrorReason = 105
 	// The resource already exists.
 	ErrorReason_ALREADY_EXISTS ErrorReason = 52
 	// Attempted to set an immutable field for an update request.
@@ -297,6 +305,60 @@ const (
 	// The destination does not have a custom variable with a name that matches
 	// the specified `variable`.
 	ErrorReason_CUSTOM_VARIABLE_NOT_FOUND ErrorReason = 120
+	// Maximum number of users allowed per request is 10,000.
+	ErrorReason_TOO_MANY_USERS ErrorReason = 121
+	// The
+	// [location_auto_detection_enabled][google.ads.datamanager.v1.Baseline.location_auto_detection_enabled]
+	// field of the request was set to `true`, but auto detection of baseline
+	// location failed.
+	ErrorReason_BASELINE_LOCATION_AUTO_DETECTION_FAILED ErrorReason = 122
+	// Insights missing for this dimension.
+	ErrorReason_INSIGHTS_MISSING_FOR_DIMENSION ErrorReason = 123
+	// Deprecated: Error is unused in the Data Manager API.
+	//
+	// Deprecated: Marked as deprecated in google/ads/datamanager/v1/error.proto.
+	ErrorReason_REQUIRED_PREREQUISITE_LINK_MISSING ErrorReason = 124
+	// The remove as of time must be in the past or present. Future timestamps are
+	// not permitted for removing audience members.
+	ErrorReason_INVALID_REMOVE_AS_OF_TIME ErrorReason = 125
+	// Request status is only available for approximately 50 days after the API
+	// receives a request.
+	ErrorReason_REQUEST_TOO_OLD ErrorReason = 126
+	// The conversion action was created too recently.
+	ErrorReason_CONVERSION_ACTION_TOO_RECENTLY_CREATED ErrorReason = 127
+	// The ad identifier does not belong to the account.
+	//
+	// For example, the [gclid][google.ads.datamanager.v1.AdIdentifiers.gclid]
+	// isn't associated with the
+	// [operating_account][google.ads.datamanager.v1.Destination.operating_account]
+	// and
+	// [product_destination_id][google.ads.datamanager.v1.Destination.product_destination_id]
+	// of the destination.
+	ErrorReason_INVALID_AD_IDENTIFIER_FOR_ACCOUNT ErrorReason = 128
+	// The account type is not a supported `client_account_type` for a
+	// [UserListDirectLicense][google.ads.datamanager.v1.UserListDirectLicense].
+	ErrorReason_UNSUPPORTED_ACCOUNT_TYPE_FOR_USER_LIST_DIRECT_LICENSE ErrorReason = 129
+	// Duplicate elements in a list in the request.
+	ErrorReason_DUPLICATE_ELEMENTS ErrorReason = 130
+	// The baseline location is not supported for generating insights.
+	//
+	// When
+	// [location_auto_detection_enabled][google.ads.datamanager.v1.Baseline.location_auto_detection_enabled]
+	// is set to `true`, this error indicates that the detected majority location
+	// for the audience is not among the supported locations.
+	//
+	// To resolve this, explicitly specify a supported location in
+	// [baseline_location][google.ads.datamanager.v1.Baseline.baseline_location],
+	// or retry once the audience list updates with a supported majority location.
+	// See https://support.google.com/google-ads/answer/11161206 for the list of
+	// supported countries.
+	ErrorReason_UNSUPPORTED_BASELINE_LOCATION ErrorReason = 131
+	// The [event_timestamp][google.ads.datamanager.v1.Event.event_timestamp]
+	// cannot be earlier than the
+	// [start_timestamp][google.ads.datamanager.v1.CallInfo.start_timestamp].
+	ErrorReason_CONVERSION_PRECEDES_CALL ErrorReason = 133
+	// The date is not valid.
+	ErrorReason_INVALID_DATE ErrorReason = 134
 )
 
 // Enum value maps for ErrorReason.
@@ -332,6 +394,7 @@ var (
 		27:  "INVALID_NUMBER_FORMAT",
 		28:  "INVALID_CONVERSION_ACTION_ID",
 		29:  "INVALID_CONVERSION_ACTION_TYPE",
+		132: "ENCRYPTION_NOT_SUPPORTED",
 		30:  "INVALID_CURRENCY_CODE",
 		31:  "INVALID_EVENT",
 		32:  "TOO_MANY_EVENTS",
@@ -353,7 +416,9 @@ var (
 		48:  "INVALID_REQUEST_ID",
 		49:  "MULTIPLE_DESTINATIONS_FOR_GOOGLE_ANALYTICS_EVENT",
 		50:  "FIELD_VALUE_TOO_LONG",
+		106: "FIELD_VALUE_TOO_SHORT",
 		51:  "TOO_MANY_ELEMENTS",
+		105: "TOO_FEW_ELEMENTS",
 		52:  "ALREADY_EXISTS",
 		53:  "IMMUTABLE_FIELD_FOR_UPDATE",
 		54:  "INVALID_RESOURCE_NAME",
@@ -421,6 +486,19 @@ var (
 		118: "CUSTOM_VARIABLE_NOT_ENABLED",
 		119: "INVALID_CUSTOM_VARIABLE_VALUE",
 		120: "CUSTOM_VARIABLE_NOT_FOUND",
+		121: "TOO_MANY_USERS",
+		122: "BASELINE_LOCATION_AUTO_DETECTION_FAILED",
+		123: "INSIGHTS_MISSING_FOR_DIMENSION",
+		124: "REQUIRED_PREREQUISITE_LINK_MISSING",
+		125: "INVALID_REMOVE_AS_OF_TIME",
+		126: "REQUEST_TOO_OLD",
+		127: "CONVERSION_ACTION_TOO_RECENTLY_CREATED",
+		128: "INVALID_AD_IDENTIFIER_FOR_ACCOUNT",
+		129: "UNSUPPORTED_ACCOUNT_TYPE_FOR_USER_LIST_DIRECT_LICENSE",
+		130: "DUPLICATE_ELEMENTS",
+		131: "UNSUPPORTED_BASELINE_LOCATION",
+		133: "CONVERSION_PRECEDES_CALL",
+		134: "INVALID_DATE",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":                              0,
@@ -453,6 +531,7 @@ var (
 		"INVALID_NUMBER_FORMAT":                                 27,
 		"INVALID_CONVERSION_ACTION_ID":                          28,
 		"INVALID_CONVERSION_ACTION_TYPE":                        29,
+		"ENCRYPTION_NOT_SUPPORTED":                              132,
 		"INVALID_CURRENCY_CODE":                                 30,
 		"INVALID_EVENT":                                         31,
 		"TOO_MANY_EVENTS":                                       32,
@@ -474,7 +553,9 @@ var (
 		"INVALID_REQUEST_ID":                                             48,
 		"MULTIPLE_DESTINATIONS_FOR_GOOGLE_ANALYTICS_EVENT":               49,
 		"FIELD_VALUE_TOO_LONG":                                           50,
+		"FIELD_VALUE_TOO_SHORT":                                          106,
 		"TOO_MANY_ELEMENTS":                                              51,
+		"TOO_FEW_ELEMENTS":                                               105,
 		"ALREADY_EXISTS":                                                 52,
 		"IMMUTABLE_FIELD_FOR_UPDATE":                                     53,
 		"INVALID_RESOURCE_NAME":                                          54,
@@ -542,6 +623,19 @@ var (
 		"CUSTOM_VARIABLE_NOT_ENABLED":                                    118,
 		"INVALID_CUSTOM_VARIABLE_VALUE":                                  119,
 		"CUSTOM_VARIABLE_NOT_FOUND":                                      120,
+		"TOO_MANY_USERS":                                                 121,
+		"BASELINE_LOCATION_AUTO_DETECTION_FAILED":                        122,
+		"INSIGHTS_MISSING_FOR_DIMENSION":                                 123,
+		"REQUIRED_PREREQUISITE_LINK_MISSING":                             124,
+		"INVALID_REMOVE_AS_OF_TIME":                                      125,
+		"REQUEST_TOO_OLD":                                                126,
+		"CONVERSION_ACTION_TOO_RECENTLY_CREATED":                         127,
+		"INVALID_AD_IDENTIFIER_FOR_ACCOUNT":                              128,
+		"UNSUPPORTED_ACCOUNT_TYPE_FOR_USER_LIST_DIRECT_LICENSE":          129,
+		"DUPLICATE_ELEMENTS":                                             130,
+		"UNSUPPORTED_BASELINE_LOCATION":                                  131,
+		"CONVERSION_PRECEDES_CALL":                                       133,
+		"INVALID_DATE":                                                   134,
 	}
 )
 
@@ -576,7 +670,7 @@ var File_google_ads_datamanager_v1_error_proto protoreflect.FileDescriptor
 
 const file_google_ads_datamanager_v1_error_proto_rawDesc = "" +
 	"\n" +
-	"%google/ads/datamanager/v1/error.proto\x12\x19google.ads.datamanager.v1*\xf9 \n" +
+	"%google/ads/datamanager/v1/error.proto\x12\x19google.ads.datamanager.v1*\x8d%\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eINTERNAL_ERROR\x10\x01\x12\x15\n" +
@@ -608,7 +702,8 @@ const file_google_ads_datamanager_v1_error_proto_rawDesc = "" +
 	"\x1fTERMS_AND_CONDITIONS_NOT_SIGNED\x10\x1a\x12\x19\n" +
 	"\x15INVALID_NUMBER_FORMAT\x10\x1b\x12 \n" +
 	"\x1cINVALID_CONVERSION_ACTION_ID\x10\x1c\x12\"\n" +
-	"\x1eINVALID_CONVERSION_ACTION_TYPE\x10\x1d\x12\x19\n" +
+	"\x1eINVALID_CONVERSION_ACTION_TYPE\x10\x1d\x12\x1d\n" +
+	"\x18ENCRYPTION_NOT_SUPPORTED\x10\x84\x01\x12\x19\n" +
 	"\x15INVALID_CURRENCY_CODE\x10\x1e\x12\x11\n" +
 	"\rINVALID_EVENT\x10\x1f\x12\x13\n" +
 	"\x0fTOO_MANY_EVENTS\x10 \x12B\n" +
@@ -629,8 +724,10 @@ const file_google_ads_datamanager_v1_error_proto_rawDesc = "" +
 	"\x0fNOT_ALLOWLISTED\x10/\x12\x16\n" +
 	"\x12INVALID_REQUEST_ID\x100\x124\n" +
 	"0MULTIPLE_DESTINATIONS_FOR_GOOGLE_ANALYTICS_EVENT\x101\x12\x18\n" +
-	"\x14FIELD_VALUE_TOO_LONG\x102\x12\x15\n" +
-	"\x11TOO_MANY_ELEMENTS\x103\x12\x12\n" +
+	"\x14FIELD_VALUE_TOO_LONG\x102\x12\x19\n" +
+	"\x15FIELD_VALUE_TOO_SHORT\x10j\x12\x15\n" +
+	"\x11TOO_MANY_ELEMENTS\x103\x12\x14\n" +
+	"\x10TOO_FEW_ELEMENTS\x10i\x12\x12\n" +
 	"\x0eALREADY_EXISTS\x104\x12\x1e\n" +
 	"\x1aIMMUTABLE_FIELD_FOR_UPDATE\x105\x12\x19\n" +
 	"\x15INVALID_RESOURCE_NAME\x106\x12\x12\n" +
@@ -697,7 +794,20 @@ const file_google_ads_datamanager_v1_error_proto_rawDesc = "" +
 	"\"CUSTOM_VARIABLE_VALUE_CONTAINS_PII\x10u\x12\x1f\n" +
 	"\x1bCUSTOM_VARIABLE_NOT_ENABLED\x10v\x12!\n" +
 	"\x1dINVALID_CUSTOM_VARIABLE_VALUE\x10w\x12\x1d\n" +
-	"\x19CUSTOM_VARIABLE_NOT_FOUND\x10xB\xc7\x01\n" +
+	"\x19CUSTOM_VARIABLE_NOT_FOUND\x10x\x12\x12\n" +
+	"\x0eTOO_MANY_USERS\x10y\x12+\n" +
+	"'BASELINE_LOCATION_AUTO_DETECTION_FAILED\x10z\x12\"\n" +
+	"\x1eINSIGHTS_MISSING_FOR_DIMENSION\x10{\x12*\n" +
+	"\"REQUIRED_PREREQUISITE_LINK_MISSING\x10|\x1a\x02\b\x01\x12\x1d\n" +
+	"\x19INVALID_REMOVE_AS_OF_TIME\x10}\x12\x13\n" +
+	"\x0fREQUEST_TOO_OLD\x10~\x12*\n" +
+	"&CONVERSION_ACTION_TOO_RECENTLY_CREATED\x10\x7f\x12&\n" +
+	"!INVALID_AD_IDENTIFIER_FOR_ACCOUNT\x10\x80\x01\x12:\n" +
+	"5UNSUPPORTED_ACCOUNT_TYPE_FOR_USER_LIST_DIRECT_LICENSE\x10\x81\x01\x12\x17\n" +
+	"\x12DUPLICATE_ELEMENTS\x10\x82\x01\x12\"\n" +
+	"\x1dUNSUPPORTED_BASELINE_LOCATION\x10\x83\x01\x12\x1d\n" +
+	"\x18CONVERSION_PRECEDES_CALL\x10\x85\x01\x12\x11\n" +
+	"\fINVALID_DATE\x10\x86\x01B\xc7\x01\n" +
 	"\x1dcom.google.ads.datamanager.v1B\n" +
 	"ErrorProtoP\x01ZAcloud.google.com/go/datamanager/apiv1/datamanagerpb;datamanagerpb\xaa\x02\x19Google.Ads.DataManager.V1\xca\x02\x19Google\\Ads\\DataManager\\V1\xea\x02\x1cGoogle::Ads::DataManager::V1b\x06proto3"
 

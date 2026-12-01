@@ -1,5 +1,46 @@
 # Changes
 
+## [0.13.0](https://github.com/googleapis/google-cloud-go/compare/saasplatform/v0.12.1...saasplatform/v0.13.0) (2026-11-05)
+
+
+### Features
+
+* **google/cloud/saasplatform/saasservicemgmt/v1:** Add saasplatform ([#20854](https://github.com/googleapis/google-cloud-go/issues/20854)) ([45fbb54](https://github.com/googleapis/google-cloud-go/commit/45fbb54ec511b81419bc1d6c0b14d512e215f9db))
+
+## [0.12.1](https://github.com/googleapis/google-cloud-go/compare/saasplatform/v0.12.0...saasplatform/v0.12.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+
+## [0.12.0](https://github.com/googleapis/google-cloud-go/compare/saasplatform/v0.11.0...saasplatform/v0.12.0) (2026-10-22)
+
+
+### Features
+
+* Update API sources and regenerate ([#20728](https://github.com/googleapis/google-cloud-go/issues/20728)) ([ab1da9d](https://github.com/googleapis/google-cloud-go/commit/ab1da9d200416594ae18fa7a2944961f1c92c928))
+
+## [0.11.0](https://github.com/googleapis/google-cloud-go/compare/saasplatform/v0.10.0...saasplatform/v0.11.0) (2026-09-23)
+
+
+### Features
+
+* **all:** Update supported go versions ([#20520](https://github.com/googleapis/google-cloud-go/issues/20520)) ([90413d3](https://github.com/googleapis/google-cloud-go/commit/90413d3e9d381ef4b92e3c496d98b023c5b2d8cc))
+
+## [0.10.0](https://github.com/googleapis/google-cloud-go/compare/saasplatform/v0.9.0...saasplatform/v0.10.0) (2026-07-13)
+
+
+### Features
+
+* Update API sources and regenerate ([#20109](https://github.com/googleapis/google-cloud-go/issues/20109)) ([4314d30](https://github.com/googleapis/google-cloud-go/commit/4314d305008d9a4b2d9f464d07519f8081b2277d))
+
+## [0.9.0](https://github.com/googleapis/google-cloud-go/releases/tag/saasplatform%2Fv0.9.0) (2026-06-04)
+
+### Features
+
+* update API sources and regenerate (#14701) ([a9b7921](https://github.com/googleapis/google-cloud-go/commit/a9b7921551e9c1535496731da53e880e9e364efa))
+
 ## [0.8.0](https://github.com/googleapis/google-cloud-go/releases/tag/saasplatform%2Fv0.8.0) (2026-05-28)
 
 ### Features
@@ -32,4 +73,3 @@
 ### Features
 
 * add new clients (#13307) ([fa28dd8](https://github.com/googleapis/google-cloud-go/commit/fa28dd891d5f25f49ffbb7b229c47e97ce4eecde))
-

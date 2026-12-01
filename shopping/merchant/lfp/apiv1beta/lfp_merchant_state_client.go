@@ -116,7 +116,7 @@ type LfpMerchantStateClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *LfpMerchantStateClient) Close() error {
 	return c.internalClient.Close()
@@ -214,6 +214,33 @@ func NewLfpMerchantStateClient(ctx context.Context, opts ...option.ClientOption)
 
 		client.CallOptions.GetLfpMerchantState = append(client.CallOptions.GetLfpMerchantState, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/lfp/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetLfpMerchantState = append(client.CallOptions.GetLfpMerchantState, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/lfp/apiv1beta",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetLfpMerchantState = append(client.CallOptions.GetLfpMerchantState, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -239,7 +266,7 @@ func (c *lfpMerchantStateGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *lfpMerchantStateGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -307,6 +334,33 @@ func NewLfpMerchantStateRESTClient(ctx context.Context, opts ...option.ClientOpt
 
 		callOpts.GetLfpMerchantState = append(callOpts.GetLfpMerchantState, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/lfp/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		callOpts.GetLfpMerchantState = append(callOpts.GetLfpMerchantState, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "merchantapi",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/shopping/merchant/lfp/apiv1beta",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "merchantapi.googleapis.com",
+			}),
+		)
+
+		callOpts.GetLfpMerchantState = append(callOpts.GetLfpMerchantState, gax.WithClientLogging(logging))
+	}
 
 	return &LfpMerchantStateClient{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -334,7 +388,7 @@ func (c *lfpMerchantStateRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *lfpMerchantStateRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -353,9 +407,6 @@ func (c *lfpMerchantStateGRPCClient) GetLfpMerchantState(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.lfp.v1beta.LfpMerchantStateService/GetLfpMerchantState")
 	}
@@ -378,6 +429,11 @@ func (c *lfpMerchantStateRESTClient) GetLfpMerchantState(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/lfp/v1beta/%v", req.GetName())
 
 	params := url.Values{}
@@ -391,9 +447,6 @@ func (c *lfpMerchantStateRESTClient) GetLfpMerchantState(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//merchantapi.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.lfp.v1beta.LfpMerchantStateService/GetLfpMerchantState")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/lfp/v1beta/{name=accounts/*/lfpMerchantStates/*}")

@@ -20,6 +20,11 @@
                 "CancelWorkflowInvocation"
               ]
             },
+            "CheckoutWorkspaceBranch": {
+              "methods": [
+                "CheckoutWorkspaceBranch"
+              ]
+            },
             "CommitRepositoryChanges": {
               "methods": [
                 "CommitRepositoryChanges"
@@ -38,6 +43,11 @@
             "CreateCompilationResult": {
               "methods": [
                 "CreateCompilationResult"
+              ]
+            },
+            "CreateCompilationResultLongRunning": {
+              "methods": [
+                "CreateCompilationResultLongRunning"
               ]
             },
             "CreateFolder": {
@@ -75,9 +85,19 @@
                 "CreateWorkspace"
               ]
             },
+            "DeleteBranch": {
+              "methods": [
+                "DeleteBranch"
+              ]
+            },
             "DeleteFolder": {
               "methods": [
                 "DeleteFolder"
+              ]
+            },
+            "DeleteFolderTree": {
+              "methods": [
+                "DeleteFolderTree"
               ]
             },
             "DeleteOperation": {
@@ -95,9 +115,19 @@
                 "DeleteRepository"
               ]
             },
+            "DeleteRepositoryLongRunning": {
+              "methods": [
+                "DeleteRepositoryLongRunning"
+              ]
+            },
             "DeleteTeamFolder": {
               "methods": [
                 "DeleteTeamFolder"
+              ]
+            },
+            "DeleteTeamFolderTree": {
+              "methods": [
+                "DeleteTeamFolderTree"
               ]
             },
             "DeleteWorkflowConfig": {
@@ -113,6 +143,11 @@
             "DeleteWorkspace": {
               "methods": [
                 "DeleteWorkspace"
+              ]
+            },
+            "FetchCurrentWorkspaceBranch": {
+              "methods": [
+                "FetchCurrentWorkspaceBranch"
               ]
             },
             "FetchFileDiff": {
@@ -138,6 +173,16 @@
             "FetchRepositoryHistory": {
               "methods": [
                 "FetchRepositoryHistory"
+              ]
+            },
+            "FetchWorkspaceBranches": {
+              "methods": [
+                "FetchWorkspaceBranches"
+              ]
+            },
+            "FetchWorkspaceHistory": {
+              "methods": [
+                "FetchWorkspaceHistory"
               ]
             },
             "GetCompilationResult": {
@@ -353,6 +398,11 @@
             "SetIamPolicy": {
               "methods": [
                 "SetIamPolicy"
+              ]
+            },
+            "SyncWorkspaceRefs": {
+              "methods": [
+                "SyncWorkspaceRefs"
               ]
             },
             "TestIamPermissions": {
@@ -410,6 +460,11 @@
                 "CancelWorkflowInvocation"
               ]
             },
+            "CheckoutWorkspaceBranch": {
+              "methods": [
+                "CheckoutWorkspaceBranch"
+              ]
+            },
             "CommitRepositoryChanges": {
               "methods": [
                 "CommitRepositoryChanges"
@@ -428,6 +483,11 @@
             "CreateCompilationResult": {
               "methods": [
                 "CreateCompilationResult"
+              ]
+            },
+            "CreateCompilationResultLongRunning": {
+              "methods": [
+                "CreateCompilationResultLongRunning"
               ]
             },
             "CreateFolder": {
@@ -465,9 +525,19 @@
                 "CreateWorkspace"
               ]
             },
+            "DeleteBranch": {
+              "methods": [
+                "DeleteBranch"
+              ]
+            },
             "DeleteFolder": {
               "methods": [
                 "DeleteFolder"
+              ]
+            },
+            "DeleteFolderTree": {
+              "methods": [
+                "DeleteFolderTree"
               ]
             },
             "DeleteOperation": {
@@ -485,9 +555,19 @@
                 "DeleteRepository"
               ]
             },
+            "DeleteRepositoryLongRunning": {
+              "methods": [
+                "DeleteRepositoryLongRunning"
+              ]
+            },
             "DeleteTeamFolder": {
               "methods": [
                 "DeleteTeamFolder"
+              ]
+            },
+            "DeleteTeamFolderTree": {
+              "methods": [
+                "DeleteTeamFolderTree"
               ]
             },
             "DeleteWorkflowConfig": {
@@ -503,6 +583,11 @@
             "DeleteWorkspace": {
               "methods": [
                 "DeleteWorkspace"
+              ]
+            },
+            "FetchCurrentWorkspaceBranch": {
+              "methods": [
+                "FetchCurrentWorkspaceBranch"
               ]
             },
             "FetchFileDiff": {
@@ -528,6 +613,16 @@
             "FetchRepositoryHistory": {
               "methods": [
                 "FetchRepositoryHistory"
+              ]
+            },
+            "FetchWorkspaceBranches": {
+              "methods": [
+                "FetchWorkspaceBranches"
+              ]
+            },
+            "FetchWorkspaceHistory": {
+              "methods": [
+                "FetchWorkspaceHistory"
               ]
             },
             "GetCompilationResult": {
@@ -743,6 +838,11 @@
             "SetIamPolicy": {
               "methods": [
                 "SetIamPolicy"
+              ]
+            },
+            "SyncWorkspaceRefs": {
+              "methods": [
+                "SyncWorkspaceRefs"
               ]
             },
             "TestIamPermissions": {

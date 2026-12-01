@@ -32,6 +32,7 @@ import (
 	policysimulatorpb "cloud.google.com/go/policysimulator/apiv1/policysimulatorpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -202,7 +203,7 @@ type OrgPolicyViolationsPreviewClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *OrgPolicyViolationsPreviewClient) Close() error {
 	return c.internalClient.Close()
@@ -367,6 +368,43 @@ func NewOrgPolicyViolationsPreviewClient(ctx context.Context, opts ...option.Cli
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "policysimulator",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policysimulator/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "policysimulator.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListOrgPolicyViolationsPreviews = append(client.CallOptions.ListOrgPolicyViolationsPreviews, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrgPolicyViolationsPreview = append(client.CallOptions.GetOrgPolicyViolationsPreview, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOrgPolicyViolationsPreview = append(client.CallOptions.CreateOrgPolicyViolationsPreview, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrgPolicyViolations = append(client.CallOptions.ListOrgPolicyViolations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "policysimulator",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policysimulator/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "policysimulator.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListOrgPolicyViolationsPreviews = append(client.CallOptions.ListOrgPolicyViolationsPreviews, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrgPolicyViolationsPreview = append(client.CallOptions.GetOrgPolicyViolationsPreview, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOrgPolicyViolationsPreview = append(client.CallOptions.CreateOrgPolicyViolationsPreview, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrgPolicyViolations = append(client.CallOptions.ListOrgPolicyViolations, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -403,7 +441,7 @@ func (c *orgPolicyViolationsPreviewGRPCClient) setGoogleClientInfo(keyval ...str
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *orgPolicyViolationsPreviewGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -489,6 +527,43 @@ func NewOrgPolicyViolationsPreviewRESTClient(ctx context.Context, opts ...option
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "policysimulator",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policysimulator/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "policysimulator.googleapis.com",
+			}),
+		)
+
+		callOpts.ListOrgPolicyViolationsPreviews = append(callOpts.ListOrgPolicyViolationsPreviews, gax.WithClientTracing(tracing))
+		callOpts.GetOrgPolicyViolationsPreview = append(callOpts.GetOrgPolicyViolationsPreview, gax.WithClientTracing(tracing))
+		callOpts.CreateOrgPolicyViolationsPreview = append(callOpts.CreateOrgPolicyViolationsPreview, gax.WithClientTracing(tracing))
+		callOpts.ListOrgPolicyViolations = append(callOpts.ListOrgPolicyViolations, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "policysimulator",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/policysimulator/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "policysimulator.googleapis.com",
+			}),
+		)
+
+		callOpts.ListOrgPolicyViolationsPreviews = append(callOpts.ListOrgPolicyViolationsPreviews, gax.WithClientLogging(logging))
+		callOpts.GetOrgPolicyViolationsPreview = append(callOpts.GetOrgPolicyViolationsPreview, gax.WithClientLogging(logging))
+		callOpts.CreateOrgPolicyViolationsPreview = append(callOpts.CreateOrgPolicyViolationsPreview, gax.WithClientLogging(logging))
+		callOpts.ListOrgPolicyViolations = append(callOpts.ListOrgPolicyViolations, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -526,7 +601,7 @@ func (c *orgPolicyViolationsPreviewRESTClient) setGoogleClientInfo(keyval ...str
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *orgPolicyViolationsPreviewRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -545,9 +620,6 @@ func (c *orgPolicyViolationsPreviewGRPCClient) ListOrgPolicyViolationsPreviews(c
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/ListOrgPolicyViolationsPreviews")
 	}
@@ -597,9 +669,6 @@ func (c *orgPolicyViolationsPreviewGRPCClient) GetOrgPolicyViolationsPreview(ctx
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/GetOrgPolicyViolationsPreview")
 	}
@@ -621,9 +690,6 @@ func (c *orgPolicyViolationsPreviewGRPCClient) CreateOrgPolicyViolationsPreview(
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/CreateOrgPolicyViolationsPreview")
 	}
@@ -637,8 +703,12 @@ func (c *orgPolicyViolationsPreviewGRPCClient) CreateOrgPolicyViolationsPreview(
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*policysimulator.CreateOrgPolicyViolationsPreviewOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateOrgPolicyViolationsPreviewOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -647,9 +717,6 @@ func (c *orgPolicyViolationsPreviewGRPCClient) ListOrgPolicyViolations(ctx conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/ListOrgPolicyViolations")
 	}
@@ -787,6 +854,11 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOrgPolicyViolationsPreviews(c
 		if err != nil {
 			return nil, "", err
 		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/orgPolicyViolationsPreviews", req.GetParent())
 
 		params := url.Values{}
@@ -856,6 +928,11 @@ func (c *orgPolicyViolationsPreviewRESTClient) GetOrgPolicyViolationsPreview(ctx
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -869,9 +946,6 @@ func (c *orgPolicyViolationsPreviewRESTClient) GetOrgPolicyViolationsPreview(ctx
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/GetOrgPolicyViolationsPreview")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/orgPolicyViolationsPreviews/*}")
@@ -925,6 +999,11 @@ func (c *orgPolicyViolationsPreviewRESTClient) CreateOrgPolicyViolationsPreview(
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/orgPolicyViolationsPreviews", req.GetParent())
 
 	params := url.Values{}
@@ -941,9 +1020,6 @@ func (c *orgPolicyViolationsPreviewRESTClient) CreateOrgPolicyViolationsPreview(
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//policysimulator.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/CreateOrgPolicyViolationsPreview")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/orgPolicyViolationsPreviews")
@@ -976,8 +1052,12 @@ func (c *orgPolicyViolationsPreviewRESTClient) CreateOrgPolicyViolationsPreview(
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*policysimulator.CreateOrgPolicyViolationsPreviewOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateOrgPolicyViolationsPreviewOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1001,6 +1081,11 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOrgPolicyViolations(ctx conte
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/orgPolicyViolations", req.GetParent())
@@ -1068,6 +1153,11 @@ func (c *orgPolicyViolationsPreviewRESTClient) GetOperation(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1133,6 +1223,11 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOperations(ctx context.Contex
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1204,7 +1299,7 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOperations(ctx context.Contex
 // The name must be that of a previously created CreateOrgPolicyViolationsPreviewOperation, possibly from a different process.
 func (c *orgPolicyViolationsPreviewGRPCClient) CreateOrgPolicyViolationsPreviewOperation(name string) *CreateOrgPolicyViolationsPreviewOperation {
 	return &CreateOrgPolicyViolationsPreviewOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*policysimulator.CreateOrgPolicyViolationsPreviewOperation"),
 	}
 }
 
@@ -1213,7 +1308,7 @@ func (c *orgPolicyViolationsPreviewGRPCClient) CreateOrgPolicyViolationsPreviewO
 func (c *orgPolicyViolationsPreviewRESTClient) CreateOrgPolicyViolationsPreviewOperation(name string) *CreateOrgPolicyViolationsPreviewOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateOrgPolicyViolationsPreviewOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*policysimulator.CreateOrgPolicyViolationsPreviewOperation"),
 		pollPath: override,
 	}
 }

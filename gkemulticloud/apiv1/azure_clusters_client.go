@@ -30,6 +30,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -308,7 +309,7 @@ type AzureClustersClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *AzureClustersClient) Close() error {
 	return c.internalClient.Close()
@@ -688,6 +689,77 @@ func NewAzureClustersClient(ctx context.Context, opts ...option.ClientOption) (*
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "gkemulticloud",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/gkemulticloud/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "gkemulticloud.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateAzureClient = append(client.CallOptions.CreateAzureClient, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAzureClient = append(client.CallOptions.GetAzureClient, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAzureClients = append(client.CallOptions.ListAzureClients, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAzureClient = append(client.CallOptions.DeleteAzureClient, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAzureCluster = append(client.CallOptions.CreateAzureCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAzureCluster = append(client.CallOptions.UpdateAzureCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAzureCluster = append(client.CallOptions.GetAzureCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAzureClusters = append(client.CallOptions.ListAzureClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAzureCluster = append(client.CallOptions.DeleteAzureCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAzureClusterAgentToken = append(client.CallOptions.GenerateAzureClusterAgentToken, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAzureAccessToken = append(client.CallOptions.GenerateAzureAccessToken, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAzureNodePool = append(client.CallOptions.CreateAzureNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAzureNodePool = append(client.CallOptions.UpdateAzureNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAzureNodePool = append(client.CallOptions.GetAzureNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAzureNodePools = append(client.CallOptions.ListAzureNodePools, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAzureNodePool = append(client.CallOptions.DeleteAzureNodePool, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAzureOpenIdConfig = append(client.CallOptions.GetAzureOpenIdConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAzureJsonWebKeys = append(client.CallOptions.GetAzureJsonWebKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAzureServerConfig = append(client.CallOptions.GetAzureServerConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "gkemulticloud",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/gkemulticloud/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "gkemulticloud.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateAzureClient = append(client.CallOptions.CreateAzureClient, gax.WithClientLogging(logging))
+		client.CallOptions.GetAzureClient = append(client.CallOptions.GetAzureClient, gax.WithClientLogging(logging))
+		client.CallOptions.ListAzureClients = append(client.CallOptions.ListAzureClients, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAzureClient = append(client.CallOptions.DeleteAzureClient, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAzureCluster = append(client.CallOptions.CreateAzureCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAzureCluster = append(client.CallOptions.UpdateAzureCluster, gax.WithClientLogging(logging))
+		client.CallOptions.GetAzureCluster = append(client.CallOptions.GetAzureCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListAzureClusters = append(client.CallOptions.ListAzureClusters, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAzureCluster = append(client.CallOptions.DeleteAzureCluster, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAzureClusterAgentToken = append(client.CallOptions.GenerateAzureClusterAgentToken, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAzureAccessToken = append(client.CallOptions.GenerateAzureAccessToken, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAzureNodePool = append(client.CallOptions.CreateAzureNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAzureNodePool = append(client.CallOptions.UpdateAzureNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.GetAzureNodePool = append(client.CallOptions.GetAzureNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.ListAzureNodePools = append(client.CallOptions.ListAzureNodePools, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAzureNodePool = append(client.CallOptions.DeleteAzureNodePool, gax.WithClientLogging(logging))
+		client.CallOptions.GetAzureOpenIdConfig = append(client.CallOptions.GetAzureOpenIdConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetAzureJsonWebKeys = append(client.CallOptions.GetAzureJsonWebKeys, gax.WithClientLogging(logging))
+		client.CallOptions.GetAzureServerConfig = append(client.CallOptions.GetAzureServerConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -724,7 +796,7 @@ func (c *azureClustersGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *azureClustersGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -735,9 +807,6 @@ func (c *azureClustersGRPCClient) CreateAzureClient(ctx context.Context, req *gk
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/CreateAzureClient")
 	}
@@ -751,8 +820,12 @@ func (c *azureClustersGRPCClient) CreateAzureClient(ctx context.Context, req *gk
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*gkemulticloud.CreateAzureClientOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateAzureClientOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -761,9 +834,6 @@ func (c *azureClustersGRPCClient) GetAzureClient(ctx context.Context, req *gkemu
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/GetAzureClient")
 	}
@@ -785,9 +855,6 @@ func (c *azureClustersGRPCClient) ListAzureClients(ctx context.Context, req *gke
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/ListAzureClients")
 	}
@@ -837,9 +904,6 @@ func (c *azureClustersGRPCClient) DeleteAzureClient(ctx context.Context, req *gk
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/DeleteAzureClient")
 	}
@@ -853,8 +917,12 @@ func (c *azureClustersGRPCClient) DeleteAzureClient(ctx context.Context, req *gk
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*gkemulticloud.DeleteAzureClientOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteAzureClientOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -863,9 +931,6 @@ func (c *azureClustersGRPCClient) CreateAzureCluster(ctx context.Context, req *g
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/CreateAzureCluster")
 	}
@@ -879,8 +944,12 @@ func (c *azureClustersGRPCClient) CreateAzureCluster(ctx context.Context, req *g
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*gkemulticloud.CreateAzureClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateAzureClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -902,8 +971,12 @@ func (c *azureClustersGRPCClient) UpdateAzureCluster(ctx context.Context, req *g
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*gkemulticloud.UpdateAzureClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateAzureClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -912,9 +985,6 @@ func (c *azureClustersGRPCClient) GetAzureCluster(ctx context.Context, req *gkem
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/GetAzureCluster")
 	}
@@ -936,9 +1006,6 @@ func (c *azureClustersGRPCClient) ListAzureClusters(ctx context.Context, req *gk
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/ListAzureClusters")
 	}
@@ -988,9 +1055,6 @@ func (c *azureClustersGRPCClient) DeleteAzureCluster(ctx context.Context, req *g
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/DeleteAzureCluster")
 	}
@@ -1004,8 +1068,12 @@ func (c *azureClustersGRPCClient) DeleteAzureCluster(ctx context.Context, req *g
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*gkemulticloud.DeleteAzureClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteAzureClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1014,9 +1082,6 @@ func (c *azureClustersGRPCClient) GenerateAzureClusterAgentToken(ctx context.Con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetAzureCluster()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/GenerateAzureClusterAgentToken")
 	}
@@ -1038,9 +1103,6 @@ func (c *azureClustersGRPCClient) GenerateAzureAccessToken(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetAzureCluster()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/GenerateAzureAccessToken")
 	}
@@ -1062,9 +1124,6 @@ func (c *azureClustersGRPCClient) CreateAzureNodePool(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/CreateAzureNodePool")
 	}
@@ -1078,8 +1137,12 @@ func (c *azureClustersGRPCClient) CreateAzureNodePool(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*gkemulticloud.CreateAzureNodePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateAzureNodePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1101,8 +1164,12 @@ func (c *azureClustersGRPCClient) UpdateAzureNodePool(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*gkemulticloud.UpdateAzureNodePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateAzureNodePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1111,9 +1178,6 @@ func (c *azureClustersGRPCClient) GetAzureNodePool(ctx context.Context, req *gke
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/GetAzureNodePool")
 	}
@@ -1135,9 +1199,6 @@ func (c *azureClustersGRPCClient) ListAzureNodePools(ctx context.Context, req *g
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/ListAzureNodePools")
 	}
@@ -1187,9 +1248,6 @@ func (c *azureClustersGRPCClient) DeleteAzureNodePool(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/DeleteAzureNodePool")
 	}
@@ -1203,8 +1261,12 @@ func (c *azureClustersGRPCClient) DeleteAzureNodePool(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*gkemulticloud.DeleteAzureNodePoolOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteAzureNodePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1213,9 +1275,6 @@ func (c *azureClustersGRPCClient) GetAzureOpenIdConfig(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetAzureCluster()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/GetAzureOpenIdConfig")
 	}
@@ -1237,9 +1296,6 @@ func (c *azureClustersGRPCClient) GetAzureJsonWebKeys(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetAzureCluster()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/GetAzureJsonWebKeys")
 	}
@@ -1261,9 +1317,6 @@ func (c *azureClustersGRPCClient) GetAzureServerConfig(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//gkemulticloud.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkemulticloud.v1.AzureClusters/GetAzureServerConfig")
 	}
@@ -1388,7 +1441,7 @@ func (c *azureClustersGRPCClient) ListOperations(ctx context.Context, req *longr
 // The name must be that of a previously created CreateAzureClientOperation, possibly from a different process.
 func (c *azureClustersGRPCClient) CreateAzureClientOperation(name string) *CreateAzureClientOperation {
 	return &CreateAzureClientOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*gkemulticloud.CreateAzureClientOperation"),
 	}
 }
 
@@ -1396,7 +1449,7 @@ func (c *azureClustersGRPCClient) CreateAzureClientOperation(name string) *Creat
 // The name must be that of a previously created CreateAzureClusterOperation, possibly from a different process.
 func (c *azureClustersGRPCClient) CreateAzureClusterOperation(name string) *CreateAzureClusterOperation {
 	return &CreateAzureClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*gkemulticloud.CreateAzureClusterOperation"),
 	}
 }
 
@@ -1404,7 +1457,7 @@ func (c *azureClustersGRPCClient) CreateAzureClusterOperation(name string) *Crea
 // The name must be that of a previously created CreateAzureNodePoolOperation, possibly from a different process.
 func (c *azureClustersGRPCClient) CreateAzureNodePoolOperation(name string) *CreateAzureNodePoolOperation {
 	return &CreateAzureNodePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*gkemulticloud.CreateAzureNodePoolOperation"),
 	}
 }
 
@@ -1412,7 +1465,7 @@ func (c *azureClustersGRPCClient) CreateAzureNodePoolOperation(name string) *Cre
 // The name must be that of a previously created DeleteAzureClientOperation, possibly from a different process.
 func (c *azureClustersGRPCClient) DeleteAzureClientOperation(name string) *DeleteAzureClientOperation {
 	return &DeleteAzureClientOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*gkemulticloud.DeleteAzureClientOperation"),
 	}
 }
 
@@ -1420,7 +1473,7 @@ func (c *azureClustersGRPCClient) DeleteAzureClientOperation(name string) *Delet
 // The name must be that of a previously created DeleteAzureClusterOperation, possibly from a different process.
 func (c *azureClustersGRPCClient) DeleteAzureClusterOperation(name string) *DeleteAzureClusterOperation {
 	return &DeleteAzureClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*gkemulticloud.DeleteAzureClusterOperation"),
 	}
 }
 
@@ -1428,7 +1481,7 @@ func (c *azureClustersGRPCClient) DeleteAzureClusterOperation(name string) *Dele
 // The name must be that of a previously created DeleteAzureNodePoolOperation, possibly from a different process.
 func (c *azureClustersGRPCClient) DeleteAzureNodePoolOperation(name string) *DeleteAzureNodePoolOperation {
 	return &DeleteAzureNodePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*gkemulticloud.DeleteAzureNodePoolOperation"),
 	}
 }
 
@@ -1436,7 +1489,7 @@ func (c *azureClustersGRPCClient) DeleteAzureNodePoolOperation(name string) *Del
 // The name must be that of a previously created UpdateAzureClusterOperation, possibly from a different process.
 func (c *azureClustersGRPCClient) UpdateAzureClusterOperation(name string) *UpdateAzureClusterOperation {
 	return &UpdateAzureClusterOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*gkemulticloud.UpdateAzureClusterOperation"),
 	}
 }
 
@@ -1444,6 +1497,6 @@ func (c *azureClustersGRPCClient) UpdateAzureClusterOperation(name string) *Upda
 // The name must be that of a previously created UpdateAzureNodePoolOperation, possibly from a different process.
 func (c *azureClustersGRPCClient) UpdateAzureNodePoolOperation(name string) *UpdateAzureNodePoolOperation {
 	return &UpdateAzureNodePoolOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*gkemulticloud.UpdateAzureNodePoolOperation"),
 	}
 }

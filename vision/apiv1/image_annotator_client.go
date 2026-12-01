@@ -32,6 +32,7 @@ import (
 	visionpb "cloud.google.com/go/vision/v2/apiv1/visionpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
@@ -214,7 +215,7 @@ type ImageAnnotatorClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *ImageAnnotatorClient) Close() error {
 	return c.internalClient.Close()
@@ -375,6 +376,41 @@ func NewImageAnnotatorClient(ctx context.Context, opts ...option.ClientOption) (
 		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientLogging(logging))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -411,7 +447,7 @@ func (c *imageAnnotatorGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *imageAnnotatorGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -488,6 +524,41 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 		callOpts.AsyncBatchAnnotateFiles = append(callOpts.AsyncBatchAnnotateFiles, gax.WithClientMetrics(metrics))
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientTracing(tracing))
+		callOpts.BatchAnnotateFiles = append(callOpts.BatchAnnotateFiles, gax.WithClientTracing(tracing))
+		callOpts.AsyncBatchAnnotateImages = append(callOpts.AsyncBatchAnnotateImages, gax.WithClientTracing(tracing))
+		callOpts.AsyncBatchAnnotateFiles = append(callOpts.AsyncBatchAnnotateFiles, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "vision",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/vision/v2/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "vision.googleapis.com",
+			}),
+		)
+
+		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientLogging(logging))
+		callOpts.BatchAnnotateFiles = append(callOpts.BatchAnnotateFiles, gax.WithClientLogging(logging))
+		callOpts.AsyncBatchAnnotateImages = append(callOpts.AsyncBatchAnnotateImages, gax.WithClientLogging(logging))
+		callOpts.AsyncBatchAnnotateFiles = append(callOpts.AsyncBatchAnnotateFiles, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -525,7 +596,7 @@ func (c *imageAnnotatorRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *imageAnnotatorRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -599,8 +670,12 @@ func (c *imageAnnotatorGRPCClient) AsyncBatchAnnotateImages(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vision.AsyncBatchAnnotateImagesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AsyncBatchAnnotateImagesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -622,8 +697,12 @@ func (c *imageAnnotatorGRPCClient) AsyncBatchAnnotateFiles(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vision.AsyncBatchAnnotateFilesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AsyncBatchAnnotateFilesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -839,8 +918,12 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateImages(ctx context.Context,
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vision.AsyncBatchAnnotateImagesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AsyncBatchAnnotateImagesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -907,8 +990,12 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateFiles(ctx context.Context, 
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*vision.AsyncBatchAnnotateFilesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AsyncBatchAnnotateFilesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -917,6 +1004,11 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateFiles(ctx context.Context, 
 func (c *imageAnnotatorRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -971,7 +1063,7 @@ func (c *imageAnnotatorRESTClient) GetOperation(ctx context.Context, req *longru
 // The name must be that of a previously created AsyncBatchAnnotateFilesOperation, possibly from a different process.
 func (c *imageAnnotatorGRPCClient) AsyncBatchAnnotateFilesOperation(name string) *AsyncBatchAnnotateFilesOperation {
 	return &AsyncBatchAnnotateFilesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vision.AsyncBatchAnnotateFilesOperation"),
 	}
 }
 
@@ -980,7 +1072,7 @@ func (c *imageAnnotatorGRPCClient) AsyncBatchAnnotateFilesOperation(name string)
 func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateFilesOperation(name string) *AsyncBatchAnnotateFilesOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &AsyncBatchAnnotateFilesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vision.AsyncBatchAnnotateFilesOperation"),
 		pollPath: override,
 	}
 }
@@ -989,7 +1081,7 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateFilesOperation(name string)
 // The name must be that of a previously created AsyncBatchAnnotateImagesOperation, possibly from a different process.
 func (c *imageAnnotatorGRPCClient) AsyncBatchAnnotateImagesOperation(name string) *AsyncBatchAnnotateImagesOperation {
 	return &AsyncBatchAnnotateImagesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vision.AsyncBatchAnnotateImagesOperation"),
 	}
 }
 
@@ -998,7 +1090,7 @@ func (c *imageAnnotatorGRPCClient) AsyncBatchAnnotateImagesOperation(name string
 func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateImagesOperation(name string) *AsyncBatchAnnotateImagesOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &AsyncBatchAnnotateImagesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*vision.AsyncBatchAnnotateImagesOperation"),
 		pollPath: override,
 	}
 }

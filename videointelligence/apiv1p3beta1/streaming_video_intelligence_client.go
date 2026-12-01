@@ -93,7 +93,7 @@ type StreamingVideoIntelligenceClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *StreamingVideoIntelligenceClient) Close() error {
 	return c.internalClient.Close()
@@ -191,6 +191,33 @@ func NewStreamingVideoIntelligenceClient(ctx context.Context, opts ...option.Cli
 
 		client.CallOptions.StreamingAnnotateVideo = append(client.CallOptions.StreamingAnnotateVideo, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "videointelligence",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/videointelligence/apiv1p3beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "videointelligence.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StreamingAnnotateVideo = append(client.CallOptions.StreamingAnnotateVideo, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "videointelligence",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/videointelligence/apiv1p3beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "videointelligence.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StreamingAnnotateVideo = append(client.CallOptions.StreamingAnnotateVideo, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -216,7 +243,7 @@ func (c *streamingVideoIntelligenceGRPCClient) setGoogleClientInfo(keyval ...str
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *streamingVideoIntelligenceGRPCClient) Close() error {
 	return c.connPool.Close()

@@ -1266,6 +1266,7 @@ func (t *Topic) Publish(ctx context.Context, msg *Message) *PublishResult {
 	}
 
 	if err := t.scheduler.Add(msg.OrderingKey, bmsg, msgSize); err != nil {
+		t.flowController.release(ctx, msgSize)
 		t.scheduler.Pause(msg.OrderingKey)
 		ipubsub.SetPublishResult(r, "", err)
 		spanRecordError(createSpan, err)
@@ -1330,7 +1331,7 @@ func (t *Topic) initBundler() {
 		workers = 25 * runtime.GOMAXPROCS(0)
 	}
 
-	t.scheduler = scheduler.NewPublishScheduler(workers, func(bundle interface{}) {
+	t.scheduler = scheduler.NewPublishScheduler(workers, func(bundle any) {
 		// Use a context detached from the one passed to NewClient.
 		ctx := context.Background()
 		if timeout != 0 {
@@ -1354,10 +1355,7 @@ func (t *Topic) initBundler() {
 		}
 	})
 	t.scheduler.DelayThreshold = t.PublishSettings.DelayThreshold
-	t.scheduler.BundleCountThreshold = t.PublishSettings.CountThreshold
-	if t.scheduler.BundleCountThreshold > MaxPublishRequestCount {
-		t.scheduler.BundleCountThreshold = MaxPublishRequestCount
-	}
+	t.scheduler.BundleCountThreshold = min(t.PublishSettings.CountThreshold, MaxPublishRequestCount)
 	t.scheduler.BundleByteThreshold = t.PublishSettings.ByteThreshold
 
 	fcs := DefaultPublishSettings.FlowControlSettings

@@ -31,6 +31,7 @@ import (
 	servicepb "cloud.google.com/go/orchestration/airflow/service/apiv1/servicepb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -213,7 +214,7 @@ type EnvironmentsClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *EnvironmentsClient) Close() error {
 	return c.internalClient.Close()
@@ -558,6 +559,85 @@ func NewEnvironmentsClient(ctx context.Context, opts ...option.ClientOption) (*E
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "composer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/orchestration/airflow/service/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "composer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateEnvironment = append(client.CallOptions.CreateEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEnvironments = append(client.CallOptions.ListEnvironments, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEnvironment = append(client.CallOptions.UpdateEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEnvironment = append(client.CallOptions.DeleteEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteAirflowCommand = append(client.CallOptions.ExecuteAirflowCommand, gax.WithClientTracing(tracing))
+		client.CallOptions.StopAirflowCommand = append(client.CallOptions.StopAirflowCommand, gax.WithClientTracing(tracing))
+		client.CallOptions.PollAirflowCommand = append(client.CallOptions.PollAirflowCommand, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckUpgrade = append(client.CallOptions.CheckUpgrade, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUserWorkloadsSecret = append(client.CallOptions.CreateUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserWorkloadsSecret = append(client.CallOptions.GetUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserWorkloadsSecrets = append(client.CallOptions.ListUserWorkloadsSecrets, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserWorkloadsSecret = append(client.CallOptions.UpdateUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUserWorkloadsSecret = append(client.CallOptions.DeleteUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUserWorkloadsConfigMap = append(client.CallOptions.CreateUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserWorkloadsConfigMap = append(client.CallOptions.GetUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserWorkloadsConfigMaps = append(client.CallOptions.ListUserWorkloadsConfigMaps, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserWorkloadsConfigMap = append(client.CallOptions.UpdateUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUserWorkloadsConfigMap = append(client.CallOptions.DeleteUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		client.CallOptions.SaveSnapshot = append(client.CallOptions.SaveSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.LoadSnapshot = append(client.CallOptions.LoadSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.DatabaseFailover = append(client.CallOptions.DatabaseFailover, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchDatabaseProperties = append(client.CallOptions.FetchDatabaseProperties, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "composer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/orchestration/airflow/service/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "composer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateEnvironment = append(client.CallOptions.CreateEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.ListEnvironments = append(client.CallOptions.ListEnvironments, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEnvironment = append(client.CallOptions.UpdateEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEnvironment = append(client.CallOptions.DeleteEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteAirflowCommand = append(client.CallOptions.ExecuteAirflowCommand, gax.WithClientLogging(logging))
+		client.CallOptions.StopAirflowCommand = append(client.CallOptions.StopAirflowCommand, gax.WithClientLogging(logging))
+		client.CallOptions.PollAirflowCommand = append(client.CallOptions.PollAirflowCommand, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientLogging(logging))
+		client.CallOptions.CheckUpgrade = append(client.CallOptions.CheckUpgrade, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUserWorkloadsSecret = append(client.CallOptions.CreateUserWorkloadsSecret, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserWorkloadsSecret = append(client.CallOptions.GetUserWorkloadsSecret, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserWorkloadsSecrets = append(client.CallOptions.ListUserWorkloadsSecrets, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserWorkloadsSecret = append(client.CallOptions.UpdateUserWorkloadsSecret, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUserWorkloadsSecret = append(client.CallOptions.DeleteUserWorkloadsSecret, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUserWorkloadsConfigMap = append(client.CallOptions.CreateUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserWorkloadsConfigMap = append(client.CallOptions.GetUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserWorkloadsConfigMaps = append(client.CallOptions.ListUserWorkloadsConfigMaps, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserWorkloadsConfigMap = append(client.CallOptions.UpdateUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUserWorkloadsConfigMap = append(client.CallOptions.DeleteUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		client.CallOptions.SaveSnapshot = append(client.CallOptions.SaveSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.LoadSnapshot = append(client.CallOptions.LoadSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.DatabaseFailover = append(client.CallOptions.DatabaseFailover, gax.WithClientLogging(logging))
+		client.CallOptions.FetchDatabaseProperties = append(client.CallOptions.FetchDatabaseProperties, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -594,7 +674,7 @@ func (c *environmentsGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *environmentsGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -691,6 +771,85 @@ func NewEnvironmentsRESTClient(ctx context.Context, opts ...option.ClientOption)
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "composer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/orchestration/airflow/service/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "composer.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateEnvironment = append(callOpts.CreateEnvironment, gax.WithClientTracing(tracing))
+		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientTracing(tracing))
+		callOpts.ListEnvironments = append(callOpts.ListEnvironments, gax.WithClientTracing(tracing))
+		callOpts.UpdateEnvironment = append(callOpts.UpdateEnvironment, gax.WithClientTracing(tracing))
+		callOpts.DeleteEnvironment = append(callOpts.DeleteEnvironment, gax.WithClientTracing(tracing))
+		callOpts.ExecuteAirflowCommand = append(callOpts.ExecuteAirflowCommand, gax.WithClientTracing(tracing))
+		callOpts.StopAirflowCommand = append(callOpts.StopAirflowCommand, gax.WithClientTracing(tracing))
+		callOpts.PollAirflowCommand = append(callOpts.PollAirflowCommand, gax.WithClientTracing(tracing))
+		callOpts.ListWorkloads = append(callOpts.ListWorkloads, gax.WithClientTracing(tracing))
+		callOpts.CheckUpgrade = append(callOpts.CheckUpgrade, gax.WithClientTracing(tracing))
+		callOpts.CreateUserWorkloadsSecret = append(callOpts.CreateUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		callOpts.GetUserWorkloadsSecret = append(callOpts.GetUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		callOpts.ListUserWorkloadsSecrets = append(callOpts.ListUserWorkloadsSecrets, gax.WithClientTracing(tracing))
+		callOpts.UpdateUserWorkloadsSecret = append(callOpts.UpdateUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		callOpts.DeleteUserWorkloadsSecret = append(callOpts.DeleteUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		callOpts.CreateUserWorkloadsConfigMap = append(callOpts.CreateUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		callOpts.GetUserWorkloadsConfigMap = append(callOpts.GetUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		callOpts.ListUserWorkloadsConfigMaps = append(callOpts.ListUserWorkloadsConfigMaps, gax.WithClientTracing(tracing))
+		callOpts.UpdateUserWorkloadsConfigMap = append(callOpts.UpdateUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		callOpts.DeleteUserWorkloadsConfigMap = append(callOpts.DeleteUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		callOpts.SaveSnapshot = append(callOpts.SaveSnapshot, gax.WithClientTracing(tracing))
+		callOpts.LoadSnapshot = append(callOpts.LoadSnapshot, gax.WithClientTracing(tracing))
+		callOpts.DatabaseFailover = append(callOpts.DatabaseFailover, gax.WithClientTracing(tracing))
+		callOpts.FetchDatabaseProperties = append(callOpts.FetchDatabaseProperties, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "composer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/orchestration/airflow/service/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "composer.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateEnvironment = append(callOpts.CreateEnvironment, gax.WithClientLogging(logging))
+		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientLogging(logging))
+		callOpts.ListEnvironments = append(callOpts.ListEnvironments, gax.WithClientLogging(logging))
+		callOpts.UpdateEnvironment = append(callOpts.UpdateEnvironment, gax.WithClientLogging(logging))
+		callOpts.DeleteEnvironment = append(callOpts.DeleteEnvironment, gax.WithClientLogging(logging))
+		callOpts.ExecuteAirflowCommand = append(callOpts.ExecuteAirflowCommand, gax.WithClientLogging(logging))
+		callOpts.StopAirflowCommand = append(callOpts.StopAirflowCommand, gax.WithClientLogging(logging))
+		callOpts.PollAirflowCommand = append(callOpts.PollAirflowCommand, gax.WithClientLogging(logging))
+		callOpts.ListWorkloads = append(callOpts.ListWorkloads, gax.WithClientLogging(logging))
+		callOpts.CheckUpgrade = append(callOpts.CheckUpgrade, gax.WithClientLogging(logging))
+		callOpts.CreateUserWorkloadsSecret = append(callOpts.CreateUserWorkloadsSecret, gax.WithClientLogging(logging))
+		callOpts.GetUserWorkloadsSecret = append(callOpts.GetUserWorkloadsSecret, gax.WithClientLogging(logging))
+		callOpts.ListUserWorkloadsSecrets = append(callOpts.ListUserWorkloadsSecrets, gax.WithClientLogging(logging))
+		callOpts.UpdateUserWorkloadsSecret = append(callOpts.UpdateUserWorkloadsSecret, gax.WithClientLogging(logging))
+		callOpts.DeleteUserWorkloadsSecret = append(callOpts.DeleteUserWorkloadsSecret, gax.WithClientLogging(logging))
+		callOpts.CreateUserWorkloadsConfigMap = append(callOpts.CreateUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		callOpts.GetUserWorkloadsConfigMap = append(callOpts.GetUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		callOpts.ListUserWorkloadsConfigMaps = append(callOpts.ListUserWorkloadsConfigMaps, gax.WithClientLogging(logging))
+		callOpts.UpdateUserWorkloadsConfigMap = append(callOpts.UpdateUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		callOpts.DeleteUserWorkloadsConfigMap = append(callOpts.DeleteUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		callOpts.SaveSnapshot = append(callOpts.SaveSnapshot, gax.WithClientLogging(logging))
+		callOpts.LoadSnapshot = append(callOpts.LoadSnapshot, gax.WithClientLogging(logging))
+		callOpts.DatabaseFailover = append(callOpts.DatabaseFailover, gax.WithClientLogging(logging))
+		callOpts.FetchDatabaseProperties = append(callOpts.FetchDatabaseProperties, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -728,7 +887,7 @@ func (c *environmentsRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *environmentsRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -760,8 +919,12 @@ func (c *environmentsGRPCClient) CreateEnvironment(ctx context.Context, req *ser
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.CreateEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -853,8 +1016,12 @@ func (c *environmentsGRPCClient) UpdateEnvironment(ctx context.Context, req *ser
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.UpdateEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -876,8 +1043,12 @@ func (c *environmentsGRPCClient) DeleteEnvironment(ctx context.Context, req *ser
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.DeleteEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -949,9 +1120,6 @@ func (c *environmentsGRPCClient) ListWorkloads(ctx context.Context, req *service
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/ListWorkloads")
 	}
@@ -1014,8 +1182,12 @@ func (c *environmentsGRPCClient) CheckUpgrade(ctx context.Context, req *servicep
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.CheckUpgradeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CheckUpgradeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1024,9 +1196,6 @@ func (c *environmentsGRPCClient) CreateUserWorkloadsSecret(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/CreateUserWorkloadsSecret")
 	}
@@ -1048,9 +1217,6 @@ func (c *environmentsGRPCClient) GetUserWorkloadsSecret(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/GetUserWorkloadsSecret")
 	}
@@ -1072,9 +1238,6 @@ func (c *environmentsGRPCClient) ListUserWorkloadsSecrets(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/ListUserWorkloadsSecrets")
 	}
@@ -1145,9 +1308,6 @@ func (c *environmentsGRPCClient) DeleteUserWorkloadsSecret(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/DeleteUserWorkloadsSecret")
 	}
@@ -1165,9 +1325,6 @@ func (c *environmentsGRPCClient) CreateUserWorkloadsConfigMap(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/CreateUserWorkloadsConfigMap")
 	}
@@ -1189,9 +1346,6 @@ func (c *environmentsGRPCClient) GetUserWorkloadsConfigMap(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/GetUserWorkloadsConfigMap")
 	}
@@ -1213,9 +1367,6 @@ func (c *environmentsGRPCClient) ListUserWorkloadsConfigMaps(ctx context.Context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/ListUserWorkloadsConfigMaps")
 	}
@@ -1286,9 +1437,6 @@ func (c *environmentsGRPCClient) DeleteUserWorkloadsConfigMap(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/DeleteUserWorkloadsConfigMap")
 	}
@@ -1319,8 +1467,12 @@ func (c *environmentsGRPCClient) SaveSnapshot(ctx context.Context, req *servicep
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.SaveSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &SaveSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1342,8 +1494,12 @@ func (c *environmentsGRPCClient) LoadSnapshot(ctx context.Context, req *servicep
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.LoadSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &LoadSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1365,8 +1521,12 @@ func (c *environmentsGRPCClient) DatabaseFailover(ctx context.Context, req *serv
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.DatabaseFailoverOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DatabaseFailoverOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1375,9 +1535,6 @@ func (c *environmentsGRPCClient) FetchDatabaseProperties(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetEnvironment()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/FetchDatabaseProperties")
 	}
@@ -1494,6 +1651,11 @@ func (c *environmentsRESTClient) CreateEnvironment(ctx context.Context, req *ser
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/environments", req.GetParent())
 
 	params := url.Values{}
@@ -1539,8 +1701,12 @@ func (c *environmentsRESTClient) CreateEnvironment(ctx context.Context, req *ser
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.CreateEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1549,6 +1715,11 @@ func (c *environmentsRESTClient) CreateEnvironment(ctx context.Context, req *ser
 func (c *environmentsRESTClient) GetEnvironment(ctx context.Context, req *servicepb.GetEnvironmentRequest, opts ...gax.CallOption) (*servicepb.Environment, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1616,6 +1787,11 @@ func (c *environmentsRESTClient) ListEnvironments(ctx context.Context, req *serv
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/environments", req.GetParent())
@@ -1690,6 +1866,11 @@ func (c *environmentsRESTClient) UpdateEnvironment(ctx context.Context, req *ser
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -1742,8 +1923,12 @@ func (c *environmentsRESTClient) UpdateEnvironment(ctx context.Context, req *ser
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.UpdateEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1752,6 +1937,11 @@ func (c *environmentsRESTClient) UpdateEnvironment(ctx context.Context, req *ser
 func (c *environmentsRESTClient) DeleteEnvironment(ctx context.Context, req *servicepb.DeleteEnvironmentRequest, opts ...gax.CallOption) (*DeleteEnvironmentOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -1799,8 +1989,12 @@ func (c *environmentsRESTClient) DeleteEnvironment(ctx context.Context, req *ser
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.DeleteEnvironmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1815,6 +2009,11 @@ func (c *environmentsRESTClient) ExecuteAirflowCommand(ctx context.Context, req 
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:executeAirflowCommand", req.GetEnvironment())
@@ -1877,6 +2076,11 @@ func (c *environmentsRESTClient) StopAirflowCommand(ctx context.Context, req *se
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:stopAirflowCommand", req.GetEnvironment())
 
 	params := url.Values{}
@@ -1935,6 +2139,11 @@ func (c *environmentsRESTClient) PollAirflowCommand(ctx context.Context, req *se
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:pollAirflowCommand", req.GetEnvironment())
@@ -2006,6 +2215,11 @@ func (c *environmentsRESTClient) ListWorkloads(ctx context.Context, req *service
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/workloads", req.GetParent())
@@ -2084,6 +2298,11 @@ func (c *environmentsRESTClient) CheckUpgrade(ctx context.Context, req *servicep
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:checkUpgrade", req.GetEnvironment())
 
 	params := url.Values{}
@@ -2129,8 +2348,12 @@ func (c *environmentsRESTClient) CheckUpgrade(ctx context.Context, req *servicep
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.CheckUpgradeOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CheckUpgradeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2151,6 +2374,11 @@ func (c *environmentsRESTClient) CreateUserWorkloadsSecret(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/userWorkloadsSecrets", req.GetParent())
 
 	params := url.Values{}
@@ -2164,9 +2392,6 @@ func (c *environmentsRESTClient) CreateUserWorkloadsSecret(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/CreateUserWorkloadsSecret")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/environments/*}/userWorkloadsSecrets")
@@ -2212,6 +2437,11 @@ func (c *environmentsRESTClient) GetUserWorkloadsSecret(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2225,9 +2455,6 @@ func (c *environmentsRESTClient) GetUserWorkloadsSecret(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/GetUserWorkloadsSecret")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/environments/*/userWorkloadsSecrets/*}")
@@ -2283,6 +2510,11 @@ func (c *environmentsRESTClient) ListUserWorkloadsSecrets(ctx context.Context, r
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/userWorkloadsSecrets", req.GetParent())
@@ -2360,6 +2592,11 @@ func (c *environmentsRESTClient) UpdateUserWorkloadsSecret(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetUserWorkloadsSecret().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetUserWorkloadsSecret().GetName())
 
 	params := url.Values{}
@@ -2417,6 +2654,11 @@ func (c *environmentsRESTClient) DeleteUserWorkloadsSecret(ctx context.Context, 
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2430,9 +2672,6 @@ func (c *environmentsRESTClient) DeleteUserWorkloadsSecret(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/DeleteUserWorkloadsSecret")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/environments/*/userWorkloadsSecrets/*}")
@@ -2469,6 +2708,11 @@ func (c *environmentsRESTClient) CreateUserWorkloadsConfigMap(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v/userWorkloadsConfigMaps", req.GetParent())
 
 	params := url.Values{}
@@ -2482,9 +2726,6 @@ func (c *environmentsRESTClient) CreateUserWorkloadsConfigMap(ctx context.Contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/CreateUserWorkloadsConfigMap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/environments/*}/userWorkloadsConfigMaps")
@@ -2529,6 +2770,11 @@ func (c *environmentsRESTClient) GetUserWorkloadsConfigMap(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2542,9 +2788,6 @@ func (c *environmentsRESTClient) GetUserWorkloadsConfigMap(ctx context.Context, 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/GetUserWorkloadsConfigMap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/environments/*/userWorkloadsConfigMaps/*}")
@@ -2600,6 +2843,11 @@ func (c *environmentsRESTClient) ListUserWorkloadsConfigMaps(ctx context.Context
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/userWorkloadsConfigMaps", req.GetParent())
@@ -2677,6 +2925,11 @@ func (c *environmentsRESTClient) UpdateUserWorkloadsConfigMap(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetUserWorkloadsConfigMap().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetUserWorkloadsConfigMap().GetName())
 
 	params := url.Values{}
@@ -2734,6 +2987,11 @@ func (c *environmentsRESTClient) DeleteUserWorkloadsConfigMap(ctx context.Contex
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2747,9 +3005,6 @@ func (c *environmentsRESTClient) DeleteUserWorkloadsConfigMap(ctx context.Contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/DeleteUserWorkloadsConfigMap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/environments/*/userWorkloadsConfigMaps/*}")
@@ -2783,6 +3038,11 @@ func (c *environmentsRESTClient) SaveSnapshot(ctx context.Context, req *servicep
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:saveSnapshot", req.GetEnvironment())
@@ -2830,8 +3090,12 @@ func (c *environmentsRESTClient) SaveSnapshot(ctx context.Context, req *servicep
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.SaveSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &SaveSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2849,6 +3113,11 @@ func (c *environmentsRESTClient) LoadSnapshot(ctx context.Context, req *servicep
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:loadSnapshot", req.GetEnvironment())
@@ -2896,8 +3165,12 @@ func (c *environmentsRESTClient) LoadSnapshot(ctx context.Context, req *servicep
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.LoadSnapshotOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &LoadSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2912,6 +3185,11 @@ func (c *environmentsRESTClient) DatabaseFailover(ctx context.Context, req *serv
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:databaseFailover", req.GetEnvironment())
@@ -2959,8 +3237,12 @@ func (c *environmentsRESTClient) DatabaseFailover(ctx context.Context, req *serv
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*service.DatabaseFailoverOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DatabaseFailoverOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2969,6 +3251,11 @@ func (c *environmentsRESTClient) DatabaseFailover(ctx context.Context, req *serv
 func (c *environmentsRESTClient) FetchDatabaseProperties(ctx context.Context, req *servicepb.FetchDatabasePropertiesRequest, opts ...gax.CallOption) (*servicepb.FetchDatabasePropertiesResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetEnvironment(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchDatabaseProperties", req.GetEnvironment())
@@ -2984,9 +3271,6 @@ func (c *environmentsRESTClient) FetchDatabaseProperties(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//composer.googleapis.com/%v", req.GetEnvironment()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/FetchDatabaseProperties")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{environment=projects/*/locations/*/environments/*}:fetchDatabaseProperties")
@@ -3028,6 +3312,11 @@ func (c *environmentsRESTClient) DeleteOperation(ctx context.Context, req *longr
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3065,6 +3354,11 @@ func (c *environmentsRESTClient) DeleteOperation(ctx context.Context, req *longr
 func (c *environmentsRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -3132,6 +3426,11 @@ func (c *environmentsRESTClient) ListOperations(ctx context.Context, req *longru
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v/operations", req.GetName())
@@ -3203,7 +3502,7 @@ func (c *environmentsRESTClient) ListOperations(ctx context.Context, req *longru
 // The name must be that of a previously created CheckUpgradeOperation, possibly from a different process.
 func (c *environmentsGRPCClient) CheckUpgradeOperation(name string) *CheckUpgradeOperation {
 	return &CheckUpgradeOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.CheckUpgradeOperation"),
 	}
 }
 
@@ -3212,7 +3511,7 @@ func (c *environmentsGRPCClient) CheckUpgradeOperation(name string) *CheckUpgrad
 func (c *environmentsRESTClient) CheckUpgradeOperation(name string) *CheckUpgradeOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CheckUpgradeOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.CheckUpgradeOperation"),
 		pollPath: override,
 	}
 }
@@ -3221,7 +3520,7 @@ func (c *environmentsRESTClient) CheckUpgradeOperation(name string) *CheckUpgrad
 // The name must be that of a previously created CreateEnvironmentOperation, possibly from a different process.
 func (c *environmentsGRPCClient) CreateEnvironmentOperation(name string) *CreateEnvironmentOperation {
 	return &CreateEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.CreateEnvironmentOperation"),
 	}
 }
 
@@ -3230,7 +3529,7 @@ func (c *environmentsGRPCClient) CreateEnvironmentOperation(name string) *Create
 func (c *environmentsRESTClient) CreateEnvironmentOperation(name string) *CreateEnvironmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.CreateEnvironmentOperation"),
 		pollPath: override,
 	}
 }
@@ -3239,7 +3538,7 @@ func (c *environmentsRESTClient) CreateEnvironmentOperation(name string) *Create
 // The name must be that of a previously created DatabaseFailoverOperation, possibly from a different process.
 func (c *environmentsGRPCClient) DatabaseFailoverOperation(name string) *DatabaseFailoverOperation {
 	return &DatabaseFailoverOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.DatabaseFailoverOperation"),
 	}
 }
 
@@ -3248,7 +3547,7 @@ func (c *environmentsGRPCClient) DatabaseFailoverOperation(name string) *Databas
 func (c *environmentsRESTClient) DatabaseFailoverOperation(name string) *DatabaseFailoverOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DatabaseFailoverOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.DatabaseFailoverOperation"),
 		pollPath: override,
 	}
 }
@@ -3257,7 +3556,7 @@ func (c *environmentsRESTClient) DatabaseFailoverOperation(name string) *Databas
 // The name must be that of a previously created DeleteEnvironmentOperation, possibly from a different process.
 func (c *environmentsGRPCClient) DeleteEnvironmentOperation(name string) *DeleteEnvironmentOperation {
 	return &DeleteEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.DeleteEnvironmentOperation"),
 	}
 }
 
@@ -3266,7 +3565,7 @@ func (c *environmentsGRPCClient) DeleteEnvironmentOperation(name string) *Delete
 func (c *environmentsRESTClient) DeleteEnvironmentOperation(name string) *DeleteEnvironmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.DeleteEnvironmentOperation"),
 		pollPath: override,
 	}
 }
@@ -3275,7 +3574,7 @@ func (c *environmentsRESTClient) DeleteEnvironmentOperation(name string) *Delete
 // The name must be that of a previously created LoadSnapshotOperation, possibly from a different process.
 func (c *environmentsGRPCClient) LoadSnapshotOperation(name string) *LoadSnapshotOperation {
 	return &LoadSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.LoadSnapshotOperation"),
 	}
 }
 
@@ -3284,7 +3583,7 @@ func (c *environmentsGRPCClient) LoadSnapshotOperation(name string) *LoadSnapsho
 func (c *environmentsRESTClient) LoadSnapshotOperation(name string) *LoadSnapshotOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &LoadSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.LoadSnapshotOperation"),
 		pollPath: override,
 	}
 }
@@ -3293,7 +3592,7 @@ func (c *environmentsRESTClient) LoadSnapshotOperation(name string) *LoadSnapsho
 // The name must be that of a previously created SaveSnapshotOperation, possibly from a different process.
 func (c *environmentsGRPCClient) SaveSnapshotOperation(name string) *SaveSnapshotOperation {
 	return &SaveSnapshotOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.SaveSnapshotOperation"),
 	}
 }
 
@@ -3302,7 +3601,7 @@ func (c *environmentsGRPCClient) SaveSnapshotOperation(name string) *SaveSnapsho
 func (c *environmentsRESTClient) SaveSnapshotOperation(name string) *SaveSnapshotOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &SaveSnapshotOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.SaveSnapshotOperation"),
 		pollPath: override,
 	}
 }
@@ -3311,7 +3610,7 @@ func (c *environmentsRESTClient) SaveSnapshotOperation(name string) *SaveSnapsho
 // The name must be that of a previously created UpdateEnvironmentOperation, possibly from a different process.
 func (c *environmentsGRPCClient) UpdateEnvironmentOperation(name string) *UpdateEnvironmentOperation {
 	return &UpdateEnvironmentOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.UpdateEnvironmentOperation"),
 	}
 }
 
@@ -3320,7 +3619,7 @@ func (c *environmentsGRPCClient) UpdateEnvironmentOperation(name string) *Update
 func (c *environmentsRESTClient) UpdateEnvironmentOperation(name string) *UpdateEnvironmentOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateEnvironmentOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*service.UpdateEnvironmentOperation"),
 		pollPath: override,
 	}
 }

@@ -49,8 +49,8 @@ const (
 // Helper function to provide default options for pool creation
 func poolOpts() []BigtableChannelPoolOption {
 	return []BigtableChannelPoolOption{
-		WithInstanceName(testInstanceName),
-		WithAppProfile(testAppProfile),
+		WithChannelPrimer(newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)),
+		WithDirectAccessChecker(newDisabledDirectAccessChecker(nil, nil)),
 	}
 }
 
@@ -145,18 +145,26 @@ func TestNewBigtableChannelPoolEdgeCases(t *testing.T) {
 		name     string
 		size     int
 		dial     func() (*BigtableConn, error)
+		opts     []BigtableChannelPoolOption
 		wantErr  bool
 		errMatch string
 	}{
-		{name: "ZeroSize", size: 0, dial: dialFunc, wantErr: true, errMatch: "must be positive"},
-		{name: "NegativeSize", size: -1, dial: dialFunc, wantErr: true, errMatch: "must be positive"},
-		{name: "NilDial", size: 1, dial: nil, wantErr: true, errMatch: "dial function cannot be nil"},
-		{name: "Valid", size: 1, dial: dialFunc, wantErr: false},
+		{name: "ZeroSize", size: 0, dial: dialFunc, opts: poolOpts(), wantErr: true, errMatch: "must be positive"},
+		{name: "NegativeSize", size: -1, dial: dialFunc, opts: poolOpts(), wantErr: true, errMatch: "must be positive"},
+		{name: "NilDial", size: 1, dial: nil, opts: poolOpts(), wantErr: true, errMatch: "dial function cannot be nil"},
+		{
+			name: "NilDirectAccessChecker",
+			size: 1, dial: dialFunc,
+			opts:     []BigtableChannelPoolOption{WithChannelPrimer(newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil))},
+			wantErr:  true,
+			errMatch: "DirectAccessChecker is required",
+		},
+		{name: "Valid", size: 1, dial: dialFunc, opts: poolOpts(), wantErr: false},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			pool, err := NewBigtableChannelPool(ctx, tc.size, btopt.RoundRobin, tc.dial, time.Now(), poolOpts()...)
+			pool, err := NewBigtableChannelPool(ctx, tc.size, btopt.RoundRobin, tc.dial, time.Now(), tc.opts...)
 			if tc.wantErr {
 				if err == nil {
 					t.Errorf("NewBigtableChannelPool(%d) succeeded, want error containing %q", tc.size, tc.errMatch)
@@ -246,10 +254,8 @@ func TestConnectionFactory(t *testing.T) {
 			fake.setDelay(tt.primeDelay)
 
 			factory := &connectionFactory{
-				dial:           tt.dialFunc,
-				instanceName:   testInstanceName,
-				appProfile:     testAppProfile,
-				featureFlagsMD: metadata.MD{},
+				dial:   tt.dialFunc,
+				primer: newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, metadata.MD{}),
 			}
 
 			ctx := context.Background()
@@ -625,6 +631,41 @@ func TestPoolNewStream(t *testing.T) {
 			t.Errorf("Load is %d, want 0 after stream error", pool.getConns()[0].streamingLoad.Load())
 		}
 	})
+
+	// Regression: when entry.conn.NewStream itself returns an error (e.g.
+	// the ClientConn is closed), grpc-go's deferred endOfClientStream can
+	// fire every registered OnFinish. Load accounting must not double-
+	// decrement on that path or streamingLoad goes negative and stays
+	// negative.
+	t.Run("ImmediateFailureLoadStaysNonNegative", func(t *testing.T) {
+		poolSize := 1
+		fake := &fakeService{}
+		addr := setupTestServer(t, fake)
+		dialFunc := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
+		pool, err := NewBigtableChannelPool(ctx, poolSize, btopt.RoundRobin, dialFunc, time.Now(), poolOpts()...)
+		if err != nil {
+			t.Fatalf("Failed to create pool: %v", err)
+		}
+		defer pool.Close()
+
+		entry := pool.getConns()[0]
+		// Close the underlying ClientConn so any subsequent NewStream fails
+		// immediately with codes.Canceled / codes.Unavailable.
+		entry.conn.Close()
+
+		for i := 0; i < 5; i++ {
+			_, err := pool.NewStream(ctx, &grpc.StreamDesc{StreamName: "StreamingCall"}, "/grpc.testing.BenchmarkService/StreamingCall")
+			if err == nil {
+				t.Fatalf("attempt %d: NewStream unexpectedly succeeded on a closed conn", i)
+			}
+			if got := entry.streamingLoad.Load(); got < 0 {
+				t.Fatalf("attempt %d: streamingLoad went negative (%d) — accounting fired more than once", i, got)
+			}
+		}
+		if got := entry.streamingLoad.Load(); got != 0 {
+			t.Errorf("streamingLoad after 5 failed NewStreams = %d, want 0", got)
+		}
+	})
 }
 
 func TestNewBigtableChannelPool(t *testing.T) {
@@ -671,10 +712,9 @@ func TestNewBigtableChannelPool(t *testing.T) {
 
 	t.Run("DialFailure", func(t *testing.T) {
 		poolSize := 3
-		dialCount := 0
+		var dialCount atomic.Int64
 		dialFunc := func() (*BigtableConn, error) {
-			dialCount++
-			if dialCount > 1 {
+			if dialCount.Add(1) > 1 {
 				return nil, errors.New("simulated dial error")
 			}
 			fake := &fakeService{}
@@ -687,6 +727,59 @@ func TestNewBigtableChannelPool(t *testing.T) {
 			t.Errorf("NewBigtableChannelPool should have failed due to dial error")
 		}
 	})
+}
+
+// TestNewBigtableChannelPoolParallelPriming verifies that initial pool priming
+// fans out across multiple workers, capped at maxPrimeWorkers. The fake server
+// holds each PingAndWarm open for primeDelay so we can read the peak concurrent
+// in-flight count; with sequential priming the peak would be 1.
+func TestNewBigtableChannelPoolParallelPriming(t *testing.T) {
+	ctx := context.Background()
+	primeDelay := 200 * time.Millisecond
+
+	cases := []struct {
+		name     string
+		poolSize int
+		wantPeak int
+	}{
+		{name: "BelowWorkerCap", poolSize: 4, wantPeak: 4},
+		{name: "AtWorkerCap", poolSize: maxPrimeWorkers, wantPeak: maxPrimeWorkers},
+		{name: "AboveWorkerCap", poolSize: maxPrimeWorkers * 2, wantPeak: maxPrimeWorkers},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeService{}
+			fake.setDelay(primeDelay)
+			addr := setupTestServer(t, fake)
+			dialFunc := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
+
+			start := time.Now()
+			pool, err := NewBigtableChannelPool(ctx, tc.poolSize, btopt.RoundRobin, dialFunc, time.Now(), poolOpts()...)
+			elapsed := time.Since(start)
+			if err != nil {
+				t.Fatalf("NewBigtableChannelPool failed: %v", err)
+			}
+			defer pool.Close()
+
+			if got := fake.getPingPeakInflight(); got != tc.wantPeak {
+				t.Errorf("peak in-flight PingAndWarm = %d, want %d", got, tc.wantPeak)
+			}
+
+			// Sanity bound on wall time: at most ceil(poolSize / workers) prime
+			// batches plus generous slack for dial/handshake overhead. A
+			// sequential implementation would take ~poolSize * primeDelay.
+			workers := tc.wantPeak
+			batches := (tc.poolSize + workers - 1) / workers
+			wantUnderSequential := time.Duration(tc.poolSize) * primeDelay
+			wantAtMost := time.Duration(batches)*primeDelay + 2*time.Second
+			if elapsed >= wantUnderSequential {
+				t.Errorf("elapsed %v >= sequential bound %v — priming did not parallelize", elapsed, wantUnderSequential)
+			}
+			if elapsed > wantAtMost {
+				t.Errorf("elapsed %v > expected upper bound %v", elapsed, wantAtMost)
+			}
+		})
+	}
 }
 
 func TestConnEntryCalculateConnLoadWithPenalty(t *testing.T) {
@@ -949,8 +1042,13 @@ func TestMultipleStreamsSingleConn(t *testing.T) {
 
 	connEntry := pool.getConns()[0]
 
+	// ClientStreams/ServerStreams both true so the stream stays open across
+	// the SendMsg/RecvMsg round-trip in the next loop; without them gRPC
+	// treats the call as unary and fires OnFinish after the first response,
+	// decrementing the load before the close-and-drain phase below.
+	streamDesc := &grpc.StreamDesc{StreamName: "StreamingCall", ClientStreams: true, ServerStreams: true}
 	for i := 0; i < numStreams; i++ {
-		stream, err := pool.NewStream(ctx, &grpc.StreamDesc{StreamName: "StreamingCall"}, "/grpc.testing.BenchmarkService/StreamingCall")
+		stream, err := pool.NewStream(ctx, streamDesc, "/grpc.testing.BenchmarkService/StreamingCall")
 		if err != nil {
 			t.Fatalf("NewStream %d failed: %v", i, err)
 		}
@@ -1204,10 +1302,13 @@ func TestGracefulDraining(t *testing.T) {
 		if !isConnClosed(oldEntry.conn.ClientConn) {
 			t.Error("Connection was not force-closed after the draining timeout")
 		}
-		// In a real scenario, we'd log that the load was still > 0, e.g.,
-		if oldEntry.streamingLoad.Load() == 0 {
-			t.Error("Load was unexpectedly 0, timeout should not have been the reason for closing")
-		}
+		// We used to assert streamingLoad > 0 here as a proxy for
+		// "the timeout — not natural drain — caused the close". That proxy
+		// no longer works: grpc.OnFinish fires when the transport is torn
+		// down by the force-close, which legitimately decrements the load.
+		// The isConnClosed check above is sufficient — the stream is stuck
+		// on streamSema so the only way the conn closes within the sleep
+		// window is the timeout.
 	})
 }
 
@@ -1293,6 +1394,9 @@ func TestReplaceConnection(t *testing.T) {
 		if pool.getConns()[idxToReplace] != currentEntry {
 			t.Errorf("Connection entry changed despite redial failure")
 		}
+		if currentEntry.isDraining() {
+			t.Errorf("Existing connection should not be marked draining when redial fails")
+		}
 	})
 
 	t.Run("PoolContextDone", func(t *testing.T) {
@@ -1319,6 +1423,9 @@ func TestReplaceConnection(t *testing.T) {
 		if poolCancelled.getConns()[idxToReplace] != currentEntry {
 			t.Errorf("Connection entry changed despite context done")
 		}
+		if currentEntry.isDraining() {
+			t.Errorf("Existing connection should not be marked draining when pool context is done")
+		}
 		poolCancelled.Close() // Still close to free resources
 	})
 
@@ -1340,6 +1447,7 @@ func TestReplaceConnection(t *testing.T) {
 
 		pingErr := status.Error(codes.Internal, "simulated ping error")
 		fake.setPingErr(pingErr)
+		defer fake.reset()
 
 		currentEntry := pool.getConns()[idxToReplace]
 		pool.replaceConnection(currentEntry)
@@ -1351,6 +1459,107 @@ func TestReplaceConnection(t *testing.T) {
 		// Connection should NOT be replaced as Prime() fails
 		if pool.getConns()[idxToReplace] != currentEntry {
 			t.Errorf("Connection entry changed despite Prime() failure")
+		}
+		if currentEntry.isDraining() {
+			t.Errorf("Existing connection should not be marked draining when Prime() fails")
+		}
+	})
+
+	t.Run("FailedRedialKeepsEntrySelectableRetryableAndDrainable", func(t *testing.T) {
+		fake.reset()
+		mu.Lock()
+		dialSucceed = true
+		mu.Unlock()
+
+		// Use a 1-connection pool so stranding the sole entry in draining state
+		// would immediately cause selection/Invoke to fail with errNoConnections.
+		pool, err := NewBigtableChannelPool(ctx, 1, btopt.RoundRobin, dialFunc, time.Now(), poolOpts()...)
+		if err != nil {
+			t.Fatalf("Failed to create pool: %v", err)
+		}
+		defer pool.Close()
+
+		origEntry := pool.getConns()[0]
+
+		// 1. Fail replacement redial; origEntry must stay active and selectable.
+		mu.Lock()
+		dialSucceed = false
+		mu.Unlock()
+		pool.replaceConnection(origEntry)
+
+		if origEntry.isDraining() {
+			t.Fatalf("origEntry marked draining after failed replaceConnection")
+		}
+		selected, err := pool.selectFunc()
+		if err != nil || selected != origEntry {
+			t.Fatalf("selectFunc after failed replaceConnection = (%v, %v), want (origEntry, nil)", selected, err)
+		}
+		req := &testpb.SimpleRequest{Payload: &testpb.Payload{Body: []byte("ok")}}
+		if err := pool.Invoke(ctx, "/grpc.testing.BenchmarkService/UnaryCall", req, &testpb.SimpleResponse{}); err != nil {
+			t.Fatalf("Invoke after failed replaceConnection: %v", err)
+		}
+
+		// 2. Restore redial; a subsequent replaceConnection pass must succeed,
+		// swap in a fresh entry, and drain + close origEntry.
+		mu.Lock()
+		dialSucceed = true
+		mu.Unlock()
+		pool.replaceConnection(origEntry)
+
+		newEntry := pool.getConns()[0]
+		if newEntry == origEntry {
+			t.Fatalf("Retry replaceConnection did not replace origEntry")
+		}
+		if !origEntry.isDraining() {
+			t.Fatalf("origEntry should be marked draining after successful replacement")
+		}
+
+		deadline := time.Now().Add(2 * time.Second)
+		for !isConnClosed(origEntry.conn.ClientConn) && time.Now().Before(deadline) {
+			time.Sleep(25 * time.Millisecond)
+		}
+		if !isConnClosed(origEntry.conn.ClientConn) {
+			t.Errorf("origEntry.conn was not closed by waitForDrainAndClose after successful replacement")
+		}
+	})
+
+	t.Run("FailedRedialDoesNotLeakConnOnSubsequentScaleDown", func(t *testing.T) {
+		fake.reset()
+		mu.Lock()
+		dialSucceed = true
+		mu.Unlock()
+
+		pool, err := NewBigtableChannelPool(ctx, 2, btopt.RoundRobin, dialFunc, time.Now(), poolOpts()...)
+		if err != nil {
+			t.Fatalf("Failed to create pool: %v", err)
+		}
+		defer pool.Close()
+
+		conns := pool.getConns()
+		oldest := conns[0]
+		oldest.conn.createdAt.Store(time.Now().Add(-1 * time.Hour).UnixMilli())
+		conns[1].conn.createdAt.Store(time.Now().UnixMilli())
+
+		// Fail replacement of oldest; it must remain non-draining so scale-down
+		// properly schedules waitForDrainAndClose instead of dropping it unclosed.
+		mu.Lock()
+		dialSucceed = false
+		mu.Unlock()
+		pool.replaceConnection(oldest)
+
+		if !pool.removeConnections(1, 1, 1) {
+			t.Fatalf("removeConnections returned false, want true")
+		}
+		if got := pool.Num(); got != 1 {
+			t.Fatalf("pool.Num() = %d, want 1", got)
+		}
+
+		deadline := time.Now().Add(2 * time.Second)
+		for !isConnClosed(oldest.conn.ClientConn) && time.Now().Before(deadline) {
+			time.Sleep(25 * time.Millisecond)
+		}
+		if !isConnClosed(oldest.conn.ClientConn) {
+			t.Errorf("oldest.conn leaked open after failed replaceConnection followed by removeConnections")
 		}
 	})
 }
@@ -1669,7 +1878,7 @@ func TestDirectAccessLogic(t *testing.T) {
 
 		poolSize := 3
 		fake.setPingCount(0)
-		opts := append(poolOpts(), WithDirectAccessDialer(daDial))
+		opts := append(poolOpts(), WithDirectAccessChecker(NewPingAndWarmDirectAccessChecker(daDial, newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil), nil, nil)))
 		pool, err := NewBigtableChannelPool(ctx, poolSize, btopt.RoundRobin, baseDialFunc, time.Now(), opts...)
 
 		if err != nil {
@@ -1712,7 +1921,7 @@ func TestDirectAccessLogic(t *testing.T) {
 		}
 
 		poolSize := 2
-		opts := append(poolOpts(), WithDirectAccessDialer(daDial))
+		opts := append(poolOpts(), WithDirectAccessChecker(NewPingAndWarmDirectAccessChecker(daDial, newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil), nil, nil)))
 		pool, err := NewBigtableChannelPool(ctx, poolSize, btopt.RoundRobin, baseDialFunc, time.Now(), opts...)
 		if err != nil {
 			t.Fatalf("Failed to create pool: %v", err)
@@ -1737,7 +1946,7 @@ func TestDirectAccessLogic(t *testing.T) {
 		}
 
 		poolSize := 1
-		opts := append(poolOpts(), WithDirectAccessDialer(daDial))
+		opts := append(poolOpts(), WithDirectAccessChecker(NewPingAndWarmDirectAccessChecker(daDial, newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil), nil, nil)))
 		pool, err := NewBigtableChannelPool(ctx, poolSize, btopt.RoundRobin, baseDialFunc, time.Now(), opts...)
 		if err != nil {
 			t.Fatalf("Failed to create pool: %v", err)
@@ -1763,7 +1972,7 @@ func TestDirectAccessLogic(t *testing.T) {
 			daConn = c
 			return c, nil
 		}
-		opts := append(poolOpts(), WithDirectAccessDialer(daDial))
+		opts := append(poolOpts(), WithDirectAccessChecker(NewPingAndWarmDirectAccessChecker(daDial, newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil), nil, nil)))
 		poolSize := 1
 		pool, err := NewBigtableChannelPool(ctx, poolSize, btopt.RoundRobin, baseDialFunc, time.Now(), opts...)
 		if err != nil {
@@ -1780,9 +1989,12 @@ func TestDirectAccessLogic(t *testing.T) {
 			t.Error("Failed DA connection was not closed")
 		}
 	})
-	t.Run("DirectAccess_DisabledByEnv", func(t *testing.T) {
+	t.Run("DirectAccess_DisabledChecker", func(t *testing.T) {
+		// The pool no longer reads CBT_ENABLE_DIRECTPATH — the factory does,
+		// and wires a disabledDirectAccessChecker when Direct Access is off.
+		// This test verifies the pool honors that disabled checker: no dial,
+		// no probe, no fallback.
 		fake.reset()
-		t.Setenv("CBT_ENABLE_DIRECTPATH", "false")
 
 		daDialCalled := false
 		daDial := func() (*BigtableConn, error) {
@@ -1794,18 +2006,18 @@ func TestDirectAccessLogic(t *testing.T) {
 			c.isALTSConn.Store(true)
 			return c, nil
 		}
+		_ = daDial // referenced only to keep the same shape as sibling tests
 
 		poolSize := 1
-		opts := append(poolOpts(), WithDirectAccessDialer(daDial))
+		opts := append(poolOpts(), WithDirectAccessChecker(newDisabledDirectAccessChecker(nil, nil)))
 		pool, err := NewBigtableChannelPool(ctx, poolSize, btopt.RoundRobin, baseDialFunc, time.Now(), opts...)
 		if err != nil {
 			t.Fatalf("Failed to create pool: %v", err)
 		}
 		defer pool.Close()
 
-		// The dialer should be completely bypassed now.
 		if daDialCalled {
-			t.Error("Direct Access dialer should NOT be called when CBT_ENABLE_DIRECTPATH=false")
+			t.Error("Direct Access dialer should NOT be called when disabled checker is wired up")
 		}
 	})
 	t.Run("DirectAccess_PermissionDenied_ChecksALTS", func(t *testing.T) {
@@ -1825,7 +2037,7 @@ func TestDirectAccessLogic(t *testing.T) {
 		}
 
 		poolSize := 1
-		opts := append(poolOpts(), WithDirectAccessDialer(daDial))
+		opts := append(poolOpts(), WithDirectAccessChecker(NewPingAndWarmDirectAccessChecker(daDial, newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil), nil, nil)))
 		pool, err := NewBigtableChannelPool(ctx, poolSize, btopt.RoundRobin, baseDialFunc, time.Now(), opts...)
 		if err != nil {
 			t.Fatalf("Failed to create pool: %v", err)

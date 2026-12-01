@@ -32,6 +32,7 @@ import (
 	storagetransferpb "cloud.google.com/go/storagetransfer/apiv1/storagetransferpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -511,7 +512,7 @@ type Client struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *Client) Close() error {
 	return c.internalClient.Close()
@@ -758,6 +759,65 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "storagetransfer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/storagetransfer/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "storagetransfer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetGoogleServiceAccount = append(client.CallOptions.GetGoogleServiceAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTransferJob = append(client.CallOptions.CreateTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTransferJob = append(client.CallOptions.UpdateTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTransferJob = append(client.CallOptions.GetTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferJobs = append(client.CallOptions.ListTransferJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseTransferOperation = append(client.CallOptions.PauseTransferOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeTransferOperation = append(client.CallOptions.ResumeTransferOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.RunTransferJob = append(client.CallOptions.RunTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTransferJob = append(client.CallOptions.DeleteTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAgentPool = append(client.CallOptions.CreateAgentPool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAgentPool = append(client.CallOptions.UpdateAgentPool, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAgentPool = append(client.CallOptions.GetAgentPool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAgentPools = append(client.CallOptions.ListAgentPools, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAgentPool = append(client.CallOptions.DeleteAgentPool, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "storagetransfer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/storagetransfer/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "storagetransfer.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.GetGoogleServiceAccount = append(client.CallOptions.GetGoogleServiceAccount, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTransferJob = append(client.CallOptions.CreateTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTransferJob = append(client.CallOptions.UpdateTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetTransferJob = append(client.CallOptions.GetTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferJobs = append(client.CallOptions.ListTransferJobs, gax.WithClientLogging(logging))
+		client.CallOptions.PauseTransferOperation = append(client.CallOptions.PauseTransferOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeTransferOperation = append(client.CallOptions.ResumeTransferOperation, gax.WithClientLogging(logging))
+		client.CallOptions.RunTransferJob = append(client.CallOptions.RunTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTransferJob = append(client.CallOptions.DeleteTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAgentPool = append(client.CallOptions.CreateAgentPool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAgentPool = append(client.CallOptions.UpdateAgentPool, gax.WithClientLogging(logging))
+		client.CallOptions.GetAgentPool = append(client.CallOptions.GetAgentPool, gax.WithClientLogging(logging))
+		client.CallOptions.ListAgentPools = append(client.CallOptions.ListAgentPools, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAgentPool = append(client.CallOptions.DeleteAgentPool, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -794,7 +854,7 @@ func (c *gRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *gRPCClient) Close() error {
 	return c.connPool.Close()
@@ -883,6 +943,65 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "storagetransfer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/storagetransfer/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "storagetransfer.googleapis.com",
+			}),
+		)
+
+		callOpts.GetGoogleServiceAccount = append(callOpts.GetGoogleServiceAccount, gax.WithClientTracing(tracing))
+		callOpts.CreateTransferJob = append(callOpts.CreateTransferJob, gax.WithClientTracing(tracing))
+		callOpts.UpdateTransferJob = append(callOpts.UpdateTransferJob, gax.WithClientTracing(tracing))
+		callOpts.GetTransferJob = append(callOpts.GetTransferJob, gax.WithClientTracing(tracing))
+		callOpts.ListTransferJobs = append(callOpts.ListTransferJobs, gax.WithClientTracing(tracing))
+		callOpts.PauseTransferOperation = append(callOpts.PauseTransferOperation, gax.WithClientTracing(tracing))
+		callOpts.ResumeTransferOperation = append(callOpts.ResumeTransferOperation, gax.WithClientTracing(tracing))
+		callOpts.RunTransferJob = append(callOpts.RunTransferJob, gax.WithClientTracing(tracing))
+		callOpts.DeleteTransferJob = append(callOpts.DeleteTransferJob, gax.WithClientTracing(tracing))
+		callOpts.CreateAgentPool = append(callOpts.CreateAgentPool, gax.WithClientTracing(tracing))
+		callOpts.UpdateAgentPool = append(callOpts.UpdateAgentPool, gax.WithClientTracing(tracing))
+		callOpts.GetAgentPool = append(callOpts.GetAgentPool, gax.WithClientTracing(tracing))
+		callOpts.ListAgentPools = append(callOpts.ListAgentPools, gax.WithClientTracing(tracing))
+		callOpts.DeleteAgentPool = append(callOpts.DeleteAgentPool, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "storagetransfer",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/storagetransfer/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "storagetransfer.googleapis.com",
+			}),
+		)
+
+		callOpts.GetGoogleServiceAccount = append(callOpts.GetGoogleServiceAccount, gax.WithClientLogging(logging))
+		callOpts.CreateTransferJob = append(callOpts.CreateTransferJob, gax.WithClientLogging(logging))
+		callOpts.UpdateTransferJob = append(callOpts.UpdateTransferJob, gax.WithClientLogging(logging))
+		callOpts.GetTransferJob = append(callOpts.GetTransferJob, gax.WithClientLogging(logging))
+		callOpts.ListTransferJobs = append(callOpts.ListTransferJobs, gax.WithClientLogging(logging))
+		callOpts.PauseTransferOperation = append(callOpts.PauseTransferOperation, gax.WithClientLogging(logging))
+		callOpts.ResumeTransferOperation = append(callOpts.ResumeTransferOperation, gax.WithClientLogging(logging))
+		callOpts.RunTransferJob = append(callOpts.RunTransferJob, gax.WithClientLogging(logging))
+		callOpts.DeleteTransferJob = append(callOpts.DeleteTransferJob, gax.WithClientLogging(logging))
+		callOpts.CreateAgentPool = append(callOpts.CreateAgentPool, gax.WithClientLogging(logging))
+		callOpts.UpdateAgentPool = append(callOpts.UpdateAgentPool, gax.WithClientLogging(logging))
+		callOpts.GetAgentPool = append(callOpts.GetAgentPool, gax.WithClientLogging(logging))
+		callOpts.ListAgentPools = append(callOpts.ListAgentPools, gax.WithClientLogging(logging))
+		callOpts.DeleteAgentPool = append(callOpts.DeleteAgentPool, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -920,7 +1039,7 @@ func (c *restClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *restClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -1113,8 +1232,12 @@ func (c *gRPCClient) RunTransferJob(ctx context.Context, req *storagetransferpb.
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*storagetransfer.RunTransferJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RunTransferJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1364,6 +1487,11 @@ func (c *restClient) GetGoogleServiceAccount(ctx context.Context, req *storagetr
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProjectId(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/googleServiceAccounts/%v", req.GetProjectId())
 
 	params := url.Values{}
@@ -1489,6 +1617,11 @@ func (c *restClient) UpdateTransferJob(ctx context.Context, req *storagetransfer
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetJobName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetJobName())
 
 	params := url.Values{}
@@ -1541,6 +1674,11 @@ func (c *restClient) UpdateTransferJob(ctx context.Context, req *storagetransfer
 func (c *restClient) GetTransferJob(ctx context.Context, req *storagetransferpb.GetTransferJobRequest, opts ...gax.CallOption) (*storagetransferpb.TransferJob, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetJobName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetJobName())
@@ -1683,6 +1821,11 @@ func (c *restClient) PauseTransferOperation(ctx context.Context, req *storagetra
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:pause", req.GetName())
 
 	params := url.Values{}
@@ -1726,6 +1869,11 @@ func (c *restClient) ResumeTransferOperation(ctx context.Context, req *storagetr
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:resume", req.GetName())
@@ -1776,6 +1924,11 @@ func (c *restClient) RunTransferJob(ctx context.Context, req *storagetransferpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetJobName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:run", req.GetJobName())
 
 	params := url.Values{}
@@ -1821,8 +1974,12 @@ func (c *restClient) RunTransferJob(ctx context.Context, req *storagetransferpb.
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*storagetransfer.RunTransferJobOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &RunTransferJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1832,6 +1989,11 @@ func (c *restClient) RunTransferJob(ctx context.Context, req *storagetransferpb.
 func (c *restClient) DeleteTransferJob(ctx context.Context, req *storagetransferpb.DeleteTransferJobRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetJobName(),
+	); err != nil {
 		return err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetJobName())
@@ -1879,6 +2041,11 @@ func (c *restClient) CreateAgentPool(ctx context.Context, req *storagetransferpb
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetProjectId(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/projects/%v/agentPools", req.GetProjectId())
@@ -1943,6 +2110,11 @@ func (c *restClient) UpdateAgentPool(ctx context.Context, req *storagetransferpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetAgentPool().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetAgentPool().GetName())
 
 	params := url.Values{}
@@ -2002,6 +2174,11 @@ func (c *restClient) UpdateAgentPool(ctx context.Context, req *storagetransferpb
 func (c *restClient) GetAgentPool(ctx context.Context, req *storagetransferpb.GetAgentPoolRequest, opts ...gax.CallOption) (*storagetransferpb.AgentPool, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2069,6 +2246,11 @@ func (c *restClient) ListAgentPools(ctx context.Context, req *storagetransferpb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetProjectId(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/projects/%v/agentPools", req.GetProjectId())
@@ -2139,6 +2321,11 @@ func (c *restClient) DeleteAgentPool(ctx context.Context, req *storagetransferpb
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2204,6 +2391,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -2241,6 +2433,11 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2309,6 +2506,11 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
@@ -2380,7 +2582,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // The name must be that of a previously created RunTransferJobOperation, possibly from a different process.
 func (c *gRPCClient) RunTransferJobOperation(name string) *RunTransferJobOperation {
 	return &RunTransferJobOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*storagetransfer.RunTransferJobOperation"),
 	}
 }
 
@@ -2389,7 +2591,7 @@ func (c *gRPCClient) RunTransferJobOperation(name string) *RunTransferJobOperati
 func (c *restClient) RunTransferJobOperation(name string) *RunTransferJobOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &RunTransferJobOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*storagetransfer.RunTransferJobOperation"),
 		pollPath: override,
 	}
 }

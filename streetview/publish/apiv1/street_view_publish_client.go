@@ -32,6 +32,7 @@ import (
 	publishpb "cloud.google.com/go/streetview/publish/apiv1/publishpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -307,7 +308,7 @@ type StreetViewPublishClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *StreetViewPublishClient) Close() error {
 	return c.internalClient.Close()
@@ -713,6 +714,59 @@ func NewStreetViewPublishClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "streetviewpublish",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/streetview/publish/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "streetviewpublish.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StartUpload = append(client.CallOptions.StartUpload, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePhoto = append(client.CallOptions.CreatePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhoto = append(client.CallOptions.GetPhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetPhotos = append(client.CallOptions.BatchGetPhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPhotos = append(client.CallOptions.ListPhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePhoto = append(client.CallOptions.UpdatePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdatePhotos = append(client.CallOptions.BatchUpdatePhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePhoto = append(client.CallOptions.DeletePhoto, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeletePhotos = append(client.CallOptions.BatchDeletePhotos, gax.WithClientTracing(tracing))
+		client.CallOptions.StartPhotoSequenceUpload = append(client.CallOptions.StartPhotoSequenceUpload, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePhotoSequence = append(client.CallOptions.CreatePhotoSequence, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhotoSequence = append(client.CallOptions.GetPhotoSequence, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "streetviewpublish",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/streetview/publish/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "streetviewpublish.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.StartUpload = append(client.CallOptions.StartUpload, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePhoto = append(client.CallOptions.CreatePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhoto = append(client.CallOptions.GetPhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetPhotos = append(client.CallOptions.BatchGetPhotos, gax.WithClientLogging(logging))
+		client.CallOptions.ListPhotos = append(client.CallOptions.ListPhotos, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePhoto = append(client.CallOptions.UpdatePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdatePhotos = append(client.CallOptions.BatchUpdatePhotos, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePhoto = append(client.CallOptions.DeletePhoto, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeletePhotos = append(client.CallOptions.BatchDeletePhotos, gax.WithClientLogging(logging))
+		client.CallOptions.StartPhotoSequenceUpload = append(client.CallOptions.StartPhotoSequenceUpload, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePhotoSequence = append(client.CallOptions.CreatePhotoSequence, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhotoSequence = append(client.CallOptions.GetPhotoSequence, gax.WithClientLogging(logging))
+		client.CallOptions.ListPhotoSequences = append(client.CallOptions.ListPhotoSequences, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePhotoSequence = append(client.CallOptions.DeletePhotoSequence, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -749,7 +803,7 @@ func (c *streetViewPublishGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *streetViewPublishGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -833,6 +887,59 @@ func NewStreetViewPublishRESTClient(ctx context.Context, opts ...option.ClientOp
 		callOpts.ListPhotoSequences = append(callOpts.ListPhotoSequences, gax.WithClientMetrics(metrics))
 		callOpts.DeletePhotoSequence = append(callOpts.DeletePhotoSequence, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "streetviewpublish",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/streetview/publish/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "streetviewpublish.googleapis.com",
+			}),
+		)
+
+		callOpts.StartUpload = append(callOpts.StartUpload, gax.WithClientTracing(tracing))
+		callOpts.CreatePhoto = append(callOpts.CreatePhoto, gax.WithClientTracing(tracing))
+		callOpts.GetPhoto = append(callOpts.GetPhoto, gax.WithClientTracing(tracing))
+		callOpts.BatchGetPhotos = append(callOpts.BatchGetPhotos, gax.WithClientTracing(tracing))
+		callOpts.ListPhotos = append(callOpts.ListPhotos, gax.WithClientTracing(tracing))
+		callOpts.UpdatePhoto = append(callOpts.UpdatePhoto, gax.WithClientTracing(tracing))
+		callOpts.BatchUpdatePhotos = append(callOpts.BatchUpdatePhotos, gax.WithClientTracing(tracing))
+		callOpts.DeletePhoto = append(callOpts.DeletePhoto, gax.WithClientTracing(tracing))
+		callOpts.BatchDeletePhotos = append(callOpts.BatchDeletePhotos, gax.WithClientTracing(tracing))
+		callOpts.StartPhotoSequenceUpload = append(callOpts.StartPhotoSequenceUpload, gax.WithClientTracing(tracing))
+		callOpts.CreatePhotoSequence = append(callOpts.CreatePhotoSequence, gax.WithClientTracing(tracing))
+		callOpts.GetPhotoSequence = append(callOpts.GetPhotoSequence, gax.WithClientTracing(tracing))
+		callOpts.ListPhotoSequences = append(callOpts.ListPhotoSequences, gax.WithClientTracing(tracing))
+		callOpts.DeletePhotoSequence = append(callOpts.DeletePhotoSequence, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "streetviewpublish",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/streetview/publish/apiv1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "streetviewpublish.googleapis.com",
+			}),
+		)
+
+		callOpts.StartUpload = append(callOpts.StartUpload, gax.WithClientLogging(logging))
+		callOpts.CreatePhoto = append(callOpts.CreatePhoto, gax.WithClientLogging(logging))
+		callOpts.GetPhoto = append(callOpts.GetPhoto, gax.WithClientLogging(logging))
+		callOpts.BatchGetPhotos = append(callOpts.BatchGetPhotos, gax.WithClientLogging(logging))
+		callOpts.ListPhotos = append(callOpts.ListPhotos, gax.WithClientLogging(logging))
+		callOpts.UpdatePhoto = append(callOpts.UpdatePhoto, gax.WithClientLogging(logging))
+		callOpts.BatchUpdatePhotos = append(callOpts.BatchUpdatePhotos, gax.WithClientLogging(logging))
+		callOpts.DeletePhoto = append(callOpts.DeletePhoto, gax.WithClientLogging(logging))
+		callOpts.BatchDeletePhotos = append(callOpts.BatchDeletePhotos, gax.WithClientLogging(logging))
+		callOpts.StartPhotoSequenceUpload = append(callOpts.StartPhotoSequenceUpload, gax.WithClientLogging(logging))
+		callOpts.CreatePhotoSequence = append(callOpts.CreatePhotoSequence, gax.WithClientLogging(logging))
+		callOpts.GetPhotoSequence = append(callOpts.GetPhotoSequence, gax.WithClientLogging(logging))
+		callOpts.ListPhotoSequences = append(callOpts.ListPhotoSequences, gax.WithClientLogging(logging))
+		callOpts.DeletePhotoSequence = append(callOpts.DeletePhotoSequence, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
@@ -870,7 +977,7 @@ func (c *streetViewPublishRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *streetViewPublishRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -1112,8 +1219,12 @@ func (c *streetViewPublishGRPCClient) CreatePhotoSequence(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*publish.CreatePhotoSequenceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePhotoSequenceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1135,8 +1246,12 @@ func (c *streetViewPublishGRPCClient) GetPhotoSequence(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*publish.GetPhotoSequenceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &GetPhotoSequenceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1377,6 +1492,11 @@ func (c *streetViewPublishRESTClient) CreatePhoto(ctx context.Context, req *publ
 func (c *streetViewPublishRESTClient) GetPhoto(ctx context.Context, req *publishpb.GetPhotoRequest, opts ...gax.CallOption) (*publishpb.Photo, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPhotoId(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/photo/%v", req.GetPhotoId())
@@ -1630,6 +1750,11 @@ func (c *streetViewPublishRESTClient) UpdatePhoto(ctx context.Context, req *publ
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPhoto().GetPhotoId().GetId(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/photo/%v", req.GetPhoto().GetPhotoId().GetId())
 
 	params := url.Values{}
@@ -1786,6 +1911,11 @@ func (c *streetViewPublishRESTClient) BatchUpdatePhotos(ctx context.Context, req
 func (c *streetViewPublishRESTClient) DeletePhoto(ctx context.Context, req *publishpb.DeletePhotoRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetPhotoId(),
+	); err != nil {
 		return err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/photo/%v", req.GetPhotoId())
@@ -2033,8 +2163,12 @@ func (c *streetViewPublishRESTClient) CreatePhotoSequence(ctx context.Context, r
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*publish.CreatePhotoSequenceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreatePhotoSequenceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2067,6 +2201,11 @@ func (c *streetViewPublishRESTClient) CreatePhotoSequence(ctx context.Context, r
 func (c *streetViewPublishRESTClient) GetPhotoSequence(ctx context.Context, req *publishpb.GetPhotoSequenceRequest, opts ...gax.CallOption) (*GetPhotoSequenceOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSequenceId(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1/photoSequence/%v", req.GetSequenceId())
@@ -2120,8 +2259,12 @@ func (c *streetViewPublishRESTClient) GetPhotoSequence(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*publish.GetPhotoSequenceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &GetPhotoSequenceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2226,6 +2369,11 @@ func (c *streetViewPublishRESTClient) DeletePhotoSequence(ctx context.Context, r
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSequenceId(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1/photoSequence/%v", req.GetSequenceId())
 
 	params := url.Values{}
@@ -2263,7 +2411,7 @@ func (c *streetViewPublishRESTClient) DeletePhotoSequence(ctx context.Context, r
 // The name must be that of a previously created CreatePhotoSequenceOperation, possibly from a different process.
 func (c *streetViewPublishGRPCClient) CreatePhotoSequenceOperation(name string) *CreatePhotoSequenceOperation {
 	return &CreatePhotoSequenceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*publish.CreatePhotoSequenceOperation"),
 	}
 }
 
@@ -2272,7 +2420,7 @@ func (c *streetViewPublishGRPCClient) CreatePhotoSequenceOperation(name string) 
 func (c *streetViewPublishRESTClient) CreatePhotoSequenceOperation(name string) *CreatePhotoSequenceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreatePhotoSequenceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*publish.CreatePhotoSequenceOperation"),
 		pollPath: override,
 	}
 }
@@ -2281,7 +2429,7 @@ func (c *streetViewPublishRESTClient) CreatePhotoSequenceOperation(name string) 
 // The name must be that of a previously created GetPhotoSequenceOperation, possibly from a different process.
 func (c *streetViewPublishGRPCClient) GetPhotoSequenceOperation(name string) *GetPhotoSequenceOperation {
 	return &GetPhotoSequenceOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*publish.GetPhotoSequenceOperation"),
 	}
 }
 
@@ -2290,7 +2438,7 @@ func (c *streetViewPublishGRPCClient) GetPhotoSequenceOperation(name string) *Ge
 func (c *streetViewPublishRESTClient) GetPhotoSequenceOperation(name string) *GetPhotoSequenceOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &GetPhotoSequenceOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*publish.GetPhotoSequenceOperation"),
 		pollPath: override,
 	}
 }

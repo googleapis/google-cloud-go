@@ -31,7 +31,6 @@ import (
 	"github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/apierror"
 	"google.golang.org/api/iterator"
-	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
@@ -257,6 +256,23 @@ type ReadOptions struct {
 
 	// ClientContext contains client-owned context information to be passed with the read request.
 	ClientContext *sppb.RequestOptions_ClientContext
+
+	// ExperimentalBorrowRows makes the RowIterator lend its rows to the
+	// application when the client is built with the spanner_vtproto build
+	// tag: the RowIterator reuses the rows and the storage of the strings
+	// decoded from them. A row, and every string decoded from it, is then only
+	// valid until the next call to Next or Stop on the RowIterator, or until
+	// the function passed to Do returns. Use Row.Detach or strings.Clone to
+	// keep data. See the README of this package for what an application must
+	// not do with such rows.
+	// Without the build tag, the option is ignored.
+	//
+	// The option is only used when it is set on a call. It is not inherited
+	// from the defaults in ClientConfig. ReadRowWithOptions and partitioned
+	// reads ignore it and always return rows that stay valid.
+	//
+	// This option is experimental and can change or be removed in any release.
+	ExperimentalBorrowRows bool
 }
 
 // merge combines two ReadOptions that the input parameter will have higher
@@ -272,6 +288,8 @@ func (ro ReadOptions) merge(opts ReadOptions) ReadOptions {
 		OrderBy:             ro.OrderBy,
 		LockHint:            ro.LockHint,
 		ClientContext:       mergeClientContext(ro.ClientContext, opts.ClientContext),
+		// Only the option of the call borrows rows, never a default.
+		ExperimentalBorrowRows: opts.ExperimentalBorrowRows,
 	}
 	if opts.Index != "" {
 		merged.Index = opts.Index
@@ -312,22 +330,16 @@ func (t *txReadOnly) ReadWithOptions(ctx context.Context, table string, keys Key
 	)
 	kset, err := keys.keySetProto()
 	if err != nil {
-		return &RowIterator{
-			meterTracerFactory: t.sm.sc.metricsTracerFactory,
-			err:                err}
+		return &RowIterator{err: err}
 	}
 	if sh, ts, err = t.acquire(ctx); err != nil {
-		return &RowIterator{
-			meterTracerFactory: t.sm.sc.metricsTracerFactory,
-			err:                err}
+		return &RowIterator{err: err}
 	}
 	// Cloud Spanner will return "Session not found" on bad sessions.
 	client := sh.getClient()
 	if client == nil {
 		// Might happen if transaction is closed in the middle of a API call.
-		return &RowIterator{
-			meterTracerFactory: t.sm.sc.metricsTracerFactory,
-			err:                errSessionClosed(sh)}
+		return &RowIterator{err: errSessionClosed(sh)}
 	}
 	index := t.ro.Index
 	limit := t.ro.Limit
@@ -338,7 +350,10 @@ func (t *txReadOnly) ReadWithOptions(ctx context.Context, table string, keys Key
 	orderBy := t.ro.OrderBy
 	lockHint := t.ro.LockHint
 	clientContext := t.ro.ClientContext
+	// Only the option of the call borrows rows, never a default.
+	borrowRows := false
 	if opts != nil {
+		borrowRows = opts.ExperimentalBorrowRows
 		index = opts.Index
 		if opts.Limit > 0 {
 			limit = opts.Limit
@@ -400,6 +415,9 @@ func (t *txReadOnly) ReadWithOptions(ctx context.Context, table string, keys Key
 				}
 				return client, t.updateTxState(err)
 			}
+			if !gfeLatencySinksEnabled(t.ct != nil, t.otConfig) {
+				return client, nil
+			}
 			md, err := client.Header()
 			if getGFELatencyMetricsFlag() && md != nil && t.ct != nil {
 				if err := createContextAndCaptureGFELatencyMetrics(ctx, t.ct, md, "ReadWithOptions"); err != nil {
@@ -421,6 +439,7 @@ func (t *txReadOnly) ReadWithOptions(ctx context.Context, table string, keys Key
 		requestIDHeaderProviderFromSpannerClient(client),
 		retryResourceExhausted,
 		allowRetryResourceExhaustedWithoutDelay,
+		borrowRows,
 	)
 }
 
@@ -502,6 +521,12 @@ func (t *txReadOnly) ReadRow(ctx context.Context, table string, key Key, columns
 //			...
 //	}
 func (t *txReadOnly) ReadRowWithOptions(ctx context.Context, table string, key Key, columns []string, opts *ReadOptions) (*Row, error) {
+	if opts != nil && opts.ExperimentalBorrowRows {
+		// The returned row must stay valid after the iterator stopped.
+		o := *opts
+		o.ExperimentalBorrowRows = false
+		opts = &o
+	}
 	iter := t.ReadWithOptions(ctx, table, key, columns, opts)
 	defer iter.Stop()
 	row, err := iter.Next()
@@ -509,7 +534,7 @@ func (t *txReadOnly) ReadRowWithOptions(ctx context.Context, table string, key K
 	case iterator.Done:
 		return nil, errRowNotFound(table, key)
 	case nil:
-		return row, nil
+		return iter.detach(row), nil
 	default:
 		return nil, err
 	}
@@ -536,6 +561,7 @@ func (t *txReadOnly) ReadRowUsingIndex(ctx context.Context, table string, index 
 	case iterator.Done:
 		return nil, errRowNotFoundByIndex(table, key, index)
 	case nil:
+		row = iter.detach(row)
 		// If more than one row found, return an error.
 		_, err := iter.Next()
 		switch err {
@@ -588,6 +614,23 @@ type QueryOptions struct {
 
 	// ClientContext contains client-owned context information to be passed with the query.
 	ClientContext *sppb.RequestOptions_ClientContext
+
+	// ExperimentalBorrowRows makes the RowIterator of a query lend its rows to
+	// the application when the client is built with the spanner_vtproto build
+	// tag: the RowIterator reuses the rows and the storage of the strings
+	// decoded from them. A row, and every string decoded from it, is then only
+	// valid until the next call to Next or Stop on the RowIterator, or until
+	// the function passed to Do returns. Use Row.Detach or strings.Clone to
+	// keep data. See the README of this package for what an application must
+	// not do with such rows.
+	// Without the build tag, the option is ignored.
+	//
+	// The option is only used when it is set on a call. It is not inherited
+	// from the defaults in ClientConfig. Partitioned queries ignore it and
+	// always return rows that stay valid.
+	//
+	// This option is experimental and can change or be removed in any release.
+	ExperimentalBorrowRows bool
 }
 
 // merge combines two QueryOptions that the input parameter will have higher
@@ -603,6 +646,8 @@ func (qo QueryOptions) merge(opts QueryOptions) QueryOptions {
 		ExcludeTxnFromChangeStreams: qo.ExcludeTxnFromChangeStreams || opts.ExcludeTxnFromChangeStreams,
 		LastStatement:               qo.LastStatement || opts.LastStatement,
 		ClientContext:               mergeClientContext(qo.ClientContext, opts.ClientContext),
+		// Only the option of the call borrows rows, never a default.
+		ExperimentalBorrowRows: opts.ExperimentalBorrowRows,
 	}
 	if opts.Mode != nil {
 		merged.Mode = opts.Mode
@@ -719,10 +764,7 @@ func (t *txReadOnly) query(ctx context.Context, statement Statement, options Que
 	defer func() { endSpan(ctx, ri.err) }()
 	req, sh, err := t.prepareExecuteSQL(ctx, statement, options)
 	if err != nil {
-		return &RowIterator{
-			meterTracerFactory: t.sm.sc.metricsTracerFactory,
-			err:                err,
-		}
+		return &RowIterator{err: err}
 	}
 	var setTransactionID func(transactionID)
 	if _, ok := req.Transaction.GetSelector().(*sppb.TransactionSelector_Begin); ok {
@@ -755,6 +797,9 @@ func (t *txReadOnly) query(ctx context.Context, statement Statement, options Que
 				}
 				return client, t.updateTxState(err)
 			}
+			if !gfeLatencySinksEnabled(t.ct != nil, t.otConfig) {
+				return client, nil
+			}
 			md, err := client.Header()
 			if getGFELatencyMetricsFlag() && md != nil && t.ct != nil {
 				if err := createContextAndCaptureGFELatencyMetrics(ctx, t.ct, md, "query"); err != nil {
@@ -775,7 +820,8 @@ func (t *txReadOnly) query(ctx context.Context, statement Statement, options Que
 		t.release,
 		requestIDHeaderProviderFromSpannerClient(client),
 		retryResourceExhausted,
-		allowRetryResourceExhaustedWithoutDelay)
+		allowRetryResourceExhaustedWithoutDelay,
+		options.ExperimentalBorrowRows)
 }
 
 func (t *txReadOnly) prepareExecuteSQL(ctx context.Context, stmt Statement, options QueryOptions) (*sppb.ExecuteSqlRequest, *sessionHandle, error) {
@@ -958,7 +1004,7 @@ func (t *ReadOnlyTransaction) begin(ctx context.Context) error {
 			},
 		},
 		RequestOptions: createRequestOptions(sppb.RequestOptions_PRIORITY_UNSPECIFIED, "", "", t.clientContext),
-	}, gax.WithGRPCOptions(grpc.Header(&md)))
+	}, gfeLatencyHeaderOptions(&md, t.ct != nil, t.otConfig)...)
 
 	if getGFELatencyMetricsFlag() && md != nil && t.ct != nil {
 		if err := createContextAndCaptureGFELatencyMetrics(ctx, t.ct, md, "begin_BeginTransaction"); err != nil {
@@ -1309,9 +1355,13 @@ func (t *ReadOnlyTransaction) WithBeginTransactionOption(option BeginTransaction
 //
 // # Aborted transactions
 //
-// Application code does not need to retry explicitly; RunInTransaction will
-// automatically retry a transaction if an attempt results in an abort. The lock
-// priority of a transaction increases after each prior aborted transaction,
+// Application code does not need to retry explicitly; ReadWriteTransaction will
+// automatically retry a transaction if an attempt results in an abort. If the
+// transaction function returns an ABORTED error while the server-side
+// transaction is still active, the client rolls back that transaction before
+// retrying. A rollback failure is returned as FAILED_PRECONDITION instead of
+// being retried because the transaction may still hold locks. The lock priority
+// of a transaction increases after each prior transaction aborted by Spanner,
 // meaning that the next attempt has a slightly better chance of success than
 // before.
 //
@@ -1336,14 +1386,14 @@ type ReadWriteTransaction struct {
 	// txReadOnly contains methods for performing transactional reads.
 	txReadOnly
 	// tx is the transaction ID in Cloud Spanner that uniquely identifies the
-	// ReadWriteTransaction. It is set only once in ReadWriteTransaction.begin()
-	// during the initialization of ReadWriteTransaction.
+	// ReadWriteTransaction. It is set during transaction initialization and
+	// cleared after rolling back an application-requested retry.
 	tx             transactionID
 	previousTx     transactionID
 	precommitToken *sppb.MultiplexedSessionPrecommitToken
 
-	// txReadyOrClosed is for broadcasting that transaction ID has been returned
-	// by Cloud Spanner or that transaction is closed.
+	// txReadyOrClosed is for broadcasting that the transaction ID has been
+	// returned by Cloud Spanner, or that the transaction is aborted or closed.
 	txReadyOrClosed chan struct{}
 	// mu protects concurrent access to the internal states of
 	// ReadWriteTransaction.
@@ -1423,7 +1473,7 @@ func (t *ReadWriteTransaction) update(ctx context.Context, stmt Statement, opts 
 		hasInlineBeginTransaction = true
 	}
 	var md metadata.MD
-	resultSet, err := sh.getClient().ExecuteSql(contextWithOutgoingMetadata(ctx, sh.getMetadata(), t.disableRouteToLeader), req, gax.WithGRPCOptions(grpc.Header(&md)))
+	resultSet, err := sh.getClient().ExecuteSql(contextWithOutgoingMetadata(ctx, sh.getMetadata(), t.disableRouteToLeader), req, gfeLatencyHeaderOptions(&md, t.ct != nil, t.otConfig)...)
 
 	if getGFELatencyMetricsFlag() && md != nil && t.ct != nil {
 		if err := createContextAndCaptureGFELatencyMetrics(ctx, t.ct, md, "update"); err != nil {
@@ -1532,7 +1582,7 @@ func (t *ReadWriteTransaction) batchUpdateWithOptions(ctx context.Context, stmts
 		Seqno:          atomic.AddInt64(&t.sequenceNumber, 1),
 		RequestOptions: createRequestOptions(opts.Priority, opts.RequestTag, t.txOpts.TransactionTag, mergeClientContext(t.clientContext, opts.ClientContext)),
 		LastStatements: opts.LastStatement,
-	}, gax.WithGRPCOptions(grpc.Header(&md)))
+	}, gfeLatencyHeaderOptions(&md, t.ct != nil, t.otConfig)...)
 
 	if getGFELatencyMetricsFlag() && md != nil && t.ct != nil {
 		if err := createContextAndCaptureGFELatencyMetrics(ctx, t.ct, md, "batchUpdateWithOptions"); err != nil {
@@ -1584,12 +1634,21 @@ func (t *ReadWriteTransaction) acquire(ctx context.Context) (*sessionHandle, *sp
 	for {
 		t.mu.Lock()
 		switch t.state {
-		case txClosed:
+		case txClosed, txAborted:
+			// txClosed is set by setTransactionID(nil) when an inlined begin fails.
+			// txAborted is set by markTxAbortedOnError for the same path (and for
+			// genuine server aborts). With no transaction id there is nothing to
+			// continue; signal failed inline begin so the runner retries with an
+			// explicit BeginTransaction.
+			state := t.state
 			if t.tx == nil {
 				t.mu.Unlock()
 				return nil, nil, t.updateTxState(errInlineBeginTransactionFailed(nil))
 			}
 			t.mu.Unlock()
+			if state == txAborted {
+				return nil, nil, spannerError(codes.Aborted, "transaction was aborted")
+			}
 			return nil, nil, errTxClosed()
 		case txNew:
 			// State transit to txInit so that only one TransactionSelector::begin
@@ -1604,7 +1663,8 @@ func (t *ReadWriteTransaction) acquire(ctx context.Context) (*sessionHandle, *sp
 					Begin: &sppb.TransactionOptions{
 						Mode: &sppb.TransactionOptions_ReadWrite_{
 							ReadWrite: &sppb.TransactionOptions_ReadWrite{
-								ReadLockMode: t.txOpts.ReadLockMode,
+								ReadLockMode:                            t.txOpts.ReadLockMode,
+								MultiplexedSessionPreviousTransactionId: t.previousTx,
 							},
 						},
 						ExcludeTxnFromChangeStreams: t.txOpts.ExcludeTxnFromChangeStreams,
@@ -1792,6 +1852,7 @@ func (t *ReadWriteTransaction) begin(ctx context.Context, mutation *sppb.Mutatio
 	t.mu.Lock()
 	if t.tx != nil {
 		t.state = txActive
+		t.mu.Unlock()
 		return nil
 	}
 	sh := t.sh
@@ -1871,7 +1932,11 @@ func (t *ReadWriteTransaction) commit(ctx context.Context, options CommitOptions
 	t.mu.Lock()
 	mutationProtos, selectedMutationProto, err := mutationsProto(t.wb)
 	if t.tx == nil {
-		if t.state == txClosed {
+		// txClosed is set by setTransactionID(nil) when an inlined begin fails.
+		// txAborted is set by markTxAbortedOnError for the same failure once
+		// updateTxStateFunc is installed (it also converts the error to Aborted).
+		// Both mean there is no live server-side transaction to commit.
+		if t.state == txClosed || t.state == txAborted {
 			// inline begin transaction failed
 			t.mu.Unlock()
 			return resp, t.updateTxState(errInlineBeginTransactionFailed(nil))
@@ -1916,7 +1981,7 @@ func (t *ReadWriteTransaction) commit(ctx context.Context, options CommitOptions
 		if includeMutations {
 			req.Mutations = mutationProtos
 		}
-		return client.Commit(contextWithOutgoingMetadata(ctx, t.sh.getMetadata(), t.disableRouteToLeader), req, gax.WithGRPCOptions(grpc.Header(&md)))
+		return client.Commit(contextWithOutgoingMetadata(ctx, t.sh.getMetadata(), t.disableRouteToLeader), req, gfeLatencyHeaderOptions(&md, t.ct != nil, t.otConfig)...)
 	}
 	// Initial commit attempt with mutations
 	res, err := performCommit(true)
@@ -1948,31 +2013,94 @@ func (t *ReadWriteTransaction) commit(ctx context.Context, options CommitOptions
 	return resp, err
 }
 
-// rollback is called when a commit is aborted or the transaction body runs
-// into error.
+// rollback ends the active server-side transaction and ignores rollback RPC
+// errors. Callers that must confirm rollback before proceeding use
+// rollbackWithError.
 func (t *ReadWriteTransaction) rollback(ctx context.Context) {
+	_ = t.rollbackWithError(ctx)
+}
+
+// rollbackWithError ends the active server-side transaction and returns any
+// error from the rollback RPC.
+func (t *ReadWriteTransaction) rollbackWithError(ctx context.Context) error {
 	t.mu.Lock()
 	// Forbid further operations on rollbacked transaction.
 	t.state = txClosed
 	if t.tx == nil {
 		t.mu.Unlock()
-		return
+		return nil
 	}
 	sh := t.sh
+	txID := t.tx
 	t.mu.Unlock()
 	// In case that sessionHandle was destroyed but transaction body fails to
 	// report it.
 	if sh == nil {
-		return
+		return spannerError(codes.FailedPrecondition, "transaction has no session")
 	}
 	sid, client := sh.getID(), sh.getClient()
 	if sid == "" || client == nil {
-		return
+		return errSessionClosed(sh)
 	}
-	_ = client.Rollback(contextWithOutgoingMetadata(ctx, sh.getMetadata(), t.disableRouteToLeader), &sppb.RollbackRequest{
+	return ToSpannerError(client.Rollback(contextWithOutgoingMetadata(ctx, sh.getMetadata(), t.disableRouteToLeader), &sppb.RollbackRequest{
 		Session:       sid,
-		TransactionId: t.tx,
-	})
+		TransactionId: txID,
+	}))
+}
+
+// errRollbackBeforeRetry converts a rollback failure into a non-retryable
+// Spanner error. The outer transaction runner retries on Aborted, Internal, and
+// ResourceExhausted; a failed rollback must not re-enter that loop while the
+// original server-side transaction may still hold locks.
+func errRollbackBeforeRetry(err error) error {
+	if err == nil {
+		return nil
+	}
+	return spannerErrorf(codes.FailedPrecondition, "failed to roll back transaction before retry: %v", err)
+}
+
+// markTxAbortedOnError records that Spanner aborted this transaction when an
+// RPC returns codes.Aborted, or when an inline begin fails (converted to
+// Aborted). This is the reliable signal that the server-side transaction is no
+// longer alive and its locks have been released.
+func (t *ReadWriteTransaction) markTxAbortedOnError(err error) error {
+	if isFailedInlineBeginTransaction(err) {
+		t.mu.Lock()
+		t.markAbortedAndWakeLocked()
+		t.mu.Unlock()
+
+		// Convert the Internal error to an Aborted error to indicate to the
+		// caller that they should retry the transaction.
+		wrapped := errors.Unwrap(err)
+		if wrapped == nil {
+			wrapped = err
+		}
+		msg := wrapped.Error()
+		return spannerError(codes.Aborted, msg)
+	}
+	if ErrCode(err) == codes.Aborted {
+		t.mu.Lock()
+		t.markAbortedAndWakeLocked()
+		t.mu.Unlock()
+	}
+	return err
+}
+
+// markAbortedAndWakeLocked sets state to txAborted and wakes any operations
+// waiting for inline-begin initialization. Caller must hold t.mu.
+//
+// When a streaming ABORTED arrives through updateTxState during txInit, we
+// must close txReadyOrClosed the same way setTransactionID(nil) does; otherwise
+// concurrent acquires remain blocked. Only close while leaving txInit/txNew so
+// we do not double-close after commit (which already closed the channel) or
+// after setTransactionID(nil).
+func (t *ReadWriteTransaction) markAbortedAndWakeLocked() {
+	prev := t.state
+	t.state = txAborted
+	if prev == txInit || prev == txNew {
+		close(t.txReadyOrClosed)
+		t.txReadyOrClosed = make(chan struct{})
+	}
 }
 
 // runInTransaction executes f under a read-write transaction context.
@@ -1988,14 +2116,48 @@ func (t *ReadWriteTransaction) runInTransaction(ctx context.Context, f func(cont
 		errDuringCommit = err != nil
 	}
 	if err != nil {
+		if isAbortedErr(err) {
+			t.mu.Lock()
+			abortedByServer := t.state == txAborted
+			txID := t.tx
+			t.mu.Unlock()
+			if abortedByServer {
+				if txID != nil {
+					// Server-initiated abort: Spanner already released locks.
+					// Carry the transaction id so the retry inherits wound-wait
+					// priority.
+					t.previousTx = txID
+					return resp, err
+				}
+				// Aborted with no transaction id is typically a failed inline
+				// begin that markTxAbortedOnError converted to Aborted. Preserve
+				// failed-inline-begin retry semantics (immediate retry, no
+				// abort backoff) used by runWithRetryOnAbortedOrFailedInlineBegin.
+				return resp, errInlineBeginTransactionFailed(err)
+			}
+			// Application returned codes.Aborted without Spanner aborting the
+			// transaction. The server-side transaction is still alive and holds
+			// locks; roll it back before retrying. Do not carry this
+			// transaction's id as previousTx: a rolled-back transaction has no
+			// wound-wait priority to inherit.
+			// Detach cancellation so the rollback is not cancelled / skipped,
+			// while preserving trace context and other context values.
+			if rollbackErr := t.rollbackWithError(context.WithoutCancel(ctx)); rollbackErr != nil {
+				// Surface a non-retryable error so runWithRetryOnAbortedOrFailedInlineBegin
+				// does not start a new attempt while the original transaction
+				// may still hold locks (e.g. if Rollback itself returned Aborted).
+				return resp, errRollbackBeforeRetry(rollbackErr)
+			}
+			// Detach the rolled-back transaction id so a retry cannot reuse it
+			// (e.g. ExplicitBeginTransaction reuses the transaction object and
+			// calls begin, which would otherwise treat the old id as active).
+			t.mu.Lock()
+			t.tx = nil
+			t.mu.Unlock()
+			return resp, err
+		}
 		if t.tx != nil {
 			t.previousTx = t.tx
-		}
-		if isAbortedErr(err) {
-			// Retry the transaction using the same session on ABORT error.
-			// Cloud Spanner will create the new transaction with the previous
-			// one's wound-wait priority.
-			return resp, err
 		}
 		if isFailedInlineBeginTransaction(err) {
 			return resp, err
@@ -2108,28 +2270,7 @@ func newReadWriteStmtBasedTransactionWithSessionHandle(ctx context.Context, c *C
 	t.txReadOnly.qo = c.qo
 	t.txReadOnly.ro = c.ro
 	t.txReadOnly.disableRouteToLeader = c.disableRouteToLeader
-	t.txReadOnly.updateTxStateFunc = func(err error) error {
-		if isFailedInlineBeginTransaction(err) {
-			t.mu.Lock()
-			t.state = txAborted
-			t.mu.Unlock()
-
-			// Convert the Internal error to an Aborted error to indicate to the caller that they should retry the
-			// transaction.
-			wrapped := errors.Unwrap(err)
-			if wrapped == nil {
-				wrapped = err
-			}
-			msg := wrapped.Error()
-			return spannerError(codes.Aborted, msg)
-		}
-		if ErrCode(err) == codes.Aborted {
-			t.mu.Lock()
-			t.state = txAborted
-			t.mu.Unlock()
-		}
-		return err
-	}
+	t.txReadOnly.updateTxStateFunc = t.markTxAbortedOnError
 
 	t.txOpts = c.txo.merge(options)
 	t.txReadOnly.clientContext = mergeClientContext(c.clientContext, t.txOpts.ClientContext)

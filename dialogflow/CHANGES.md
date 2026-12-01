@@ -1,5 +1,62 @@
 # Changes
 
+## [1.89.1](https://github.com/googleapis/google-cloud-go/compare/dialogflow/v1.89.0...dialogflow/v1.89.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+
+## [1.89.0](https://github.com/googleapis/google-cloud-go/compare/dialogflow/v1.88.0...dialogflow/v1.89.0) (2026-10-22)
+
+
+### Features
+
+* Update API sources and regenerate ([#20728](https://github.com/googleapis/google-cloud-go/issues/20728)) ([ab1da9d](https://github.com/googleapis/google-cloud-go/commit/ab1da9d200416594ae18fa7a2944961f1c92c928))
+
+## [1.88.0](https://github.com/googleapis/google-cloud-go/compare/dialogflow/v1.87.0...dialogflow/v1.88.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#20646](https://github.com/googleapis/google-cloud-go/issues/20646)) ([4ad5d50](https://github.com/googleapis/google-cloud-go/commit/4ad5d50aaf4392d19fd391ee71eec1c5029ecd1d))
+
+## [1.87.0](https://github.com/googleapis/google-cloud-go/compare/dialogflow/v1.86.0...dialogflow/v1.87.0) (2026-10-01)
+
+
+### Features
+
+* Update API sources and regenerate ([#20607](https://github.com/googleapis/google-cloud-go/issues/20607)) ([395fc59](https://github.com/googleapis/google-cloud-go/commit/395fc59e067ed2576a1c8c961edf3f749633520c))
+
+## [1.86.0](https://github.com/googleapis/google-cloud-go/compare/dialogflow/v1.85.0...dialogflow/v1.86.0) (2026-09-23)
+
+
+### Features
+
+* **all:** Update supported go versions ([#20520](https://github.com/googleapis/google-cloud-go/issues/20520)) ([90413d3](https://github.com/googleapis/google-cloud-go/commit/90413d3e9d381ef4b92e3c496d98b023c5b2d8cc))
+
+## [1.85.0](https://github.com/googleapis/google-cloud-go/compare/dialogflow/v1.84.0...dialogflow/v1.85.0) (2026-07-20)
+
+
+### Features
+
+* Update API sources and regenerate ([#20159](https://github.com/googleapis/google-cloud-go/issues/20159)) ([6395ba5](https://github.com/googleapis/google-cloud-go/commit/6395ba5d059d7e0d6ccfbf57b15d8d5ffcd70d0e))
+
+## [1.84.0](https://github.com/googleapis/google-cloud-go/compare/dialogflow/v1.83.0...dialogflow/v1.84.0) (2026-07-13)
+
+
+### Features
+
+* **o11y:** Regenerate clients for LRO tracing ([#20107](https://github.com/googleapis/google-cloud-go/issues/20107)) ([779074e](https://github.com/googleapis/google-cloud-go/commit/779074edd267a26520bae459307660953129eb07))
+* Update API sources and regenerate ([#20109](https://github.com/googleapis/google-cloud-go/issues/20109)) ([4314d30](https://github.com/googleapis/google-cloud-go/commit/4314d305008d9a4b2d9f464d07519f8081b2277d))
+
+## [1.83.0](https://github.com/googleapis/google-cloud-go/compare/dialogflow/v1.82.0...dialogflow/v1.83.0) (2026-06-26)
+
+
+### Features
+
+* Update API sources and regenerate ([#20047](https://github.com/googleapis/google-cloud-go/issues/20047)) ([e10c9bf](https://github.com/googleapis/google-cloud-go/commit/e10c9bf14d4fc23906d0b369e106420d44915660))
+
 ## [1.82.0](https://github.com/googleapis/google-cloud-go/releases/tag/dialogflow%2Fv1.82.0) (2026-05-07)
 
 ## [1.81.0](https://github.com/googleapis/google-cloud-go/releases/tag/dialogflow%2Fv1.81.0) (2026-04-30)

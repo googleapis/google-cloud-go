@@ -17,6 +17,7 @@ package internal
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"reflect"
 	"testing"
@@ -57,6 +58,38 @@ func TestComputeUniverseDomainProvider(t *testing.T) {
 			want:    "example.com",
 			wantErr: nil,
 		},
+		{
+			name: "test wrapped error 404",
+			getFunc: func(context.Context, *metadata.Client) (string, error) {
+				return "", fmt.Errorf("wrapped: %w", notDefinedError)
+			},
+			want:    DefaultUniverseDomain,
+			wantErr: nil,
+		},
+		{
+			name: "test valid with trailing newline",
+			getFunc: func(context.Context, *metadata.Client) (string, error) {
+				return "example.com\n", nil
+			},
+			want:    "example.com",
+			wantErr: nil,
+		},
+		{
+			name: "test empty defaults to GDU",
+			getFunc: func(context.Context, *metadata.Client) (string, error) {
+				return "", nil
+			},
+			want:    DefaultUniverseDomain,
+			wantErr: nil,
+		},
+		{
+			name: "test whitespace defaults to GDU",
+			getFunc: func(context.Context, *metadata.Client) (string, error) {
+				return "  \n", nil
+			},
+			want:    DefaultUniverseDomain,
+			wantErr: nil,
+		},
 	}
 
 	oldGet := httpGetMetadataUniverseDomain
@@ -66,9 +99,7 @@ func TestComputeUniverseDomainProvider(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			httpGetMetadataUniverseDomain = tc.getFunc
-			c := ComputeUniverseDomainProvider{
-				MetadataClient: metadata.NewClient(nil),
-			}
+			c := ComputeUniverseDomainProvider{}
 			got, err := c.GetProperty(context.Background())
 			if err != tc.wantErr {
 				t.Errorf("got error %v; want error %v", err, tc.wantErr)
@@ -80,53 +111,38 @@ func TestComputeUniverseDomainProvider(t *testing.T) {
 	}
 }
 
-func TestComputeUniverseDomainProvider_RetriesOnTransientError(t *testing.T) {
+func TestComputeUniverseDomainProvider_CachingAndRetry(t *testing.T) {
 	oldGet := httpGetMetadataUniverseDomain
-	defer func() {
+	t.Cleanup(func() {
 		httpGetMetadataUniverseDomain = oldGet
-	}()
+	})
 
-	var calls int
-	httpGetMetadataUniverseDomain = func(ctx context.Context, client *metadata.Client) (string, error) {
+	transientErr := errors.New("transient mds error")
+	calls := 0
+	httpGetMetadataUniverseDomain = func(context.Context, *metadata.Client) (string, error) {
 		calls++
 		if calls == 1 {
-			return "", context.DeadlineExceeded
+			return "", transientErr
 		}
-		return "example.com", nil
+		return "example.com\n", nil
 	}
 
-	c := ComputeUniverseDomainProvider{
-		MetadataClient: metadata.NewClient(nil),
-	}
+	c := &ComputeUniverseDomainProvider{}
 
-	// First call simulates a context timeout.
-	_, err := c.GetProperty(context.Background())
-	if !errors.Is(err, context.DeadlineExceeded) {
-		t.Fatalf("first call got error %v; want %v", err, context.DeadlineExceeded)
+	// First call fails and must not poison subsequent lookups.
+	if got, err := c.GetProperty(context.Background()); !errors.Is(err, transientErr) || got != "" {
+		t.Fatalf("first GetProperty() = (%q, %v), want (\"\", %v)", got, err, transientErr)
 	}
-
-	// Second call should retry and succeed.
-	got, err := c.GetProperty(context.Background())
-	if err != nil {
-		t.Fatalf("second call got error %v; want nil", err)
+	// Second call succeeds and caches the result.
+	if got, err := c.GetProperty(context.Background()); err != nil || got != "example.com" {
+		t.Fatalf("second GetProperty() = (%q, %v), want (%q, nil)", got, err, "example.com")
 	}
-	if got != "example.com" {
-		t.Errorf("second call got %v; want 'example.com'", got)
+	// Third call hits the cache without invoking MDS again.
+	if got, err := c.GetProperty(context.Background()); err != nil || got != "example.com" {
+		t.Fatalf("third GetProperty() = (%q, %v), want (%q, nil)", got, err, "example.com")
 	}
 	if calls != 2 {
-		t.Errorf("got %d HTTP calls; want 2 after retry", calls)
-	}
-
-	// Third call should return the cached value without incrementing the call count.
-	got, err = c.GetProperty(context.Background())
-	if err != nil {
-		t.Fatalf("third call got error %v; want nil", err)
-	}
-	if got != "example.com" {
-		t.Errorf("third call got %v; want 'example.com'", got)
-	}
-	if calls != 2 {
-		t.Errorf("got %d HTTP calls; want 2 after cache hit", calls)
+		t.Errorf("httpGetMetadataUniverseDomain calls = %d, want 2", calls)
 	}
 }
 

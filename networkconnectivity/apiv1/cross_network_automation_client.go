@@ -30,6 +30,7 @@ import (
 	networkconnectivitypb "cloud.google.com/go/networkconnectivity/apiv1/networkconnectivitypb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -182,7 +183,7 @@ type CrossNetworkAutomationClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *CrossNetworkAutomationClient) Close() error {
 	return c.internalClient.Close()
@@ -519,6 +520,85 @@ func NewCrossNetworkAutomationClient(ctx context.Context, opts ...option.ClientO
 		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "networkconnectivity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networkconnectivity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networkconnectivity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListServiceConnectionMaps = append(client.CallOptions.ListServiceConnectionMaps, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServiceConnectionMap = append(client.CallOptions.GetServiceConnectionMap, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateServiceConnectionMap = append(client.CallOptions.CreateServiceConnectionMap, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateServiceConnectionMap = append(client.CallOptions.UpdateServiceConnectionMap, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteServiceConnectionMap = append(client.CallOptions.DeleteServiceConnectionMap, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServiceConnectionPolicies = append(client.CallOptions.ListServiceConnectionPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServiceConnectionPolicy = append(client.CallOptions.GetServiceConnectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateServiceConnectionPolicy = append(client.CallOptions.CreateServiceConnectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateServiceConnectionPolicy = append(client.CallOptions.UpdateServiceConnectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteServiceConnectionPolicy = append(client.CallOptions.DeleteServiceConnectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServiceClasses = append(client.CallOptions.ListServiceClasses, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServiceClass = append(client.CallOptions.GetServiceClass, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateServiceClass = append(client.CallOptions.UpdateServiceClass, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteServiceClass = append(client.CallOptions.DeleteServiceClass, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServiceConnectionToken = append(client.CallOptions.GetServiceConnectionToken, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServiceConnectionTokens = append(client.CallOptions.ListServiceConnectionTokens, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateServiceConnectionToken = append(client.CallOptions.CreateServiceConnectionToken, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteServiceConnectionToken = append(client.CallOptions.DeleteServiceConnectionToken, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "networkconnectivity",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/networkconnectivity/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "networkconnectivity.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.ListServiceConnectionMaps = append(client.CallOptions.ListServiceConnectionMaps, gax.WithClientLogging(logging))
+		client.CallOptions.GetServiceConnectionMap = append(client.CallOptions.GetServiceConnectionMap, gax.WithClientLogging(logging))
+		client.CallOptions.CreateServiceConnectionMap = append(client.CallOptions.CreateServiceConnectionMap, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateServiceConnectionMap = append(client.CallOptions.UpdateServiceConnectionMap, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteServiceConnectionMap = append(client.CallOptions.DeleteServiceConnectionMap, gax.WithClientLogging(logging))
+		client.CallOptions.ListServiceConnectionPolicies = append(client.CallOptions.ListServiceConnectionPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetServiceConnectionPolicy = append(client.CallOptions.GetServiceConnectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateServiceConnectionPolicy = append(client.CallOptions.CreateServiceConnectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateServiceConnectionPolicy = append(client.CallOptions.UpdateServiceConnectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteServiceConnectionPolicy = append(client.CallOptions.DeleteServiceConnectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListServiceClasses = append(client.CallOptions.ListServiceClasses, gax.WithClientLogging(logging))
+		client.CallOptions.GetServiceClass = append(client.CallOptions.GetServiceClass, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateServiceClass = append(client.CallOptions.UpdateServiceClass, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteServiceClass = append(client.CallOptions.DeleteServiceClass, gax.WithClientLogging(logging))
+		client.CallOptions.GetServiceConnectionToken = append(client.CallOptions.GetServiceConnectionToken, gax.WithClientLogging(logging))
+		client.CallOptions.ListServiceConnectionTokens = append(client.CallOptions.ListServiceConnectionTokens, gax.WithClientLogging(logging))
+		client.CallOptions.CreateServiceConnectionToken = append(client.CallOptions.CreateServiceConnectionToken, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteServiceConnectionToken = append(client.CallOptions.DeleteServiceConnectionToken, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
@@ -555,7 +635,7 @@ func (c *crossNetworkAutomationGRPCClient) setGoogleClientInfo(keyval ...string)
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *crossNetworkAutomationGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -566,9 +646,6 @@ func (c *crossNetworkAutomationGRPCClient) ListServiceConnectionMaps(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/ListServiceConnectionMaps")
 	}
@@ -618,9 +695,6 @@ func (c *crossNetworkAutomationGRPCClient) GetServiceConnectionMap(ctx context.C
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/GetServiceConnectionMap")
 	}
@@ -642,9 +716,6 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionMap(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/CreateServiceConnectionMap")
 	}
@@ -658,8 +729,12 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionMap(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.CreateServiceConnectionMapOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateServiceConnectionMapOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -681,8 +756,12 @@ func (c *crossNetworkAutomationGRPCClient) UpdateServiceConnectionMap(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.UpdateServiceConnectionMapOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateServiceConnectionMapOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -691,9 +770,6 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionMap(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/DeleteServiceConnectionMap")
 	}
@@ -707,8 +783,12 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionMap(ctx contex
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.DeleteServiceConnectionMapOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteServiceConnectionMapOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -717,9 +797,6 @@ func (c *crossNetworkAutomationGRPCClient) ListServiceConnectionPolicies(ctx con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/ListServiceConnectionPolicies")
 	}
@@ -769,9 +846,6 @@ func (c *crossNetworkAutomationGRPCClient) GetServiceConnectionPolicy(ctx contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/GetServiceConnectionPolicy")
 	}
@@ -793,9 +867,6 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionPolicy(ctx con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/CreateServiceConnectionPolicy")
 	}
@@ -809,8 +880,12 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionPolicy(ctx con
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.CreateServiceConnectionPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateServiceConnectionPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -832,8 +907,12 @@ func (c *crossNetworkAutomationGRPCClient) UpdateServiceConnectionPolicy(ctx con
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.UpdateServiceConnectionPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateServiceConnectionPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -842,9 +921,6 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionPolicy(ctx con
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/DeleteServiceConnectionPolicy")
 	}
@@ -858,8 +934,12 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionPolicy(ctx con
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.DeleteServiceConnectionPolicyOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteServiceConnectionPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -868,9 +948,6 @@ func (c *crossNetworkAutomationGRPCClient) ListServiceClasses(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/ListServiceClasses")
 	}
@@ -920,9 +997,6 @@ func (c *crossNetworkAutomationGRPCClient) GetServiceClass(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/GetServiceClass")
 	}
@@ -957,8 +1031,12 @@ func (c *crossNetworkAutomationGRPCClient) UpdateServiceClass(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.UpdateServiceClassOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateServiceClassOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -967,9 +1045,6 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceClass(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/DeleteServiceClass")
 	}
@@ -983,8 +1058,12 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceClass(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.DeleteServiceClassOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteServiceClassOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -993,9 +1072,6 @@ func (c *crossNetworkAutomationGRPCClient) GetServiceConnectionToken(ctx context
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/GetServiceConnectionToken")
 	}
@@ -1017,9 +1093,6 @@ func (c *crossNetworkAutomationGRPCClient) ListServiceConnectionTokens(ctx conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/ListServiceConnectionTokens")
 	}
@@ -1069,9 +1142,6 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionToken(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/CreateServiceConnectionToken")
 	}
@@ -1085,8 +1155,12 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionToken(ctx cont
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.CreateServiceConnectionTokenOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateServiceConnectionTokenOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1095,9 +1169,6 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionToken(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//networkconnectivity.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1.CrossNetworkAutomationService/DeleteServiceConnectionToken")
 	}
@@ -1111,8 +1182,12 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionToken(ctx cont
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*networkconnectivity.DeleteServiceConnectionTokenOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteServiceConnectionTokenOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1191,9 +1266,6 @@ func (c *crossNetworkAutomationGRPCClient) GetIamPolicy(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1215,9 +1287,6 @@ func (c *crossNetworkAutomationGRPCClient) SetIamPolicy(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1239,9 +1308,6 @@ func (c *crossNetworkAutomationGRPCClient) TestIamPermissions(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1366,7 +1432,7 @@ func (c *crossNetworkAutomationGRPCClient) ListOperations(ctx context.Context, r
 // The name must be that of a previously created CreateServiceConnectionMapOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionMapOperation(name string) *CreateServiceConnectionMapOperation {
 	return &CreateServiceConnectionMapOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.CreateServiceConnectionMapOperation"),
 	}
 }
 
@@ -1374,7 +1440,7 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionMapOperation(n
 // The name must be that of a previously created CreateServiceConnectionPolicyOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionPolicyOperation(name string) *CreateServiceConnectionPolicyOperation {
 	return &CreateServiceConnectionPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.CreateServiceConnectionPolicyOperation"),
 	}
 }
 
@@ -1382,7 +1448,7 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionPolicyOperatio
 // The name must be that of a previously created CreateServiceConnectionTokenOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionTokenOperation(name string) *CreateServiceConnectionTokenOperation {
 	return &CreateServiceConnectionTokenOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.CreateServiceConnectionTokenOperation"),
 	}
 }
 
@@ -1390,7 +1456,7 @@ func (c *crossNetworkAutomationGRPCClient) CreateServiceConnectionTokenOperation
 // The name must be that of a previously created DeleteServiceClassOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) DeleteServiceClassOperation(name string) *DeleteServiceClassOperation {
 	return &DeleteServiceClassOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.DeleteServiceClassOperation"),
 	}
 }
 
@@ -1398,7 +1464,7 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceClassOperation(name stri
 // The name must be that of a previously created DeleteServiceConnectionMapOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionMapOperation(name string) *DeleteServiceConnectionMapOperation {
 	return &DeleteServiceConnectionMapOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.DeleteServiceConnectionMapOperation"),
 	}
 }
 
@@ -1406,7 +1472,7 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionMapOperation(n
 // The name must be that of a previously created DeleteServiceConnectionPolicyOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionPolicyOperation(name string) *DeleteServiceConnectionPolicyOperation {
 	return &DeleteServiceConnectionPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.DeleteServiceConnectionPolicyOperation"),
 	}
 }
 
@@ -1414,7 +1480,7 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionPolicyOperatio
 // The name must be that of a previously created DeleteServiceConnectionTokenOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionTokenOperation(name string) *DeleteServiceConnectionTokenOperation {
 	return &DeleteServiceConnectionTokenOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.DeleteServiceConnectionTokenOperation"),
 	}
 }
 
@@ -1422,7 +1488,7 @@ func (c *crossNetworkAutomationGRPCClient) DeleteServiceConnectionTokenOperation
 // The name must be that of a previously created UpdateServiceClassOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) UpdateServiceClassOperation(name string) *UpdateServiceClassOperation {
 	return &UpdateServiceClassOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.UpdateServiceClassOperation"),
 	}
 }
 
@@ -1430,7 +1496,7 @@ func (c *crossNetworkAutomationGRPCClient) UpdateServiceClassOperation(name stri
 // The name must be that of a previously created UpdateServiceConnectionMapOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) UpdateServiceConnectionMapOperation(name string) *UpdateServiceConnectionMapOperation {
 	return &UpdateServiceConnectionMapOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.UpdateServiceConnectionMapOperation"),
 	}
 }
 
@@ -1438,6 +1504,6 @@ func (c *crossNetworkAutomationGRPCClient) UpdateServiceConnectionMapOperation(n
 // The name must be that of a previously created UpdateServiceConnectionPolicyOperation, possibly from a different process.
 func (c *crossNetworkAutomationGRPCClient) UpdateServiceConnectionPolicyOperation(name string) *UpdateServiceConnectionPolicyOperation {
 	return &UpdateServiceConnectionPolicyOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*networkconnectivity.UpdateServiceConnectionPolicyOperation"),
 	}
 }

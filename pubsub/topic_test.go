@@ -309,7 +309,7 @@ func TestListTopics(t *testing.T) {
 
 	var ids []string
 	numTopics := 4
-	for i := 0; i < numTopics; i++ {
+	for i := range numTopics {
 		id := fmt.Sprintf("t%d", i)
 		ids = append(ids, id)
 		mustCreateTopic(t, c, id)
@@ -839,11 +839,9 @@ func TestPublishFlowControl_Block(t *testing.T) {
 
 	// Sending a third message blocks because the messages are outstanding.
 	var publish3Completed sync.WaitGroup
-	publish3Completed.Add(1)
-	go func() {
+	publish3Completed.Go(func() {
 		publishSingleMessage(ctx, topic, "AAAAAA")
-		publish3Completed.Done()
-	}()
+	})
 
 	go func() {
 		sendResponse1.Done()
@@ -854,13 +852,11 @@ func TestPublishFlowControl_Block(t *testing.T) {
 	// Sending a fourth message blocks because although only one message has been sent,
 	// the third message claimed the tokens for outstanding bytes.
 	var publish4Completed sync.WaitGroup
-	publish4Completed.Add(1)
 
-	go func() {
+	publish4Completed.Go(func() {
 		publish3Completed.Wait()
 		publishSingleMessage(ctx, topic, "A")
-		publish4Completed.Done()
-	}()
+	})
 
 	publish3Completed.Wait()
 	addSingleResponse(srv, "3")
@@ -951,5 +947,49 @@ func TestPublishCompression(t *testing.T) {
 	_, err := res.Get(ctx)
 	if err != nil {
 		t.Errorf("publish result got err: %v", err)
+	}
+}
+
+func TestPublishFlowControl_OversizedLeak(t *testing.T) {
+	ctx := context.Background()
+	c, srv := newFake(t)
+	defer c.Close()
+	defer srv.Close()
+
+	topic, err := c.CreateTopic(ctx, "test-topic")
+	if err != nil {
+		t.Fatal(err)
+	}
+	topic.PublishSettings.FlowControlSettings = FlowControlSettings{
+		MaxOutstandingMessages: 1,
+		LimitExceededBehavior:  FlowControlBlock,
+	}
+	// Flush immediately
+	topic.PublishSettings.CountThreshold = 1
+	topic.PublishSettings.DelayThreshold = time.Millisecond
+
+	// Oversized message should fail.
+	// MaxPublishRequestBytes is 1e7 (10MB).
+	big := &Message{Data: make([]byte, 11*1024*1024)}
+	res := topic.Publish(ctx, big)
+	if _, err := res.Get(ctx); !errors.Is(err, ErrOversizedMessage) {
+		t.Fatalf("got %v, want ErrOversizedMessage", err)
+	}
+
+	// Subsequent publish should not block.
+	done := make(chan struct{})
+	go func() {
+		res2 := publishSingleMessage(ctx, topic, "small")
+		// We need to set a response in fake server for this to complete.
+		addSingleResponse(srv, "1")
+		_, _ = res2.Get(ctx)
+		close(done)
+	}()
+
+	select {
+	case <-done:
+		// OK
+	case <-time.After(3 * time.Second):
+		t.Fatal("BUG: publish blocked, credit leaked by oversized message")
 	}
 }
