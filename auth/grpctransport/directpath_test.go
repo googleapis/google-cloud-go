@@ -34,76 +34,6 @@ import (
 	grpccreds "google.golang.org/grpc/credentials"
 )
 
-func TestIsTokenProviderDirectPathCompatible(t *testing.T) {
-	for _, tt := range []struct {
-		name string
-		tp   auth.TokenProvider
-		opts *Options
-		want bool
-	}{
-		{
-			name: "empty TokenProvider",
-			opts: &Options{},
-		},
-		{
-			name: "err TokenProvider.Token",
-			tp:   &errTP{},
-			opts: &Options{},
-			want: false,
-		},
-		{
-			name: "EnableNonDefaultSAForDirectPath",
-			tp:   &staticTP{tok: &auth.Token{Value: "fakeToken"}},
-			opts: &Options{
-				InternalOptions: &InternalOptions{
-					EnableNonDefaultSAForDirectPath: true,
-				},
-			},
-			want: true,
-		},
-		{
-			name: "non-compute token source",
-			tp:   &staticTP{tok: token(map[string]interface{}{"auth.google.tokenSource": "NOT-compute-metadata"})},
-			opts: &Options{},
-			want: false,
-		},
-		{
-			name: "compute-metadata but non default SA",
-			tp: &staticTP{
-				tok: token(map[string]interface{}{
-					"auth.google.tokenSource":    "compute-metadata",
-					"auth.google.serviceAccount": "NON-default",
-				}),
-			},
-			opts: &Options{},
-			want: false,
-		},
-		{
-			name: "non-default service account",
-			tp:   &staticTP{tok: token(map[string]interface{}{"auth.google.serviceAccount": "NOT-default"})},
-			opts: &Options{},
-			want: false,
-		},
-		{
-			name: "default service account on compute",
-			tp: &staticTP{
-				tok: token(map[string]interface{}{
-					"auth.google.tokenSource":    "compute-metadata",
-					"auth.google.serviceAccount": "default",
-				}),
-			},
-			opts: &Options{},
-			want: true,
-		},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := isTokenProviderDirectPathCompatible(t.Context(), tt.tp, tt.opts); got != tt.want {
-				t.Fatalf("got %v, want %v", got, tt.want)
-			}
-		})
-	}
-}
-
 func TestIsDirectPathBoundTokenEnabled(t *testing.T) {
 	for _, tt := range []struct {
 		name string
@@ -179,7 +109,7 @@ func TestLogDirectPathMisconfigDirectPathNotSet(t *testing.T) {
 		TokenProvider: defaultComputeTokenProvider(),
 	})
 
-	reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+	reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 	logDirectPathMisconfig(opts, endpoint, reason)
 
 	wantedLog := directPathNotEnabledReason
@@ -206,7 +136,7 @@ func TestLogDirectPathMisconfigWrongCredential(t *testing.T) {
 		TokenProvider: &staticTP{tok: &auth.Token{Value: "fakeToken"}},
 		JSON:          []byte("test"),
 	})
-	reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+	reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 	logDirectPathMisconfig(opts, endpoint, reason)
 
 	wantedLog := directPathIncompatibleCredReason
@@ -232,7 +162,7 @@ func TestLogDirectPathMisconfigNotOnGCE(t *testing.T) {
 		TokenProvider: defaultComputeTokenProvider(),
 	})
 
-	reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+	reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 	logDirectPathMisconfig(opts, endpoint, reason)
 
 	wantedLog := directPathNotOnGCEReason
@@ -879,7 +809,7 @@ func TestLogDirectPathMisconfig_Interconnect(t *testing.T) {
 	})
 
 	endpoint := "storage-direct.googleapis.com:443"
-	reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+	reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 	logDirectPathMisconfig(opts, endpoint, reason)
 	if logOutput.Len() > 0 {
 		t.Errorf("expected no misconfig warning when Interconnect is enabled, got: %s", logOutput.String())
@@ -1159,7 +1089,7 @@ func TestLogDirectPathMisconfig_Interconnect_SpecificWarnings(t *testing.T) {
 		})
 
 		endpoint := "storage.example.com:443"
-		reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+		reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 		logDirectPathMisconfig(opts, endpoint, reason)
 		wantMsg := directPathInterconnectUnsupportedUDReason
 		if !strings.Contains(logOutput.String(), wantMsg) {
@@ -1183,7 +1113,7 @@ func TestLogDirectPathMisconfig_Interconnect_SpecificWarnings(t *testing.T) {
 		})
 
 		endpoint := "storage-direct.googleapis.com:443"
-		reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+		reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 		logDirectPathMisconfig(opts, endpoint, reason)
 		wantMsg := directPathInterconnectUnsupportedUDReason
 		if !strings.Contains(logOutput.String(), wantMsg) {
@@ -1209,7 +1139,7 @@ func TestLogDirectPathMisconfig_Interconnect_SpecificWarnings(t *testing.T) {
 		})
 
 		endpoint := "storage-direct.googleapis.com:443"
-		reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+		reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 		logDirectPathMisconfig(opts, endpoint, reason)
 		wantMsg := directPathInterconnectUDLookupErrReason
 		if !strings.Contains(logOutput.String(), wantMsg) {
@@ -1229,7 +1159,7 @@ func TestLogDirectPathMisconfig_Interconnect_SpecificWarnings(t *testing.T) {
 		opts.Logger = slog.New(slog.NewTextHandler(&logOutput, nil))
 
 		endpoint := "storage-direct.googleapis.com:443"
-		reason, _ := canUseDirectPath(t.Context(), endpoint, opts, nil)
+		reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, nil)
 		logDirectPathMisconfig(opts, endpoint, reason)
 		wantMsg := directPathInterconnectInvalidCredsReason
 		if !strings.Contains(logOutput.String(), wantMsg) {
@@ -1252,7 +1182,7 @@ func TestLogDirectPathMisconfig_Interconnect_SpecificWarnings(t *testing.T) {
 		})
 
 		endpoint := "storage-direct.googleapis.com:443"
-		reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+		reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 		logDirectPathMisconfig(opts, endpoint, reason)
 		wantMsg := directPathInterconnectInvalidCredsReason
 		if !strings.Contains(logOutput.String(), wantMsg) {
@@ -1275,7 +1205,7 @@ func TestLogDirectPathMisconfig_Interconnect_SpecificWarnings(t *testing.T) {
 		})
 
 		endpoint := "storage-direct.googleapis.com:443"
-		reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+		reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 		logDirectPathMisconfig(opts, endpoint, reason)
 		wantMsg := directPathNotEnabledReason
 		if !strings.Contains(logOutput.String(), wantMsg) {
@@ -1381,7 +1311,7 @@ func TestHasUniverseDomainHost(t *testing.T) {
 	}
 }
 
-func TestCanUseDirectPath(t *testing.T) {
+func TestEvaluateDirectPath(t *testing.T) {
 	tests := []struct {
 		name       string
 		endpoint   string
@@ -1819,9 +1749,9 @@ func TestCanUseDirectPath(t *testing.T) {
 			t.Setenv(internal.UniverseDomainEnvVar, tc.udEnv)
 			stubGCEState(t, tc.gce, tc.mdsUD, tc.mdsErr)
 
-			gotReason, got := canUseDirectPath(t.Context(), tc.endpoint, tc.opts, tc.creds)
+			gotReason, got, _ := evaluateDirectPath(t.Context(), tc.endpoint, tc.opts, tc.creds)
 			if got != tc.want || gotReason != tc.wantReason {
-				t.Errorf("canUseDirectPath(%q) = (%q, %v), want (%q, %v)", tc.endpoint, gotReason, got, tc.wantReason, tc.want)
+				t.Errorf("evaluateDirectPath(%q) = (%q, %v), want (%q, %v)", tc.endpoint, gotReason, got, tc.wantReason, tc.want)
 			}
 		})
 	}
@@ -2532,7 +2462,7 @@ func TestLogDirectPathMisconfig_UniverseDomain(t *testing.T) {
 				endpoint = "storage.googleapis.com:443"
 			}
 
-			reason, _ := canUseDirectPath(t.Context(), endpoint, opts, creds)
+			reason, _, _ := evaluateDirectPath(t.Context(), endpoint, opts, creds)
 			logDirectPathMisconfig(opts, endpoint, reason)
 
 			if tc.wantLog == "" {

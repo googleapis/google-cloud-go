@@ -304,16 +304,6 @@ func isTokenProviderComputeEngine(ctx context.Context, tp auth.TokenProvider) bo
 	return true
 }
 
-func isTokenProviderDirectPathCompatible(ctx context.Context, tp auth.TokenProvider, o *Options) bool {
-	if tp == nil {
-		return false
-	}
-	if o != nil && o.InternalOptions != nil && o.InternalOptions.EnableNonDefaultSAForDirectPath {
-		return true
-	}
-	return isTokenProviderComputeEngine(ctx, tp)
-}
-
 func isDirectPathXdsUsed(o *Options) bool {
 	// Method 1: Enable DirectPath xDS by env;
 	if b, _ := strconv.ParseBool(os.Getenv(enableDirectPathXdsEnvVar)); b {
@@ -336,14 +326,6 @@ func isDirectPathBoundTokenEnabled(opts *InternalOptions) bool {
 		}
 	}
 	return false
-}
-
-// canUseDirectPath reports whether DirectPath can be used for the dial.
-// When DirectPath cannot be used, it optionally returns a human-readable
-// warning reason explaining the rejection.
-func canUseDirectPath(ctx context.Context, endpoint string, opts *Options, creds *auth.Credentials) (string, bool) {
-	reason, ok, _ := evaluateDirectPath(ctx, endpoint, opts, creds)
-	return reason, ok
 }
 
 func evaluateDirectPath(ctx context.Context, endpoint string, opts *Options, creds *auth.Credentials) (reason string, ok bool, isComputeToken bool) {
