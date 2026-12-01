@@ -451,8 +451,9 @@ func (w *gRPCWriter) pickBufferSender() gRPCBidiWriteBufferSender {
 	if w.append {
 		// Appendable uploads always use an upload session, even for objects
 		// that fit in one chunk, so record Storage.UploadChunk spans whenever
-		// the application requested chunking. w.forceOneShot cannot be used
-		// here: gatherFirstBuffer also sets it for objects that fit in w.buf.
+		// the application requested chunking. The w.forceOneShot field cannot
+		// be used here: gatherFirstBuffer also sets it for objects that fit in
+		// w.buf.
 		if w.chunkingRequested {
 			w.preRunCtx = withUploadChunkSize(w.preRunCtx, w.chunkSize)
 		}
