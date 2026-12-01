@@ -189,7 +189,7 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 
 	metricsEnabled := isOtelMetricsEnabled(&config) || isOtelDebugMetricsEnabled(&config)
 	tracingEnabled := isOTelTracingDevEnabled()
-	needProject := !config.disableClientMetrics || metricsEnabled || tracingEnabled
+	needProject := !config.disableClientMetrics || tracingEnabled
 	authCreds, googleCreds, project := resolveGRPCAuthCredentials(ctx, s, needProject)
 	rawAuthCreds := authCreds
 	var exportOK bool

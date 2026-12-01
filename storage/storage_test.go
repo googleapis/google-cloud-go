@@ -3008,19 +3008,19 @@ func TestGRPCClientSignedURLUsesClientCredentials(t *testing.T) {
 			t.Errorf("x-goog-credential = %q, want credential email grpc-signer@example.iam.gserviceaccount.com", cred)
 		}
 	})
+}
 
-	t.Run("WithoutAuthentication", func(t *testing.T) {
-		unauth, err := NewGRPCClient(context.Background(),
-			option.WithoutAuthentication(),
-			WithDisabledClientMetrics(),
-		)
-		if err != nil {
-			t.Fatalf("NewGRPCClient(WithoutAuthentication): %v", err)
-		}
-		defer unauth.Close()
+func TestGRPCClientWithoutAuthenticationCredsNil(t *testing.T) {
+	unauth, err := NewGRPCClient(context.Background(),
+		option.WithoutAuthentication(),
+		WithDisabledClientMetrics(),
+	)
+	if err != nil {
+		t.Fatalf("NewGRPCClient(WithoutAuthentication): %v", err)
+	}
+	defer unauth.Close()
 
-		if unauth.creds != nil {
-			t.Errorf("NewGRPCClient(WithoutAuthentication) populated Client.creds = %v, want nil", unauth.creds)
-		}
-	})
+	if unauth.creds != nil {
+		t.Errorf("NewGRPCClient(WithoutAuthentication) populated Client.creds = %v, want nil", unauth.creds)
+	}
 }

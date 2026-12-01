@@ -970,16 +970,24 @@ func computeURLTemplate(path, host string) string {
 	return prefix + "{bucket}/" + oRest
 }
 
+// stripTargetScheme removes the scheme and optional authority prefix from a
+// gRPC target (e.g. "dns:///host:port", "google-c2p:///host",
+// "dns://authority/host").
+func stripTargetScheme(target string) string {
+	if _, rest, ok := strings.Cut(target, "://"); ok {
+		target = rest
+		if _, afterSlash, ok := strings.Cut(target, "/"); ok {
+			target = afterSlash
+		}
+	}
+	return target
+}
+
 // stripPort returns the host name of an HTTP host ("host:port") or a gRPC
 // target ("dns:///host:port", "google-c2p:///host", "dns://authority/host"),
 // without scheme, authority or port, for use as the server.address attribute.
 func stripPort(host string) string {
-	if _, rest, ok := strings.Cut(host, "://"); ok {
-		host = rest
-		if _, afterSlash, ok := strings.Cut(host, "/"); ok {
-			host = afterSlash
-		}
-	}
+	host = stripTargetScheme(host)
 	if h, _, err := net.SplitHostPort(host); err == nil {
 		return h
 	}
@@ -2131,12 +2139,10 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics) []grp
 }
 
 func hasProxyForTarget(target string) bool {
-	if _, rest, ok := strings.Cut(target, "://"); ok {
-		target = rest
-		if _, afterSlash, ok := strings.Cut(target, "/"); ok {
-			target = afterSlash
-		}
+	if strings.HasPrefix(target, "unix:") {
+		return false
 	}
+	target = stripTargetScheme(target)
 	if target == "" {
 		return false
 	}
