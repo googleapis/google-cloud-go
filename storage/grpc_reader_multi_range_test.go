@@ -261,12 +261,15 @@ func TestMultiRangeDownloaderSendsConditions(t *testing.T) {
 			failReadOn    int32
 			opts          []MRDOption
 			wantSpecs     int
+			// pinnedFrom is the index of the first stream opened after the
+			// first response, which sends the generation from that response.
+			pinnedFrom int
 		}{
 			// Stream 1 redirects, stream 2 is the redirect retry, and stream 3
 			// is the second connection from WithMinConnections(2).
-			{name: "redirect", redirectFirst: true, opts: []MRDOption{WithMinConnections(2)}, wantSpecs: 3},
+			{name: "redirect", redirectFirst: true, opts: []MRDOption{WithMinConnections(2)}, wantSpecs: 3, pinnedFrom: 2},
 			// Stream 1 fails its first read with Unavailable; stream 2 is the reconnect.
-			{name: "reconnect", failReadOn: 1, wantSpecs: 2},
+			{name: "reconnect", failReadOn: 1, wantSpecs: 2, pinnedFrom: 1},
 		} {
 			t.Run(tc.name+"/"+sc.name, func(t *testing.T) {
 				data := []byte("0123456789abcdef")
@@ -315,8 +318,13 @@ func TestMultiRangeDownloaderSendsConditions(t *testing.T) {
 						IfMetagenerationMatch:    got.IfMetagenerationMatch,
 						IfMetagenerationNotMatch: got.IfMetagenerationNotMatch,
 					}
-					if !proto.Equal(g, tc.want) {
-						t.Errorf("stream %d preconditions = %v, want %v", i, g, tc.want)
+					want := proto.Clone(tc.want).(*storagepb.BidiReadObjectSpec)
+					if i >= sc.pinnedFrom && want.Generation == 0 {
+						// The server reports generation 1.
+						want.Generation = 1
+					}
+					if !proto.Equal(g, want) {
+						t.Errorf("stream %d preconditions = %v, want %v", i, g, want)
 					}
 				}
 			})

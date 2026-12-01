@@ -93,6 +93,8 @@ type ReaderObjectAttrs struct {
 // NewReader creates a new Reader to read the contents of the
 // object.
 // ErrObjectNotExist will be returned if the object is not found.
+// If no generation is set, retried reads keep using the generation from the
+// first response, and fail with ErrObjectNotExist if it is replaced or deleted.
 //
 // The caller must call Close on the returned Reader when done reading.
 //
@@ -110,6 +112,9 @@ func (o *ObjectHandle) NewReader(ctx context.Context, opts ...ReaderOption) (*Re
 // until the end. If offset is negative, the object is read abs(offset) bytes
 // from the end, and length must also be negative to indicate all remaining
 // bytes will be read.
+//
+// If no generation is set, retried reads keep using the generation from the
+// first response, and fail with ErrObjectNotExist if it is replaced or deleted.
 //
 // If the object's metadata property "Content-Encoding" is set to "gzip" or satisfies
 // decompressive transcoding per https://cloud.google.com/storage/docs/transcoding
@@ -272,6 +277,10 @@ func WithDisableReaderChecksum() ReaderOption {
 //
 // This uses the gRPC-specific bi-directional read API. The option
 // [WithGRPCBidiReads] must be selected in order to use this API.
+//
+// If no generation is set, all reads use the generation from the first
+// response. If that generation is replaced or deleted, reads fail with
+// ErrObjectNotExist.
 //
 // Preconditions set via [ObjectHandle.If] are sent on every stream the
 // downloader opens, including reconnects and additional connections.
