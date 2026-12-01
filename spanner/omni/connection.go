@@ -27,6 +27,7 @@ import (
 	sync "sync"
 	"time"
 
+	"cloud.google.com/go/spanner/internal/transport"
 	"golang.org/x/oauth2"
 	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
@@ -174,12 +175,13 @@ var LoginServiceServiceDesc = grpc.ServiceDesc{
 // can automatically inject the token as an "authorization: Bearer <token>" header on
 // outgoing RPCs and manage token caching and expiration tracking via oauth2.Token.Valid().
 type omniTokenSource struct {
-	ctx      context.Context
-	mu       sync.Mutex
-	username string
-	password []byte
-	opts     []option.ClientOption
-	token    *oauth2.Token
+	ctx            context.Context
+	mu             sync.Mutex
+	username       string
+	password       []byte
+	opts           []option.ClientOption
+	usesCustomConn bool
+	token          *oauth2.Token
 }
 
 // requireTransportSecurity is a zero-header gRPC PerRPCCredentials guard that
@@ -220,10 +222,11 @@ func NewTokenSource(ctx context.Context, username string, password []byte, opts 
 	tsOpts = append(tsOpts, opts...)
 	tsOpts = append(tsOpts, option.WithGRPCDialOption(grpc.WithPerRPCCredentials(requireTransportSecurity{})))
 	return &omniTokenSource{
-		ctx:      ctx,
-		username: username,
-		password: slices.Clone(password),
-		opts:     tsOpts,
+		ctx:            ctx,
+		username:       username,
+		password:       slices.Clone(password),
+		opts:           tsOpts,
+		usesCustomConn: transport.HasCustomConnection(opts),
 	}
 }
 
@@ -249,7 +252,9 @@ func (ts *omniTokenSource) Token() (*oauth2.Token, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to dial spanner omni: %w", err)
 	}
-	defer cc.Close()
+	if !ts.usesCustomConn {
+		defer cc.Close()
+	}
 
 	client := NewLoginServiceClient(cc)
 

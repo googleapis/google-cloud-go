@@ -401,11 +401,11 @@ type ClientConfig struct {
 	Type InstanceType
 
 	// Username is the username for logging into Spanner Omni.
-	// Note: This field is only applicable when Type is OMNI.
+	// Setting this when Type is not OMNI returns an InvalidArgument error.
 	Username string
 
 	// Password is the password for logging into Spanner Omni.
-	// Note: This field is only applicable when Type is OMNI.
+	// Setting this when Type is not OMNI returns an InvalidArgument error.
 	Password []byte
 
 	// UsePlainText specifies whether to use plain text for the connection.
@@ -695,8 +695,8 @@ func createFallbackConnPool(
 // before any certificate files are read or gRPC channels are dialed.
 func validateOmniConfig(config ClientConfig) error {
 	if config.Type != OMNI {
-		if config.UsePlainText || config.CaCertificateFile != "" || config.ClientCertificateFile != "" || config.ClientKeyFile != "" {
-			return spannerErrorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, and ClientKeyFile can only be set when Type is OMNI")
+		if config.UsePlainText || config.CaCertificateFile != "" || config.ClientCertificateFile != "" || config.ClientKeyFile != "" || config.Username != "" || len(config.Password) > 0 {
+			return spannerErrorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, ClientKeyFile, Username, and Password can only be set when Type is OMNI")
 		}
 		return nil
 	}
@@ -1031,9 +1031,14 @@ func NewMultiEndpointClient(ctx context.Context, database string, gmeCfg *grpcgc
 // clients unless SPANNER_MONITORING_HOST is set. Caller-configured
 // ClientConfig.ClientMetricsProvider export remains enabled.
 //
+// Type OMNI is not supported and returns InvalidArgument.
+//
 // A valid database name has the
 // form projects/PROJECT_ID/instances/INSTANCE_ID/databases/DATABASE_ID.
 func NewMultiEndpointClientWithConfig(ctx context.Context, database string, config ClientConfig, gmeCfg *grpcgcp.GCPMultiEndpointOptions, opts ...option.ClientOption) (c *Client, gme *grpcgcp.GCPMultiEndpoint, err error) {
+	if config.Type == OMNI {
+		return nil, nil, spannerErrorf(codes.InvalidArgument, "NewMultiEndpointClientWithConfig is not supported for Type OMNI")
+	}
 	// Validate Omni settings before creating/dialing multi-endpoint channels so
 	// invalid configs fail closed without leaking a GCPMultiEndpoint.
 	if err := validateOmniConfig(config); err != nil {

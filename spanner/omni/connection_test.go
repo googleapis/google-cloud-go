@@ -40,8 +40,10 @@ import (
 
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
+	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/connectivity"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
@@ -543,6 +545,8 @@ func startMockOpaqueServer(t *testing.T, username string, password []byte, final
 }
 
 func TestTokenSource_NoAccessTokenInFinalResponse(t *testing.T) {
+	t.Parallel()
+
 	username := "admin"
 	password := []byte("password")
 
@@ -645,6 +649,8 @@ func (s stubTransportCreds) Clone() credentials.TransportCredentials { return s 
 func (s stubTransportCreds) OverrideServerName(string) error { return nil }
 
 func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		extraOpts []option.ClientOption
@@ -660,6 +666,8 @@ func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			var handlerCalled atomic.Bool
 			lis, cleanup := startMockServer(t, func(stream grpc.ServerStream) error {
 				handlerCalled.Store(true)
@@ -682,86 +690,56 @@ func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
 			ts := NewTokenSource(ctx, "admin", []byte("secret"), opts)
 			_, err := ts.Token()
 			if err == nil {
-				t.Fatal("ts.Token() err = nil, want error for insecure transport")
+				t.Fatal("ts.Token() expected error for insecure transport, got nil")
 			}
 			if !strings.Contains(err.Error(), "failed to dial spanner omni") ||
 				!strings.Contains(err.Error(), "transport level security") {
-				t.Fatalf("ts.Token() err = %v, want dial-time transport-security rejection", err)
+				t.Fatalf("ts.Token() error mismatch:\n Want: dial-time transport-security rejection\n  Got: %v", err)
 			}
-			if handlerCalled.Load() {
-				t.Fatal("login handler was invoked over an insecure transport")
+			if w, g := false, handlerCalled.Load(); w != g {
+				t.Fatalf("login handler invoked mismatch:\n Want: %v\n  Got: %v", w, g)
 			}
 		})
 	}
 }
 
-func TestTokenSource_RejectsInsecurePreDialedConn(t *testing.T) {
-	var handlerCalled atomic.Bool
-	lis, cleanup := startMockServer(t, func(stream grpc.ServerStream) error {
-		handlerCalled.Store(true)
-		return nil
-	})
-	defer cleanup()
-
-	conn, err := grpc.NewClient(
-		"passthrough:///bufnet",
-		grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
-			return lis.Dial()
-		}),
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
-	if err != nil {
-		t.Fatalf("grpc.NewClient() unexpected error: %v", err)
-	}
-	defer conn.Close()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	ts := NewTokenSource(ctx, "admin", []byte("secret"), []option.ClientOption{
-		option.WithGRPCConn(conn),
-	})
-	_, err = ts.Token()
-	if err == nil {
-		t.Fatal("ts.Token() err = nil, want Unauthenticated error for pre-dialed insecure conn")
-	}
-	if got := status.Code(errors.Unwrap(err)); got != codes.Unauthenticated {
-		t.Errorf("status.Code(errors.Unwrap(err)) = %v, want %v (err: %v)", got, codes.Unauthenticated, err)
-	}
-	if handlerCalled.Load() {
-		t.Fatal("login handler was invoked over a pre-dialed insecure connection")
-	}
-}
-
 func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
-		name     string
-		authInfo credentials.AuthInfo
+		name  string
+		creds credentials.TransportCredentials
 	}{
 		{
-			name:     "NoSecurity",
-			authInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.NoSecurity}},
+			name:  "insecure pre-dialed connection",
+			creds: insecure.NewCredentials(),
 		},
 		{
-			name:     "IntegrityOnly",
-			authInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.IntegrityOnly}},
+			name:  "NoSecurity",
+			creds: stubTransportCreds{authInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.NoSecurity}}},
 		},
 		{
-			name:     "InvalidSecurityLevel",
-			authInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.InvalidSecurityLevel}},
+			name:  "IntegrityOnly",
+			creds: stubTransportCreds{authInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.IntegrityOnly}}},
 		},
 		{
-			name:     "nil AuthInfo",
-			authInfo: nil,
+			name:  "InvalidSecurityLevel",
+			creds: stubTransportCreds{authInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.InvalidSecurityLevel}}},
 		},
 		{
-			name:     "AuthInfo without CommonAuthInfo",
-			authInfo: stubBareAuthInfo{},
+			name:  "nil AuthInfo",
+			creds: stubTransportCreds{authInfo: nil},
+		},
+		{
+			name:  "AuthInfo without CommonAuthInfo",
+			creds: stubTransportCreds{authInfo: stubBareAuthInfo{}},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			var handlerCalled atomic.Bool
 			lis, cleanup := startMockServer(t, func(stream grpc.ServerStream) error {
 				handlerCalled.Store(true)
@@ -774,7 +752,7 @@ func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
 				grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
 					return lis.Dial()
 				}),
-				grpc.WithTransportCredentials(stubTransportCreds{authInfo: tt.authInfo}),
+				grpc.WithTransportCredentials(tt.creds),
 			)
 			if err != nil {
 				t.Fatalf("grpc.NewClient() unexpected error: %v", err)
@@ -789,84 +767,163 @@ func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
 			})
 			_, err = ts.Token()
 			if err == nil {
-				t.Fatalf("ts.Token() err = nil, want Unauthenticated error for %s", tt.name)
+				t.Fatalf("ts.Token() expected error for %s, got nil", tt.name)
 			}
-			if got := status.Code(errors.Unwrap(err)); got != codes.Unauthenticated {
-				t.Errorf("status.Code(errors.Unwrap(err)) = %v, want %v (err: %v)", got, codes.Unauthenticated, err)
+			if w, g := codes.Unauthenticated, status.Code(errors.Unwrap(err)); w != g {
+				t.Errorf("ts.Token() status code mismatch (err: %v):\n Want: %v\n  Got: %v", err, w, g)
 			}
-			if handlerCalled.Load() {
-				t.Fatalf("login handler was invoked for insufficient security level %s", tt.name)
+			if w, g := false, handlerCalled.Load(); w != g {
+				t.Fatalf("login handler invoked mismatch for %s:\n Want: %v\n  Got: %v", tt.name, w, g)
+			}
+		})
+	}
+}
+
+type singleConnPool struct {
+	*grpc.ClientConn
+}
+
+func (p singleConnPool) Conn() *grpc.ClientConn { return p.ClientConn }
+func (p singleConnPool) Num() int               { return 1 }
+
+func TestTokenSource_PreservesPreDialedTLSConn(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		optFunc func(*grpc.ClientConn) option.ClientOption
+	}{
+		{
+			name: "WithGRPCConn",
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return option.WithGRPCConn(conn)
+			},
+		},
+		{
+			name: "WithConnPool",
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(singleConnPool{ClientConn: conn})
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			username := "admin"
+			password := []byte("admin1234")
+
+			opts, streamCount, cleanup := startMockOpaqueServer(t, username, password, &AccessToken{
+				Signature:      []byte("mock-signature"),
+				ExpirationTime: timestamppb.New(time.Now().Add(-1 * time.Minute)),
+			})
+			defer cleanup()
+
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+
+			conn, err := gtransport.Dial(ctx, append([]option.ClientOption{option.WithoutAuthentication()}, opts...)...)
+			if err != nil {
+				t.Fatalf("gtransport.Dial() unexpected error: %v", err)
+			}
+			defer conn.Close()
+
+			ts := NewTokenSource(ctx, username, password, []option.ClientOption{
+				tt.optFunc(conn),
+			})
+
+			if _, err := ts.Token(); err != nil {
+				t.Fatalf("first ts.Token() failed: %v", err)
+			}
+			if g := conn.GetState(); g == connectivity.Shutdown {
+				t.Fatalf("pre-dialed conn state after ts.Token():\n Want: not %v\n  Got: %v", connectivity.Shutdown, g)
+			}
+
+			if _, err := ts.Token(); err != nil {
+				t.Fatalf("second ts.Token() after expiry failed: %v", err)
+			}
+			if g := conn.GetState(); g == connectivity.Shutdown {
+				t.Fatalf("pre-dialed conn state after refresh ts.Token():\n Want: not %v\n  Got: %v", connectivity.Shutdown, g)
+			}
+			if w, g := int32(2), streamCount.Load(); w != g {
+				t.Fatalf("login stream count mismatch:\n Want: %v\n  Got: %v", w, g)
 			}
 		})
 	}
 }
 
 func TestRequireTransportSecurity_GetRequestMetadata(t *testing.T) {
+	t.Parallel()
+
 	guard := requireTransportSecurity{}
-	if !guard.RequireTransportSecurity() {
-		t.Fatal("RequireTransportSecurity() = false, want true")
+	if w, g := true, guard.RequireTransportSecurity(); w != g {
+		t.Fatalf("RequireTransportSecurity() mismatch:\n Want: %v\n  Got: %v", w, g)
 	}
 
-	rejected := []struct {
-		name string
-		ctx  context.Context
+	tests := []struct {
+		name     string
+		ctx      context.Context
+		wantCode codes.Code
 	}{
 		{
-			name: "missing RequestInfo",
-			ctx:  context.Background(),
+			name:     "missing RequestInfo",
+			ctx:      context.Background(),
+			wantCode: codes.Unauthenticated,
 		},
 		{
-			name: "nil AuthInfo",
-			ctx:  credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{AuthInfo: nil}),
+			name:     "nil AuthInfo",
+			ctx:      credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{AuthInfo: nil}),
+			wantCode: codes.Unauthenticated,
 		},
 		{
-			name: "AuthInfo without CommonAuthInfo",
-			ctx:  credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{AuthInfo: stubBareAuthInfo{}}),
+			name:     "AuthInfo without CommonAuthInfo",
+			ctx:      credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{AuthInfo: stubBareAuthInfo{}}),
+			wantCode: codes.Unauthenticated,
 		},
 		{
 			name: "InvalidSecurityLevel",
 			ctx: credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{
 				AuthInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.InvalidSecurityLevel}},
 			}),
+			wantCode: codes.Unauthenticated,
 		},
 		{
 			name: "NoSecurity",
 			ctx: credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{
 				AuthInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.NoSecurity}},
 			}),
+			wantCode: codes.Unauthenticated,
 		},
 		{
 			name: "IntegrityOnly",
 			ctx: credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{
 				AuthInfo: stubCommonAuthInfo{CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.IntegrityOnly}},
 			}),
+			wantCode: codes.Unauthenticated,
+		},
+		{
+			name: "PrivacyAndIntegrity",
+			ctx: credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{
+				AuthInfo: credentials.TLSInfo{
+					CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.PrivacyAndIntegrity},
+				},
+			}),
+			wantCode: codes.OK,
 		},
 	}
 
-	for _, tt := range rejected {
+	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			md, err := guard.GetRequestMetadata(tt.ctx)
-			if err == nil {
-				t.Fatalf("GetRequestMetadata() err = nil, md = %v, want Unauthenticated error", md)
+			if w, g := tt.wantCode, status.Code(err); w != g {
+				t.Errorf("GetRequestMetadata() status code mismatch (err: %v):\n Want: %v\n  Got: %v", err, w, g)
 			}
-			if got := status.Code(err); got != codes.Unauthenticated {
-				t.Errorf("status.Code(err) = %v, want %v (err: %v)", got, codes.Unauthenticated, err)
+			if md != nil {
+				t.Errorf("GetRequestMetadata() metadata mismatch:\n Want: <nil>\n  Got: %v", md)
 			}
 		})
 	}
-
-	t.Run("PrivacyAndIntegrity", func(t *testing.T) {
-		ctx := credentials.NewContextWithRequestInfo(context.Background(), credentials.RequestInfo{
-			AuthInfo: credentials.TLSInfo{
-				CommonAuthInfo: credentials.CommonAuthInfo{SecurityLevel: credentials.PrivacyAndIntegrity},
-			},
-		})
-		md, err := guard.GetRequestMetadata(ctx)
-		if err != nil {
-			t.Fatalf("GetRequestMetadata() unexpected error: %v", err)
-		}
-		if md != nil {
-			t.Errorf("GetRequestMetadata() md = %v, want nil", md)
-		}
-	})
 }

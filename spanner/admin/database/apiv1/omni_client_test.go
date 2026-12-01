@@ -94,6 +94,8 @@ func (c testOmniClientConfig) GetUsername() string              { return c.usern
 func (c testOmniClientConfig) GetPassword() []byte              { return c.password }
 
 func TestNewDatabaseAdminClientWithConfigValidation(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name        string
 		config      testOmniClientConfig
@@ -104,6 +106,21 @@ func TestNewDatabaseAdminClientWithConfigValidation(t *testing.T) {
 			config: testOmniClientConfig{
 				instanceType: "CLOUD",
 				usePlainText: true,
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "non-OMNI with username",
+			config: testOmniClientConfig{
+				instanceType: "CLOUD",
+				username:     "admin",
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "non-OMNI with password",
+			config: testOmniClientConfig{
+				password: []byte("secret"),
 			},
 			wantErrPart: "can only be set when Type is OMNI",
 		},
@@ -155,19 +172,26 @@ func TestNewDatabaseAdminClientWithConfigValidation(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			client, err := NewDatabaseAdminClientWithConfig(context.Background(), tt.config)
 			if err == nil {
 				_ = client.Close()
-				t.Fatalf("NewDatabaseAdminClientWithConfig() err = nil, want error")
+				t.Fatalf("NewDatabaseAdminClientWithConfig() expected error, got nil")
 			}
-			if status.Code(err) != codes.InvalidArgument || !strings.Contains(err.Error(), tt.wantErrPart) {
-				t.Errorf("NewDatabaseAdminClientWithConfig() err = %v, want code %v containing %q", err, codes.InvalidArgument, tt.wantErrPart)
+			if w, g := codes.InvalidArgument, status.Code(err); w != g {
+				t.Errorf("NewDatabaseAdminClientWithConfig() status code mismatch (err: %v):\n Want: %v\n  Got: %v", err, w, g)
+			}
+			if !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Errorf("NewDatabaseAdminClientWithConfig() error message mismatch:\n Want: containing %q\n  Got: %v", tt.wantErrPart, err)
 			}
 		})
 	}
 }
 
 func TestNewDatabaseAdminClientWithConfigValidatesTLSAuth(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name   string
 		config testOmniClientConfig
@@ -192,6 +216,8 @@ func TestNewDatabaseAdminClientWithConfigValidatesTLSAuth(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			ctx, cancel := context.WithCancel(context.Background())
 			t.Cleanup(cancel)
 

@@ -46,6 +46,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"cloud.google.com/go/spanner/internal"
+	"cloud.google.com/go/spanner/internal/transport"
 )
 
 const (
@@ -308,28 +309,6 @@ func isDefaultSpannerEndpoint(endpoint, universeDomain string) bool {
 	return strings.EqualFold(host, "spanner."+universeDomain)
 }
 
-// hasCustomConnPool reports whether opts configure a non-nil gtransport.WithConnPool.
-// Because internaloption.UnsafeResolver does not expose DialSettings.GRPCConnPool,
-// it probes gtransport.DialPool with a sentinel WithGRPCConn and SkipDialSettingsValidation:
-// if a custom ConnPool is set (including via wrapped options), DialPool returns it
-// immediately before inspecting GRPCConn; otherwise DialPool returns a singleConnPool
-// wrapping probeConn without dialing any network endpoint.
-func hasCustomConnPool(opts []option.ClientOption) bool {
-	probeConn := new(grpc.ClientConn)
-	probeOpts := make([]option.ClientOption, 0, len(opts)+3)
-	probeOpts = append(probeOpts, opts...)
-	probeOpts = append(probeOpts,
-		option.WithGRPCConn(probeConn),
-		option.WithHTTPClient(nil),
-		internaloption.SkipDialSettingsValidation(),
-	)
-	pool, err := gtransport.DialPool(context.Background(), probeOpts...)
-	if err != nil {
-		return true
-	}
-	return pool == nil || pool.Conn() != probeConn
-}
-
 // shouldEnableDefaultMonitoringExporter reports whether the default Cloud
 // Monitoring exporter should be constructed for opts. Export stays enabled
 // when SPANNER_MONITORING_HOST is set or when no custom gRPC connection or
@@ -346,8 +325,11 @@ func shouldEnableDefaultMonitoringExporter(opts ...option.ClientOption) bool {
 			filtered = append(filtered, opt)
 		}
 	}
+	if transport.HasCustomConnection(filtered) {
+		return false
+	}
 	res, err := internaloption.NewUnsafeResolver(filtered...)
-	if err != nil || res.ResolvedGRPCConnIsCustom() || hasCustomConnPool(filtered) {
+	if err != nil {
 		return false
 	}
 	universeDomain := res.ResolvedUniverseDomain()

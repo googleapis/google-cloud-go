@@ -454,42 +454,57 @@ func TestOmniConnectionConfig(t *testing.T) {
 		omniConfig = orig
 	})
 
-	t.Run("unauthenticated without certs defaults to plaintext", func(t *testing.T) {
-		omniConfig = spannerOmniTestConfig{endpoint: "localhost:1234"}
-		cfg := omniConnectionConfig()
-		if cfg.Type != OMNI {
-			t.Errorf("cfg.Type = %q, want %q", cfg.Type, OMNI)
-		}
-		if !cfg.UsePlainText {
-			t.Error("cfg.UsePlainText = false, want true")
-		}
-	})
+	tests := []struct {
+		name             string
+		input            spannerOmniTestConfig
+		wantUsePlainText bool
+		wantUsername     string
+		wantPassword     string
+	}{
+		{
+			name:             "unauthenticated without certs defaults to plaintext",
+			input:            spannerOmniTestConfig{endpoint: "localhost:1234"},
+			wantUsePlainText: true,
+		},
+		{
+			name: "credentials without certs keeps TLS enabled",
+			input: spannerOmniTestConfig{
+				endpoint: "omni.example.com:443",
+				username: "admin",
+				password: "secret",
+			},
+			wantUsePlainText: false,
+			wantUsername:     "admin",
+			wantPassword:     "secret",
+		},
+		{
+			name: "explicit plaintext flag is preserved",
+			input: spannerOmniTestConfig{
+				endpoint:     "localhost:1234",
+				usePlainText: true,
+			},
+			wantUsePlainText: true,
+		},
+	}
 
-	t.Run("credentials without certs keeps TLS enabled", func(t *testing.T) {
-		omniConfig = spannerOmniTestConfig{
-			endpoint: "omni.example.com:443",
-			username: "admin",
-			password: "secret",
-		}
-		cfg := omniConnectionConfig()
-		if cfg.UsePlainText {
-			t.Error("cfg.UsePlainText = true, want false when credentials are configured")
-		}
-		if cfg.Username != "admin" || string(cfg.Password) != "secret" {
-			t.Errorf("got credentials (%q, %q), want (admin, secret)", cfg.Username, string(cfg.Password))
-		}
-	})
-
-	t.Run("explicit plaintext flag is preserved", func(t *testing.T) {
-		omniConfig = spannerOmniTestConfig{
-			endpoint:     "localhost:1234",
-			usePlainText: true,
-		}
-		cfg := omniConnectionConfig()
-		if !cfg.UsePlainText {
-			t.Error("cfg.UsePlainText = false, want true")
-		}
-	})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			omniConfig = tt.input
+			cfg := omniConnectionConfig()
+			if w, g := OMNI, cfg.Type; w != g {
+				t.Errorf("cfg.Type mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if w, g := tt.wantUsePlainText, cfg.UsePlainText; w != g {
+				t.Errorf("cfg.UsePlainText mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if w, g := tt.wantUsername, cfg.Username; w != g {
+				t.Errorf("cfg.Username mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if w, g := tt.wantPassword, string(cfg.Password); w != g {
+				t.Errorf("cfg.Password mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+		})
+	}
 }
 
 func parseInstanceName(inst string) (project, instance string, err error) {

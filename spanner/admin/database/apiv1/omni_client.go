@@ -47,8 +47,8 @@ func NewDatabaseAdminClientWithConfig(ctx context.Context, config OmniClientConf
 		return nil, status.Error(codes.InvalidArgument, "config cannot be nil")
 	}
 
-	if config.GetInstanceType() != omniInstanceType && hasOmniConnectionOptions(config) {
-		return nil, status.Errorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, and ClientKeyFile can only be set when Type is OMNI")
+	if config.GetInstanceType() != omniInstanceType && hasOmniOptions(config) {
+		return nil, status.Errorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, ClientKeyFile, Username, and Password can only be set when Type is OMNI")
 	}
 
 	if config.GetInstanceType() == omniInstanceType {
@@ -78,9 +78,13 @@ func NewDatabaseAdminClientWithConfig(ctx context.Context, config OmniClientConf
 	return NewDatabaseAdminClient(ctx, opts...)
 }
 
-func hasOmniConnectionOptions(config OmniClientConfig) bool {
+// hasOmniOptions reports whether config sets any Spanner Omni transport or
+// credential option.
+func hasOmniOptions(config OmniClientConfig) bool {
 	return config.GetUsePlainText() ||
 		config.GetCaCertificateFile() != "" ||
 		config.GetClientCertificateFile() != "" ||
-		config.GetClientKeyFile() != ""
+		config.GetClientKeyFile() != "" ||
+		config.GetUsername() != "" ||
+		len(config.GetPassword()) > 0
 }

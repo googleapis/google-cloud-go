@@ -350,6 +350,8 @@ func TestValidDatabaseName(t *testing.T) {
 }
 
 func TestClientConfigValidation(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name        string
 		config      ClientConfig
@@ -367,6 +369,21 @@ func TestClientConfigValidation(t *testing.T) {
 			name: "invalid config - options set on unspecified type",
 			config: ClientConfig{
 				CaCertificateFile: "ca.pem",
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "invalid config - username set on CLOUD type",
+			config: ClientConfig{
+				Type:     CLOUD,
+				Username: "admin",
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "invalid config - password set on unspecified type",
+			config: ClientConfig{
+				Password: []byte("secret"),
 			},
 			wantErrPart: "can only be set when Type is OMNI",
 		},
@@ -418,47 +435,93 @@ func TestClientConfigValidation(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			_, err := NewClientWithConfig(context.Background(), "projects/p/instances/i/databases/d", tt.config)
 			if err == nil {
 				t.Fatalf("NewClientWithConfig() expected error, got nil")
 			}
-			if ErrCode(err) != codes.InvalidArgument || !strings.Contains(err.Error(), tt.wantErrPart) {
-				t.Errorf("NewClientWithConfig() err = %v, want code %v containing %q", err, codes.InvalidArgument, tt.wantErrPart)
+			if w, g := codes.InvalidArgument, ErrCode(err); w != g {
+				t.Errorf("NewClientWithConfig() error code mismatch (err: %v):\n Want: %v\n  Got: %v", err, w, g)
+			}
+			if !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Errorf("NewClientWithConfig() error message mismatch:\n Want: containing %q\n  Got: %v", tt.wantErrPart, err)
 			}
 		})
 	}
 }
 
 func TestClientConfigValidation_MultiEndpoint(t *testing.T) {
-	// Empty GCPMultiEndpointOptions fails in createGCPMultiEndpoint if reached,
-	// so receiving InvalidArgument mentioning plain text proves Omni config
-	// validation runs before creating or dialing multi-endpoint channels.
-	client, gme, err := NewMultiEndpointClientWithConfig(
-		context.Background(),
-		"projects/p/instances/i/databases/d",
-		ClientConfig{
-			Type:         OMNI,
-			UsePlainText: true,
-			Username:     "admin",
-			Password:     []byte("secret"),
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		config      ClientConfig
+		wantErrPart string
+	}{
+		{
+			name: "OMNI type rejected",
+			config: ClientConfig{
+				Type: OMNI,
+			},
+			wantErrPart: "NewMultiEndpointClientWithConfig is not supported for Type OMNI",
 		},
-		&grpcgcp.GCPMultiEndpointOptions{},
-	)
-	if err == nil {
-		if client != nil {
-			client.Close()
-		}
-		t.Fatal("NewMultiEndpointClientWithConfig() expected error, got nil")
+		{
+			name: "OMNI type with credentials rejected",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Username:     "admin",
+				Password:     []byte("secret"),
+			},
+			wantErrPart: "NewMultiEndpointClientWithConfig is not supported for Type OMNI",
+		},
+		{
+			name: "non-OMNI with Omni credentials rejected",
+			config: ClientConfig{
+				Type:     CLOUD,
+				Username: "admin",
+				Password: []byte("secret"),
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
 	}
-	if ErrCode(err) != codes.InvalidArgument || !strings.Contains(err.Error(), "plain text") {
-		t.Errorf("NewMultiEndpointClientWithConfig() err = %v, want code %v containing %q", err, codes.InvalidArgument, "plain text")
-	}
-	if gme != nil {
-		t.Errorf("NewMultiEndpointClientWithConfig() gme = %v, want nil", gme)
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Empty GCPMultiEndpointOptions fails in createGCPMultiEndpoint if reached,
+			// so receiving InvalidArgument matching wantErrPart proves validation runs
+			// before creating or dialing multi-endpoint channels.
+			client, gme, err := NewMultiEndpointClientWithConfig(
+				context.Background(),
+				"projects/p/instances/i/databases/d",
+				tt.config,
+				&grpcgcp.GCPMultiEndpointOptions{},
+			)
+			if err == nil {
+				if client != nil {
+					client.Close()
+				}
+				t.Fatal("NewMultiEndpointClientWithConfig() expected error, got nil")
+			}
+			if w, g := codes.InvalidArgument, ErrCode(err); w != g {
+				t.Errorf("NewMultiEndpointClientWithConfig() error code mismatch (err: %v):\n Want: %v\n  Got: %v", err, w, g)
+			}
+			if !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Errorf("NewMultiEndpointClientWithConfig() error message mismatch:\n Want: containing %q\n  Got: %v", tt.wantErrPart, err)
+			}
+			if gme != nil {
+				t.Errorf("NewMultiEndpointClientWithConfig() gme mismatch:\n Want: <nil>\n  Got: %v", gme)
+			}
+		})
 	}
 }
 
 func TestClientConfigValidation_ValidOmni(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name   string
 		config ClientConfig
@@ -483,6 +546,8 @@ func TestClientConfigValidation_ValidOmni(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			ctx, cancel := context.WithCancel(context.Background())
 			t.Cleanup(cancel)
 
