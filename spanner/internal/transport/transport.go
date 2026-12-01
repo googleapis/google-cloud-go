@@ -469,3 +469,20 @@ func ExecuteStreamingSQL(ctx context.Context, raw *vkit.Client, req *spannerpb.E
 	}
 	return &CachedExecuteStreamingSQLClient{Spanner_ExecuteStreamingSqlClient: client}, nil
 }
+
+// AppendGRPCCallOption returns a gax.CallOption that appends opt to cs.GRPC
+// without overwriting previously resolved gRPC CallOptions (unlike gax.WithGRPCOptions).
+// Passing nil returns a no-op CallOption.
+func AppendGRPCCallOption(opt grpc.CallOption) gax.CallOption {
+	return appendGRPCCallOption{opt: opt}
+}
+
+type appendGRPCCallOption struct {
+	opt grpc.CallOption
+}
+
+func (o appendGRPCCallOption) Resolve(cs *gax.CallSettings) {
+	if o.opt != nil {
+		cs.GRPC = append(cs.GRPC[:len(cs.GRPC):len(cs.GRPC)], o.opt)
+	}
+}

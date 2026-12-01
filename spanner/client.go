@@ -76,11 +76,6 @@ const (
 	// numChannels is the default value for NumChannels of client.
 	numChannels = transport.DefaultNumChannels
 
-	// Server timing header constants
-	serverTimingHeaderKey = "server-timing"
-	gfeTimingHeader       = "gfet4t7"
-	afeTimingHeader       = "afe"
-
 	// MinSessions for Experimental Host connection
 	experimentalHostMinSessions = 0
 )
@@ -94,8 +89,7 @@ const (
 )
 
 var (
-	validDBPattern      = regexp.MustCompile("^projects/(?P<project>[^/]+)/instances/(?P<instance>[^/]+)/databases/(?P<database>[^/]+)$")
-	serverTimingPattern = regexp.MustCompile(`([a-zA-Z0-9_-]+);\s*dur=(\d*\.?\d+)`)
+	validDBPattern = regexp.MustCompile("^projects/(?P<project>[^/]+)/instances/(?P<instance>[^/]+)/databases/(?P<database>[^/]+)$")
 )
 
 func validDatabaseName(db string) error {
@@ -1066,7 +1060,7 @@ func metricsInterceptor() grpc.UnaryClientInterceptor {
 			// attributes are still recorded for traced calls.
 			var md metadata.MD
 			err := invoker(ctx, method, req, reply, cc, append(opts, grpc.Header(&md))...)
-			setGFEAndAFESpanAttributes(span, parseServerTimingHeader(md))
+			setGFEAndAFESpanAttributes(span, transport.ParseServerTimingHeaders(md))
 			return err
 		}
 
@@ -1086,10 +1080,10 @@ func metricsInterceptor() grpc.UnaryClientInterceptor {
 		statusCode, _ := status.FromError(err)
 		mt.currOp.currAttempt.setStatus(statusCode.Code().String())
 		mt.currOp.currAttempt.setDirectPathUsed(peer.NewContext(ctx, peerInfo))
-		latencies := parseServerTimingHeader(md)
+		st := transport.ParseServerTimingHeaders(md)
 		span := otrace.SpanFromContext(ctx)
-		setGFEAndAFESpanAttributes(span, latencies)
-		mt.currOp.currAttempt.setServerTimingMetrics(latencies)
+		setGFEAndAFESpanAttributes(span, st)
+		mt.currOp.currAttempt.setServerTiming(st)
 		recordAttemptCompletion(mt)
 		return err
 	}
@@ -1945,33 +1939,6 @@ func logf(logger *log.Logger, format string, v ...interface{}) {
 	} else {
 		logger.Printf(format, v...)
 	}
-}
-
-// parseServerTimingHeader extracts server timing metrics from gRPC metadata into a map
-func parseServerTimingHeader(md metadata.MD) map[string]time.Duration {
-	metrics := make(map[string]time.Duration)
-	if md == nil {
-		return metrics
-	}
-
-	serverTiming := md.Get(serverTimingHeaderKey)
-	if len(serverTiming) == 0 {
-		return metrics
-	}
-
-	for _, timing := range serverTiming {
-		matches := serverTimingPattern.FindAllStringSubmatch(timing, -1)
-		for _, match := range matches {
-			if len(match) == 3 { // full match + 2 capture groups
-				metricName := match[1]
-				duration, err := strconv.ParseFloat(match[2], 64)
-				if err == nil {
-					metrics[metricName] = time.Duration(duration*1000) * time.Microsecond
-				}
-			}
-		}
-	}
-	return metrics
 }
 
 // enableLogClientOptions returns true if the environment variable for enabling has been set to true, or if the
