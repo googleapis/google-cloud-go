@@ -652,15 +652,23 @@ func TestSignedURL_RejectsInvalidBucket(t *testing.T) {
 		{name: "dotdot", bucket: "..", wantErr: `bucket name ".." is not valid`},
 	}
 
-	for _, scheme := range []SigningScheme{SigningSchemeV2, SigningSchemeV4} {
+	schemes := []struct {
+		name   string
+		scheme SigningScheme
+	}{
+		{name: "v2", scheme: SigningSchemeV2},
+		{name: "v4", scheme: SigningSchemeV4},
+	}
+
+	for _, sc := range schemes {
 		for _, bc := range bucketCases {
-			t.Run(fmt.Sprintf("scheme_%d/%s", scheme, bc.name), func(t *testing.T) {
+			t.Run(sc.name+"_"+bc.name, func(t *testing.T) {
 				_, err := SignedURL(bc.bucket, "obj", &SignedURLOptions{
 					GoogleAccessID: "xxx@clientid",
 					SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
 					Method:         "GET",
 					Expires:        time.Now().Add(time.Hour),
-					Scheme:         scheme,
+					Scheme:         sc.scheme,
 				})
 				if err == nil {
 					t.Fatalf("SignedURL(%q) = nil, want error", bc.bucket)

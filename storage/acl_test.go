@@ -127,17 +127,18 @@ func TestObjectACL_InvalidObjectNameReturnsError(t *testing.T) {
 		{name: "dotdot", object: "..", wantErr: `object name ".." is not valid`},
 	}
 
+	ops := []struct {
+		name string
+		fn   func(acl *ACLHandle) error
+	}{
+		{name: "Set", fn: func(acl *ACLHandle) error { return acl.Set(ctx, AllUsers, RoleReader) }},
+		{name: "Delete", fn: func(acl *ACLHandle) error { return acl.Delete(ctx, AllUsers) }},
+		{name: "List", fn: func(acl *ACLHandle) error { _, err := acl.List(ctx); return err }},
+	}
+
 	for _, oc := range objectCases {
-		ops := []struct {
-			name string
-			fn   func(acl *ACLHandle) error
-		}{
-			{name: "Set", fn: func(acl *ACLHandle) error { return acl.Set(ctx, AllUsers, RoleReader) }},
-			{name: "Delete", fn: func(acl *ACLHandle) error { return acl.Delete(ctx, AllUsers) }},
-			{name: "List", fn: func(acl *ACLHandle) error { _, err := acl.List(ctx); return err }},
-		}
 		for _, op := range ops {
-			t.Run(oc.name+"/"+op.name, func(t *testing.T) {
+			t.Run(oc.name+"_"+op.name, func(t *testing.T) {
 				mt := &mockTransport{}
 				client := mockClient(t, mt)
 				acl := client.Bucket("my-bucket").Object(oc.object).ACL()
