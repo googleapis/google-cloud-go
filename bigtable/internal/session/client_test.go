@@ -19,8 +19,10 @@ import (
 	"encoding/base64"
 	"errors"
 	"net"
+	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	btpb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	metrics "cloud.google.com/go/bigtable/internal/metrics"
@@ -307,19 +309,19 @@ func TestSessionClient_MetricsFactory_ReturnsInjected(t *testing.T) {
 	}
 }
 
-// TestSessionClient_AddSessionLoadListener_NilManagerNoop confirms the
+// TestSessionClient_AddSessionDiversionListener_NilManagerNoop confirms the
 // documented fallback: when no ClientConfigurationManager is wired
 // (stub nil at construction), the returned unregister thunk is a
 // non-nil no-op so callers can call it unconditionally.
-func TestSessionClient_AddSessionLoadListener_NilManagerNoop(t *testing.T) {
+func TestSessionClient_AddSessionDiversionListener_NilManagerNoop(t *testing.T) {
 	sc := newTestClient(t, nil, Config{})
 	defer sc.Close()
 
-	unreg := sc.AddSessionLoadListener(func(float64) {})
-	if unreg == nil {
-		t.Fatal("AddSessionLoadListener returned nil unregister, want non-nil no-op")
+	unregDiv := sc.AddSessionDiversionListener(func(*btpb.SessionClientConfiguration) {})
+	if unregDiv == nil {
+		t.Fatal("AddSessionDiversionListener returned nil unregister, want non-nil no-op")
 	}
-	unreg() // must not panic
+	unregDiv() // must not panic
 }
 
 // TestSessionClient_Close_NilSafe pins the "everything nil" happy path
@@ -475,8 +477,10 @@ func TestPoolKey_DisplayName(t *testing.T) {
 	}{
 		{"table read", poolKey{resourceName: "table:my-table", perm: permissionRead}, "my-table-READ"},
 		{"table write", poolKey{resourceName: "table:my-table", perm: permissionWrite}, "my-table-WRITE"},
+		{"table read-write", poolKey{resourceName: "table:my-table", perm: permissionReadWrite}, "my-table-READ_WRITE"},
 		{"authorized view read", poolKey{resourceName: "av:my-table:my-view", perm: permissionRead}, "my-table/my-view-READ"},
 		{"authorized view write", poolKey{resourceName: "av:my-table:my-view", perm: permissionWrite}, "my-table/my-view-WRITE"},
+		{"authorized view read-write", poolKey{resourceName: "av:my-table:my-view", perm: permissionReadWrite}, "my-table/my-view-READ_WRITE"},
 		{"authorized view — same view id, different tables must not collide",
 			poolKey{resourceName: "av:other-table:my-view", perm: permissionRead}, "other-table/my-view-READ"},
 		{"materialized view read", poolKey{resourceName: "mv:my-mat-view", perm: permissionRead}, "my-mat-view-READ"},
@@ -826,5 +830,59 @@ func TestNewClient_MidInitConstructorCtxCancelAborts(t *testing.T) {
 	}
 	if got := shutdownCalls.Load(); got != 1 {
 		t.Errorf("factory.Shutdown call count on mid-init cancel = %d, want 1", got)
+	}
+}
+
+type configRecordingServer struct {
+	btpb.UnimplementedBigtableServer
+	once    sync.Once
+	firstMD chan metadata.MD
+}
+
+func (s *configRecordingServer) GetClientConfiguration(ctx context.Context, _ *btpb.GetClientConfigurationRequest) (*btpb.ClientConfiguration, error) {
+	md, _ := metadata.FromIncomingContext(ctx)
+	s.once.Do(func() {
+		s.firstMD <- md.Copy()
+	})
+	return &btpb.ClientConfiguration{}, nil
+}
+
+func TestNewClient_DirectAccessProbeSendsRoutingHeaders(t *testing.T) {
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen: %v", err)
+	}
+	fakeSrv := &configRecordingServer{firstMD: make(chan metadata.MD, 1)}
+	srv := grpc.NewServer()
+	btpb.RegisterBigtableServer(srv, fakeSrv)
+	t.Cleanup(srv.Stop)
+	go func() { _ = srv.Serve(lis) }()
+
+	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{EnableDirectAccess: true})
+	c, err := NewClient(
+		context.Background(), "p", "i", "profile with spaces", "", metrics.NoopMetricsProvider{}, ff,
+		option.WithEndpoint(lis.Addr().String()),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+	)
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	defer c.Close()
+
+	select {
+	case md := <-fakeSrv.firstMD:
+		if got := md.Get(resourcePrefixHeader); len(got) != 1 || got[0] != "projects/p/instances/i" {
+			t.Errorf("%s on initial probe = %v, want [projects/p/instances/i]", resourcePrefixHeader, got)
+		}
+		wantParam := "instance_name=projects%2Fp%2Finstances%2Fi&app_profile_id=profile+with+spaces"
+		if got := md.Get(requestParamsHeader); len(got) != 1 || got[0] != wantParam {
+			t.Errorf("%s on initial probe = %v, want [%s]", requestParamsHeader, got, wantParam)
+		}
+		if len(md.Get(btransport.FeatureFlagsHeader)) != 1 {
+			t.Errorf("%s missing on initial probe: %v", btransport.FeatureFlagsHeader, md)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("timed out waiting for initial GetClientConfiguration probe")
 	}
 }

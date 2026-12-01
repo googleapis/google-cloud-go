@@ -204,7 +204,8 @@ func (ms *ManagedStream) appendWithRetry(pw *pendingWrite) error {
 		}
 		conn, err := ms.pool.selectConn(pw)
 		if err != nil {
-			pw.markDone(nil, err)
+			// Do not call markDone here; finalization of the pending write is the
+			// responsibility of callers (e.g. processRetry).
 			return err
 		}
 		appendErr := conn.lockingAppend(pw)
@@ -372,6 +373,18 @@ func (ms *ManagedStream) processRetry(pw *pendingWrite, appendResp *storagepb.Ap
 			time.Sleep(pause)
 		}
 		backoff = true
+		// A closed writer never accepts the re-enqueue, and its terminal error
+		// (io.EOF on Close) satisfies the retry predicate without advancing the
+		// attempt count. Finalize here, or this loop never ends and blocks the
+		// connection's receive processor along with every append queued behind it.
+		ms.mu.Lock()
+		closedErr := ms.err
+		ms.mu.Unlock()
+		if closedErr != nil {
+			pw.markDone(appendResp, closedErr)
+			return
+		}
+
 		err = ms.appendWithRetry(pw)
 		if err != nil {
 			// Re-enqueue failed, send it through the loop again.

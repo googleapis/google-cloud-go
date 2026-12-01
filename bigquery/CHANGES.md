@@ -3,6 +3,21 @@
 
 
 
+## [1.86.4](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.3...bigquery/v1.86.4) (2026-11-25)
+
+
+### Bug Fixes
+
+* **bigquery/storage/managedwriter:** Address panic on client close ([#20932](https://github.com/googleapis/google-cloud-go/issues/20932)) ([7a5e14f](https://github.com/googleapis/google-cloud-go/commit/7a5e14f0c362bf7ccdeb9dd160924afe2e2598d2))
+
+## [1.86.3](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.2...bigquery/v1.86.3) (2026-11-17)
+
+
+### Bug Fixes
+
+* **bigquery/storage/managedwriter:** Finalize retries on closed writer ([#20743](https://github.com/googleapis/google-cloud-go/issues/20743)) ([4bdbcb7](https://github.com/googleapis/google-cloud-go/commit/4bdbcb75c619e1e028c148cd8c1fe2751d089120))
+* **bigquery/storage/managedwriter:** Release detached multiplexed writers ([#20806](https://github.com/googleapis/google-cloud-go/issues/20806)) ([7b724e4](https://github.com/googleapis/google-cloud-go/commit/7b724e45e22657a8779b6499049cbc6272719ecb))
+
 ## [1.86.2](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.1...bigquery/v1.86.2) (2026-11-05)
 
 
