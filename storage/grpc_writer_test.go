@@ -3824,8 +3824,8 @@ func TestGRPCWriter_PersistedSizeBeyondSentData(t *testing.T) {
 			})
 
 			if tt.wantErr {
-				if !errors.Is(err, errPersistedSizeTooLarge) {
-					t.Errorf("writeLoop() = %v, want %v", err, errPersistedSizeTooLarge)
+				if !errors.Is(err, errInvalidPersistedSize) {
+					t.Errorf("writeLoop() = %v, want %v", err, errInvalidPersistedSize)
 				}
 				return
 			}
@@ -3851,8 +3851,8 @@ func TestGRPCWriter_PersistedSizeBeyondSentData(t *testing.T) {
 			chunks:               3,
 			waitPerChunk:         true,
 		})
-		if !errors.Is(err, errPersistedSizeTooLarge) {
-			t.Errorf("upload error = %v, want %v", err, errPersistedSizeTooLarge)
+		if !errors.Is(err, errInvalidPersistedSize) {
+			t.Errorf("upload error = %v, want %v", err, errInvalidPersistedSize)
 		}
 		// The writer may start opening the next stream before the rejection
 		// cancels it, so the server can see one or two streams.
@@ -3862,6 +3862,48 @@ func TestGRPCWriter_PersistedSizeBeyondSentData(t *testing.T) {
 			t.Errorf("QueryWriteStatus calls = %d, want 1", srv.queryStatusCalls)
 		}
 	})
+}
+
+func TestGRPCWriter_InvalidPersistedSizeNotRetried(t *testing.T) {
+	invalidErr := fmt.Errorf("%w: persisted 1000, sent 100", errInvalidPersistedSize)
+	for _, tc := range []struct {
+		name         string
+		policy       RetryPolicy
+		forceOneShot bool
+		append       bool
+		firstErr     error
+	}{
+		{name: "resumable_retry_always", policy: RetryAlways, firstErr: invalidErr},
+		{name: "resumable_retry_idempotent", policy: RetryIdempotent, firstErr: invalidErr},
+		{name: "oneshot_retry_always", policy: RetryAlways, forceOneShot: true, firstErr: invalidErr},
+		{name: "append_retry_never_redirect", policy: RetryNever, append: true, firstErr: errors.Join(invalidErr, bidiWriteObjectRedirectionError{})},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			retryCfg := &retryConfig{backoff: &gax.Backoff{Initial: time.Millisecond}}
+			WithPolicy(tc.policy).apply(retryCfg)
+			WithErrorFunc(func(error) bool { return true }).apply(retryCfg)
+			w := &gRPCWriter{
+				forceOneShot: tc.forceOneShot,
+				append:       tc.append,
+				streamSender: &instantFailSender{canResume: !tc.forceOneShot},
+				settings:     &settings{idempotent: true, retry: retryCfg},
+			}
+			calls := 0
+			err := run(t.Context(), func(context.Context) error {
+				calls++
+				if calls == 1 {
+					return tc.firstErr
+				}
+				return nil
+			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"))
+			if !errors.Is(err, errInvalidPersistedSize) {
+				t.Errorf("run() error = %v, want %v", err, errInvalidPersistedSize)
+			}
+			if calls != 1 {
+				t.Errorf("run() attempts = %d, want 1", calls)
+			}
+		})
+	}
 }
 
 // takeoverTestSender reports a takeover offset through the writer's real
@@ -3878,25 +3920,29 @@ func (s *takeoverTestSender) connect(ctx context.Context, cs gRPCBufSenderChans,
 
 func TestGRPCWriter_TakeoverPersistedSize(t *testing.T) {
 	tests := []struct {
-		name         string
-		takeoverSize int64
-		// extra is added to the offset reported for every flush.
-		extra   int64
-		wantErr bool
+		name               string
+		takeoverSize       int64
+		extra              int64 // added to the offset reported for every flush
+		wantTakeoverCalled bool
+		wantErr            bool
 	}{
-		{name: "acks after takeover offset", takeoverSize: 500},
-		{name: "ack beyond takeover offset plus sent data", takeoverSize: 500, extra: 1000, wantErr: true},
-		{name: "negative takeover offset", takeoverSize: -1, wantErr: true},
+		{name: "acks after takeover offset", takeoverSize: 500, wantTakeoverCalled: true},
+		{name: "ack beyond takeover offset plus sent data", takeoverSize: 500, extra: 1000, wantTakeoverCalled: true, wantErr: true},
+		{name: "negative takeover offset", takeoverSize: -1, wantTakeoverCalled: false, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var gotSize, gotTakeover int64
+			var takeoverCalled bool
 			w := newPersistedSizeTestWriter(nil, &gotSize)
 			w.c = &grpcStorageClient{}
 			w.spec = &storagepb.WriteObjectSpec{}
 			w.append = true
 			w.appendGen = 1
-			w.setTakeoverOffset = func(n int64) { gotTakeover = n }
+			w.setTakeoverOffset = func(n int64) {
+				takeoverCalled = true
+				gotTakeover = n
+			}
 			takeover := w.newGRPCAppendTakeoverWriteBufferSender()
 			w.streamSender = &takeoverTestSender{
 				funcSender: flushAckingSender(tt.extra),
@@ -3906,17 +3952,19 @@ func TestGRPCWriter_TakeoverPersistedSize(t *testing.T) {
 			}
 			err := runPersistedSizeTestWriter(w, func() { w.Write(make([]byte, 250)) })
 
+			if takeoverCalled != tt.wantTakeoverCalled {
+				t.Errorf("setTakeoverOffset called = %v, want %v", takeoverCalled, tt.wantTakeoverCalled)
+			} else if takeoverCalled && gotTakeover != tt.takeoverSize {
+				t.Errorf("takeover offset = %d, want %d", gotTakeover, tt.takeoverSize)
+			}
 			if tt.wantErr {
-				if !errors.Is(err, errPersistedSizeTooLarge) {
-					t.Errorf("writeLoop() = %v, want %v", err, errPersistedSizeTooLarge)
+				if !errors.Is(err, errInvalidPersistedSize) {
+					t.Errorf("writeLoop() = %v, want %v", err, errInvalidPersistedSize)
 				}
 				return
 			}
 			if err != nil {
 				t.Errorf("writeLoop() = %v, want nil", err)
-			}
-			if gotTakeover != tt.takeoverSize {
-				t.Errorf("takeover offset = %d, want %d", gotTakeover, tt.takeoverSize)
 			}
 			if want := tt.takeoverSize + 250; gotSize != want {
 				t.Errorf("final size = %d, want %d", gotSize, want)
