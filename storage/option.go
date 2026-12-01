@@ -88,6 +88,7 @@ type storageConfig struct {
 	enableOtelDebugMetrics bool
 	metricExporter         *metric.Exporter
 	metricInterval         time.Duration
+	metricsAPI             string
 	meterProvider          *metric.MeterProvider
 	manualReader           *metric.ManualReader
 	monitoringOpts         []option.ClientOption

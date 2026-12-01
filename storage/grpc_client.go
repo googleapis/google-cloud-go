@@ -212,7 +212,7 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 	if metricsEnabled || tracingEnabled {
 		if metricsEnabled {
 			if exportOK || config.meterProvider != nil || config.metricExporter != nil {
-				clientMetrics, metricsCleanup = initClientMetrics(ctx, project, &config)
+				clientMetrics, metricsCleanup = initClientMetrics(ctx, project, "GRPC", &config)
 			}
 			if clientMetrics != nil {
 				authCreds = wrapAuthCredentials(authCreds, clientMetrics)

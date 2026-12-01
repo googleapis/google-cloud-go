@@ -41,7 +41,6 @@ import (
 	"cloud.google.com/go/storage/internal"
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	mexporter "github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric"
-	"github.com/google/uuid"
 	"go.opentelemetry.io/contrib/detectors/gcp"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -65,7 +64,6 @@ import (
 )
 
 const (
-	customMetricPrefix     = "custom.googleapis.com/"
 	storageOperationAttr   = "gcp.storage.operation"
 	networkPathAttr        = "network.path"
 	networkPathDirect      = "directpath"
@@ -140,6 +138,24 @@ type clientMetrics struct {
 
 func formatMetricWithPrefix(m metricdata.Metrics, prefix string) string {
 	return prefix + strings.ReplaceAll(string(m.Name), ".", "/")
+}
+
+// formatClientMetricType maps OpenTelemetry instrument names to their registered
+// Cloud Monitoring metric types under storage.googleapis.com/client/.
+// Instruments prefixed with "gcp.storage.client." or "gcp.client." strip that
+// prefix and convert dots to underscores (e.g. "gcp.client.request.duration" ->
+// "storage.googleapis.com/client/request_duration"), while standard OTel
+// transport metrics ("http.client.request.duration", "rpc.client.call.duration")
+// convert dots to slashes.
+func formatClientMetricType(m metricdata.Metrics) string {
+	switch {
+	case strings.HasPrefix(m.Name, "gcp.storage.client."):
+		return metricPrefix + strings.ReplaceAll(strings.TrimPrefix(m.Name, "gcp.storage.client."), ".", "_")
+	case strings.HasPrefix(m.Name, "gcp.client."):
+		return metricPrefix + strings.ReplaceAll(strings.TrimPrefix(m.Name, "gcp.client."), ".", "_")
+	default:
+		return formatMetricWithPrefix(m, metricPrefix)
+	}
 }
 
 // isOtelMetricsEnabled checks if Otel metrics are enabled.
@@ -231,23 +247,15 @@ func endpointHost(ep string) string {
 	return ep
 }
 
-// newMetricsGCMExporter creates a Google Cloud Monitoring exporter.
+// newMetricsGCMExporter creates a Google Cloud Monitoring exporter targeting
+// the storage.googleapis.com/Client monitored resource and
+// storage.googleapis.com/client/ metric namespace via CreateServiceTimeSeries.
 func newMetricsGCMExporter(ctx context.Context, projectID string, monitoringOpts ...option.ClientOption) (sdkmetric.Exporter, error) {
 	exporter, err := mexporter.New(
 		mexporter.WithProjectID(projectID),
-		mexporter.WithMetricDescriptorTypeFormatter(func(m metricdata.Metrics) string {
-			return formatMetricWithPrefix(m, customMetricPrefix)
-		}),
-		// The OTel GCP exporter drops resource attributes that don't map to the
-		// target MonitoredResource (currently generic_node). WithFilteredResourceAttributes
-		// keeps an allowlist of attributes (see keepFilteredResourceAttribute) as metric
-		// labels and drops the rest to stay under the Cloud Monitoring label limit.
-		//
-		// TODO: When storage_client node is allowlisted in Monarch
-		// (google3/configs/monitoring/cloud_pulse_monarch/storage/storage_client.proto),
-		// we should uncomment the following options to export to the custom resource:
-		// mexporter.WithCreateServiceTimeSeries(),
-		// mexporter.WithMonitoredResourceDescription("storage.googleapis.com/Client", []string{"project_id", "location", "cloud_platform", "host_id", "instance_id", "api"}),
+		mexporter.WithMetricDescriptorTypeFormatter(formatClientMetricType),
+		mexporter.WithCreateServiceTimeSeries(),
+		mexporter.WithMonitoredResourceDescription(monitoredResourceName, []string{"project_id", "location", "cloud_platform", "host_id", "instance_id", "api"}),
 		mexporter.WithFilteredResourceAttributes(func(kv attribute.KeyValue) bool {
 			return keepFilteredResourceAttribute(string(kv.Key))
 		}),
@@ -260,29 +268,52 @@ func newMetricsGCMExporter(ctx context.Context, projectID string, monitoringOpts
 }
 
 // keepFilteredResourceAttribute reports whether an OpenTelemetry Resource
-// attribute key should be retained by the GCM exporter (either to map onto the
-// storage.googleapis.com/Client MonitoredResource or to be promoted to a base
-// metric label via gcp.client.*).
+// attribute key should be promoted to a base metric label by the GCM exporter.
+// Only the 3 client identity labels declared on storage.googleapis.com/client/*
+// descriptors are promoted; environment/instance attributes live on the
+// storage.googleapis.com/Client MonitoredResource.
 func keepFilteredResourceAttribute(key string) bool {
-	if strings.HasPrefix(key, "gcp.client.") {
-		return true
-	}
 	switch key {
-	case "cloud.platform", "cloud.region", "host.id":
+	case "gcp.client.version", "gcp.client.service", "gcp.client.artifact":
 		return true
 	}
 	return false
 }
 
-// metricBaseLabels returns the client identity resource attributes (including
-// a per-client UUID) promoted to base metric labels by keepFilteredResourceAttribute.
+// metricBaseLabels returns the client identity resource attributes promoted to
+// base metric labels by keepFilteredResourceAttribute.
 func metricBaseLabels() []attribute.KeyValue {
 	return []attribute.KeyValue{
 		attribute.String("gcp.client.version", internal.Version),
 		attribute.String("gcp.client.service", "storage"),
 		attribute.String("gcp.client.artifact", "cloud.google.com/go/storage"),
-		attribute.String("gcp.client.instance_id", uuid.New().String()),
 	}
+}
+
+// buildMetricsResource builds the OpenTelemetry Resource carrying both the
+// storage.googleapis.com/Client monitored resource labels (project_id, location,
+// cloud_platform, host_id, instance_id, api) and the base metric labels.
+func buildMetricsResource(ctx context.Context, projectID, api string, requireProject bool, opts ...resource.Option) (*resource.Resource, string, error) {
+	if api == "" {
+		api = "JSON"
+	}
+	smr, err := newStorageMonitoredResource(ctx, projectID, api, opts...)
+	if err != nil {
+		if requireProject {
+			return nil, "", fmt.Errorf("storage: %w", err)
+		}
+		allOpts := append(append([]resource.Option(nil), opts...), resource.WithAttributes(metricBaseLabels()...))
+		res, rerr := resource.New(ctx, allOpts...)
+		if rerr != nil {
+			return nil, "", fmt.Errorf("storage: creating metrics resource: %w", rerr)
+		}
+		return res, projectID, nil
+	}
+	merged, err := resource.Merge(smr.resource, resource.NewSchemaless(metricBaseLabels()...))
+	if err != nil {
+		return nil, "", fmt.Errorf("storage: merging metrics resource: %w", err)
+	}
+	return merged, smr.project, nil
 }
 
 // initMetrics initializes clientMetrics with a meter provider and registered exporter.
@@ -293,27 +324,17 @@ func initMetrics(ctx context.Context, projectID string, config *storageConfig) (
 	if config.meterProvider != nil {
 		provider = config.meterProvider
 	} else {
-		res, err := resource.New(ctx,
-			resource.WithDetectors(gcp.NewDetector()),
-			resource.WithAttributes(metricBaseLabels()...),
-		)
+		requireProject := config.metricExporter == nil
+		res, resolvedProject, err := buildMetricsResource(ctx, projectID, config.metricsAPI, requireProject, resource.WithDetectors(gcp.NewDetector()))
 		if err != nil {
-			return nil, nil, fmt.Errorf("storage: creating metrics resource: %w", err)
+			return nil, nil, err
 		}
 
 		var exporter sdkmetric.Exporter
 		if config.metricExporter != nil {
 			exporter = *config.metricExporter
 		} else {
-			if projectID == "" {
-				if p, ok := res.Set().Value("cloud.account.id"); ok {
-					projectID = p.AsString()
-				}
-			}
-			if projectID == "" {
-				return nil, nil, errors.New("storage: google cloud project is required to start client-side metrics")
-			}
-			exporter, err = newMetricsGCMExporter(ctx, projectID, config.monitoringOpts...)
+			exporter, err = newMetricsGCMExporter(ctx, resolvedProject, config.monitoringOpts...)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -1912,10 +1933,11 @@ func startMetricsOp(ctx context.Context, method string, isHTTP bool) (context.Co
 
 // initClientMetrics initializes OpenTelemetry client metrics if enabled in config.
 // It returns the metrics instance and its cleanup function, or nil if disabled or upon error.
-func initClientMetrics(ctx context.Context, project string, config *storageConfig) (*clientMetrics, func()) {
+func initClientMetrics(ctx context.Context, project, api string, config *storageConfig) (*clientMetrics, func()) {
 	if !isOtelMetricsEnabled(config) && !isOtelDebugMetricsEnabled(config) {
 		return nil, nil
 	}
+	config.metricsAPI = api
 	cm, cleanup, err := initMetrics(ctx, project, config)
 	if err != nil {
 		log.Printf("Failed to enable metrics: %v", err)
