@@ -45,18 +45,18 @@ func (db *DownloadBuffer) WriteAt(p []byte, off int64) (n int, err error) {
 	if off < 0 {
 		return 0, errors.New("transfermanager: negative offset")
 	}
-	if off > int64(math.MaxInt)-int64(len(p)) {
+	if off > int64(math.MaxInt-len(p)) {
 		return 0, errors.New("transfermanager: offset overflow")
 	}
-	requiredLength := int64(len(p)) + off
+	requiredLength := len(p) + int(off)
 
 	db.mu.Lock()
 	defer db.mu.Unlock()
 
 	// Grow the buffer while holding db.mu so concurrent writes cannot race on
 	// capacity or overwrite a larger buffer with a smaller allocation.
-	if int64(len(db.bytes)) < requiredLength {
-		if int64(cap(db.bytes)) < requiredLength {
+	if len(db.bytes) < requiredLength {
+		if cap(db.bytes) < requiredLength {
 			expandedBuff := make([]byte, requiredLength)
 			copy(expandedBuff, db.bytes)
 			db.bytes = expandedBuff
