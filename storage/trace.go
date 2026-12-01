@@ -188,10 +188,11 @@ func contextWithListObjectsCache(ctx context.Context, cache *bucketMetadataCache
 // metadata instead of the placeholder. As for other bucket operations, a
 // not-found error on a page evicts the bucket from the cache.
 func startObjectsListCallSpan(ctx context.Context, bucket, name string, opts ...trace.SpanStartOption) (context.Context, trace.Span) {
-	if isOTelTracingDevEnabled() {
-		if cache, ok := ctx.Value(cacheContextKey).(*bucketMetadataCache); ok {
-			ctx = contextWithBucketMetadata(ctx, cache, bucket, true)
-		}
+	if !isOTelTracingDevEnabled() {
+		return startSpan(ctx, name, opts...)
+	}
+	if cache, ok := ctx.Value(cacheContextKey).(*bucketMetadataCache); ok {
+		ctx = contextWithBucketMetadata(ctx, cache, bucket, true)
 	}
 	opts = append(opts, withStorageURI(bucket, ""))
 	return startSpan(ctx, name, opts...)
@@ -977,7 +978,7 @@ const attemptCountTokenPrefix = "gccl-attempt-count/"
 // token of the X-Goog-Api-Client header of h, or 0 if there is no valid one.
 func attemptCountFromHeader(h http.Header) int {
 	for _, v := range h.Values("X-Goog-Api-Client") {
-		for _, tok := range strings.Fields(v) {
+		for tok := range strings.FieldsSeq(v) {
 			s, ok := strings.CutPrefix(tok, attemptCountTokenPrefix)
 			if !ok {
 				continue
