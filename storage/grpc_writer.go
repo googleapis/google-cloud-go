@@ -164,8 +164,9 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 	}
 
 	spec := &storagepb.WriteObjectSpec{
-		Resource:   params.attrs.toProtoObject(params.bucket),
-		Appendable: proto.Bool(params.append),
+		Resource:      params.attrs.toProtoObject(params.bucket),
+		PredefinedAcl: params.attrs.PredefinedACL,
+		Appendable:    proto.Bool(params.append),
 	}
 	// WriteObject doesn't support the generation condition, so use default.
 	if err := applyCondsProto("WriteObject", defaultGen, params.conds, spec); err != nil {
@@ -1823,6 +1824,9 @@ type gRPCAppendBidiWriteBufferSender struct {
 	bucket       string
 	routingToken *string
 
+	// mu guards firstMessage, which the receive goroutine updates while the
+	// send goroutine may be reading it.
+	mu              sync.Mutex
 	firstMessage    *storagepb.BidiWriteObjectRequest
 	finalizeOnClose bool
 
@@ -1839,6 +1843,8 @@ type gRPCAppendBidiWriteBufferSender struct {
 
 func (s *gRPCAppendBidiWriteBufferSender) err() error { return s.streamErr }
 func (s *gRPCAppendBidiWriteBufferSender) canResumeSession() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.firstMessage.GetAppendObjectSpec().GetWriteHandle() != nil || s.takeoverWriter
 }
 
@@ -1946,7 +1952,7 @@ func (s *gRPCAppendBidiWriteBufferSender) handleStream(stream storagepb.Storage_
 }
 
 type gRPCAppendTakeoverBidiWriteBufferSender struct {
-	gRPCAppendBidiWriteBufferSender
+	*gRPCAppendBidiWriteBufferSender
 	takeoverReported         bool
 	handleTakeoverCompletion func(gRPCBidiWriteCompletion)
 }
@@ -1963,29 +1969,14 @@ func writeObjectSpecAsAppendObjectSpec(s *storagepb.WriteObjectSpec, gen int64) 
 
 // Use for a takeover of an appendable object.
 func (w *gRPCWriter) newGRPCAppendTakeoverWriteBufferSender() *gRPCAppendTakeoverBidiWriteBufferSender {
+	base := w.newGRPCAppendableObjectBufferSender()
+	base.firstMessage.FirstMessage = &storagepb.BidiWriteObjectRequest_AppendObjectSpec{
+		AppendObjectSpec: writeObjectSpecAsAppendObjectSpec(w.spec, w.appendGen),
+	}
+	base.takeoverWriter = true
 	return &gRPCAppendTakeoverBidiWriteBufferSender{
-		gRPCAppendBidiWriteBufferSender: gRPCAppendBidiWriteBufferSender{
-			raw:    w.c.raw,
-			bucket: w.bucket,
-			firstMessage: &storagepb.BidiWriteObjectRequest{
-				FirstMessage: &storagepb.BidiWriteObjectRequest_AppendObjectSpec{
-					AppendObjectSpec: writeObjectSpecAsAppendObjectSpec(w.spec, w.appendGen),
-				},
-			},
-			finalizeOnClose:     w.finalizeOnClose,
-			takeoverWriter:      true,
-			sendCRC32C:          w.sendCRC32C,
-			disableAutoChecksum: w.disableAutoChecksum,
-			objectAttrs:         w.attrs,
-			fullObjectChecksum: func() *uint32 {
-				if !w.sendAppendFinalCRC32C {
-					return nil
-				}
-				checksum := w.appendFinalCRC32C
-				return &checksum
-			},
-		},
-		takeoverReported: false,
+		gRPCAppendBidiWriteBufferSender: base,
+		takeoverReported:                false,
 		handleTakeoverCompletion: func(c gRPCBidiWriteCompletion) {
 			w.handleCompletion(c)
 			w.setTakeoverOffset(c.flushOffset)
@@ -2038,6 +2029,8 @@ func (s *gRPCAppendTakeoverBidiWriteBufferSender) connect(ctx context.Context, c
 	go s.handleStream(stream, cs, firstSend)
 }
 
+// ensureFirstMessageAppendObjectSpec converts a WriteObjectSpec first message
+// into an AppendObjectSpec. s.mu must be held.
 func (s *gRPCAppendBidiWriteBufferSender) ensureFirstMessageAppendObjectSpec() {
 	if s.firstMessage.GetWriteObjectSpec() != nil {
 		w := s.firstMessage.GetWriteObjectSpec()
@@ -2053,6 +2046,8 @@ func (s *gRPCAppendBidiWriteBufferSender) ensureFirstMessageAppendObjectSpec() {
 }
 
 func (s *gRPCAppendBidiWriteBufferSender) maybeUpdateFirstMessage(resp *storagepb.BidiWriteObjectResponse) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	// Any affirmative response should switch us to an AppendObjectSpec.
 	s.ensureFirstMessageAppendObjectSpec()
 
@@ -2087,6 +2082,7 @@ func (s *gRPCAppendBidiWriteBufferSender) maybeHandleRedirectionError(err error)
 				if e.WriteHandle != nil {
 					// If we get back a write handle, we should use it. We can only use it
 					// on an append object spec.
+					s.mu.Lock()
 					s.ensureFirstMessageAppendObjectSpec()
 					s.firstMessage.GetAppendObjectSpec().WriteHandle = e.WriteHandle
 					// Generation is meant to only come with the WriteHandle, so ignore it
@@ -2094,6 +2090,7 @@ func (s *gRPCAppendBidiWriteBufferSender) maybeHandleRedirectionError(err error)
 					if e.Generation != nil {
 						s.firstMessage.GetAppendObjectSpec().Generation = e.GetGeneration()
 					}
+					s.mu.Unlock()
 				}
 
 				s.routingToken = e.RoutingToken
@@ -2128,7 +2125,9 @@ func (s *gRPCAppendBidiWriteBufferSender) send(stream storagepb.Storage_BidiWrit
 	})
 	req := bidiWriteObjectRequest(r, bufChecksum, objectChecksums)
 	if sendFirstMessage {
+		s.mu.Lock()
 		proto.Merge(req, s.firstMessage)
+		s.mu.Unlock()
 	}
 
 	return stream.Send(req)
