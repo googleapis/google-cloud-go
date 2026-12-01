@@ -17,9 +17,12 @@ package credentials
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
 	"cloud.google.com/go/auth"
+	"cloud.google.com/go/auth/credentials/internal/impersonate"
+	"cloud.google.com/go/auth/internal/credsfile"
 	"cloud.google.com/go/auth/internal/regionalaccessboundary"
 )
 
@@ -38,7 +41,7 @@ func TestWrapWithRAB(t *testing.T) {
 	t.Run("disabled does not build config", func(t *testing.T) {
 		t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "")
 		called := false
-		got := wrapWithRAB(&DetectOptions{}, base, func() (regionalaccessboundary.ConfigProvider, error) {
+		got := wrapWithRAB(&DetectOptions{}, true, base, func() (regionalaccessboundary.ConfigProvider, error) {
 			called = true
 			return saConfig()
 		})
@@ -50,9 +53,24 @@ func TestWrapWithRAB(t *testing.T) {
 		}
 	})
 
+	t.Run("not allowed does not build config", func(t *testing.T) {
+		t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "true")
+		called := false
+		got := wrapWithRAB(&DetectOptions{}, false, base, func() (regionalaccessboundary.ConfigProvider, error) {
+			called = true
+			return saConfig()
+		})
+		if called {
+			t.Error("wrapWithRAB() built the config provider while allowRAB is false")
+		}
+		if got != base {
+			t.Errorf("wrapWithRAB() = %T, want the base token provider", got)
+		}
+	})
+
 	t.Run("enabled wraps with RAB provider", func(t *testing.T) {
 		t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "true")
-		got := wrapWithRAB(&DetectOptions{}, base, saConfig)
+		got := wrapWithRAB(&DetectOptions{}, true, base, saConfig)
 		if _, ok := got.(*regionalaccessboundary.DataProvider); !ok {
 			t.Errorf("wrapWithRAB() = %T, want *regionalaccessboundary.DataProvider", got)
 		}
@@ -60,11 +78,74 @@ func TestWrapWithRAB(t *testing.T) {
 
 	t.Run("config error falls back to base provider", func(t *testing.T) {
 		t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "true")
-		got := wrapWithRAB(&DetectOptions{}, base, func() (regionalaccessboundary.ConfigProvider, error) {
+		got := wrapWithRAB(&DetectOptions{}, true, base, func() (regionalaccessboundary.ConfigProvider, error) {
 			return nil, errors.New("bad audience")
 		})
 		if got != base {
 			t.Errorf("wrapWithRAB() = %T, want the base token provider", got)
 		}
 	})
+}
+
+func TestHandleExternalAccountAuthorizedUser_IgnoresOptionsUniverseDomainForRAB(t *testing.T) {
+	t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "true")
+	f := &credsfile.ExternalAccountAuthorizedUserFile{
+		Audience:       "//iam.googleapis.com/locations/global/workforcePools/pool/providers/provider",
+		RefreshToken:   "refresh",
+		TokenURL:       "https://sts.googleapis.com/v1/oauthtoken",
+		ClientID:       "id",
+		ClientSecret:   "secret",
+		UniverseDomain: "googleapis.com",
+	}
+	// The credentials report the file's universe domain and ignore the one
+	// passed in options, so the RAB setup must do the same.
+	tp, err := handleExternalAccountAuthorizedUser(f, &DetectOptions{UniverseDomain: "example.com"}, true)
+	if err != nil {
+		t.Fatalf("handleExternalAccountAuthorizedUser(): %v", err)
+	}
+	if _, ok := tp.(*regionalaccessboundary.DataProvider); !ok {
+		t.Errorf("handleExternalAccountAuthorizedUser() = %T, want *regionalaccessboundary.DataProvider", tp)
+	}
+}
+
+func TestHandleImpersonatedServiceAccount_SourceNotWrappedWithRAB(t *testing.T) {
+	t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "true")
+	_, jsonKey, err := setupFakeKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The source key explicitly targets googleapis.com, so it would be
+	// wrapped with RAB if it were loaded as a top-level credential.
+	sourceKey := withUniverseDomain(t, jsonKey, "googleapis.com")
+	// The impersonation URL has no service account email, so the top-level
+	// RAB setup falls back to the unwrapped impersonation provider and the
+	// source credential can be inspected.
+	b := []byte(fmt.Sprintf(`{
+		"type": "impersonated_service_account",
+		"service_account_impersonation_url": "https://example.com/impersonate",
+		"source_credentials": %s
+	}`, sourceKey))
+	f, err := credsfile.ParseImpersonatedServiceAccount(b)
+	if err != nil {
+		t.Fatalf("credsfile.ParseImpersonatedServiceAccount(): %v", err)
+	}
+
+	tp, err := handleImpersonatedServiceAccount(f, &DetectOptions{
+		Audience:         "audience",
+		UseSelfSignedJWT: true,
+	}, true)
+	if err != nil {
+		t.Fatalf("handleImpersonatedServiceAccount(): %v", err)
+	}
+	impOpts, ok := tp.(*impersonate.Options)
+	if !ok {
+		t.Fatalf("handleImpersonatedServiceAccount() = %T, want *impersonate.Options", tp)
+	}
+	tok, err := impOpts.Tp.Token(context.Background())
+	if err != nil {
+		t.Fatalf("source Token(): %v", err)
+	}
+	if _, exists := tok.Metadata[regionalaccessboundary.ProviderKey]; exists {
+		t.Errorf("source tok.Metadata[%q] is present, want absent", regionalaccessboundary.ProviderKey)
+	}
 }

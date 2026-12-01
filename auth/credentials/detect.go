@@ -175,7 +175,7 @@ func DetectDefault(opts *DetectOptions) (*auth.Credentials, error) {
 		}
 
 		tp := computeTokenProvider(opts, metadataClient)
-		tp = wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+		tp = wrapWithRAB(opts, true, tp, func() (regionalaccessboundary.ConfigProvider, error) {
 			return regionalaccessboundary.NewGCEConfigProvider(gceUniverseDomainProvider, opts.logger()), nil
 		})
 		return auth.NewCredentials(&auth.CredentialsOptions{

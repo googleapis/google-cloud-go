@@ -31,6 +31,12 @@ import (
 const cloudPlatformScope = "https://www.googleapis.com/auth/cloud-platform"
 
 func fileCredentials(b []byte, opts *DetectOptions) (*auth.Credentials, error) {
+	return newFileCredentials(b, opts, true)
+}
+
+// newFileCredentials builds credentials from b. If allowRAB is false, the
+// token provider is never wrapped with a Regional Access Boundary provider.
+func newFileCredentials(b []byte, opts *DetectOptions, allowRAB bool) (*auth.Credentials, error) {
 	fileType, err := credsfile.ParseFileType(b)
 	if err != nil {
 		return nil, err
@@ -47,7 +53,7 @@ func fileCredentials(b []byte, opts *DetectOptions) (*auth.Credentials, error) {
 		if err != nil {
 			return nil, err
 		}
-		tp, err = handleServiceAccount(f, opts)
+		tp, err = handleServiceAccount(f, opts, allowRAB)
 		if err != nil {
 			return nil, err
 		}
@@ -68,7 +74,7 @@ func fileCredentials(b []byte, opts *DetectOptions) (*auth.Credentials, error) {
 		if err != nil {
 			return nil, err
 		}
-		tp, err = handleExternalAccount(f, opts)
+		tp, err = handleExternalAccount(f, opts, allowRAB)
 		if err != nil {
 			return nil, err
 		}
@@ -78,7 +84,7 @@ func fileCredentials(b []byte, opts *DetectOptions) (*auth.Credentials, error) {
 		if err != nil {
 			return nil, err
 		}
-		tp, err = handleExternalAccountAuthorizedUser(f, opts)
+		tp, err = handleExternalAccountAuthorizedUser(f, opts, allowRAB)
 		if err != nil {
 			return nil, err
 		}
@@ -88,7 +94,7 @@ func fileCredentials(b []byte, opts *DetectOptions) (*auth.Credentials, error) {
 		if err != nil {
 			return nil, err
 		}
-		tp, err = handleImpersonatedServiceAccount(f, opts)
+		tp, err = handleImpersonatedServiceAccount(f, opts, allowRAB)
 		if err != nil {
 			return nil, err
 		}
@@ -130,11 +136,11 @@ func resolveUniverseDomain(optsUniverseDomain, fileUniverseDomain string) string
 	return fileUniverseDomain
 }
 
-// wrapWithRAB wraps tp with a Regional Access Boundary provider when the
-// feature is enabled. If config creation or provider initialization fails, it
-// logs at debug level and falls back to tp.
-func wrapWithRAB(opts *DetectOptions, tp auth.TokenProvider, newConfig func() (regionalaccessboundary.ConfigProvider, error)) auth.TokenProvider {
-	if !regionalaccessboundary.IsEnabled() {
+// wrapWithRAB wraps tp with a Regional Access Boundary provider when allowRAB
+// is true and the feature is enabled. If config creation or provider
+// initialization fails, it logs at debug level and falls back to tp.
+func wrapWithRAB(opts *DetectOptions, allowRAB bool, tp auth.TokenProvider, newConfig func() (regionalaccessboundary.ConfigProvider, error)) auth.TokenProvider {
+	if !allowRAB || !regionalaccessboundary.IsEnabled() {
 		return tp
 	}
 	configProvider, err := newConfig()
@@ -150,7 +156,7 @@ func wrapWithRAB(opts *DetectOptions, tp auth.TokenProvider, newConfig func() (r
 	return wrappedTP
 }
 
-func handleServiceAccount(f *credsfile.ServiceAccountFile, opts *DetectOptions) (auth.TokenProvider, error) {
+func handleServiceAccount(f *credsfile.ServiceAccountFile, opts *DetectOptions, allowRAB bool) (auth.TokenProvider, error) {
 	ud := resolveUniverseDomain(opts.UniverseDomain, f.UniverseDomain)
 	// Determine if we should use self-signed JWT.
 	// For non-GDU universe domains, token exchange is impossible, so we must use self-signed JWT.
@@ -180,7 +186,13 @@ func handleServiceAccount(f *credsfile.ServiceAccountFile, opts *DetectOptions) 
 	if err != nil {
 		return nil, err
 	}
-	return wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+	// Only wrap self-signed JWTs when the universe domain is explicitly
+	// googleapis.com. An empty universe domain does not confirm that the key
+	// belongs to googleapis.com, and the lookup would send the JWT there.
+	if useSelfSigned && ud != internalauth.DefaultUniverseDomain {
+		return tp, nil
+	}
+	return wrapWithRAB(opts, allowRAB, tp, func() (regionalaccessboundary.ConfigProvider, error) {
 		return regionalaccessboundary.NewServiceAccountConfigProvider(f.ClientEmail, ud), nil
 	}), nil
 }
@@ -202,7 +214,7 @@ func handleUserCredential(f *credsfile.UserCredentialsFile, opts *DetectOptions)
 	return auth.New3LOTokenProvider(opts3LO)
 }
 
-func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions) (auth.TokenProvider, error) {
+func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions, allowRAB bool) (auth.TokenProvider, error) {
 	externalOpts := &externalaccount.Options{
 		Audience:                       f.Audience,
 		SubjectTokenType:               f.SubjectTokenType,
@@ -229,7 +241,7 @@ func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions
 		return nil, err
 	}
 	ud := resolveUniverseDomain(opts.UniverseDomain, f.UniverseDomain)
-	return wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+	return wrapWithRAB(opts, allowRAB, tp, func() (regionalaccessboundary.ConfigProvider, error) {
 		if f.ServiceAccountImpersonationURL == "" {
 			// No impersonation, this is a direct external account credential.
 			// The Regional Access Boundary is based on the workload/workforce pool.
@@ -244,7 +256,7 @@ func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions
 	}), nil
 }
 
-func handleExternalAccountAuthorizedUser(f *credsfile.ExternalAccountAuthorizedUserFile, opts *DetectOptions) (auth.TokenProvider, error) {
+func handleExternalAccountAuthorizedUser(f *credsfile.ExternalAccountAuthorizedUserFile, opts *DetectOptions, allowRAB bool) (auth.TokenProvider, error) {
 	externalOpts := &externalaccountuser.Options{
 		Audience:            f.Audience,
 		RefreshToken:        f.RefreshToken,
@@ -262,13 +274,13 @@ func handleExternalAccountAuthorizedUser(f *credsfile.ExternalAccountAuthorizedU
 	if err != nil {
 		return nil, err
 	}
-	ud := resolveUniverseDomain(opts.UniverseDomain, f.UniverseDomain)
-	return wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
-		return regionalaccessboundary.NewExternalAccountConfigProvider(f.Audience, ud)
+	// Use the file's universe domain, which is what the credentials report.
+	return wrapWithRAB(opts, allowRAB, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+		return regionalaccessboundary.NewExternalAccountConfigProvider(f.Audience, f.UniverseDomain)
 	}), nil
 }
 
-func handleImpersonatedServiceAccount(f *credsfile.ImpersonatedServiceAccountFile, opts *DetectOptions) (auth.TokenProvider, error) {
+func handleImpersonatedServiceAccount(f *credsfile.ImpersonatedServiceAccountFile, opts *DetectOptions, allowRAB bool) (auth.TokenProvider, error) {
 	if f.ServiceAccountImpersonationURL == "" || f.CredSource == nil {
 		return nil, errors.New("missing 'source_credentials' field or 'service_account_impersonation_url' in credentials")
 	}
@@ -279,7 +291,9 @@ func handleImpersonatedServiceAccount(f *credsfile.ImpersonatedServiceAccountFil
 	// iamcredentials endpoint. The scopes provided by the user are for the
 	// impersonated credentials.
 	sourceOpts.Scopes = []string{cloudPlatformScope}
-	sourceTP, err := fileCredentials(f.CredSource, &sourceOpts)
+	// The source credential is only used to call the impersonation endpoint,
+	// so it is never wrapped with a Regional Access Boundary provider.
+	sourceTP, err := newFileCredentials(f.CredSource, &sourceOpts, false)
 	if err != nil {
 		return nil, err
 	}
@@ -301,7 +315,7 @@ func handleImpersonatedServiceAccount(f *credsfile.ImpersonatedServiceAccountFil
 	if err != nil {
 		return nil, err
 	}
-	return wrapWithRAB(opts, tp, func() (regionalaccessboundary.ConfigProvider, error) {
+	return wrapWithRAB(opts, allowRAB, tp, func() (regionalaccessboundary.ConfigProvider, error) {
 		targetSAEmail, err := impersonate.ExtractServiceAccountEmail(f.ServiceAccountImpersonationURL)
 		if err != nil {
 			return nil, err

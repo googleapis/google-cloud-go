@@ -227,34 +227,61 @@ func TestHandleServiceAccount_SelfSignedRABWrapper(t *testing.T) {
 	}
 
 	tests := []struct {
-		name    string
-		envVal  string
-		wantRAB bool
+		name               string
+		envVal             string
+		fileUniverseDomain string
+		optsUniverseDomain string
+		wantRAB            bool
 	}{
 		{
-			name:    "enabled with 1",
+			name:               "enabled with explicit googleapis.com in file",
+			envVal:             "1",
+			fileUniverseDomain: "googleapis.com",
+			wantRAB:            true,
+		},
+		{
+			name:               "enabled with explicit googleapis.com in options",
+			envVal:             "1",
+			optsUniverseDomain: "googleapis.com",
+			wantRAB:            true,
+		},
+		{
+			name:    "enabled without universe domain",
 			envVal:  "1",
-			wantRAB: true,
-		},
-		{
-			name:    "disabled with 0",
-			envVal:  "0",
 			wantRAB: false,
 		},
 		{
-			name:    "disabled when empty",
-			envVal:  "",
-			wantRAB: false,
+			name:               "enabled with non-default universe domain",
+			envVal:             "1",
+			fileUniverseDomain: "example.com",
+			wantRAB:            false,
+		},
+		{
+			name:               "disabled with 0",
+			envVal:             "0",
+			fileUniverseDomain: "googleapis.com",
+			wantRAB:            false,
+		},
+		{
+			name:               "disabled when empty",
+			envVal:             "",
+			fileUniverseDomain: "googleapis.com",
+			wantRAB:            false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", tt.envVal)
+			key := jsonKey
+			if tt.fileUniverseDomain != "" {
+				key = withUniverseDomain(t, jsonKey, tt.fileUniverseDomain)
+			}
 			tp, err := DetectDefault(&DetectOptions{
-				CredentialsJSON:  jsonKey,
+				CredentialsJSON:  key,
 				Audience:         "audience",
 				UseSelfSignedJWT: true,
+				UniverseDomain:   tt.optsUniverseDomain,
 			})
 			if err != nil {
 				t.Fatalf("DetectDefault(): %v", err)
@@ -272,10 +299,26 @@ func TestHandleServiceAccount_SelfSignedRABWrapper(t *testing.T) {
 					t.Errorf("Metadata[%q] = %T, want *regionalaccessboundary.DataProvider", regionalaccessboundary.ProviderKey, rawWrapper)
 				}
 			} else if exists {
-				t.Errorf("tok.Metadata[%q] is present when RAB is disabled, want raw provider", regionalaccessboundary.ProviderKey)
+				t.Errorf("tok.Metadata[%q] is present, want absent", regionalaccessboundary.ProviderKey)
 			}
 		})
 	}
+}
+
+// withUniverseDomain returns a copy of the service account JSON key with
+// universe_domain set to ud.
+func withUniverseDomain(t *testing.T, key []byte, ud string) []byte {
+	t.Helper()
+	var m map[string]any
+	if err := json.Unmarshal(key, &m); err != nil {
+		t.Fatalf("json.Unmarshal(): %v", err)
+	}
+	m["universe_domain"] = ud
+	b, err := json.Marshal(m)
+	if err != nil {
+		t.Fatalf("json.Marshal(): %v", err)
+	}
+	return b
 }
 
 func TestHandleServiceAccount_NonGDUDoesNotMutateDetectOptions(t *testing.T) {
