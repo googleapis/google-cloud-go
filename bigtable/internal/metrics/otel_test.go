@@ -488,6 +488,24 @@ func TestOtelExporterCreateServiceTimeSeries(t *testing.T) {
 	}
 }
 
+func TestNormalizeLabelKey(t *testing.T) {
+	tests := []struct {
+		in   string
+		want string
+	}{
+		{in: "", want: ""},
+		{in: "grpc.lb.locality", want: "grpc_lb_locality"},
+		{in: "0bad-key", want: "key_0bad_key"},
+		{in: "9", want: "key_9"},
+		{in: "α.metric", want: "α_metric"},
+	}
+	for _, tc := range tests {
+		if got := normalizeLabelKey(tc.in); got != tc.want {
+			t.Errorf("normalizeLabelKey(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
 func TestNewFactory_DisablesMetricsOnEndpointWithoutUniverseDomain(t *testing.T) {
 	t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", "")
 

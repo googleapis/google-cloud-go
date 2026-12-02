@@ -348,134 +348,86 @@ func (me *monitoringExporter) recordsToTimeSeriesPbs(rm *otelmetricdata.Resource
 // recordToTimeSeriesPb converts record to TimeSeries proto type with common resource.
 // ref. https://cloud.google.com/monitoring/api/ref_v3/rest/v3/TimeSeries
 func (me *monitoringExporter) recordToTimeSeriesPb(m otelmetricdata.Metrics, resMR *monitoredrespb.MonitoredResource) ([]*monitoringpb.TimeSeries, error) {
-	var tss []*monitoringpb.TimeSeries
-	var errs []error
 	if m.Data == nil {
 		return nil, nil
 	}
 	switch a := m.Data.(type) {
 	case otelmetricdata.Gauge[int64]:
-		for _, point := range a.DataPoints {
-			metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
-			ts, err := me.sumToTimeSeries(point, m, mr, googlemetricpb.MetricDescriptor_GAUGE)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			ts.Metric = metric
-			tss = append(tss, ts)
-		}
+		return dataPointsToTimeSeries(me, a.DataPoints, m, resMR, googlemetricpb.MetricDescriptor_GAUGE)
 	case otelmetricdata.Gauge[float64]:
-		for _, point := range a.DataPoints {
-			metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
-			ts, err := me.sumToTimeSeries(point, m, mr, googlemetricpb.MetricDescriptor_GAUGE)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			ts.Metric = metric
-			tss = append(tss, ts)
-		}
+		return dataPointsToTimeSeries(me, a.DataPoints, m, resMR, googlemetricpb.MetricDescriptor_GAUGE)
 	case otelmetricdata.Histogram[int64]:
-		for _, point := range a.DataPoints {
-			metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
-			ts, err := me.histogramToTimeSeries(point, m, mr)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			ts.Metric = metric
-			tss = append(tss, ts)
-		}
+		return histogramPointsToTimeSeries(me, a.DataPoints, m, resMR)
 	case otelmetricdata.Histogram[float64]:
-		for _, point := range a.DataPoints {
-			metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
-			ts, err := me.histogramToTimeSeries(point, m, mr)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			ts.Metric = metric
-			tss = append(tss, ts)
-		}
+		return histogramPointsToTimeSeries(me, a.DataPoints, m, resMR)
 	case otelmetricdata.Sum[int64]:
 		kind := googlemetricpb.MetricDescriptor_CUMULATIVE
 		if !a.IsMonotonic {
 			kind = googlemetricpb.MetricDescriptor_GAUGE
 		}
-		for _, point := range a.DataPoints {
-			metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
-			ts, err := me.sumToTimeSeries(point, m, mr, kind)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			ts.Metric = metric
-			tss = append(tss, ts)
-		}
+		return dataPointsToTimeSeries(me, a.DataPoints, m, resMR, kind)
 	case otelmetricdata.Sum[float64]:
 		kind := googlemetricpb.MetricDescriptor_CUMULATIVE
 		if !a.IsMonotonic {
 			kind = googlemetricpb.MetricDescriptor_GAUGE
 		}
-		for _, point := range a.DataPoints {
-			metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
-			ts, err := me.sumToTimeSeries(point, m, mr, kind)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			ts.Metric = metric
-			tss = append(tss, ts)
-		}
+		return dataPointsToTimeSeries(me, a.DataPoints, m, resMR, kind)
 	default:
-		errs = append(errs, errUnexpectedAggregationKind{kind: reflect.TypeOf(m.Data).String()})
+		return nil, errUnexpectedAggregationKind{kind: reflect.TypeOf(m.Data).String()}
+	}
+}
+
+func dataPointsToTimeSeries[N int64 | float64](
+	me *monitoringExporter,
+	points []otelmetricdata.DataPoint[N],
+	m otelmetricdata.Metrics,
+	resMR *monitoredrespb.MonitoredResource,
+	kind googlemetricpb.MetricDescriptor_MetricKind,
+) ([]*monitoringpb.TimeSeries, error) {
+	tss := make([]*monitoringpb.TimeSeries, 0, len(points))
+	var errs []error
+	for _, point := range points {
+		metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
+		ts, err := sumToTimeSeries(point, m, mr, kind)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if me.includeDescription {
+			ts.Description = m.Description
+		}
+		ts.Metric = metric
+		tss = append(tss, ts)
 	}
 	return tss, errors.Join(errs...)
 }
 
-func (me *monitoringExporter) sumToTimeSeries(point any, metrics otelmetricdata.Metrics, mr *monitoredrespb.MonitoredResource, kind googlemetricpb.MetricDescriptor_MetricKind) (*monitoringpb.TimeSeries, error) {
-	var ts *monitoringpb.TimeSeries
-	var err error
-	switch p := point.(type) {
-	case otelmetricdata.DataPoint[int64]:
-		ts, err = sumToTimeSeries[int64](p, metrics, mr, kind)
-	case otelmetricdata.DataPoint[float64]:
-		ts, err = sumToTimeSeries[float64](p, metrics, mr, kind)
-	default:
-		return nil, errUnexpectedAggregationKind{kind: reflect.TypeOf(point).String()}
-	}
-	if err != nil {
-		return nil, err
-	}
-	if me.includeDescription {
-		ts.Description = metrics.Description
-	}
-	return ts, nil
-}
-
-func (me *monitoringExporter) histogramToTimeSeries(point any, metrics otelmetricdata.Metrics, mr *monitoredrespb.MonitoredResource) (*monitoringpb.TimeSeries, error) {
-	var ts *monitoringpb.TimeSeries
-	var err error
+func histogramPointsToTimeSeries[N int64 | float64](
+	me *monitoringExporter,
+	points []otelmetricdata.HistogramDataPoint[N],
+	m otelmetricdata.Metrics,
+	resMR *monitoredrespb.MonitoredResource,
+) ([]*monitoringpb.TimeSeries, error) {
 	projectID := ""
 	if me.includeExemplars {
 		projectID = me.projectID
 	}
-	switch p := point.(type) {
-	case otelmetricdata.HistogramDataPoint[int64]:
-		ts, err = histogramToTimeSeries[int64](p, metrics, mr, projectID)
-	case otelmetricdata.HistogramDataPoint[float64]:
-		ts, err = histogramToTimeSeries[float64](p, metrics, mr, projectID)
-	default:
-		return nil, errUnexpectedAggregationKind{kind: reflect.TypeOf(point).String()}
+	tss := make([]*monitoringpb.TimeSeries, 0, len(points))
+	var errs []error
+	for _, point := range points {
+		metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
+		ts, err := histogramToTimeSeries(point, m, mr, projectID)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if me.includeDescription {
+			ts.Description = m.Description
+		}
+		ts.Metric = metric
+		tss = append(tss, ts)
 	}
-	if err != nil {
-		return nil, err
-	}
-	if me.includeDescription {
-		ts.Description = metrics.Description
-	}
-	return ts, nil
+	return tss, errors.Join(errs...)
 }
 
 func sumToTimeSeries[N int64 | float64](point otelmetricdata.DataPoint[N], metrics otelmetricdata.Metrics, mr *monitoredrespb.MonitoredResource, kind googlemetricpb.MetricDescriptor_MetricKind) (*monitoringpb.TimeSeries, error) {
@@ -582,10 +534,10 @@ func toDistributionExemplars[N int64 | float64](in []otelmetricdata.Exemplar[N],
 	out := make([]*distribution.Distribution_Exemplar, 0, len(in))
 	for _, e := range in {
 		var attachments []*anypb.Any
-		if len(e.TraceID) == len(nilTraceID) && len(e.SpanID) == len(nilSpanID) &&
-			!bytes.Equal(e.TraceID[:], nilTraceID[:]) && !bytes.Equal(e.SpanID[:], nilSpanID[:]) {
+		if len(e.TraceID) == 16 && len(e.SpanID) == 8 &&
+			!bytes.Equal(e.TraceID, nilTraceID[:]) && !bytes.Equal(e.SpanID, nilSpanID[:]) {
 			sctx, err := anypb.New(&monitoringpb.SpanContext{
-				SpanName: fmt.Sprintf("projects/%s/traces/%s/spans/%s", projectID, hex.EncodeToString(e.TraceID[:]), hex.EncodeToString(e.SpanID[:])),
+				SpanName: fmt.Sprintf("projects/%s/traces/%s/spans/%s", projectID, hex.EncodeToString(e.TraceID), hex.EncodeToString(e.SpanID)),
 			})
 			if err == nil {
 				attachments = append(attachments, sctx)
@@ -622,7 +574,7 @@ func normalizeLabelKey(s string) string {
 		}
 		return '_'
 	}, s)
-	if unicode.IsDigit(rune(s[0])) {
+	if s[0] >= '0' && s[0] <= '9' {
 		return "key_" + s
 	}
 	return s
