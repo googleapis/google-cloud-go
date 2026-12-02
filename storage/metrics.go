@@ -1743,14 +1743,41 @@ func injectAPIMethod(ctx context.Context, operation string, attrs []attribute.Ke
 }
 
 type metricsState struct {
-	target      atomic.Pointer[string]
-	rpcMethod   atomic.Pointer[string]
-	networkPath atomic.Int32
-	method      string
-	startTime   time.Time
-	metrics     *clientMetrics
-	isHTTP      bool
-	record      func(error)
+	target               atomic.Pointer[string]
+	rpcMethod            atomic.Pointer[string]
+	networkPath          atomic.Int32
+	reqBodySizeRecorded  atomic.Bool
+	respBodySizeRecorded atomic.Bool
+	method               string
+	startTime            time.Time
+	metrics              *clientMetrics
+	isHTTP               bool
+	record               func(error)
+}
+
+func (s *metricsState) recordRequestBodySize(ctx context.Context, operation string, total int64, err error) {
+	if s == nil || s.metrics == nil {
+		return
+	}
+	s.recordBodySize(ctx, s.metrics.requestBodySize, &s.reqBodySizeRecorded, operation, total, err)
+}
+
+func (s *metricsState) recordResponseBodySize(ctx context.Context, operation string, total int64, err error) {
+	if s == nil || s.metrics == nil {
+		return
+	}
+	s.recordBodySize(ctx, s.metrics.responseBodySize, &s.respBodySizeRecorded, operation, total, err)
+}
+
+// recordBodySize records total bytes to hist at most once per lifecycle via
+// recorded. It returns before setting recorded when total == 0 && err != nil so
+// failed empty opens/closes omit the metric while failed partial transfers (>0 B)
+// still record.
+func (s *metricsState) recordBodySize(ctx context.Context, hist metric.Int64Histogram, recorded *atomic.Bool, operation string, total int64, err error) {
+	if hist == nil || (total == 0 && err != nil) || !recorded.CompareAndSwap(false, true) {
+		return
+	}
+	hist.Record(ctx, total, metric.WithAttributes(s.bodySizeAttrs(ctx, operation)...))
 }
 
 func (s *metricsState) setTarget(t string) {

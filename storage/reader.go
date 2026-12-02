@@ -27,7 +27,6 @@ import (
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -407,7 +406,7 @@ type Reader struct {
 	reader io.ReadCloser
 	ctx    context.Context
 	mu     sync.Mutex
-	err    error // Persistent error encountered during Read or WriteTo.
+	err    error // Persistent error encountered during Read, WriteTo, or Close.
 	handle *ReadHandle
 
 	bucket string
@@ -425,17 +424,14 @@ func (r *Reader) Close() error {
 	}
 	err := r.reader.Close()
 	r.mu.Lock()
-	if r.err != nil {
-		err = r.err
+	if r.err == nil && err != nil {
+		r.err = err
 	}
+	err = r.err
 	r.mu.Unlock()
 
 	if r.metricsState != nil {
-		if r.metricsState.metrics != nil {
-			if total := atomic.SwapInt64(&r.bytesRead, 0); total > 0 {
-				r.metricsState.metrics.responseBodySize.Record(r.ctx, total, metric.WithAttributes(r.metricsState.bodySizeAttrs(r.ctx, "ReadObject")...))
-			}
-		}
+		r.metricsState.recordResponseBodySize(r.ctx, "ReadObject", atomic.LoadInt64(&r.bytesRead), err)
 		if r.metricsState.record != nil {
 			r.metricsState.record(err)
 		}
@@ -607,11 +603,7 @@ func (mrd *MultiRangeDownloader) Close() error {
 	err := mrd.impl.close(nil)
 	spanCtx := mrd.impl.getSpanCtx()
 	if state := metricsStateFromContext(spanCtx); state != nil {
-		if state.metrics != nil {
-			if total := mrd.impl.getBytesRead(); total > 0 {
-				state.metrics.responseBodySize.Record(spanCtx, total, metric.WithAttributes(state.bodySizeAttrs(spanCtx, "ReadObject")...))
-			}
-		}
+		state.recordResponseBodySize(spanCtx, "ReadObject", mrd.impl.getBytesRead(), err)
 		if state.record != nil {
 			state.record(err)
 		}
