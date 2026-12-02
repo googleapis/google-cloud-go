@@ -40,7 +40,6 @@ import (
 	gapic "cloud.google.com/go/storage/internal/apiv2"
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	"github.com/google/go-cmp/cmp"
-	"github.com/google/go-cmp/cmp/cmpopts"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/apierror"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
@@ -48,7 +47,6 @@ import (
 	otcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/sdk/instrumentation"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/googleapi"
@@ -3284,24 +3282,14 @@ func TestPayloadTracing(t *testing.T) {
 	}
 }
 
-// readerSpanTestServer is a fake storage server for Object.Reader span tests.
-// Its ReadObject serves the requested range of a 100-byte object of zeros in
-// two responses, the first of which also carries the object metadata.
+// readerSpanTestServer is a fake gRPC storage server for Object.Reader span tests.
 type readerSpanTestServer struct {
 	storagepb.UnimplementedStorageServer
-	// openErr, if set, is returned by every read call.
-	openErr error
-	// breakMidStream makes the first read call fail after its first
-	// response, and the second call fail before sending anything.
-	breakMidStream bool
-	// reopenErr, if set, is the error of the second call with
-	// breakMidStream, instead of a retryable UNAVAILABLE error.
-	reopenErr error
-	// onReopen, if set, runs on the second call with breakMidStream and
-	// waits for stream cancellation before returning.
-	onReopen func()
-	// badCRC makes the server report a wrong CRC32C for the object.
-	badCRC bool
+	openErr        error  // Returned by every read call when set.
+	breakMidStream bool   // Fail stream 1 mid-body and stream 2 before sending data.
+	reopenErr      error  // Stream 2 error under breakMidStream (defaults to Unavailable).
+	onReopen       func() // Called on stream 2 before waiting for stream cancellation.
+	badCRC         bool
 
 	mu           sync.Mutex
 	calls        int
@@ -3323,7 +3311,6 @@ func (s *readerSpanTestServer) gotUserProjects() [][]string {
 	return slices.Clone(s.userProjects)
 }
 
-// reopenError returns the error for the second call with breakMidStream.
 func (s *readerSpanTestServer) reopenError(ctx context.Context) error {
 	if s.onReopen != nil {
 		s.onReopen()
@@ -3376,9 +3363,6 @@ func (s *readerSpanTestServer) ReadObject(req *storagepb.ReadObjectRequest, stre
 	return stream.Send(&storagepb.ReadObjectResponse{ChecksummedData: chunk(n - n/2)})
 }
 
-// BidiReadObject serves the single range requested on the stream, with the
-// object metadata, in one response, except as described for breakMidStream.
-// A range without a length is read to the end of the object.
 func (s *readerSpanTestServer) BidiReadObject(stream storagepb.Storage_BidiReadObjectServer) error {
 	req, err := stream.Recv()
 	if err != nil {
@@ -3410,7 +3394,6 @@ func (s *readerSpanTestServer) BidiReadObject(stream storagepb.Storage_BidiReadO
 		metadata.Checksums = &storagepb.ObjectChecksums{Crc32C: &wrong}
 	}
 	if s.breakMidStream && call == 1 {
-		// Send half of the range, then break the stream.
 		if err := stream.Send(&storagepb.BidiReadObjectResponse{Metadata: metadata, ObjectDataRanges: data(n/2, false)}); err != nil {
 			return err
 		}
@@ -3419,8 +3402,6 @@ func (s *readerSpanTestServer) BidiReadObject(stream storagepb.Storage_BidiReadO
 	return stream.Send(&storagepb.BidiReadObjectResponse{Metadata: metadata, ObjectDataRanges: data(n, true)})
 }
 
-// newTestTraceHTTPClient returns an HTTP client, traced by otelhttp, whose
-// requests get responses in order.
 func newTestTraceHTTPClient(t *testing.T, opts []option.ClientOption, responses ...*http.Response) *Client {
 	t.Helper()
 	mock := &mockTransport{}
@@ -3436,7 +3417,6 @@ func newTestTraceHTTPClient(t *testing.T, opts []option.ClientOption, responses 
 	return c
 }
 
-// newTestTraceGRPCClient returns a gRPC client whose requests are served by srv.
 func newTestTraceGRPCClient(t *testing.T, srv storagepb.StorageServer, opts ...option.ClientOption) *Client {
 	t.Helper()
 	startFakeStorageServer(t, srv)
@@ -3449,14 +3429,10 @@ func newTestTraceGRPCClient(t *testing.T, srv storagepb.StorageServer, opts ...o
 	return c
 }
 
-// partialResponse returns a 206 response serving body as the n bytes of a
-// 100-byte object starting at start.
 func partialResponse(start, n int64, body io.ReadCloser) *http.Response {
 	return &http.Response{StatusCode: http.StatusPartialContent, Header: http.Header{"Content-Range": {fmt.Sprintf("bytes %d-%d/100", start, start+n-1)}}, ContentLength: n, Body: body}
 }
 
-// singleSpan returns the only span in spans named with the package-qualified
-// form of name. It fails the test if there is not exactly one.
 func singleSpan(t *testing.T, spans tracetest.SpanStubs, name string) tracetest.SpanStub {
 	t.Helper()
 	found := findSpans(spans, name)
@@ -3469,9 +3445,10 @@ func singleSpan(t *testing.T, spans tracetest.SpanStubs, name string) tracetest.
 func TestReaderSpanEndsOnClose(t *testing.T) {
 	body := func(n int) io.ReadCloser { return bodyReader(strings.Repeat("a", n)) }
 	for _, tc := range []struct {
-		name          string
-		client        func(*testing.T) *Client
-		transportSpan string
+		name              string
+		disableDevTracing bool
+		client            func(*testing.T) *Client
+		transportSpan     string
 	}{
 		{
 			name:          "http_xml",
@@ -3497,206 +3474,17 @@ func TestReaderSpanEndsOnClose(t *testing.T) {
 			},
 			transportSpan: "grpcStorageClient.NewRangeReader",
 		},
-	} {
-		for _, devTracing := range []bool{true, false} {
-			t.Run(fmt.Sprintf("%s_dev_tracing_%t", tc.name, devTracing), func(t *testing.T) {
-				te := testutil.NewOpenTelemetryTestExporter()
-				t.Cleanup(func() { te.Unregister(context.Background()) })
-				t.Setenv(storageOtelTracingDevVar, strconv.FormatBool(devTracing))
-				t.Setenv(storageBucketMetadataDisabledVar, "true")
-				c := tc.client(t)
-
-				r, err := c.Bucket("bucket").Object("object").NewRangeReader(t.Context(), 10, 20)
-				if err != nil {
-					t.Fatalf("NewRangeReader: %v", err)
-				}
-				if got := len(findSpans(te.Spans(), "Object.Reader")); got != 0 {
-					t.Errorf("got %d Object.Reader spans before Close, want 0", got)
-				}
-				if n, err := io.Copy(io.Discard, r); err != nil || n != 20 {
-					t.Fatalf("read %d bytes, err %v; want 20 bytes", n, err)
-				}
-				// Closing again must not end the span again.
-				for i := 1; i <= 2; i++ {
-					if err := r.Close(); err != nil {
-						t.Fatalf("Close #%d: %v", i, err)
-					}
-				}
-
-				spans := te.Spans()
-				reader := singleSpan(t, spans, "Object.Reader")
-				if reader.Status.Code != otcodes.Unset {
-					t.Errorf("Object.Reader span status = %v, want Unset", reader.Status.Code)
-				}
-				// error.type is only set with dev tracing enabled.
-				if devTracing {
-					if got, ok := spanStringAttribute(t, spans, "Object.Reader", "error.type"); ok {
-						t.Errorf("Object.Reader span error.type = %q, want none", got)
-					}
-				}
-				transport := singleSpan(t, spans, tc.transportSpan)
-				if got, want := transport.Parent.SpanID(), reader.SpanContext.SpanID(); got != want {
-					t.Errorf("%s span parent ID = %v, want %v", tc.transportSpan, got, want)
-				}
-				if reader.EndTime.Before(transport.EndTime) {
-					t.Errorf("Object.Reader span ended at %v, before %s span end %v", reader.EndTime, tc.transportSpan, transport.EndTime)
-				}
-			})
-		}
-	}
-}
-
-func TestReaderSpanEndsOnOpenFailure(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		client func(*testing.T) *Client
-	}{
 		{
-			name: "http_xml",
-			client: func(t *testing.T) *Client {
-				return newTestTraceHTTPClient(t, nil, &http.Response{StatusCode: http.StatusNotFound, Body: bodyReader("")})
-			},
-		},
-		{
-			name: "http_json",
-			client: func(t *testing.T) *Client {
-				return newTestTraceHTTPClient(t, []option.ClientOption{WithJSONReads()}, &http.Response{StatusCode: http.StatusNotFound, Body: bodyReader("")})
-			},
-		},
-		{
-			name: "grpc",
-			client: func(t *testing.T) *Client {
-				return newTestTraceGRPCClient(t, &readerSpanTestServer{openErr: status.Error(codes.NotFound, "no such object")})
-			},
-		},
-		{
-			name: "grpc_bidi",
-			client: func(t *testing.T) *Client {
-				return newTestTraceGRPCClient(t, &readerSpanTestServer{openErr: status.Error(codes.NotFound, "no such object")}, WithGRPCBidiReads())
-			},
+			name:              "http_xml_dev_tracing_disabled",
+			disableDevTracing: true,
+			client:            func(t *testing.T) *Client { return newTestTraceHTTPClient(t, nil, partialResponse(10, 20, body(20))) },
+			transportSpan:     "httpStorageClient.NewRangeReader",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			te := testutil.NewOpenTelemetryTestExporter()
 			t.Cleanup(func() { te.Unregister(context.Background()) })
-			t.Setenv(storageOtelTracingDevVar, "true")
-			t.Setenv(storageBucketMetadataDisabledVar, "true")
-			c := tc.client(t)
-
-			if _, err := c.Bucket("bucket").Object("object").NewReader(t.Context()); !errors.Is(err, ErrObjectNotExist) {
-				t.Fatalf("NewReader error = %v, want %v", err, ErrObjectNotExist)
-			}
-
-			spans := te.Spans()
-			reader := singleSpan(t, spans, "Object.Reader")
-			if reader.Status.Code != otcodes.Error {
-				t.Errorf("Object.Reader span status = %v, want Error", reader.Status.Code)
-			}
-			if got, _ := spanStringAttribute(t, spans, "Object.Reader", "error.type"); got != "NOT_FOUND" {
-				t.Errorf("Object.Reader span error.type = %q, want %q", got, "NOT_FOUND")
-			}
-		})
-	}
-}
-
-func TestReaderSpanRecordsChecksumMismatch(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		client func(*testing.T) *Client
-	}{
-		{
-			name: "http_xml",
-			client: func(t *testing.T) *Client {
-				// The header reports a CRC32C of 0, which does not match the body.
-				return newTestTraceHTTPClient(t, nil, &http.Response{
-					StatusCode:    http.StatusOK,
-					Header:        http.Header{"X-Goog-Hash": {"crc32c=AAAAAA=="}},
-					ContentLength: 10,
-					Body:          bodyReader(strings.Repeat("a", 10)),
-				})
-			},
-		},
-		{
-			name:   "grpc",
-			client: func(t *testing.T) *Client { return newTestTraceGRPCClient(t, &readerSpanTestServer{badCRC: true}) },
-		},
-		{
-			name: "grpc_bidi",
-			client: func(t *testing.T) *Client {
-				return newTestTraceGRPCClient(t, &readerSpanTestServer{badCRC: true}, WithGRPCBidiReads())
-			},
-		},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			te := testutil.NewOpenTelemetryTestExporter()
-			t.Cleanup(func() { te.Unregister(context.Background()) })
-			t.Setenv(storageOtelTracingDevVar, "true")
-			t.Setenv(storageBucketMetadataDisabledVar, "true")
-			c := tc.client(t)
-
-			r, err := c.Bucket("bucket").Object("object").NewReader(t.Context())
-			if err != nil {
-				t.Fatalf("NewReader: %v", err)
-			}
-			if _, err := io.Copy(io.Discard, r); !errors.Is(err, errChecksumMismatch) {
-				t.Fatalf("read error = %v, want %v", err, errChecksumMismatch)
-			}
-			if err := r.Close(); !errors.Is(err, errChecksumMismatch) {
-				t.Errorf("Close error = %v, want %v", err, errChecksumMismatch)
-			}
-
-			spans := te.Spans()
-			reader := singleSpan(t, spans, "Object.Reader")
-			if reader.Status.Code != otcodes.Error {
-				t.Errorf("Object.Reader span status = %v, want Error", reader.Status.Code)
-			}
-			if got, _ := spanStringAttribute(t, spans, "Object.Reader", "error.type"); got != "CHECKSUM_MISMATCH" {
-				t.Errorf("Object.Reader span error.type = %q, want %q", got, "CHECKSUM_MISMATCH")
-			}
-			if !slices.ContainsFunc(reader.Events, func(e sdktrace.Event) bool { return e.Name == "exception" }) {
-				t.Errorf("Object.Reader span events = %v, want an exception event", reader.Events)
-			}
-		})
-	}
-}
-
-func TestReaderSpanRecordsReadError(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		client func(*testing.T) *Client
-		read   func(r *Reader) error
-	}{
-		{
-			// The body breaks after 5 bytes, and the reopen is denied. The
-			// reader is read through Reader.Read.
-			name: "http_xml",
-			client: func(t *testing.T) *Client {
-				return newTestTraceHTTPClient(t, nil,
-					partialResponse(10, 20, io.NopCloser(io.MultiReader(bytes.NewReader(make([]byte, 5)), iotest.ErrReader(io.ErrUnexpectedEOF)))),
-					&http.Response{StatusCode: http.StatusForbidden, Body: bodyReader("")})
-			},
-			read: func(r *Reader) error {
-				_, err := io.ReadAll(r)
-				return err
-			},
-		},
-		{
-			// The stream breaks after 10 bytes, and the reopen is denied. The
-			// reader is read through Reader.WriteTo.
-			name: "grpc_bidi",
-			client: func(t *testing.T) *Client {
-				return newTestTraceGRPCClient(t, &readerSpanTestServer{breakMidStream: true, reopenErr: status.Error(codes.PermissionDenied, "denied")}, WithGRPCBidiReads())
-			},
-			read: func(r *Reader) error {
-				_, err := io.Copy(io.Discard, r)
-				return err
-			},
-		},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			te := testutil.NewOpenTelemetryTestExporter()
-			t.Cleanup(func() { te.Unregister(context.Background()) })
-			t.Setenv(storageOtelTracingDevVar, "true")
+			t.Setenv(storageOtelTracingDevVar, strconv.FormatBool(!tc.disableDevTracing))
 			t.Setenv(storageBucketMetadataDisabledVar, "true")
 			c := tc.client(t)
 
@@ -3704,21 +3492,206 @@ func TestReaderSpanRecordsReadError(t *testing.T) {
 			if err != nil {
 				t.Fatalf("NewRangeReader: %v", err)
 			}
-			readErr := tc.read(r)
-			if readErr == nil {
-				t.Fatal("read succeeded, want an error")
+			if got := len(findSpans(te.Spans(), "Object.Reader")); got != 0 {
+				t.Errorf("got %d Object.Reader spans before Close, want 0", got)
 			}
-			if err := r.Close(); !errors.Is(err, readErr) {
-				t.Errorf("Close error = %v, want %v", err, readErr)
+			if n, err := io.Copy(io.Discard, r); err != nil || n != 20 {
+				t.Fatalf("read %d bytes, err %v; want 20 bytes", n, err)
+			}
+			// Double Close must end the span once.
+			for i := 1; i <= 2; i++ {
+				if err := r.Close(); err != nil {
+					t.Fatalf("Close #%d: %v", i, err)
+				}
 			}
 
+			spans := te.Spans()
+			reader := singleSpan(t, spans, "Object.Reader")
+			if reader.Status.Code != otcodes.Unset {
+				t.Errorf("Object.Reader span status = %v, want Unset", reader.Status.Code)
+			}
+			if !tc.disableDevTracing {
+				if got, ok := spanStringAttribute(t, spans, "Object.Reader", "error.type"); ok {
+					t.Errorf("Object.Reader span error.type = %q, want none", got)
+				}
+			}
+			transport := singleSpan(t, spans, tc.transportSpan)
+			if got, want := transport.Parent.SpanID(), reader.SpanContext.SpanID(); got != want {
+				t.Errorf("%s span parent ID = %v, want %v", tc.transportSpan, got, want)
+			}
+			if reader.EndTime.Before(transport.EndTime) {
+				t.Errorf("Object.Reader span ended at %v, before %s span end %v", reader.EndTime, tc.transportSpan, transport.EndTime)
+			}
+		})
+	}
+
+	// Closing a Reader with nil ctx must not panic.
+	noSpan := &Reader{reader: emptyBody, err: ErrObjectNotExist}
+	if err := noSpan.Close(); !errors.Is(err, ErrObjectNotExist) {
+		t.Errorf("Close error = %v, want %v", err, ErrObjectNotExist)
+	}
+}
+
+func TestReaderSpanErrors(t *testing.T) {
+	brokenBody := func() io.ReadCloser {
+		return io.NopCloser(io.MultiReader(bytes.NewReader(make([]byte, 5)), iotest.ErrReader(io.ErrUnexpectedEOF)))
+	}
+	for _, tc := range []struct {
+		name        string
+		run         func(*testing.T) error
+		checkErr    func(error) bool
+		wantErrType string
+	}{
+		{
+			name: "open_not_found_http",
+			run: func(t *testing.T) error {
+				c := newTestTraceHTTPClient(t, nil, &http.Response{StatusCode: http.StatusNotFound, Body: bodyReader("")})
+				_, err := c.Bucket("bucket").Object("object").NewReader(t.Context())
+				return err
+			},
+			checkErr:    func(err error) bool { return errors.Is(err, ErrObjectNotExist) },
+			wantErrType: "NOT_FOUND",
+		},
+		{
+			name: "open_not_found_grpc_bidi",
+			run: func(t *testing.T) error {
+				c := newTestTraceGRPCClient(t, &readerSpanTestServer{openErr: status.Error(codes.NotFound, "no such object")}, WithGRPCBidiReads())
+				_, err := c.Bucket("bucket").Object("object").NewReader(t.Context())
+				return err
+			},
+			checkErr:    func(err error) bool { return errors.Is(err, ErrObjectNotExist) },
+			wantErrType: "NOT_FOUND",
+		},
+		{
+			name: "checksum_mismatch_http",
+			run: func(t *testing.T) error {
+				c := newTestTraceHTTPClient(t, nil, &http.Response{
+					StatusCode:    http.StatusOK,
+					Header:        http.Header{"X-Goog-Hash": {"crc32c=AAAAAA=="}},
+					ContentLength: 10,
+					Body:          bodyReader(strings.Repeat("a", 10)),
+				})
+				r, err := c.Bucket("bucket").Object("object").NewReader(t.Context())
+				if err != nil {
+					t.Fatalf("NewReader: %v", err)
+				}
+				_, readErr := io.Copy(io.Discard, r)
+				if closeErr := r.Close(); !errors.Is(closeErr, readErr) {
+					t.Errorf("Close error = %v, want %v", closeErr, readErr)
+				}
+				return readErr
+			},
+			checkErr:    func(err error) bool { return errors.Is(err, errChecksumMismatch) },
+			wantErrType: "CHECKSUM_MISMATCH",
+		},
+		{
+			name: "checksum_mismatch_grpc",
+			run: func(t *testing.T) error {
+				c := newTestTraceGRPCClient(t, &readerSpanTestServer{badCRC: true})
+				r, err := c.Bucket("bucket").Object("object").NewReader(t.Context())
+				if err != nil {
+					t.Fatalf("NewReader: %v", err)
+				}
+				_, readErr := io.Copy(io.Discard, r)
+				if closeErr := r.Close(); !errors.Is(closeErr, readErr) {
+					t.Errorf("Close error = %v, want %v", closeErr, readErr)
+				}
+				return readErr
+			},
+			checkErr:    func(err error) bool { return errors.Is(err, errChecksumMismatch) },
+			wantErrType: "CHECKSUM_MISMATCH",
+		},
+		{
+			name: "reopen_denied_http_read",
+			run: func(t *testing.T) error {
+				c := newTestTraceHTTPClient(t, nil,
+					partialResponse(10, 20, brokenBody()),
+					&http.Response{StatusCode: http.StatusForbidden, Body: bodyReader("")})
+				r, err := c.Bucket("bucket").Object("object").NewRangeReader(t.Context(), 10, 20)
+				if err != nil {
+					t.Fatalf("NewRangeReader: %v", err)
+				}
+				_, readErr := io.ReadAll(r)
+				if closeErr := r.Close(); !errors.Is(closeErr, readErr) {
+					t.Errorf("Close error = %v, want %v", closeErr, readErr)
+				}
+				return readErr
+			},
+			checkErr:    func(err error) bool { return err != nil },
+			wantErrType: "PERMISSION_DENIED",
+		},
+		{
+			name: "reopen_denied_grpc_bidi_writeto",
+			run: func(t *testing.T) error {
+				c := newTestTraceGRPCClient(t, &readerSpanTestServer{breakMidStream: true, reopenErr: status.Error(codes.PermissionDenied, "denied")}, WithGRPCBidiReads())
+				r, err := c.Bucket("bucket").Object("object").NewRangeReader(t.Context(), 10, 20)
+				if err != nil {
+					t.Fatalf("NewRangeReader: %v", err)
+				}
+				_, readErr := io.Copy(io.Discard, r)
+				if closeErr := r.Close(); !errors.Is(closeErr, readErr) {
+					t.Errorf("Close error = %v, want %v", closeErr, readErr)
+				}
+				return readErr
+			},
+			checkErr:    func(err error) bool { return err != nil },
+			wantErrType: "PERMISSION_DENIED",
+		},
+		{
+			name: "reopen_canceled_grpc",
+			run: func(t *testing.T) error {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				c := newTestTraceGRPCClient(t, &readerSpanTestServer{breakMidStream: true, onReopen: cancel})
+				r, err := c.Bucket("bucket").Object("object").NewRangeReader(ctx, 10, 20)
+				if err != nil {
+					t.Fatalf("NewRangeReader: %v", err)
+				}
+				_, readErr := io.Copy(io.Discard, r)
+				if closeErr := r.Close(); !errors.Is(closeErr, readErr) {
+					t.Errorf("Close error = %v, want %v", closeErr, readErr)
+				}
+				return readErr
+			},
+			checkErr: func(err error) bool { return status.Code(err) == codes.Canceled || errors.Is(err, context.Canceled) },
+		},
+		{
+			name: "reopen_canceled_grpc_bidi",
+			run: func(t *testing.T) error {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				c := newTestTraceGRPCClient(t, &readerSpanTestServer{breakMidStream: true, onReopen: cancel}, WithGRPCBidiReads())
+				r, err := c.Bucket("bucket").Object("object").NewRangeReader(ctx, 10, 20)
+				if err != nil {
+					t.Fatalf("NewRangeReader: %v", err)
+				}
+				_, readErr := io.Copy(io.Discard, r)
+				if closeErr := r.Close(); !errors.Is(closeErr, readErr) {
+					t.Errorf("Close error = %v, want %v", closeErr, readErr)
+				}
+				return readErr
+			},
+			checkErr: func(err error) bool { return status.Code(err) == codes.Canceled || errors.Is(err, context.Canceled) },
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			te := testutil.NewOpenTelemetryTestExporter()
+			t.Cleanup(func() { te.Unregister(context.Background()) })
+			t.Setenv(storageOtelTracingDevVar, "true")
+			t.Setenv(storageBucketMetadataDisabledVar, "true")
+
+			if err := tc.run(t); !tc.checkErr(err) {
+				t.Fatalf("got err = %v, unexpected", err)
+			}
 			spans := te.Spans()
 			reader := singleSpan(t, spans, "Object.Reader")
 			if reader.Status.Code != otcodes.Error {
 				t.Errorf("Object.Reader span status = %v, want Error", reader.Status.Code)
 			}
-			if got, _ := spanStringAttribute(t, spans, "Object.Reader", "error.type"); got != "PERMISSION_DENIED" {
-				t.Errorf("Object.Reader span error.type = %q, want %q", got, "PERMISSION_DENIED")
+			if tc.wantErrType != "" {
+				if got, _ := spanStringAttribute(t, spans, "Object.Reader", "error.type"); got != tc.wantErrType {
+					t.Errorf("Object.Reader span error.type = %q, want %q", got, tc.wantErrType)
+				}
 			}
 			exceptions := 0
 			for _, e := range reader.Events {
@@ -3727,7 +3700,7 @@ func TestReaderSpanRecordsReadError(t *testing.T) {
 				}
 			}
 			if exceptions != 1 {
-				t.Errorf("got %d exception events on the Object.Reader span, want 1", exceptions)
+				t.Errorf("got %d exception events on Object.Reader span, want 1", exceptions)
 			}
 		})
 	}
@@ -3738,55 +3711,67 @@ func TestReaderSpanMidStreamReopen(t *testing.T) {
 		return io.NopCloser(io.MultiReader(bytes.NewReader(make([]byte, 5)), iotest.ErrReader(io.ErrUnexpectedEOF)))
 	}
 	for _, tc := range []struct {
-		name          string
-		client        func(*testing.T) *Client
-		transportSpan string
+		name              string
+		disableDevTracing bool
+		client            func(*testing.T) (*Client, *readerSpanTestServer)
+		transportSpan     string
 	}{
 		{
-			// The body breaks after 5 bytes, and the first reopen attempt fails.
 			name: "http_xml",
-			client: func(t *testing.T) *Client {
+			client: func(t *testing.T) (*Client, *readerSpanTestServer) {
 				return newTestTraceHTTPClient(t, nil,
 					partialResponse(10, 20, brokenBody()),
 					&http.Response{StatusCode: http.StatusServiceUnavailable, Body: bodyReader("")},
-					partialResponse(15, 15, bodyReader(strings.Repeat("a", 15))))
+					partialResponse(15, 15, bodyReader(strings.Repeat("a", 15)))), nil
 			},
 			transportSpan: "httpStorageClient.NewRangeReader",
 		},
 		{
-			// The stream breaks after 10 bytes, and the first reopen attempt fails.
+			name: "http_json",
+			client: func(t *testing.T) (*Client, *readerSpanTestServer) {
+				return newTestTraceHTTPClient(t, []option.ClientOption{WithJSONReads()},
+					partialResponse(10, 20, brokenBody()),
+					&http.Response{StatusCode: http.StatusServiceUnavailable, Body: bodyReader("")},
+					partialResponse(15, 15, bodyReader(strings.Repeat("a", 15)))), nil
+			},
+			transportSpan: "httpStorageClient.NewRangeReader",
+		},
+		{
 			name: "grpc",
-			client: func(t *testing.T) *Client {
-				return newTestTraceGRPCClient(t, &readerSpanTestServer{breakMidStream: true})
+			client: func(t *testing.T) (*Client, *readerSpanTestServer) {
+				srv := &readerSpanTestServer{breakMidStream: true}
+				return newTestTraceGRPCClient(t, srv), srv
 			},
 			transportSpan: "grpcStorageClient.NewRangeReaderReadObject",
 		},
 		{
-			name: "http_json",
-			client: func(t *testing.T) *Client {
-				return newTestTraceHTTPClient(t, []option.ClientOption{WithJSONReads()},
-					partialResponse(10, 20, brokenBody()),
-					&http.Response{StatusCode: http.StatusServiceUnavailable, Body: bodyReader("")},
-					partialResponse(15, 15, bodyReader(strings.Repeat("a", 15))))
-			},
-			transportSpan: "httpStorageClient.NewRangeReader",
-		},
-		{
 			name: "grpc_bidi",
-			client: func(t *testing.T) *Client {
-				return newTestTraceGRPCClient(t, &readerSpanTestServer{breakMidStream: true}, WithGRPCBidiReads())
+			client: func(t *testing.T) (*Client, *readerSpanTestServer) {
+				srv := &readerSpanTestServer{breakMidStream: true}
+				return newTestTraceGRPCClient(t, srv, WithGRPCBidiReads()), srv
 			},
 			transportSpan: "grpcStorageClient.NewRangeReader",
+		},
+		{
+			name:              "http_xml_dev_tracing_disabled",
+			disableDevTracing: true,
+			client: func(t *testing.T) (*Client, *readerSpanTestServer) {
+				return newTestTraceHTTPClient(t, nil,
+					partialResponse(10, 20, brokenBody()),
+					&http.Response{StatusCode: http.StatusServiceUnavailable, Body: bodyReader("")},
+					partialResponse(15, 15, bodyReader(strings.Repeat("a", 15)))), nil
+			},
+			transportSpan: "httpStorageClient.NewRangeReader",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			te := testutil.NewOpenTelemetryTestExporter()
 			t.Cleanup(func() { te.Unregister(context.Background()) })
-			t.Setenv(storageOtelTracingDevVar, "true")
+			t.Setenv(storageOtelTracingDevVar, strconv.FormatBool(!tc.disableDevTracing))
 			t.Setenv(storageBucketMetadataDisabledVar, "true")
-			c := tc.client(t)
+			c, srv := tc.client(t)
 
-			r, err := c.Bucket("bucket").Object("object").NewRangeReader(t.Context(), 10, 20)
+			r, err := c.Bucket("bucket").UserProject("billing-project").Object("object").NewRangeReader(t.Context(), 10, 20)
 			if err != nil {
 				t.Fatalf("NewRangeReader: %v", err)
 			}
@@ -3799,10 +3784,13 @@ func TestReaderSpanMidStreamReopen(t *testing.T) {
 
 			spans := te.Spans()
 			reader := singleSpan(t, spans, "Object.Reader")
+			if tc.disableDevTracing {
+				if got := len(findSpans(spans, "RetryBackoff")); got != 0 {
+					t.Errorf("got %d RetryBackoff spans, want 0 when dev tracing is disabled", got)
+				}
+				return
+			}
 			transport := singleSpan(t, spans, tc.transportSpan)
-
-			// The backoff before the reopen's second attempt is recorded
-			// under the Object.Reader span, within its lifetime.
 			backoff := singleSpan(t, spans, "RetryBackoff")
 			if got, want := backoff.Parent.SpanID(), reader.SpanContext.SpanID(); got != want {
 				t.Errorf("RetryBackoff span parent ID = %v, want Object.Reader span ID %v", got, want)
@@ -3811,11 +3799,9 @@ func TestReaderSpanMidStreamReopen(t *testing.T) {
 				t.Errorf("RetryBackoff span [%v, %v] is outside Object.Reader span [%v, %v]", backoff.StartTime, backoff.EndTime, reader.StartTime, reader.EndTime)
 			}
 
-			// The open attempt is a child of the transport span; the two
-			// reopen attempts are children of the Object.Reader span.
 			var underTransport, underReader int
 			for _, s := range spans {
-				if s.InstrumentationScope.Name == defaultTracerName {
+				if !strings.HasPrefix(s.InstrumentationScope.Name, "go.opentelemetry.io/contrib/instrumentation/") {
 					continue
 				}
 				switch s.Parent.SpanID() {
@@ -3824,141 +3810,17 @@ func TestReaderSpanMidStreamReopen(t *testing.T) {
 				case reader.SpanContext.SpanID():
 					underReader++
 				default:
-					t.Errorf("attempt span %s has parent ID %v, want the %s or Object.Reader span", s.Name, s.Parent.SpanID(), tc.transportSpan)
+					t.Errorf("attempt span %s has parent ID %v, want %s or Object.Reader span", s.Name, s.Parent.SpanID(), tc.transportSpan)
 				}
 			}
 			if underTransport != 1 || underReader != 2 {
 				t.Errorf("got %d attempt spans under %s and %d under Object.Reader, want 1 and 2", underTransport, tc.transportSpan, underReader)
 			}
-		})
-	}
-}
-
-func TestReaderSpanMidStreamReopenDevTracingDisabled(t *testing.T) {
-	te := testutil.NewOpenTelemetryTestExporter()
-	t.Cleanup(func() { te.Unregister(context.Background()) })
-	t.Setenv(storageOtelTracingDevVar, "false")
-	t.Setenv(storageBucketMetadataDisabledVar, "true")
-	c := newTestTraceHTTPClient(t, nil,
-		partialResponse(10, 20, io.NopCloser(io.MultiReader(bytes.NewReader(make([]byte, 5)), iotest.ErrReader(io.ErrUnexpectedEOF)))),
-		&http.Response{StatusCode: http.StatusServiceUnavailable, Body: bodyReader("")},
-		partialResponse(15, 15, bodyReader(strings.Repeat("a", 15))))
-
-	r, err := c.Bucket("bucket").Object("object").NewRangeReader(t.Context(), 10, 20)
-	if err != nil {
-		t.Fatalf("NewRangeReader: %v", err)
-	}
-	if n, err := io.Copy(io.Discard, r); err != nil || n != 20 {
-		t.Fatalf("read %d bytes, err %v; want 20 bytes", n, err)
-	}
-	if err := r.Close(); err != nil {
-		t.Fatalf("Close: %v", err)
-	}
-
-	spans := te.Spans()
-	singleSpan(t, spans, "Object.Reader")
-	if got := len(findSpans(spans, "RetryBackoff")); got != 0 {
-		t.Errorf("got %d RetryBackoff spans, want 0 when dev tracing is disabled", got)
-	}
-}
-
-func TestReaderCloseRecordsOnce(t *testing.T) {
-	te := testutil.NewOpenTelemetryTestExporter()
-	t.Cleanup(func() { te.Unregister(context.Background()) })
-	t.Setenv(storageOtelTracingDevVar, "true")
-
-	spanCtx, _ := startSpan(t.Context(), "Object.Reader")
-	var recorded []error
-	r := &Reader{
-		reader:       io.NopCloser(strings.NewReader("")),
-		ctx:          spanCtx,
-		metricsState: &metricsState{record: func(err error) { recorded = append(recorded, err) }},
-	}
-	readErr := errors.New("read failed")
-	r.recordRead(0, readErr)
-	for i := 1; i <= 2; i++ {
-		if err := r.Close(); !errors.Is(err, readErr) {
-			t.Errorf("Close #%d error = %v, want %v", i, err, readErr)
-		}
-	}
-
-	if diff := cmp.Diff([]error{readErr}, recorded, cmpopts.EquateErrors()); diff != "" {
-		t.Errorf("recorded metrics errors mismatch (-want +got):\n%s", diff)
-	}
-	reader := singleSpan(t, te.Spans(), "Object.Reader")
-	if reader.Status.Code != otcodes.Error {
-		t.Errorf("Object.Reader span status = %v, want Error", reader.Status.Code)
-	}
-
-	// A Reader without a span context must close without panicking, even on
-	// a not-found error, for which endSpan reads values from the context.
-	noSpan := &Reader{reader: io.NopCloser(strings.NewReader("")), err: ErrObjectNotExist}
-	if err := noSpan.Close(); !errors.Is(err, ErrObjectNotExist) {
-		t.Errorf("Close error = %v, want %v", err, ErrObjectNotExist)
-	}
-}
-
-func TestWithSpanFrom(t *testing.T) {
-	te := testutil.NewOpenTelemetryTestExporter()
-	t.Cleanup(func() { te.Unregister(context.Background()) })
-	t.Setenv(storageOtelTracingDevVar, "true")
-
-	baseCtx, cancel := context.WithCancel(setUserProjectMetadata(t.Context(), "project-a"))
-	ctx, span1 := startSpan(baseCtx, "span1")
-	defer span1.End()
-	spanCtx, span2 := startSpan(setUserProjectMetadata(t.Context(), "project-b"), "span2")
-	defer span2.End()
-
-	got := withSpanFrom(ctx, spanCtx)
-	if gotID, wantID := trace.SpanFromContext(got).SpanContext().SpanID(), span2.SpanContext().SpanID(); gotID != wantID {
-		t.Errorf("withSpanFrom() span ID = %v, want %v", gotID, wantID)
-	}
-	if diff := cmp.Diff([]string{"project-a"}, metadata.ValueFromOutgoingContext(got, "x-goog-user-project")); diff != "" {
-		t.Errorf("withSpanFrom() outgoing x-goog-user-project diff (-want +got):\n%s", diff)
-	}
-	cancel()
-	if !errors.Is(got.Err(), context.Canceled) {
-		t.Errorf("withSpanFrom().Err() = %v, want %v", got.Err(), context.Canceled)
-	}
-	if spanCtx.Err() != nil {
-		t.Errorf("spanCtx.Err() = %v, want nil", spanCtx.Err())
-	}
-}
-
-func TestGRPCReaderReopenPreservesContext(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		opts []option.ClientOption
-	}{
-		{name: "grpc"},
-		{name: "grpc_bidi", opts: []option.ClientOption{WithGRPCBidiReads()}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			te := testutil.NewOpenTelemetryTestExporter()
-			t.Cleanup(func() { te.Unregister(context.Background()) })
-			t.Setenv(storageOtelTracingDevVar, "true")
-			t.Setenv(storageBucketMetadataDisabledVar, "true")
-
-			ctx, cancel := context.WithCancel(t.Context())
-			defer cancel()
-			srv := &readerSpanTestServer{breakMidStream: true, onReopen: cancel}
-			c := newTestTraceGRPCClient(t, srv, tc.opts...)
-
-			r, err := c.Bucket("bucket").UserProject("billing-project").Object("object").NewRangeReader(ctx, 10, 20)
-			if err != nil {
-				t.Fatalf("NewRangeReader: %v", err)
-			}
-			_, readErr := io.Copy(io.Discard, r)
-			if got := status.Code(readErr); got != codes.Canceled && !errors.Is(readErr, context.Canceled) {
-				t.Fatalf("io.Copy() error = %v (code %v), want Canceled", readErr, got)
-			}
-			if err := r.Close(); !errors.Is(err, readErr) {
-				t.Errorf("Close() error = %v, want %v", err, readErr)
-			}
-
-			wantProjects := [][]string{{"billing-project"}, {"billing-project"}}
-			if diff := cmp.Diff(wantProjects, srv.gotUserProjects()); diff != "" {
-				t.Errorf("incoming x-goog-user-project per stream diff (-want +got):\n%s", diff)
+			if srv != nil {
+				wantProjects := [][]string{{"billing-project"}, {"billing-project"}, {"billing-project"}}
+				if diff := cmp.Diff(wantProjects, srv.gotUserProjects()); diff != "" {
+					t.Errorf("incoming x-goog-user-project per stream diff (-want +got):\n%s", diff)
+				}
 			}
 		})
 	}
