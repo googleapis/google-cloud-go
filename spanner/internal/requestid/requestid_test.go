@@ -1601,3 +1601,26 @@ func BenchmarkExtractRequestID(b *testing.B) {
 		})
 	}
 }
+
+func TestFormatAttemptRequestID(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		id      string
+		attempt int64
+		want    string
+	}{
+		{"", 2, ""},
+		{"1.abc.1.1.5.1", 1, "1.abc.1.1.5.1"},
+		{"1.abc.1.1.5.1", 0, "1.abc.1.1.5.1"},
+		{"1.abc.1.1.5.1", 3, "1.abc.1.1.5.3"},
+		{"custom.10.2", 3, "custom.10.4"},
+		{"custom.req", 2, "custom.req.2"},
+		{"custom.0", 2, "custom.0.2"},
+		{"custom.", 2, "custom.2"},
+		{"1.abc.1.1.1.4294967295", 2, "1.abc.1.1.1.4294967295.2"},
+	} {
+		if got := FormatAttemptRequestID(tc.id, tc.attempt); got != tc.want {
+			t.Fatalf("FormatAttemptRequestID(%q, %d) = %q, want %q", tc.id, tc.attempt, got, tc.want)
+		}
+	}
+}

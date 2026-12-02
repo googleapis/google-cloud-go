@@ -39,9 +39,13 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+// ErrTransportClosed is returned when an operation is attempted on a nil, uninitialized, or closed Transport.
+var ErrTransportClosed = status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
+
 var (
 	sharedCoreClientIDCounter atomic.Uint32
 	validSessionPattern       = regexp.MustCompile(`^(projects/[^/\s]+/instances/[^/\s]+/databases/[^/\s]+)/sessions/[^/\s]+$`)
+	registeredStreamExecutor  atomic.Pointer[StreamExecutor]
 )
 
 type logWriter struct {
@@ -581,8 +585,8 @@ func (t *Transport) UpdateDCPPrimeSession(sessionStr string) {
 //   - On a fixed pool, it uses lock-free round-robin across pre-initialized channel clients.
 //   - On a DirectPath fallback pool, it returns the shared fallback channel client.
 func (t *Transport) PickClient(ctx context.Context) (ChannelClient, error) {
-	if t == nil || t.closed.Load() || t.pool == nil {
-		return nil, status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
+	if t.IsClosed() || t.pool == nil {
+		return nil, ErrTransportClosed
 	}
 	if t.dcp != nil {
 		entry, err := t.dcp.Pick(ctx)
@@ -597,7 +601,7 @@ func (t *Transport) PickClient(ctx context.Context) (ChannelClient, error) {
 	if t.fallbackClient != nil {
 		return t.fallbackClient, nil
 	}
-	return nil, status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
+	return nil, ErrTransportClosed
 }
 
 // Close shuts down the underlying connection pool and any background DCP workers.
@@ -609,4 +613,58 @@ func (t *Transport) Close() error {
 		return t.pool.Close()
 	}
 	return nil
+}
+
+// IsClosed reports whether t is nil or has been closed.
+func (t *Transport) IsClosed() bool {
+	return t == nil || t.closed.Load()
+}
+
+// SessionMD returns the transport's base outgoing session metadata.
+// Callers must treat the returned metadata.MD as read-only.
+func (t *Transport) SessionMD() metadata.MD {
+	if t == nil {
+		return nil
+	}
+	return t.sessionMD
+}
+
+// Logger returns the transport's logger.
+func (t *Transport) Logger() *log.Logger {
+	if t == nil {
+		return nil
+	}
+	return t.logger
+}
+
+// StreamExecutor executes a streaming SQL request using Transport and delivers
+// decoded row batches to onBatch.
+type StreamExecutor func(ctx context.Context, t *Transport, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error)
+
+// RegisterStreamExecutor registers the stream execution implementation used by
+// Transport.ExecuteStreamingSQL. Package cloud.google.com/go/spanner registers
+// its executor automatically in init(). Passing nil clears the registered executor.
+func RegisterStreamExecutor(exec StreamExecutor) {
+	registeredStreamExecutor.Store(&exec)
+}
+
+func currentStreamExecutor() StreamExecutor {
+	if ptr := registeredStreamExecutor.Load(); ptr != nil {
+		return *ptr
+	}
+	return nil
+}
+
+// ExecuteStreamingSQL executes a streaming SQL query across the transport pool.
+// Binaries using ExecuteStreamingSQL must import cloud.google.com/go/spanner so
+// its init() registers the stream executor.
+func (t *Transport) ExecuteStreamingSQL(ctx context.Context, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error) {
+	exec := currentStreamExecutor()
+	if exec == nil {
+		return StreamTelemetry{}, status.Error(codes.Internal, "sharedcore: stream executor not registered (import cloud.google.com/go/spanner)")
+	}
+	if t.IsClosed() {
+		return StreamTelemetry{}, ErrTransportClosed
+	}
+	return exec(ctx, t, req, onBatch)
 }

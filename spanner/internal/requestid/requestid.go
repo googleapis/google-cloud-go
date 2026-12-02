@@ -23,6 +23,7 @@ import (
 	"io"
 	"math"
 	"math/big"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -78,6 +79,24 @@ func (r RequestID) LogicalRequestKey() string {
 		return requestIDValue
 	}
 	return requestIDValue[:lastSeparator]
+}
+
+// FormatAttemptRequestID advances the trailing ".<attempt>" segment of a
+// caller-supplied x-goog-spanner-request-id on retries (attempt > 1), preserving
+// callerReqID verbatim on attempt <= 1.
+func FormatAttemptRequestID(callerReqID string, attempt int64) string {
+	if attempt <= 1 || callerReqID == "" {
+		return callerReqID
+	}
+	if idx := strings.LastIndexByte(callerReqID, '.'); idx > 0 {
+		if baseAtt, err := strconv.ParseUint(callerReqID[idx+1:], 10, 32); err == nil && baseAtt >= 1 {
+			delta := uint64(attempt - 1)
+			if delta <= math.MaxUint32-baseAtt {
+				return callerReqID[:idx] + "." + strconv.FormatUint(baseAtt+delta, 10)
+			}
+		}
+	}
+	return strings.TrimRight(callerReqID, ".") + "." + strconv.FormatInt(attempt, 10)
 }
 
 type logicalRequestKeyOption interface {
