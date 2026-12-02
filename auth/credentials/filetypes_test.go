@@ -224,3 +224,100 @@ func TestHandleServiceAccount_EmptyEmailSkipsRAB(t *testing.T) {
 		t.Errorf("handleServiceAccount() = %T, want unwrapped provider", tp)
 	}
 }
+
+func TestExternalAccountHandlers_UncachedBaseProvider(t *testing.T) {
+	t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "true")
+
+	t.Run("external account direct", func(t *testing.T) {
+		f := &credsfile.ExternalAccountFile{
+			Audience:         "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/provider",
+			SubjectTokenType: "urn:ietf:params:oauth:token-type:jwt",
+			TokenURL:         "https://sts.googleapis.com/v1/token",
+			CredentialSource: &credsfile.CredentialSource{File: "/tmp/token"},
+		}
+		tp, err := handleExternalAccount(f, &DetectOptions{}, false)
+		if err != nil {
+			t.Fatalf("handleExternalAccount(allowRAB=false): %v", err)
+		}
+		if auth.NewCachedTokenProvider(tp, nil) == tp {
+			t.Errorf("handleExternalAccount(allowRAB=false) returned an already-cached provider %T, want uncached", tp)
+		}
+		wrapped, err := handleExternalAccount(f, &DetectOptions{}, true)
+		if err != nil {
+			t.Fatalf("handleExternalAccount(allowRAB=true): %v", err)
+		}
+		if _, ok := wrapped.(*regionalaccessboundary.DataProvider); !ok {
+			t.Errorf("handleExternalAccount(allowRAB=true) = %T, want *regionalaccessboundary.DataProvider", wrapped)
+		}
+	})
+
+	t.Run("external account impersonating", func(t *testing.T) {
+		f := &credsfile.ExternalAccountFile{
+			Audience:                       "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/provider",
+			SubjectTokenType:               "urn:ietf:params:oauth:token-type:jwt",
+			TokenURL:                       "https://sts.googleapis.com/v1/token",
+			ServiceAccountImpersonationURL: "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sa@project.iam.gserviceaccount.com:generateAccessToken",
+			CredentialSource:               &credsfile.CredentialSource{File: "/tmp/token"},
+		}
+		tp, err := handleExternalAccount(f, &DetectOptions{}, false)
+		if err != nil {
+			t.Fatalf("handleExternalAccount(allowRAB=false): %v", err)
+		}
+		imp, ok := tp.(*impersonate.Options)
+		if !ok {
+			t.Fatalf("handleExternalAccount(allowRAB=false) = %T, want *impersonate.Options", tp)
+		}
+		if auth.NewCachedTokenProvider(imp.Tp, nil) != imp.Tp {
+			t.Errorf("impersonate source Tp = %T, want cached provider", imp.Tp)
+		}
+		wrapped, err := handleExternalAccount(f, &DetectOptions{}, true)
+		if err != nil {
+			t.Fatalf("handleExternalAccount(allowRAB=true): %v", err)
+		}
+		if _, ok := wrapped.(*regionalaccessboundary.DataProvider); !ok {
+			t.Errorf("handleExternalAccount(allowRAB=true) = %T, want *regionalaccessboundary.DataProvider", wrapped)
+		}
+	})
+
+	t.Run("external account authorized user", func(t *testing.T) {
+		f := &credsfile.ExternalAccountAuthorizedUserFile{
+			Audience:       "//iam.googleapis.com/locations/global/workforcePools/pool/providers/provider",
+			RefreshToken:   "refresh",
+			TokenURL:       "https://sts.googleapis.com/v1/oauthtoken",
+			ClientID:       "id",
+			ClientSecret:   "secret",
+			UniverseDomain: "googleapis.com",
+		}
+		tp, err := handleExternalAccountAuthorizedUser(f, &DetectOptions{}, false)
+		if err != nil {
+			t.Fatalf("handleExternalAccountAuthorizedUser(allowRAB=false): %v", err)
+		}
+		if auth.NewCachedTokenProvider(tp, nil) == tp {
+			t.Errorf("handleExternalAccountAuthorizedUser(allowRAB=false) returned an already-cached provider %T, want uncached", tp)
+		}
+		wrapped, err := handleExternalAccountAuthorizedUser(f, &DetectOptions{}, true)
+		if err != nil {
+			t.Fatalf("handleExternalAccountAuthorizedUser(allowRAB=true): %v", err)
+		}
+		if _, ok := wrapped.(*regionalaccessboundary.DataProvider); !ok {
+			t.Errorf("handleExternalAccountAuthorizedUser(allowRAB=true) = %T, want *regionalaccessboundary.DataProvider", wrapped)
+		}
+	})
+
+	t.Run("fileCredentials caches outer RAB provider", func(t *testing.T) {
+		b := []byte(`{
+			"type": "external_account",
+			"audience": "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/provider",
+			"subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+			"token_url": "https://sts.googleapis.com/v1/token",
+			"credential_source": {"file": "/tmp/token"}
+		}`)
+		creds, err := fileCredentials(b, &DetectOptions{})
+		if err != nil {
+			t.Fatalf("fileCredentials(): %v", err)
+		}
+		if auth.NewCachedTokenProvider(creds.TokenProvider, nil) != creds.TokenProvider {
+			t.Errorf("creds.TokenProvider = %T is not a cached provider", creds.TokenProvider)
+		}
+	})
+}

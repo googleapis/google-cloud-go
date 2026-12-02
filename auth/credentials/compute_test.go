@@ -21,6 +21,7 @@ import (
 	"strings"
 	"testing"
 
+	"cloud.google.com/go/auth"
 	"cloud.google.com/go/compute/metadata"
 )
 
@@ -87,6 +88,9 @@ func TestComputeTokenProvider(t *testing.T) {
 			},
 				metadata.NewClient(nil),
 			)
+			if auth.NewCachedTokenProvider(tp, nil) == tp {
+				t.Errorf("computeTokenProvider() returned an already-cached provider %T, want uncached", tp)
+			}
 			tok, err := tp.Token(context.Background())
 			if err != nil {
 				t.Fatal(err)

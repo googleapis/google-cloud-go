@@ -178,6 +178,10 @@ func DetectDefault(opts *DetectOptions) (*auth.Credentials, error) {
 		tp = wrapWithRAB(opts, true, tp, func() (regionalaccessboundary.ConfigProvider, error) {
 			return regionalaccessboundary.NewGCEConfigProvider(gceUniverseDomainProvider, opts.logger()), nil
 		})
+		tp = auth.NewCachedTokenProvider(tp, &auth.CachedTokenProviderOptions{
+			ExpireEarly:         opts.EarlyTokenRefresh,
+			DisableAsyncRefresh: opts.DisableAsyncRefresh,
+		})
 		return auth.NewCredentials(&auth.CredentialsOptions{
 			TokenProvider: tp,
 			ProjectIDProvider: auth.CredentialsPropertyFunc(func(ctx context.Context) (string, error) {

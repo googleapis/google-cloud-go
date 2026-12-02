@@ -231,9 +231,23 @@ func (o *Options) resolveTokenURL() {
 	}
 }
 
-// NewTokenProvider returns a [cloud.google.com/go/auth.TokenProvider]
+// NewTokenProvider returns a cached [cloud.google.com/go/auth.TokenProvider]
 // configured with the provided options.
 func NewTokenProvider(opts *Options) (auth.TokenProvider, error) {
+	tp, err := NewUncachedTokenProvider(opts)
+	if err != nil {
+		return nil, err
+	}
+	return auth.NewCachedTokenProvider(tp, &auth.CachedTokenProviderOptions{
+		ExpireEarly:         opts.EarlyTokenRefresh,
+		DisableAsyncRefresh: opts.DisableAsyncRefresh,
+	}), nil
+}
+
+// NewUncachedTokenProvider returns an uncached [cloud.google.com/go/auth.TokenProvider]
+// configured with the provided options. When impersonation is configured, the
+// underlying STS source token provider is still cached.
+func NewUncachedTokenProvider(opts *Options) (auth.TokenProvider, error) {
 	if err := opts.validate(); err != nil {
 		return nil, err
 	}
@@ -256,19 +270,19 @@ func NewTokenProvider(opts *Options) (auth.TokenProvider, error) {
 		logger: logger,
 	}
 
+	if opts.ServiceAccountImpersonationURL == "" {
+		return tp, nil
+	}
+
 	cacheOpts := &auth.CachedTokenProviderOptions{
 		ExpireEarly:         opts.EarlyTokenRefresh,
 		DisableAsyncRefresh: opts.DisableAsyncRefresh,
 	}
-	if opts.ServiceAccountImpersonationURL == "" {
-		return auth.NewCachedTokenProvider(tp, cacheOpts), nil
-	}
-
 	scopes := make([]string, len(opts.Scopes))
 	copy(scopes, opts.Scopes)
 	// needed for impersonation
 	tp.opts.Scopes = []string{"https://www.googleapis.com/auth/cloud-platform"}
-	imp, err := impersonate.NewTokenProvider(&impersonate.Options{
+	return impersonate.NewTokenProvider(&impersonate.Options{
 		Client:               client,
 		URL:                  opts.ServiceAccountImpersonationURL,
 		Scopes:               scopes,
@@ -276,10 +290,6 @@ func NewTokenProvider(opts *Options) (auth.TokenProvider, error) {
 		TokenLifetimeSeconds: opts.ServiceAccountImpersonationLifetimeSeconds,
 		Logger:               logger,
 	})
-	if err != nil {
-		return nil, err
-	}
-	return auth.NewCachedTokenProvider(imp, cacheOpts), nil
 }
 
 type subjectTokenProvider interface {

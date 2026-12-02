@@ -35,17 +35,14 @@ var (
 	computeTokenURI = "instance/service-accounts/default/token"
 )
 
-// computeTokenProvider creates a [cloud.google.com/go/auth.TokenProvider] that
-// uses the metadata service to retrieve tokens.
+// computeTokenProvider creates an uncached [cloud.google.com/go/auth.TokenProvider]
+// that uses the metadata service to retrieve tokens.
 func computeTokenProvider(opts *DetectOptions, client *metadata.Client) auth.TokenProvider {
-	return auth.NewCachedTokenProvider(&computeProvider{
+	return &computeProvider{
 		scopes:           opts.Scopes,
 		client:           client,
 		tokenBindingType: opts.TokenBindingType,
-	}, &auth.CachedTokenProviderOptions{
-		ExpireEarly:         opts.EarlyTokenRefresh,
-		DisableAsyncRefresh: opts.DisableAsyncRefresh,
-	})
+	}
 }
 
 // computeProvider fetches tokens from the google cloud metadata service.

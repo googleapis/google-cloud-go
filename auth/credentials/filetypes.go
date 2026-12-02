@@ -246,7 +246,7 @@ func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions
 	if f.ServiceAccountImpersonation != nil {
 		externalOpts.ServiceAccountImpersonationLifetimeSeconds = f.ServiceAccountImpersonation.TokenLifetimeSeconds
 	}
-	tp, err := externalaccount.NewTokenProvider(externalOpts)
+	tp, err := externalaccount.NewUncachedTokenProvider(externalOpts)
 	if err != nil {
 		return nil, err
 	}
@@ -280,7 +280,7 @@ func handleExternalAccountAuthorizedUser(f *credsfile.ExternalAccountAuthorizedU
 		Client:              opts.client(),
 		Logger:              opts.logger(),
 	}
-	tp, err := externalaccountuser.NewTokenProvider(externalOpts)
+	tp, err := externalaccountuser.NewUncachedTokenProvider(externalOpts)
 	if err != nil {
 		return nil, err
 	}

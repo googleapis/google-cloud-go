@@ -69,20 +69,26 @@ func (c *Options) validate() bool {
 	return c.ClientID != "" && c.ClientSecret != "" && c.RefreshToken != "" && c.TokenURL != ""
 }
 
-// NewTokenProvider returns a [cloud.google.com/go/auth.TokenProvider]
+// NewTokenProvider returns a cached [cloud.google.com/go/auth.TokenProvider]
 // configured with the provided options.
 func NewTokenProvider(opts *Options) (auth.TokenProvider, error) {
-	if !opts.validate() {
-		return nil, errors.New("credentials: invalid external_account_authorized_user configuration")
-	}
-
-	tp := &tokenProvider{
-		o: opts,
+	tp, err := NewUncachedTokenProvider(opts)
+	if err != nil {
+		return nil, err
 	}
 	return auth.NewCachedTokenProvider(tp, &auth.CachedTokenProviderOptions{
 		ExpireEarly:         opts.EarlyTokenRefresh,
 		DisableAsyncRefresh: opts.DisableAsyncRefresh,
 	}), nil
+}
+
+// NewUncachedTokenProvider returns an uncached [cloud.google.com/go/auth.TokenProvider]
+// configured with the provided options.
+func NewUncachedTokenProvider(opts *Options) (auth.TokenProvider, error) {
+	if !opts.validate() {
+		return nil, errors.New("credentials: invalid external_account_authorized_user configuration")
+	}
+	return &tokenProvider{o: opts}, nil
 }
 
 type tokenProvider struct {
