@@ -1444,6 +1444,11 @@ libraries:
       - path: google/cloud/translate/v3
         go:
           proto_package: google.cloud.translation.v3
+  - name: universalledger
+    version: 0.0.0
+    apis:
+      - path: google/cloud/universalledger/v1
+    copyright_year: "2026"
   - name: vectorsearch
     version: 1.7.0
     apis:

@@ -2432,6 +2432,16 @@
         }
       ]
     },
+    "universalledger": {
+      "component": "universalledger",
+      "extra-files": [
+        {
+          "jsonpath": "$.clientLibrary.version",
+          "path": "examples/apiv1/snippet_metadata.google.cloud.universalledger.v1.json",
+          "type": "json"
+        }
+      ]
+    },
     "vectorsearch": {
       "component": "vectorsearch",
       "extra-files": [
