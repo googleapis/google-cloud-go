@@ -264,6 +264,9 @@ func dispatch[Req proto.Message, R any, Resp interface {
 }](ctx context.Context, t *sessionTable, spec opSpec[Req, R, Resp]) (Resp, error) {
 	var zero Resp
 	method := spec.desc.Method()
+	if t.closed.Load() {
+		return zero, fmt.Errorf("session %s pool open: %w", method, ErrClientClosed)
+	}
 	pool, poolErr := spec.pool.get()
 	if poolErr != nil {
 		return zero, fmt.Errorf("session %s pool open: %w", method, poolErr)
