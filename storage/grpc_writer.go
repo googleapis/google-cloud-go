@@ -55,12 +55,13 @@ const (
 // exceeds Writer.ChunkTransferTimeout without server acknowledgement.
 var errStallTimeout = errors.New("storage: chunk transfer timeout")
 
-// RPCs a gRPC write stall can occur in. They name the stage in
+// RPCs a gRPC read or write stall can occur in. They name the stage in
 // stallTimeoutError and the rpc.method attribute of the stall metric.
 const (
 	rpcStartResumableWrite = "StartResumableWrite"
 	rpcQueryWriteStatus    = "QueryWriteStatus"
 	rpcBidiWriteObject     = "BidiWriteObject"
+	rpcBidiReadObject      = "BidiReadObject"
 )
 
 type stallTimeoutError struct {
@@ -163,8 +164,9 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 	}
 
 	spec := &storagepb.WriteObjectSpec{
-		Resource:   params.attrs.toProtoObject(params.bucket),
-		Appendable: proto.Bool(params.append),
+		Resource:      params.attrs.toProtoObject(params.bucket),
+		PredefinedAcl: params.attrs.PredefinedACL,
+		Appendable:    proto.Bool(params.append),
 	}
 	// WriteObject doesn't support the generation condition, so use default.
 	if err := applyCondsProto("WriteObject", defaultGen, params.conds, spec); err != nil {
@@ -619,8 +621,8 @@ func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
 	requestAcks := make(chan struct{}, 1)
 	chcs := gRPCWriterCommandHandleChans{requests, requestAcks, completions}
 	bscs := gRPCBufSenderChans{requests, requestAcks, completions}
-	attemptCtx, attemptCancel := context.WithCancel(ctx)
-	defer attemptCancel()
+	attemptCtx, attemptCancel := context.WithCancelCause(ctx)
+	defer attemptCancel(nil)
 
 	// Oneshot uploads are excluded: there is no upload session, so a commit
 	// abandoned by a stall-cancelled attempt could still land after the retry.
@@ -630,20 +632,21 @@ func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
 			stage = s.connectStage()
 		}
 		watchdog := newWriteStallWatchdog(w.chunkTransferTimeout, stage, func(stage string) {
-			if w.c != nil && w.c.metrics != nil {
-				target := stripPort(metricsStateFromContext(w.preRunCtx).getTarget())
-				w.c.metrics.recordStallDuration(attemptCtx, w.chunkTransferTimeout, stage, "grpc", target)
-			}
-			attemptCancel()
+			attemptCancel(errStallTimeout)
 		})
 		w.watchdog = watchdog
 		defer func() {
 			watchdog.stop()
 			// Report a stall only if it is what ended a failed attempt.
 			if retErr != nil && ctx.Err() == nil && watchdog.isStalled() {
+				stalledStage := watchdog.currentStage()
+				if w.c != nil && w.c.metrics != nil {
+					target := stripPort(metricsStateFromContext(w.preRunCtx).getTarget())
+					w.c.metrics.recordStallDuration(attemptCtx, w.chunkTransferTimeout, stalledStage, "grpc", target)
+				}
 				retErr = &stallTimeoutError{
 					timeout: w.chunkTransferTimeout,
-					stage:   watchdog.currentStage(),
+					stage:   stalledStage,
 				}
 			}
 			w.watchdog = nil
@@ -759,7 +762,7 @@ Loop:
 		}
 	} else {
 		// Unclean shutdown. Cancel the context so we clean up expeditiously.
-		attemptCancel()
+		attemptCancel(nil)
 	}
 
 	close(requests)
@@ -1507,7 +1510,10 @@ type gRPCResumableBidiWriteBufferSender struct {
 	startWriteRequest *storagepb.StartResumableWriteRequest
 	upid              string
 
-	chunkDelay *dynamicDelay
+	// chunkDelay drives adaptive BidiWriteObject stream rotation; see
+	// resumableStream. It is nil unless Writer.ChunkTransferTimeout > 0, in
+	// which case a single stream is reused for the whole upload.
+	chunkDelay *writeChunkDelay
 
 	// Checksum related settings.
 	sendCRC32C          bool
@@ -1550,9 +1556,23 @@ func (s *gRPCResumableBidiWriteBufferSender) connectStage() string {
 	return rpcQueryWriteStatus
 }
 
+// maxPipelinedFlushes bounds the number of flush requests whose timing can be
+// outstanding on one stream. The write loop never pipelines more than one
+// chunk ahead of the last acknowledgement, so this is generous; if it ever
+// fills, the sender blocks until an ack drains it rather than dropping a
+// sample.
+const maxPipelinedFlushes = 16
+
+// flushTiming records when a flush request was sent and how long the sender
+// spent in Send for the non-flush quantums of the chunk that the flush
+// completes.
 type flushTiming struct {
-	sentAt       time.Time
-	sendDuration time.Duration
+	sentAt time.Time
+	// chunkSendTotal is the cumulative time spent in stream.Send for the
+	// preceding non-flush quantums of this chunk (the flush's own Send time
+	// is captured in commitWait from sentAt). On a saturated stream Send
+	// blocks on HTTP/2 flow control, so this grows with transfer time.
+	chunkSendTotal time.Duration
 }
 
 // resumableStream encapsulates a single BidiWriteObject gRPC stream and its
@@ -1561,13 +1581,12 @@ type flushTiming struct {
 // Adaptive stream rotation state machine:
 //  1. Active: The sender loop streams write quantums (r.flush == false) and
 //     flushes (r.flush == true) over st, while the receiver goroutine reads
-//     persisted_size acks, records chunk latency (sendDuration + commitWait),
+//     persisted_size acks, records chunk latency (chunkSendTotal + commitWait),
 //     and sets rotate = true when latency exceeds the adaptive threshold.
 //  2. Drain & Half-Close (closeAndWait): At the next chunk boundary
 //     (!r.finishWrite && !unflushedDataSent) when rotate is true, closeAndWait
 //     calls CloseSend() and waits for the receiver goroutine to drain any
-//     remaining persisted_size acks until the server ends the stream with
-//     io.EOF (the normal gRPC response to CloseSend()).
+//     remaining persisted_size acks until the server ends the stream.
 //  3. Re-attach (openStream): Once drained, openStream opens a fresh
 //     BidiWriteObject stream with the existing UploadId without calling
 //     QueryWriteStatus. The current stream is only replaced on success.
@@ -1575,13 +1594,52 @@ type resumableStream struct {
 	st      storagepb.Storage_BidiWriteObjectClient
 	flushes chan flushTiming
 	done    chan struct{}
-	rErr    error
+	// rErr is written by the receiver goroutine before done is closed and
+	// must only be read after <-done.
+	rErr error
+	// lastAck is only touched by the receiver goroutine.
+	lastAck time.Time
 }
 
+// closeAndWait half-closes the stream and blocks until the receiver goroutine
+// has drained every remaining response. It returns nil when the server ended
+// the stream normally (io.EOF after CloseSend) and the receive error
+// otherwise.
 func (rs *resumableStream) closeAndWait() error {
-	rs.st.CloseSend()
+	// A CloseSend error is reported by the subsequent Recv on the receiver
+	// goroutine, so it is safe to ignore here.
+	_ = rs.st.CloseSend()
 	<-rs.done
+	if rs.rErr == io.EOF {
+		return nil
+	}
 	return rs.rErr
+}
+
+// chunkLatency attributes a persisted_size ack received at now to the oldest
+// flush still awaiting one and returns the chunk's end-to-end latency: the
+// time spent sending it plus the time waiting for the ack after the previous
+// ack (or after the flush was sent, whichever is later). ok is false when no
+// flush is pending, e.g. for the extra persisted_size the server emits after
+// a half-close or a resource-only response.
+//
+// Must only be called from the receiver goroutine.
+func (rs *resumableStream) chunkLatency(now time.Time) (latency time.Duration, ok bool) {
+	defer func() { rs.lastAck = now }()
+	select {
+	case f := <-rs.flushes:
+		waitStart := f.sentAt
+		if rs.lastAck.After(waitStart) {
+			waitStart = rs.lastAck
+		}
+		var commitWait time.Duration
+		if now.After(waitStart) {
+			commitWait = now.Sub(waitStart)
+		}
+		return f.chunkSendTotal + commitWait, true
+	default:
+		return 0, false
+	}
 }
 
 func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRPCBufSenderChans, opts ...gax.CallOption) {
@@ -1609,8 +1667,15 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 	// Record the upload ID for both new and resumed uploads.
 	recordUploadID(ctx, s.upid)
 
+	// rotate is set by either goroutine when the current stream looks slow
+	// and consumed by the sender at the next chunk boundary.
 	var rotate atomic.Bool
 
+	// openStream opens a fresh BidiWriteObject stream and starts its receiver
+	// goroutine. It resets the rotation state for the new stream: rotate is
+	// cleared, and chunkDelay re-enters warm-up so the first chunk on the new
+	// stream (which is routinely slower while the HTTP/2 window ramps up)
+	// updates the baseline without immediately triggering another rotation.
 	openStream := func() (*resumableStream, error) {
 		st, err := s.raw.BidiWriteObject(ctx, opts...)
 		if err != nil {
@@ -1620,40 +1685,29 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 		s.chunkDelay.resetWarmUp()
 		rs := &resumableStream{
 			st:      st,
-			flushes: make(chan flushTiming, 16),
+			flushes: make(chan flushTiming, maxPipelinedFlushes),
 			done:    make(chan struct{}),
 		}
 		go func() {
 			rs.rErr = func() error {
-				var lastAck time.Time
 				for {
 					resp, err := st.Recv()
 					if err != nil {
 						return err
 					}
-					if c := completion(resp); c != nil {
-						now := time.Now()
-						select {
-						case f := <-rs.flushes:
-							waitStart := f.sentAt
-							if lastAck.After(waitStart) {
-								waitStart = lastAck
-							}
-							var commitWait time.Duration
-							if now.After(waitStart) {
-								commitWait = now.Sub(waitStart)
-							}
-							if s.chunkDelay.recordLatency(f.sendDuration + commitWait) {
-								rotate.Store(true)
-							}
-						default:
+					c := completion(resp)
+					if c == nil {
+						continue
+					}
+					if s.chunkDelay != nil {
+						if latency, ok := rs.chunkLatency(time.Now()); ok && s.chunkDelay.recordLatency(latency) {
+							rotate.Store(true)
 						}
-						lastAck = now
-						select {
-						case cs.completions <- *c:
-						case <-st.Context().Done():
-							return st.Context().Err()
-						}
+					}
+					select {
+					case cs.completions <- *c:
+					case <-st.Context().Done():
+						return st.Context().Err()
 					}
 				}
 			}()
@@ -1673,7 +1727,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 		var sendErr error
 		firstSend := true
 		unflushedDataSent := false
-		var chunkSendDuration time.Duration
+		var chunkSendTotal time.Duration
 
 		sendErr = func() error {
 			for {
@@ -1684,7 +1738,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 					return nil
 				case r, ok := <-cs.requests:
 					if !ok {
-						cur.st.CloseSend()
+						_ = cur.st.CloseSend()
 						return nil
 					}
 					if r.requestAck {
@@ -1694,10 +1748,9 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 
 					if !r.finishWrite && !unflushedDataSent && rotate.Load() {
 						// Half-close the current stream and wait for the receiver
-						// goroutine to drain any remaining persisted_size acks.
-						// Receiving io.EOF from Recv() is the normal gRPC response
-						// once the server finishes replying to a half-closed stream.
-						if err := cur.closeAndWait(); err != nil && err != io.EOF {
+						// goroutine to drain any remaining persisted_size acks, then
+						// re-attach to the upload session on a fresh stream.
+						if err := cur.closeAndWait(); err != nil {
 							return err
 						}
 						next, err := openStream()
@@ -1706,7 +1759,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 						}
 						cur = next
 						firstSend = true
-						chunkSendDuration = 0
+						chunkSendTotal = 0
 					}
 
 					var bufChecksum *uint32
@@ -1726,29 +1779,32 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 						req.FirstMessage = &storagepb.BidiWriteObjectRequest_UploadId{UploadId: s.upid}
 						firstSend = false
 					}
-					sendStart := time.Now()
-					if r.flush && !r.finishWrite && s.chunkDelay != nil {
-						select {
-						case cur.flushes <- flushTiming{sentAt: sendStart, sendDuration: chunkSendDuration}:
-						case <-cur.done:
-							return nil
+					var sendStart time.Time
+					if s.chunkDelay != nil && !r.finishWrite {
+						sendStart = time.Now()
+						if r.flush {
+							select {
+							case cur.flushes <- flushTiming{sentAt: sendStart, chunkSendTotal: chunkSendTotal}:
+							case <-cur.done:
+								return nil
+							}
 						}
 					}
 					if err := cur.st.Send(req); err != nil {
 						return err
 					}
 					if r.finishWrite {
-						cur.st.CloseSend()
+						_ = cur.st.CloseSend()
 						return nil
 					}
 					if s.chunkDelay != nil {
-						chunkSendDuration += time.Since(sendStart)
-						if s.chunkDelay.exceeds(chunkSendDuration) {
+						chunkSendTotal += time.Since(sendStart)
+						if s.chunkDelay.exceeds(chunkSendTotal) {
 							rotate.Store(true)
 						}
 					}
 					if r.flush {
-						chunkSendDuration = 0
+						chunkSendTotal = 0
 						unflushedDataSent = false
 					} else if len(r.buf) > 0 {
 						unflushedDataSent = true
@@ -1768,6 +1824,9 @@ type gRPCAppendBidiWriteBufferSender struct {
 	bucket       string
 	routingToken *string
 
+	// mu guards firstMessage, which the receive goroutine updates while the
+	// send goroutine may be reading it.
+	mu              sync.Mutex
 	firstMessage    *storagepb.BidiWriteObjectRequest
 	finalizeOnClose bool
 
@@ -1784,6 +1843,8 @@ type gRPCAppendBidiWriteBufferSender struct {
 
 func (s *gRPCAppendBidiWriteBufferSender) err() error { return s.streamErr }
 func (s *gRPCAppendBidiWriteBufferSender) canResumeSession() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.firstMessage.GetAppendObjectSpec().GetWriteHandle() != nil || s.takeoverWriter
 }
 
@@ -1891,7 +1952,7 @@ func (s *gRPCAppendBidiWriteBufferSender) handleStream(stream storagepb.Storage_
 }
 
 type gRPCAppendTakeoverBidiWriteBufferSender struct {
-	gRPCAppendBidiWriteBufferSender
+	*gRPCAppendBidiWriteBufferSender
 	takeoverReported         bool
 	handleTakeoverCompletion func(gRPCBidiWriteCompletion)
 }
@@ -1908,29 +1969,14 @@ func writeObjectSpecAsAppendObjectSpec(s *storagepb.WriteObjectSpec, gen int64) 
 
 // Use for a takeover of an appendable object.
 func (w *gRPCWriter) newGRPCAppendTakeoverWriteBufferSender() *gRPCAppendTakeoverBidiWriteBufferSender {
+	base := w.newGRPCAppendableObjectBufferSender()
+	base.firstMessage.FirstMessage = &storagepb.BidiWriteObjectRequest_AppendObjectSpec{
+		AppendObjectSpec: writeObjectSpecAsAppendObjectSpec(w.spec, w.appendGen),
+	}
+	base.takeoverWriter = true
 	return &gRPCAppendTakeoverBidiWriteBufferSender{
-		gRPCAppendBidiWriteBufferSender: gRPCAppendBidiWriteBufferSender{
-			raw:    w.c.raw,
-			bucket: w.bucket,
-			firstMessage: &storagepb.BidiWriteObjectRequest{
-				FirstMessage: &storagepb.BidiWriteObjectRequest_AppendObjectSpec{
-					AppendObjectSpec: writeObjectSpecAsAppendObjectSpec(w.spec, w.appendGen),
-				},
-			},
-			finalizeOnClose:     w.finalizeOnClose,
-			takeoverWriter:      true,
-			sendCRC32C:          w.sendCRC32C,
-			disableAutoChecksum: w.disableAutoChecksum,
-			objectAttrs:         w.attrs,
-			fullObjectChecksum: func() *uint32 {
-				if !w.sendAppendFinalCRC32C {
-					return nil
-				}
-				checksum := w.appendFinalCRC32C
-				return &checksum
-			},
-		},
-		takeoverReported: false,
+		gRPCAppendBidiWriteBufferSender: base,
+		takeoverReported:                false,
 		handleTakeoverCompletion: func(c gRPCBidiWriteCompletion) {
 			w.handleCompletion(c)
 			w.setTakeoverOffset(c.flushOffset)
@@ -1954,7 +2000,8 @@ func (s *gRPCAppendTakeoverBidiWriteBufferSender) connect(ctx context.Context, c
 	firstSend := true
 	if !s.takeoverReported {
 		if err := s.send(stream, nil, 0, false, false, true); err != nil {
-			s.streamErr = err
+			err = drainStreamSendEOF(stream, err, &storagepb.BidiWriteObjectResponse{})
+			s.streamErr = s.maybeHandleRedirectionError(err)
 			close(cs.completions)
 			return
 		}
@@ -1983,6 +2030,8 @@ func (s *gRPCAppendTakeoverBidiWriteBufferSender) connect(ctx context.Context, c
 	go s.handleStream(stream, cs, firstSend)
 }
 
+// ensureFirstMessageAppendObjectSpec converts a WriteObjectSpec first message
+// into an AppendObjectSpec. s.mu must be held.
 func (s *gRPCAppendBidiWriteBufferSender) ensureFirstMessageAppendObjectSpec() {
 	if s.firstMessage.GetWriteObjectSpec() != nil {
 		w := s.firstMessage.GetWriteObjectSpec()
@@ -1998,6 +2047,8 @@ func (s *gRPCAppendBidiWriteBufferSender) ensureFirstMessageAppendObjectSpec() {
 }
 
 func (s *gRPCAppendBidiWriteBufferSender) maybeUpdateFirstMessage(resp *storagepb.BidiWriteObjectResponse) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	// Any affirmative response should switch us to an AppendObjectSpec.
 	s.ensureFirstMessageAppendObjectSpec()
 
@@ -2032,6 +2083,7 @@ func (s *gRPCAppendBidiWriteBufferSender) maybeHandleRedirectionError(err error)
 				if e.WriteHandle != nil {
 					// If we get back a write handle, we should use it. We can only use it
 					// on an append object spec.
+					s.mu.Lock()
 					s.ensureFirstMessageAppendObjectSpec()
 					s.firstMessage.GetAppendObjectSpec().WriteHandle = e.WriteHandle
 					// Generation is meant to only come with the WriteHandle, so ignore it
@@ -2039,6 +2091,7 @@ func (s *gRPCAppendBidiWriteBufferSender) maybeHandleRedirectionError(err error)
 					if e.Generation != nil {
 						s.firstMessage.GetAppendObjectSpec().Generation = e.GetGeneration()
 					}
+					s.mu.Unlock()
 				}
 
 				s.routingToken = e.RoutingToken
@@ -2073,7 +2126,9 @@ func (s *gRPCAppendBidiWriteBufferSender) send(stream storagepb.Storage_BidiWrit
 	})
 	req := bidiWriteObjectRequest(r, bufChecksum, objectChecksums)
 	if sendFirstMessage {
+		s.mu.Lock()
 		proto.Merge(req, s.firstMessage)
+		s.mu.Unlock()
 	}
 
 	return stream.Send(req)

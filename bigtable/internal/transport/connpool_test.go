@@ -1394,6 +1394,9 @@ func TestReplaceConnection(t *testing.T) {
 		if pool.getConns()[idxToReplace] != currentEntry {
 			t.Errorf("Connection entry changed despite redial failure")
 		}
+		if currentEntry.isDraining() {
+			t.Errorf("Existing connection should not be marked draining when redial fails")
+		}
 	})
 
 	t.Run("PoolContextDone", func(t *testing.T) {
@@ -1420,6 +1423,9 @@ func TestReplaceConnection(t *testing.T) {
 		if poolCancelled.getConns()[idxToReplace] != currentEntry {
 			t.Errorf("Connection entry changed despite context done")
 		}
+		if currentEntry.isDraining() {
+			t.Errorf("Existing connection should not be marked draining when pool context is done")
+		}
 		poolCancelled.Close() // Still close to free resources
 	})
 
@@ -1441,6 +1447,7 @@ func TestReplaceConnection(t *testing.T) {
 
 		pingErr := status.Error(codes.Internal, "simulated ping error")
 		fake.setPingErr(pingErr)
+		defer fake.reset()
 
 		currentEntry := pool.getConns()[idxToReplace]
 		pool.replaceConnection(currentEntry)
@@ -1452,6 +1459,107 @@ func TestReplaceConnection(t *testing.T) {
 		// Connection should NOT be replaced as Prime() fails
 		if pool.getConns()[idxToReplace] != currentEntry {
 			t.Errorf("Connection entry changed despite Prime() failure")
+		}
+		if currentEntry.isDraining() {
+			t.Errorf("Existing connection should not be marked draining when Prime() fails")
+		}
+	})
+
+	t.Run("FailedRedialKeepsEntrySelectableRetryableAndDrainable", func(t *testing.T) {
+		fake.reset()
+		mu.Lock()
+		dialSucceed = true
+		mu.Unlock()
+
+		// Use a 1-connection pool so stranding the sole entry in draining state
+		// would immediately cause selection/Invoke to fail with errNoConnections.
+		pool, err := NewBigtableChannelPool(ctx, 1, btopt.RoundRobin, dialFunc, time.Now(), poolOpts()...)
+		if err != nil {
+			t.Fatalf("Failed to create pool: %v", err)
+		}
+		defer pool.Close()
+
+		origEntry := pool.getConns()[0]
+
+		// 1. Fail replacement redial; origEntry must stay active and selectable.
+		mu.Lock()
+		dialSucceed = false
+		mu.Unlock()
+		pool.replaceConnection(origEntry)
+
+		if origEntry.isDraining() {
+			t.Fatalf("origEntry marked draining after failed replaceConnection")
+		}
+		selected, err := pool.selectFunc()
+		if err != nil || selected != origEntry {
+			t.Fatalf("selectFunc after failed replaceConnection = (%v, %v), want (origEntry, nil)", selected, err)
+		}
+		req := &testpb.SimpleRequest{Payload: &testpb.Payload{Body: []byte("ok")}}
+		if err := pool.Invoke(ctx, "/grpc.testing.BenchmarkService/UnaryCall", req, &testpb.SimpleResponse{}); err != nil {
+			t.Fatalf("Invoke after failed replaceConnection: %v", err)
+		}
+
+		// 2. Restore redial; a subsequent replaceConnection pass must succeed,
+		// swap in a fresh entry, and drain + close origEntry.
+		mu.Lock()
+		dialSucceed = true
+		mu.Unlock()
+		pool.replaceConnection(origEntry)
+
+		newEntry := pool.getConns()[0]
+		if newEntry == origEntry {
+			t.Fatalf("Retry replaceConnection did not replace origEntry")
+		}
+		if !origEntry.isDraining() {
+			t.Fatalf("origEntry should be marked draining after successful replacement")
+		}
+
+		deadline := time.Now().Add(2 * time.Second)
+		for !isConnClosed(origEntry.conn.ClientConn) && time.Now().Before(deadline) {
+			time.Sleep(25 * time.Millisecond)
+		}
+		if !isConnClosed(origEntry.conn.ClientConn) {
+			t.Errorf("origEntry.conn was not closed by waitForDrainAndClose after successful replacement")
+		}
+	})
+
+	t.Run("FailedRedialDoesNotLeakConnOnSubsequentScaleDown", func(t *testing.T) {
+		fake.reset()
+		mu.Lock()
+		dialSucceed = true
+		mu.Unlock()
+
+		pool, err := NewBigtableChannelPool(ctx, 2, btopt.RoundRobin, dialFunc, time.Now(), poolOpts()...)
+		if err != nil {
+			t.Fatalf("Failed to create pool: %v", err)
+		}
+		defer pool.Close()
+
+		conns := pool.getConns()
+		oldest := conns[0]
+		oldest.conn.createdAt.Store(time.Now().Add(-1 * time.Hour).UnixMilli())
+		conns[1].conn.createdAt.Store(time.Now().UnixMilli())
+
+		// Fail replacement of oldest; it must remain non-draining so scale-down
+		// properly schedules waitForDrainAndClose instead of dropping it unclosed.
+		mu.Lock()
+		dialSucceed = false
+		mu.Unlock()
+		pool.replaceConnection(oldest)
+
+		if !pool.removeConnections(1, 1, 1) {
+			t.Fatalf("removeConnections returned false, want true")
+		}
+		if got := pool.Num(); got != 1 {
+			t.Fatalf("pool.Num() = %d, want 1", got)
+		}
+
+		deadline := time.Now().Add(2 * time.Second)
+		for !isConnClosed(oldest.conn.ClientConn) && time.Now().Before(deadline) {
+			time.Sleep(25 * time.Millisecond)
+		}
+		if !isConnClosed(oldest.conn.ClientConn) {
+			t.Errorf("oldest.conn leaked open after failed replaceConnection followed by removeConnections")
 		}
 	})
 }
@@ -2189,5 +2297,59 @@ func BenchmarkSelectionStrategies(b *testing.B) {
 				}
 			})
 		})
+	}
+}
+
+func TestBigtableChannelPool_CloseSerializesAgainstConcurrentReplace(t *testing.T) {
+	fake := &fakeService{}
+	addr := setupTestServer(t, fake)
+
+	var (
+		inReplaceDial atomic.Bool
+		dialEntered   = make(chan struct{})
+		releaseDial   = make(chan struct{})
+	)
+	dialFunc := func() (*BigtableConn, error) {
+		if inReplaceDial.Load() {
+			close(dialEntered)
+			<-releaseDial
+		}
+		return dialBigtableserver(addr)
+	}
+
+	opts := []BigtableChannelPoolOption{
+		WithChannelPrimer(NoOpChannelPrimer{}),
+		WithDirectAccessChecker(newDisabledDirectAccessChecker(nil, nil)),
+	}
+	pool, err := NewBigtableChannelPool(context.Background(), 1, btopt.RoundRobin, dialFunc, time.Now(), opts...)
+	if err != nil {
+		t.Fatalf("NewBigtableChannelPool: %v", err)
+	}
+
+	oldEntry := pool.getConns()[0]
+	inReplaceDial.Store(true)
+
+	replaceDone := make(chan struct{})
+	go func() {
+		defer close(replaceDone)
+		pool.replaceConnection(oldEntry)
+	}()
+
+	<-dialEntered
+
+	closeDone := make(chan error, 1)
+	go func() {
+		closeDone <- pool.Close()
+	}()
+
+	// Unblock replaceConnection's dial while Close is cancelling / acquiring dialMu.
+	close(releaseDial)
+	<-replaceDone
+	if err := <-closeDone; err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+
+	if got := pool.Num(); got != 0 {
+		t.Fatalf("pool.Num() after concurrent Close+replaceConnection = %d, want 0 (leaked connection)", got)
 	}
 }

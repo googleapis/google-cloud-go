@@ -28,6 +28,7 @@ import (
 
 	btpb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	metrics "cloud.google.com/go/bigtable/internal/metrics"
+	"cloud.google.com/go/bigtable/internal/session"
 	"cloud.google.com/go/internal/trace"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/apierror"
@@ -49,7 +50,10 @@ const (
 	cookiePrefix = "x-goog-cbt-cookie-"
 )
 
-var errNegativeRowLimit = errors.New("bigtable: row limit cannot be negative")
+var (
+	errNegativeRowLimit      = errors.New("bigtable: row limit cannot be negative")
+	errMaterializedViewWrite = fmt.Errorf("bigtable: materialized view: %w", session.ErrWriteNotSupported)
+)
 
 var crc32cTable = crc32.MakeTable(crc32.Castagnoli)
 
@@ -793,16 +797,19 @@ type FullReadStats struct {
 // REQUEST_STATS_FULL. That is the only stats view currently supported.
 func makeFullReadStats(reqStats *btpb.RequestStats) FullReadStats {
 	statsView := reqStats.GetFullReadStatsView()
-	readStats := statsView.ReadIterationStats
-	latencyStats := statsView.RequestLatencyStats
+	readStats := statsView.GetReadIterationStats()
+	latencyStats := statsView.GetRequestLatencyStats()
 	return FullReadStats{
 		ReadIterationStats: ReadIterationStats{
-			CellsReturnedCount: readStats.CellsReturnedCount,
-			CellsSeenCount:     readStats.CellsSeenCount,
-			RowsReturnedCount:  readStats.RowsReturnedCount,
-			RowsSeenCount:      readStats.RowsSeenCount},
+			CellsReturnedCount: readStats.GetCellsReturnedCount(),
+			CellsSeenCount:     readStats.GetCellsSeenCount(),
+			RowsReturnedCount:  readStats.GetRowsReturnedCount(),
+			RowsSeenCount:      readStats.GetRowsSeenCount(),
+		},
 		RequestLatencyStats: RequestLatencyStats{
-			FrontendServerLatency: latencyStats.FrontendServerLatency.AsDuration()}}
+			FrontendServerLatency: latencyStats.GetFrontendServerLatency().AsDuration(),
+		},
+	}
 }
 
 // FullReadStatsFunc describes a callback that receives a FullReadStats for evaluation.
@@ -913,6 +920,9 @@ func (t *Table) Apply(ctx context.Context, row string, m *Mutation, opts ...Appl
 // tableImpl.Apply (which bypasses the divertible gate) and by the
 // gate in Table.Apply when no divertible shim is wired.
 func (t *Table) applyClassic(ctx context.Context, row string, m *Mutation, opts ...ApplyOption) (err error) {
+	if t.materializedView != "" {
+		return errMaterializedViewWrite
+	}
 	ctx = mergeOutgoingMetadata(ctx, t.md)
 	ctx = trace.StartSpan(ctx, "cloud.google.com/go/bigtable/Apply")
 	defer func() { trace.EndSpan(ctx, err) }()
@@ -973,13 +983,13 @@ func (t *Table) apply(ctx context.Context, row string, m *Mutation, opts ...Appl
 		req.AuthorizedViewName = t.c.fullAuthorizedViewName(t.table, t.authorizedView)
 	}
 	if m.mtrue != nil {
-		if m.mtrue.cond != nil {
+		if m.mtrue.isConditional {
 			return errors.New("bigtable: conditional mutations cannot be nested")
 		}
 		req.TrueMutations = m.mtrue.ops
 	}
 	if m.mfalse != nil {
-		if m.mfalse.cond != nil {
+		if m.mfalse.isConditional {
 			return errors.New("bigtable: conditional mutations cannot be nested")
 		}
 		req.FalseMutations = m.mfalse.ops

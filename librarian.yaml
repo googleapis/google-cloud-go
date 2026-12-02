@@ -197,7 +197,7 @@ libraries:
     apis:
       - path: google/cloud/auditmanager/v1
   - name: auth
-    version: 0.24.4
+    version: 0.24.5
     keep:
       - README.md
       - internal/version.go
@@ -235,14 +235,6 @@ libraries:
       - path: google/cloud/batch/v1
     keep:
       - apiv1/iam_policy_client.go
-  - name: beyondcorp
-    version: 1.11.1
-    apis:
-      - path: google/cloud/beyondcorp/appconnections/v1
-      - path: google/cloud/beyondcorp/appconnectors/v1
-      - path: google/cloud/beyondcorp/appgateways/v1
-      - path: google/cloud/beyondcorp/clientconnectorservices/v1
-      - path: google/cloud/beyondcorp/clientgateways/v1
   - name: biglake
     version: 1.6.1
     apis:
@@ -251,7 +243,7 @@ libraries:
       - path: google/cloud/biglake/hive/v1beta
     copyright_year: "2026"
   - name: bigquery
-    version: 1.86.2
+    version: 1.86.4
     apis:
       - path: google/cloud/bigquery/migration/v2
         go:
@@ -1119,7 +1111,7 @@ libraries:
       - path: google/cloud/productregistry/v1
     copyright_year: "2026"
   - name: profiler
-    version: 0.7.1
+    version: 0.7.2
     keep:
       - README.md
       - internal/version.go
@@ -1377,7 +1369,7 @@ libraries:
       - path: google/cloud/sql/v1beta4
     copyright_year: "2026"
   - name: storage
-    version: 1.70.0
+    version: 1.71.1
     apis:
       - path: google/storage/v2
         go:

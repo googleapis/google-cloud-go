@@ -6013,25 +6013,75 @@ func (n *NullInterval) UnmarshalJSON(payload []byte) error {
 	return nil
 }
 
-// ParseInterval parses an ISO8601 duration format string into an Interval.
-func ParseInterval(s string) (Interval, error) {
-	var interval Interval
-	interval.Nanos = new(big.Int)
+const (
+	intervalMinMonths = -120000
+	intervalMaxMonths = 120000
+	intervalMinDays   = -3660000
+	intervalMaxDays   = 3660000
 
-	pattern := `^P(-?\d+Y)?(-?\d+M)?(-?\d+D)?(T(-?\d+H)?(-?\d+M)?(-?((\d+([.,]\d{1,9})?)|([.,]\d{1,9}))S)?)?$`
-	re := regexp.MustCompile(pattern)
+	intervalNanosPerSecond = 1_000_000_000
+	intervalNanosPerMinute = 60 * intervalNanosPerSecond
+	intervalNanosPerHour   = 3600 * intervalNanosPerSecond
+)
 
-	if !re.MatchString(s) {
-		return Interval{}, fmt.Errorf("invalid interval format: %s", s)
+// Read-only package-level regex and big.Int constants used by ParseInterval.
+// These *big.Int values must only be passed as read-only operands and never mutated or returned.
+var (
+	// intervalRegexp matches ISO8601 duration strings of the form:
+	//   P[nY][nM][nD][T[nH][nM][n[.f]S]]
+	//
+	// Supported combinations (at least one component is required; "T" requires a time component):
+	//   - Date only:          P1Y, P2M, P3D, P1Y2M3D
+	//   - Time only:          PT4H, PT5M, PT6S, PT4H5M6.789S
+	//   - Date and time:      P1Y2M3DT4H5M6.789S
+	//   - Independent signs:  each component may be negative (e.g. P-1Y2M-3DT-4H5M-6.5S)
+	//   - Fractional seconds: 1..9 digits after "." or ",", with optional whole seconds (e.g. PT1.5S, PT1,5S, PT.5S, PT-.5S)
+	//
+	// Capture groups:
+	//   parts[1]: years      (e.g. "1Y", "-2Y")
+	//   parts[2]: months     (e.g. "2M", "-3M")
+	//   parts[3]: days       (e.g. "3D", "-4D")
+	//   parts[4]: time block (e.g. "T4H5M6.789S", or "T" when no time components follow)
+	//   parts[5]: hours      (e.g. "4H", "-4H")
+	//   parts[6]: minutes    (e.g. "5M", "-5M")
+	//   parts[7]: seconds    (e.g. "6S", "6.789S", "-.5S", "1,25S")
+	intervalRegexp = regexp.MustCompile(`^P(-?\d+Y)?(-?\d+M)?(-?\d+D)?(T(-?\d+H)?(-?\d+M)?(-?((\d+([.,]\d{1,9})?)|([.,]\d{1,9}))S)?)?$`)
+
+	bigMonthsPerYear  = big.NewInt(12)
+	bigNanosPerHour   = big.NewInt(intervalNanosPerHour)
+	bigNanosPerMinute = big.NewInt(intervalNanosPerMinute)
+	bigNanosPerSecond = big.NewInt(intervalNanosPerSecond)
+
+	intervalMinMonthsBig = big.NewInt(intervalMinMonths)
+	intervalMaxMonthsBig = big.NewInt(intervalMaxMonths)
+	// Spanner INTERVAL nanoseconds range: +/- 316224000000000000000 (+/- 87840000 hours).
+	intervalMaxNanos = new(big.Int).Mul(big.NewInt(87840000), bigNanosPerHour)
+	intervalMinNanos = new(big.Int).Neg(intervalMaxNanos)
+)
+
+// parseIntervalInt64 parses an optional ISO8601 duration component (e.g. "12Y") into an int64.
+// It returns (0, nil) when part is empty and propagates strconv.ParseInt errors (such as strconv.ErrRange).
+func parseIntervalInt64(part, suffix string) (int64, error) {
+	if part == "" {
+		return 0, nil
 	}
+	return strconv.ParseInt(strings.TrimSuffix(part, suffix), 10, 64)
+}
 
-	parts := re.FindStringSubmatch(s)
+// ParseInterval parses an ISO8601 duration format string into an Interval.
+//
+// It enforces Spanner's documented inclusive bounds on the resulting fields:
+//   - months: [-120000, 120000]
+//   - days: [-3660000, 3660000]
+//   - nanoseconds: [-316224000000000000000, 316224000000000000000]
+//
+// ParseInterval returns an error if the string has an invalid ISO8601 duration format,
+// if any individual numeric component overflows int64 (wrapping strconv.ErrRange),
+// or if the resulting months, days, or nanoseconds fall outside Spanner's bounds.
+func ParseInterval(s string) (Interval, error) {
+	parts := intervalRegexp.FindStringSubmatch(s)
 	if parts == nil {
 		return Interval{}, fmt.Errorf("invalid interval format: %s", s)
-	}
-
-	if len(s) == 1 {
-		return Interval{}, fmt.Errorf("invalid interval format: at least one component (Y/M/D/H/M/S) is required: %s", s)
 	}
 
 	// Verify that at least one component is present (Y, M, D, H, M, or S)
@@ -6039,83 +6089,88 @@ func ParseInterval(s string) (Interval, error) {
 		return Interval{}, fmt.Errorf("invalid interval format: at least one component (Y/M/D/H/M/S) is required: %s", s)
 	}
 
-	if parts[4] == "T" && parts[5] == "" && parts[6] == "" && parts[7] == "" {
+	if parts[4] == "T" {
 		return Interval{}, fmt.Errorf("invalid interval format: time designator 'T' present but no time components specified: %s", s)
 	}
 
-	var parseNum = func(s string, suffix string) int64 {
-		if s == "" {
-			return 0
-		}
-		s = strings.TrimSuffix(s, suffix)
-
-		num, _ := strconv.ParseInt(s, 10, 64)
-		return num
+	years, err := parseIntervalInt64(parts[1], "Y")
+	if err != nil {
+		return Interval{}, fmt.Errorf("invalid interval years %q: %w", parts[1], err)
+	}
+	months, err := parseIntervalInt64(parts[2], "M")
+	if err != nil {
+		return Interval{}, fmt.Errorf("invalid interval months %q: %w", parts[2], err)
 	}
 
-	years := parseNum(parts[1], "Y")
-	months := parseNum(parts[2], "M")
-	interval.Months = int32(years*12 + months)
+	// Compute years*12 + months in big.Int so large years/months never overflow int64 before bounds checking.
+	totalMonths := new(big.Int).Mul(big.NewInt(years), bigMonthsPerYear)
+	totalMonths.Add(totalMonths, big.NewInt(months))
+	if totalMonths.Cmp(intervalMinMonthsBig) < 0 || totalMonths.Cmp(intervalMaxMonthsBig) > 0 {
+		return Interval{}, fmt.Errorf("invalid interval: months %s out of range [%d, %d]: %s", totalMonths.String(), intervalMinMonths, intervalMaxMonths, s)
+	}
 
-	interval.Days = int32(parseNum(parts[3], "D"))
+	days, err := parseIntervalInt64(parts[3], "D")
+	if err != nil {
+		return Interval{}, fmt.Errorf("invalid interval days %q: %w", parts[3], err)
+	}
+	if days < intervalMinDays || days > intervalMaxDays {
+		return Interval{}, fmt.Errorf("invalid interval: days %d out of range [%d, %d]: %s", days, intervalMinDays, intervalMaxDays, s)
+	}
+
+	interval := Interval{
+		Months: int32(totalMonths.Int64()),
+		Days:   int32(days),
+		Nanos:  new(big.Int),
+	}
 
 	if parts[4] != "" { // Has time component
-		// Convert hours to nanoseconds
-		hours := parseNum(parts[5], "H")
-		hoursStr := strconv.FormatInt(hours, 10)
-		hoursValue := new(big.Int)
-		hoursValue.SetString(hoursStr, 10)
+		hours, err := parseIntervalInt64(parts[5], "H")
+		if err != nil {
+			return Interval{}, fmt.Errorf("invalid interval hours %q: %w", parts[5], err)
+		}
+		hoursNanos := new(big.Int).Mul(big.NewInt(hours), bigNanosPerHour)
+		interval.Nanos.Add(interval.Nanos, hoursNanos)
 
-		nanosPerHour := new(big.Int)
-		nanosPerHour.SetString("3600000000000", 10)
-
-		hoursNanos := new(big.Int)
-		hoursNanos.Mul(nanosPerHour, hoursValue)
-		interval.Nanos = hoursNanos
-
-		minutes := parseNum(parts[6], "M")
-		minutesNanos := new(big.Int).SetInt64(minutes * 60000000000)
+		minutes, err := parseIntervalInt64(parts[6], "M")
+		if err != nil {
+			return Interval{}, fmt.Errorf("invalid interval minutes %q: %w", parts[6], err)
+		}
+		minutesNanos := new(big.Int).Mul(big.NewInt(minutes), bigNanosPerMinute)
 		interval.Nanos.Add(interval.Nanos, minutesNanos)
 
 		if parts[7] != "" {
 			seconds := strings.TrimSuffix(parts[7], "S")
+			seconds = strings.Replace(seconds, ",", ".", 1)
 
-			if strings.Contains(seconds, ",") {
-				seconds = strings.Replace(seconds, ",", ".", 1)
+			intPart, fracPart, _ := strings.Cut(seconds, ".")
+			// Fractional-only seconds such as ".5S" or "-.5S" split into intPart "" or "-", meaning 0 whole seconds.
+			if intPart != "" && intPart != "-" {
+				secondsInt, err := strconv.ParseInt(intPart, 10, 64)
+				if err != nil {
+					return Interval{}, fmt.Errorf("invalid interval seconds %q: %w", parts[7], err)
+				}
+				secondsNanos := new(big.Int).Mul(big.NewInt(secondsInt), bigNanosPerSecond)
+				interval.Nanos.Add(interval.Nanos, secondsNanos)
 			}
 
-			secondsParts := strings.Split(seconds, ".")
-			var secondsInt int64
-			var fractionStr string
-
-			if len(secondsParts) == 1 {
-				if strings.HasPrefix(seconds, ".") {
-					fractionStr = secondsParts[0]
-				} else {
-					secondsInt, _ = strconv.ParseInt(secondsParts[0], 10, 64)
+			if fracPart != "" {
+				// intervalRegexp guarantees fracPart consists of 1..9 ASCII digits.
+				var fractionalNanos int64
+				for i := 0; i < len(fracPart); i++ {
+					fractionalNanos = fractionalNanos*10 + int64(fracPart[i]-'0')
 				}
-			} else if len(secondsParts) == 2 {
-				secondsInt, _ = strconv.ParseInt(secondsParts[0], 10, 64)
-				fractionStr = secondsParts[1]
-			}
-
-			secondsNanos := new(big.Int).SetInt64(secondsInt * 1000000000)
-			interval.Nanos.Add(interval.Nanos, secondsNanos)
-
-			if fractionStr != "" {
-				for len(fractionStr) < 9 {
-					fractionStr += "0"
+				for i := len(fracPart); i < 9; i++ {
+					fractionalNanos *= 10
 				}
-				if len(fractionStr) > 9 {
-					fractionStr = fractionStr[:9]
-				}
-
-				fractionalNanos, _ := strconv.ParseInt(fractionStr, 10, 64)
 				if strings.HasPrefix(seconds, "-") {
 					fractionalNanos = -fractionalNanos
 				}
 				interval.Nanos.Add(interval.Nanos, big.NewInt(fractionalNanos))
 			}
+		}
+
+		if interval.Nanos.Cmp(intervalMinNanos) < 0 || interval.Nanos.Cmp(intervalMaxNanos) > 0 {
+			return Interval{}, fmt.Errorf("invalid interval: nanoseconds %s out of range [%s, %s]: %s", interval.Nanos.String(), intervalMinNanos.String(), intervalMaxNanos.String(), s)
 		}
 	}
 
