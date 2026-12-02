@@ -752,11 +752,12 @@ func (m *mockStorageClient) NewRangeReader(ctx context.Context, params *newRange
 type mockInternalMRD struct {
 	bytesRead int64
 	ctx       context.Context
+	closeErr  error
 }
 
 func (m *mockInternalMRD) add(output io.Writer, offset, length int64, callback func(int64, int64, error)) {
 }
-func (m *mockInternalMRD) close(err error) error       { return nil }
+func (m *mockInternalMRD) close(err error) error       { return m.closeErr }
 func (m *mockInternalMRD) wait()                       {}
 func (m *mockInternalMRD) getHandle() []byte           { return nil }
 func (m *mockInternalMRD) getPermanentError() error    { return nil }
@@ -3204,5 +3205,256 @@ func TestResolveGRPCTCPUserTimeout(t *testing.T) {
 		if got := resolveGRPCTCPUserTimeout(tc.kp, tc.path); got != tc.want {
 			t.Errorf("%s: resolveGRPCTCPUserTimeout(%+v, %q) = %v, want %v", tc.name, tc.kp, tc.path, got, tc.want)
 		}
+	}
+}
+
+type failOnceCloseReader struct {
+	io.Reader
+	err    error
+	failed bool
+}
+
+func (f *failOnceCloseReader) Close() error {
+	if !f.failed {
+		f.failed = true
+		return f.err
+	}
+	return nil
+}
+
+func TestMetricsState_RecordBodySizeZeroAndOnce(t *testing.T) {
+	var (
+		errClose     = errors.New("close failed")
+		errPriorRead = errors.New("prior read error")
+		errUpload    = errors.New("upload failed")
+		errMRDClose  = errors.New("mrd close failed")
+	)
+
+	type wantMetric struct {
+		count     uint64
+		sum       int64
+		operation string
+		method    string
+	}
+	assertMetric := func(t *testing.T, collected map[string]metricdata.Metrics, name string, want wantMetric) {
+		t.Helper()
+		m, ok := collected[name]
+		if !ok {
+			if want.count != 0 {
+				t.Errorf("%s not recorded, want count=%d sum=%d", name, want.count, want.sum)
+			}
+			return
+		}
+		hist, ok := m.Data.(metricdata.Histogram[int64])
+		if !ok {
+			t.Fatalf("%s: got %T, want metricdata.Histogram[int64]", name, m.Data)
+		}
+		var count uint64
+		var sum int64
+		for _, dp := range hist.DataPoints {
+			count += dp.Count
+			sum += dp.Sum
+		}
+		if count != want.count || sum != want.sum {
+			t.Errorf("%s count=%d sum=%d, want count=%d sum=%d", name, count, sum, want.count, want.sum)
+		}
+		if want.count == 0 {
+			return
+		}
+		if len(hist.DataPoints) != 1 {
+			t.Fatalf("%s datapoints=%d, want 1", name, len(hist.DataPoints))
+		}
+		attrs := hist.DataPoints[0].Attributes
+		if v, ok := attrs.Value("gcp.storage.operation"); !ok || v.AsString() != want.operation {
+			t.Errorf("%s gcp.storage.operation = %q, want %q", name, v.AsString(), want.operation)
+		}
+		if v, ok := attrs.Value("gcp.client.method"); !ok || v.AsString() != want.method {
+			t.Errorf("%s gcp.client.method = %q, want %q", name, v.AsString(), want.method)
+		}
+	}
+
+	newReader := func(cm *clientMetrics, method string, rc io.ReadCloser, bytesRead int64, priorErr error) *Reader {
+		rCtx := withAPIMethod(context.Background(), method)
+		rCtx, _ = cm.startOperation(rCtx, "ReadObject", false)
+		return &Reader{
+			ctx:          rCtx,
+			reader:       rc,
+			bytesRead:    bytesRead,
+			err:          priorErr,
+			metricsState: metricsStateFromContext(rCtx),
+		}
+	}
+
+	newWriter := func(cm *clientMetrics, uploadErr error) *Writer {
+		mock := &mockStorageClient{
+			openWriterFn: func(params *openWriterParams, opts ...storageOption) (internalWriter, error) {
+				return &mockInternalWriter{
+					closeFn: func() error {
+						if uploadErr != nil {
+							params.setError(uploadErr)
+						}
+						close(params.donec)
+						return nil
+					},
+				}, nil
+			},
+		}
+		client := &Client{tc: &metricsStorageClient{storageClient: mock, metrics: cm}}
+		return client.Bucket("b").Object("o").NewWriter(context.Background())
+	}
+
+	newMRD := func(cm *clientMetrics, bytesRead int64, closeErr error) *MultiRangeDownloader {
+		mrdCtx := withAPIMethod(context.Background(), "Object.NewMultiRangeDownloader")
+		mrdCtx, _ = cm.startOperation(mrdCtx, "ReadObject", false)
+		return &MultiRangeDownloader{
+			impl: &mockInternalMRD{bytesRead: bytesRead, ctx: mrdCtx, closeErr: closeErr},
+		}
+	}
+
+	cases := []struct {
+		name     string
+		run      func(t *testing.T, cm *clientMetrics)
+		wantReq  wantMetric
+		wantResp wantMetric
+	}{
+		{
+			name: "direct helper independent req/resp guards and concurrent CAS",
+			run: func(t *testing.T, cm *clientMetrics) {
+				ctx := withAPIMethod(context.Background(), "Object.NewWriter")
+				ctx, _ = cm.startOperation(ctx, "WriteObject", false)
+				state := metricsStateFromContext(ctx)
+				state.recordRequestBodySize(ctx, "WriteObject", 0, errUpload)
+				var wg sync.WaitGroup
+				for range 8 {
+					wg.Add(1)
+					go func() {
+						defer wg.Done()
+						state.recordRequestBodySize(ctx, "WriteObject", 0, nil)
+						state.recordResponseBodySize(ctx, "ReadObject", 0, nil)
+					}()
+				}
+				wg.Wait()
+			},
+			wantReq:  wantMetric{count: 1, sum: 0, operation: "WriteObject", method: "Object.NewWriter"},
+			wantResp: wantMetric{count: 1, sum: 0, operation: "ReadObject", method: "Object.NewWriter"},
+		},
+		{
+			name: "Reader 0 B close and double-close",
+			run: func(t *testing.T, cm *clientMetrics) {
+				rdr := newReader(cm, "Object.NewReader", io.NopCloser(bytes.NewReader(nil)), 0, nil)
+				if err := rdr.Close(); err != nil {
+					t.Fatalf("Reader.Close: %v", err)
+				}
+				_ = rdr.Close()
+			},
+			wantResp: wantMetric{count: 1, sum: 0, operation: "ReadObject", method: "Object.NewReader"},
+		},
+		{
+			name: "Reader 0 B failed first close persists error",
+			run: func(t *testing.T, cm *clientMetrics) {
+				rdr := newReader(cm, "Object.NewReader", &failOnceCloseReader{Reader: bytes.NewReader(nil), err: errClose}, 0, nil)
+				if err := rdr.Close(); !errors.Is(err, errClose) {
+					t.Fatalf("first Close() = %v, want %v", err, errClose)
+				}
+				if err := rdr.Close(); !errors.Is(err, errClose) {
+					t.Fatalf("second Close() = %v, want persisted %v", err, errClose)
+				}
+			},
+		},
+		{
+			name: "Reader 0 B pre-existing r.err with nil reader.Close",
+			run: func(t *testing.T, cm *clientMetrics) {
+				rdr := newReader(cm, "Object.NewReader", io.NopCloser(bytes.NewReader(nil)), 0, errPriorRead)
+				if err := rdr.Close(); !errors.Is(err, errPriorRead) {
+					t.Fatalf("Close() = %v, want %v", err, errPriorRead)
+				}
+			},
+		},
+		{
+			name: "Reader failed partial transfer records bytes once",
+			run: func(t *testing.T, cm *clientMetrics) {
+				rdr := newReader(cm, "Object.NewRangeReader", &failOnceCloseReader{Reader: bytes.NewReader(nil), err: errClose}, 42, nil)
+				if err := rdr.Close(); !errors.Is(err, errClose) {
+					t.Fatalf("Close() = %v, want %v", err, errClose)
+				}
+				_ = rdr.Close()
+			},
+			wantResp: wantMetric{count: 1, sum: 42, operation: "ReadObject", method: "Object.NewRangeReader"},
+		},
+		{
+			name: "MultiRangeDownloader 0 B close and double-close",
+			run: func(t *testing.T, cm *clientMetrics) {
+				mrd := newMRD(cm, 0, nil)
+				if err := mrd.Close(); err != nil {
+					t.Fatalf("MultiRangeDownloader.Close: %v", err)
+				}
+				_ = mrd.Close()
+			},
+			wantResp: wantMetric{count: 1, sum: 0, operation: "ReadObject", method: "Object.NewMultiRangeDownloader"},
+		},
+		{
+			name: "MultiRangeDownloader 0 B failed close omits metric",
+			run: func(t *testing.T, cm *clientMetrics) {
+				mrd := newMRD(cm, 0, errMRDClose)
+				if err := mrd.Close(); !errors.Is(err, errMRDClose) {
+					t.Fatalf("MultiRangeDownloader.Close() = %v, want %v", err, errMRDClose)
+				}
+			},
+		},
+		{
+			name: "MultiRangeDownloader failed partial close records bytes once",
+			run: func(t *testing.T, cm *clientMetrics) {
+				mrd := newMRD(cm, 17, errMRDClose)
+				if err := mrd.Close(); !errors.Is(err, errMRDClose) {
+					t.Fatalf("MultiRangeDownloader.Close() = %v, want %v", err, errMRDClose)
+				}
+				_ = mrd.Close()
+			},
+			wantResp: wantMetric{count: 1, sum: 17, operation: "ReadObject", method: "Object.NewMultiRangeDownloader"},
+		},
+		{
+			name: "NewWriter 0 B close and double-close",
+			run: func(t *testing.T, cm *clientMetrics) {
+				w := newWriter(cm, nil)
+				if err := w.Close(); err != nil {
+					t.Fatalf("Writer.Close: %v", err)
+				}
+				_ = w.Close()
+			},
+			wantReq: wantMetric{count: 1, sum: 0, operation: "WriteObject", method: "Object.NewWriter"},
+		},
+		{
+			name: "NewWriter 0 B failed close omits metric",
+			run: func(t *testing.T, cm *clientMetrics) {
+				w := newWriter(cm, errUpload)
+				if err := w.Close(); !errors.Is(err, errUpload) {
+					t.Fatalf("Writer.Close() = %v, want %v", err, errUpload)
+				}
+			},
+		},
+		{
+			name: "NewWriter failed partial write records bytes once",
+			run: func(t *testing.T, cm *clientMetrics) {
+				w := newWriter(cm, errUpload)
+				if _, err := w.Write([]byte("hello")); err != nil {
+					t.Fatalf("Writer.Write: %v", err)
+				}
+				if err := w.Close(); !errors.Is(err, errUpload) {
+					t.Fatalf("Writer.Close() = %v, want %v", err, errUpload)
+				}
+				_ = w.Close()
+			},
+			wantReq: wantMetric{count: 1, sum: 5, operation: "WriteObject", method: "Object.NewWriter"},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cm, mr := newTestMetrics(t, false)
+			tc.run(t, cm)
+			collected := collectMetrics(t, mr)
+			assertMetric(t, collected, "gcp.storage.client.request.body.size", tc.wantReq)
+			assertMetric(t, collected, "gcp.storage.client.response.body.size", tc.wantResp)
+		})
 	}
 }
