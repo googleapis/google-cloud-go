@@ -624,6 +624,149 @@ func TestGCEConfigProvider_TransientFailure(t *testing.T) {
 	}
 }
 
+func TestGCEConfigProvider_ConcurrentConflictingResponses(t *testing.T) {
+	const validEmail = "test-sa@example.iam.gserviceaccount.com"
+	wantEndpoint := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, validEmail)
+
+	tests := []struct {
+		name           string
+		firstStatus    int
+		firstBody      string
+		secondStatus   int
+		secondBody     string
+		wantSkip       bool
+		wantEndpoint   string
+		wantLogPresent bool
+	}{
+		{
+			name:         "valid email cached before 404 skips setting skipLookup",
+			firstStatus:  http.StatusOK,
+			firstBody:    validEmail,
+			secondStatus: http.StatusNotFound,
+			wantEndpoint: wantEndpoint,
+		},
+		{
+			name:         "valid email cached before non-SA skips setting skipLookup",
+			firstStatus:  http.StatusOK,
+			firstBody:    validEmail,
+			secondStatus: http.StatusOK,
+			secondBody:   "principal://iam.googleapis.com/projects/123/subject/foo",
+			wantEndpoint: wantEndpoint,
+		},
+		{
+			name:           "404 cached before valid email skips setting saEmail",
+			firstStatus:    http.StatusNotFound,
+			secondStatus:   http.StatusOK,
+			secondBody:     validEmail,
+			wantSkip:       true,
+			wantLogPresent: true,
+		},
+		{
+			name:           "non-SA cached before valid email skips setting saEmail",
+			firstStatus:    http.StatusOK,
+			firstBody:      "principal://iam.googleapis.com/projects/123/subject/foo",
+			secondStatus:   http.StatusOK,
+			secondBody:     validEmail,
+			wantSkip:       true,
+			wantLogPresent: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var reqNum atomic.Int32
+			bothInFlight := make(chan struct{})
+			releaseSecond := make(chan struct{})
+
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				n := reqNum.Add(1)
+				if n == 1 {
+					// Wait until the second request is also in flight so both
+					// pass the initial cache check concurrently.
+					<-bothInFlight
+					w.WriteHeader(tt.firstStatus)
+					if tt.firstBody != "" {
+						w.Write([]byte(tt.firstBody))
+					}
+					return
+				}
+				close(bothInFlight)
+				<-releaseSecond
+				w.WriteHeader(tt.secondStatus)
+				if tt.secondBody != "" {
+					w.Write([]byte(tt.secondBody))
+				}
+			}))
+			defer server.Close()
+
+			parsedURL, err := url.Parse(server.URL)
+			if err != nil {
+				t.Fatalf("url.Parse() error = %v", err)
+			}
+			t.Setenv("GCE_METADATA_HOST", parsedURL.Host)
+
+			var logBuf bytes.Buffer
+			logger := slog.New(slog.NewJSONHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelDebug}))
+			udp := &internal.ComputeUniverseDomainProvider{MetadataClient: metadata.NewClient(server.Client())}
+			provider := NewGCEConfigProvider(udp, logger)
+
+			type result struct {
+				endpoint string
+				err      error
+			}
+			done := make(chan result, 2)
+			for range 2 {
+				go func() {
+					ep, err := provider.GetRegionalAccessBoundaryEndpoint(context.Background())
+					done <- result{ep, err}
+				}()
+			}
+
+			// Wait for the first response to finish writing its cached state,
+			// then release the second request.
+			r1 := <-done
+			close(releaseSecond)
+			r2 := <-done
+
+			for i, res := range []result{r1, r2} {
+				if tt.wantSkip {
+					if !errors.Is(res.err, ErrSkipRegionalAccessBoundary) {
+						t.Errorf("caller %d error = %v, want %v", i+1, res.err, ErrSkipRegionalAccessBoundary)
+					}
+					if res.endpoint != "" {
+						t.Errorf("caller %d endpoint = %q, want empty", i+1, res.endpoint)
+					}
+				} else {
+					if res.err != nil {
+						t.Errorf("caller %d unexpected error: %v", i+1, res.err)
+					}
+					if res.endpoint != tt.wantEndpoint {
+						t.Errorf("caller %d endpoint = %q, want %q", i+1, res.endpoint, tt.wantEndpoint)
+					}
+				}
+			}
+
+			provider.saMu.Lock()
+			gotSkip := provider.skipLookup
+			gotEmail := provider.saEmail
+			provider.saMu.Unlock()
+
+			if gotSkip != tt.wantSkip {
+				t.Errorf("skipLookup = %v, want %v", gotSkip, tt.wantSkip)
+			}
+			if tt.wantSkip && gotEmail != "" {
+				t.Errorf("saEmail = %q, want empty when skipLookup is true", gotEmail)
+			}
+			if !tt.wantSkip && gotEmail != validEmail {
+				t.Errorf("saEmail = %q, want %q", gotEmail, validEmail)
+			}
+			if gotLog := logBuf.Len() > 0; gotLog != tt.wantLogPresent {
+				t.Errorf("log present = %v (%q), want %v", gotLog, logBuf.String(), tt.wantLogPresent)
+			}
+		})
+	}
+}
+
 type mockConfigProvider struct {
 	mu                  sync.Mutex
 	endpointCallCount   int
@@ -1083,7 +1226,12 @@ func TestDataProvider_GetHeaderValue_BypassesMissingSA(t *testing.T) {
 	mdClient := metadata.NewClient(server.Client())
 	udp := &internal.ComputeUniverseDomainProvider{MetadataClient: mdClient}
 
-	gceConfig := NewGCEConfigProvider(udp, nil)
+	var logBuf bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&logBuf, &slog.HandlerOptions{
+		Level: slog.LevelDebug,
+	}))
+
+	gceConfig := NewGCEConfigProvider(udp, logger)
 	token := &auth.Token{Value: "base-token"}
 	provider, err := NewProvider(server.Client(), gceConfig, nil, &mockTokenProvider{TokenToReturn: token})
 	if err != nil {
@@ -1097,12 +1245,12 @@ func TestDataProvider_GetHeaderValue_BypassesMissingSA(t *testing.T) {
 		t.Errorf("First call expected empty header, got %q", val)
 	}
 
-	// Wait for the async fetch to run and update provider.skipLookup to true.
+	// Wait for the async fetch to finish and update provider.skipLookup to true.
 	deadline := time.Now().Add(1 * time.Second)
 	skipLookupSet := false
 	for time.Now().Before(deadline) {
 		provider.mu.RLock()
-		if provider.skipLookup {
+		if provider.skipLookup && !provider.isFetching {
 			skipLookupSet = true
 			provider.mu.RUnlock()
 			break
@@ -1115,6 +1263,12 @@ func TestDataProvider_GetHeaderValue_BypassesMissingSA(t *testing.T) {
 		t.Fatal("skipLookup was not set on DataProvider after detecting missing GCE SA")
 	}
 
+	logStr := logBuf.String()
+	if !strings.Contains(logStr, `"level":"DEBUG"`) || !strings.Contains(logStr, "RAB lookup is skipped for this instance") {
+		t.Errorf("expected debug skip log, got:\n%s", logStr)
+	}
+	logBuf.Reset()
+
 	// Reset request count to check that no more calls are made to MDS.
 	mdsRequestCount.Store(0)
 
@@ -1124,6 +1278,12 @@ func TestDataProvider_GetHeaderValue_BypassesMissingSA(t *testing.T) {
 		if val2 != "" {
 			t.Errorf("Call %d: expected empty header, got %q", i+2, val2)
 		}
+	}
+	if _, err := gceConfig.GetRegionalAccessBoundaryEndpoint(ctx); !errors.Is(err, ErrSkipRegionalAccessBoundary) {
+		t.Errorf("second GetRegionalAccessBoundaryEndpoint() error = %v, want %v", err, ErrSkipRegionalAccessBoundary)
+	}
+	if logBuf.Len() > 0 {
+		t.Errorf("expected no log output on subsequent calls, got:\n%s", logBuf.String())
 	}
 
 	if m := mdsRequestCount.Load(); m > 0 {

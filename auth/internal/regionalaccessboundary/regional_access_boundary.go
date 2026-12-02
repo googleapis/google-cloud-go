@@ -473,9 +473,6 @@ type GCEConfigProvider struct {
 // NewGCEConfigProvider creates a new GCEConfigProvider
 // which uses the provided gceUDP to interact with the GCE metadata server.
 func NewGCEConfigProvider(gceUDP *internal.ComputeUniverseDomainProvider, logger *slog.Logger) *GCEConfigProvider {
-	if logger == nil {
-		logger = slog.New(slog.NewTextHandler(io.Discard, nil))
-	}
 	// The validity of gceUDP and its internal MetadataClient will be checked
 	// within the GetRegionalAccessBoundaryEndpoint and GetUniverseDomain methods.
 	return &GCEConfigProvider{
@@ -500,6 +497,17 @@ func (g *GCEConfigProvider) fetchSA(ctx context.Context) (string, error) {
 	return saEmail, nil
 }
 
+func (g *GCEConfigProvider) recordSkipLookup() (cachedEmail string, alreadySkipped bool) {
+	g.saMu.Lock()
+	defer g.saMu.Unlock()
+	if g.saEmail != "" {
+		return g.saEmail, false
+	}
+	alreadySkipped = g.skipLookup
+	g.skipLookup = true
+	return "", alreadySkipped
+}
+
 // GetRegionalAccessBoundaryEndpoint constructs the Regional Access Boundary lookup URL for a GCE environment.
 // It uses cached service account email after the first call.
 func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Context) (string, error) {
@@ -521,9 +529,13 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 	email, err := g.fetchSA(ctx)
 	if err != nil {
 		if errors.Is(err, ErrSkipRegionalAccessBoundary) {
-			g.saMu.Lock()
-			g.skipLookup = true
-			g.saMu.Unlock()
+			cachedEmail, alreadySkipped := g.recordSkipLookup()
+			if cachedEmail != "" {
+				return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, url.PathEscape(cachedEmail)), nil
+			}
+			if !alreadySkipped && g.logger != nil {
+				g.logger.DebugContext(ctx, "regionalaccessboundary: RAB lookup is skipped for this instance: default service account email not defined")
+			}
 		}
 		return "", err
 	}
@@ -532,19 +544,27 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 	if !serviceAccountEmailRegexp.MatchString(email) {
 		// If the metadata server response is not a service account email (e.g.,
 		// a GKE Workload Identity pool ID or principal), permanently skip RAB lookups.
-		g.saMu.Lock()
-		alreadySkipped := g.skipLookup
-		g.skipLookup = true
-		g.saMu.Unlock()
+		cachedEmail, alreadySkipped := g.recordSkipLookup()
+		if cachedEmail != "" {
+			return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, url.PathEscape(cachedEmail)), nil
+		}
 		if !alreadySkipped && g.logger != nil {
-			g.logger.DebugContext(ctx, "regionalaccessboundary: RAB lookup is skipped for this instance", "response", email)
+			g.logger.DebugContext(ctx, "regionalaccessboundary: RAB lookup is skipped for this instance", "metadata_email", email)
 		}
 		return "", ErrSkipRegionalAccessBoundary
 	}
 
 	// Cache the successful result.
 	g.saMu.Lock()
-	g.saEmail = email
+	if g.skipLookup {
+		g.saMu.Unlock()
+		return "", ErrSkipRegionalAccessBoundary
+	}
+	if g.saEmail == "" {
+		g.saEmail = email
+	} else {
+		email = g.saEmail
+	}
 	g.saMu.Unlock()
 
 	return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, url.PathEscape(email)), nil
@@ -558,9 +578,6 @@ func (g *GCEConfigProvider) GetUniverseDomain(ctx context.Context) (string, erro
 	ud, err := g.universeDomainProvider.GetProperty(ctx)
 	if err != nil {
 		return "", fmt.Errorf("regionalaccessboundary: GCE config: failed to get universe domain: %w", err)
-	}
-	if ud == "" {
-		return internal.DefaultUniverseDomain, nil
 	}
 	return ud, nil
 }
