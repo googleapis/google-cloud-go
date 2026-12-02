@@ -56,6 +56,16 @@
         }
       ]
     },
+    "agentregistryendpoint": {
+      "component": "agentregistryendpoint",
+      "extra-files": [
+        {
+          "jsonpath": "$.clientLibrary.version",
+          "path": "examples/apiv1/snippet_metadata.google.cloud.agentregistryendpoint.v1.json",
+          "type": "json"
+        }
+      ]
+    },
     "ai": {
       "component": "ai",
       "extra-files": [
