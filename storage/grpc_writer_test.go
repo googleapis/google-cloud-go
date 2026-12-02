@@ -24,6 +24,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -3805,5 +3806,57 @@ func TestNewWriterFromAppendableObject_SendsEncryptionKey(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+type takeoverSendEOFRedirectServer struct {
+	storagepb.UnimplementedStorageServer
+	streams atomic.Int32
+}
+
+func (s *takeoverSendEOFRedirectServer) BidiWriteObject(stream storagepb.Storage_BidiWriteObjectServer) error {
+	if s.streams.Add(1) == 1 {
+		st, err := status.New(codes.Aborted, "redirect").WithDetails(&storagepb.BidiWriteObjectRedirectedError{
+			RoutingToken: proto.String("eof-write-token"),
+			WriteHandle:  &storagepb.BidiWriteHandle{Handle: []byte("eof-handle")},
+		})
+		if err != nil {
+			return err
+		}
+		return st.Err()
+	}
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	if got := string(req.GetAppendObjectSpec().GetWriteHandle().GetHandle()); got != "eof-handle" {
+		return status.Errorf(codes.InvalidArgument, "write_handle = %q, want %q", got, "eof-handle")
+	}
+	if err := stream.Send(&storagepb.BidiWriteObjectResponse{
+		WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: 42},
+	}); err != nil {
+		return err
+	}
+	<-stream.Context().Done()
+	return stream.Context().Err()
+}
+
+func TestNewWriterFromAppendableObject_SendEOFDrainsRedirect(t *testing.T) {
+	srv := &takeoverSendEOFRedirectServer{}
+	client := newBufconnGRPCClient(t, srv,
+		option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(sendEOFOnFirstStreamInterceptor())),
+	)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+
+	_, offset, err := client.Bucket("b").Object("obj").Generation(1).NewWriterFromAppendableObject(ctx, &AppendableWriterOpts{})
+	if err != nil {
+		t.Fatalf("NewWriterFromAppendableObject() failed: %v", err)
+	}
+	if offset != 42 {
+		t.Errorf("takeover offset = %d, want 42", offset)
+	}
+	if got := srv.streams.Load(); got != 2 {
+		t.Errorf("server saw %d streams, want 2", got)
 	}
 }

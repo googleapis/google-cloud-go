@@ -1446,7 +1446,7 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 					return err
 				}
 				if err := stream.Send(req); err != nil {
-					return err
+					return drainStreamSendEOF(stream, err, &databufs)
 				}
 				// Oneshot reads can close the client->server side immediately.
 				if err := stream.CloseSend(); err != nil {
@@ -2585,4 +2585,25 @@ func (c *grpcStorageClient) fetchBucketMetadata(ctx context.Context, bucket stri
 	}
 	resource, location := getMetadataFromAttrs(resp.GetLocation(), resp.GetLocationType(), resp.GetProject(), bucket)
 	return resource, location, nil
+}
+
+// drainStreamSendEOF retrieves the underlying gRPC status error when a
+// ClientStream.SendMsg call returns io.EOF (which gRPC uses to signal that
+// the stream has terminated and the real error must be read via RecvMsg).
+// Calling RecvMsg also ensures wrappedClientStream records the real status
+// instead of prematurely recording io.EOF as OK.
+func drainStreamSendEOF(stream grpc.ClientStream, err error, resp any) error {
+	if !errors.Is(err, io.EOF) || stream == nil {
+		return err
+	}
+	for {
+		recvErr := stream.RecvMsg(resp)
+		if bufs, ok := resp.(*mem.BufferSlice); ok && bufs != nil {
+			bufs.Free()
+			*bufs = nil
+		}
+		if recvErr != nil {
+			return recvErr
+		}
+	}
 }
