@@ -27,6 +27,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -2099,4 +2100,176 @@ func readWithMRD(ctx context.Context, o *ObjectHandle) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), rangeErr
+}
+
+type sendEOFClientStream struct {
+	grpc.ClientStream
+	sendErr error
+}
+
+func (s *sendEOFClientStream) SendMsg(m any) error {
+	return s.sendErr
+}
+
+// sendEOFOnFirstStreamInterceptor returns a gRPC stream interceptor that makes
+// the first opened stream's SendMsg return io.EOF while delegating RecvMsg to
+// the real underlying ClientStream so callers exercise drainStreamSendEOF.
+func sendEOFOnFirstStreamInterceptor() grpc.StreamClientInterceptor {
+	var streams atomic.Int32
+	return func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+		cs, err := streamer(ctx, desc, cc, method, opts...)
+		if err != nil {
+			return nil, err
+		}
+		if streams.Add(1) == 1 {
+			return &sendEOFClientStream{ClientStream: cs, sendErr: io.EOF}, nil
+		}
+		return cs, nil
+	}
+}
+
+type bidiReadSendEOFRedirectServer struct {
+	storagepb.UnimplementedStorageServer
+	streams atomic.Int32
+	data    []byte
+}
+
+func (s *bidiReadSendEOFRedirectServer) BidiReadObject(stream storagepb.Storage_BidiReadObjectServer) error {
+	if s.streams.Add(1) == 1 {
+		st, err := status.New(codes.Aborted, "redirect").WithDetails(&storagepb.BidiReadObjectRedirectedError{
+			RoutingToken: proto.String("eof-redirect-token"),
+		})
+		if err != nil {
+			return err
+		}
+		return st.Err()
+	}
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	if got := req.GetReadObjectSpec().GetRoutingToken(); got != "eof-redirect-token" {
+		return status.Errorf(codes.InvalidArgument, "routing_token = %q, want %q", got, "eof-redirect-token")
+	}
+	if len(req.GetReadRanges()) > 0 {
+		return sendBidiReadRanges(stream, s.data, req.GetReadRanges())
+	}
+	if err := stream.Send(&storagepb.BidiReadObjectResponse{
+		Metadata: &storagepb.Object{Size: int64(len(s.data))},
+	}); err != nil {
+		return err
+	}
+	<-stream.Context().Done()
+	return stream.Context().Err()
+}
+
+func TestNewRangeReader_BidiReadSendEOFDrainsRedirect(t *testing.T) {
+	want := []byte("hello after send eof redirect")
+	srv := &bidiReadSendEOFRedirectServer{data: want}
+	client := newBufconnGRPCClient(t, srv,
+		option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(sendEOFOnFirstStreamInterceptor())),
+	)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+
+	r, err := client.Bucket("test-bucket").Object("test-object").NewRangeReader(ctx, 0, -1)
+	if err != nil {
+		t.Fatalf("NewRangeReader() error = %v, want nil after draining Send io.EOF redirect", err)
+	}
+	got, err := io.ReadAll(r)
+	if err != nil {
+		t.Fatalf("ReadAll() error = %v", err)
+	}
+	if err := r.Close(); err != nil {
+		t.Fatalf("Close() error = %v", err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Errorf("read data = %q, want %q", got, want)
+	}
+	if gotStreams := srv.streams.Load(); gotStreams != 2 {
+		t.Errorf("server saw %d streams, want 2", gotStreams)
+	}
+}
+
+type eofDrainMockStream struct {
+	grpc.ClientStream
+	sendErr    error
+	recvErrs   []error
+	recvBufs   [][]byte
+	recvCalls  int
+	bufferPool mem.BufferPool
+}
+
+func (m *eofDrainMockStream) SendMsg(any) error            { return m.sendErr }
+func (m *eofDrainMockStream) Header() (metadata.MD, error) { return nil, nil }
+func (m *eofDrainMockStream) Trailer() metadata.MD         { return nil }
+func (m *eofDrainMockStream) Context() context.Context     { return context.Background() }
+func (m *eofDrainMockStream) CloseSend() error             { return nil }
+
+func (m *eofDrainMockStream) RecvMsg(msg any) error {
+	idx := m.recvCalls
+	m.recvCalls++
+	if bufs, ok := msg.(*mem.BufferSlice); ok && idx < len(m.recvBufs) && m.recvBufs[idx] != nil {
+		b := m.bufferPool.Get(len(m.recvBufs[idx]))
+		copy(*b, m.recvBufs[idx])
+		*bufs = append(*bufs, mem.NewBuffer(b, m.bufferPool))
+	}
+	if idx < len(m.recvErrs) {
+		return m.recvErrs[idx]
+	}
+	return io.EOF
+}
+
+func TestDrainStreamSendEOF(t *testing.T) {
+	t.Run("non-EOF passthrough", func(t *testing.T) {
+		want := status.Error(codes.Unavailable, "boom")
+		inner := &eofDrainMockStream{recvErrs: []error{status.Error(codes.Internal, "should not be called")}}
+		if got := drainStreamSendEOF(inner, want, nil); got != want {
+			t.Fatalf("drainStreamSendEOF() = %v, want %v", got, want)
+		}
+		if inner.recvCalls != 0 {
+			t.Errorf("RecvMsg called %d times, want 0", inner.recvCalls)
+		}
+	})
+
+	t.Run("nil stream passthrough", func(t *testing.T) {
+		if got := drainStreamSendEOF(nil, io.EOF, nil); !errors.Is(got, io.EOF) {
+			t.Fatalf("drainStreamSendEOF(nil, io.EOF) = %v, want io.EOF", got)
+		}
+	})
+
+	t.Run("typed-nil BufferSlice does not panic", func(t *testing.T) {
+		wantErr := status.Error(codes.Unavailable, "closed")
+		inner := &eofDrainMockStream{recvErrs: []error{wantErr}}
+		var nilBufs *mem.BufferSlice
+		if got := drainStreamSendEOF(inner, io.EOF, nilBufs); status.Code(got) != codes.Unavailable {
+			t.Fatalf("drainStreamSendEOF() = %v, want codes.Unavailable", got)
+		}
+	})
+
+	t.Run("multi-message drain frees BufferSlice each iteration", func(t *testing.T) {
+		var pool testBufferPool
+		wantErr := status.Error(codes.PermissionDenied, "denied")
+		inner := &eofDrainMockStream{
+			recvErrs:   []error{nil, nil, wantErr},
+			recvBufs:   [][]byte{make([]byte, 4096), make([]byte, 4096), nil},
+			bufferPool: &pool,
+		}
+		var databufs mem.BufferSlice
+		got := drainStreamSendEOF(inner, io.EOF, &databufs)
+		if status.Code(got) != codes.PermissionDenied {
+			t.Fatalf("drainStreamSendEOF() = %v, want codes.PermissionDenied", got)
+		}
+		if inner.recvCalls != 3 {
+			t.Errorf("RecvMsg calls = %d, want 3", inner.recvCalls)
+		}
+		allocs, frees := pool.getAllocsAndFrees()
+		if frees != allocs || frees != 2*4096 {
+			t.Errorf("testBufferPool allocs=%d frees=%d, want both %d", allocs, frees, 2*4096)
+		}
+		if databufs != nil {
+			t.Errorf("databufs = %v, want nil after drain", databufs)
+		}
+	})
 }

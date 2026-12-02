@@ -1620,8 +1620,24 @@ func (w *wrappedClientStream) SendMsg(m interface{}) error {
 	} else {
 		err = w.ClientStream.SendMsg(m)
 	}
+	// gRPC returns io.EOF from SendMsg to indicate the stream terminated and
+	// the real status must be fetched via RecvMsg. For client/bidi streams,
+	// defer recording io.EOF here (which would be mapped to OK) so the
+	// subsequent RecvMsg records the actual status. Record immediately when:
+	//   - err is not io.EOF,
+	//   - the RPC is server-streaming only (!w.clientStreams, e.g. generated
+	//     ReadObject), where the stub discards the stream on SendMsg error
+	//     without calling RecvMsg, or
+	//   - w.ctx is already cancelled/timed out, where bidi receive loops may
+	//     exit on <-ctx.Done() without calling RecvMsg again.
 	if err != nil {
-		w.record(err)
+		if !errors.Is(err, io.EOF) {
+			w.record(err)
+		} else if w.ctx != nil && w.ctx.Err() != nil {
+			w.record(status.FromContextError(w.ctx.Err()).Err())
+		} else if !w.clientStreams {
+			w.record(err)
+		}
 	}
 	return err
 }

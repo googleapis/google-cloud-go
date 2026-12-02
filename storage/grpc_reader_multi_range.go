@@ -785,7 +785,11 @@ func (m *multiRangeDownloaderManager) openAndInitializeSession(ctx context.Conte
 	if !waitForResult {
 		session, err := newBidiReadStreamSession(ctx, id, m.sessionResps, m.client, m.settings, m.params, spec)
 		if err != nil {
-			return nil, mrdSessionResult{err: err}
+			res := mrdSessionResult{err: err}
+			if redirectErr, ok := isRedirectError(err); ok {
+				res.redirect = redirectErr
+			}
+			return nil, res
 		}
 		return session, mrdSessionResult{}
 	}
@@ -832,6 +836,11 @@ func (m *multiRangeDownloaderManager) openAndInitializeSession(ctx context.Conte
 	})
 	if err != nil {
 		result.err = err
+		if result.redirect == nil {
+			if redirectErr, ok := isRedirectError(err); ok {
+				result.redirect = redirectErr
+			}
+		}
 	}
 	return session, result
 }
@@ -1309,6 +1318,8 @@ func newBidiReadStreamSession(ctx context.Context, id int, respC chan<- mrdSessi
 	}
 
 	if err := s.stream.Send(initialReq); err != nil {
+		var databufs mem.BufferSlice
+		err = formatObjectErr(drainStreamSendEOF(s.stream, err, &databufs))
 		s.stream.CloseSend()
 		cancel()
 		return nil, err

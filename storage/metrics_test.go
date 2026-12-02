@@ -42,6 +42,7 @@ import (
 	"github.com/google/uuid"
 
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"golang.org/x/oauth2"
@@ -3455,6 +3456,137 @@ func TestMetricsState_RecordBodySizeZeroAndOnce(t *testing.T) {
 			collected := collectMetrics(t, mr)
 			assertMetric(t, collected, "gcp.storage.client.request.body.size", tc.wantReq)
 			assertMetric(t, collected, "gcp.storage.client.response.body.size", tc.wantResp)
+		})
+	}
+}
+
+func TestWrappedClientStream_SendMsgEOFDoesNotRecordOK(t *testing.T) {
+	const target = "storage.googleapis.com:443"
+	cases := []struct {
+		name          string
+		method        string
+		clientStreams bool
+		cancelCtx     bool
+		sendErr       error
+		recvErr       error
+		wantImmediate bool
+		wantStatus    string
+	}{
+		{
+			name:          "bidi io.EOF defers recording to RecvMsg",
+			method:        "/google.storage.v2.Storage/BidiReadObject",
+			clientStreams: true,
+			sendErr:       io.EOF,
+			recvErr:       status.Error(codes.Aborted, "redirected"),
+			wantImmediate: false,
+			wantStatus:    "ABORTED",
+		},
+		{
+			name:          "non-EOF SendMsg error records immediately",
+			method:        "/google.storage.v2.Storage/BidiReadObject",
+			clientStreams: true,
+			sendErr:       status.Error(codes.Unavailable, "transport closed"),
+			wantImmediate: true,
+			wantStatus:    "UNAVAILABLE",
+		},
+		{
+			name:          "server-streaming io.EOF records immediately",
+			method:        "/google.storage.v2.Storage/ReadObject",
+			clientStreams: false,
+			sendErr:       io.EOF,
+			wantImmediate: true,
+			wantStatus:    "OK",
+		},
+		{
+			name:          "bidi io.EOF with cancelled ctx records CANCELLED",
+			method:        "/google.storage.v2.Storage/BidiReadObject",
+			clientStreams: true,
+			cancelCtx:     true,
+			sendErr:       io.EOF,
+			wantImmediate: true,
+			wantStatus:    "CANCELLED",
+		},
+		{
+			name:          "server-streaming io.EOF with cancelled ctx records CANCELLED",
+			method:        "/google.storage.v2.Storage/ReadObject",
+			clientStreams: false,
+			cancelCtx:     true,
+			sendErr:       io.EOF,
+			wantImmediate: true,
+			wantStatus:    "CANCELLED",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cm, reader := newTestMetrics(t, true)
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+
+			cm.activeRequests.Add(ctx, 1, metric.WithAttributes(
+				attribute.String(storageOperationAttr, operationName(ctx, tc.method)),
+				attribute.String("rpc.system.name", "grpc"),
+				attribute.String("server.address", stripPort(target)),
+			))
+
+			inner := &eofDrainMockStream{sendErr: tc.sendErr}
+			if tc.recvErr != nil {
+				inner.recvErrs = []error{tc.recvErr}
+			}
+			w := &wrappedClientStream{
+				ClientStream:  inner,
+				metrics:       cm,
+				ctx:           ctx,
+				method:        tc.method,
+				target:        target,
+				startTime:     time.Now(),
+				clientStreams: tc.clientStreams,
+				serverStreams: true,
+			}
+			if tc.cancelCtx {
+				cancel()
+			}
+
+			sendErr := w.SendMsg(&storagepb.BidiReadObjectRequest{})
+			if !errors.Is(sendErr, tc.sendErr) {
+				t.Fatalf("SendMsg() = %v, want %v", sendErr, tc.sendErr)
+			}
+			if got := w.recorded.Load(); got != tc.wantImmediate {
+				t.Fatalf("recorded after SendMsg = %v, want %v", got, tc.wantImmediate)
+			}
+			if !tc.wantImmediate {
+				var resp storagepb.BidiReadObjectResponse
+				if gotErr := drainStreamSendEOF(w, sendErr, &resp); status.Code(gotErr) != status.Code(tc.recvErr) {
+					t.Fatalf("drainStreamSendEOF() = %v, want code %v", gotErr, status.Code(tc.recvErr))
+				}
+				if !w.recorded.Load() {
+					t.Fatal("expected RecvMsg inside drainStreamSendEOF to record RPC metrics")
+				}
+			}
+
+			collected := collectMetrics(t, reader)
+			var statuses []string
+			if m, ok := collected["rpc.client.call.duration"]; ok {
+				for _, dp := range m.Data.(metricdata.Histogram[float64]).DataPoints {
+					if dp.Count != 1 {
+						t.Errorf("rpc.client.call.duration dp.Count = %d, want 1", dp.Count)
+					}
+					if v, ok := dp.Attributes.Value("rpc.response.status_code"); ok {
+						statuses = append(statuses, v.AsString())
+					}
+				}
+			}
+			if len(statuses) != 1 || statuses[0] != tc.wantStatus {
+				t.Errorf("recorded rpc.response.status_code = %v, want [%s]", statuses, tc.wantStatus)
+			}
+			m, ok := collected["gcp.storage.client.request.active"]
+			if !ok {
+				t.Fatal("gcp.storage.client.request.active not recorded")
+			}
+			activeDPs := m.Data.(metricdata.Sum[int64]).DataPoints
+			if len(activeDPs) != 1 || activeDPs[0].Value != 0 {
+				t.Errorf("gcp.storage.client.request.active = %+v, want single datapoint with value 0", activeDPs)
+			}
 		})
 	}
 }
