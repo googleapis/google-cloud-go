@@ -154,7 +154,10 @@ func (c *grpcStorageClient) NewMultiRangeDownloader(ctx context.Context, params 
 	}
 	params.defaults()
 
-	readSpec := makeBidiReadObjectSpec(params)
+	readSpec, err := makeBidiReadObjectSpec(params)
+	if err != nil {
+		return nil, err
+	}
 
 	mCtx, cancel := context.WithCancel(ctx)
 
@@ -222,22 +225,22 @@ func (c *grpcStorageClient) NewMultiRangeDownloader(ctx context.Context, params 
 	}
 }
 
-func makeBidiReadObjectSpec(params *newMultiRangeDownloaderParams) *storagepb.BidiReadObjectSpec {
+func makeBidiReadObjectSpec(params *newMultiRangeDownloaderParams) (*storagepb.BidiReadObjectSpec, error) {
 	b := bucketResourceName(globalProjectAlias, params.bucket)
 	readSpec := &storagepb.BidiReadObjectSpec{
 		Bucket:                    b,
 		Object:                    params.object,
 		CommonObjectRequestParams: toProtoCommonObjectRequestParams(params.encryptionKey),
 	}
-	if params.gen >= 0 {
-		readSpec.Generation = params.gen
+	if err := applyCondsProto("grpcStorageClient.NewMultiRangeDownloader", params.gen, params.conds, readSpec); err != nil {
+		return nil, err
 	}
 	if params.handle != nil && len(*params.handle) > 0 {
 		readSpec.ReadHandle = &storagepb.BidiReadHandle{
 			Handle: *params.handle,
 		}
 	}
-	return readSpec
+	return readSpec, nil
 }
 
 func (m *newMultiRangeDownloaderParams) defaults() {
@@ -817,7 +820,7 @@ func (m *multiRangeDownloaderManager) openAndInitializeSession(ctx context.Conte
 		}
 	}, func(stallTimeout time.Duration) {
 		target := stripPort(metricsStateFromContext(ctx).getTarget())
-		m.client.metrics.recordStallDuration(ctx, stallTimeout, "ReadObject", "grpc", target)
+		m.client.metrics.recordStallDuration(ctx, stallTimeout, rpcBidiReadObject, "grpc", target)
 		if result.decoder != nil {
 			result.decoder.databufs.Free()
 		}
@@ -947,10 +950,20 @@ func (m *multiRangeDownloaderManager) handleAddStreamCmd(ctx context.Context, cm
 		return
 	}
 	m.streams[cmd.id] = cmd.stream
-	if cmd.spec != nil {
-		m.readSpec = cmd.spec
-	}
+	m.updateReadSpec(cmd.spec)
 	m.streamCreating = false
+}
+
+// updateReadSpec replaces m.readSpec with spec, if non-nil.
+func (m *multiRangeDownloaderManager) updateReadSpec(spec *storagepb.BidiReadObjectSpec) {
+	if spec == nil {
+		return
+	}
+	// Keep the pinned generation if spec was copied before it was pinned.
+	if spec.Generation == 0 && m.readSpec.GetGeneration() != 0 {
+		spec.Generation = m.readSpec.GetGeneration()
+	}
+	m.readSpec = spec
 }
 
 func (m *multiRangeDownloaderManager) handleReconnectStreamCmd(ctx context.Context, cmd *reconnectStreamCmd) {
@@ -985,9 +998,7 @@ func (m *multiRangeDownloaderManager) handleReconnectStreamCmd(ctx context.Conte
 	}
 
 	stream.session = cmd.session
-	if cmd.spec != nil {
-		m.readSpec = cmd.spec
-	}
+	m.updateReadSpec(cmd.spec)
 
 	var rangesToResend []*storagepb.ReadRange
 	for _, req := range stream.pendingRanges {
@@ -1048,6 +1059,11 @@ func (m *multiRangeDownloaderManager) processSessionResult(result mrdSessionResu
 		} else {
 			m.readSpec.ReadHandle.Handle = handle
 		}
+	}
+	// Pin the generation so that reconnects and new streams read the same
+	// object version.
+	if m.readSpec.Generation == 0 {
+		m.readSpec.Generation = resp.GetMetadata().GetGeneration()
 	}
 	m.attrsOnce.Do(func() {
 		defer close(m.attrsReady)
@@ -1407,6 +1423,10 @@ func (s *bidiReadStreamSession) receiveLoop() {
 				return
 			}
 
+			// Format here so that every path that reads this error sees
+			// ErrObjectNotExist. The gRPC status is kept, so retry checks
+			// still work.
+			err = formatObjectErr(err)
 			redirectErr, isRedirect := isRedirectError(err)
 			result := mrdSessionResult{
 				err:     err,
