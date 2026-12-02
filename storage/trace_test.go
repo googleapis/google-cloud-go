@@ -2289,20 +2289,12 @@ func TestWriterUploadChunkSpans(t *testing.T) {
 	}
 }
 
-// appendChunkTraceTestServer is a fake storage server for appendable
-// BidiWriteObject uploads. The first response on each stream returns the
-// object, whose size is the persisted size (zero for a new object, or the
-// takeover offset), with a write handle. Later flushes are acknowledged with
-// the persisted size, and a finalizing request with the finalized object.
+// appendChunkTraceTestServer is a fake appendable BidiWriteObject server that
+// sends the initial object on stream open and PersistedSize acks on flushes.
 type appendChunkTraceTestServer struct {
 	storagepb.UnimplementedStorageServer
-	// failAt, if positive, makes the stream fail once with codes.Unavailable
-	// on the first request whose data ends past failAt.
-	failAt int64
-	// holdFlushes, if positive, makes the server hold its acks of the first
-	// holdFlushes flushes. Once it has received them, it closes gotFlushes
-	// and sends the held acks after release is closed.
-	holdFlushes int
+	failAt      int64 // Fail once with Unavailable when data ends past failAt.
+	holdFlushes int   // Hold acks of the first holdFlushes flushes until release closes.
 	gotFlushes  chan struct{}
 	release     chan struct{}
 
@@ -2498,9 +2490,7 @@ func TestAppendableWriterUploadChunkSpans(t *testing.T) {
 			},
 		},
 		{
-			// Chunk 3 covers [512 KiB, 768 KiB). The stream fails before
-			// GCS persists it, so its span ends with the error and the
-			// Writer resends it on a new stream with its write handle.
+			// Stream fails mid-chunk 3 before ack, then retries on a new stream.
 			name:            "retry_failed_chunk",
 			chunkSize:       256 * kib,
 			payloadSize:     mib,
@@ -2556,9 +2546,8 @@ func TestAppendableWriterUploadChunkSpans(t *testing.T) {
 	}
 }
 
-// resourceSeenStream signals seen once it receives a BidiWriteObjectResponse
-// carrying the object resource. gRPC runs the client's stats handlers before
-// RecvMsg returns, so the chunk tracker has handled the response by then.
+// resourceSeenStream closes seen once an object Resource response is received
+// (after client stats handlers have processed it).
 type resourceSeenStream struct {
 	grpc.ClientStream
 	once *sync.Once
@@ -2573,9 +2562,6 @@ func (s *resourceSeenStream) RecvMsg(m any) error {
 	return err
 }
 
-// TestAppendableWriterUploadChunkSpansHeldAcks verifies that the object
-// returned in the first response of an appendable stream does not complete
-// chunks that GCS has not yet acknowledged.
 func TestAppendableWriterUploadChunkSpansHeldAcks(t *testing.T) {
 	const chunk = googleapi.MinUploadChunkSize
 	for _, takeoverOffset := range []int64{0, 100 * 1024} {
@@ -2628,12 +2614,9 @@ func TestAppendableWriterUploadChunkSpansHeldAcks(t *testing.T) {
 	}
 }
 
-// TestAppendableWriterUploadChunkSpansEmptyFlush verifies that a Flush without
-// buffered data completes the open chunk span before Close.
 func TestAppendableWriterUploadChunkSpansEmptyFlush(t *testing.T) {
 	const mib = 1024 * 1024
-	// A 2 MiB write is sent as one unflushed message, so Flush sends a
-	// flush without data, which completes the chunk.
+	// 2 MiB < 4 MiB ChunkSize stays unflushed on Write, so Flush sends a 0-byte flush.
 	client, te := newAppendChunkTraceTestClient(t, &appendChunkTraceTestServer{})
 	w := newTestAppendableWriter(t.Context(), t, client, 0, AppendableWriterOpts{ChunkSize: 4 * mib})
 	if _, err := w.Write(make([]byte, 2*mib)); err != nil {
@@ -2650,13 +2633,9 @@ func TestAppendableWriterUploadChunkSpansEmptyFlush(t *testing.T) {
 	}
 }
 
-// TestAppendableWriterUploadChunkSpansMidChunkFlush verifies chunk numbering
-// when Flush splits a chunkSize window across two chunks.
 func TestAppendableWriterUploadChunkSpansMidChunkFlush(t *testing.T) {
 	const kib = 1024
-	// Chunk numbers come from the chunkSize window holding each chunk's
-	// first byte, so the first chunk after a mid-chunk Flush shares its
-	// number with the flushed chunk.
+	// Chunks starting in the same chunkSize window share a chunk number.
 	client, te := newAppendChunkTraceTestClient(t, &appendChunkTraceTestServer{})
 	w := newTestAppendableWriter(t.Context(), t, client, 0, AppendableWriterOpts{
 		ChunkSize:       256 * kib,
@@ -2693,9 +2672,6 @@ func newTestGRPCUploadChunkTracker(t *testing.T, chunkSize int64) (*grpcUploadCh
 	return &grpcUploadChunkTracker{parentCtx: ctx, chunkSize: chunkSize}, te
 }
 
-// TestGRPCUploadChunkTrackerResourceAck verifies which chunk spans a
-// BidiWriteObjectResponse carrying the object resource completes: those
-// within the object's size.
 func TestGRPCUploadChunkTrackerResourceAck(t *testing.T) {
 	const chunk = googleapi.MinUploadChunkSize
 	data := func(offset int64) *storagepb.BidiWriteObjectRequest {
@@ -2799,9 +2775,6 @@ func TestGRPCUploadChunkTrackerResourceAck(t *testing.T) {
 	})
 }
 
-// TestGRPCUploadChunkTrackerEmptyFlush verifies that a flush carrying no data,
-// such as one sent by Writer.Flush after the buffered data was already sent,
-// completes the open chunk span once it is acknowledged.
 func TestGRPCUploadChunkTrackerEmptyFlush(t *testing.T) {
 	ct, te := newTestGRPCUploadChunkTracker(t, googleapi.MinUploadChunkSize)
 	ct.onRequest(&storagepb.BidiWriteObjectRequest{

@@ -658,8 +658,7 @@ func (ct *grpcUploadChunkTracker) onRequest(req *storagepb.BidiWriteObjectReques
 	ct.mu.Lock()
 	defer ct.mu.Unlock()
 	if n == 0 {
-		// A flush without data, such as one sent by Writer.Flush or Close
-		// after all buffered data was sent, completes the open chunk.
+		// An empty Flush or FinishWrite closes the open chunk.
 		if m := len(ct.spans); m > 0 {
 			ct.spans[m-1].flushed = true
 			ct.finishConfirmedLocked()
@@ -667,10 +666,8 @@ func (ct *grpcUploadChunkTracker) onRequest(req *storagepb.BidiWriteObjectReques
 		return
 	}
 	offset := req.GetWriteOffset()
-	// number is the 1-based index of the chunkSize window that holds the
-	// chunk's first byte. Spans can share a number after a Flush in the
-	// middle of a chunk or an unaligned takeover offset; their
-	// gcp.storage.payload.offset attributes tell them apart.
+	// 1-based chunkSize window index; spans after a mid-chunk Flush or
+	// unaligned takeover can share a number (gcp.storage.payload.offset differs).
 	number := offset/ct.chunkSize + 1
 	if ct.ended && number <= (ct.lastEndOffset+ct.chunkSize-1)/ct.chunkSize {
 		return
@@ -709,9 +706,8 @@ func (ct *grpcUploadChunkTracker) onResponse(resp *storagepb.BidiWriteObjectResp
 	case *storagepb.BidiWriteObjectResponse_PersistedSize:
 		flushOffset = ws.PersistedSize
 	case *storagepb.BidiWriteObjectResponse_Resource:
-		// The object's size is its persisted size: every chunk once it is
-		// finalized, or the bytes persisted so far for an unfinalized
-		// appendable object, whose later chunks may still be in flight.
+		// Unfinalized appendable responses report only bytes persisted so far
+		// while later chunks may still be in flight.
 		flushOffset = ws.Resource.GetSize()
 	default:
 		return

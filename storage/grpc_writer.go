@@ -312,11 +312,9 @@ type gRPCWriter struct {
 	appendGen             int64
 	finalizeOnClose       bool
 
-	buf       []byte
-	chunkSize int
-	// chunkingRequested reports whether the application set a positive
-	// Writer.ChunkSize.
-	chunkingRequested bool
+	buf               []byte
+	chunkSize         int
+	chunkingRequested bool // True when caller set Writer.ChunkSize > 0.
 	// A writeQuantum is the largest quantity of data which can be sent to the
 	// service in a single message.
 	writeQuantum     int
@@ -449,11 +447,8 @@ func (w *gRPCWriter) flushOutstanding() bool {
 
 func (w *gRPCWriter) pickBufferSender() gRPCBidiWriteBufferSender {
 	if w.append {
-		// Appendable uploads always use an upload session, even for objects
-		// that fit in one chunk, so record Storage.UploadChunk spans whenever
-		// the application requested chunking. The w.forceOneShot field cannot
-		// be used here: gatherFirstBuffer also sets it for objects that fit in
-		// w.buf.
+		// Appendable uploads always use a session; check chunkingRequested rather
+		// than w.forceOneShot, which gatherFirstBuffer also sets for small writes.
 		if w.chunkingRequested {
 			w.preRunCtx = withUploadChunkSize(w.preRunCtx, w.chunkSize)
 		}
