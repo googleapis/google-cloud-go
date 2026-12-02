@@ -143,9 +143,9 @@ type ClientConfigurationManager struct {
 	// returned before Close() returns, but not that listeners haven't already
 	// fired in the interim — closed closes that window.
 	closed atomic.Bool
-	// pollsWG tracks in-flight poll() invocations spawned by Start() and
-	// pollingLoop(). Close() waits on it so callers can rely on no listener
-	// callbacks firing after Close() returns.
+	// pollsWG tracks the pollingLoop() goroutine spawned by Start(). Close()
+	// waits on it so callers can rely on no poll() or listener callbacks
+	// firing after Close() returns.
 	pollsWG sync.WaitGroup
 
 	// notifyMu serializes listener delivery across addListener and
@@ -489,12 +489,12 @@ func isSessionLoadZero(sc *bigtablepb.SessionClientConfiguration) bool {
 // of poll() and enforces a minimum interval (minPollingInterval) to protect
 // the control plane from DDoSes.
 func (m *ClientConfigurationManager) pollingLoop() {
-	func() {
-		defer m.pollsWG.Done()
-		pollCtx, cancel := context.WithTimeout(m.ctx, pollDeadline)
-		defer cancel()
-		m.poll(pollCtx)
-	}()
+	defer m.pollsWG.Done()
+
+	pollCtx, cancel := context.WithTimeout(m.ctx, pollDeadline)
+	m.poll(pollCtx)
+	cancel()
+
 	for {
 		m.mu.RLock()
 		cfg := m.currentConfig
@@ -511,13 +511,9 @@ func (m *ClientConfigurationManager) pollingLoop() {
 		case <-m.ctx.Done():
 			return
 		case <-time.After(interval):
-			// Track each poll with pollsWG so Close() can wait for in-flight
-			// polls (and their listener callbacks) to finish before returning.
-			m.pollsWG.Add(1)
 			pollCtx, pollCancel := context.WithTimeout(m.ctx, pollDeadline)
 			m.poll(pollCtx)
 			pollCancel()
-			m.pollsWG.Done()
 		}
 	}
 }
