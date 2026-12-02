@@ -149,3 +149,78 @@ func TestHandleImpersonatedServiceAccount_SourceNotWrappedWithRAB(t *testing.T) 
 		t.Errorf("source tok.Metadata[%q] is present, want absent", regionalaccessboundary.ProviderKey)
 	}
 }
+
+func TestHandleServiceAccount_DomainWideDelegationSkipsRAB(t *testing.T) {
+	t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "true")
+	_, jsonKey, err := setupFakeKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := credsfile.ParseServiceAccount(withUniverseDomain(t, jsonKey, "googleapis.com"))
+	if err != nil {
+		t.Fatalf("credsfile.ParseServiceAccount(): %v", err)
+	}
+
+	t.Run("2LO with subject skips RAB", func(t *testing.T) {
+		tp, err := handleServiceAccount(f, &DetectOptions{
+			Scopes:  []string{cloudPlatformScope},
+			Subject: "user@example.com",
+		}, true)
+		if err != nil {
+			t.Fatalf("handleServiceAccount(): %v", err)
+		}
+		if _, ok := tp.(*regionalaccessboundary.DataProvider); ok {
+			t.Errorf("handleServiceAccount() = %T, want unwrapped provider", tp)
+		}
+	})
+
+	t.Run("2LO without subject wraps RAB", func(t *testing.T) {
+		tp, err := handleServiceAccount(f, &DetectOptions{
+			Scopes: []string{cloudPlatformScope},
+		}, true)
+		if err != nil {
+			t.Fatalf("handleServiceAccount(): %v", err)
+		}
+		if _, ok := tp.(*regionalaccessboundary.DataProvider); !ok {
+			t.Errorf("handleServiceAccount() = %T, want *regionalaccessboundary.DataProvider", tp)
+		}
+	})
+
+	t.Run("self-signed JWT ignores subject and wraps RAB", func(t *testing.T) {
+		tp, err := handleServiceAccount(f, &DetectOptions{
+			Scopes:           []string{cloudPlatformScope},
+			Subject:          "user@example.com",
+			UseSelfSignedJWT: true,
+		}, true)
+		if err != nil {
+			t.Fatalf("handleServiceAccount(): %v", err)
+		}
+		if _, ok := tp.(*regionalaccessboundary.DataProvider); !ok {
+			t.Errorf("handleServiceAccount() = %T, want *regionalaccessboundary.DataProvider", tp)
+		}
+	})
+}
+
+func TestHandleServiceAccount_EmptyEmailSkipsRAB(t *testing.T) {
+	t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", "true")
+	_, jsonKey, err := setupFakeKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := credsfile.ParseServiceAccount(withUniverseDomain(t, jsonKey, "googleapis.com"))
+	if err != nil {
+		t.Fatalf("credsfile.ParseServiceAccount(): %v", err)
+	}
+	f.ClientEmail = ""
+
+	tp, err := handleServiceAccount(f, &DetectOptions{
+		Scopes:           []string{cloudPlatformScope},
+		UseSelfSignedJWT: true,
+	}, true)
+	if err != nil {
+		t.Fatalf("handleServiceAccount(): %v", err)
+	}
+	if _, ok := tp.(*regionalaccessboundary.DataProvider); ok {
+		t.Errorf("handleServiceAccount() = %T, want unwrapped provider", tp)
+	}
+}

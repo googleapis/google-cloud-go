@@ -70,7 +70,7 @@ var (
 	// serviceAccountEmailRegexp matches Google service account emails. GCE
 	// identities that do not match (for example GKE workload identity pools
 	// or non-service-account principals) skip the lookup.
-	serviceAccountEmailRegexp = regexp.MustCompile(`(?i)^[^@]+@[^@]+\.gserviceaccount\.com$`)
+	serviceAccountEmailRegexp = regexp.MustCompile(`(?i)^[a-z0-9._+-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+gserviceaccount\.com$`)
 )
 
 // IsEnabled reports whether the Regional Access Boundary feature is enabled
@@ -443,7 +443,7 @@ func NewServiceAccountConfigProvider(saEmail, universeDomain string) ConfigProvi
 // for the configured service account.
 func (sac *serviceAccountConfig) GetRegionalAccessBoundaryEndpoint(ctx context.Context) (url string, err error) {
 	if sac.ServiceAccountEmail == "" {
-		return "", errors.New("regionalaccessboundary: service account email cannot be empty for config")
+		return "", fmt.Errorf("%w: service account email cannot be empty for config", ErrSkipRegionalAccessBoundary)
 	}
 	return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, sac.ServiceAccountEmail), nil
 }
@@ -512,7 +512,7 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 	if g.saEmail != "" {
 		email := g.saEmail
 		g.saMu.Unlock()
-		return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, email), nil
+		return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, url.PathEscape(email)), nil
 	}
 	g.saMu.Unlock()
 
@@ -547,7 +547,7 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 	g.saEmail = email
 	g.saMu.Unlock()
 
-	return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, email), nil
+	return fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, url.PathEscape(email)), nil
 }
 
 // GetUniverseDomain retrieves the universe domain from the GCE metadata server.

@@ -186,6 +186,16 @@ func handleServiceAccount(f *credsfile.ServiceAccountFile, opts *DetectOptions, 
 	if err != nil {
 		return nil, err
 	}
+	// Domain-wide delegation mints tokens for the delegated user rather than
+	// the service account, so the service account's boundary does not apply.
+	if !useSelfSigned && opts.Subject != "" {
+		return tp, nil
+	}
+	// Self-signed JWT does not require client_email; skip RAB wrapping when
+	// there is no service account identifier to look up.
+	if f.ClientEmail == "" {
+		return tp, nil
+	}
 	// Only wrap self-signed JWTs when the universe domain is explicitly
 	// googleapis.com. An empty universe domain does not confirm that the key
 	// belongs to googleapis.com, and the lookup would send the JWT there.

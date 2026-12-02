@@ -299,11 +299,11 @@ func TestServiceAccountConfig(t *testing.T) {
 
 	t.Run("GetRegionalAccessBoundaryEndpoint", func(t *testing.T) {
 		tests := []struct {
-			name    string
-			saEmail string
-			ud      string
-			wantURL string
-			wantErr string
+			name      string
+			saEmail   string
+			ud        string
+			wantURL   string
+			wantErrIs error
 		}{
 			{
 				name:    "Valid SA Email",
@@ -312,9 +312,9 @@ func TestServiceAccountConfig(t *testing.T) {
 				wantURL: fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, "test-sa@example.iam.gserviceaccount.com"),
 			},
 			{
-				name:    "Empty SA Email",
-				saEmail: "",
-				wantErr: "regionalaccessboundary: service account email cannot be empty for config",
+				name:      "Empty SA Email",
+				saEmail:   "",
+				wantErrIs: ErrSkipRegionalAccessBoundary,
 			},
 			{
 				name:    "Empty UD defaults to googleapis.com",
@@ -327,8 +327,8 @@ func TestServiceAccountConfig(t *testing.T) {
 			t.Run(tt.name, func(t *testing.T) {
 				cfg := NewServiceAccountConfigProvider(tt.saEmail, tt.ud)
 				url, err := cfg.GetRegionalAccessBoundaryEndpoint(context.Background())
-				if (err != nil && err.Error() != tt.wantErr) || (err == nil && tt.wantErr != "") {
-					t.Errorf("GetRegionalAccessBoundaryEndpoint() error = %v, wantErr %q", err, tt.wantErr)
+				if !errors.Is(err, tt.wantErrIs) {
+					t.Errorf("GetRegionalAccessBoundaryEndpoint() error = %v, want %v", err, tt.wantErrIs)
 					return
 				}
 				if url != tt.wantURL {
@@ -1221,13 +1221,22 @@ func TestServiceAccountEmailRegexp(t *testing.T) {
 	}{
 		{"test-sa@my-project.iam.gserviceaccount.com", true},
 		{"123456-compute@developer.gserviceaccount.com", true},
+		{"my-project.example.com@appspot.gserviceaccount.com", true},
 		{"Test-SA@My-Project.IAM.GServiceAccount.COM", true},
 		{"user@example.com", false},
 		{"user@gmail.com", false},
 		{"principal://iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/subject/user@example.com", false},
+		{"principal://iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/subject/sa@proj.iam.gserviceaccount.com", false},
 		{"project.svc.id.goog", false},
 		{"project.svc.id.goog[ns/sa]", false},
 		{"sa@project.iam.gserviceaccount.com.evil.com", false},
+		{"bad/path@proj.iam.gserviceaccount.com", false},
+		{"sa@proj.iam.gserviceaccount.com?foo=bar", false},
+		{"sa@proj.iam.gserviceaccount.com#frag", false},
+		{"sa with space@proj.iam.gserviceaccount.com", false},
+		{"sa\n@proj.iam.gserviceaccount.com", false},
+		{"sa@-bad.iam.gserviceaccount.com", false},
+		{"sa@proj..iam.gserviceaccount.com", false},
 		{"", false},
 	}
 	for _, tt := range tests {
