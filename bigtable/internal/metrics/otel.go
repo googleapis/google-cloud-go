@@ -22,7 +22,6 @@ import (
 	"strings"
 	"time"
 
-	mexporter "github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric"
 	"go.opentelemetry.io/contrib/detectors/gcp"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/sdk/metric"
@@ -58,12 +57,13 @@ type bigtableClientMonitoredResource struct {
 }
 
 func (bmr *bigtableClientMonitoredResource) exporter(clientOpts ...option.ClientOption) (metric.Exporter, error) {
-	exporter, err := mexporter.New(
-		mexporter.WithProjectID(bmr.project),
-		mexporter.WithMetricDescriptorTypeFormatter(metricFormatter),
-		mexporter.WithCreateServiceTimeSeries(),
-		mexporter.WithMonitoredResourceDescription(bigtableClientMonitoredResourceName, []string{"project_id", "instance", "app_profile", "client_project", "cloud_platform", "host_id", "host_name", "client_name", "uuid", "region"}),
-		mexporter.WithMonitoringClientOptions(clientOpts...),
+	exporter, err := newResourceMonitoringExporter(
+		context.Background(),
+		bmr.project,
+		metricFormatter,
+		bigtableClientMonitoredResourceName,
+		[]string{"project_id", "instance", "app_profile", "client_project", "cloud_platform", "host_id", "host_name", "client_name", "uuid", "region"},
+		clientOpts...,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("bigtable: creating metrics exporter: %w", err)
@@ -188,10 +188,6 @@ func newOtelMetricsContext(ctx context.Context, cfg metricsConfig) (*otelMetrics
 	if err != nil {
 		return nil, err
 	}
-	exporter, err := smr.exporter(cfg.clientOpts...)
-	if err != nil {
-		return nil, err
-	}
 	meterOpts := []metric.Option{metric.WithResource(smr.resource)}
 	interval := time.Minute
 	if cfg.interval > 0 {
@@ -206,6 +202,10 @@ func newOtelMetricsContext(ctx context.Context, cfg metricsConfig) (*otelMetrics
 		meterOpts = append(meterOpts, metric.WithReader(cfg.manualReader))
 	}
 	if !cfg.disableExporter {
+		exporter, err := smr.exporter(cfg.clientOpts...)
+		if err != nil {
+			return nil, err
+		}
 		meterOpts = append(meterOpts, metric.WithReader(
 			metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: exporter}, metric.WithInterval(interval))))
 	}
