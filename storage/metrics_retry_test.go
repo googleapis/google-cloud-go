@@ -16,6 +16,7 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -28,17 +29,18 @@ import (
 
 	gapic "cloud.google.com/go/storage/internal/apiv2"
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
+	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"google.golang.org/api/option"
+	"google.golang.org/api/option/internaloption"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
-	"google.golang.org/grpc/test/bufconn"
 )
 
 func peerAt(addr string) *peer.Peer {
@@ -49,48 +51,25 @@ func peerAt(addr string) *peer.Peer {
 	return &peer.Peer{Addr: a}
 }
 
-func newTestRetryMetrics(t *testing.T) (*clientMetrics, *sdkmetric.ManualReader) {
-	t.Helper()
-	mr := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-	t.Cleanup(func() { _ = provider.Shutdown(context.Background()) })
-
-	cm, _, err := initMetrics(context.Background(), "test-proj", &storageConfig{
-		enableOtelMetrics: true,
-		meterProvider:     provider,
-	})
-	if err != nil {
-		t.Fatalf("initMetrics: %v", err)
-	}
-	return cm, mr
-}
-
 func collectRetryPoints(t *testing.T, mr *sdkmetric.ManualReader, filter map[string]string) []metricdata.DataPoint[int64] {
 	t.Helper()
-	var rm metricdata.ResourceMetrics
-	if err := mr.Collect(context.Background(), &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
+	m, ok := collectMetrics(t, mr)["gcp.storage.client.retries"]
+	if !ok {
+		return nil
 	}
 	var out []metricdata.DataPoint[int64]
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			if m.Name != "gcp.storage.client.retries" {
-				continue
+	for _, dp := range m.Data.(metricdata.Sum[int64]).DataPoints {
+		assertExactAttrKeys(t, m.Name, dp.Attributes,
+			"error.type", "gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
+		match := true
+		for k, want := range filter {
+			if getAttr(dp, k) != want {
+				match = false
+				break
 			}
-			for _, dp := range m.Data.(metricdata.Sum[int64]).DataPoints {
-				assertExactAttrKeys(t, m.Name, dp.Attributes,
-					"error.type", "gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
-				match := true
-				for k, want := range filter {
-					if getAttr(dp, k) != want {
-						match = false
-						break
-					}
-				}
-				if match {
-					out = append(out, dp)
-				}
-			}
+		}
+		if match {
+			out = append(out, dp)
 		}
 	}
 	return out
@@ -127,27 +106,9 @@ func TestParseRetryInfo(t *testing.T) {
 	if got := grpcRetryInfo(mdCtx); got != (retryInfo{"md-id", 4}) {
 		t.Errorf("grpcRetryInfo(metadata) = %+v, want {md-id 4}", got)
 	}
-}
-
-func TestRetryTracker_ProgressResetAndEviction(t *testing.T) {
-	var tr retryTracker
-	// Healthy attempt 1 must not retain an entry in tr.entries.
-	if r := tr.observe(retryInfo{"ok-inv", 1}, "OK"); r != "" {
-		t.Fatalf("attempt 1 OK reason = %q, want empty", r)
-	}
-	if len(tr.entries) != 0 {
-		t.Fatalf("len(tr.entries) after healthy attempt 1 = %d, want 0", len(tr.entries))
-	}
-
-	// Simulate gRPCWriter withProgressReset on attempt 2: 1 (fail) -> 2 (fail) -> 2 (OK).
-	if r := tr.observe(retryInfo{"pr-inv", 1}, "UNAVAILABLE"); r != "" {
-		t.Fatalf("attempt 1 reason = %q, want empty", r)
-	}
-	if r := tr.observe(retryInfo{"pr-inv", 2}, "DEADLINE_EXCEEDED"); r != "UNAVAILABLE" {
-		t.Fatalf("attempt 2 reason = %q, want UNAVAILABLE", r)
-	}
-	if r := tr.observe(retryInfo{"pr-inv", 2}, "OK"); r != "DEADLINE_EXCEEDED" {
-		t.Fatalf("reset attempt 2 reason = %q, want DEADLINE_EXCEEDED", r)
+	bothCtx := callctx.SetHeaders(mdCtx, xGoogHeaderKey, "gccl-invocation-id/ctx-id gccl-attempt-count/2")
+	if got := grpcRetryInfo(bothCtx); got != (retryInfo{"ctx-id", 2}) {
+		t.Errorf("grpcRetryInfo(callctx+metadata) = %+v, want {ctx-id 2}", got)
 	}
 }
 
@@ -159,7 +120,7 @@ func (e *errAfterHeaderBody) Read([]byte) (int, error) { return 0, e.err }
 func (e *errAfterHeaderBody) Close() error             { return nil }
 
 func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
-	cm, mr := newTestRetryMetrics(t)
+	cm, mr := newTestMetrics(t, false)
 	ctx, record := cm.startOperation(context.Background(), "ReadObject", true)
 
 	var attempt int
@@ -191,7 +152,13 @@ func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
 		if err != nil {
 			t.Fatalf("RoundTrip(%d): %v", n, err)
 		}
-		_, _ = io.ReadAll(resp.Body)
+		_, readErr := io.ReadAll(resp.Body)
+		if n == 1 && !errors.Is(readErr, io.ErrUnexpectedEOF) {
+			t.Fatalf("attempt 1 ReadAll() err = %v, want io.ErrUnexpectedEOF", readErr)
+		}
+		if n == 2 && readErr != nil {
+			t.Fatalf("attempt 2 ReadAll() err = %v, want nil", readErr)
+		}
 		_ = resp.Body.Close()
 	}
 	record(nil)
@@ -209,6 +176,14 @@ func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
 
 func TestRetryTrackerObserve(t *testing.T) {
 	var tr retryTracker
+	// Healthy attempt 1 takes lock-free fast path and retains no entry.
+	if r := tr.observe(retryInfo{"ok-inv", 1}, "OK"); r != "" {
+		t.Fatalf("attempt 1 OK reason = %q, want empty", r)
+	}
+	if tr.hasEntries.Load() || len(tr.entries) != 0 {
+		t.Fatalf("after healthy attempt 1: hasEntries=%v len=%d, want false/0", tr.hasEntries.Load(), len(tr.entries))
+	}
+
 	steps := []struct {
 		info      retryInfo
 		errorType string
@@ -231,6 +206,14 @@ func TestRetryTrackerObserve(t *testing.T) {
 		{retryInfo{"wl1", 2}, "OK", "TIMEOUT"},     // QueryWriteStatus succeeds on attempt 2
 		{retryInfo{"wl1", 2}, "UNAVAILABLE", ""},   // BidiWriteObject on same attempt 2 does not duplicate retry
 		{retryInfo{"wl1", 3}, "OK", "UNAVAILABLE"}, // attempt 3 receives BidiWriteObject failure reason
+		// gRPCWriter withProgressReset: same attempt (2 -> 2) and lower attempt (3 -> 2):
+		{retryInfo{"pr1", 1}, "UNAVAILABLE", ""},
+		{retryInfo{"pr1", 2}, "DEADLINE_EXCEEDED", "UNAVAILABLE"},
+		{retryInfo{"pr1", 2}, "OK", "DEADLINE_EXCEEDED"},
+		{retryInfo{"pr2", 1}, "UNAVAILABLE", ""},
+		{retryInfo{"pr2", 2}, "INTERNAL", "UNAVAILABLE"},
+		{retryInfo{"pr2", 3}, "DEADLINE_EXCEEDED", "INTERNAL"},
+		{retryInfo{"pr2", 2}, "OK", "DEADLINE_EXCEEDED"},
 	}
 	for i, st := range steps {
 		if got := tr.observe(st.info, st.errorType); got != st.want {
@@ -244,10 +227,25 @@ func TestRetryTrackerObserve(t *testing.T) {
 	if got := nilTracker.observe(retryInfo{"x", 1}, "OK"); got != "" {
 		t.Errorf("nil tracker first attempt reason = %q, want empty", got)
 	}
+
+	// Verify bounded map growth evicts completed entries before in-flight failures.
+	var bounded retryTracker
+	bounded.observe(retryInfo{"active-fail", 1}, "UNAVAILABLE")
+	for i := 0; i < maxRetryTrackerEntries+20; i++ {
+		inv := fmt.Sprintf("done-%d", i)
+		bounded.observe(retryInfo{inv, 1}, "UNAVAILABLE")
+		bounded.observe(retryInfo{inv, 2}, "OK")
+	}
+	if len(bounded.entries) > maxRetryTrackerEntries {
+		t.Errorf("len(bounded.entries) = %d, want <= %d", len(bounded.entries), maxRetryTrackerEntries)
+	}
+	if got := bounded.observe(retryInfo{"active-fail", 2}, "OK"); got != "UNAVAILABLE" {
+		t.Errorf("active-fail retry reason after eviction = %q, want UNAVAILABLE", got)
+	}
 }
 
 func TestHTTPRetriesRecordedWithReason(t *testing.T) {
-	cm, mr := newTestRetryMetrics(t)
+	cm, mr := newTestMetrics(t, false)
 	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch calls.Add(1) {
@@ -297,8 +295,8 @@ func TestHTTPRetriesRecordedWithReason(t *testing.T) {
 	}
 }
 
-func TestGRPCRetryRecordedWithReasonAndSlowStream(t *testing.T) {
-	cm, mr := newTestRetryMetrics(t)
+func TestGRPCRetryRecordedWithReason(t *testing.T) {
+	cm, mr := newTestMetrics(t, false)
 	ctx, record := cm.startOperation(context.Background(), "ReadObject", false)
 	const method = "/google.storage.v2.Storage/ReadObject"
 	attempt := func(n int, err error) {
@@ -308,7 +306,6 @@ func TestGRPCRetryRecordedWithReasonAndSlowStream(t *testing.T) {
 	attempt(1, status.Error(codes.Unavailable, "try again"))
 	attempt(2, status.Error(codes.DeadlineExceeded, "slow"))
 	attempt(3, nil)
-	cm.recordRetryReason(ctx, "grpc", "WriteObject", "storage.googleapis.com", networkPathDirect, "SLOW_STREAM")
 	record(nil)
 
 	for _, tc := range []struct {
@@ -317,7 +314,6 @@ func TestGRPCRetryRecordedWithReasonAndSlowStream(t *testing.T) {
 	}{
 		{map[string]string{"error.type": "UNAVAILABLE", "gcp.storage.operation": "ReadObject", "network.path": networkPathCloud, "rpc.system.name": "grpc", "server.address": "storage.googleapis.com"}, 1},
 		{map[string]string{"error.type": "DEADLINE_EXCEEDED", "gcp.storage.operation": "ReadObject", "network.path": networkPathCloud, "rpc.system.name": "grpc", "server.address": "storage.googleapis.com"}, 1},
-		{map[string]string{"error.type": "SLOW_STREAM", "gcp.storage.operation": "WriteObject", "network.path": networkPathDirect, "rpc.system.name": "grpc", "server.address": "storage.googleapis.com"}, 1},
 	} {
 		if got := sumRetryPoints(collectRetryPoints(t, mr, tc.filter)); got != tc.want {
 			t.Errorf("retries%v = %d, want %d", tc.filter, got, tc.want)
@@ -325,8 +321,108 @@ func TestGRPCRetryRecordedWithReasonAndSlowStream(t *testing.T) {
 	}
 }
 
+type failOnceGetObjectServer struct {
+	storagepb.UnimplementedStorageServer
+	calls atomic.Int32
+}
+
+func (s *failOnceGetObjectServer) GetObject(_ context.Context, req *storagepb.GetObjectRequest) (*storagepb.Object, error) {
+	if s.calls.Add(1) == 1 {
+		return nil, status.Error(codes.Unavailable, "transient")
+	}
+	return &storagepb.Object{Bucket: req.GetBucket(), Name: req.GetObject()}, nil
+}
+
+func TestRetriesEndToEnd_HTTPAndGRPC(t *testing.T) {
+	t.Setenv("STORAGE_EMULATOR_HOST", "")
+	t.Setenv("STORAGE_EMULATOR_HOST_GRPC", "")
+	t.Setenv(directPathDisableEnvVar, "true")
+
+	t.Run("http", func(t *testing.T) {
+		var calls atomic.Int32
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if calls.Add(1) == 1 {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"bucket":"bkt","name":"obj"}`))
+		}))
+		defer srv.Close()
+
+		mr := sdkmetric.NewManualReader()
+		provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+		t.Cleanup(func() { _ = provider.Shutdown(context.Background()) })
+
+		client, err := NewClient(context.Background(),
+			option.WithEndpoint(srv.URL),
+			option.WithoutAuthentication(),
+			withOtelMetrics(),
+			withMeterProvider(provider),
+		)
+		if err != nil {
+			t.Fatalf("NewClient: %v", err)
+		}
+		t.Cleanup(func() { _ = client.Close() })
+		client.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}))
+
+		if _, err := client.Bucket("bkt").Object("obj").Attrs(context.Background()); err != nil {
+			t.Fatalf("Attrs: %v", err)
+		}
+		if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{
+			"error.type":            "UNAVAILABLE",
+			"gcp.storage.operation": "GetObject",
+			"network.path":          networkPathCloud,
+			"rpc.system.name":       "http",
+		})); got != 1 {
+			t.Errorf("http E2E retries{UNAVAILABLE} = %d, want 1", got)
+		}
+	})
+
+	t.Run("grpc", func(t *testing.T) {
+		lis, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatalf("net.Listen: %v", err)
+		}
+		gsrv := grpc.NewServer()
+		storagepb.RegisterStorageServer(gsrv, &failOnceGetObjectServer{})
+		go func() { _ = gsrv.Serve(lis) }()
+		t.Cleanup(gsrv.Stop)
+
+		mr := sdkmetric.NewManualReader()
+		provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+		t.Cleanup(func() { _ = provider.Shutdown(context.Background()) })
+
+		client, err := NewGRPCClient(context.Background(),
+			option.WithEndpoint("passthrough:///"+lis.Addr().String()),
+			option.WithoutAuthentication(),
+			option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+			internaloption.EnableDirectPath(false),
+			withOtelMetrics(),
+			withMeterProvider(provider),
+		)
+		if err != nil {
+			t.Fatalf("NewGRPCClient: %v", err)
+		}
+		t.Cleanup(func() { _ = client.Close() })
+		client.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}))
+
+		if _, err := client.Bucket("bkt").Object("obj").Attrs(context.Background()); err != nil {
+			t.Fatalf("Attrs: %v", err)
+		}
+		if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{
+			"error.type":            "UNAVAILABLE",
+			"gcp.storage.operation": "GetObject",
+			"network.path":          networkPathCloud,
+			"rpc.system.name":       "grpc",
+		})); got != 1 {
+			t.Errorf("grpc E2E retries{UNAVAILABLE} = %d, want 1", got)
+		}
+	})
+}
+
 func TestRetriesConcurrentRequests(t *testing.T) {
-	cm, mr := newTestRetryMetrics(t)
+	cm, mr := newTestMetrics(t, false)
 	ctx, record := cm.startOperation(context.Background(), "WriteObject", false)
 	const method = "/google.storage.v2.Storage/WriteObject"
 	reasons := []codes.Code{codes.Unavailable, codes.ResourceExhausted, codes.Internal, codes.Aborted}
@@ -398,16 +494,18 @@ func (s *slowChunkRotateServer) BidiWriteObject(stream storagepb.Storage_BidiWri
 }
 
 func TestConnectSlowStreamRotationEmitsRetry(t *testing.T) {
-	cm, mr := newTestRetryMetrics(t)
+	cm, mr := newTestMetrics(t, false)
 	srv := &slowChunkRotateServer{}
-	lis := bufconn.Listen(1024 * 1024)
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen: %v", err)
+	}
 	gsrv := grpc.NewServer()
 	storagepb.RegisterStorageServer(gsrv, srv)
 	go func() { _ = gsrv.Serve(lis) }()
 	t.Cleanup(gsrv.Stop)
 
-	conn, err := grpc.NewClient("passthrough:///bufnet",
-		grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) { return lis.Dial() }),
+	conn, err := grpc.NewClient("passthrough:///"+lis.Addr().String(),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
 	if err != nil {
@@ -453,10 +551,13 @@ func TestConnectSlowStreamRotationEmitsRetry(t *testing.T) {
 	if srv.streams.Load() != 2 {
 		t.Fatalf("BidiWriteObject streams opened = %d, want 2 (rotation)", srv.streams.Load())
 	}
+	if got := sumRetryPoints(collectRetryPoints(t, mr, nil)); got != 1 {
+		t.Errorf("total retries = %d, want 1", got)
+	}
 	if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{
 		"error.type":            "SLOW_STREAM",
 		"gcp.storage.operation": "WriteObject",
-		"network.path":          networkPathUnknown,
+		"network.path":          networkPathCloud,
 		"rpc.system.name":       "grpc",
 		"server.address":        "storage.googleapis.com",
 	})); got != 1 {

@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/googleapis/gax-go/v2/callctx"
 	"go.opentelemetry.io/otel/attribute"
@@ -34,8 +35,9 @@ import (
 // listing, so an attempt with a count greater than 1 is always a retry of a
 // failed attempt of the same request, never a regular additional request.
 const (
-	invocationIDToken = "gccl-invocation-id/"
-	attemptCountToken = "gccl-attempt-count/"
+	invocationIDToken      = "gccl-invocation-id/"
+	attemptCountToken      = "gccl-attempt-count/"
+	maxRetryTrackerEntries = 64
 )
 
 // retryInfo identifies an attempt within its request.
@@ -53,12 +55,11 @@ func (r retryInfo) isRetry() bool { return r.attempt > 1 }
 func parseRetryInfo(vals []string) retryInfo {
 	var r retryInfo
 	for _, v := range vals {
-		for _, tok := range strings.Fields(v) {
-			switch {
-			case strings.HasPrefix(tok, invocationIDToken):
-				r.invocationID = tok[len(invocationIDToken):]
-			case strings.HasPrefix(tok, attemptCountToken):
-				if a, err := strconv.Atoi(tok[len(attemptCountToken):]); err == nil && a > r.attempt {
+		for tok := range strings.FieldsSeq(v) {
+			if id, ok := strings.CutPrefix(tok, invocationIDToken); ok {
+				r.invocationID = id
+			} else if raw, ok := strings.CutPrefix(tok, attemptCountToken); ok {
+				if a, err := strconv.Atoi(raw); err == nil && a > r.attempt {
 					r.attempt = a
 				}
 			}
@@ -71,18 +72,19 @@ func parseRetryInfo(vals []string) retryInfo {
 // header is set by the storage retry loop through callctx and may also be
 // present in the outgoing metadata.
 func grpcRetryInfo(ctx context.Context) retryInfo {
-	r := parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey])
-	if md, ok := metadata.FromOutgoingContext(ctx); ok {
-		if m := parseRetryInfo(md.Get(xGoogHeaderKey)); m.attempt > r.attempt {
-			r = m
-		}
+	if r := parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey]); r.attempt > 0 {
+		return r
 	}
-	return r
+	if md, ok := metadata.FromOutgoingContext(ctx); ok {
+		return parseRetryInfo(md.Get(xGoogHeaderKey))
+	}
+	return retryInfo{}
 }
 
 type retryEntry struct {
 	lastAttempt int
 	lastErr     string
+	seq         uint64
 }
 
 // retryTracker remembers, per request of an operation, the error.type of the
@@ -92,8 +94,46 @@ type retryEntry struct {
 // writeLoop) emit at most one retry per attempt number and preserve prior
 // failure reasons across intermediate probes.
 type retryTracker struct {
+	hasEntries atomic.Bool
+
 	mu      sync.Mutex
+	seq     uint64
 	entries map[string]retryEntry
+}
+
+// putLocked stores entry under id and bounds t.entries to maxRetryTrackerEntries
+// so long-lived operations sharing a metricsState cannot grow unboundedly.
+// Completed entries (lastErr == "") are evicted before in-flight failures.
+func (t *retryTracker) putLocked(id string, entry retryEntry) {
+	if t.entries == nil {
+		t.entries = make(map[string]retryEntry)
+	}
+	t.seq++
+	entry.seq = t.seq
+	t.entries[id] = entry
+	t.hasEntries.Store(true)
+	if len(t.entries) <= maxRetryTrackerEntries {
+		return
+	}
+	var victim string
+	var victimCompleted bool
+	var victimSeq uint64
+	for k, e := range t.entries {
+		if k == id {
+			continue
+		}
+		completed := e.lastErr == ""
+		if victim == "" ||
+			(completed && !victimCompleted) ||
+			(completed == victimCompleted && e.seq < victimSeq) {
+			victim = k
+			victimCompleted = completed
+			victimSeq = e.seq
+		}
+	}
+	if victim != "" {
+		delete(t.entries, victim)
+	}
 }
 
 // observe records the outcome of an attempt and returns the error.type of the
@@ -105,6 +145,9 @@ func (t *retryTracker) observe(info retryInfo, errorType string) (reason string)
 		if info.isRetry() {
 			return "UNKNOWN"
 		}
+		return ""
+	}
+	if !info.isRetry() && errorType == "OK" && !t.hasEntries.Load() {
 		return ""
 	}
 	t.mu.Lock()
@@ -133,12 +176,12 @@ func (t *retryTracker) observe(info retryInfo, errorType string) (reason string)
 	}
 	if entry.lastAttempt <= 1 && entry.lastErr == "" {
 		delete(t.entries, info.invocationID)
+		if len(t.entries) == 0 {
+			t.hasEntries.Store(false)
+		}
 		return reason
 	}
-	if t.entries == nil {
-		t.entries = make(map[string]retryEntry)
-	}
-	t.entries[info.invocationID] = entry
+	t.putLocked(info.invocationID, entry)
 	return reason
 }
 
@@ -151,15 +194,12 @@ func (t *retryTracker) recordFailure(info retryInfo, errorType string) {
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.entries == nil {
-		t.entries = make(map[string]retryEntry)
-	}
 	entry := t.entries[info.invocationID]
 	if info.attempt > entry.lastAttempt {
 		entry.lastAttempt = info.attempt
 	}
 	entry.lastErr = errorType
-	t.entries[info.invocationID] = entry
+	t.putLocked(info.invocationID, entry)
 }
 
 // recordRetry records gcp.storage.client.retries for an attempt that retried
