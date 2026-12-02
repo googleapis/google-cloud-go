@@ -71,16 +71,14 @@ func traceAttributesFromContext(ctx context.Context) ([]attribute.KeyValue, bool
 }
 
 const (
-	defaultTracerName     = "cloud.google.com/go/storage"
-	gcpClientArtifact     = "cloud.google.com/go/storage"
-	gcpClientService      = "storage"
-	storageURIAttrKey     = "gcp.storage.uri"
-	uploadChunkSpanName   = "Storage.UploadChunk"
-	uploadChunkNumberAttr = "gcp.storage.upload.chunk.number"
-	payloadOffsetAttr     = "gcp.storage.payload.offset"
-	payloadSizeBytesAttr  = "gcp.storage.payload.size_bytes"
-	// retryAttemptNumberAttr is the attempt number of a transport attempt
-	// span, matching the gccl-attempt-count value sent with the attempt.
+	defaultTracerName      = "cloud.google.com/go/storage"
+	gcpClientArtifact      = "cloud.google.com/go/storage"
+	gcpClientService       = "storage"
+	storageURIAttrKey      = "gcp.storage.uri"
+	uploadChunkSpanName    = "Storage.UploadChunk"
+	uploadChunkNumberAttr  = "gcp.storage.upload.chunk.number"
+	payloadOffsetAttr      = "gcp.storage.payload.offset"
+	payloadSizeBytesAttr   = "gcp.storage.payload.size_bytes"
 	retryAttemptNumberAttr = "gcp.client.retry.attempt_number"
 )
 
@@ -138,12 +136,8 @@ func startSpanWithObject(ctx context.Context, client *Client, bucket, object, na
 	return startSpan(ctx, name, opts...)
 }
 
-// contextWithBucketMetadata returns ctx carrying cache, bucket and isBucket,
-// which endSpan uses to evict the bucket on a not-found error, and the
-// gcp.resource.destination.id and gcp.resource.destination.location
-// attributes of bucket, which startSpan and the transport attempt spans
-// record. A bucket missing from cache gets placeholder metadata while its
-// metadata is fetched in the background.
+// contextWithBucketMetadata attaches bucket destination attributes and cache
+// eviction keys to ctx, using a placeholder while fetching cold metadata.
 func contextWithBucketMetadata(ctx context.Context, cache *bucketMetadataCache, bucket string, isBucket bool) context.Context {
 	if cache == nil || bucket == "" {
 		return ctx
@@ -170,9 +164,7 @@ func contextWithBucketMetadata(ctx context.Context, cache *bucketMetadataCache, 
 	return contextWithTraceAttributes(ctx, attrs)
 }
 
-// contextWithListObjectsCache returns ctx carrying cache, from which
-// startObjectsListCallSpan resolves the bucket's destination attributes for
-// each page of Bucket.Objects.
+// contextWithListObjectsCache attaches cache to ctx for Bucket.Objects page spans.
 func contextWithListObjectsCache(ctx context.Context, cache *bucketMetadataCache) context.Context {
 	if !isOTelTracingDevEnabled() || cache == nil {
 		return ctx
@@ -180,13 +172,8 @@ func contextWithListObjectsCache(ctx context.Context, cache *bucketMetadataCache
 	return context.WithValue(ctx, cacheContextKey, cache)
 }
 
-// startObjectsListCallSpan starts the span of one page of Bucket.Objects.
-// Bucket.Objects has no operation span, so gcp.storage.uri and, when ctx
-// carries the bucket metadata cache, the bucket's destination attributes are
-// recorded on each per-page span. The cache is read for every page, so pages
-// listed after the background metadata fetch completes carry the resolved
-// metadata instead of the placeholder. As for other bucket operations, a
-// not-found error on a page evicts the bucket from the cache.
+// startObjectsListCallSpan starts a per-page Bucket.Objects span with URI and
+// bucket destination attributes (Bucket.Objects has no parent operation span).
 func startObjectsListCallSpan(ctx context.Context, bucket, name string, opts ...trace.SpanStartOption) (context.Context, trace.Span) {
 	if !isOTelTracingDevEnabled() {
 		return startSpan(ctx, name, opts...)
@@ -374,27 +361,15 @@ func recordRetryBackoff(ctx context.Context, start time.Time) {
 // is about to make.
 type retryAttemptKey struct{}
 
-// retryAttempt describes an attempt made by run. It is read by
-// attemptStatsHandler for gRPC attempt spans and by trackingTransport for HTTP
-// attempt spans.
+// retryAttempt describes an attempt made by run for gRPC and HTTP attempt spans.
 type retryAttempt struct {
-	// number is the attempt number, matching the gccl-attempt-count value sent
-	// to the service. It restarts at 1 when run is given withProgressReset.
-	// attemptStatsHandler (gRPC) and trackingTransport (HTTP) record it as
-	// gcp.client.retry.attempt_number.
-	number int
-	// parentCtx is the context passed to run, whose active span is the
-	// operation span.
+	// number is the attempt number, matching gccl-attempt-count (restarts at 1 on progress reset).
+	number    int
 	parentCtx context.Context
-	// parent is the span context of the span in run's ctx, usually the
-	// operation span. It lets attemptStatsHandler tell the transport's
-	// attempt span apart from it.
-	parent trace.SpanContext
+	parent    trace.SpanContext // Active span in run's ctx, used to distinguish attempt spans.
 }
 
-// withRetryAttempt returns ctx annotated with the given attempt number so that
-// attemptStatsHandler (gRPC) and trackingTransport (HTTP) can record it on the
-// transport attempt span.
+// withRetryAttempt attaches the attempt number for gRPC and HTTP attempt spans.
 func withRetryAttempt(ctx context.Context, attempt int) context.Context {
 	if !isOTelTracingDevEnabled() {
 		return ctx
@@ -406,10 +381,8 @@ func withRetryAttempt(ctx context.Context, attempt int) context.Context {
 	})
 }
 
-// attemptStatsHandler records gcp.client.retry.attempt_number, the bucket's
-// destination attributes, and the payload offset and size on the transport's
-// gRPC attempt span, and Storage.UploadChunk spans for resumable
-// BidiWriteObject streams.
+// attemptStatsHandler records attempt numbers, destination/payload attributes,
+// and Storage.UploadChunk spans on gRPC streams.
 type attemptStatsHandler struct{}
 
 // payloadAttempt tracks the object bytes sent or received on one gRPC stream.
@@ -426,10 +399,7 @@ func isAttemptSpan(span trace.Span, parent trace.SpanContext) bool {
 	return span.IsRecording() && span.SpanContext().SpanID() != parent.SpanID()
 }
 
-// setAttemptSpanAttributes sets gcp.client.retry.attempt_number, when
-// attempt is positive, and the bucket's gcp.resource.destination.id and
-// gcp.resource.destination.location attributes, when ctx carries them, on the
-// transport attempt span.
+// setAttemptSpanAttributes records retry attempt (> 0) and bucket destination attributes on span.
 func setAttemptSpanAttributes(ctx context.Context, span trace.Span, attempt int) {
 	if attempt > 0 {
 		span.SetAttributes(attribute.Int(retryAttemptNumberAttr, attempt))
@@ -940,20 +910,8 @@ func httpAttemptSpan(ctx context.Context, resp *http.Response) (trace.Span, bool
 	return span, true
 }
 
-// recordHTTPAttemptAttributes sets the bucket's destination attributes, when
-// ctx carries them, and gcp.client.retry.attempt_number on the otelhttp attempt
-// span of resp. ctx is the context of req as sent to the transport; its span
-// is the parent of the attempt span.
-//
-// The attempt number of a request made by run comes from run. Uploads are
-// retried by the googleapi media uploader instead, so their attempt number is
-// read from the gccl-attempt-count token that the uploader sends in the
-// X-Goog-Api-Client header. A resumable session request sent without retries
-// carries no such token and stays unnumbered.
-//
-// An attempt that fails without a response is not tagged, because otelhttp
-// has already ended its span. Tagging it would need a hook in otelhttp that
-// runs when the attempt span starts.
+// recordHTTPAttemptAttributes tags resp's otelhttp span with destination and attempt
+// attributes (using gccl-attempt-count for uploads; nil-resp failures stay untagged).
 func recordHTTPAttemptAttributes(ctx context.Context, req *http.Request, resp *http.Response) {
 	span, ok := httpAttemptSpan(ctx, resp)
 	if !ok {
@@ -965,17 +923,12 @@ func recordHTTPAttemptAttributes(ctx context.Context, req *http.Request, resp *h
 	} else {
 		number = attemptCountFromHeader(req.Header)
 	}
-	// A zero attempt number, for a request with no known attempt, is not
-	// recorded.
 	setAttemptSpanAttributes(ctx, span, number)
 }
 
-// attemptCountTokenPrefix prefixes the attempt number in the
-// X-Goog-Api-Client header.
 const attemptCountTokenPrefix = "gccl-attempt-count/"
 
-// attemptCountFromHeader returns the attempt number in the gccl-attempt-count
-// token of the X-Goog-Api-Client header of h, or 0 if there is no valid one.
+// attemptCountFromHeader parses a positive gccl-attempt-count/<n> token from h, or returns 0.
 func attemptCountFromHeader(h http.Header) int {
 	for _, v := range h.Values("X-Goog-Api-Client") {
 		for tok := range strings.FieldsSeq(v) {
