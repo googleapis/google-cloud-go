@@ -164,8 +164,9 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 	}
 
 	spec := &storagepb.WriteObjectSpec{
-		Resource:   params.attrs.toProtoObject(params.bucket),
-		Appendable: proto.Bool(params.append),
+		Resource:      params.attrs.toProtoObject(params.bucket),
+		PredefinedAcl: params.attrs.PredefinedACL,
+		Appendable:    proto.Bool(params.append),
 	}
 	// WriteObject doesn't support the generation condition, so use default.
 	if err := applyCondsProto("WriteObject", defaultGen, params.conds, spec); err != nil {
@@ -1999,7 +2000,8 @@ func (s *gRPCAppendTakeoverBidiWriteBufferSender) connect(ctx context.Context, c
 	firstSend := true
 	if !s.takeoverReported {
 		if err := s.send(stream, nil, 0, false, false, true); err != nil {
-			s.streamErr = err
+			err = drainStreamSendEOF(stream, err, &storagepb.BidiWriteObjectResponse{})
+			s.streamErr = s.maybeHandleRedirectionError(err)
 			close(cs.completions)
 			return
 		}

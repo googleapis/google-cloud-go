@@ -108,9 +108,10 @@ func maxRPCRetryCount(cfg *bigtablepb.ClientConfiguration) int {
 // seq is the manager's monotonically-increasing configuration sequence
 // number (m.configSeq) at the moment of the fire. It is bumped each time
 // the polled configuration genuinely changes and on the validity-window
-// fallback to default. addListener and poll() both serialize their fires
-// through m.mu, so a listener observes seq values in strictly increasing
-// order and no explicit listener-side guard is required.
+// fallback to default. pollingLoop is the sole caller of poll(), and
+// addListener / notifyListeners serialize all fires through m.notifyMu
+// (without holding m.mu across callbacks), so a listener observes seq values
+// in strictly increasing order by construction.
 //
 // newConfig is a fresh proto.Clone of the manager's currentConfig, safe
 // for the listener to store or mutate without racing subsequent polls.
@@ -142,10 +143,21 @@ type ClientConfigurationManager struct {
 	// returned before Close() returns, but not that listeners haven't already
 	// fired in the interim — closed closes that window.
 	closed atomic.Bool
-	// pollsWG tracks in-flight poll() invocations spawned by Start() and
-	// pollingLoop(). Close() waits on it so callers can rely on no listener
-	// callbacks firing after Close() returns.
+	// pollsWG tracks the pollingLoop() goroutine spawned by Start(). Close()
+	// waits on it so callers can rely on no poll() or listener callbacks
+	// firing after Close() returns.
 	pollsWG sync.WaitGroup
+
+	// notifyMu serializes listener delivery across addListener and
+	// notifyListeners so callbacks never interleave or observe out-of-order
+	// configSeq values (pollingLoop is the sole caller of poll(), so polls
+	// themselves never overlap). It is held while invoking listener callbacks;
+	// callbacks must not synchronously re-enter manager methods that acquire
+	// notifyMu (e.g. addListener / Add*Listener / poll) or they will deadlock.
+	// Unregister thunks and read-only methods (Snapshot, getConfig) only
+	// acquire mu and remain safe to call from callbacks.
+	// Lock order: notifyMu -> mu.
+	notifyMu sync.Mutex
 
 	mu sync.RWMutex
 	// currentConfig is the manager's authoritative view of the client config.
@@ -228,16 +240,11 @@ func (m *ClientConfigurationManager) Start(ctx context.Context) {
 	btopt.Debugf(m.logger, "bigtable: starting client configuration manager for instance %q, app profile %q", m.instanceName, m.appProfileID)
 	m.ctx, m.cancel = context.WithCancel(ctx)
 
-	// Eager initial poll, scoped to m.ctx so Close()'s cancel reaches it too.
+	// Run the eager initial poll sequentially at the start of pollingLoop
+	// (pre-registered on pollsWG before returning so Close() immediately
+	// waits for it) so pollingLoop is the sole caller of poll() and the
+	// initial poll can never race a periodic poll.
 	m.pollsWG.Add(1)
-	go func() {
-		defer m.pollsWG.Done()
-		pollCtx, cancel := context.WithTimeout(m.ctx, pollDeadline)
-		defer cancel()
-		m.poll(pollCtx)
-	}()
-
-	// Start background polling
 	go m.pollingLoop()
 }
 
@@ -326,32 +333,36 @@ func (m *ClientConfigurationManager) Snapshot() ConfigSnapshot {
 
 // addListener adds a listener for configuration changes.
 //
-// The registration-time fire happens under m.mu, so it is serialized
-// with poll()'s fan-out: poll() cannot snapshot the listener map (and
-// therefore cannot fire this listener with a newer seq) while we are
-// delivering the initial (cfg, seq) here. That guarantees the listener
-// observes seq values in strictly increasing order without any per-
-// listener wrapping.
+// The registration-time fire happens under m.notifyMu (with m.mu already
+// released), serializing it with poll()'s fan-out in notifyListeners so a
+// concurrent poll cannot interleave or deliver a newer seq before the initial
+// (cfg, seq) delivery completes.
 //
-// As a consequence, the listener callback runs under m.mu. Listeners
-// must not call back into the manager (e.g. getConfig, or any other
-// method that takes m.mu) from within the callback or they will
-// deadlock. The wrappers AddSessionPoolListener / AddSessionDiversionListener
-// and their downstream consumers stay self-contained, so the invariant
-// holds today.
+// Reentrancy hazard: because listener callbacks execute while m.notifyMu is
+// held (and Go's sync.Mutex is not reentrant), callbacks must NOT synchronously
+// call addListener / Add*Listener (or any other method that acquires
+// m.notifyMu) on this manager or they will deadlock. Unregistering and
+// read-only methods (e.g. Snapshot, getConfig) only acquire m.mu and are safe.
+// The wrappers AddSessionPoolListener, AddChannelPoolConfigListener, and
+// AddSessionDiversionListener and their downstream consumers stay
+// self-contained and never re-enter the manager, so this invariant holds.
 func (m *ClientConfigurationManager) addListener(listener configListener) func() {
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	m.notifyMu.Lock()
+	defer m.notifyMu.Unlock()
 
+	m.mu.Lock()
 	id := m.nextListenerID
 	m.nextListenerID++
 	if m.listeners == nil {
 		m.listeners = make(map[int]configListener)
 	}
 	m.listeners[id] = listener
+	cfgClone := proto.Clone(m.currentConfig).(*bigtablepb.ClientConfiguration)
+	seq := m.configSeq
+	m.mu.Unlock()
 
 	btopt.Debugf(m.logger, "bigtable: adding configuration listener (id: %d)", id)
-	listener(proto.Clone(m.currentConfig).(*bigtablepb.ClientConfiguration), m.configSeq)
+	listener(cfgClone, seq)
 
 	return func() {
 		m.mu.Lock()
@@ -375,7 +386,6 @@ func (m *ClientConfigurationManager) addListener(listener configListener) func()
 // not just the size bounds the old Go-struct wrapper happened to copy.
 func (m *ClientConfigurationManager) AddSessionPoolListener(listener func(*bigtablepb.SessionClientConfiguration_SessionPoolConfiguration)) func() {
 	var (
-		diffMu  sync.Mutex
 		hasPrev bool
 		prev    *bigtablepb.SessionClientConfiguration_SessionPoolConfiguration
 	)
@@ -384,14 +394,11 @@ func (m *ClientConfigurationManager) AddSessionPoolListener(listener func(*bigta
 		if sp == nil {
 			sp = defaultClientConfig.GetSessionConfiguration().GetSessionPoolConfiguration()
 		}
-		diffMu.Lock()
 		if hasPrev && proto.Equal(prev, sp) {
-			diffMu.Unlock()
 			return
 		}
 		hasPrev = true
 		prev = sp
-		diffMu.Unlock()
 		listener(sp)
 	})
 }
@@ -406,37 +413,27 @@ func (m *ClientConfigurationManager) AddSessionPoolListener(listener func(*bigta
 // Sibling of AddSessionPoolListener. Same shape: proto diff filters
 // no-op updates so a listener that only cares about the channel-pool
 // tuple doesn't get spurious wakes from unrelated SessionConfiguration
-// edits, and a monotonic sequence guard drops any out-of-order poll
-// deliveries.
+// edits. Monotonic ordering is guaranteed by sequential pollingLoop +
+// notifyMu serialization.
 //
 // nil ChannelConfiguration on the wire falls back to a clone of the
 // default from defaultClientConfig — matches the SessionPool listener's
 // behavior and mirrors the sizer bootstrap in NewSessionPoolImpl.
 func (m *ClientConfigurationManager) AddChannelPoolConfigListener(listener func(*bigtablepb.SessionClientConfiguration_ChannelPoolConfiguration)) func() {
 	var (
-		diffMu  sync.Mutex
 		hasPrev bool
-		lastSeq int64
 		prev    *bigtablepb.SessionClientConfiguration_ChannelPoolConfiguration
 	)
-	return m.addListener(func(cfg *bigtablepb.ClientConfiguration, seq int64) {
+	return m.addListener(func(cfg *bigtablepb.ClientConfiguration, _ int64) {
 		cp := cfg.GetSessionConfiguration().GetChannelConfiguration()
 		if cp == nil {
 			cp = proto.Clone(defaultClientConfig.GetSessionConfiguration().GetChannelConfiguration()).(*bigtablepb.SessionClientConfiguration_ChannelPoolConfiguration)
 		}
-		diffMu.Lock()
-		if hasPrev && seq < lastSeq {
-			diffMu.Unlock()
-			return
-		}
-		lastSeq = seq
 		if hasPrev && proto.Equal(prev, cp) {
-			diffMu.Unlock()
 			return
 		}
 		hasPrev = true
 		prev = cp
-		diffMu.Unlock()
 		listener(cp)
 	})
 }
@@ -458,9 +455,7 @@ func (m *ClientConfigurationManager) AddChannelPoolConfigListener(listener func(
 // until the control plane responds.
 func (m *ClientConfigurationManager) AddSessionDiversionListener(listener func(*bigtablepb.SessionClientConfiguration)) func() {
 	var (
-		diffMu    sync.Mutex
 		hasPrev   bool
-		lastSeq   int64
 		prevLoads map[string]float64
 	)
 	return m.addListener(func(cfg *bigtablepb.ClientConfiguration, seq int64) {
@@ -469,19 +464,11 @@ func (m *ClientConfigurationManager) AddSessionDiversionListener(listener func(*
 		}
 		sc := cfg.GetSessionConfiguration()
 		loads := resolveScopeSessionLoads(sc)
-		diffMu.Lock()
-		if hasPrev && seq < lastSeq {
-			diffMu.Unlock()
-			return
-		}
-		lastSeq = seq
 		if hasPrev && maps.Equal(prevLoads, loads) {
-			diffMu.Unlock()
 			return
 		}
 		hasPrev = true
 		prevLoads = loads
-		diffMu.Unlock()
 		listener(sc)
 	})
 }
@@ -497,9 +484,17 @@ func isSessionLoadZero(sc *bigtablepb.SessionClientConfiguration) bool {
 	return true
 }
 
-// pollingLoop continuously polls the Bigtable control plane at the configured interval.
-// It enforces a minimum interval (minPollingInterval) to protect the control plane from DDoSes.
+// pollingLoop runs the eager initial poll sequentially, then continuously polls
+// the Bigtable control plane at the configured interval. It is the sole caller
+// of poll() and enforces a minimum interval (minPollingInterval) to protect
+// the control plane from DDoSes.
 func (m *ClientConfigurationManager) pollingLoop() {
+	defer m.pollsWG.Done()
+
+	pollCtx, cancel := context.WithTimeout(m.ctx, pollDeadline)
+	m.poll(pollCtx)
+	cancel()
+
 	for {
 		m.mu.RLock()
 		cfg := m.currentConfig
@@ -516,13 +511,9 @@ func (m *ClientConfigurationManager) pollingLoop() {
 		case <-m.ctx.Done():
 			return
 		case <-time.After(interval):
-			// Track each poll with pollsWG so Close() can wait for in-flight
-			// polls (and their listener callbacks) to finish before returning.
-			m.pollsWG.Add(1)
 			pollCtx, pollCancel := context.WithTimeout(m.ctx, pollDeadline)
 			m.poll(pollCtx)
 			pollCancel()
-			m.pollsWG.Done()
 		}
 	}
 }
@@ -615,10 +606,8 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 
 		// Suppress listener fires after Close() has begun teardown — the
 		// SessionPools they target may already be Close'd.
-		if listeners != nil && !m.isClosed() {
-			for _, l := range listeners {
-				l(proto.Clone(cfgToNotify).(*bigtablepb.ClientConfiguration), seq)
-			}
+		if listeners != nil {
+			m.notifyListeners(listeners, cfgToNotify, seq)
 		}
 		return
 	}
@@ -690,12 +679,32 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 	cfgToNotify := m.currentConfig
 	m.mu.Unlock()
 
-	// Suppress listener fires after Close() has begun teardown — the
-	// SessionPools they target may already be Close'd.
+	m.notifyListeners(listeners, cfgToNotify, seq)
+}
+
+// notifyListeners fans out (cfg, seq) to listeners under m.notifyMu.
+//
+// Because pollingLoop is the sole caller of poll() (making polls sequential)
+// and m.notifyMu serializes addListener() with notifyListeners() (while m.mu
+// is NOT held), callbacks cannot interleave and listeners observe strictly
+// monotonic configSeq values without needing sequence checks.
+//
+// Reentrancy hazard: because m.notifyMu is held while invoking each listener,
+// callbacks must NOT synchronously call addListener / Add*Listener (or any
+// other method acquiring m.notifyMu) on this manager or they will deadlock.
+// Unregister thunks and read-only methods (Snapshot, getConfig) only acquire
+// m.mu and are safe. All registered listeners and their downstream consumers
+// stay self-contained and do not call back into ClientConfigurationManager.
+func (m *ClientConfigurationManager) notifyListeners(listeners []configListener, cfg *bigtablepb.ClientConfiguration, seq int64) {
+	if m.isClosed() {
+		return
+	}
+	m.notifyMu.Lock()
+	defer m.notifyMu.Unlock()
 	if m.isClosed() {
 		return
 	}
 	for _, l := range listeners {
-		l(proto.Clone(cfgToNotify).(*bigtablepb.ClientConfiguration), seq)
+		l(proto.Clone(cfg).(*bigtablepb.ClientConfiguration), seq)
 	}
 }

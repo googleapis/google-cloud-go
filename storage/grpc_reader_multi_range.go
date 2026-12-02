@@ -785,7 +785,11 @@ func (m *multiRangeDownloaderManager) openAndInitializeSession(ctx context.Conte
 	if !waitForResult {
 		session, err := newBidiReadStreamSession(ctx, id, m.sessionResps, m.client, m.settings, m.params, spec)
 		if err != nil {
-			return nil, mrdSessionResult{err: err}
+			res := mrdSessionResult{err: err}
+			if redirectErr, ok := isRedirectError(err); ok {
+				res.redirect = redirectErr
+			}
+			return nil, res
 		}
 		return session, mrdSessionResult{}
 	}
@@ -832,6 +836,11 @@ func (m *multiRangeDownloaderManager) openAndInitializeSession(ctx context.Conte
 	})
 	if err != nil {
 		result.err = err
+		if result.redirect == nil {
+			if redirectErr, ok := isRedirectError(err); ok {
+				result.redirect = redirectErr
+			}
+		}
 	}
 	return session, result
 }
@@ -950,10 +959,20 @@ func (m *multiRangeDownloaderManager) handleAddStreamCmd(ctx context.Context, cm
 		return
 	}
 	m.streams[cmd.id] = cmd.stream
-	if cmd.spec != nil {
-		m.readSpec = cmd.spec
-	}
+	m.updateReadSpec(cmd.spec)
 	m.streamCreating = false
+}
+
+// updateReadSpec replaces m.readSpec with spec, if non-nil.
+func (m *multiRangeDownloaderManager) updateReadSpec(spec *storagepb.BidiReadObjectSpec) {
+	if spec == nil {
+		return
+	}
+	// Keep the pinned generation if spec was copied before it was pinned.
+	if spec.Generation == 0 && m.readSpec.GetGeneration() != 0 {
+		spec.Generation = m.readSpec.GetGeneration()
+	}
+	m.readSpec = spec
 }
 
 func (m *multiRangeDownloaderManager) handleReconnectStreamCmd(ctx context.Context, cmd *reconnectStreamCmd) {
@@ -988,9 +1007,7 @@ func (m *multiRangeDownloaderManager) handleReconnectStreamCmd(ctx context.Conte
 	}
 
 	stream.session = cmd.session
-	if cmd.spec != nil {
-		m.readSpec = cmd.spec
-	}
+	m.updateReadSpec(cmd.spec)
 
 	var rangesToResend []*storagepb.ReadRange
 	for _, req := range stream.pendingRanges {
@@ -1051,6 +1068,11 @@ func (m *multiRangeDownloaderManager) processSessionResult(result mrdSessionResu
 		} else {
 			m.readSpec.ReadHandle.Handle = handle
 		}
+	}
+	// Pin the generation so that reconnects and new streams read the same
+	// object version.
+	if m.readSpec.Generation == 0 {
+		m.readSpec.Generation = resp.GetMetadata().GetGeneration()
 	}
 	m.attrsOnce.Do(func() {
 		defer close(m.attrsReady)
@@ -1296,6 +1318,8 @@ func newBidiReadStreamSession(ctx context.Context, id int, respC chan<- mrdSessi
 	}
 
 	if err := s.stream.Send(initialReq); err != nil {
+		var databufs mem.BufferSlice
+		err = formatObjectErr(drainStreamSendEOF(s.stream, err, &databufs))
 		s.stream.CloseSend()
 		cancel()
 		return nil, err
@@ -1410,6 +1434,10 @@ func (s *bidiReadStreamSession) receiveLoop() {
 				return
 			}
 
+			// Format here so that every path that reads this error sees
+			// ErrObjectNotExist. The gRPC status is kept, so retry checks
+			// still work.
+			err = formatObjectErr(err)
 			redirectErr, isRedirect := isRedirectError(err)
 			result := mrdSessionResult{
 				err:     err,
