@@ -453,11 +453,18 @@ func (c *grpcCredentialsProvider) getClientUniverseDomain() string {
 }
 
 func (c *grpcCredentialsProvider) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
+	validatedUD := false
+	if credentialsUniverseDomain, ok := internal.StaticUniverseDomain(c.creds); ok {
+		if err := transport.ValidateUniverseDomain(c.getClientUniverseDomain(), credentialsUniverseDomain); err != nil {
+			return nil, err
+		}
+		validatedUD = true
+	}
 	token, err := c.creds.Token(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if token.MetadataString("auth.google.tokenSource") != "compute-metadata" {
+	if !validatedUD && token.MetadataString("auth.google.tokenSource") != "compute-metadata" {
 		credentialsUniverseDomain, err := c.creds.UniverseDomain(ctx)
 		if err != nil {
 			return nil, err

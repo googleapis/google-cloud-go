@@ -183,6 +183,23 @@ func (p StaticProperty) GetProperty(context.Context) (string, error) {
 	return string(p), nil
 }
 
+var staticUniverseDomainFunc func(any) (string, bool)
+
+// RegisterStaticUniverseDomain registers a lookup function used by
+// StaticUniverseDomain. Intended for use only by package auth.
+func RegisterStaticUniverseDomain(fn func(any) (string, bool)) {
+	staticUniverseDomainFunc = fn
+}
+
+// StaticUniverseDomain returns the universe domain configured on creds if it is
+// backed by a StaticProperty (requiring no network calls).
+func StaticUniverseDomain(creds any) (string, bool) {
+	if staticUniverseDomainFunc == nil {
+		return "", false
+	}
+	return staticUniverseDomainFunc(creds)
+}
+
 // ComputeUniverseDomainProvider fetches the credentials universe domain from
 // the google cloud metadata service.
 type ComputeUniverseDomainProvider struct {
