@@ -16,7 +16,9 @@ package internal
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -255,8 +257,12 @@ func (t *sessionTracer) recordClose(ctx context.Context, peerInfo *spb.PeerInfo,
 	}
 	transportType, afeLocation := peerInfoLabels(peerInfo)
 
+	// In Go gRPC, a graceful server-side stream close (e.g., after
+	// CloseSessionRequest in response to GOAWAY) returns io.EOF from Recv(),
+	// while status.Code(io.EOF) maps to codes.Unknown. Treat io.EOF as "OK"
+	// to match Java gRPC's Status.OK on clean stream close.
 	statusStr := "OK"
-	if streamErr != nil {
+	if streamErr != nil && !errors.Is(streamErr, io.EOF) {
 		statusStr = status.Code(streamErr).String()
 	}
 
