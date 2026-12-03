@@ -361,15 +361,22 @@ func recordRetryBackoff(ctx context.Context, start time.Time) {
 // is about to make.
 type retryAttemptKey struct{}
 
-// retryAttempt describes an attempt made by run for gRPC and HTTP attempt spans.
+// retryAttempt describes an attempt made by run.
 type retryAttempt struct {
-	// number is the attempt number, matching gccl-attempt-count (restarts at 1 on progress reset).
-	number    int
+	// number is the attempt number, matching the gccl-attempt-count value sent
+	// to the service. It restarts at 1 when run is given withProgressReset.
+	number int
+	// parentCtx is the context passed to run, whose active span is the
+	// operation span.
 	parentCtx context.Context
-	parent    trace.SpanContext // Active span in run's ctx, used to distinguish attempt spans.
+	// parent is the span context of the span in run's ctx, usually the
+	// operation span. It lets attemptStatsHandler tell the transport's
+	// attempt span apart from it.
+	parent trace.SpanContext
 }
 
-// withRetryAttempt attaches the attempt number for gRPC and HTTP attempt spans.
+// withRetryAttempt returns ctx annotated with the given attempt number so that
+// transport handlers can record it on the attempt span.
 func withRetryAttempt(ctx context.Context, attempt int) context.Context {
 	if !isOTelTracingDevEnabled() {
 		return ctx
@@ -381,8 +388,9 @@ func withRetryAttempt(ctx context.Context, attempt int) context.Context {
 	})
 }
 
-// attemptStatsHandler records attempt numbers, destination/payload attributes,
-// and Storage.UploadChunk spans on gRPC streams.
+// attemptStatsHandler records gcp.client.retry.attempt_number, destination
+// attributes, and the payload offset and size on the transport's gRPC attempt
+// span, and Storage.UploadChunk spans for resumable BidiWriteObject streams.
 type attemptStatsHandler struct{}
 
 // payloadAttempt tracks the object bytes sent or received on one gRPC stream.
