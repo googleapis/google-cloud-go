@@ -271,7 +271,7 @@ type internalRoutersClient interface {
 //
 // The Routers API.
 //
-// This client uses Routers version 2026-09-01.
+// This client uses Routers version 2026-11-01.
 type RoutersClient struct {
 	// The internal transport-dependent client.
 	internalClient internalRoutersClient
@@ -613,7 +613,7 @@ func (c *routersRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

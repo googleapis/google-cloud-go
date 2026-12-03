@@ -263,8 +263,14 @@ type ExadbVmCluster struct {
 	// Output only. The identity connector details which will allow OCI to
 	// securely access the resources in the customer project.
 	IdentityConnector *IdentityConnector `protobuf:"bytes,12,opt,name=identity_connector,json=identityConnector,proto3" json:"identity_connector,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Optional. Input only. Immutable. If set to true, disables the automatic
+	// provisioning of the Workload Identity Connector during creation. If set to
+	// false or omitted, the Workload Identity Connector will be automatically
+	// provisioned by default. Note: Provisioning the Workload Identity Connector
+	// is a prerequisite for enabling Google Cloud CMEK.
+	IdentityConnectorDisabled bool `protobuf:"varint,13,opt,name=identity_connector_disabled,json=identityConnectorDisabled,proto3" json:"identity_connector_disabled,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *ExadbVmCluster) Reset() {
@@ -372,6 +378,13 @@ func (x *ExadbVmCluster) GetIdentityConnector() *IdentityConnector {
 		return x.IdentityConnector
 	}
 	return nil
+}
+
+func (x *ExadbVmCluster) GetIdentityConnectorDisabled() bool {
+	if x != nil {
+		return x.IdentityConnectorDisabled
+	}
+	return false
 }
 
 // The storage allocation for the exadbvmcluster, in gigabytes (GB).
@@ -648,7 +661,7 @@ var File_google_cloud_oracledatabase_v1_exadb_vm_cluster_proto protoreflect.File
 
 const file_google_cloud_oracledatabase_v1_exadb_vm_cluster_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/oracledatabase/v1/exadb_vm_cluster.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\"\xf8\a\n" +
+	"5google/cloud/oracledatabase/v1/exadb_vm_cluster.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\"\xc0\b\n" +
 	"\x0eExadbVmCluster\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12^\n" +
 	"\n" +
@@ -669,7 +682,8 @@ const file_google_cloud_oracledatabase_v1_exadb_vm_cluster_proto_rawDesc = "" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12+\n" +
 	"\x0eentitlement_id\x18\v \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12f\n" +
-	"\x12identity_connector\x18\f \x01(\v21.google.cloud.oracledatabase.v1.IdentityConnectorB\x04\xe2A\x01\x03R\x11identityConnector\x1a9\n" +
+	"\x12identity_connector\x18\f \x01(\v21.google.cloud.oracledatabase.v1.IdentityConnectorB\x04\xe2A\x01\x03R\x11identityConnector\x12F\n" +
+	"\x1bidentity_connector_disabled\x18\r \x01(\bB\x06\xe2A\x03\x01\x04\x05R\x19identityConnectorDisabled\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x9f\x01\xeaA\x9b\x01\n" +

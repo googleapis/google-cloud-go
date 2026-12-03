@@ -660,6 +660,52 @@
           "fullName": "google.cloud.dataform.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.dataform.v1.Client.CreateWorkspaceLongRunning",
+        "method": {
+          "fullName": "google.cloud.dataform.v1.Dataform.CreateWorkspaceLongRunning",
+          "service": {
+            "fullName": "google.cloud.dataform.v1.Dataform",
+            "shortName": "Dataform"
+          },
+          "shortName": "CreateWorkspaceLongRunning"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataformpb.CreateWorkspaceRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateWorkspaceLongRunningOperation",
+        "shortName": "CreateWorkspaceLongRunning"
+      },
+      "description": "CreateWorkspaceLongRunning creates a new Workspace in a given Repository asynchronously.",
+      "file": "Client/CreateWorkspaceLongRunning/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataform_v1_generated_Dataform_CreateWorkspaceLongRunning_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataform CreateWorkspaceLongRunning Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataform.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.dataform.v1.Client.DeleteFolder",
         "method": {
           "fullName": "google.cloud.dataform.v1.Dataform.DeleteFolder",

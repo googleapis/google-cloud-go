@@ -419,6 +419,13 @@ func (c *regionSslCertificatesRESTClient) FetchEncryptionKey(ctx context.Context
 	}
 	baseUrl.Path += fmt.Sprintf("/compute/v1/projects/%v/regions/%v/sslCertificates/encryptionKey", req.GetProject(), req.GetRegion())
 
+	params := url.Values{}
+	if req != nil && req.Name != nil {
+		params.Add("name", fmt.Sprintf("%v", req.GetName()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
 	// Build HTTP headers from client and context metadata.
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project", url.QueryEscape(req.GetProject()), "region", url.QueryEscape(req.GetRegion()))}
 

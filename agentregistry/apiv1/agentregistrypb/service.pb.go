@@ -93,7 +93,8 @@ func (Service_AgentSpec_Type) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_agentregistry_v1_service_proto_rawDescGZIP(), []int{0, 0, 0}
 }
 
-// The type of the MCP Server spec.
+// The type of the MCP Server spec. Additional values may be added in the
+// future.
 type Service_McpServerSpec_Type int32
 
 const (
@@ -147,7 +148,8 @@ func (Service_McpServerSpec_Type) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_agentregistry_v1_service_proto_rawDescGZIP(), []int{0, 1, 0}
 }
 
-// The type of the endpoint spec.
+// The type of the endpoint spec. Additional values may be added in the
+// future.
 type Service_EndpointSpec_Type int32
 
 const (
@@ -377,7 +379,7 @@ func (*Service_EndpointSpec_) isService_Spec() {}
 // The spec of the agent.
 type Service_AgentSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The type of the agent spec content.
+	// Required. Immutable. The type of the agent spec content.
 	Type Service_AgentSpec_Type `protobuf:"varint,1,opt,name=type,proto3,enum=google.cloud.agentregistry.v1.Service_AgentSpec_Type" json:"type,omitempty"`
 	// Optional. The content of the Agent spec in the JSON format.
 	// This payload is validated against the schema for the specified type.
@@ -434,7 +436,7 @@ func (x *Service_AgentSpec) GetContent() *structpb.Struct {
 // The spec of the MCP Server.
 type Service_McpServerSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The type of the MCP Server spec content.
+	// Required. Immutable. The type of the MCP Server spec content.
 	Type Service_McpServerSpec_Type `protobuf:"varint,1,opt,name=type,proto3,enum=google.cloud.agentregistry.v1.Service_McpServerSpec_Type" json:"type,omitempty"`
 	// Optional. The content of the MCP Server spec.
 	// This payload is validated against the schema for the specified type.
@@ -491,7 +493,7 @@ func (x *Service_McpServerSpec) GetContent() *structpb.Struct {
 // The spec of the endpoint.
 type Service_EndpointSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The type of the endpoint spec content.
+	// Required. Immutable. The type of the endpoint spec content.
 	Type Service_EndpointSpec_Type `protobuf:"varint,1,opt,name=type,proto3,enum=google.cloud.agentregistry.v1.Service_EndpointSpec_Type" json:"type,omitempty"`
 	// Optional. The content of the endpoint spec.
 	// Reserved for future use.
@@ -548,7 +550,7 @@ var File_google_cloud_agentregistry_v1_service_proto protoreflect.FileDescriptor
 
 const file_google_cloud_agentregistry_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"+google/cloud/agentregistry/v1/service.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/agentregistry/v1/properties.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\v\n" +
+	"+google/cloud/agentregistry/v1/service.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/agentregistry/v1/properties.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9d\v\n" +
 	"\aService\x12W\n" +
 	"\n" +
 	"agent_spec\x18\x05 \x01(\v20.google.cloud.agentregistry.v1.Service.AgentSpecB\x04\xe2A\x01\x01H\x00R\tagentSpec\x12d\n" +
@@ -565,23 +567,23 @@ const file_google_cloud_agentregistry_v1_service_proto_rawDesc = "" +
 	"\vcreate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12A\n" +
 	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
-	"updateTime\x1a\xd4\x01\n" +
-	"\tAgentSpec\x12O\n" +
-	"\x04type\x18\x01 \x01(\x0e25.google.cloud.agentregistry.v1.Service.AgentSpec.TypeB\x04\xe2A\x01\x02R\x04type\x127\n" +
+	"updateTime\x1a\xd5\x01\n" +
+	"\tAgentSpec\x12P\n" +
+	"\x04type\x18\x01 \x01(\x0e25.google.cloud.agentregistry.v1.Service.AgentSpec.TypeB\x05\xe2A\x02\x02\x05R\x04type\x127\n" +
 	"\acontent\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\acontent\"=\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aNO_SPEC\x10\x01\x12\x12\n" +
-	"\x0eA2A_AGENT_CARD\x10\x02\x1a\xd7\x01\n" +
-	"\rMcpServerSpec\x12S\n" +
-	"\x04type\x18\x01 \x01(\x0e29.google.cloud.agentregistry.v1.Service.McpServerSpec.TypeB\x04\xe2A\x01\x02R\x04type\x127\n" +
+	"\x0eA2A_AGENT_CARD\x10\x02\x1a\xd8\x01\n" +
+	"\rMcpServerSpec\x12T\n" +
+	"\x04type\x18\x01 \x01(\x0e29.google.cloud.agentregistry.v1.Service.McpServerSpec.TypeB\x05\xe2A\x02\x02\x05R\x04type\x127\n" +
 	"\acontent\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\acontent\"8\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aNO_SPEC\x10\x01\x12\r\n" +
-	"\tTOOL_SPEC\x10\x02\x1a\xc6\x01\n" +
-	"\fEndpointSpec\x12R\n" +
-	"\x04type\x18\x01 \x01(\x0e28.google.cloud.agentregistry.v1.Service.EndpointSpec.TypeB\x04\xe2A\x01\x02R\x04type\x127\n" +
+	"\tTOOL_SPEC\x10\x02\x1a\xc7\x01\n" +
+	"\fEndpointSpec\x12S\n" +
+	"\x04type\x18\x01 \x01(\x0e28.google.cloud.agentregistry.v1.Service.EndpointSpec.TypeB\x05\xe2A\x02\x02\x05R\x04type\x127\n" +
 	"\acontent\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\acontent\")\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\v\n" +

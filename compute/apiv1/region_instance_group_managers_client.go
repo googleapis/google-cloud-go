@@ -203,7 +203,7 @@ type internalRegionInstanceGroupManagersClient interface {
 //
 // The RegionInstanceGroupManagers API.
 //
-// This client uses RegionInstanceGroupManagers version 2026-09-01.
+// This client uses RegionInstanceGroupManagers version 2026-11-01.
 type RegionInstanceGroupManagersClient struct {
 	// The internal transport-dependent client.
 	internalClient internalRegionInstanceGroupManagersClient
@@ -713,7 +713,7 @@ func (c *regionInstanceGroupManagersRESTClient) setGoogleClientInfo(keyval ...st
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 
