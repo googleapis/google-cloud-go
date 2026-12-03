@@ -25,6 +25,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/big"
@@ -419,27 +420,37 @@ func TestParsePayload(t *testing.T) {
 func TestValidate_NullSegments(t *testing.T) {
 	enc := base64.RawURLEncoding.EncodeToString
 	header, claims := commonToken(t, jwt.HeaderAlgRSA256)
-	v, err := NewValidator(&ValidatorOptions{})
+	v, err := NewValidator(&ValidatorOptions{
+		Client: &http.Client{
+			Transport: RoundTripFn(func(req *http.Request) *http.Response {
+				t.Fatalf("unexpected HTTP request to %s", req.URL)
+				return nil
+			}),
+		},
+	})
 	if err != nil {
 		t.Fatalf("NewValidator() = %v", err)
 	}
 	tests := []struct {
-		name  string
-		token string
+		name    string
+		token   string
+		wantErr error
 	}{
 		{
-			name:  "null payload",
-			token: header + "." + enc([]byte("null")) + "." + enc([]byte("sig")),
+			name:    "null payload",
+			token:   header + "." + enc([]byte("null")) + "." + enc([]byte("sig")),
+			wantErr: errNullJWTPayload,
 		},
 		{
-			name:  "null header",
-			token: enc([]byte("null")) + "." + claims + "." + enc([]byte("sig")),
+			name:    "null header",
+			token:   enc([]byte("null")) + "." + claims + "." + enc([]byte("sig")),
+			wantErr: errNullJWTHeader,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := v.Validate(context.Background(), tt.token, testAudience); err == nil {
-				t.Fatalf("Validate(%q) = nil error, want error", tt.token)
+			if _, err := v.Validate(context.Background(), tt.token, testAudience); !errors.Is(err, tt.wantErr) {
+				t.Fatalf("Validate(%q) error = %v, want %v", tt.token, err, tt.wantErr)
 			}
 		})
 	}
