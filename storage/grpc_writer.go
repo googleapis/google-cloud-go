@@ -619,13 +619,102 @@ func (w *gRPCWriter) gatherFirstBuffer() error {
 	return errors.New("storage.Writer: unexpectedly closed w.writesChan")
 }
 
-func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
+// isIdleStreamClosedError reports whether err is the GCS idle-stream eviction
+// error (ABORTED: "Idle stream has been closed.").
+func isIdleStreamClosedError(err error) bool {
+	st, ok := status.FromError(err)
+	return ok && st.Code() == codes.Aborted && strings.Contains(st.Message(), "Idle stream has been closed")
+}
+
+// canReopenIdleAppendStream reports whether a closed append stream can be
+// reopened lazily on the next Write, Flush, or Close. When idle is true, clean
+// EOF, idle eviction, redirects, and default-retryable errors leave the writer
+// dormant until the next command. When idle is false (a command raced with
+// stream closure), only an explicit idle-eviction error triggers a reopen.
+func (w *gRPCWriter) canReopenIdleAppendStream(attemptCtx context.Context, err error, idle bool) bool {
+	if !w.append || attemptCtx.Err() != nil {
+		return false
+	}
+	if w.awaitingFirstAck || !w.streamSender.canResumeSession() {
+		return false
+	}
+	if !idle {
+		return isIdleStreamClosedError(err)
+	}
+	// Only check flushOutstanding (not bufUnsentIdx > bufFlushedIdx) because
+	// non-flush quantums in a partially filled buffer receive no server ack
+	// while the writer waits on the caller.
+	if w.currentCommand != nil || w.flushOutstanding() || len(w.buf)-w.bufUnsentIdx >= w.writeQuantum {
+		return false
+	}
+	if err == nil || isIdleStreamClosedError(err) || errors.Is(err, bidiWriteObjectRedirectionError{}) {
+		return true
+	}
+	var retry *retryConfig
+	if w.settings != nil {
+		retry = w.settings.retry
+	}
+	if retry == nil {
+		return ShouldRetry(err)
+	}
+	if retry.policy == RetryNever || retry.shouldRetry != nil {
+		return false
+	}
+	return ShouldRetry(err)
+}
+
+func (w *gRPCWriter) resetIdleBudget() {
+	w.budget.attempts = 0
+	w.budget.stop()
+	w.lastErr = nil
+}
+
+// waitForNextCommand parks a dormant appendable writer until the caller sends
+// another Write, Flush, or Close, or the writer context ends.
+func (w *gRPCWriter) waitForNextCommand(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case cmd, ok := <-w.writesChan:
+		if !ok {
+			return errors.New("storage.Writer: unexpectedly closed w.writesChan")
+		}
+		w.currentCommand = cmd
+		return nil
+	}
+}
+
+func (w *gRPCWriter) writeLoop(ctx context.Context) error {
+	reopenedForCmd := false
+	for {
+		reopen, err := w.runWriteStream(ctx, !reopenedForCmd)
+		if !reopen {
+			return err
+		}
+		if w.currentCommand == nil {
+			reopenedForCmd = false
+			if err := w.waitForNextCommand(ctx); err != nil {
+				return err
+			}
+			continue
+		}
+		reopenedForCmd = true
+	}
+}
+
+func (w *gRPCWriter) runWriteStream(ctx context.Context, allowRacedReopen bool) (_ bool, retErr error) {
+	if closeErr, ok := w.currentCommand.(*gRPCWriterCommandClose); ok && closeErr.err != nil {
+		return false, closeErr.err
+	}
 	w.budget.attempts++
 	if w.isActive() {
 		w.budget.start()
 		// Give up if we have been retrying the same chunk for too long.
 		if w.budget.expired() {
-			return &chunkRetryDeadlineError{deadline: w.budget.deadline, attempts: w.budget.attempts, err: w.lastErr}
+			return false, &chunkRetryDeadlineError{deadline: w.budget.deadline, attempts: w.budget.attempts, err: w.lastErr}
 		}
 	} else {
 		w.budget.stop()
@@ -647,6 +736,17 @@ func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
 			retErr = cause
 		}
 	}()
+
+	maybeReopenRaced := func(err error) (bool, error) {
+		if allowRacedReopen && w.canReopenIdleAppendStream(attemptCtx, err, false) {
+			w.resetIdleBudget()
+			return true, nil
+		}
+		if ctx.Err() != nil && isIdleStreamClosedError(err) {
+			return false, ctx.Err()
+		}
+		return false, err
+	}
 
 	// Oneshot uploads are excluded: there is no upload session, so a commit
 	// abandoned by a stall-cancelled attempt could still land after the retry.
@@ -691,7 +791,7 @@ Loop:
 		select {
 		case c, ok := <-completions:
 			if !ok {
-				return w.streamSender.err()
+				return false, w.streamSender.err()
 			}
 			w.handleCompletion(c)
 		default:
@@ -717,7 +817,7 @@ Loop:
 	sentOffset, ok := w.sendBufferToTarget(chcs, w.buf, w.bufBaseOffset, cap(w.buf),
 		w.handleCompletion)
 	if !ok {
-		return w.streamSender.err()
+		return maybeReopenRaced(w.streamSender.err())
 	}
 	w.bufUnsentIdx = int(sentOffset - w.bufBaseOffset)
 	// We may have observed a completion that is after all of w.buf if we also
@@ -727,6 +827,7 @@ Loop:
 		w.bufUnsentIdx = 0
 	}
 
+	dormant := false
 	err := func() error {
 		for {
 			if w.currentCommand != nil {
@@ -734,6 +835,8 @@ Loop:
 					return err
 				}
 				w.currentCommand = nil
+				// Re-arm raced reopen once a command succeeds on this stream.
+				allowRacedReopen = true
 				// Stop the stopwatch if we are completely idle and waiting for the user's next Write() call.
 				if !w.isActive() {
 					w.budget.stop()
@@ -745,7 +848,16 @@ Loop:
 			select {
 			case c, ok := <-completions:
 				if !ok {
-					return w.streamSender.err()
+					err := w.streamSender.err()
+					if w.canReopenIdleAppendStream(attemptCtx, err, true) {
+						w.resetIdleBudget()
+						dormant = true
+						return nil
+					}
+					if ctx.Err() != nil && (err == nil || isIdleStreamClosedError(err)) {
+						return ctx.Err()
+					}
+					return err
 				}
 				w.handleCompletion(c)
 			case cmd, ok := <-w.writesChan:
@@ -757,13 +869,16 @@ Loop:
 			}
 		}
 	}()
+	if dormant {
+		return true, nil
+	}
 	if err == nil {
 		err = errors.New("storage.Writer: unexpected nil error from write loop")
 	}
 	var closeErr *gRPCWriterCommandClose
 	if !errors.As(err, &closeErr) {
 		// Not a shutdown.
-		return err
+		return maybeReopenRaced(err)
 	}
 
 	finalOffset := int64(-1)
@@ -782,7 +897,7 @@ Loop:
 		}
 		finalOffset = req.offset + int64(len(req.buf))
 		if !chcs.deliverRequestUnlessCompleted(req, w.handleCompletion) {
-			return w.streamSender.err()
+			return maybeReopenRaced(w.streamSender.err())
 		}
 		w.maxSentOffset = max(w.maxSentOffset, finalOffset)
 	} else {
@@ -801,9 +916,9 @@ Loop:
 		}
 	}
 	if closeErr.err == nil {
-		return w.streamSender.err()
+		return maybeReopenRaced(w.streamSender.err())
 	}
-	return closeErr.err
+	return false, closeErr.err
 }
 
 type writeStallWatchdog struct {
