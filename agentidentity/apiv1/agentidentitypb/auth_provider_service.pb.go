@@ -25,6 +25,7 @@ import (
 	sync "sync"
 	unsafe "unsafe"
 
+	iampb "cloud.google.com/go/iam/apiv1/iampb"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -247,7 +248,10 @@ type AuthProvider struct {
 	// `principal://` format of the agent(s) that will use this AuthProvider.
 	// Example:
 	// `principal://agents.global.org-${ORG_ID}.system.id.goog/resources/aiplatform/projects/{PROJECT_ID}/locations/{LOCATIONS}/reasoningEngines/{ID}`
-	WorkloadIds   []string `protobuf:"bytes,12,rep,name=workload_ids,json=workloadIds,proto3" json:"workload_ids,omitempty"`
+	WorkloadIds []string `protobuf:"bytes,12,rep,name=workload_ids,json=workloadIds,proto3" json:"workload_ids,omitempty"`
+	// Output only. The IAM principal identifiers for this auth provider's
+	// resource identity, used to represent this resource in IAM policies.
+	PolicyMember  *iampb.ResourcePolicyMember `protobuf:"bytes,13,opt,name=policy_member,json=policyMember,proto3" json:"policy_member,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -366,6 +370,13 @@ func (x *AuthProvider) GetWorkloadIds() []string {
 	return nil
 }
 
+func (x *AuthProvider) GetPolicyMember() *iampb.ResourcePolicyMember {
+	if x != nil {
+		return x.PolicyMember
+	}
+	return nil
+}
+
 // Message describing ThreeLeggedOAuth object.
 type ThreeLeggedOAuth struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -388,8 +399,12 @@ type ThreeLeggedOAuth struct {
 	// Optional. The default continue URI for 3LO flow and it will be used when no
 	// continue URI is provided in the RetrieveCredentials request.
 	DefaultContinueUri string `protobuf:"bytes,7,opt,name=default_continue_uri,json=defaultContinueUri,proto3" json:"default_continue_uri,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Optional. Secret Manager secret version for the client secret.
+	// This field is mutually exclusive with `client_secret`. If both are
+	// provided, the request will fail.
+	ClientSecretSecretVersion string `protobuf:"bytes,8,opt,name=client_secret_secret_version,json=clientSecretSecretVersion,proto3" json:"client_secret_secret_version,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *ThreeLeggedOAuth) Reset() {
@@ -471,6 +486,13 @@ func (x *ThreeLeggedOAuth) GetDefaultContinueUri() string {
 	return ""
 }
 
+func (x *ThreeLeggedOAuth) GetClientSecretSecretVersion() string {
+	if x != nil {
+		return x.ClientSecretSecretVersion
+	}
+	return ""
+}
+
 // Message describing TwoLeggedOAuth object.
 type TwoLeggedOAuth struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -479,9 +501,13 @@ type TwoLeggedOAuth struct {
 	// Optional. The client ID of the OAuth client.
 	ClientId string `protobuf:"bytes,2,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	// Optional. The token endpoint of the OAuth client.
-	TokenUrl      string `protobuf:"bytes,3,opt,name=token_url,json=tokenUrl,proto3" json:"token_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TokenUrl string `protobuf:"bytes,3,opt,name=token_url,json=tokenUrl,proto3" json:"token_url,omitempty"`
+	// Optional. Secret Manager secret version for the client secret.
+	// This field is mutually exclusive with `client_secret`. If both are
+	// provided, the request will fail.
+	ClientSecretSecretVersion string `protobuf:"bytes,4,opt,name=client_secret_secret_version,json=clientSecretSecretVersion,proto3" json:"client_secret_secret_version,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *TwoLeggedOAuth) Reset() {
@@ -535,13 +561,24 @@ func (x *TwoLeggedOAuth) GetTokenUrl() string {
 	return ""
 }
 
+func (x *TwoLeggedOAuth) GetClientSecretSecretVersion() string {
+	if x != nil {
+		return x.ClientSecretSecretVersion
+	}
+	return ""
+}
+
 // Message describing ApiKeyParams object.
 type ApiKeyParams struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Input only. The API key for this auth_provider.
-	ApiKey        string `protobuf:"bytes,1,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ApiKey string `protobuf:"bytes,1,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	// Optional. Secret Manager secret version for the API key.
+	// This field is mutually exclusive with `api_key`. If both are provided,
+	// the request will fail.
+	ApiKeySecretVersion string `protobuf:"bytes,2,opt,name=api_key_secret_version,json=apiKeySecretVersion,proto3" json:"api_key_secret_version,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ApiKeyParams) Reset() {
@@ -577,6 +614,13 @@ func (*ApiKeyParams) Descriptor() ([]byte, []int) {
 func (x *ApiKeyParams) GetApiKey() string {
 	if x != nil {
 		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *ApiKeyParams) GetApiKeySecretVersion() string {
+	if x != nil {
+		return x.ApiKeySecretVersion
 	}
 	return ""
 }
@@ -2447,7 +2491,7 @@ var File_google_cloud_agentidentity_v1_auth_provider_service_proto protoreflect.
 
 const file_google_cloud_agentidentity_v1_auth_provider_service_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/agentidentity/v1/auth_provider_service.proto\x12\x1dgoogle.cloud.agentidentity.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8b\v\n" +
+	"9google/cloud/agentidentity/v1/auth_provider_service.proto\x12\x1dgoogle.cloud.agentidentity.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a*google/iam/v1/resource_policy_member.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdb\v\n" +
 	"\fAuthProvider\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -2464,7 +2508,8 @@ const file_google_cloud_agentidentity_v1_auth_provider_service_proto_rawDesc = "
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"expireTime\x12M\n" +
 	"\x05state\x18\v \x01(\x0e21.google.cloud.agentidentity.v1.AuthProvider.StateB\x04\xe2A\x01\x03R\x05state\x12(\n" +
-	"\fworkload_ids\x18\f \x03(\tB\x05\xe2A\x02\x01\x04R\vworkloadIds\x1a\x93\x03\n" +
+	"\fworkload_ids\x18\f \x03(\tB\x05\xe2A\x02\x01\x04R\vworkloadIds\x12N\n" +
+	"\rpolicy_member\x18\r \x01(\v2#.google.iam.v1.ResourcePolicyMemberB\x04\xe2A\x01\x03R\fpolicyMember\x1a\x93\x03\n" +
 	"\x16AuthProviderTypeParams\x12_\n" +
 	"\x12three_legged_oauth\x18\x01 \x01(\v2/.google.cloud.agentidentity.v1.ThreeLeggedOAuthH\x00R\x10threeLeggedOauth\x12Y\n" +
 	"\x10two_legged_oauth\x18\x02 \x01(\v2-.google.cloud.agentidentity.v1.TwoLeggedOAuthH\x00R\x0etwoLeggedOauth\x12F\n" +
@@ -2478,7 +2523,7 @@ const file_google_cloud_agentidentity_v1_auth_provider_service_proto_rawDesc = "
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aENABLED\x10\x01\x12\f\n" +
 	"\bDISABLED\x10\x02:\x93\x01\xeaA\x8f\x01\n" +
-	")agentidentity.googleapis.com/AuthProvider\x12Eprojects/{project}/locations/{location}/authProviders/{auth_provider}*\rauthProviders2\fauthProvider\"\xbf\x02\n" +
+	")agentidentity.googleapis.com/AuthProvider\x12Eprojects/{project}/locations/{location}/authProviders/{auth_provider}*\rauthProviders2\fauthProvider\"\xb5\x03\n" +
 	"\x10ThreeLeggedOAuth\x12*\n" +
 	"\rclient_secret\x18\x01 \x01(\tB\x05\xe2A\x02\x01\x04R\fclientSecret\x12!\n" +
 	"\tclient_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\bclientId\x12'\n" +
@@ -2487,13 +2532,19 @@ const file_google_cloud_agentidentity_v1_auth_provider_service_proto_rawDesc = "
 	"\ttoken_url\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\btokenUrl\x12%\n" +
 	"\venable_pkce\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\n" +
 	"enablePkce\x126\n" +
-	"\x14default_continue_uri\x18\a \x01(\tB\x04\xe2A\x01\x01R\x12defaultContinueUri\"\x82\x01\n" +
+	"\x14default_continue_uri\x18\a \x01(\tB\x04\xe2A\x01\x01R\x12defaultContinueUri\x12t\n" +
+	"\x1cclient_secret_secret_version\x18\b \x01(\tB3\xe2A\x01\x01\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x19clientSecretSecretVersion\"\xf8\x01\n" +
 	"\x0eTwoLeggedOAuth\x12*\n" +
 	"\rclient_secret\x18\x01 \x01(\tB\x05\xe2A\x02\x01\x04R\fclientSecret\x12!\n" +
 	"\tclient_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\bclientId\x12!\n" +
-	"\ttoken_url\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\btokenUrl\".\n" +
+	"\ttoken_url\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\btokenUrl\x12t\n" +
+	"\x1cclient_secret_secret_version\x18\x04 \x01(\tB3\xe2A\x01\x01\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x19clientSecretSecretVersion\"\x98\x01\n" +
 	"\fApiKeyParams\x12\x1e\n" +
-	"\aapi_key\x18\x01 \x01(\tB\x05\xe2A\x02\x01\x04R\x06apiKey\"$\n" +
+	"\aapi_key\x18\x01 \x01(\tB\x05\xe2A\x02\x01\x04R\x06apiKey\x12h\n" +
+	"\x16api_key_secret_version\x18\x02 \x01(\tB3\xe2A\x01\x01\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x13apiKeySecretVersion\"$\n" +
 	"\"GeminiEnterpriseAuthProviderParams\"\x96\x02\n" +
 	"\x18ListAuthProvidersRequest\x12J\n" +
 	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\x12)agentidentity.googleapis.com/AuthProviderR\x06parent\x12!\n" +
@@ -2656,7 +2707,8 @@ const file_google_cloud_agentidentity_v1_auth_provider_service_proto_rawDesc = "
 	"\x10GetAccessSummary\x126.google.cloud.agentidentity.v1.GetAccessSummaryRequest\x1a,.google.cloud.agentidentity.v1.AccessSummary\"B\xdaA\x04name\x82\xd3\xe4\x93\x025\x123/v1/{name=projects/*/locations/*/accessSummaries/*}\x12\xed\x01\n" +
 	"\x13RevokeAuthorization\x129.google.cloud.agentidentity.v1.RevokeAuthorizationRequest\x1a:.google.cloud.agentidentity.v1.RevokeAuthorizationResponse\"_\xdaA\fname,user_id\x82\xd3\xe4\x93\x02J:\x01*\"E/v1/{name=projects/*/locations/*/authProviders/*}:revokeAuthorization\x12\xc7\x01\n" +
 	"\x12EnableAuthProvider\x128.google.cloud.agentidentity.v1.EnableAuthProviderRequest\x1a+.google.cloud.agentidentity.v1.AuthProvider\"J\xdaA\x04name\x82\xd3\xe4\x93\x02=:\x01*\"8/v1/{name=projects/*/locations/*/authProviders/*}:enable\x12\xca\x01\n" +
-	"\x13DisableAuthProvider\x129.google.cloud.agentidentity.v1.DisableAuthProviderRequest\x1a+.google.cloud.agentidentity.v1.AuthProvider\"K\xdaA\x04name\x82\xd3\xe4\x93\x02>:\x01*\"9/v1/{name=projects/*/locations/*/authProviders/*}:disable\x1aP\xcaA\x1cagentidentity.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\x88\x01\n" +
+	"\x13DisableAuthProvider\x129.google.cloud.agentidentity.v1.DisableAuthProviderRequest\x1a+.google.cloud.agentidentity.v1.AuthProvider\"K\xdaA\x04name\x82\xd3\xe4\x93\x02>:\x01*\"9/v1/{name=projects/*/locations/*/authProviders/*}:disable\x1aP\xcaA\x1cagentidentity.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xcb\x02\xeaA\xbf\x01\n" +
+	"*secretmanager.googleapis.com/SecretVersion\x12=projects/{project}/secrets/{secret}/versions/{secret_version}\x12Rprojects/{project}/locations/{location}/secrets/{secret}/versions/{secret_version}\n" +
 	"!com.google.cloud.agentidentity.v1B\x18AuthProviderServiceProtoP\x01ZGcloud.google.com/go/agentidentity/apiv1/agentidentitypb;agentidentitypbb\x06proto3"
 
 var (
@@ -2707,11 +2759,12 @@ var file_google_cloud_agentidentity_v1_auth_provider_service_proto_goTypes = []a
 	(*RevokeAuthorizationRequest)(nil),          // 30: google.cloud.agentidentity.v1.RevokeAuthorizationRequest
 	(*RevokeAuthorizationResponse)(nil),         // 31: google.cloud.agentidentity.v1.RevokeAuthorizationResponse
 	(*AuthProvider_AuthProviderTypeParams)(nil), // 32: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams
-	nil,                           // 33: google.cloud.agentidentity.v1.AuthProvider.LabelsEntry
-	nil,                           // 34: google.cloud.agentidentity.v1.AccessSummary.LabelsEntry
-	(*timestamppb.Timestamp)(nil), // 35: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil), // 36: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),         // 37: google.protobuf.Empty
+	nil,                                // 33: google.cloud.agentidentity.v1.AuthProvider.LabelsEntry
+	nil,                                // 34: google.cloud.agentidentity.v1.AccessSummary.LabelsEntry
+	(*timestamppb.Timestamp)(nil),      // 35: google.protobuf.Timestamp
+	(*iampb.ResourcePolicyMember)(nil), // 36: google.iam.v1.ResourcePolicyMember
+	(*fieldmaskpb.FieldMask)(nil),      // 37: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),              // 38: google.protobuf.Empty
 }
 var file_google_cloud_agentidentity_v1_auth_provider_service_proto_depIdxs = []int32{
 	35, // 0: google.cloud.agentidentity.v1.AuthProvider.create_time:type_name -> google.protobuf.Timestamp
@@ -2720,61 +2773,62 @@ var file_google_cloud_agentidentity_v1_auth_provider_service_proto_depIdxs = []i
 	32, // 3: google.cloud.agentidentity.v1.AuthProvider.auth_provider_type_params:type_name -> google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams
 	35, // 4: google.cloud.agentidentity.v1.AuthProvider.expire_time:type_name -> google.protobuf.Timestamp
 	1,  // 5: google.cloud.agentidentity.v1.AuthProvider.state:type_name -> google.cloud.agentidentity.v1.AuthProvider.State
-	3,  // 6: google.cloud.agentidentity.v1.ListAuthProvidersResponse.auth_providers:type_name -> google.cloud.agentidentity.v1.AuthProvider
-	3,  // 7: google.cloud.agentidentity.v1.CreateAuthProviderRequest.auth_provider:type_name -> google.cloud.agentidentity.v1.AuthProvider
-	36, // 8: google.cloud.agentidentity.v1.UpdateAuthProviderRequest.update_mask:type_name -> google.protobuf.FieldMask
-	3,  // 9: google.cloud.agentidentity.v1.UpdateAuthProviderRequest.auth_provider:type_name -> google.cloud.agentidentity.v1.AuthProvider
-	35, // 10: google.cloud.agentidentity.v1.Authorization.create_time:type_name -> google.protobuf.Timestamp
-	35, // 11: google.cloud.agentidentity.v1.Authorization.update_time:type_name -> google.protobuf.Timestamp
-	2,  // 12: google.cloud.agentidentity.v1.Authorization.state:type_name -> google.cloud.agentidentity.v1.Authorization.State
-	17, // 13: google.cloud.agentidentity.v1.ListAuthorizationsResponse.authorizations:type_name -> google.cloud.agentidentity.v1.Authorization
-	35, // 14: google.cloud.agentidentity.v1.AccessSummary.first_access_time:type_name -> google.protobuf.Timestamp
-	35, // 15: google.cloud.agentidentity.v1.AccessSummary.last_access_time:type_name -> google.protobuf.Timestamp
-	34, // 16: google.cloud.agentidentity.v1.AccessSummary.labels:type_name -> google.cloud.agentidentity.v1.AccessSummary.LabelsEntry
-	35, // 17: google.cloud.agentidentity.v1.AccessSummary.purge_time:type_name -> google.protobuf.Timestamp
-	0,  // 18: google.cloud.agentidentity.v1.AccessSummary.auth_provider_type:type_name -> google.cloud.agentidentity.v1.AuthProviderType
-	22, // 19: google.cloud.agentidentity.v1.ListAccessSummariesResponse.access_summaries:type_name -> google.cloud.agentidentity.v1.AccessSummary
-	4,  // 20: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams.three_legged_oauth:type_name -> google.cloud.agentidentity.v1.ThreeLeggedOAuth
-	5,  // 21: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams.two_legged_oauth:type_name -> google.cloud.agentidentity.v1.TwoLeggedOAuth
-	6,  // 22: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams.api_key:type_name -> google.cloud.agentidentity.v1.ApiKeyParams
-	7,  // 23: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams.ge_auth_provider:type_name -> google.cloud.agentidentity.v1.GeminiEnterpriseAuthProviderParams
-	8,  // 24: google.cloud.agentidentity.v1.AuthProviderService.ListAuthProviders:input_type -> google.cloud.agentidentity.v1.ListAuthProvidersRequest
-	10, // 25: google.cloud.agentidentity.v1.AuthProviderService.GetAuthProvider:input_type -> google.cloud.agentidentity.v1.GetAuthProviderRequest
-	11, // 26: google.cloud.agentidentity.v1.AuthProviderService.CreateAuthProvider:input_type -> google.cloud.agentidentity.v1.CreateAuthProviderRequest
-	12, // 27: google.cloud.agentidentity.v1.AuthProviderService.UpdateAuthProvider:input_type -> google.cloud.agentidentity.v1.UpdateAuthProviderRequest
-	13, // 28: google.cloud.agentidentity.v1.AuthProviderService.DeleteAuthProvider:input_type -> google.cloud.agentidentity.v1.DeleteAuthProviderRequest
-	14, // 29: google.cloud.agentidentity.v1.AuthProviderService.UndeleteAuthProvider:input_type -> google.cloud.agentidentity.v1.UndeleteAuthProviderRequest
-	26, // 30: google.cloud.agentidentity.v1.AuthProviderService.QueryAuthProviders:input_type -> google.cloud.agentidentity.v1.QueryAuthProvidersRequest
-	28, // 31: google.cloud.agentidentity.v1.AuthProviderService.QueryWorkloads:input_type -> google.cloud.agentidentity.v1.QueryWorkloadsRequest
-	18, // 32: google.cloud.agentidentity.v1.AuthProviderService.ListAuthorizations:input_type -> google.cloud.agentidentity.v1.ListAuthorizationsRequest
-	20, // 33: google.cloud.agentidentity.v1.AuthProviderService.GetAuthorization:input_type -> google.cloud.agentidentity.v1.GetAuthorizationRequest
-	21, // 34: google.cloud.agentidentity.v1.AuthProviderService.DeleteAuthorization:input_type -> google.cloud.agentidentity.v1.DeleteAuthorizationRequest
-	23, // 35: google.cloud.agentidentity.v1.AuthProviderService.ListAccessSummaries:input_type -> google.cloud.agentidentity.v1.ListAccessSummariesRequest
-	25, // 36: google.cloud.agentidentity.v1.AuthProviderService.GetAccessSummary:input_type -> google.cloud.agentidentity.v1.GetAccessSummaryRequest
-	30, // 37: google.cloud.agentidentity.v1.AuthProviderService.RevokeAuthorization:input_type -> google.cloud.agentidentity.v1.RevokeAuthorizationRequest
-	15, // 38: google.cloud.agentidentity.v1.AuthProviderService.EnableAuthProvider:input_type -> google.cloud.agentidentity.v1.EnableAuthProviderRequest
-	16, // 39: google.cloud.agentidentity.v1.AuthProviderService.DisableAuthProvider:input_type -> google.cloud.agentidentity.v1.DisableAuthProviderRequest
-	9,  // 40: google.cloud.agentidentity.v1.AuthProviderService.ListAuthProviders:output_type -> google.cloud.agentidentity.v1.ListAuthProvidersResponse
-	3,  // 41: google.cloud.agentidentity.v1.AuthProviderService.GetAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
-	3,  // 42: google.cloud.agentidentity.v1.AuthProviderService.CreateAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
-	3,  // 43: google.cloud.agentidentity.v1.AuthProviderService.UpdateAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
-	37, // 44: google.cloud.agentidentity.v1.AuthProviderService.DeleteAuthProvider:output_type -> google.protobuf.Empty
-	3,  // 45: google.cloud.agentidentity.v1.AuthProviderService.UndeleteAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
-	27, // 46: google.cloud.agentidentity.v1.AuthProviderService.QueryAuthProviders:output_type -> google.cloud.agentidentity.v1.QueryAuthProvidersResponse
-	29, // 47: google.cloud.agentidentity.v1.AuthProviderService.QueryWorkloads:output_type -> google.cloud.agentidentity.v1.QueryWorkloadsResponse
-	19, // 48: google.cloud.agentidentity.v1.AuthProviderService.ListAuthorizations:output_type -> google.cloud.agentidentity.v1.ListAuthorizationsResponse
-	17, // 49: google.cloud.agentidentity.v1.AuthProviderService.GetAuthorization:output_type -> google.cloud.agentidentity.v1.Authorization
-	37, // 50: google.cloud.agentidentity.v1.AuthProviderService.DeleteAuthorization:output_type -> google.protobuf.Empty
-	24, // 51: google.cloud.agentidentity.v1.AuthProviderService.ListAccessSummaries:output_type -> google.cloud.agentidentity.v1.ListAccessSummariesResponse
-	22, // 52: google.cloud.agentidentity.v1.AuthProviderService.GetAccessSummary:output_type -> google.cloud.agentidentity.v1.AccessSummary
-	31, // 53: google.cloud.agentidentity.v1.AuthProviderService.RevokeAuthorization:output_type -> google.cloud.agentidentity.v1.RevokeAuthorizationResponse
-	3,  // 54: google.cloud.agentidentity.v1.AuthProviderService.EnableAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
-	3,  // 55: google.cloud.agentidentity.v1.AuthProviderService.DisableAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
-	40, // [40:56] is the sub-list for method output_type
-	24, // [24:40] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	36, // 6: google.cloud.agentidentity.v1.AuthProvider.policy_member:type_name -> google.iam.v1.ResourcePolicyMember
+	3,  // 7: google.cloud.agentidentity.v1.ListAuthProvidersResponse.auth_providers:type_name -> google.cloud.agentidentity.v1.AuthProvider
+	3,  // 8: google.cloud.agentidentity.v1.CreateAuthProviderRequest.auth_provider:type_name -> google.cloud.agentidentity.v1.AuthProvider
+	37, // 9: google.cloud.agentidentity.v1.UpdateAuthProviderRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 10: google.cloud.agentidentity.v1.UpdateAuthProviderRequest.auth_provider:type_name -> google.cloud.agentidentity.v1.AuthProvider
+	35, // 11: google.cloud.agentidentity.v1.Authorization.create_time:type_name -> google.protobuf.Timestamp
+	35, // 12: google.cloud.agentidentity.v1.Authorization.update_time:type_name -> google.protobuf.Timestamp
+	2,  // 13: google.cloud.agentidentity.v1.Authorization.state:type_name -> google.cloud.agentidentity.v1.Authorization.State
+	17, // 14: google.cloud.agentidentity.v1.ListAuthorizationsResponse.authorizations:type_name -> google.cloud.agentidentity.v1.Authorization
+	35, // 15: google.cloud.agentidentity.v1.AccessSummary.first_access_time:type_name -> google.protobuf.Timestamp
+	35, // 16: google.cloud.agentidentity.v1.AccessSummary.last_access_time:type_name -> google.protobuf.Timestamp
+	34, // 17: google.cloud.agentidentity.v1.AccessSummary.labels:type_name -> google.cloud.agentidentity.v1.AccessSummary.LabelsEntry
+	35, // 18: google.cloud.agentidentity.v1.AccessSummary.purge_time:type_name -> google.protobuf.Timestamp
+	0,  // 19: google.cloud.agentidentity.v1.AccessSummary.auth_provider_type:type_name -> google.cloud.agentidentity.v1.AuthProviderType
+	22, // 20: google.cloud.agentidentity.v1.ListAccessSummariesResponse.access_summaries:type_name -> google.cloud.agentidentity.v1.AccessSummary
+	4,  // 21: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams.three_legged_oauth:type_name -> google.cloud.agentidentity.v1.ThreeLeggedOAuth
+	5,  // 22: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams.two_legged_oauth:type_name -> google.cloud.agentidentity.v1.TwoLeggedOAuth
+	6,  // 23: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams.api_key:type_name -> google.cloud.agentidentity.v1.ApiKeyParams
+	7,  // 24: google.cloud.agentidentity.v1.AuthProvider.AuthProviderTypeParams.ge_auth_provider:type_name -> google.cloud.agentidentity.v1.GeminiEnterpriseAuthProviderParams
+	8,  // 25: google.cloud.agentidentity.v1.AuthProviderService.ListAuthProviders:input_type -> google.cloud.agentidentity.v1.ListAuthProvidersRequest
+	10, // 26: google.cloud.agentidentity.v1.AuthProviderService.GetAuthProvider:input_type -> google.cloud.agentidentity.v1.GetAuthProviderRequest
+	11, // 27: google.cloud.agentidentity.v1.AuthProviderService.CreateAuthProvider:input_type -> google.cloud.agentidentity.v1.CreateAuthProviderRequest
+	12, // 28: google.cloud.agentidentity.v1.AuthProviderService.UpdateAuthProvider:input_type -> google.cloud.agentidentity.v1.UpdateAuthProviderRequest
+	13, // 29: google.cloud.agentidentity.v1.AuthProviderService.DeleteAuthProvider:input_type -> google.cloud.agentidentity.v1.DeleteAuthProviderRequest
+	14, // 30: google.cloud.agentidentity.v1.AuthProviderService.UndeleteAuthProvider:input_type -> google.cloud.agentidentity.v1.UndeleteAuthProviderRequest
+	26, // 31: google.cloud.agentidentity.v1.AuthProviderService.QueryAuthProviders:input_type -> google.cloud.agentidentity.v1.QueryAuthProvidersRequest
+	28, // 32: google.cloud.agentidentity.v1.AuthProviderService.QueryWorkloads:input_type -> google.cloud.agentidentity.v1.QueryWorkloadsRequest
+	18, // 33: google.cloud.agentidentity.v1.AuthProviderService.ListAuthorizations:input_type -> google.cloud.agentidentity.v1.ListAuthorizationsRequest
+	20, // 34: google.cloud.agentidentity.v1.AuthProviderService.GetAuthorization:input_type -> google.cloud.agentidentity.v1.GetAuthorizationRequest
+	21, // 35: google.cloud.agentidentity.v1.AuthProviderService.DeleteAuthorization:input_type -> google.cloud.agentidentity.v1.DeleteAuthorizationRequest
+	23, // 36: google.cloud.agentidentity.v1.AuthProviderService.ListAccessSummaries:input_type -> google.cloud.agentidentity.v1.ListAccessSummariesRequest
+	25, // 37: google.cloud.agentidentity.v1.AuthProviderService.GetAccessSummary:input_type -> google.cloud.agentidentity.v1.GetAccessSummaryRequest
+	30, // 38: google.cloud.agentidentity.v1.AuthProviderService.RevokeAuthorization:input_type -> google.cloud.agentidentity.v1.RevokeAuthorizationRequest
+	15, // 39: google.cloud.agentidentity.v1.AuthProviderService.EnableAuthProvider:input_type -> google.cloud.agentidentity.v1.EnableAuthProviderRequest
+	16, // 40: google.cloud.agentidentity.v1.AuthProviderService.DisableAuthProvider:input_type -> google.cloud.agentidentity.v1.DisableAuthProviderRequest
+	9,  // 41: google.cloud.agentidentity.v1.AuthProviderService.ListAuthProviders:output_type -> google.cloud.agentidentity.v1.ListAuthProvidersResponse
+	3,  // 42: google.cloud.agentidentity.v1.AuthProviderService.GetAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
+	3,  // 43: google.cloud.agentidentity.v1.AuthProviderService.CreateAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
+	3,  // 44: google.cloud.agentidentity.v1.AuthProviderService.UpdateAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
+	38, // 45: google.cloud.agentidentity.v1.AuthProviderService.DeleteAuthProvider:output_type -> google.protobuf.Empty
+	3,  // 46: google.cloud.agentidentity.v1.AuthProviderService.UndeleteAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
+	27, // 47: google.cloud.agentidentity.v1.AuthProviderService.QueryAuthProviders:output_type -> google.cloud.agentidentity.v1.QueryAuthProvidersResponse
+	29, // 48: google.cloud.agentidentity.v1.AuthProviderService.QueryWorkloads:output_type -> google.cloud.agentidentity.v1.QueryWorkloadsResponse
+	19, // 49: google.cloud.agentidentity.v1.AuthProviderService.ListAuthorizations:output_type -> google.cloud.agentidentity.v1.ListAuthorizationsResponse
+	17, // 50: google.cloud.agentidentity.v1.AuthProviderService.GetAuthorization:output_type -> google.cloud.agentidentity.v1.Authorization
+	38, // 51: google.cloud.agentidentity.v1.AuthProviderService.DeleteAuthorization:output_type -> google.protobuf.Empty
+	24, // 52: google.cloud.agentidentity.v1.AuthProviderService.ListAccessSummaries:output_type -> google.cloud.agentidentity.v1.ListAccessSummariesResponse
+	22, // 53: google.cloud.agentidentity.v1.AuthProviderService.GetAccessSummary:output_type -> google.cloud.agentidentity.v1.AccessSummary
+	31, // 54: google.cloud.agentidentity.v1.AuthProviderService.RevokeAuthorization:output_type -> google.cloud.agentidentity.v1.RevokeAuthorizationResponse
+	3,  // 55: google.cloud.agentidentity.v1.AuthProviderService.EnableAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
+	3,  // 56: google.cloud.agentidentity.v1.AuthProviderService.DisableAuthProvider:output_type -> google.cloud.agentidentity.v1.AuthProvider
+	41, // [41:57] is the sub-list for method output_type
+	25, // [25:41] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_agentidentity_v1_auth_provider_service_proto_init() }

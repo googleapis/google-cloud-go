@@ -88,7 +88,7 @@
         "resultType": "*auditmanagerpb.AuditSchedule",
         "shortName": "CreateAuditSchedule"
       },
-      "description": "CreateAuditSchedule creates a new audit schedule in a given project and location.",
+      "description": "CreateAuditSchedule creates a new audit schedule in a given location for an organization,\nfolder, or project.",
       "file": "Client/CreateAuditSchedule/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -593,7 +593,7 @@
         "resultType": "AuditScheduleIterator",
         "shortName": "ListAuditSchedules"
       },
-      "description": "ListAuditSchedules lists audit schedules in a given project and location.",
+      "description": "ListAuditSchedules lists audit schedules in a given location for an organization, folder, or\nproject.",
       "file": "Client/ListAuditSchedules/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",

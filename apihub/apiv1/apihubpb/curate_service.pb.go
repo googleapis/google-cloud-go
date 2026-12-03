@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -929,13 +929,13 @@ const file_google_cloud_apihub_v1_curate_service_proto_rawDesc = "" +
 	"%ApplicationIntegrationEndpointDetails\x12\x16\n" +
 	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03uri\x12#\n" +
 	"\n" +
-	"trigger_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\ttriggerId2\xc4\a\n" +
+	"trigger_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\ttriggerId2\xa7\b\n" +
 	"\fApiHubCurate\x12\xc0\x01\n" +
 	"\x0eCreateCuration\x12-.google.cloud.apihub.v1.CreateCurationRequest\x1a .google.cloud.apihub.v1.Curation\"]\xdaA\x1bparent,curation,curation_id\x82\xd3\xe4\x93\x029:\bcuration\"-/v1/{parent=projects/*/locations/*}/curations\x12\x99\x01\n" +
 	"\vGetCuration\x12*.google.cloud.apihub.v1.GetCurationRequest\x1a .google.cloud.apihub.v1.Curation\"<\xdaA\x04name\x82\xd3\xe4\x93\x02/\x12-/v1/{name=projects/*/locations/*/curations/*}\x12\xac\x01\n" +
 	"\rListCurations\x12,.google.cloud.apihub.v1.ListCurationsRequest\x1a-.google.cloud.apihub.v1.ListCurationsResponse\">\xdaA\x06parent\x82\xd3\xe4\x93\x02/\x12-/v1/{parent=projects/*/locations/*}/curations\x12\xc2\x01\n" +
 	"\x0eUpdateCuration\x12-.google.cloud.apihub.v1.UpdateCurationRequest\x1a .google.cloud.apihub.v1.Curation\"_\xdaA\x14curation,update_mask\x82\xd3\xe4\x93\x02B:\bcuration26/v1/{curation.name=projects/*/locations/*/curations/*}\x12\x95\x01\n" +
-	"\x0eDeleteCuration\x12-.google.cloud.apihub.v1.DeleteCurationRequest\x1a\x16.google.protobuf.Empty\"<\xdaA\x04name\x82\xd3\xe4\x93\x02/*-/v1/{name=projects/*/locations/*/curations/*}\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xb4\x01\n" +
+	"\x0eDeleteCuration\x12-.google.cloud.apihub.v1.DeleteCurationRequest\x1a\x16.google.protobuf.Empty\"<\xdaA\x04name\x82\xd3\xe4\x93\x02/*-/v1/{name=projects/*/locations/*/curations/*}\x1a\xab\x01\xcaA\x15apihub.googleapis.com\xd2A\x8f\x01https://www.googleapis.com/auth/apihub.readonly,https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platformB\xb4\x01\n" +
 	"\x1acom.google.cloud.apihub.v1B\x12CurateServiceProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
 
 var (

@@ -41,6 +41,60 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// The type of search to perform. Additional search types may be supported in
+// the future.
+type SearchType int32
+
+const (
+	// Invalid search type.
+	SearchType_SEARCH_TYPE_UNSPECIFIED SearchType = 0
+	// Search for a keyword across all searchable fields.
+	SearchType_KEYWORD SearchType = 1
+	// Search based on the meaning and intent of a natural language query.
+	SearchType_SEMANTIC SearchType = 2
+)
+
+// Enum value maps for SearchType.
+var (
+	SearchType_name = map[int32]string{
+		0: "SEARCH_TYPE_UNSPECIFIED",
+		1: "KEYWORD",
+		2: "SEMANTIC",
+	}
+	SearchType_value = map[string]int32{
+		"SEARCH_TYPE_UNSPECIFIED": 0,
+		"KEYWORD":                 1,
+		"SEMANTIC":                2,
+	}
+)
+
+func (x SearchType) Enum() *SearchType {
+	p := new(SearchType)
+	*p = x
+	return p
+}
+
+func (x SearchType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SearchType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_enumTypes[0].Descriptor()
+}
+
+func (SearchType) Type() protoreflect.EnumType {
+	return &file_google_cloud_agentregistry_v1_agentregistry_service_proto_enumTypes[0]
+}
+
+func (x SearchType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SearchType.Descriptor instead.
+func (SearchType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{0}
+}
+
 // Message for requesting list of Agents
 type ListAgentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -213,7 +267,7 @@ type SearchAgentsRequest struct {
 	//
 	// Examples:
 	//
-	//   - `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+	//   - `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
 	//     to find the agent with the specified agent ID.
 	//   - `name:important` to find agents whose name contains `important` as a
 	//     word.
@@ -399,6 +453,176 @@ func (x *GetAgentRequest) GetName() string {
 	return ""
 }
 
+// Message for getting an Agent under an AI Application.
+type GetAiApplicationAgentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Name of the resource.
+	// Format:
+	// `projects/{project}/locations/{location}/aiApplications/{ai_application}/agents/{agent}`
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAiApplicationAgentRequest) Reset() {
+	*x = GetAiApplicationAgentRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAiApplicationAgentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAiApplicationAgentRequest) ProtoMessage() {}
+
+func (x *GetAiApplicationAgentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAiApplicationAgentRequest.ProtoReflect.Descriptor instead.
+func (*GetAiApplicationAgentRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetAiApplicationAgentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Message for requesting list of Agents under an AI Application.
+type ListAiApplicationAgentsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent value (AI Application) for ListAiApplicationAgentsRequest.
+	// Format:
+	// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Requested page size. Server may return fewer items than
+	// requested. If unspecified, server will pick an appropriate default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A token identifying a page of results the server should return.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAiApplicationAgentsRequest) Reset() {
+	*x = ListAiApplicationAgentsRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAiApplicationAgentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAiApplicationAgentsRequest) ProtoMessage() {}
+
+func (x *ListAiApplicationAgentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAiApplicationAgentsRequest.ProtoReflect.Descriptor instead.
+func (*ListAiApplicationAgentsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ListAiApplicationAgentsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListAiApplicationAgentsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListAiApplicationAgentsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// Message for response to listing Agents under an AI Application.
+type ListAiApplicationAgentsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The list of Agents.
+	Agents []*Agent `protobuf:"bytes,1,rep,name=agents,proto3" json:"agents,omitempty"`
+	// A token identifying a page of results the server should return.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAiApplicationAgentsResponse) Reset() {
+	*x = ListAiApplicationAgentsResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAiApplicationAgentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAiApplicationAgentsResponse) ProtoMessage() {}
+
+func (x *ListAiApplicationAgentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAiApplicationAgentsResponse.ProtoReflect.Descriptor instead.
+func (*ListAiApplicationAgentsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ListAiApplicationAgentsResponse) GetAgents() []*Agent {
+	if x != nil {
+		return x.Agents
+	}
+	return nil
+}
+
+func (x *ListAiApplicationAgentsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 // Message for requesting list of Endpoints
 type ListEndpointsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -430,7 +654,7 @@ type ListEndpointsRequest struct {
 
 func (x *ListEndpointsRequest) Reset() {
 	*x = ListEndpointsRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[5]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -442,7 +666,7 @@ func (x *ListEndpointsRequest) String() string {
 func (*ListEndpointsRequest) ProtoMessage() {}
 
 func (x *ListEndpointsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[5]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -455,7 +679,7 @@ func (x *ListEndpointsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEndpointsRequest.ProtoReflect.Descriptor instead.
 func (*ListEndpointsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{5}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListEndpointsRequest) GetParent() string {
@@ -503,7 +727,7 @@ type ListEndpointsResponse struct {
 
 func (x *ListEndpointsResponse) Reset() {
 	*x = ListEndpointsResponse{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[6]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -515,7 +739,7 @@ func (x *ListEndpointsResponse) String() string {
 func (*ListEndpointsResponse) ProtoMessage() {}
 
 func (x *ListEndpointsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[6]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -528,7 +752,7 @@ func (x *ListEndpointsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEndpointsResponse.ProtoReflect.Descriptor instead.
 func (*ListEndpointsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{6}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListEndpointsResponse) GetEndpoints() []*Endpoint {
@@ -557,7 +781,7 @@ type GetEndpointRequest struct {
 
 func (x *GetEndpointRequest) Reset() {
 	*x = GetEndpointRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[7]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -569,7 +793,7 @@ func (x *GetEndpointRequest) String() string {
 func (*GetEndpointRequest) ProtoMessage() {}
 
 func (x *GetEndpointRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[7]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -582,12 +806,183 @@ func (x *GetEndpointRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEndpointRequest.ProtoReflect.Descriptor instead.
 func (*GetEndpointRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetEndpointRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+// Message for getting an Endpoint under an AI Application.
+type GetAiApplicationEndpointRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Name of the resource.
+	// Format:
+	// `projects/{project}/locations/{location}/aiApplications/{ai_application}/endpoints/{endpoint}`
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAiApplicationEndpointRequest) Reset() {
+	*x = GetAiApplicationEndpointRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAiApplicationEndpointRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAiApplicationEndpointRequest) ProtoMessage() {}
+
+func (x *GetAiApplicationEndpointRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAiApplicationEndpointRequest.ProtoReflect.Descriptor instead.
+func (*GetAiApplicationEndpointRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetAiApplicationEndpointRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Message for requesting list of Endpoints under an AI Application.
+type ListAiApplicationEndpointsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent value (AI Application) for
+	// ListAiApplicationEndpointsRequest.
+	// Format:
+	// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Requested page size. Server may return fewer items than
+	// requested. If unspecified, server will pick an appropriate default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A token identifying a page of results the server should return.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAiApplicationEndpointsRequest) Reset() {
+	*x = ListAiApplicationEndpointsRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAiApplicationEndpointsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAiApplicationEndpointsRequest) ProtoMessage() {}
+
+func (x *ListAiApplicationEndpointsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAiApplicationEndpointsRequest.ProtoReflect.Descriptor instead.
+func (*ListAiApplicationEndpointsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListAiApplicationEndpointsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListAiApplicationEndpointsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListAiApplicationEndpointsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// Message for response to listing Endpoints under an AI Application.
+type ListAiApplicationEndpointsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The list of Endpoints.
+	Endpoints []*Endpoint `protobuf:"bytes,1,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
+	// A token identifying a page of results the server should return.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAiApplicationEndpointsResponse) Reset() {
+	*x = ListAiApplicationEndpointsResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAiApplicationEndpointsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAiApplicationEndpointsResponse) ProtoMessage() {}
+
+func (x *ListAiApplicationEndpointsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAiApplicationEndpointsResponse.ProtoReflect.Descriptor instead.
+func (*ListAiApplicationEndpointsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListAiApplicationEndpointsResponse) GetEndpoints() []*Endpoint {
+	if x != nil {
+		return x.Endpoints
+	}
+	return nil
+}
+
+func (x *ListAiApplicationEndpointsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
 	}
 	return ""
 }
@@ -613,7 +1008,7 @@ type ListMcpServersRequest struct {
 
 func (x *ListMcpServersRequest) Reset() {
 	*x = ListMcpServersRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[8]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -625,7 +1020,7 @@ func (x *ListMcpServersRequest) String() string {
 func (*ListMcpServersRequest) ProtoMessage() {}
 
 func (x *ListMcpServersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[8]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -638,7 +1033,7 @@ func (x *ListMcpServersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMcpServersRequest.ProtoReflect.Descriptor instead.
 func (*ListMcpServersRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{8}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListMcpServersRequest) GetParent() string {
@@ -689,7 +1084,7 @@ type ListMcpServersResponse struct {
 
 func (x *ListMcpServersResponse) Reset() {
 	*x = ListMcpServersResponse{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[9]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -701,7 +1096,7 @@ func (x *ListMcpServersResponse) String() string {
 func (*ListMcpServersResponse) ProtoMessage() {}
 
 func (x *ListMcpServersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[9]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -714,7 +1109,7 @@ func (x *ListMcpServersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMcpServersResponse.ProtoReflect.Descriptor instead.
 func (*ListMcpServersResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListMcpServersResponse) GetMcpServers() []*McpServer {
@@ -789,7 +1184,7 @@ type SearchMcpServersRequest struct {
 
 func (x *SearchMcpServersRequest) Reset() {
 	*x = SearchMcpServersRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[10]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -801,7 +1196,7 @@ func (x *SearchMcpServersRequest) String() string {
 func (*SearchMcpServersRequest) ProtoMessage() {}
 
 func (x *SearchMcpServersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[10]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -814,7 +1209,7 @@ func (x *SearchMcpServersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMcpServersRequest.ProtoReflect.Descriptor instead.
 func (*SearchMcpServersRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{10}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SearchMcpServersRequest) GetParent() string {
@@ -860,7 +1255,7 @@ type SearchMcpServersResponse struct {
 
 func (x *SearchMcpServersResponse) Reset() {
 	*x = SearchMcpServersResponse{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[11]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -872,7 +1267,7 @@ func (x *SearchMcpServersResponse) String() string {
 func (*SearchMcpServersResponse) ProtoMessage() {}
 
 func (x *SearchMcpServersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[11]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -885,7 +1280,7 @@ func (x *SearchMcpServersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMcpServersResponse.ProtoReflect.Descriptor instead.
 func (*SearchMcpServersResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{11}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SearchMcpServersResponse) GetMcpServers() []*McpServer {
@@ -913,7 +1308,7 @@ type GetMcpServerRequest struct {
 
 func (x *GetMcpServerRequest) Reset() {
 	*x = GetMcpServerRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[12]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -925,7 +1320,7 @@ func (x *GetMcpServerRequest) String() string {
 func (*GetMcpServerRequest) ProtoMessage() {}
 
 func (x *GetMcpServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[12]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -938,12 +1333,183 @@ func (x *GetMcpServerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMcpServerRequest.ProtoReflect.Descriptor instead.
 func (*GetMcpServerRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetMcpServerRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+// Message for getting an McpServer under an AI Application.
+type GetAiApplicationMcpServerRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Name of the resource.
+	// Format:
+	// `projects/{project}/locations/{location}/aiApplications/{ai_application}/mcpServers/{mcp_server}`
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAiApplicationMcpServerRequest) Reset() {
+	*x = GetAiApplicationMcpServerRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAiApplicationMcpServerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAiApplicationMcpServerRequest) ProtoMessage() {}
+
+func (x *GetAiApplicationMcpServerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAiApplicationMcpServerRequest.ProtoReflect.Descriptor instead.
+func (*GetAiApplicationMcpServerRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *GetAiApplicationMcpServerRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Message for requesting list of McpServers under an AI Application.
+type ListAiApplicationMcpServersRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent value (AI Application) for
+	// ListAiApplicationMcpServersRequest.
+	// Format:
+	// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Requested page size. Server may return fewer items than
+	// requested. If unspecified, server will pick an appropriate default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A token identifying a page of results the server should return.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAiApplicationMcpServersRequest) Reset() {
+	*x = ListAiApplicationMcpServersRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAiApplicationMcpServersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAiApplicationMcpServersRequest) ProtoMessage() {}
+
+func (x *ListAiApplicationMcpServersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAiApplicationMcpServersRequest.ProtoReflect.Descriptor instead.
+func (*ListAiApplicationMcpServersRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ListAiApplicationMcpServersRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListAiApplicationMcpServersRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListAiApplicationMcpServersRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// Message for response to listing McpServers under an AI Application.
+type ListAiApplicationMcpServersResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The list of McpServers.
+	McpServers []*McpServer `protobuf:"bytes,1,rep,name=mcp_servers,json=mcpServers,proto3" json:"mcp_servers,omitempty"`
+	// A token identifying a page of results the server should return.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAiApplicationMcpServersResponse) Reset() {
+	*x = ListAiApplicationMcpServersResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAiApplicationMcpServersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAiApplicationMcpServersResponse) ProtoMessage() {}
+
+func (x *ListAiApplicationMcpServersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAiApplicationMcpServersResponse.ProtoReflect.Descriptor instead.
+func (*ListAiApplicationMcpServersResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ListAiApplicationMcpServersResponse) GetMcpServers() []*McpServer {
+	if x != nil {
+		return x.McpServers
+	}
+	return nil
+}
+
+func (x *ListAiApplicationMcpServersResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
 	}
 	return ""
 }
@@ -978,7 +1544,7 @@ type ListServicesRequest struct {
 
 func (x *ListServicesRequest) Reset() {
 	*x = ListServicesRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[13]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -990,7 +1556,7 @@ func (x *ListServicesRequest) String() string {
 func (*ListServicesRequest) ProtoMessage() {}
 
 func (x *ListServicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[13]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1003,7 +1569,7 @@ func (x *ListServicesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListServicesRequest.ProtoReflect.Descriptor instead.
 func (*ListServicesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListServicesRequest) GetParent() string {
@@ -1051,7 +1617,7 @@ type ListServicesResponse struct {
 
 func (x *ListServicesResponse) Reset() {
 	*x = ListServicesResponse{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[14]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1063,7 +1629,7 @@ func (x *ListServicesResponse) String() string {
 func (*ListServicesResponse) ProtoMessage() {}
 
 func (x *ListServicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[14]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1076,7 +1642,7 @@ func (x *ListServicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListServicesResponse.ProtoReflect.Descriptor instead.
 func (*ListServicesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListServicesResponse) GetServices() []*Service {
@@ -1105,7 +1671,7 @@ type GetServiceRequest struct {
 
 func (x *GetServiceRequest) Reset() {
 	*x = GetServiceRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[15]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1117,7 +1683,7 @@ func (x *GetServiceRequest) String() string {
 func (*GetServiceRequest) ProtoMessage() {}
 
 func (x *GetServiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[15]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1130,7 +1696,7 @@ func (x *GetServiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServiceRequest.ProtoReflect.Descriptor instead.
 func (*GetServiceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *GetServiceRequest) GetName() string {
@@ -1175,7 +1741,7 @@ type CreateServiceRequest struct {
 
 func (x *CreateServiceRequest) Reset() {
 	*x = CreateServiceRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[16]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1187,7 +1753,7 @@ func (x *CreateServiceRequest) String() string {
 func (*CreateServiceRequest) ProtoMessage() {}
 
 func (x *CreateServiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[16]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1200,7 +1766,7 @@ func (x *CreateServiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateServiceRequest.ProtoReflect.Descriptor instead.
 func (*CreateServiceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CreateServiceRequest) GetParent() string {
@@ -1261,7 +1827,7 @@ type FetchAvailableBindingsRequest struct {
 
 func (x *FetchAvailableBindingsRequest) Reset() {
 	*x = FetchAvailableBindingsRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[17]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1273,7 +1839,7 @@ func (x *FetchAvailableBindingsRequest) String() string {
 func (*FetchAvailableBindingsRequest) ProtoMessage() {}
 
 func (x *FetchAvailableBindingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[17]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1286,7 +1852,7 @@ func (x *FetchAvailableBindingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchAvailableBindingsRequest.ProtoReflect.Descriptor instead.
 func (*FetchAvailableBindingsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *FetchAvailableBindingsRequest) GetSource() isFetchAvailableBindingsRequest_Source {
@@ -1385,7 +1951,7 @@ type FetchAvailableBindingsResponse struct {
 
 func (x *FetchAvailableBindingsResponse) Reset() {
 	*x = FetchAvailableBindingsResponse{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[18]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1397,7 +1963,7 @@ func (x *FetchAvailableBindingsResponse) String() string {
 func (*FetchAvailableBindingsResponse) ProtoMessage() {}
 
 func (x *FetchAvailableBindingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[18]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1410,7 +1976,7 @@ func (x *FetchAvailableBindingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchAvailableBindingsResponse.ProtoReflect.Descriptor instead.
 func (*FetchAvailableBindingsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{18}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *FetchAvailableBindingsResponse) GetBindings() []*Binding {
@@ -1460,7 +2026,7 @@ type UpdateServiceRequest struct {
 
 func (x *UpdateServiceRequest) Reset() {
 	*x = UpdateServiceRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[19]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1472,7 +2038,7 @@ func (x *UpdateServiceRequest) String() string {
 func (*UpdateServiceRequest) ProtoMessage() {}
 
 func (x *UpdateServiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[19]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1485,7 +2051,7 @@ func (x *UpdateServiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateServiceRequest.ProtoReflect.Descriptor instead.
 func (*UpdateServiceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{19}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *UpdateServiceRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -1535,7 +2101,7 @@ type DeleteServiceRequest struct {
 
 func (x *DeleteServiceRequest) Reset() {
 	*x = DeleteServiceRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[20]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1547,7 +2113,7 @@ func (x *DeleteServiceRequest) String() string {
 func (*DeleteServiceRequest) ProtoMessage() {}
 
 func (x *DeleteServiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[20]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1560,7 +2126,7 @@ func (x *DeleteServiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteServiceRequest.ProtoReflect.Descriptor instead.
 func (*DeleteServiceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{20}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *DeleteServiceRequest) GetName() string {
@@ -1605,7 +2171,7 @@ type OperationMetadata struct {
 
 func (x *OperationMetadata) Reset() {
 	*x = OperationMetadata{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[21]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1617,7 +2183,7 @@ func (x *OperationMetadata) String() string {
 func (*OperationMetadata) ProtoMessage() {}
 
 func (x *OperationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[21]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1630,7 +2196,7 @@ func (x *OperationMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperationMetadata.ProtoReflect.Descriptor instead.
 func (*OperationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{21}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *OperationMetadata) GetCreateTime() *timestamppb.Timestamp {
@@ -1705,7 +2271,7 @@ type ListBindingsRequest struct {
 
 func (x *ListBindingsRequest) Reset() {
 	*x = ListBindingsRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[22]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1717,7 +2283,7 @@ func (x *ListBindingsRequest) String() string {
 func (*ListBindingsRequest) ProtoMessage() {}
 
 func (x *ListBindingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[22]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1730,7 +2296,7 @@ func (x *ListBindingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBindingsRequest.ProtoReflect.Descriptor instead.
 func (*ListBindingsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{22}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ListBindingsRequest) GetParent() string {
@@ -1785,7 +2351,7 @@ type ListBindingsResponse struct {
 
 func (x *ListBindingsResponse) Reset() {
 	*x = ListBindingsResponse{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[23]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1797,7 +2363,7 @@ func (x *ListBindingsResponse) String() string {
 func (*ListBindingsResponse) ProtoMessage() {}
 
 func (x *ListBindingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[23]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1810,7 +2376,7 @@ func (x *ListBindingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBindingsResponse.ProtoReflect.Descriptor instead.
 func (*ListBindingsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{23}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ListBindingsResponse) GetBindings() []*Binding {
@@ -1839,7 +2405,7 @@ type GetBindingRequest struct {
 
 func (x *GetBindingRequest) Reset() {
 	*x = GetBindingRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[24]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1851,7 +2417,7 @@ func (x *GetBindingRequest) String() string {
 func (*GetBindingRequest) ProtoMessage() {}
 
 func (x *GetBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[24]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1864,7 +2430,7 @@ func (x *GetBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBindingRequest.ProtoReflect.Descriptor instead.
 func (*GetBindingRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{24}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GetBindingRequest) GetName() string {
@@ -1909,7 +2475,7 @@ type CreateBindingRequest struct {
 
 func (x *CreateBindingRequest) Reset() {
 	*x = CreateBindingRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[25]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1921,7 +2487,7 @@ func (x *CreateBindingRequest) String() string {
 func (*CreateBindingRequest) ProtoMessage() {}
 
 func (x *CreateBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[25]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1934,7 +2500,7 @@ func (x *CreateBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBindingRequest.ProtoReflect.Descriptor instead.
 func (*CreateBindingRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{25}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CreateBindingRequest) GetParent() string {
@@ -1997,7 +2563,7 @@ type UpdateBindingRequest struct {
 
 func (x *UpdateBindingRequest) Reset() {
 	*x = UpdateBindingRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[26]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2009,7 +2575,7 @@ func (x *UpdateBindingRequest) String() string {
 func (*UpdateBindingRequest) ProtoMessage() {}
 
 func (x *UpdateBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[26]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2022,7 +2588,7 @@ func (x *UpdateBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBindingRequest.ProtoReflect.Descriptor instead.
 func (*UpdateBindingRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{26}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *UpdateBindingRequest) GetBinding() *Binding {
@@ -2072,7 +2638,7 @@ type DeleteBindingRequest struct {
 
 func (x *DeleteBindingRequest) Reset() {
 	*x = DeleteBindingRequest{}
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[27]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2084,7 +2650,7 @@ func (x *DeleteBindingRequest) String() string {
 func (*DeleteBindingRequest) ProtoMessage() {}
 
 func (x *DeleteBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[27]
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2097,7 +2663,7 @@ func (x *DeleteBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBindingRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBindingRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{27}
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *DeleteBindingRequest) GetName() string {
@@ -2114,13 +2680,1585 @@ func (x *DeleteBindingRequest) GetRequestId() string {
 	return ""
 }
 
+// =========================================================================
+// # Skills Messages
+//
+// Message requesting creation of a logical Skill container.
+type CreateSkillRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The project and location location to bootstrap.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Custom, user-defined unique container identifier.
+	// Must be unique within the parent project and location.
+	// This value should be 4-64 characters, and valid characters
+	// are `/[a-z][0-9]-/`.
+	SkillId string `protobuf:"bytes,2,opt,name=skill_id,json=skillId,proto3" json:"skill_id,omitempty"`
+	// Required. Skill container body config.
+	Skill *Skill `protobuf:"bytes,3,opt,name=skill,proto3" json:"skill,omitempty"`
+	// Optional. Signed UUID request idempotency token.
+	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateSkillRequest) Reset() {
+	*x = CreateSkillRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSkillRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSkillRequest) ProtoMessage() {}
+
+func (x *CreateSkillRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSkillRequest.ProtoReflect.Descriptor instead.
+func (*CreateSkillRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *CreateSkillRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateSkillRequest) GetSkillId() string {
+	if x != nil {
+		return x.SkillId
+	}
+	return ""
+}
+
+func (x *CreateSkillRequest) GetSkill() *Skill {
+	if x != nil {
+		return x.Skill
+	}
+	return nil
+}
+
+func (x *CreateSkillRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// Message requesting details of a Skill.
+type GetSkillRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Target resource container name.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSkillRequest) Reset() {
+	*x = GetSkillRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSkillRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSkillRequest) ProtoMessage() {}
+
+func (x *GetSkillRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSkillRequest.ProtoReflect.Descriptor instead.
+func (*GetSkillRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *GetSkillRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Message requesting a metadata update of a Skill.
+type UpdateSkillRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Mutable Skill container config fields to write.
+	Skill *Skill `protobuf:"bytes,1,opt,name=skill,proto3" json:"skill,omitempty"`
+	// Optional. Standard update target mask mapping relative fields.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Optional. Signed UUID request idempotency token.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateSkillRequest) Reset() {
+	*x = UpdateSkillRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSkillRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSkillRequest) ProtoMessage() {}
+
+func (x *UpdateSkillRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateSkillRequest.ProtoReflect.Descriptor instead.
+func (*UpdateSkillRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *UpdateSkillRequest) GetSkill() *Skill {
+	if x != nil {
+		return x.Skill
+	}
+	return nil
+}
+
+func (x *UpdateSkillRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateSkillRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// Message requesting deletion of a Skill.
+type DeleteSkillRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Target Skill container name to remove.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. Signed UUID request idempotency token.
+	RequestId string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// Optional. If set to true, any child SkillRevisions under this Skill will
+	// also be deleted. Otherwise, the request will only succeed if the Skill has
+	// no child SkillRevisions.
+	Force         bool `protobuf:"varint,3,opt,name=force,proto3" json:"force,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteSkillRequest) Reset() {
+	*x = DeleteSkillRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteSkillRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteSkillRequest) ProtoMessage() {}
+
+func (x *DeleteSkillRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteSkillRequest.ProtoReflect.Descriptor instead.
+func (*DeleteSkillRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *DeleteSkillRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteSkillRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *DeleteSkillRequest) GetForce() bool {
+	if x != nil {
+		return x.Force
+	}
+	return false
+}
+
+// Requesting a list of Skills inside a location.
+type ListSkillsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent value for ListSkillsRequest
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Requested page size. Server may return fewer items than
+	// requested. If unspecified, server will pick an appropriate default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A token identifying a page of results the server should return.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional. Use this field to specify filter criteria on list results.
+	// Filter expressions can be used to restrict results based upon filterable
+	// fields, where equality operators can be used. See
+	// [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+	// for more details.
+	//
+	// Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+	//
+	// | Field        | `=` | `<`, `>` |
+	// |--------------|-----|----------|
+	// | state        | Yes | No       |
+	// | targetState  | Yes | No       |
+	// | createTime   | Yes | Yes      |
+	// | updateTime   | Yes | Yes      |
+	//
+	// Examples:
+	//
+	// * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Optional. Hint for how to order the results
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSkillsRequest) Reset() {
+	*x = ListSkillsRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSkillsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSkillsRequest) ProtoMessage() {}
+
+func (x *ListSkillsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSkillsRequest.ProtoReflect.Descriptor instead.
+func (*ListSkillsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *ListSkillsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListSkillsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListSkillsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListSkillsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *ListSkillsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
+// Response structure listing logical Skills.
+type ListSkillsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Returned container list.
+	Skills []*Skill `protobuf:"bytes,1,rep,name=skills,proto3" json:"skills,omitempty"`
+	// Page continuation continuation token.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// Unreachable locations or failures.
+	Unreachable   []string `protobuf:"bytes,3,rep,name=unreachable,proto3" json:"unreachable,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSkillsResponse) Reset() {
+	*x = ListSkillsResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSkillsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSkillsResponse) ProtoMessage() {}
+
+func (x *ListSkillsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSkillsResponse.ProtoReflect.Descriptor instead.
+func (*ListSkillsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *ListSkillsResponse) GetSkills() []*Skill {
+	if x != nil {
+		return x.Skills
+	}
+	return nil
+}
+
+func (x *ListSkillsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+func (x *ListSkillsResponse) GetUnreachable() []string {
+	if x != nil {
+		return x.Unreachable
+	}
+	return nil
+}
+
+// Requesting a deep search of Skills.
+type SearchSkillsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent value for SearchSkillsRequest. Format:
+	// `projects/{project}/locations/{location}`.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. The type of search.
+	SearchType SearchType `protobuf:"varint,6,opt,name=search_type,json=searchType,proto3,enum=google.cloud.agentregistry.v1.SearchType" json:"search_type,omitempty"`
+	// Optional. Search criteria used to select the Skills to return. If no search
+	// criteria is specified then all accessible Skills will be returned.
+	//
+	// Search expressions can be used to restrict results based upon searchable
+	// fields, where the operators can be used along with the suffix wildcard
+	// symbol `*`. See
+	// [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+	// for more details.
+	//
+	// Allowed operators: `=`, `:`, `NOT`, `AND`, `OR`, and `()`.
+	//
+	// Searchable fields:
+	//
+	// | Field                     | `=` | `:` | `*` | Keyword Search |
+	// |---------------------------|-----|-----|-----|----------------|
+	// | skillId                   | Yes | Yes | Yes | Included       |
+	// | name                      | No  | Yes | Yes | Included       |
+	// | displayName               | No  | Yes | Yes | Included       |
+	// | description               | No  | Yes | No  | Included       |
+	// | frontmatter.name          | No  | Yes | No  | Included       |
+	// | frontmatter.description   | No  | Yes | No  | Included       |
+	// | frontmatter.compatibility | No  | Yes | No  | Included       |
+	// | frontmatter.license       | No  | Yes | No  | Included       |
+	//
+	// Examples:
+	//
+	//   - `skillId="urn:skill:projects-1234:locations:global:private-important-skill"`
+	//     to find the skill with the specified skill ID.
+	//   - `name:important` to find skills whose name contains `important` as a
+	//     word.
+	//   - `displayName:works*` to find skills whose display name contains words
+	//     that start with `works`.
+	SearchString string `protobuf:"bytes,7,opt,name=search_string,json=searchString,proto3" json:"search_string,omitempty"`
+	// Optional. Use this field to specify additional filter criteria on search
+	// results. Filter expressions can be used to restrict results based upon
+	// filterable fields, where equality operators can be used. See
+	// [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+	// for more details.
+	//
+	// Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+	//
+	// | Field        | `=` | `<`, `>` |
+	// |--------------|-----|----------|
+	// | state        | Yes | No       |
+	// | targetState  | Yes | No       |
+	// | createTime   | Yes | Yes      |
+	// | updateTime   | Yes | Yes      |
+	//
+	// Examples:
+	//
+	// * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+	Filter string `protobuf:"bytes,5,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Optional. The maximum number of search results to return per page. The page
+	// size is capped at `100`, even if a larger value is specified. A negative
+	// value will result in an `INVALID_ARGUMENT` error. If unspecified or set to
+	// `0`, a default value of `20` will be used. The server may return fewer
+	// results than requested.
+	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. If present, retrieve the next batch of results from the preceding
+	// call to this method. `page_token` must be the value of `next_page_token`
+	// from the previous response. The values of all other method parameters, must
+	// be identical to those in the previous call.
+	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSkillsRequest) Reset() {
+	*x = SearchSkillsRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSkillsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSkillsRequest) ProtoMessage() {}
+
+func (x *SearchSkillsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSkillsRequest.ProtoReflect.Descriptor instead.
+func (*SearchSkillsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *SearchSkillsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSkillsRequest) GetSearchType() SearchType {
+	if x != nil {
+		return x.SearchType
+	}
+	return SearchType_SEARCH_TYPE_UNSPECIFIED
+}
+
+func (x *SearchSkillsRequest) GetSearchString() string {
+	if x != nil {
+		return x.SearchString
+	}
+	return ""
+}
+
+func (x *SearchSkillsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *SearchSkillsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSkillsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// Response listing searched Skills.
+type SearchSkillsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Matched Skills list.
+	Skills []*Skill `protobuf:"bytes,1,rep,name=skills,proto3" json:"skills,omitempty"`
+	// Query page offset continuation token.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSkillsResponse) Reset() {
+	*x = SearchSkillsResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSkillsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSkillsResponse) ProtoMessage() {}
+
+func (x *SearchSkillsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSkillsResponse.ProtoReflect.Descriptor instead.
+func (*SearchSkillsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *SearchSkillsResponse) GetSkills() []*Skill {
+	if x != nil {
+		return x.Skills
+	}
+	return nil
+}
+
+func (x *SearchSkillsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Requesting creation of a new SkillRevision snapshot.
+type CreateSkillRevisionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent logical container name.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Immutable SkillRevision snapshot definition schema.
+	SkillRevision *SkillRevision `protobuf:"bytes,2,opt,name=skill_revision,json=skillRevision,proto3" json:"skill_revision,omitempty"`
+	// Optional. Custom, user-defined unique revision identifier.
+	// Format: 4-63 characters, matching regex `^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$`
+	SkillRevisionId string `protobuf:"bytes,3,opt,name=skill_revision_id,json=skillRevisionId,proto3" json:"skill_revision_id,omitempty"`
+	// Optional. Signed UUID request idempotency token.
+	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateSkillRevisionRequest) Reset() {
+	*x = CreateSkillRevisionRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSkillRevisionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSkillRevisionRequest) ProtoMessage() {}
+
+func (x *CreateSkillRevisionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSkillRevisionRequest.ProtoReflect.Descriptor instead.
+func (*CreateSkillRevisionRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *CreateSkillRevisionRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateSkillRevisionRequest) GetSkillRevision() *SkillRevision {
+	if x != nil {
+		return x.SkillRevision
+	}
+	return nil
+}
+
+func (x *CreateSkillRevisionRequest) GetSkillRevisionId() string {
+	if x != nil {
+		return x.SkillRevisionId
+	}
+	return ""
+}
+
+func (x *CreateSkillRevisionRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// Requesting details of a Revision.
+type GetSkillRevisionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Target revision name.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSkillRevisionRequest) Reset() {
+	*x = GetSkillRevisionRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSkillRevisionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSkillRevisionRequest) ProtoMessage() {}
+
+func (x *GetSkillRevisionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSkillRevisionRequest.ProtoReflect.Descriptor instead.
+func (*GetSkillRevisionRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *GetSkillRevisionRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Requesting deletion of a specific Revision.
+type DeleteSkillRevisionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Target revision name to remove.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. Signed UUID request idempotency token.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteSkillRevisionRequest) Reset() {
+	*x = DeleteSkillRevisionRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteSkillRevisionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteSkillRevisionRequest) ProtoMessage() {}
+
+func (x *DeleteSkillRevisionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteSkillRevisionRequest.ProtoReflect.Descriptor instead.
+func (*DeleteSkillRevisionRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *DeleteSkillRevisionRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteSkillRevisionRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// Requesting a list of Revisions under a Skill.
+type ListSkillRevisionsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent logical container name to query.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Page limit size.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. Page offset token.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSkillRevisionsRequest) Reset() {
+	*x = ListSkillRevisionsRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSkillRevisionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSkillRevisionsRequest) ProtoMessage() {}
+
+func (x *ListSkillRevisionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSkillRevisionsRequest.ProtoReflect.Descriptor instead.
+func (*ListSkillRevisionsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *ListSkillRevisionsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListSkillRevisionsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListSkillRevisionsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// Response listing Revisions.
+type ListSkillRevisionsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Returned version snapshot list.
+	SkillRevisions []*SkillRevision `protobuf:"bytes,1,rep,name=skill_revisions,json=skillRevisions,proto3" json:"skill_revisions,omitempty"`
+	// Page offset continuation token.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSkillRevisionsResponse) Reset() {
+	*x = ListSkillRevisionsResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSkillRevisionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSkillRevisionsResponse) ProtoMessage() {}
+
+func (x *ListSkillRevisionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSkillRevisionsResponse.ProtoReflect.Descriptor instead.
+func (*ListSkillRevisionsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *ListSkillRevisionsResponse) GetSkillRevisions() []*SkillRevision {
+	if x != nil {
+		return x.SkillRevisions
+	}
+	return nil
+}
+
+func (x *ListSkillRevisionsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Requesting details of a specific Publisher.
+type GetPublisherRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Target publisher resource name.
+	// Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPublisherRequest) Reset() {
+	*x = GetPublisherRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPublisherRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPublisherRequest) ProtoMessage() {}
+
+func (x *GetPublisherRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPublisherRequest.ProtoReflect.Descriptor instead.
+func (*GetPublisherRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *GetPublisherRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Requesting a list of Publishers.
+type ListPublishersRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent location to query.
+	// Format: `projects/{project}/locations/{location}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Page limit size.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. Page offset token.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPublishersRequest) Reset() {
+	*x = ListPublishersRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPublishersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPublishersRequest) ProtoMessage() {}
+
+func (x *ListPublishersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPublishersRequest.ProtoReflect.Descriptor instead.
+func (*ListPublishersRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *ListPublishersRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListPublishersRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListPublishersRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// Response listing Publishers.
+type ListPublishersResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The returned list of Publishers.
+	Publishers []*Publisher `protobuf:"bytes,1,rep,name=publishers,proto3" json:"publishers,omitempty"`
+	// Page offset continuation token.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPublishersResponse) Reset() {
+	*x = ListPublishersResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPublishersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPublishersResponse) ProtoMessage() {}
+
+func (x *ListPublishersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPublishersResponse.ProtoReflect.Descriptor instead.
+func (*ListPublishersResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *ListPublishersResponse) GetPublishers() []*Publisher {
+	if x != nil {
+		return x.Publishers
+	}
+	return nil
+}
+
+func (x *ListPublishersResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Message for getting an AI Application.
+type GetAiApplicationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Target AI Application resource name.
+	// Format:
+	// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAiApplicationRequest) Reset() {
+	*x = GetAiApplicationRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAiApplicationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAiApplicationRequest) ProtoMessage() {}
+
+func (x *GetAiApplicationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAiApplicationRequest.ProtoReflect.Descriptor instead.
+func (*GetAiApplicationRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *GetAiApplicationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Message for requesting a list of AiApplications.
+type ListAiApplicationsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent project and location to query.
+	// Format: `projects/{project}/locations/{location}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Requested page size. Server may return fewer items than
+	// requested. If unspecified, server will pick an appropriate default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A token identifying a page of results the server should return.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional. Filtering results.
+	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Optional. Hint for how to order the results.
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAiApplicationsRequest) Reset() {
+	*x = ListAiApplicationsRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAiApplicationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAiApplicationsRequest) ProtoMessage() {}
+
+func (x *ListAiApplicationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAiApplicationsRequest.ProtoReflect.Descriptor instead.
+func (*ListAiApplicationsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *ListAiApplicationsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListAiApplicationsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListAiApplicationsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListAiApplicationsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *ListAiApplicationsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
+// Message for response to listing AiApplications.
+type ListAiApplicationsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The list of AiApplications.
+	AiApplications []*AiApplication `protobuf:"bytes,1,rep,name=ai_applications,json=aiApplications,proto3" json:"ai_applications,omitempty"`
+	// A token identifying a page of results the server should return.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// Unordered list. Locations that could not be reached.
+	Unreachable   []string `protobuf:"bytes,3,rep,name=unreachable,proto3" json:"unreachable,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAiApplicationsResponse) Reset() {
+	*x = ListAiApplicationsResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAiApplicationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAiApplicationsResponse) ProtoMessage() {}
+
+func (x *ListAiApplicationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAiApplicationsResponse.ProtoReflect.Descriptor instead.
+func (*ListAiApplicationsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *ListAiApplicationsResponse) GetAiApplications() []*AiApplication {
+	if x != nil {
+		return x.AiApplications
+	}
+	return nil
+}
+
+func (x *ListAiApplicationsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+func (x *ListAiApplicationsResponse) GetUnreachable() []string {
+	if x != nil {
+		return x.Unreachable
+	}
+	return nil
+}
+
+// Message for requesting list of Findings.
+type ListFindingsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Parent value for ListFindingsRequest. Format:
+	// `projects/{project}/locations/{location}`.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Requested page size. Server may return fewer items than
+	// requested. If unspecified, server will pick an appropriate default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A token identifying a page of results the server should return.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional. Filtering results
+	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Optional. Hint for how to order the results
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListFindingsRequest) Reset() {
+	*x = ListFindingsRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListFindingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListFindingsRequest) ProtoMessage() {}
+
+func (x *ListFindingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListFindingsRequest.ProtoReflect.Descriptor instead.
+func (*ListFindingsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *ListFindingsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListFindingsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListFindingsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListFindingsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *ListFindingsRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
+// Message for response to listing Findings.
+type ListFindingsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The list of Findings.
+	Findings []*Finding `protobuf:"bytes,1,rep,name=findings,proto3" json:"findings,omitempty"`
+	// A token identifying a page of results the server should return.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListFindingsResponse) Reset() {
+	*x = ListFindingsResponse{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListFindingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListFindingsResponse) ProtoMessage() {}
+
+func (x *ListFindingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListFindingsResponse.ProtoReflect.Descriptor instead.
+func (*ListFindingsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *ListFindingsResponse) GetFindings() []*Finding {
+	if x != nil {
+		return x.Findings
+	}
+	return nil
+}
+
+func (x *ListFindingsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Message for getting a Finding.
+type GetFindingRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the Finding to retrieve.
+	// Format: `projects/{project}/locations/{location}/findings/{finding}`.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetFindingRequest) Reset() {
+	*x = GetFindingRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetFindingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetFindingRequest) ProtoMessage() {}
+
+func (x *GetFindingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetFindingRequest.ProtoReflect.Descriptor instead.
+func (*GetFindingRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *GetFindingRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Message for requesting a SkillEncryptionSpec.
+type GetSkillEncryptionSpecRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the SkillEncryptionSpec to retrieve.
+	// Format: `projects/{project}/locations/{location}/skillEncryptionSpec`.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSkillEncryptionSpecRequest) Reset() {
+	*x = GetSkillEncryptionSpecRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSkillEncryptionSpecRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSkillEncryptionSpecRequest) ProtoMessage() {}
+
+func (x *GetSkillEncryptionSpecRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSkillEncryptionSpecRequest.ProtoReflect.Descriptor instead.
+func (*GetSkillEncryptionSpecRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *GetSkillEncryptionSpecRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Message for updating a SkillEncryptionSpec.
+type UpdateSkillEncryptionSpecRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The SkillEncryptionSpec to update.
+	SkillEncryptionSpec *SkillEncryptionSpec `protobuf:"bytes,1,opt,name=skill_encryption_spec,json=skillEncryptionSpec,proto3" json:"skill_encryption_spec,omitempty"`
+	// Optional. Field mask is used to specify the fields to be overwritten in the
+	// SkillEncryptionSpec resource by the update.
+	// The fields specified in the update_mask are relative to the resource, not
+	// the full request. A field will be overwritten if it is in the mask. If the
+	// user does not provide a mask then all fields present in the request will be
+	// overwritten.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateSkillEncryptionSpecRequest) Reset() {
+	*x = UpdateSkillEncryptionSpecRequest{}
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateSkillEncryptionSpecRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateSkillEncryptionSpecRequest) ProtoMessage() {}
+
+func (x *UpdateSkillEncryptionSpecRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateSkillEncryptionSpecRequest.ProtoReflect.Descriptor instead.
+func (*UpdateSkillEncryptionSpecRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *UpdateSkillEncryptionSpecRequest) GetSkillEncryptionSpec() *SkillEncryptionSpec {
+	if x != nil {
+		return x.SkillEncryptionSpec
+	}
+	return nil
+}
+
+func (x *UpdateSkillEncryptionSpecRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
 var File_google_cloud_agentregistry_v1_agentregistry_service_proto protoreflect.FileDescriptor
 
 const file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/agentregistry/v1/agentregistry_service.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a)google/cloud/agentregistry/v1/agent.proto\x1a+google/cloud/agentregistry/v1/binding.proto\x1a,google/cloud/agentregistry/v1/endpoint.proto\x1a.google/cloud/agentregistry/v1/mcp_server.proto\x1a+google/cloud/agentregistry/v1/service.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdf\x01\n" +
-	"\x11ListAgentsRequest\x12C\n" +
-	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"agentregistry.googleapis.com/AgentR\x06parent\x12!\n" +
+	"9google/cloud/agentregistry/v1/agentregistry_service.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a)google/cloud/agentregistry/v1/agent.proto\x1a2google/cloud/agentregistry/v1/ai_application.proto\x1a+google/cloud/agentregistry/v1/binding.proto\x1a,google/cloud/agentregistry/v1/endpoint.proto\x1a+google/cloud/agentregistry/v1/finding.proto\x1a.google/cloud/agentregistry/v1/mcp_server.proto\x1a+google/cloud/agentregistry/v1/service.proto\x1a)google/cloud/agentregistry/v1/skill.proto\x1a9google/cloud/agentregistry/v1/skill_encryption_spec.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x01\n" +
+	"\x11ListAgentsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12!\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
@@ -2128,9 +4266,10 @@ const file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc = "
 	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"z\n" +
 	"\x12ListAgentsResponse\x12<\n" +
 	"\x06agents\x18\x01 \x03(\v2$.google.cloud.agentregistry.v1.AgentR\x06agents\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcd\x01\n" +
-	"\x13SearchAgentsRequest\x12C\n" +
-	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"agentregistry.googleapis.com/AgentR\x06parent\x12)\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcc\x01\n" +
+	"\x13SearchAgentsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12)\n" +
 	"\rsearch_string\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\fsearchString\x12!\n" +
 	"\tpage_size\x18\x06 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
@@ -2140,9 +4279,22 @@ const file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc = "
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"R\n" +
 	"\x0fGetAgentRequest\x12?\n" +
 	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
-	"\"agentregistry.googleapis.com/AgentR\x04name\"\xc4\x01\n" +
-	"\x14ListEndpointsRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\x12%agentregistry.googleapis.com/EndpointR\x06parent\x12!\n" +
+	"\"agentregistry.googleapis.com/AgentR\x04name\"_\n" +
+	"\x1cGetAiApplicationAgentRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"agentregistry.googleapis.com/AgentR\x04name\"\xb5\x01\n" +
+	"\x1eListAiApplicationAgentsRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*agentregistry.googleapis.com/AiApplicationR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x87\x01\n" +
+	"\x1fListAiApplicationAgentsResponse\x12<\n" +
+	"\x06agents\x18\x01 \x03(\v2$.google.cloud.agentregistry.v1.AgentR\x06agents\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc0\x01\n" +
+	"\x14ListEndpointsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12!\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
@@ -2152,9 +4304,22 @@ const file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc = "
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"X\n" +
 	"\x12GetEndpointRequest\x12B\n" +
 	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
-	"%agentregistry.googleapis.com/EndpointR\x04name\"\xe7\x01\n" +
-	"\x15ListMcpServersRequest\x12G\n" +
-	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&agentregistry.googleapis.com/McpServerR\x06parent\x12!\n" +
+	"%agentregistry.googleapis.com/EndpointR\x04name\"e\n" +
+	"\x1fGetAiApplicationEndpointRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%agentregistry.googleapis.com/EndpointR\x04name\"\xb8\x01\n" +
+	"!ListAiApplicationEndpointsRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*agentregistry.googleapis.com/AiApplicationR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x93\x01\n" +
+	"\"ListAiApplicationEndpointsResponse\x12E\n" +
+	"\tendpoints\x18\x01 \x03(\v2'.google.cloud.agentregistry.v1.EndpointR\tendpoints\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe2\x01\n" +
+	"\x15ListMcpServersRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12!\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
@@ -2163,9 +4328,10 @@ const file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc = "
 	"\x16ListMcpServersResponse\x12I\n" +
 	"\vmcp_servers\x18\x01 \x03(\v2(.google.cloud.agentregistry.v1.McpServerR\n" +
 	"mcpServers\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd5\x01\n" +
-	"\x17SearchMcpServersRequest\x12G\n" +
-	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&agentregistry.googleapis.com/McpServerR\x06parent\x12)\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd0\x01\n" +
+	"\x17SearchMcpServersRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12)\n" +
 	"\rsearch_string\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\fsearchString\x12!\n" +
 	"\tpage_size\x18\x06 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
@@ -2176,7 +4342,20 @@ const file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc = "
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Z\n" +
 	"\x13GetMcpServerRequest\x12C\n" +
 	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
-	"&agentregistry.googleapis.com/McpServerR\x04name\"\xc2\x01\n" +
+	"&agentregistry.googleapis.com/McpServerR\x04name\"g\n" +
+	" GetAiApplicationMcpServerRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&agentregistry.googleapis.com/McpServerR\x04name\"\xb9\x01\n" +
+	"\"ListAiApplicationMcpServersRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*agentregistry.googleapis.com/AiApplicationR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x98\x01\n" +
+	"#ListAiApplicationMcpServersResponse\x12I\n" +
+	"\vmcp_servers\x18\x01 \x03(\v2(.google.cloud.agentregistry.v1.McpServerR\n" +
+	"mcpServers\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc2\x01\n" +
 	"\x13ListServicesRequest\x12E\n" +
 	"\x06parent\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\x12$agentregistry.googleapis.com/ServiceR\x06parent\x12!\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
@@ -2259,7 +4438,127 @@ const file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc = "
 	"\x04name\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$agentregistry.googleapis.com/BindingR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\x8c\x1f\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xe9\x01\n" +
+	"\x12CreateSkillRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"agentregistry.googleapis.com/SkillR\x06parent\x12\x1f\n" +
+	"\bskill_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\askillId\x12@\n" +
+	"\x05skill\x18\x03 \x01(\v2$.google.cloud.agentregistry.v1.SkillB\x04\xe2A\x01\x02R\x05skill\x12+\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"R\n" +
+	"\x0fGetSkillRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"agentregistry.googleapis.com/SkillR\x04name\"\xc6\x01\n" +
+	"\x12UpdateSkillRequest\x12@\n" +
+	"\x05skill\x18\x01 \x01(\v2$.google.cloud.agentregistry.v1.SkillB\x04\xe2A\x01\x02R\x05skill\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x9e\x01\n" +
+	"\x12DeleteSkillRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"agentregistry.googleapis.com/SkillR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\x12\x1a\n" +
+	"\x05force\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x05force\"\xdf\x01\n" +
+	"\x11ListSkillsRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"agentregistry.googleapis.com/SkillR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\x9c\x01\n" +
+	"\x12ListSkillsResponse\x12<\n" +
+	"\x06skills\x18\x01 \x03(\v2$.google.cloud.agentregistry.v1.SkillR\x06skills\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"\xbd\x02\n" +
+	"\x13SearchSkillsRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"agentregistry.googleapis.com/SkillR\x06parent\x12P\n" +
+	"\vsearch_type\x18\x06 \x01(\x0e2).google.cloud.agentregistry.v1.SearchTypeB\x04\xe2A\x01\x01R\n" +
+	"searchType\x12)\n" +
+	"\rsearch_string\x18\a \x01(\tB\x04\xe2A\x01\x01R\fsearchString\x12\x1c\n" +
+	"\x06filter\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"|\n" +
+	"\x14SearchSkillsResponse\x12<\n" +
+	"\x06skills\x18\x01 \x03(\v2$.google.cloud.agentregistry.v1.SkillR\x06skills\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9b\x02\n" +
+	"\x1aCreateSkillRevisionRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"agentregistry.googleapis.com/SkillR\x06parent\x12Y\n" +
+	"\x0eskill_revision\x18\x02 \x01(\v2,.google.cloud.agentregistry.v1.SkillRevisionB\x04\xe2A\x01\x02R\rskillRevision\x120\n" +
+	"\x11skill_revision_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0fskillRevisionId\x12+\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"b\n" +
+	"\x17GetSkillRevisionRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*agentregistry.googleapis.com/SkillRevisionR\x04name\"\x92\x01\n" +
+	"\x1aDeleteSkillRevisionRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*agentregistry.googleapis.com/SkillRevisionR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xa8\x01\n" +
+	"\x19ListSkillRevisionsRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"agentregistry.googleapis.com/SkillR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x9b\x01\n" +
+	"\x1aListSkillRevisionsResponse\x12U\n" +
+	"\x0fskill_revisions\x18\x01 \x03(\v2,.google.cloud.agentregistry.v1.SkillRevisionR\x0eskillRevisions\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Z\n" +
+	"\x13GetPublisherRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&agentregistry.googleapis.com/PublisherR\x04name\"\xa8\x01\n" +
+	"\x15ListPublishersRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&agentregistry.googleapis.com/PublisherR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x8a\x01\n" +
+	"\x16ListPublishersResponse\x12H\n" +
+	"\n" +
+	"publishers\x18\x01 \x03(\v2(.google.cloud.agentregistry.v1.PublisherR\n" +
+	"publishers\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"b\n" +
+	"\x17GetAiApplicationRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*agentregistry.googleapis.com/AiApplicationR\x04name\"\xef\x01\n" +
+	"\x19ListAiApplicationsRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*agentregistry.googleapis.com/AiApplicationR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xc3\x01\n" +
+	"\x1aListAiApplicationsResponse\x12U\n" +
+	"\x0fai_applications\x18\x01 \x03(\v2,.google.cloud.agentregistry.v1.AiApplicationR\x0eaiApplications\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12&\n" +
+	"\vunreachable\x18\x03 \x03(\tB\x04\xe2A\x01\x06R\vunreachable\"\xe3\x01\n" +
+	"\x13ListFindingsRequest\x12E\n" +
+	"\x06parent\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\x12$agentregistry.googleapis.com/FindingR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\x82\x01\n" +
+	"\x14ListFindingsResponse\x12B\n" +
+	"\bfindings\x18\x01 \x03(\v2&.google.cloud.agentregistry.v1.FindingR\bfindings\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"V\n" +
+	"\x11GetFindingRequest\x12A\n" +
+	"\x04name\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
+	"$agentregistry.googleapis.com/FindingR\x04name\"n\n" +
+	"\x1dGetSkillEncryptionSpecRequest\x12M\n" +
+	"\x04name\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
+	"0agentregistry.googleapis.com/SkillEncryptionSpecR\x04name\"\xd3\x01\n" +
+	" UpdateSkillEncryptionSpecRequest\x12l\n" +
+	"\x15skill_encryption_spec\x18\x01 \x01(\v22.google.cloud.agentregistry.v1.SkillEncryptionSpecB\x04\xe2A\x01\x02R\x13skillEncryptionSpec\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask*D\n" +
+	"\n" +
+	"SearchType\x12\x1b\n" +
+	"\x17SEARCH_TYPE_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aKEYWORD\x10\x01\x12\f\n" +
+	"\bSEMANTIC\x10\x022\xffF\n" +
 	"\rAgentRegistry\x12\xae\x01\n" +
 	"\n" +
 	"ListAgents\x120.google.cloud.agentregistry.v1.ListAgentsRequest\x1a1.google.cloud.agentregistry.v1.ListAgentsResponse\";\xdaA\x06parent\x82\xd3\xe4\x93\x02,\x12*/v1/{parent=projects/*/locations/*}/agents\x12\xbe\x01\n" +
@@ -2288,7 +4587,39 @@ const file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc = "
 	"\aBinding\x12\x11OperationMetadata\xdaA\x13binding,update_mask\x82\xd3\xe4\x93\x02?:\abinding24/v1/{binding.name=projects/*/locations/*/bindings/*}\x12\xcd\x01\n" +
 	"\rDeleteBinding\x123.google.cloud.agentregistry.v1.DeleteBindingRequest\x1a\x1d.google.longrunning.Operation\"h\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02.*,/v1/{name=projects/*/locations/*/bindings/*}\x12\xe3\x01\n" +
-	"\x16FetchAvailableBindings\x12<.google.cloud.agentregistry.v1.FetchAvailableBindingsRequest\x1a=.google.cloud.agentregistry.v1.FetchAvailableBindingsResponse\"L\xdaA\x06parent\x82\xd3\xe4\x93\x02=\x12;/v1/{parent=projects/*/locations/*}/bindings:fetchAvailable\x1a\xfb\x01\xcaA\x1cagentregistry.googleapis.com\xd2A\xd8\x01https://www.googleapis.com/auth/agentregistry.read-only,https://www.googleapis.com/auth/agentregistry.read-write,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/cloud-platform.read-onlyB\xec\x01\n" +
+	"\x16FetchAvailableBindings\x12<.google.cloud.agentregistry.v1.FetchAvailableBindingsRequest\x1a=.google.cloud.agentregistry.v1.FetchAvailableBindingsResponse\"L\xdaA\x06parent\x82\xd3\xe4\x93\x02=\x12;/v1/{parent=projects/*/locations/*}/bindings:fetchAvailable\x12\xcf\x01\n" +
+	"\vCreateSkill\x121.google.cloud.agentregistry.v1.CreateSkillRequest\x1a\x1d.google.longrunning.Operation\"n\xcaA\x1a\n" +
+	"\x05Skill\x12\x11OperationMetadata\xdaA\x15parent,skill,skill_id\x82\xd3\xe4\x93\x023:\x05skill\"*/v1/{parent=projects/*/locations/*}/skills\x12\x9b\x01\n" +
+	"\bGetSkill\x12..google.cloud.agentregistry.v1.GetSkillRequest\x1a$.google.cloud.agentregistry.v1.Skill\"9\xdaA\x04name\x82\xd3\xe4\x93\x02,\x12*/v1/{name=projects/*/locations/*/skills/*}\x12\xd1\x01\n" +
+	"\vUpdateSkill\x121.google.cloud.agentregistry.v1.UpdateSkillRequest\x1a\x1d.google.longrunning.Operation\"p\xcaA\x1a\n" +
+	"\x05Skill\x12\x11OperationMetadata\xdaA\x11skill,update_mask\x82\xd3\xe4\x93\x029:\x05skill20/v1/{skill.name=projects/*/locations/*/skills/*}\x12\xc7\x01\n" +
+	"\vDeleteSkill\x121.google.cloud.agentregistry.v1.DeleteSkillRequest\x1a\x1d.google.longrunning.Operation\"f\xcaA*\n" +
+	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02,**/v1/{name=projects/*/locations/*/skills/*}\x12\xae\x01\n" +
+	"\n" +
+	"ListSkills\x120.google.cloud.agentregistry.v1.ListSkillsRequest\x1a1.google.cloud.agentregistry.v1.ListSkillsResponse\";\xdaA\x06parent\x82\xd3\xe4\x93\x02,\x12*/v1/{parent=projects/*/locations/*}/skills\x12\xea\x01\n" +
+	"\fSearchSkills\x122.google.cloud.agentregistry.v1.SearchSkillsRequest\x1a3.google.cloud.agentregistry.v1.SearchSkillsResponse\"q\x82\xd3\xe4\x93\x02k:\x01*Z3\x121/v1/{parent=projects/*/locations/*}/skills:search\"1/v1/{parent=projects/*/locations/*}/skills:search\x12\x8f\x02\n" +
+	"\x13CreateSkillRevision\x129.google.cloud.agentregistry.v1.CreateSkillRevisionRequest\x1a\x1d.google.longrunning.Operation\"\x9d\x01\xcaA\"\n" +
+	"\rSkillRevision\x12\x11OperationMetadata\xdaA'parent,skill_revision,skill_revision_id\x82\xd3\xe4\x93\x02H:\x0eskill_revision\"6/v1/{parent=projects/*/locations/*/skills/*}/revisions\x12\xbf\x01\n" +
+	"\x10GetSkillRevision\x126.google.cloud.agentregistry.v1.GetSkillRevisionRequest\x1a,.google.cloud.agentregistry.v1.SkillRevision\"E\xdaA\x04name\x82\xd3\xe4\x93\x028\x126/v1/{name=projects/*/locations/*/skills/*/revisions/*}\x12\xe3\x01\n" +
+	"\x13DeleteSkillRevision\x129.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest\x1a\x1d.google.longrunning.Operation\"r\xcaA*\n" +
+	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x028*6/v1/{name=projects/*/locations/*/skills/*/revisions/*}\x12\xd2\x01\n" +
+	"\x12ListSkillRevisions\x128.google.cloud.agentregistry.v1.ListSkillRevisionsRequest\x1a9.google.cloud.agentregistry.v1.ListSkillRevisionsResponse\"G\xdaA\x06parent\x82\xd3\xe4\x93\x028\x126/v1/{parent=projects/*/locations/*/skills/*}/revisions\x12\xab\x01\n" +
+	"\fGetPublisher\x122.google.cloud.agentregistry.v1.GetPublisherRequest\x1a(.google.cloud.agentregistry.v1.Publisher\"=\xdaA\x04name\x82\xd3\xe4\x93\x020\x12./v1/{name=projects/*/locations/*/publishers/*}\x12\xbe\x01\n" +
+	"\x0eListPublishers\x124.google.cloud.agentregistry.v1.ListPublishersRequest\x1a5.google.cloud.agentregistry.v1.ListPublishersResponse\"?\xdaA\x06parent\x82\xd3\xe4\x93\x020\x12./v1/{parent=projects/*/locations/*}/publishers\x12\xbb\x01\n" +
+	"\x10GetAiApplication\x126.google.cloud.agentregistry.v1.GetAiApplicationRequest\x1a,.google.cloud.agentregistry.v1.AiApplication\"A\xdaA\x04name\x82\xd3\xe4\x93\x024\x122/v1/{name=projects/*/locations/*/aiApplications/*}\x12\xce\x01\n" +
+	"\x12ListAiApplications\x128.google.cloud.agentregistry.v1.ListAiApplicationsRequest\x1a9.google.cloud.agentregistry.v1.ListAiApplicationsResponse\"C\xdaA\x06parent\x82\xd3\xe4\x93\x024\x122/v1/{parent=projects/*/locations/*}/aiApplications\x12\xc6\x01\n" +
+	"\x15GetAiApplicationAgent\x12;.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest\x1a$.google.cloud.agentregistry.v1.Agent\"J\xdaA\x04name\x82\xd3\xe4\x93\x02=\x12;/v1/{name=projects/*/locations/*/aiApplications/*/agents/*}\x12\xe6\x01\n" +
+	"\x17ListAiApplicationAgents\x12=.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest\x1a>.google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse\"L\xdaA\x06parent\x82\xd3\xe4\x93\x02=\x12;/v1/{parent=projects/*/locations/*/aiApplications/*}/agents\x12\xd6\x01\n" +
+	"\x19GetAiApplicationMcpServer\x12?.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest\x1a(.google.cloud.agentregistry.v1.McpServer\"N\xdaA\x04name\x82\xd3\xe4\x93\x02A\x12?/v1/{name=projects/*/locations/*/aiApplications/*/mcpServers/*}\x12\xf6\x01\n" +
+	"\x1bListAiApplicationMcpServers\x12A.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest\x1aB.google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse\"P\xdaA\x06parent\x82\xd3\xe4\x93\x02A\x12?/v1/{parent=projects/*/locations/*/aiApplications/*}/mcpServers\x12\xa3\x01\n" +
+	"\n" +
+	"GetFinding\x120.google.cloud.agentregistry.v1.GetFindingRequest\x1a&.google.cloud.agentregistry.v1.Finding\";\xdaA\x04name\x82\xd3\xe4\x93\x02.\x12,/v1/{name=projects/*/locations/*/findings/*}\x12\xb6\x01\n" +
+	"\fListFindings\x122.google.cloud.agentregistry.v1.ListFindingsRequest\x1a3.google.cloud.agentregistry.v1.ListFindingsResponse\"=\xdaA\x06parent\x82\xd3\xe4\x93\x02.\x12,/v1/{parent=projects/*/locations/*}/findings\x12\xd2\x01\n" +
+	"\x18GetAiApplicationEndpoint\x12>.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest\x1a'.google.cloud.agentregistry.v1.Endpoint\"M\xdaA\x04name\x82\xd3\xe4\x93\x02@\x12>/v1/{name=projects/*/locations/*/aiApplications/*/endpoints/*}\x12\xf2\x01\n" +
+	"\x1aListAiApplicationEndpoints\x12@.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest\x1aA.google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse\"O\xdaA\x06parent\x82\xd3\xe4\x93\x02@\x12>/v1/{parent=projects/*/locations/*/aiApplications/*}/endpoints\x12\xd0\x01\n" +
+	"\x16GetSkillEncryptionSpec\x12<.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest\x1a2.google.cloud.agentregistry.v1.SkillEncryptionSpec\"D\xdaA\x04name\x82\xd3\xe4\x93\x027\x125/v1/{name=projects/*/locations/*/skillEncryptionSpec}\x12\xb7\x02\n" +
+	"\x19UpdateSkillEncryptionSpec\x12?.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest\x1a\x1d.google.longrunning.Operation\"\xb9\x01\xcaA(\n" +
+	"\x13SkillEncryptionSpec\x12\x11OperationMetadata\xdaA!skill_encryption_spec,update_mask\x82\xd3\xe4\x93\x02d:\x15skill_encryption_spec2K/v1/{skill_encryption_spec.name=projects/*/locations/*/skillEncryptionSpec}\x1a\xfb\x01\xcaA\x1cagentregistry.googleapis.com\xd2A\xd8\x01https://www.googleapis.com/auth/agentregistry.read-only,https://www.googleapis.com/auth/agentregistry.read-write,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/cloud-platform.read-onlyB\xec\x01\n" +
 	"!com.google.cloud.agentregistry.v1B\x19AgentRegistryServiceProtoP\x01ZGcloud.google.com/go/agentregistry/apiv1/agentregistrypb;agentregistrypb\xaa\x02\x1dGoogle.Cloud.AgentRegistry.V1\xca\x02\x1dGoogle\\Cloud\\AgentRegistry\\V1\xea\x02 Google::Cloud::AgentRegistry::V1b\x06proto3"
 
 var (
@@ -2303,105 +4634,210 @@ func file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescGZIP(
 	return file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDescData
 }
 
-var file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_google_cloud_agentregistry_v1_agentregistry_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
 var file_google_cloud_agentregistry_v1_agentregistry_service_proto_goTypes = []any{
-	(*ListAgentsRequest)(nil),              // 0: google.cloud.agentregistry.v1.ListAgentsRequest
-	(*ListAgentsResponse)(nil),             // 1: google.cloud.agentregistry.v1.ListAgentsResponse
-	(*SearchAgentsRequest)(nil),            // 2: google.cloud.agentregistry.v1.SearchAgentsRequest
-	(*SearchAgentsResponse)(nil),           // 3: google.cloud.agentregistry.v1.SearchAgentsResponse
-	(*GetAgentRequest)(nil),                // 4: google.cloud.agentregistry.v1.GetAgentRequest
-	(*ListEndpointsRequest)(nil),           // 5: google.cloud.agentregistry.v1.ListEndpointsRequest
-	(*ListEndpointsResponse)(nil),          // 6: google.cloud.agentregistry.v1.ListEndpointsResponse
-	(*GetEndpointRequest)(nil),             // 7: google.cloud.agentregistry.v1.GetEndpointRequest
-	(*ListMcpServersRequest)(nil),          // 8: google.cloud.agentregistry.v1.ListMcpServersRequest
-	(*ListMcpServersResponse)(nil),         // 9: google.cloud.agentregistry.v1.ListMcpServersResponse
-	(*SearchMcpServersRequest)(nil),        // 10: google.cloud.agentregistry.v1.SearchMcpServersRequest
-	(*SearchMcpServersResponse)(nil),       // 11: google.cloud.agentregistry.v1.SearchMcpServersResponse
-	(*GetMcpServerRequest)(nil),            // 12: google.cloud.agentregistry.v1.GetMcpServerRequest
-	(*ListServicesRequest)(nil),            // 13: google.cloud.agentregistry.v1.ListServicesRequest
-	(*ListServicesResponse)(nil),           // 14: google.cloud.agentregistry.v1.ListServicesResponse
-	(*GetServiceRequest)(nil),              // 15: google.cloud.agentregistry.v1.GetServiceRequest
-	(*CreateServiceRequest)(nil),           // 16: google.cloud.agentregistry.v1.CreateServiceRequest
-	(*FetchAvailableBindingsRequest)(nil),  // 17: google.cloud.agentregistry.v1.FetchAvailableBindingsRequest
-	(*FetchAvailableBindingsResponse)(nil), // 18: google.cloud.agentregistry.v1.FetchAvailableBindingsResponse
-	(*UpdateServiceRequest)(nil),           // 19: google.cloud.agentregistry.v1.UpdateServiceRequest
-	(*DeleteServiceRequest)(nil),           // 20: google.cloud.agentregistry.v1.DeleteServiceRequest
-	(*OperationMetadata)(nil),              // 21: google.cloud.agentregistry.v1.OperationMetadata
-	(*ListBindingsRequest)(nil),            // 22: google.cloud.agentregistry.v1.ListBindingsRequest
-	(*ListBindingsResponse)(nil),           // 23: google.cloud.agentregistry.v1.ListBindingsResponse
-	(*GetBindingRequest)(nil),              // 24: google.cloud.agentregistry.v1.GetBindingRequest
-	(*CreateBindingRequest)(nil),           // 25: google.cloud.agentregistry.v1.CreateBindingRequest
-	(*UpdateBindingRequest)(nil),           // 26: google.cloud.agentregistry.v1.UpdateBindingRequest
-	(*DeleteBindingRequest)(nil),           // 27: google.cloud.agentregistry.v1.DeleteBindingRequest
-	(*Agent)(nil),                          // 28: google.cloud.agentregistry.v1.Agent
-	(*Endpoint)(nil),                       // 29: google.cloud.agentregistry.v1.Endpoint
-	(*McpServer)(nil),                      // 30: google.cloud.agentregistry.v1.McpServer
-	(*Service)(nil),                        // 31: google.cloud.agentregistry.v1.Service
-	(*Binding)(nil),                        // 32: google.cloud.agentregistry.v1.Binding
-	(*fieldmaskpb.FieldMask)(nil),          // 33: google.protobuf.FieldMask
-	(*timestamppb.Timestamp)(nil),          // 34: google.protobuf.Timestamp
-	(*longrunningpb.Operation)(nil),        // 35: google.longrunning.Operation
+	(SearchType)(0),                             // 0: google.cloud.agentregistry.v1.SearchType
+	(*ListAgentsRequest)(nil),                   // 1: google.cloud.agentregistry.v1.ListAgentsRequest
+	(*ListAgentsResponse)(nil),                  // 2: google.cloud.agentregistry.v1.ListAgentsResponse
+	(*SearchAgentsRequest)(nil),                 // 3: google.cloud.agentregistry.v1.SearchAgentsRequest
+	(*SearchAgentsResponse)(nil),                // 4: google.cloud.agentregistry.v1.SearchAgentsResponse
+	(*GetAgentRequest)(nil),                     // 5: google.cloud.agentregistry.v1.GetAgentRequest
+	(*GetAiApplicationAgentRequest)(nil),        // 6: google.cloud.agentregistry.v1.GetAiApplicationAgentRequest
+	(*ListAiApplicationAgentsRequest)(nil),      // 7: google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest
+	(*ListAiApplicationAgentsResponse)(nil),     // 8: google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse
+	(*ListEndpointsRequest)(nil),                // 9: google.cloud.agentregistry.v1.ListEndpointsRequest
+	(*ListEndpointsResponse)(nil),               // 10: google.cloud.agentregistry.v1.ListEndpointsResponse
+	(*GetEndpointRequest)(nil),                  // 11: google.cloud.agentregistry.v1.GetEndpointRequest
+	(*GetAiApplicationEndpointRequest)(nil),     // 12: google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest
+	(*ListAiApplicationEndpointsRequest)(nil),   // 13: google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest
+	(*ListAiApplicationEndpointsResponse)(nil),  // 14: google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse
+	(*ListMcpServersRequest)(nil),               // 15: google.cloud.agentregistry.v1.ListMcpServersRequest
+	(*ListMcpServersResponse)(nil),              // 16: google.cloud.agentregistry.v1.ListMcpServersResponse
+	(*SearchMcpServersRequest)(nil),             // 17: google.cloud.agentregistry.v1.SearchMcpServersRequest
+	(*SearchMcpServersResponse)(nil),            // 18: google.cloud.agentregistry.v1.SearchMcpServersResponse
+	(*GetMcpServerRequest)(nil),                 // 19: google.cloud.agentregistry.v1.GetMcpServerRequest
+	(*GetAiApplicationMcpServerRequest)(nil),    // 20: google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest
+	(*ListAiApplicationMcpServersRequest)(nil),  // 21: google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest
+	(*ListAiApplicationMcpServersResponse)(nil), // 22: google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse
+	(*ListServicesRequest)(nil),                 // 23: google.cloud.agentregistry.v1.ListServicesRequest
+	(*ListServicesResponse)(nil),                // 24: google.cloud.agentregistry.v1.ListServicesResponse
+	(*GetServiceRequest)(nil),                   // 25: google.cloud.agentregistry.v1.GetServiceRequest
+	(*CreateServiceRequest)(nil),                // 26: google.cloud.agentregistry.v1.CreateServiceRequest
+	(*FetchAvailableBindingsRequest)(nil),       // 27: google.cloud.agentregistry.v1.FetchAvailableBindingsRequest
+	(*FetchAvailableBindingsResponse)(nil),      // 28: google.cloud.agentregistry.v1.FetchAvailableBindingsResponse
+	(*UpdateServiceRequest)(nil),                // 29: google.cloud.agentregistry.v1.UpdateServiceRequest
+	(*DeleteServiceRequest)(nil),                // 30: google.cloud.agentregistry.v1.DeleteServiceRequest
+	(*OperationMetadata)(nil),                   // 31: google.cloud.agentregistry.v1.OperationMetadata
+	(*ListBindingsRequest)(nil),                 // 32: google.cloud.agentregistry.v1.ListBindingsRequest
+	(*ListBindingsResponse)(nil),                // 33: google.cloud.agentregistry.v1.ListBindingsResponse
+	(*GetBindingRequest)(nil),                   // 34: google.cloud.agentregistry.v1.GetBindingRequest
+	(*CreateBindingRequest)(nil),                // 35: google.cloud.agentregistry.v1.CreateBindingRequest
+	(*UpdateBindingRequest)(nil),                // 36: google.cloud.agentregistry.v1.UpdateBindingRequest
+	(*DeleteBindingRequest)(nil),                // 37: google.cloud.agentregistry.v1.DeleteBindingRequest
+	(*CreateSkillRequest)(nil),                  // 38: google.cloud.agentregistry.v1.CreateSkillRequest
+	(*GetSkillRequest)(nil),                     // 39: google.cloud.agentregistry.v1.GetSkillRequest
+	(*UpdateSkillRequest)(nil),                  // 40: google.cloud.agentregistry.v1.UpdateSkillRequest
+	(*DeleteSkillRequest)(nil),                  // 41: google.cloud.agentregistry.v1.DeleteSkillRequest
+	(*ListSkillsRequest)(nil),                   // 42: google.cloud.agentregistry.v1.ListSkillsRequest
+	(*ListSkillsResponse)(nil),                  // 43: google.cloud.agentregistry.v1.ListSkillsResponse
+	(*SearchSkillsRequest)(nil),                 // 44: google.cloud.agentregistry.v1.SearchSkillsRequest
+	(*SearchSkillsResponse)(nil),                // 45: google.cloud.agentregistry.v1.SearchSkillsResponse
+	(*CreateSkillRevisionRequest)(nil),          // 46: google.cloud.agentregistry.v1.CreateSkillRevisionRequest
+	(*GetSkillRevisionRequest)(nil),             // 47: google.cloud.agentregistry.v1.GetSkillRevisionRequest
+	(*DeleteSkillRevisionRequest)(nil),          // 48: google.cloud.agentregistry.v1.DeleteSkillRevisionRequest
+	(*ListSkillRevisionsRequest)(nil),           // 49: google.cloud.agentregistry.v1.ListSkillRevisionsRequest
+	(*ListSkillRevisionsResponse)(nil),          // 50: google.cloud.agentregistry.v1.ListSkillRevisionsResponse
+	(*GetPublisherRequest)(nil),                 // 51: google.cloud.agentregistry.v1.GetPublisherRequest
+	(*ListPublishersRequest)(nil),               // 52: google.cloud.agentregistry.v1.ListPublishersRequest
+	(*ListPublishersResponse)(nil),              // 53: google.cloud.agentregistry.v1.ListPublishersResponse
+	(*GetAiApplicationRequest)(nil),             // 54: google.cloud.agentregistry.v1.GetAiApplicationRequest
+	(*ListAiApplicationsRequest)(nil),           // 55: google.cloud.agentregistry.v1.ListAiApplicationsRequest
+	(*ListAiApplicationsResponse)(nil),          // 56: google.cloud.agentregistry.v1.ListAiApplicationsResponse
+	(*ListFindingsRequest)(nil),                 // 57: google.cloud.agentregistry.v1.ListFindingsRequest
+	(*ListFindingsResponse)(nil),                // 58: google.cloud.agentregistry.v1.ListFindingsResponse
+	(*GetFindingRequest)(nil),                   // 59: google.cloud.agentregistry.v1.GetFindingRequest
+	(*GetSkillEncryptionSpecRequest)(nil),       // 60: google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest
+	(*UpdateSkillEncryptionSpecRequest)(nil),    // 61: google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest
+	(*Agent)(nil),                               // 62: google.cloud.agentregistry.v1.Agent
+	(*Endpoint)(nil),                            // 63: google.cloud.agentregistry.v1.Endpoint
+	(*McpServer)(nil),                           // 64: google.cloud.agentregistry.v1.McpServer
+	(*Service)(nil),                             // 65: google.cloud.agentregistry.v1.Service
+	(*Binding)(nil),                             // 66: google.cloud.agentregistry.v1.Binding
+	(*fieldmaskpb.FieldMask)(nil),               // 67: google.protobuf.FieldMask
+	(*timestamppb.Timestamp)(nil),               // 68: google.protobuf.Timestamp
+	(*Skill)(nil),                               // 69: google.cloud.agentregistry.v1.Skill
+	(*SkillRevision)(nil),                       // 70: google.cloud.agentregistry.v1.SkillRevision
+	(*Publisher)(nil),                           // 71: google.cloud.agentregistry.v1.Publisher
+	(*AiApplication)(nil),                       // 72: google.cloud.agentregistry.v1.AiApplication
+	(*Finding)(nil),                             // 73: google.cloud.agentregistry.v1.Finding
+	(*SkillEncryptionSpec)(nil),                 // 74: google.cloud.agentregistry.v1.SkillEncryptionSpec
+	(*longrunningpb.Operation)(nil),             // 75: google.longrunning.Operation
 }
 var file_google_cloud_agentregistry_v1_agentregistry_service_proto_depIdxs = []int32{
-	28, // 0: google.cloud.agentregistry.v1.ListAgentsResponse.agents:type_name -> google.cloud.agentregistry.v1.Agent
-	28, // 1: google.cloud.agentregistry.v1.SearchAgentsResponse.agents:type_name -> google.cloud.agentregistry.v1.Agent
-	29, // 2: google.cloud.agentregistry.v1.ListEndpointsResponse.endpoints:type_name -> google.cloud.agentregistry.v1.Endpoint
-	30, // 3: google.cloud.agentregistry.v1.ListMcpServersResponse.mcp_servers:type_name -> google.cloud.agentregistry.v1.McpServer
-	30, // 4: google.cloud.agentregistry.v1.SearchMcpServersResponse.mcp_servers:type_name -> google.cloud.agentregistry.v1.McpServer
-	31, // 5: google.cloud.agentregistry.v1.ListServicesResponse.services:type_name -> google.cloud.agentregistry.v1.Service
-	31, // 6: google.cloud.agentregistry.v1.CreateServiceRequest.service:type_name -> google.cloud.agentregistry.v1.Service
-	32, // 7: google.cloud.agentregistry.v1.FetchAvailableBindingsResponse.bindings:type_name -> google.cloud.agentregistry.v1.Binding
-	33, // 8: google.cloud.agentregistry.v1.UpdateServiceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	31, // 9: google.cloud.agentregistry.v1.UpdateServiceRequest.service:type_name -> google.cloud.agentregistry.v1.Service
-	34, // 10: google.cloud.agentregistry.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	34, // 11: google.cloud.agentregistry.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
-	32, // 12: google.cloud.agentregistry.v1.ListBindingsResponse.bindings:type_name -> google.cloud.agentregistry.v1.Binding
-	32, // 13: google.cloud.agentregistry.v1.CreateBindingRequest.binding:type_name -> google.cloud.agentregistry.v1.Binding
-	32, // 14: google.cloud.agentregistry.v1.UpdateBindingRequest.binding:type_name -> google.cloud.agentregistry.v1.Binding
-	33, // 15: google.cloud.agentregistry.v1.UpdateBindingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,  // 16: google.cloud.agentregistry.v1.AgentRegistry.ListAgents:input_type -> google.cloud.agentregistry.v1.ListAgentsRequest
-	2,  // 17: google.cloud.agentregistry.v1.AgentRegistry.SearchAgents:input_type -> google.cloud.agentregistry.v1.SearchAgentsRequest
-	4,  // 18: google.cloud.agentregistry.v1.AgentRegistry.GetAgent:input_type -> google.cloud.agentregistry.v1.GetAgentRequest
-	5,  // 19: google.cloud.agentregistry.v1.AgentRegistry.ListEndpoints:input_type -> google.cloud.agentregistry.v1.ListEndpointsRequest
-	7,  // 20: google.cloud.agentregistry.v1.AgentRegistry.GetEndpoint:input_type -> google.cloud.agentregistry.v1.GetEndpointRequest
-	8,  // 21: google.cloud.agentregistry.v1.AgentRegistry.ListMcpServers:input_type -> google.cloud.agentregistry.v1.ListMcpServersRequest
-	10, // 22: google.cloud.agentregistry.v1.AgentRegistry.SearchMcpServers:input_type -> google.cloud.agentregistry.v1.SearchMcpServersRequest
-	12, // 23: google.cloud.agentregistry.v1.AgentRegistry.GetMcpServer:input_type -> google.cloud.agentregistry.v1.GetMcpServerRequest
-	13, // 24: google.cloud.agentregistry.v1.AgentRegistry.ListServices:input_type -> google.cloud.agentregistry.v1.ListServicesRequest
-	15, // 25: google.cloud.agentregistry.v1.AgentRegistry.GetService:input_type -> google.cloud.agentregistry.v1.GetServiceRequest
-	16, // 26: google.cloud.agentregistry.v1.AgentRegistry.CreateService:input_type -> google.cloud.agentregistry.v1.CreateServiceRequest
-	19, // 27: google.cloud.agentregistry.v1.AgentRegistry.UpdateService:input_type -> google.cloud.agentregistry.v1.UpdateServiceRequest
-	20, // 28: google.cloud.agentregistry.v1.AgentRegistry.DeleteService:input_type -> google.cloud.agentregistry.v1.DeleteServiceRequest
-	22, // 29: google.cloud.agentregistry.v1.AgentRegistry.ListBindings:input_type -> google.cloud.agentregistry.v1.ListBindingsRequest
-	24, // 30: google.cloud.agentregistry.v1.AgentRegistry.GetBinding:input_type -> google.cloud.agentregistry.v1.GetBindingRequest
-	25, // 31: google.cloud.agentregistry.v1.AgentRegistry.CreateBinding:input_type -> google.cloud.agentregistry.v1.CreateBindingRequest
-	26, // 32: google.cloud.agentregistry.v1.AgentRegistry.UpdateBinding:input_type -> google.cloud.agentregistry.v1.UpdateBindingRequest
-	27, // 33: google.cloud.agentregistry.v1.AgentRegistry.DeleteBinding:input_type -> google.cloud.agentregistry.v1.DeleteBindingRequest
-	17, // 34: google.cloud.agentregistry.v1.AgentRegistry.FetchAvailableBindings:input_type -> google.cloud.agentregistry.v1.FetchAvailableBindingsRequest
-	1,  // 35: google.cloud.agentregistry.v1.AgentRegistry.ListAgents:output_type -> google.cloud.agentregistry.v1.ListAgentsResponse
-	3,  // 36: google.cloud.agentregistry.v1.AgentRegistry.SearchAgents:output_type -> google.cloud.agentregistry.v1.SearchAgentsResponse
-	28, // 37: google.cloud.agentregistry.v1.AgentRegistry.GetAgent:output_type -> google.cloud.agentregistry.v1.Agent
-	6,  // 38: google.cloud.agentregistry.v1.AgentRegistry.ListEndpoints:output_type -> google.cloud.agentregistry.v1.ListEndpointsResponse
-	29, // 39: google.cloud.agentregistry.v1.AgentRegistry.GetEndpoint:output_type -> google.cloud.agentregistry.v1.Endpoint
-	9,  // 40: google.cloud.agentregistry.v1.AgentRegistry.ListMcpServers:output_type -> google.cloud.agentregistry.v1.ListMcpServersResponse
-	11, // 41: google.cloud.agentregistry.v1.AgentRegistry.SearchMcpServers:output_type -> google.cloud.agentregistry.v1.SearchMcpServersResponse
-	30, // 42: google.cloud.agentregistry.v1.AgentRegistry.GetMcpServer:output_type -> google.cloud.agentregistry.v1.McpServer
-	14, // 43: google.cloud.agentregistry.v1.AgentRegistry.ListServices:output_type -> google.cloud.agentregistry.v1.ListServicesResponse
-	31, // 44: google.cloud.agentregistry.v1.AgentRegistry.GetService:output_type -> google.cloud.agentregistry.v1.Service
-	35, // 45: google.cloud.agentregistry.v1.AgentRegistry.CreateService:output_type -> google.longrunning.Operation
-	35, // 46: google.cloud.agentregistry.v1.AgentRegistry.UpdateService:output_type -> google.longrunning.Operation
-	35, // 47: google.cloud.agentregistry.v1.AgentRegistry.DeleteService:output_type -> google.longrunning.Operation
-	23, // 48: google.cloud.agentregistry.v1.AgentRegistry.ListBindings:output_type -> google.cloud.agentregistry.v1.ListBindingsResponse
-	32, // 49: google.cloud.agentregistry.v1.AgentRegistry.GetBinding:output_type -> google.cloud.agentregistry.v1.Binding
-	35, // 50: google.cloud.agentregistry.v1.AgentRegistry.CreateBinding:output_type -> google.longrunning.Operation
-	35, // 51: google.cloud.agentregistry.v1.AgentRegistry.UpdateBinding:output_type -> google.longrunning.Operation
-	35, // 52: google.cloud.agentregistry.v1.AgentRegistry.DeleteBinding:output_type -> google.longrunning.Operation
-	18, // 53: google.cloud.agentregistry.v1.AgentRegistry.FetchAvailableBindings:output_type -> google.cloud.agentregistry.v1.FetchAvailableBindingsResponse
-	35, // [35:54] is the sub-list for method output_type
-	16, // [16:35] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	62, // 0: google.cloud.agentregistry.v1.ListAgentsResponse.agents:type_name -> google.cloud.agentregistry.v1.Agent
+	62, // 1: google.cloud.agentregistry.v1.SearchAgentsResponse.agents:type_name -> google.cloud.agentregistry.v1.Agent
+	62, // 2: google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse.agents:type_name -> google.cloud.agentregistry.v1.Agent
+	63, // 3: google.cloud.agentregistry.v1.ListEndpointsResponse.endpoints:type_name -> google.cloud.agentregistry.v1.Endpoint
+	63, // 4: google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse.endpoints:type_name -> google.cloud.agentregistry.v1.Endpoint
+	64, // 5: google.cloud.agentregistry.v1.ListMcpServersResponse.mcp_servers:type_name -> google.cloud.agentregistry.v1.McpServer
+	64, // 6: google.cloud.agentregistry.v1.SearchMcpServersResponse.mcp_servers:type_name -> google.cloud.agentregistry.v1.McpServer
+	64, // 7: google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse.mcp_servers:type_name -> google.cloud.agentregistry.v1.McpServer
+	65, // 8: google.cloud.agentregistry.v1.ListServicesResponse.services:type_name -> google.cloud.agentregistry.v1.Service
+	65, // 9: google.cloud.agentregistry.v1.CreateServiceRequest.service:type_name -> google.cloud.agentregistry.v1.Service
+	66, // 10: google.cloud.agentregistry.v1.FetchAvailableBindingsResponse.bindings:type_name -> google.cloud.agentregistry.v1.Binding
+	67, // 11: google.cloud.agentregistry.v1.UpdateServiceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	65, // 12: google.cloud.agentregistry.v1.UpdateServiceRequest.service:type_name -> google.cloud.agentregistry.v1.Service
+	68, // 13: google.cloud.agentregistry.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	68, // 14: google.cloud.agentregistry.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
+	66, // 15: google.cloud.agentregistry.v1.ListBindingsResponse.bindings:type_name -> google.cloud.agentregistry.v1.Binding
+	66, // 16: google.cloud.agentregistry.v1.CreateBindingRequest.binding:type_name -> google.cloud.agentregistry.v1.Binding
+	66, // 17: google.cloud.agentregistry.v1.UpdateBindingRequest.binding:type_name -> google.cloud.agentregistry.v1.Binding
+	67, // 18: google.cloud.agentregistry.v1.UpdateBindingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	69, // 19: google.cloud.agentregistry.v1.CreateSkillRequest.skill:type_name -> google.cloud.agentregistry.v1.Skill
+	69, // 20: google.cloud.agentregistry.v1.UpdateSkillRequest.skill:type_name -> google.cloud.agentregistry.v1.Skill
+	67, // 21: google.cloud.agentregistry.v1.UpdateSkillRequest.update_mask:type_name -> google.protobuf.FieldMask
+	69, // 22: google.cloud.agentregistry.v1.ListSkillsResponse.skills:type_name -> google.cloud.agentregistry.v1.Skill
+	0,  // 23: google.cloud.agentregistry.v1.SearchSkillsRequest.search_type:type_name -> google.cloud.agentregistry.v1.SearchType
+	69, // 24: google.cloud.agentregistry.v1.SearchSkillsResponse.skills:type_name -> google.cloud.agentregistry.v1.Skill
+	70, // 25: google.cloud.agentregistry.v1.CreateSkillRevisionRequest.skill_revision:type_name -> google.cloud.agentregistry.v1.SkillRevision
+	70, // 26: google.cloud.agentregistry.v1.ListSkillRevisionsResponse.skill_revisions:type_name -> google.cloud.agentregistry.v1.SkillRevision
+	71, // 27: google.cloud.agentregistry.v1.ListPublishersResponse.publishers:type_name -> google.cloud.agentregistry.v1.Publisher
+	72, // 28: google.cloud.agentregistry.v1.ListAiApplicationsResponse.ai_applications:type_name -> google.cloud.agentregistry.v1.AiApplication
+	73, // 29: google.cloud.agentregistry.v1.ListFindingsResponse.findings:type_name -> google.cloud.agentregistry.v1.Finding
+	74, // 30: google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest.skill_encryption_spec:type_name -> google.cloud.agentregistry.v1.SkillEncryptionSpec
+	67, // 31: google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest.update_mask:type_name -> google.protobuf.FieldMask
+	1,  // 32: google.cloud.agentregistry.v1.AgentRegistry.ListAgents:input_type -> google.cloud.agentregistry.v1.ListAgentsRequest
+	3,  // 33: google.cloud.agentregistry.v1.AgentRegistry.SearchAgents:input_type -> google.cloud.agentregistry.v1.SearchAgentsRequest
+	5,  // 34: google.cloud.agentregistry.v1.AgentRegistry.GetAgent:input_type -> google.cloud.agentregistry.v1.GetAgentRequest
+	9,  // 35: google.cloud.agentregistry.v1.AgentRegistry.ListEndpoints:input_type -> google.cloud.agentregistry.v1.ListEndpointsRequest
+	11, // 36: google.cloud.agentregistry.v1.AgentRegistry.GetEndpoint:input_type -> google.cloud.agentregistry.v1.GetEndpointRequest
+	15, // 37: google.cloud.agentregistry.v1.AgentRegistry.ListMcpServers:input_type -> google.cloud.agentregistry.v1.ListMcpServersRequest
+	17, // 38: google.cloud.agentregistry.v1.AgentRegistry.SearchMcpServers:input_type -> google.cloud.agentregistry.v1.SearchMcpServersRequest
+	19, // 39: google.cloud.agentregistry.v1.AgentRegistry.GetMcpServer:input_type -> google.cloud.agentregistry.v1.GetMcpServerRequest
+	23, // 40: google.cloud.agentregistry.v1.AgentRegistry.ListServices:input_type -> google.cloud.agentregistry.v1.ListServicesRequest
+	25, // 41: google.cloud.agentregistry.v1.AgentRegistry.GetService:input_type -> google.cloud.agentregistry.v1.GetServiceRequest
+	26, // 42: google.cloud.agentregistry.v1.AgentRegistry.CreateService:input_type -> google.cloud.agentregistry.v1.CreateServiceRequest
+	29, // 43: google.cloud.agentregistry.v1.AgentRegistry.UpdateService:input_type -> google.cloud.agentregistry.v1.UpdateServiceRequest
+	30, // 44: google.cloud.agentregistry.v1.AgentRegistry.DeleteService:input_type -> google.cloud.agentregistry.v1.DeleteServiceRequest
+	32, // 45: google.cloud.agentregistry.v1.AgentRegistry.ListBindings:input_type -> google.cloud.agentregistry.v1.ListBindingsRequest
+	34, // 46: google.cloud.agentregistry.v1.AgentRegistry.GetBinding:input_type -> google.cloud.agentregistry.v1.GetBindingRequest
+	35, // 47: google.cloud.agentregistry.v1.AgentRegistry.CreateBinding:input_type -> google.cloud.agentregistry.v1.CreateBindingRequest
+	36, // 48: google.cloud.agentregistry.v1.AgentRegistry.UpdateBinding:input_type -> google.cloud.agentregistry.v1.UpdateBindingRequest
+	37, // 49: google.cloud.agentregistry.v1.AgentRegistry.DeleteBinding:input_type -> google.cloud.agentregistry.v1.DeleteBindingRequest
+	27, // 50: google.cloud.agentregistry.v1.AgentRegistry.FetchAvailableBindings:input_type -> google.cloud.agentregistry.v1.FetchAvailableBindingsRequest
+	38, // 51: google.cloud.agentregistry.v1.AgentRegistry.CreateSkill:input_type -> google.cloud.agentregistry.v1.CreateSkillRequest
+	39, // 52: google.cloud.agentregistry.v1.AgentRegistry.GetSkill:input_type -> google.cloud.agentregistry.v1.GetSkillRequest
+	40, // 53: google.cloud.agentregistry.v1.AgentRegistry.UpdateSkill:input_type -> google.cloud.agentregistry.v1.UpdateSkillRequest
+	41, // 54: google.cloud.agentregistry.v1.AgentRegistry.DeleteSkill:input_type -> google.cloud.agentregistry.v1.DeleteSkillRequest
+	42, // 55: google.cloud.agentregistry.v1.AgentRegistry.ListSkills:input_type -> google.cloud.agentregistry.v1.ListSkillsRequest
+	44, // 56: google.cloud.agentregistry.v1.AgentRegistry.SearchSkills:input_type -> google.cloud.agentregistry.v1.SearchSkillsRequest
+	46, // 57: google.cloud.agentregistry.v1.AgentRegistry.CreateSkillRevision:input_type -> google.cloud.agentregistry.v1.CreateSkillRevisionRequest
+	47, // 58: google.cloud.agentregistry.v1.AgentRegistry.GetSkillRevision:input_type -> google.cloud.agentregistry.v1.GetSkillRevisionRequest
+	48, // 59: google.cloud.agentregistry.v1.AgentRegistry.DeleteSkillRevision:input_type -> google.cloud.agentregistry.v1.DeleteSkillRevisionRequest
+	49, // 60: google.cloud.agentregistry.v1.AgentRegistry.ListSkillRevisions:input_type -> google.cloud.agentregistry.v1.ListSkillRevisionsRequest
+	51, // 61: google.cloud.agentregistry.v1.AgentRegistry.GetPublisher:input_type -> google.cloud.agentregistry.v1.GetPublisherRequest
+	52, // 62: google.cloud.agentregistry.v1.AgentRegistry.ListPublishers:input_type -> google.cloud.agentregistry.v1.ListPublishersRequest
+	54, // 63: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplication:input_type -> google.cloud.agentregistry.v1.GetAiApplicationRequest
+	55, // 64: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplications:input_type -> google.cloud.agentregistry.v1.ListAiApplicationsRequest
+	6,  // 65: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationAgent:input_type -> google.cloud.agentregistry.v1.GetAiApplicationAgentRequest
+	7,  // 66: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationAgents:input_type -> google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest
+	20, // 67: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationMcpServer:input_type -> google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest
+	21, // 68: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationMcpServers:input_type -> google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest
+	59, // 69: google.cloud.agentregistry.v1.AgentRegistry.GetFinding:input_type -> google.cloud.agentregistry.v1.GetFindingRequest
+	57, // 70: google.cloud.agentregistry.v1.AgentRegistry.ListFindings:input_type -> google.cloud.agentregistry.v1.ListFindingsRequest
+	12, // 71: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationEndpoint:input_type -> google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest
+	13, // 72: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationEndpoints:input_type -> google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest
+	60, // 73: google.cloud.agentregistry.v1.AgentRegistry.GetSkillEncryptionSpec:input_type -> google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest
+	61, // 74: google.cloud.agentregistry.v1.AgentRegistry.UpdateSkillEncryptionSpec:input_type -> google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest
+	2,  // 75: google.cloud.agentregistry.v1.AgentRegistry.ListAgents:output_type -> google.cloud.agentregistry.v1.ListAgentsResponse
+	4,  // 76: google.cloud.agentregistry.v1.AgentRegistry.SearchAgents:output_type -> google.cloud.agentregistry.v1.SearchAgentsResponse
+	62, // 77: google.cloud.agentregistry.v1.AgentRegistry.GetAgent:output_type -> google.cloud.agentregistry.v1.Agent
+	10, // 78: google.cloud.agentregistry.v1.AgentRegistry.ListEndpoints:output_type -> google.cloud.agentregistry.v1.ListEndpointsResponse
+	63, // 79: google.cloud.agentregistry.v1.AgentRegistry.GetEndpoint:output_type -> google.cloud.agentregistry.v1.Endpoint
+	16, // 80: google.cloud.agentregistry.v1.AgentRegistry.ListMcpServers:output_type -> google.cloud.agentregistry.v1.ListMcpServersResponse
+	18, // 81: google.cloud.agentregistry.v1.AgentRegistry.SearchMcpServers:output_type -> google.cloud.agentregistry.v1.SearchMcpServersResponse
+	64, // 82: google.cloud.agentregistry.v1.AgentRegistry.GetMcpServer:output_type -> google.cloud.agentregistry.v1.McpServer
+	24, // 83: google.cloud.agentregistry.v1.AgentRegistry.ListServices:output_type -> google.cloud.agentregistry.v1.ListServicesResponse
+	65, // 84: google.cloud.agentregistry.v1.AgentRegistry.GetService:output_type -> google.cloud.agentregistry.v1.Service
+	75, // 85: google.cloud.agentregistry.v1.AgentRegistry.CreateService:output_type -> google.longrunning.Operation
+	75, // 86: google.cloud.agentregistry.v1.AgentRegistry.UpdateService:output_type -> google.longrunning.Operation
+	75, // 87: google.cloud.agentregistry.v1.AgentRegistry.DeleteService:output_type -> google.longrunning.Operation
+	33, // 88: google.cloud.agentregistry.v1.AgentRegistry.ListBindings:output_type -> google.cloud.agentregistry.v1.ListBindingsResponse
+	66, // 89: google.cloud.agentregistry.v1.AgentRegistry.GetBinding:output_type -> google.cloud.agentregistry.v1.Binding
+	75, // 90: google.cloud.agentregistry.v1.AgentRegistry.CreateBinding:output_type -> google.longrunning.Operation
+	75, // 91: google.cloud.agentregistry.v1.AgentRegistry.UpdateBinding:output_type -> google.longrunning.Operation
+	75, // 92: google.cloud.agentregistry.v1.AgentRegistry.DeleteBinding:output_type -> google.longrunning.Operation
+	28, // 93: google.cloud.agentregistry.v1.AgentRegistry.FetchAvailableBindings:output_type -> google.cloud.agentregistry.v1.FetchAvailableBindingsResponse
+	75, // 94: google.cloud.agentregistry.v1.AgentRegistry.CreateSkill:output_type -> google.longrunning.Operation
+	69, // 95: google.cloud.agentregistry.v1.AgentRegistry.GetSkill:output_type -> google.cloud.agentregistry.v1.Skill
+	75, // 96: google.cloud.agentregistry.v1.AgentRegistry.UpdateSkill:output_type -> google.longrunning.Operation
+	75, // 97: google.cloud.agentregistry.v1.AgentRegistry.DeleteSkill:output_type -> google.longrunning.Operation
+	43, // 98: google.cloud.agentregistry.v1.AgentRegistry.ListSkills:output_type -> google.cloud.agentregistry.v1.ListSkillsResponse
+	45, // 99: google.cloud.agentregistry.v1.AgentRegistry.SearchSkills:output_type -> google.cloud.agentregistry.v1.SearchSkillsResponse
+	75, // 100: google.cloud.agentregistry.v1.AgentRegistry.CreateSkillRevision:output_type -> google.longrunning.Operation
+	70, // 101: google.cloud.agentregistry.v1.AgentRegistry.GetSkillRevision:output_type -> google.cloud.agentregistry.v1.SkillRevision
+	75, // 102: google.cloud.agentregistry.v1.AgentRegistry.DeleteSkillRevision:output_type -> google.longrunning.Operation
+	50, // 103: google.cloud.agentregistry.v1.AgentRegistry.ListSkillRevisions:output_type -> google.cloud.agentregistry.v1.ListSkillRevisionsResponse
+	71, // 104: google.cloud.agentregistry.v1.AgentRegistry.GetPublisher:output_type -> google.cloud.agentregistry.v1.Publisher
+	53, // 105: google.cloud.agentregistry.v1.AgentRegistry.ListPublishers:output_type -> google.cloud.agentregistry.v1.ListPublishersResponse
+	72, // 106: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplication:output_type -> google.cloud.agentregistry.v1.AiApplication
+	56, // 107: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplications:output_type -> google.cloud.agentregistry.v1.ListAiApplicationsResponse
+	62, // 108: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationAgent:output_type -> google.cloud.agentregistry.v1.Agent
+	8,  // 109: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationAgents:output_type -> google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse
+	64, // 110: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationMcpServer:output_type -> google.cloud.agentregistry.v1.McpServer
+	22, // 111: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationMcpServers:output_type -> google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse
+	73, // 112: google.cloud.agentregistry.v1.AgentRegistry.GetFinding:output_type -> google.cloud.agentregistry.v1.Finding
+	58, // 113: google.cloud.agentregistry.v1.AgentRegistry.ListFindings:output_type -> google.cloud.agentregistry.v1.ListFindingsResponse
+	63, // 114: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationEndpoint:output_type -> google.cloud.agentregistry.v1.Endpoint
+	14, // 115: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationEndpoints:output_type -> google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse
+	74, // 116: google.cloud.agentregistry.v1.AgentRegistry.GetSkillEncryptionSpec:output_type -> google.cloud.agentregistry.v1.SkillEncryptionSpec
+	75, // 117: google.cloud.agentregistry.v1.AgentRegistry.UpdateSkillEncryptionSpec:output_type -> google.longrunning.Operation
+	75, // [75:118] is the sub-list for method output_type
+	32, // [32:75] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_agentregistry_v1_agentregistry_service_proto_init() }
@@ -2410,11 +4846,15 @@ func file_google_cloud_agentregistry_v1_agentregistry_service_proto_init() {
 		return
 	}
 	file_google_cloud_agentregistry_v1_agent_proto_init()
+	file_google_cloud_agentregistry_v1_ai_application_proto_init()
 	file_google_cloud_agentregistry_v1_binding_proto_init()
 	file_google_cloud_agentregistry_v1_endpoint_proto_init()
+	file_google_cloud_agentregistry_v1_finding_proto_init()
 	file_google_cloud_agentregistry_v1_mcp_server_proto_init()
 	file_google_cloud_agentregistry_v1_service_proto_init()
-	file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[17].OneofWrappers = []any{
+	file_google_cloud_agentregistry_v1_skill_proto_init()
+	file_google_cloud_agentregistry_v1_skill_encryption_spec_proto_init()
+	file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes[26].OneofWrappers = []any{
 		(*FetchAvailableBindingsRequest_SourceIdentifier)(nil),
 		(*FetchAvailableBindingsRequest_TargetIdentifier)(nil),
 	}
@@ -2423,13 +4863,14 @@ func file_google_cloud_agentregistry_v1_agentregistry_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc), len(file_google_cloud_agentregistry_v1_agentregistry_service_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   28,
+			NumEnums:      1,
+			NumMessages:   61,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_google_cloud_agentregistry_v1_agentregistry_service_proto_goTypes,
 		DependencyIndexes: file_google_cloud_agentregistry_v1_agentregistry_service_proto_depIdxs,
+		EnumInfos:         file_google_cloud_agentregistry_v1_agentregistry_service_proto_enumTypes,
 		MessageInfos:      file_google_cloud_agentregistry_v1_agentregistry_service_proto_msgTypes,
 	}.Build()
 	File_google_cloud_agentregistry_v1_agentregistry_service_proto = out.File

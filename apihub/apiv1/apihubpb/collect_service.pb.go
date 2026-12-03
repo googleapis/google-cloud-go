@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -494,8 +494,15 @@ type SpecMetadata struct {
 	// Required. Timestamp indicating when the spec was last updated at the
 	// source.
 	OriginalUpdateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=original_update_time,json=originalUpdateTime,proto3" json:"original_update_time,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Optional. The gateway-side URIs of deployments that serve this spec. If
+	// provided, the API Hub service creates links between this spec and the
+	// deployments identified by these URIs. URIs that don't match any known
+	// deployment are ignored; a subsequent ingestion cycle that includes the
+	// missing deployment will re-establish the link. The maximum number of URIs
+	// allowed is 100.
+	DeploymentResourceUris []string `protobuf:"bytes,5,rep,name=deployment_resource_uris,json=deploymentResourceUris,proto3" json:"deployment_resource_uris,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *SpecMetadata) Reset() {
@@ -552,6 +559,13 @@ func (x *SpecMetadata) GetOriginalCreateTime() *timestamppb.Timestamp {
 func (x *SpecMetadata) GetOriginalUpdateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.OriginalUpdateTime
+	}
+	return nil
+}
+
+func (x *SpecMetadata) GetDeploymentResourceUris() []string {
+	if x != nil {
+		return x.DeploymentResourceUris
 	}
 	return nil
 }
@@ -702,13 +716,14 @@ const file_google_cloud_apihub_v1_collect_service_proto_rawDesc = "" +
 	"\voriginal_id\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\n" +
 	"originalId\x12R\n" +
 	"\x14original_create_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\x12originalCreateTime\x12R\n" +
-	"\x14original_update_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\x12originalUpdateTime\"\x95\x02\n" +
+	"\x14original_update_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\x12originalUpdateTime\"\xd5\x02\n" +
 	"\fSpecMetadata\x126\n" +
 	"\x04spec\x18\x01 \x01(\v2\x1c.google.cloud.apihub.v1.SpecB\x04\xe2A\x01\x02R\x04spec\x12%\n" +
 	"\voriginal_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\n" +
 	"originalId\x12R\n" +
 	"\x14original_create_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\x12originalCreateTime\x12R\n" +
-	"\x14original_update_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\x12originalUpdateTime\"\xad\x02\n" +
+	"\x14original_update_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\x12originalUpdateTime\x12>\n" +
+	"\x18deployment_resource_uris\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x16deploymentResourceUris\"\xad\x02\n" +
 	"\x12DeploymentMetadata\x12H\n" +
 	"\n" +
 	"deployment\x18\x01 \x01(\v2\".google.cloud.apihub.v1.DeploymentB\x04\xe2A\x01\x02R\n" +
@@ -721,10 +736,10 @@ const file_google_cloud_apihub_v1_collect_service_proto_rawDesc = "" +
 	"\x0eCollectionType\x12\x1f\n" +
 	"\x1bCOLLECTION_TYPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16COLLECTION_TYPE_UPSERT\x10\x01\x12\x1a\n" +
-	"\x16COLLECTION_TYPE_DELETE\x10\x022\xcf\x02\n" +
+	"\x16COLLECTION_TYPE_DELETE\x10\x022\x80\x03\n" +
 	"\rApiHubCollect\x12\xf2\x01\n" +
 	"\x0eCollectApiData\x12-.google.cloud.apihub.v1.CollectApiDataRequest\x1a\x1d.google.longrunning.Operation\"\x91\x01\xcaA+\n" +
-	"\x16CollectApiDataResponse\x12\x11OperationMetadata\xdaA!location,collection_type,api_data\x82\xd3\xe4\x93\x029:\x01*\"4/v1/{location=projects/*/locations/*}:collectApiData\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xb5\x01\n" +
+	"\x16CollectApiDataResponse\x12\x11OperationMetadata\xdaA!location,collection_type,api_data\x82\xd3\xe4\x93\x029:\x01*\"4/v1/{location=projects/*/locations/*}:collectApiData\x1az\xcaA\x15apihub.googleapis.com\xd2A_https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platformB\xb5\x01\n" +
 	"\x1acom.google.cloud.apihub.v1B\x13CollectServiceProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
 
 var (

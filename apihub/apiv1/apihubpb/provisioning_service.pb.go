@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -30,6 +30,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	_ "google.golang.org/protobuf/types/known/emptypb"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
 const (
@@ -216,10 +217,9 @@ func (x *GetApiHubInstanceRequest) GetName() string {
 // method's request.
 type LookupApiHubInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. There will always be only one Api Hub instance for a GCP project
-	// across all locations.
-	// The parent resource for the Api Hub instance resource.
-	// Format: `projects/{project}/locations/{location}`
+	// Required. There will always be only one Api Hub instance for a Google Cloud
+	// project across all locations. The parent resource for the Api Hub instance
+	// resource. Format: `projects/{project}/locations/{location}`
 	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -310,11 +310,73 @@ func (x *LookupApiHubInstanceResponse) GetApiHubInstance() *ApiHubInstance {
 	return nil
 }
 
+// The
+// [UpdateApiHubInstance][google.cloud.apihub.v1.Provisioning.UpdateApiHubInstance]
+// method's request.
+type UpdateApiHubInstanceRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The ApiHub instance to update.
+	//
+	// The ApiHub instance's `name` field is used to identify the ApiHub instance
+	// to update.
+	// Format:
+	// `projects/{project}/locations/{location}/apiHubInstances/{apiHubInstance}`.
+	ApiHubInstance *ApiHubInstance `protobuf:"bytes,1,opt,name=api_hub_instance,json=apiHubInstance,proto3" json:"api_hub_instance,omitempty"`
+	// Required. The list of fields to update.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateApiHubInstanceRequest) Reset() {
+	*x = UpdateApiHubInstanceRequest{}
+	mi := &file_google_cloud_apihub_v1_provisioning_service_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateApiHubInstanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateApiHubInstanceRequest) ProtoMessage() {}
+
+func (x *UpdateApiHubInstanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_provisioning_service_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateApiHubInstanceRequest.ProtoReflect.Descriptor instead.
+func (*UpdateApiHubInstanceRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_provisioning_service_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *UpdateApiHubInstanceRequest) GetApiHubInstance() *ApiHubInstance {
+	if x != nil {
+		return x.ApiHubInstance
+	}
+	return nil
+}
+
+func (x *UpdateApiHubInstanceRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
 var File_google_cloud_apihub_v1_provisioning_service_proto protoreflect.FileDescriptor
 
 const file_google_cloud_apihub_v1_provisioning_service_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/apihub/v1/provisioning_service.proto\x12\x16google.cloud.apihub.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/apihub/v1/common_fields.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\"\xee\x01\n" +
+	"1google/cloud/apihub/v1/provisioning_service.proto\x12\x16google.cloud.apihub.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/apihub/v1/common_fields.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xee\x01\n" +
 	"\x1bCreateApiHubInstanceRequest\x12B\n" +
 	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x123\n" +
@@ -329,14 +391,21 @@ const file_google_cloud_apihub_v1_provisioning_service_proto_rawDesc = "" +
 	"\x1bLookupApiHubInstanceRequest\x12E\n" +
 	"\x06parent\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\x12$apihub.googleapis.com/ApiHubInstanceR\x06parent\"p\n" +
 	"\x1cLookupApiHubInstanceResponse\x12P\n" +
-	"\x10api_hub_instance\x18\x01 \x01(\v2&.google.cloud.apihub.v1.ApiHubInstanceR\x0eapiHubInstance2\xcd\a\n" +
+	"\x10api_hub_instance\x18\x01 \x01(\v2&.google.cloud.apihub.v1.ApiHubInstanceR\x0eapiHubInstance\"\xb8\x01\n" +
+	"\x1bUpdateApiHubInstanceRequest\x12V\n" +
+	"\x10api_hub_instance\x18\x01 \x01(\v2&.google.cloud.apihub.v1.ApiHubInstanceB\x04\xe2A\x01\x02R\x0eapiHubInstance\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask2\xc3\n" +
+	"\n" +
 	"\fProvisioning\x12\x8e\x02\n" +
 	"\x14CreateApiHubInstance\x123.google.cloud.apihub.v1.CreateApiHubInstanceRequest\x1a\x1d.google.longrunning.Operation\"\xa1\x01\xcaA#\n" +
 	"\x0eApiHubInstance\x12\x11OperationMetadata\xdaA+parent,api_hub_instance,api_hub_instance_id\x82\xd3\xe4\x93\x02G:\x10api_hub_instance\"3/v1/{parent=projects/*/locations/*}/apiHubInstances\x12\xdb\x01\n" +
 	"\x14DeleteApiHubInstance\x123.google.cloud.apihub.v1.DeleteApiHubInstanceRequest\x1a\x1d.google.longrunning.Operation\"o\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x025*3/v1/{name=projects/*/locations/*/apiHubInstances/*}\x12\xb1\x01\n" +
-	"\x11GetApiHubInstance\x120.google.cloud.apihub.v1.GetApiHubInstanceRequest\x1a&.google.cloud.apihub.v1.ApiHubInstance\"B\xdaA\x04name\x82\xd3\xe4\x93\x025\x123/v1/{name=projects/*/locations/*/apiHubInstances/*}\x12\xce\x01\n" +
-	"\x14LookupApiHubInstance\x123.google.cloud.apihub.v1.LookupApiHubInstanceRequest\x1a4.google.cloud.apihub.v1.LookupApiHubInstanceResponse\"K\xdaA\x06parent\x82\xd3\xe4\x93\x02<\x12:/v1/{parent=projects/*/locations/*}/apiHubInstances:lookup\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xba\x01\n" +
+	"\x11GetApiHubInstance\x120.google.cloud.apihub.v1.GetApiHubInstanceRequest\x1a&.google.cloud.apihub.v1.ApiHubInstance\"B\xdaA\x04name\x82\xd3\xe4\x93\x025\x123/v1/{name=projects/*/locations/*/apiHubInstances/*}\x12\x90\x02\n" +
+	"\x14UpdateApiHubInstance\x123.google.cloud.apihub.v1.UpdateApiHubInstanceRequest\x1a\x1d.google.longrunning.Operation\"\xa3\x01\xcaA#\n" +
+	"\x0eApiHubInstance\x12\x11OperationMetadata\xdaA\x1capi_hub_instance,update_mask\x82\xd3\xe4\x93\x02X:\x10api_hub_instance2D/v1/{api_hub_instance.name=projects/*/locations/*/apiHubInstances/*}\x12\xce\x01\n" +
+	"\x14LookupApiHubInstance\x123.google.cloud.apihub.v1.LookupApiHubInstanceRequest\x1a4.google.cloud.apihub.v1.LookupApiHubInstanceResponse\"K\xdaA\x06parent\x82\xd3\xe4\x93\x02<\x12:/v1/{parent=projects/*/locations/*}/apiHubInstances:lookup\x1a\xab\x01\xcaA\x15apihub.googleapis.com\xd2A\x8f\x01https://www.googleapis.com/auth/apihub.readonly,https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platformB\xba\x01\n" +
 	"\x1acom.google.cloud.apihub.v1B\x18ProvisioningServiceProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
 
 var (
@@ -351,32 +420,38 @@ func file_google_cloud_apihub_v1_provisioning_service_proto_rawDescGZIP() []byte
 	return file_google_cloud_apihub_v1_provisioning_service_proto_rawDescData
 }
 
-var file_google_cloud_apihub_v1_provisioning_service_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_google_cloud_apihub_v1_provisioning_service_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_google_cloud_apihub_v1_provisioning_service_proto_goTypes = []any{
 	(*CreateApiHubInstanceRequest)(nil),  // 0: google.cloud.apihub.v1.CreateApiHubInstanceRequest
 	(*DeleteApiHubInstanceRequest)(nil),  // 1: google.cloud.apihub.v1.DeleteApiHubInstanceRequest
 	(*GetApiHubInstanceRequest)(nil),     // 2: google.cloud.apihub.v1.GetApiHubInstanceRequest
 	(*LookupApiHubInstanceRequest)(nil),  // 3: google.cloud.apihub.v1.LookupApiHubInstanceRequest
 	(*LookupApiHubInstanceResponse)(nil), // 4: google.cloud.apihub.v1.LookupApiHubInstanceResponse
-	(*ApiHubInstance)(nil),               // 5: google.cloud.apihub.v1.ApiHubInstance
-	(*longrunningpb.Operation)(nil),      // 6: google.longrunning.Operation
+	(*UpdateApiHubInstanceRequest)(nil),  // 5: google.cloud.apihub.v1.UpdateApiHubInstanceRequest
+	(*ApiHubInstance)(nil),               // 6: google.cloud.apihub.v1.ApiHubInstance
+	(*fieldmaskpb.FieldMask)(nil),        // 7: google.protobuf.FieldMask
+	(*longrunningpb.Operation)(nil),      // 8: google.longrunning.Operation
 }
 var file_google_cloud_apihub_v1_provisioning_service_proto_depIdxs = []int32{
-	5, // 0: google.cloud.apihub.v1.CreateApiHubInstanceRequest.api_hub_instance:type_name -> google.cloud.apihub.v1.ApiHubInstance
-	5, // 1: google.cloud.apihub.v1.LookupApiHubInstanceResponse.api_hub_instance:type_name -> google.cloud.apihub.v1.ApiHubInstance
-	0, // 2: google.cloud.apihub.v1.Provisioning.CreateApiHubInstance:input_type -> google.cloud.apihub.v1.CreateApiHubInstanceRequest
-	1, // 3: google.cloud.apihub.v1.Provisioning.DeleteApiHubInstance:input_type -> google.cloud.apihub.v1.DeleteApiHubInstanceRequest
-	2, // 4: google.cloud.apihub.v1.Provisioning.GetApiHubInstance:input_type -> google.cloud.apihub.v1.GetApiHubInstanceRequest
-	3, // 5: google.cloud.apihub.v1.Provisioning.LookupApiHubInstance:input_type -> google.cloud.apihub.v1.LookupApiHubInstanceRequest
-	6, // 6: google.cloud.apihub.v1.Provisioning.CreateApiHubInstance:output_type -> google.longrunning.Operation
-	6, // 7: google.cloud.apihub.v1.Provisioning.DeleteApiHubInstance:output_type -> google.longrunning.Operation
-	5, // 8: google.cloud.apihub.v1.Provisioning.GetApiHubInstance:output_type -> google.cloud.apihub.v1.ApiHubInstance
-	4, // 9: google.cloud.apihub.v1.Provisioning.LookupApiHubInstance:output_type -> google.cloud.apihub.v1.LookupApiHubInstanceResponse
-	6, // [6:10] is the sub-list for method output_type
-	2, // [2:6] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	6, // 0: google.cloud.apihub.v1.CreateApiHubInstanceRequest.api_hub_instance:type_name -> google.cloud.apihub.v1.ApiHubInstance
+	6, // 1: google.cloud.apihub.v1.LookupApiHubInstanceResponse.api_hub_instance:type_name -> google.cloud.apihub.v1.ApiHubInstance
+	6, // 2: google.cloud.apihub.v1.UpdateApiHubInstanceRequest.api_hub_instance:type_name -> google.cloud.apihub.v1.ApiHubInstance
+	7, // 3: google.cloud.apihub.v1.UpdateApiHubInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0, // 4: google.cloud.apihub.v1.Provisioning.CreateApiHubInstance:input_type -> google.cloud.apihub.v1.CreateApiHubInstanceRequest
+	1, // 5: google.cloud.apihub.v1.Provisioning.DeleteApiHubInstance:input_type -> google.cloud.apihub.v1.DeleteApiHubInstanceRequest
+	2, // 6: google.cloud.apihub.v1.Provisioning.GetApiHubInstance:input_type -> google.cloud.apihub.v1.GetApiHubInstanceRequest
+	5, // 7: google.cloud.apihub.v1.Provisioning.UpdateApiHubInstance:input_type -> google.cloud.apihub.v1.UpdateApiHubInstanceRequest
+	3, // 8: google.cloud.apihub.v1.Provisioning.LookupApiHubInstance:input_type -> google.cloud.apihub.v1.LookupApiHubInstanceRequest
+	8, // 9: google.cloud.apihub.v1.Provisioning.CreateApiHubInstance:output_type -> google.longrunning.Operation
+	8, // 10: google.cloud.apihub.v1.Provisioning.DeleteApiHubInstance:output_type -> google.longrunning.Operation
+	6, // 11: google.cloud.apihub.v1.Provisioning.GetApiHubInstance:output_type -> google.cloud.apihub.v1.ApiHubInstance
+	8, // 12: google.cloud.apihub.v1.Provisioning.UpdateApiHubInstance:output_type -> google.longrunning.Operation
+	4, // 13: google.cloud.apihub.v1.Provisioning.LookupApiHubInstance:output_type -> google.cloud.apihub.v1.LookupApiHubInstanceResponse
+	9, // [9:14] is the sub-list for method output_type
+	4, // [4:9] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_apihub_v1_provisioning_service_proto_init() }
@@ -391,7 +466,7 @@ func file_google_cloud_apihub_v1_provisioning_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_apihub_v1_provisioning_service_proto_rawDesc), len(file_google_cloud_apihub_v1_provisioning_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -3,6 +3,7 @@ module cloud.google.com/go/agentregistry
 go 1.26.0
 
 require (
+	cloud.google.com/go/apphub v1.4.1
 	cloud.google.com/go/longrunning v1.5.0
 	github.com/googleapis/gax-go/v2 v2.27.1
 	go.opentelemetry.io/otel/trace v1.47.0
