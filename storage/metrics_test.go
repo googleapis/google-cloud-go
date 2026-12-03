@@ -2663,6 +2663,14 @@ func TestBuildMetricsResource(t *testing.T) {
 			wantErr:        "storage: google cloud project is required",
 		},
 		{
+			name:           "empty cloud.account.id with requireProject=true",
+			projectID:      "",
+			api:            "GRPC",
+			requireProject: true,
+			extraAttrs:     []attribute.KeyValue{attribute.String("cloud.account.id", "")},
+			wantErr:        "storage: google cloud project is required",
+		},
+		{
 			name:           "missing project with requireProject=false preserves resource labels",
 			projectID:      "",
 			api:            "GRPC",

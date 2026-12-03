@@ -148,14 +148,13 @@ func formatMetricWithPrefix(m metricdata.Metrics, prefix string) string {
 // transport metrics ("http.client.request.duration", "rpc.client.call.duration")
 // convert dots to slashes.
 func formatClientMetricType(m metricdata.Metrics) string {
-	switch {
-	case strings.HasPrefix(m.Name, "gcp.storage.client."):
-		return metricPrefix + strings.ReplaceAll(strings.TrimPrefix(m.Name, "gcp.storage.client."), ".", "_")
-	case strings.HasPrefix(m.Name, "gcp.client."):
-		return metricPrefix + strings.ReplaceAll(strings.TrimPrefix(m.Name, "gcp.client."), ".", "_")
-	default:
-		return formatMetricWithPrefix(m, metricPrefix)
+	if name, ok := strings.CutPrefix(m.Name, "gcp.storage.client."); ok {
+		return metricPrefix + strings.ReplaceAll(name, ".", "_")
 	}
+	if name, ok := strings.CutPrefix(m.Name, "gcp.client."); ok {
+		return metricPrefix + strings.ReplaceAll(name, ".", "_")
+	}
+	return formatMetricWithPrefix(m, metricPrefix)
 }
 
 // isOtelMetricsEnabled checks if Otel metrics are enabled.
@@ -255,7 +254,7 @@ func newMetricsGCMExporter(ctx context.Context, projectID string, monitoringOpts
 		mexporter.WithProjectID(projectID),
 		mexporter.WithMetricDescriptorTypeFormatter(formatClientMetricType),
 		mexporter.WithCreateServiceTimeSeries(),
-		mexporter.WithMonitoredResourceDescription(monitoredResourceName, []string{"project_id", "location", "cloud_platform", "host_id", "instance_id", "api"}),
+		mexporter.WithMonitoredResourceDescription(monitoredResourceName, storageMonitoredResourceLabels),
 		mexporter.WithFilteredResourceAttributes(func(kv attribute.KeyValue) bool {
 			return keepFilteredResourceAttribute(string(kv.Key))
 		}),
@@ -295,18 +294,15 @@ func metricBaseLabels() []attribute.KeyValue {
 // cloud_platform, host_id, instance_id, api) and the base metric labels.
 func buildMetricsResource(ctx context.Context, projectID, api string, requireProject bool, opts ...resource.Option) (*resource.Resource, string, error) {
 	detectedAttrs, err := resource.New(ctx, opts...)
-	if err != nil {
+	if err != nil && !errors.Is(err, resource.ErrPartialResource) {
 		return nil, "", fmt.Errorf("storage: detecting metrics resource: %w", err)
 	}
-	smr, err := buildStorageMonitoredResource(ctx, projectID, api, requireProject, resource.WithAttributes(detectedAttrs.Attributes()...))
+	smr, err := buildStorageMonitoredResource(projectID, api, requireProject, detectedAttrs)
 	if err != nil {
 		return nil, "", fmt.Errorf("storage: %w", err)
 	}
-	merged, err := resource.Merge(detectedAttrs, smr.resource)
-	if err != nil {
-		return nil, "", fmt.Errorf("storage: merging metrics resource: %w", err)
-	}
-	merged, err = resource.Merge(merged, resource.NewSchemaless(metricBaseLabels()...))
+	attrs := append(smr.resource.Attributes(), metricBaseLabels()...)
+	merged, err := resource.Merge(detectedAttrs, resource.NewSchemaless(attrs...))
 	if err != nil {
 		return nil, "", fmt.Errorf("storage: merging metrics resource: %w", err)
 	}
@@ -321,14 +317,14 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 	if config.meterProvider != nil {
 		provider = config.meterProvider
 	} else {
-		requireProject := config.metricExporter == nil
-		res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, requireProject, resource.WithDetectors(gcp.NewDetector()))
+		hasCustomExporter := config.metricExporter != nil && *config.metricExporter != nil
+		res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, !hasCustomExporter, resource.WithDetectors(gcp.NewDetector()))
 		if err != nil {
 			return nil, nil, err
 		}
 
 		var exporter sdkmetric.Exporter
-		if config.metricExporter != nil {
+		if hasCustomExporter {
 			exporter = *config.metricExporter
 		} else {
 			exporter, err = newMetricsGCMExporter(ctx, resolvedProject, config.monitoringOpts...)
