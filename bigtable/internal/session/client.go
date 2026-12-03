@@ -311,11 +311,11 @@ type sessionClient struct {
 	// /debug/configz for operator visibility.
 	configManager    *btransport.ClientConfigurationManager
 	backgroundCancel context.CancelFunc // release when Close() runs
-	// managed carries the DynamicScaleMonitor + ConnectionRecycler that
-	// the shared btransport.CreateAndStartManagedChannelPool wires up.
-	// Close() unwinds both by calling managed.Close(). Zero-value for
-	// the test factory (newSessionClientFromParts with a fake pool):
-	// managed.Pool == nil, so Close falls back to sc.channelPool.Close().
+	// managed carries the optional DynamicScaleMonitor (when session-aware
+	// sizing is disabled) and the underlying pool. Close() unwinds both by
+	// calling managed.Close(). Zero-value for the test factory
+	// (newSessionClientFromParts with a fake pool): managed.Pool == nil, so
+	// Close falls back to sc.channelPool.Close().
 	managedChannelPool btransport.ManagedChannelPool
 
 	// scaleMonitor sizes the shared channel pool from live session count
@@ -502,9 +502,10 @@ func NewClient(
 		dsm = btransport.NewDynamicScaleMonitor(btopt.DefaultDynamicChannelPoolConfig(), pool)
 		dsm.Start(backgroundCtx)
 	}
-	connRecycler := btransport.NewConnectionRecycler(btopt.DefaultConnectionRecycleConfig(), pool)
-	connRecycler.Start(backgroundCtx)
-	managed := btransport.NewManagedChannelPool(pool, dsm, connRecycler)
+	// ConnectionRecycler is intentionally not started on the session channel
+	// pool: server-driven GOAWAYs already rotate sessions and
+	// SessionAwareScaleMonitor manages channel pool sizing.
+	managed := btransport.NewManagedChannelPool(pool, dsm, nil)
 	stub := btpb.NewBigtableClient(pool)
 
 	sc := newSessionClientFromParts(pool, stub, factory, Config{
@@ -649,11 +650,10 @@ func (sc *sessionClient) OpenMaterializedView(view string) TableAPI {
 // firing against half-dead pools:
 //  1. Stop config polling — no more UpdateConfig can fire after.
 //  2. Close every session pool (per-pool listeners already detached).
-//  3. managed.Close() stops the DynamicScaleMonitor + ConnectionRecycler
-//     wired by btransport.CreateAndStartManagedChannelPool, then closes
-//     the underlying pool — in that order, so no scale-up / recycle tick
-//     races against pool teardown. Test-fake path (managed.Pool == nil)
-//     falls back to sc.channelPool.Close().
+//  3. managed.Close() stops any attached DynamicScaleMonitor, then closes
+//     the underlying pool — in that order, so no scale tick races against
+//     pool teardown. Test-fake path (managed.Pool == nil) falls back to
+//     sc.channelPool.Close().
 //  4. Shut down the metrics factory (final flush while backgroundCtx is
 //     still active).
 //  5. Cancel the background ctx we constructed (unwinds any remaining

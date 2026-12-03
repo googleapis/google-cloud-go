@@ -99,8 +99,9 @@ type ClientConfig struct {
 	// Dynamic channel resizing  is enabled by default to resize based on load and avoid queuing of requests.
 	DisableDynamicChannelPool bool
 
-	// DisableConnectionRecycler disables the automatic preemptive refresh of connection.
-	// Preemptive connection is default to true
+	// DisableConnectionRecycler disables the automatic preemptive refresh of connections.
+	// Preemptive connection recycling is disabled by default; setting this field
+	// is a no-op and retained for backwards compatibility.
 	DisableConnectionRecycler bool
 
 	// DisableDirectAccess disables direct access by default.
