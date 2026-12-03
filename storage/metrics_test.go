@@ -39,6 +39,7 @@ import (
 	"cloud.google.com/go/storage/experimental"
 	"cloud.google.com/go/storage/internal"
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
+	"github.com/google/go-cmp/cmp"
 	"github.com/google/uuid"
 
 	"go.opentelemetry.io/otel/attribute"
@@ -2607,7 +2608,18 @@ func TestBuildMetricsResource(t *testing.T) {
 		t.Fatalf("expected 3 base labels, got %d", got)
 	}
 
-	var seenInstances []string
+	r1, _, err := buildMetricsResource(ctx, "proj-1", "GRPC", true, baseOpts)
+	if err != nil {
+		t.Fatalf("buildMetricsResource(1): %v", err)
+	}
+	r2, _, err := buildMetricsResource(ctx, "proj-1", "GRPC", true, baseOpts)
+	if err != nil {
+		t.Fatalf("buildMetricsResource(2): %v", err)
+	}
+	if id1, id2 := toMap(r1)["instance_id"], toMap(r2)["instance_id"]; id1 == id2 {
+		t.Errorf("expected distinct instance_id values across calls, got duplicate %q", id1)
+	}
+
 	for _, tc := range []struct {
 		name           string
 		projectID      string
@@ -2616,7 +2628,7 @@ func TestBuildMetricsResource(t *testing.T) {
 		extraAttrs     []attribute.KeyValue
 		wantProject    string
 		wantAPI        string
-		wantErr        bool
+		wantErr        string
 	}{
 		{
 			name:           "explicit project GRPC",
@@ -2637,7 +2649,7 @@ func TestBuildMetricsResource(t *testing.T) {
 		{
 			name:           "project resolved from cloud.account.id",
 			projectID:      "",
-			api:            "",
+			api:            "JSON",
 			requireProject: true,
 			extraAttrs:     []attribute.KeyValue{attribute.String("cloud.account.id", "detected-proj")},
 			wantProject:    "detected-proj",
@@ -2648,7 +2660,7 @@ func TestBuildMetricsResource(t *testing.T) {
 			projectID:      "",
 			api:            "GRPC",
 			requireProject: true,
-			wantErr:        true,
+			wantErr:        "storage: google cloud project is required",
 		},
 		{
 			name:           "missing project with requireProject=false preserves resource labels",
@@ -2665,9 +2677,12 @@ func TestBuildMetricsResource(t *testing.T) {
 				opts = append(opts, resource.WithAttributes(tc.extraAttrs...))
 			}
 			res, proj, err := buildMetricsResource(ctx, tc.projectID, tc.api, tc.requireProject, opts...)
-			if tc.wantErr {
+			if tc.wantErr != "" {
 				if err == nil {
-					t.Fatal("buildMetricsResource() = nil, want error")
+					t.Fatalf("buildMetricsResource() = nil, want error containing %q", tc.wantErr)
+				}
+				if !strings.Contains(err.Error(), tc.wantErr) {
+					t.Errorf("buildMetricsResource() error = %q, want substring %q", err.Error(), tc.wantErr)
 				}
 				return
 			}
@@ -2677,8 +2692,15 @@ func TestBuildMetricsResource(t *testing.T) {
 			if proj != tc.wantProject {
 				t.Errorf("resolved project = %q, want %q", proj, tc.wantProject)
 			}
-			m := toMap(res)
-			for k, want := range map[string]string{
+			got := toMap(res)
+			if _, err := uuid.Parse(got["instance_id"]); err != nil {
+				t.Errorf("expected valid UUID for instance_id, got %q: %v", got["instance_id"], err)
+			}
+			delete(got, "instance_id")
+			want := map[string]string{
+				"cloud.region":        "us-central1",
+				"cloud.platform":      "gcp_compute_engine",
+				"host.id":             "vm-123",
 				"gcp.resource_type":   monitoredResourceName,
 				"project_id":          tc.wantProject,
 				"location":            "us-central1",
@@ -2688,20 +2710,13 @@ func TestBuildMetricsResource(t *testing.T) {
 				"gcp.client.version":  internal.Version,
 				"gcp.client.service":  "storage",
 				"gcp.client.artifact": "cloud.google.com/go/storage",
-			} {
-				if m[k] != want {
-					t.Errorf("res[%q] = %q, want %q", k, m[k], want)
-				}
 			}
-			if _, err := uuid.Parse(m["instance_id"]); err != nil {
-				t.Errorf("expected valid UUID for instance_id, got %q: %v", m["instance_id"], err)
+			for _, kv := range tc.extraAttrs {
+				want[string(kv.Key)] = kv.Value.AsString()
 			}
-			for _, prev := range seenInstances {
-				if m["instance_id"] == prev {
-					t.Errorf("expected distinct instance_id values across calls, got duplicate %q", prev)
-				}
+			if diff := cmp.Diff(want, got); diff != "" {
+				t.Errorf("resource attributes mismatch (-want +got):\n%s", diff)
 			}
-			seenInstances = append(seenInstances, m["instance_id"])
 		})
 	}
 }

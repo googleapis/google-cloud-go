@@ -294,14 +294,19 @@ func metricBaseLabels() []attribute.KeyValue {
 // storage.googleapis.com/Client monitored resource labels (project_id, location,
 // cloud_platform, host_id, instance_id, api) and the base metric labels.
 func buildMetricsResource(ctx context.Context, projectID, api string, requireProject bool, opts ...resource.Option) (*resource.Resource, string, error) {
-	if api == "" {
-		api = "JSON"
+	detectedAttrs, err := resource.New(ctx, opts...)
+	if err != nil {
+		return nil, "", fmt.Errorf("storage: detecting metrics resource: %w", err)
 	}
-	smr, err := buildStorageMonitoredResource(ctx, projectID, api, requireProject, opts...)
+	smr, err := buildStorageMonitoredResource(ctx, projectID, api, requireProject, resource.WithAttributes(detectedAttrs.Attributes()...))
 	if err != nil {
 		return nil, "", fmt.Errorf("storage: %w", err)
 	}
-	merged, err := resource.Merge(smr.resource, resource.NewSchemaless(metricBaseLabels()...))
+	merged, err := resource.Merge(detectedAttrs, smr.resource)
+	if err != nil {
+		return nil, "", fmt.Errorf("storage: merging metrics resource: %w", err)
+	}
+	merged, err = resource.Merge(merged, resource.NewSchemaless(metricBaseLabels()...))
 	if err != nil {
 		return nil, "", fmt.Errorf("storage: merging metrics resource: %w", err)
 	}
