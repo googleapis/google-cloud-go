@@ -55,6 +55,10 @@ const (
 // exceeds Writer.ChunkTransferTimeout without server acknowledgement.
 var errStallTimeout = errors.New("storage: chunk transfer timeout")
 
+// errInvalidPersistedSize is returned when the service reports a persisted
+// size that is negative or larger than the bytes the writer has sent.
+var errInvalidPersistedSize = errors.New("storage: server reported persisted size outside the bytes sent")
+
 // RPCs a gRPC read or write stall can occur in. They name the stage in
 // stallTimeoutError and the rpc.method attribute of the stall metric.
 const (
@@ -326,12 +330,17 @@ type gRPCWriter struct {
 	// awaitingFirstAck is true until the server has confirmed any offset,
 	// including offset 0. Flush waits for that first confirmation.
 	awaitingFirstAck bool
+	// maxSentOffset is the highest object offset handed to streamSender. The
+	// service cannot have persisted more than this.
+	maxSentOffset int64
 
 	budget               chunkRetryBudget
 	chunkTransferTimeout time.Duration
 	lastErr              error
 	streamSender         gRPCBidiWriteBufferSender
 	watchdog             *writeStallWatchdog
+	// cancelAttempt ends the current writeLoop attempt.
+	cancelAttempt context.CancelCauseFunc
 
 	// Communication from the user goroutine to the stream management goroutines
 	writesChan     chan gRPCWriterCommand
@@ -497,6 +506,7 @@ func (w *gRPCWriter) sendBufferToTarget(cs gRPCWriterCommandHandleChans, buf []b
 		if !cs.deliverRequestUnlessCompleted(req, handleCompletion) {
 			return baseOffset + int64(sent), false
 		}
+		w.maxSentOffset = max(w.maxSentOffset, req.offset+int64(q))
 		buf = buf[q:]
 		sent += q
 	}
@@ -514,6 +524,13 @@ func (w *gRPCWriter) isActive() bool {
 }
 
 func (w *gRPCWriter) handleCompletion(c gRPCBidiWriteCompletion) {
+	if c.flushOffset < 0 || c.flushOffset > w.maxSentOffset {
+		// Applying this offset would move the buffer outside the data that was sent.
+		if w.cancelAttempt != nil {
+			w.cancelAttempt(fmt.Errorf("%w: persisted %d, sent %d", errInvalidPersistedSize, c.flushOffset, w.maxSentOffset))
+		}
+		return
+	}
 	if c.resource != nil {
 		w.setObj(newObjectFromProto(c.resource))
 	}
@@ -623,6 +640,13 @@ func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
 	bscs := gRPCBufSenderChans{requests, requestAcks, completions}
 	attemptCtx, attemptCancel := context.WithCancelCause(ctx)
 	defer attemptCancel(nil)
+	w.cancelAttempt = attemptCancel
+	defer func() {
+		w.cancelAttempt = nil
+		if cause := context.Cause(attemptCtx); errors.Is(cause, errInvalidPersistedSize) {
+			retErr = cause
+		}
+	}()
 
 	// Oneshot uploads are excluded: there is no upload session, so a commit
 	// abandoned by a stall-cancelled attempt could still land after the retry.
@@ -638,7 +662,7 @@ func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
 		defer func() {
 			watchdog.stop()
 			// Report a stall only if it is what ended a failed attempt.
-			if retErr != nil && ctx.Err() == nil && watchdog.isStalled() {
+			if retErr != nil && ctx.Err() == nil && watchdog.isStalled() && !errors.Is(context.Cause(attemptCtx), errInvalidPersistedSize) {
 				stalledStage := watchdog.currentStage()
 				if w.c != nil && w.c.metrics != nil {
 					target := stripPort(metricsStateFromContext(w.preRunCtx).getTarget())
@@ -760,6 +784,7 @@ Loop:
 		if !chcs.deliverRequestUnlessCompleted(req, w.handleCompletion) {
 			return w.streamSender.err()
 		}
+		w.maxSentOffset = max(w.maxSentOffset, finalOffset)
 	} else {
 		// Unclean shutdown. Cancel the context so we clean up expeditiously.
 		attemptCancel(nil)
@@ -1180,6 +1205,7 @@ func (c *gRPCWriterCommandFlush) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 	if !cs.deliverRequestUnlessCompleted(req, w.handleCompletion) {
 		return w.streamSender.err()
 	}
+	w.maxSentOffset = max(w.maxSentOffset, req.offset+int64(len(req.buf)))
 	// Successful flushes will clear w.buf.
 	for w.awaitingFirstAck || (w.bufBaseOffset+int64(w.bufFlushedIdx)) < flushTarget {
 		c, ok := <-cs.completions
@@ -1978,7 +2004,14 @@ func (w *gRPCWriter) newGRPCAppendTakeoverWriteBufferSender() *gRPCAppendTakeove
 		gRPCAppendBidiWriteBufferSender: base,
 		takeoverReported:                false,
 		handleTakeoverCompletion: func(c gRPCBidiWriteCompletion) {
+			if c.flushOffset >= 0 {
+				// The takeover offset counts bytes written before this writer started.
+				w.maxSentOffset = c.flushOffset
+			}
 			w.handleCompletion(c)
+			if c.flushOffset < 0 {
+				return
+			}
 			w.setTakeoverOffset(c.flushOffset)
 		},
 	}
@@ -2199,7 +2232,7 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 			// RetryNever is configured.
 			newr.policy = RetryAlways
 			newr.shouldRetry = func(err error, retryCtx *RetryContext) bool {
-				if isChunkRetryDeadlineError(err) {
+				if isChunkRetryDeadlineError(err) || errors.Is(err, errInvalidPersistedSize) {
 					return false
 				}
 				return errors.Is(err, bidiWriteObjectRedirectionError{})
@@ -2215,9 +2248,9 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 	// RetryIdempotent.
 	newr.policy = RetryAlways
 	newr.shouldRetry = func(err error, retryCtx *RetryContext) bool {
-		// The per-chunk budget is exhausted; retrying would re-enter writeLoop
-		// with the same expired budget. Checked before any user ErrorFunc.
-		if isChunkRetryDeadlineError(err) {
+		// Exhausted per-chunk budgets and invalid persisted sizes cannot recover
+		// on retry. Checked before any user ErrorFunc.
+		if isChunkRetryDeadlineError(err) || errors.Is(err, errInvalidPersistedSize) {
 			return false
 		}
 		if w.append && errors.Is(err, bidiWriteObjectRedirectionError{}) {
