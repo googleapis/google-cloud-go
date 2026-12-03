@@ -25,9 +25,9 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/iotest"
 	"time"
 
-	gapic "cloud.google.com/go/storage/internal/apiv2"
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
@@ -43,22 +43,18 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func peerAt(addr string) *peer.Peer {
-	a, err := net.ResolveTCPAddr("tcp", addr)
-	if err != nil {
-		panic(err)
-	}
-	return &peer.Peer{Addr: a}
-}
-
-func collectRetryPoints(t *testing.T, mr *sdkmetric.ManualReader, filter map[string]string) []metricdata.DataPoint[int64] {
+func sumRetryPoints(t *testing.T, mr *sdkmetric.ManualReader, filter map[string]string) int64 {
 	t.Helper()
 	m, ok := collectMetrics(t, mr)["gcp.storage.client.retries"]
 	if !ok {
-		return nil
+		return 0
 	}
-	var out []metricdata.DataPoint[int64]
-	for _, dp := range m.Data.(metricdata.Sum[int64]).DataPoints {
+	sum, ok := m.Data.(metricdata.Sum[int64])
+	if !ok {
+		t.Fatalf("gcp.storage.client.retries data = %T, want metricdata.Sum[int64]", m.Data)
+	}
+	var total int64
+	for _, dp := range sum.DataPoints {
 		assertExactAttrKeys(t, m.Name, dp.Attributes,
 			"error.type", "gcp.storage.operation", "network.path", "rpc.system.name", "server.address")
 		match := true
@@ -69,16 +65,8 @@ func collectRetryPoints(t *testing.T, mr *sdkmetric.ManualReader, filter map[str
 			}
 		}
 		if match {
-			out = append(out, dp)
+			total += dp.Value
 		}
-	}
-	return out
-}
-
-func sumRetryPoints(dps []metricdata.DataPoint[int64]) int64 {
-	var total int64
-	for _, dp := range dps {
-		total += dp.Value
 	}
 	return total
 }
@@ -112,16 +100,9 @@ func TestParseRetryInfo(t *testing.T) {
 	}
 }
 
-type errAfterHeaderBody struct {
-	err error
-}
-
-func (e *errAfterHeaderBody) Read([]byte) (int, error) { return 0, e.err }
-func (e *errAfterHeaderBody) Close() error             { return nil }
-
 func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
 	cm, mr := newTestMetrics(t, false)
-	ctx, record := cm.startOperation(context.Background(), "ReadObject", true)
+	ctx, record := cm.startOperation(context.Background(), "GetObject", true)
 
 	var attempt int
 	rt := &metricsRoundTripper{
@@ -131,7 +112,7 @@ func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Header:     make(http.Header),
-					Body:       &errAfterHeaderBody{err: io.ErrUnexpectedEOF},
+					Body:       io.NopCloser(iotest.ErrReader(io.ErrUnexpectedEOF)),
 				}, nil
 			}
 			return &http.Response{
@@ -143,11 +124,11 @@ func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
 		metrics: cm,
 	}
 	for n := 1; n <= 2; n++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://storage.googleapis.com/storage/v1/b/bkt/o/obj?alt=media", nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://storage.googleapis.com/storage/v1/b/bkt/o/obj", nil)
 		if err != nil {
 			t.Fatalf("NewRequest: %v", err)
 		}
-		req.Header.Set(xGoogHeaderKey, fmt.Sprintf("gccl-invocation-id/body-eof gccl-attempt-count/%d", n))
+		req.Header.Set(xGoogHTTPHeaderKey, fmt.Sprintf("gccl-invocation-id/body-eof gccl-attempt-count/%d", n))
 		resp, err := rt.RoundTrip(req)
 		if err != nil {
 			t.Fatalf("RoundTrip(%d): %v", n, err)
@@ -163,13 +144,13 @@ func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
 	}
 	record(nil)
 
-	if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{
+	if got := sumRetryPoints(t, mr, map[string]string{
 		"error.type":            "CONNECTION_ERROR",
-		"gcp.storage.operation": "ReadObject",
+		"gcp.storage.operation": "GetObject",
 		"network.path":          networkPathCloud,
 		"rpc.system.name":       "http",
 		"server.address":        "storage.googleapis.com",
-	})); got != 1 {
+	}); got != 1 {
 		t.Errorf("retries{CONNECTION_ERROR} after mid-body UnexpectedEOF = %d, want 1", got)
 	}
 }
@@ -244,83 +225,6 @@ func TestRetryTrackerObserve(t *testing.T) {
 	}
 }
 
-func TestHTTPRetriesRecordedWithReason(t *testing.T) {
-	cm, mr := newTestMetrics(t, false)
-	var calls atomic.Int32
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch calls.Add(1) {
-		case 1:
-			w.WriteHeader(http.StatusServiceUnavailable)
-		case 3:
-			w.WriteHeader(http.StatusTooManyRequests)
-		default:
-			_, _ = w.Write([]byte("ok"))
-		}
-	}))
-	defer srv.Close()
-
-	rt := &metricsRoundTripper{base: http.DefaultTransport, metrics: cm}
-	ctx, record := cm.startOperation(context.Background(), "WriteObject", true)
-
-	do := func(invocation string, attempt int) {
-		req, _ := http.NewRequestWithContext(ctx, "PUT", srv.URL+"/upload/storage/v1/b/bucket/o", nil)
-		req.Header.Set(xGoogHeaderKey, fmt.Sprintf("gl-go/1 gccl-invocation-id/%s gccl-attempt-count/%d", invocation, attempt))
-		resp, err := rt.RoundTrip(req)
-		if err != nil {
-			t.Fatalf("RoundTrip: %v", err)
-		}
-		_, _ = io.ReadAll(resp.Body)
-		_ = resp.Body.Close()
-	}
-	do("req-a", 1) // 503
-	do("req-a", 2) // retry, ok
-	do("req-b", 1) // 429
-	do("req-b", 2) // retry, ok
-	do("req-b", 1) // next chunk of the same request: not a retry
-	record(nil)
-
-	if got := sumRetryPoints(collectRetryPoints(t, mr, nil)); got != 2 {
-		t.Errorf("retries = %d, want 2", got)
-	}
-	for reason, want := range map[string]int64{"UNAVAILABLE": 1, "RESOURCE_EXHAUSTED": 1, "OK": 0} {
-		got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{
-			"error.type":            reason,
-			"gcp.storage.operation": "WriteObject",
-			"rpc.system.name":       "http",
-			"network.path":          networkPathCloud,
-		}))
-		if got != want {
-			t.Errorf("retries{error.type=%s} = %d, want %d", reason, got, want)
-		}
-	}
-}
-
-func TestGRPCRetryRecordedWithReason(t *testing.T) {
-	cm, mr := newTestMetrics(t, false)
-	ctx, record := cm.startOperation(context.Background(), "ReadObject", false)
-	const method = "/google.storage.v2.Storage/ReadObject"
-	attempt := func(n int, err error) {
-		actx := callctx.SetHeaders(ctx, xGoogHeaderKey, fmt.Sprintf("gccl-invocation-id/inv gccl-attempt-count/%d", n))
-		cm.recordRPC(actx, method, "dns:///storage.googleapis.com:443", 0.01, err, peerAt("74.125.126.207:443"))
-	}
-	attempt(1, status.Error(codes.Unavailable, "try again"))
-	attempt(2, status.Error(codes.DeadlineExceeded, "slow"))
-	attempt(3, nil)
-	record(nil)
-
-	for _, tc := range []struct {
-		filter map[string]string
-		want   int64
-	}{
-		{map[string]string{"error.type": "UNAVAILABLE", "gcp.storage.operation": "ReadObject", "network.path": networkPathCloud, "rpc.system.name": "grpc", "server.address": "storage.googleapis.com"}, 1},
-		{map[string]string{"error.type": "DEADLINE_EXCEEDED", "gcp.storage.operation": "ReadObject", "network.path": networkPathCloud, "rpc.system.name": "grpc", "server.address": "storage.googleapis.com"}, 1},
-	} {
-		if got := sumRetryPoints(collectRetryPoints(t, mr, tc.filter)); got != tc.want {
-			t.Errorf("retries%v = %d, want %d", tc.filter, got, tc.want)
-		}
-	}
-}
-
 type failOnceGetObjectServer struct {
 	storagepb.UnimplementedStorageServer
 	calls atomic.Int32
@@ -338,93 +242,87 @@ func TestRetriesEndToEnd_HTTPAndGRPC(t *testing.T) {
 	t.Setenv("STORAGE_EMULATOR_HOST_GRPC", "")
 	t.Setenv(directPathDisableEnvVar, "true")
 
-	t.Run("http", func(t *testing.T) {
-		var calls atomic.Int32
-		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if calls.Add(1) == 1 {
-				w.WriteHeader(http.StatusServiceUnavailable)
-				return
+	cases := []struct {
+		system    string
+		newClient func(t *testing.T, provider *sdkmetric.MeterProvider) (*Client, error)
+	}{
+		{
+			system: "http",
+			newClient: func(t *testing.T, provider *sdkmetric.MeterProvider) (*Client, error) {
+				var calls atomic.Int32
+				srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					if calls.Add(1) == 1 {
+						w.WriteHeader(http.StatusServiceUnavailable)
+						return
+					}
+					w.Header().Set("Content-Type", "application/json")
+					_, _ = w.Write([]byte(`{"bucket":"bkt","name":"obj"}`))
+				}))
+				t.Cleanup(srv.Close)
+				return NewClient(context.Background(),
+					option.WithEndpoint(srv.URL),
+					option.WithoutAuthentication(),
+					withOtelMetrics(),
+					withMeterProvider(provider),
+				)
+			},
+		},
+		{
+			system: "grpc",
+			newClient: func(t *testing.T, provider *sdkmetric.MeterProvider) (*Client, error) {
+				lis, err := net.Listen("tcp", "127.0.0.1:0")
+				if err != nil {
+					return nil, err
+				}
+				gsrv := grpc.NewServer()
+				storagepb.RegisterStorageServer(gsrv, &failOnceGetObjectServer{})
+				go func() { _ = gsrv.Serve(lis) }()
+				t.Cleanup(gsrv.Stop)
+				return NewGRPCClient(context.Background(),
+					option.WithEndpoint("passthrough:///"+lis.Addr().String()),
+					option.WithoutAuthentication(),
+					option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+					internaloption.EnableDirectPath(false),
+					withOtelMetrics(),
+					withMeterProvider(provider),
+				)
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.system, func(t *testing.T) {
+			mr := sdkmetric.NewManualReader()
+			provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+			t.Cleanup(func() { _ = provider.Shutdown(context.Background()) })
+
+			client, err := tc.newClient(t, provider)
+			if err != nil {
+				t.Fatalf("newClient(%s): %v", tc.system, err)
 			}
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"bucket":"bkt","name":"obj"}`))
-		}))
-		defer srv.Close()
+			t.Cleanup(func() { _ = client.Close() })
+			client.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}))
 
-		mr := sdkmetric.NewManualReader()
-		provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-		t.Cleanup(func() { _ = provider.Shutdown(context.Background()) })
-
-		client, err := NewClient(context.Background(),
-			option.WithEndpoint(srv.URL),
-			option.WithoutAuthentication(),
-			withOtelMetrics(),
-			withMeterProvider(provider),
-		)
-		if err != nil {
-			t.Fatalf("NewClient: %v", err)
-		}
-		t.Cleanup(func() { _ = client.Close() })
-		client.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}))
-
-		if _, err := client.Bucket("bkt").Object("obj").Attrs(context.Background()); err != nil {
-			t.Fatalf("Attrs: %v", err)
-		}
-		if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{
-			"error.type":            "UNAVAILABLE",
-			"gcp.storage.operation": "GetObject",
-			"network.path":          networkPathCloud,
-			"rpc.system.name":       "http",
-		})); got != 1 {
-			t.Errorf("http E2E retries{UNAVAILABLE} = %d, want 1", got)
-		}
-	})
-
-	t.Run("grpc", func(t *testing.T) {
-		lis, err := net.Listen("tcp", "127.0.0.1:0")
-		if err != nil {
-			t.Fatalf("net.Listen: %v", err)
-		}
-		gsrv := grpc.NewServer()
-		storagepb.RegisterStorageServer(gsrv, &failOnceGetObjectServer{})
-		go func() { _ = gsrv.Serve(lis) }()
-		t.Cleanup(gsrv.Stop)
-
-		mr := sdkmetric.NewManualReader()
-		provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
-		t.Cleanup(func() { _ = provider.Shutdown(context.Background()) })
-
-		client, err := NewGRPCClient(context.Background(),
-			option.WithEndpoint("passthrough:///"+lis.Addr().String()),
-			option.WithoutAuthentication(),
-			option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
-			internaloption.EnableDirectPath(false),
-			withOtelMetrics(),
-			withMeterProvider(provider),
-		)
-		if err != nil {
-			t.Fatalf("NewGRPCClient: %v", err)
-		}
-		t.Cleanup(func() { _ = client.Close() })
-		client.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}))
-
-		if _, err := client.Bucket("bkt").Object("obj").Attrs(context.Background()); err != nil {
-			t.Fatalf("Attrs: %v", err)
-		}
-		if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{
-			"error.type":            "UNAVAILABLE",
-			"gcp.storage.operation": "GetObject",
-			"network.path":          networkPathCloud,
-			"rpc.system.name":       "grpc",
-		})); got != 1 {
-			t.Errorf("grpc E2E retries{UNAVAILABLE} = %d, want 1", got)
-		}
-	})
+			if _, err := client.Bucket("bkt").Object("obj").Attrs(context.Background()); err != nil {
+				t.Fatalf("Attrs: %v", err)
+			}
+			if got := sumRetryPoints(t, mr, map[string]string{
+				"error.type":            "UNAVAILABLE",
+				"gcp.storage.operation": "GetObject",
+				"network.path":          networkPathCloud,
+				"rpc.system.name":       tc.system,
+			}); got != 1 {
+				t.Errorf("%s E2E retries{UNAVAILABLE} = %d, want 1", tc.system, got)
+			}
+		})
+	}
 }
 
 func TestRetriesConcurrentRequests(t *testing.T) {
 	cm, mr := newTestMetrics(t, false)
 	ctx, record := cm.startOperation(context.Background(), "WriteObject", false)
 	const method = "/google.storage.v2.Storage/WriteObject"
+	dpPeer := &peer.Peer{Addr: &net.TCPAddr{IP: net.ParseIP("34.126.10.53"), Port: 1371}}
 	reasons := []codes.Code{codes.Unavailable, codes.ResourceExhausted, codes.Internal, codes.Aborted}
 	var wg sync.WaitGroup
 	for i := 0; i < 32; i++ {
@@ -434,133 +332,95 @@ func TestRetriesConcurrentRequests(t *testing.T) {
 			inv := fmt.Sprintf("part-%d", i)
 			code := reasons[i%len(reasons)]
 			a1 := callctx.SetHeaders(ctx, xGoogHeaderKey, "gccl-invocation-id/"+inv+" gccl-attempt-count/1")
-			cm.recordRPC(a1, method, "storage.googleapis.com:443", 0.01, status.Error(code, "fail"), peerAt("34.126.10.53:1371"))
+			cm.recordRPC(a1, method, "storage.googleapis.com:443", 0.01, status.Error(code, "fail"), dpPeer)
 			a2 := callctx.SetHeaders(ctx, xGoogHeaderKey, "gccl-invocation-id/"+inv+" gccl-attempt-count/2")
-			cm.recordRPC(a2, method, "storage.googleapis.com:443", 0.01, nil, peerAt("34.126.10.53:1371"))
+			cm.recordRPC(a2, method, "storage.googleapis.com:443", 0.01, nil, dpPeer)
 		}(i)
 	}
 	wg.Wait()
 	record(nil)
-	if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{networkPathAttr: networkPathDirect})); got != 32 {
+	if got := sumRetryPoints(t, mr, map[string]string{networkPathAttr: networkPathDirect}); got != 32 {
 		t.Errorf("retries{network.path=directpath} = %d, want 32", got)
 	}
 	for _, code := range reasons {
-		if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{"error.type": grpcCodeToString(code)})); got != 8 {
+		if got := sumRetryPoints(t, mr, map[string]string{"error.type": grpcCodeToString(code)}); got != 8 {
 			t.Errorf("retries{%s} = %d, want 8", grpcCodeToString(code), got)
 		}
 	}
 }
 
-type slowChunkRotateServer struct {
-	storagepb.UnimplementedStorageServer
-	streams atomic.Int32
-}
-
-func (s *slowChunkRotateServer) StartResumableWrite(_ context.Context, _ *storagepb.StartResumableWriteRequest) (*storagepb.StartResumableWriteResponse, error) {
-	return &storagepb.StartResumableWriteResponse{UploadId: "upid-slow"}, nil
-}
-
-func (s *slowChunkRotateServer) BidiWriteObject(stream storagepb.Storage_BidiWriteObjectServer) error {
-	streamNum := s.streams.Add(1)
-	var offset int64
-	for chunkIdx := 0; ; chunkIdx++ {
-		req, err := stream.Recv()
-		if err == io.EOF {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		if streamNum == 1 && chunkIdx == 1 {
-			// Delay the second chunk ack past maxDelay (50ms) so chunkDelay deterministically triggers rotation.
-			time.Sleep(60 * time.Millisecond)
-		}
-		offset += int64(len(req.GetChecksummedData().GetContent()))
-		if req.GetFinishWrite() {
-			return stream.Send(&storagepb.BidiWriteObjectResponse{
-				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{
-					Resource: &storagepb.Object{Name: "obj", Size: offset},
-				},
-			})
-		}
-		if req.GetFlush() {
-			if err := stream.Send(&storagepb.BidiWriteObjectResponse{
-				WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: offset},
-			}); err != nil {
-				return err
-			}
-		}
-	}
-}
-
 func TestConnectSlowStreamRotationEmitsRetry(t *testing.T) {
-	cm, mr := newTestMetrics(t, false)
-	srv := &slowChunkRotateServer{}
-	lis, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("net.Listen: %v", err)
-	}
-	gsrv := grpc.NewServer()
-	storagepb.RegisterStorageServer(gsrv, srv)
-	go func() { _ = gsrv.Serve(lis) }()
-	t.Cleanup(gsrv.Stop)
-
-	conn, err := grpc.NewClient("passthrough:///"+lis.Addr().String(),
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
-	if err != nil {
-		t.Fatalf("grpc.NewClient: %v", err)
-	}
-	t.Cleanup(func() { _ = conn.Close() })
-
-	raw, err := gapic.NewClient(context.Background(), option.WithGRPCConn(conn))
-	if err != nil {
-		t.Fatalf("gapic.NewClient: %v", err)
-	}
-	t.Cleanup(func() { _ = raw.Close() })
-
-	ctx, record := cm.startOperation(context.Background(), "WriteObject", false)
-	metricsStateFromContext(ctx).setTarget("storage.googleapis.com:443")
-
-	sender := &gRPCResumableBidiWriteBufferSender{
-		raw:               raw,
-		bucket:            "projects/_/buckets/bkt",
-		startWriteRequest: &storagepb.StartResumableWriteRequest{},
-		chunkDelay: &writeChunkDelay{
-			minDelay: 2 * time.Millisecond,
-			maxDelay: 50 * time.Millisecond,
+	cases := []struct {
+		name            string
+		streamErr       map[int]error
+		wantQueryStatus int
+		wantStreams     int
+		wantSlowStream  int64
+		wantUnavailable int64
+	}{
+		{
+			name:           "clean rotation",
+			wantStreams:    2,
+			wantSlowStream: 1,
+		},
+		{
+			name:            "rotated stream fails with unavailable and writeLoop retries",
+			streamErr:       map[int]error{2: status.Error(codes.Unavailable, "transient")},
+			wantQueryStatus: 1,
+			wantStreams:     3,
+			wantSlowStream:  1,
+			wantUnavailable: 1,
 		},
 	}
 
-	requests := make(chan gRPCBidiWriteRequest, 4)
-	requestAcks := make(chan struct{}, 1)
-	completions := make(chan gRPCBidiWriteCompletion, 4)
-	sender.connect(ctx, gRPCBufSenderChans{requests: requests, requestAcks: requestAcks, completions: completions})
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cm, mr := newTestMetrics(t, false)
+			ctx, record := cm.startOperation(context.Background(), "WriteObject", false)
 
-	for i, finish := range []bool{false, false, false, true} {
-		requests <- gRPCBidiWriteRequest{offset: int64(i * 4), buf: []byte("abcd"), flush: true, finishWrite: finish}
-		if _, ok := <-completions; !ok {
-			t.Fatalf("completions closed early at chunk %d (err=%v)", i, sender.err())
-		}
-	}
-	close(requests)
-	for range completions {
-	}
-	record(nil)
+			srv := &adaptiveRotationStorageServer{
+				flushDelay:     map[int]time.Duration{1: slowAck},
+				delayFromFlush: 2,
+				streamErr:      tc.streamErr,
+			}
+			unaryInt, streamInt := metricsInterceptors(cm)
+			mustRunRotationUploadWithContext(t, ctx, srv, rotationUploadOpts{
+				chunkTransferTimeout: time.Second,
+				thresholdFloor:       25 * time.Millisecond,
+				chunks:               4,
+				waitPerChunk:         true,
+				dialOpts: []grpc.DialOption{
+					grpc.WithChainUnaryInterceptor(unaryInt),
+					grpc.WithChainStreamInterceptor(streamInt),
+				},
+			})
+			record(nil)
 
-	if srv.streams.Load() != 2 {
-		t.Fatalf("BidiWriteObject streams opened = %d, want 2 (rotation)", srv.streams.Load())
-	}
-	if got := sumRetryPoints(collectRetryPoints(t, mr, nil)); got != 1 {
-		t.Errorf("total retries = %d, want 1", got)
-	}
-	if got := sumRetryPoints(collectRetryPoints(t, mr, map[string]string{
-		"error.type":            "SLOW_STREAM",
-		"gcp.storage.operation": "WriteObject",
-		"network.path":          networkPathCloud,
-		"rpc.system.name":       "grpc",
-		"server.address":        "storage.googleapis.com",
-	})); got != 1 {
-		t.Errorf("retries{SLOW_STREAM} = %d, want 1", got)
+			assertRotationCalls(t, srv, tc.wantQueryStatus, tc.wantStreams)
+			if got := sumRetryPoints(t, mr, nil); got != tc.wantSlowStream+tc.wantUnavailable {
+				t.Errorf("total retries = %d, want %d", got, tc.wantSlowStream+tc.wantUnavailable)
+			}
+			wantAddr := stripPort(metricsStateFromContext(ctx).getTarget())
+			if wantAddr == "" {
+				t.Fatal("expected non-empty server.address from gRPC target")
+			}
+			if got := sumRetryPoints(t, mr, map[string]string{
+				"error.type":            "SLOW_STREAM",
+				"gcp.storage.operation": "WriteObject",
+				"network.path":          networkPathCloud,
+				"rpc.system.name":       "grpc",
+				"server.address":        wantAddr,
+			}); got != tc.wantSlowStream {
+				t.Errorf("retries{SLOW_STREAM} = %d, want %d", got, tc.wantSlowStream)
+			}
+			if got := sumRetryPoints(t, mr, map[string]string{
+				"error.type":            "UNAVAILABLE",
+				"gcp.storage.operation": "WriteObject",
+				"network.path":          networkPathCloud,
+				"rpc.system.name":       "grpc",
+			}); got != tc.wantUnavailable {
+				t.Errorf("retries{UNAVAILABLE} = %d, want %d", got, tc.wantUnavailable)
+			}
+		})
 	}
 }

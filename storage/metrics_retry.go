@@ -35,6 +35,7 @@ import (
 // listing, so an attempt with a count greater than 1 is always a retry of a
 // failed attempt of the same request, never a regular additional request.
 const (
+	xGoogHTTPHeaderKey     = "X-Goog-Api-Client"
 	invocationIDToken      = "gccl-invocation-id/"
 	attemptCountToken      = "gccl-attempt-count/"
 	maxRetryTrackerEntries = 64
@@ -75,10 +76,7 @@ func grpcRetryInfo(ctx context.Context) retryInfo {
 	if r := parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey]); r.attempt > 0 {
 		return r
 	}
-	if md, ok := metadata.FromOutgoingContext(ctx); ok {
-		return parseRetryInfo(md.Get(xGoogHeaderKey))
-	}
-	return retryInfo{}
+	return parseRetryInfo(metadata.ValueFromOutgoingContext(ctx, xGoogHeaderKey))
 }
 
 type retryEntry struct {
@@ -123,9 +121,10 @@ func (t *retryTracker) putLocked(id string, entry retryEntry) {
 			continue
 		}
 		completed := e.lastErr == ""
-		if victim == "" ||
+		prefer := victim == "" ||
 			(completed && !victimCompleted) ||
-			(completed == victimCompleted && e.seq < victimSeq) {
+			(completed == victimCompleted && e.seq < victimSeq)
+		if prefer {
 			victim = k
 			victimCompleted = completed
 			victimSeq = e.seq

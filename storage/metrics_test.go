@@ -1816,6 +1816,7 @@ func TestComputeErrorType(t *testing.T) {
 		{name: "wrapped io.EOF on grpc read", err: fmt.Errorf("read: %w", io.EOF), want: "OK"},
 
 		// HTTP status, url.Error & EOF edge cases.
+		{name: "http 429 too many requests", isHTTP: true, statusCode: 429, want: "RESOURCE_EXHAUSTED"},
 		{name: "http 502 bad gateway", err: &googleapi.Error{Code: 502}, isHTTP: true, want: "UNAVAILABLE"},
 		{name: "http body io.EOF with 200", err: io.EOF, isHTTP: true, statusCode: 200, want: "OK"},
 		{name: "http body io.EOF with 404", err: io.EOF, isHTTP: true, statusCode: 404, want: "NOT_FOUND"},

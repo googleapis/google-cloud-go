@@ -1158,7 +1158,7 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 			}
 			rt.metrics.errors.Add(req.Context(), 1, metric.WithAttributes(errorAttrs...))
 		}
-		rt.metrics.recordRetry(req.Context(), "http", logicalMethod, host, networkPathCloud, parseRetryInfo(req.Header.Values(xGoogHeaderKey)), errorType)
+		rt.metrics.recordRetry(req.Context(), "http", logicalMethod, host, networkPathCloud, parseRetryInfo(req.Header.Values(xGoogHTTPHeaderKey)), errorType)
 
 		rt.metrics.recordHTTPServerMetrics(req.Context(), resp, logicalMethod, host, errorType)
 
@@ -1267,7 +1267,10 @@ func (w *wrappedResponseBody) record(err error) {
 		duration := time.Since(w.startTime).Seconds()
 		errorType := w.metrics.recordHTTP(w.req.Context(), w.req, w.resp, duration, err)
 		if err != nil && !errors.Is(err, io.EOF) {
-			metricsStateFromContext(w.req.Context()).retryState().recordFailure(parseRetryInfo(w.req.Header.Values(xGoogHeaderKey)), errorType)
+			// Remember mid-body read/decode failures so a subsequent attempt within
+			// the same run() invocation (e.g. metadata JSON decode retries) is
+			// attributed to this error rather than "UNKNOWN".
+			metricsStateFromContext(w.req.Context()).retryState().recordFailure(parseRetryInfo(w.req.Header.Values(xGoogHTTPHeaderKey)), errorType)
 		}
 
 		if w.metrics.activeRequests != nil {
