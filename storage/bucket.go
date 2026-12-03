@@ -183,6 +183,12 @@ func (b *BucketHandle) Update(ctx context.Context, uattrs BucketAttrsToUpdate) (
 // PrivateKey fields in some cases. Read more on the [automatic detection of credentials]
 // for this method.
 //
+// Warning: By default, SignedURL uses SigningSchemeV2. For V2 Signed URLs,
+// query parameters are not used to compute the signature and can be added,
+// removed, or altered after the URL has been signed. Set Scheme to
+// SigningSchemeV4 in SignedURLOptions instead, as query parameters cannot
+// be added, removed, or otherwise altered after a V4 signature is generated.
+//
 // [Overview of access control]: https://cloud.google.com/storage/docs/accesscontrol#signed_urls_query_string_authentication
 // [automatic detection of credentials]: https://pkg.go.dev/cloud.google.com/go/storage#hdr-Credential_requirements_for_signing
 func (b *BucketHandle) SignedURL(object string, opts *SignedURLOptions) (string, error) {
