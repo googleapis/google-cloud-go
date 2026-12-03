@@ -1,5 +1,12 @@
 # Changes
 
+## [1.15.0](https://github.com/googleapis/google-cloud-go/compare/gsuiteaddons/v1.14.1...gsuiteaddons/v1.15.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
 ## [1.14.1](https://github.com/googleapis/google-cloud-go/compare/gsuiteaddons/v1.14.0...gsuiteaddons/v1.14.1) (2026-10-28)
 
 
