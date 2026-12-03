@@ -392,13 +392,33 @@ func (c *Client) Close() error {
 }
 
 // SigningScheme determines the API version to use when signing URLs.
+//
+// Warning: The legacy V2 signing process isn't considered secure and lacks the
+// security protections of V4 signing. For stronger security, use the V4 signing
+// process (https://cloud.google.com/storage/docs/access-control/signed-urls)
+// with SigningSchemeV4 instead and migrate any existing V2 signed URL workflows
+// to V4.
 type SigningScheme int
 
 const (
 	// SigningSchemeDefault is presently V2 and will change to V4 in the future.
+	//
+	// Warning: Because the default scheme is currently V2, note that the legacy
+	// V2 signing process isn't considered secure and lacks the security
+	// protections of V4 signing. For stronger security, use the V4 signing
+	// process (https://cloud.google.com/storage/docs/access-control/signed-urls)
+	// with SigningSchemeV4 instead and migrate any existing V2 signed URL
+	// workflows to V4.
 	SigningSchemeDefault SigningScheme = iota
 
 	// SigningSchemeV2 uses the V2 scheme to sign URLs.
+	//
+	// Warning: The legacy V2 signing process isn't considered secure and lacks
+	// the security protections of V4 signing. For stronger security, use the V4
+	// signing process
+	// (https://cloud.google.com/storage/docs/access-control/signed-urls) with
+	// SigningSchemeV4 instead and migrate any existing V2 signed URL workflows
+	// to V4.
 	SigningSchemeV2
 
 	// SigningSchemeV4 uses the V4 scheme to sign URLs.
@@ -586,6 +606,13 @@ type SignedURLOptions struct {
 	// SigningScheme is V4, this is used in computing the signature, and the
 	// client must use the same query parameters when using the generated signed
 	// URL.
+	//
+	// Warning: The legacy V2 signing process isn't considered secure and lacks
+	// the security protections of V4 signing. For stronger security, use the V4
+	// signing process
+	// (https://cloud.google.com/storage/docs/access-control/signed-urls) with
+	// SigningSchemeV4 instead and migrate any existing V2 signed URL workflows
+	// to V4.
 	// Optional.
 	QueryParameters url.Values
 
@@ -610,6 +637,13 @@ type SignedURLOptions struct {
 
 	// Scheme determines the version of URL signing to use. Default is
 	// SigningSchemeV2.
+	//
+	// Warning: The legacy V2 signing process isn't considered secure and lacks
+	// the security protections of V4 signing. For stronger security, use the V4
+	// signing process
+	// (https://cloud.google.com/storage/docs/access-control/signed-urls) with
+	// SigningSchemeV4 instead and migrate any existing V2 signed URL workflows
+	// to V4.
 	Scheme SigningScheme
 
 	// Hostname sets the host of the signed URL. This field overrides any
@@ -756,6 +790,13 @@ func v4SanitizeHeaders(hdrs []string) []string {
 // https://cloud.google.com/storage/docs/accesscontrol#signed_urls_query_string_authentication
 // If initializing a Storage Client, instead use the Bucket.SignedURL method
 // which uses the Client's credentials to handle authentication.
+//
+// Warning: By default, SignedURL uses SigningSchemeV2. The legacy V2 signing
+// process isn't considered secure and lacks the security protections of V4
+// signing. For stronger security, use the V4 signing process
+// (https://cloud.google.com/storage/docs/access-control/signed-urls) by setting
+// Scheme to SigningSchemeV4 in SignedURLOptions instead and migrate any
+// existing V2 signed URL workflows to V4.
 func SignedURL(bucket, object string, opts *SignedURLOptions) (string, error) {
 	if err := validateBucketName(bucket); err != nil {
 		return "", err
