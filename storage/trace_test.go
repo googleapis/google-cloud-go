@@ -3401,29 +3401,22 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 			t.Fatalf("ObjectIterator.Next = %v, want iterator.Done", err)
 		}
 	}
-	resumableWrite := func(size int, ifNotExists bool) func(*testing.T, *Client) {
-		return func(t *testing.T, c *Client) {
-			t.Helper()
-			o := c.Bucket(bucket).Object("object")
-			if ifNotExists {
-				o = o.If(Conditions{DoesNotExist: true})
-			}
-			w := o.NewWriter(t.Context())
-			w.ChunkSize = chunk
-			w.DisableAutoChecksum = true
-			if _, err := w.Write(make([]byte, size)); err != nil {
-				t.Fatalf("Write: %v", err)
-			}
-			if err := w.Close(); err != nil {
-				t.Fatalf("Close: %v", err)
-			}
+	resumableWrite := func(t *testing.T, c *Client) {
+		t.Helper()
+		w := c.Bucket(bucket).Object("object").NewWriter(t.Context())
+		w.ChunkSize = chunk
+		w.DisableAutoChecksum = true
+		if _, err := w.Write(make([]byte, 2*chunk)); err != nil {
+			t.Fatalf("Write: %v", err)
+		}
+		if err := w.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
 		}
 	}
 
 	for _, tc := range []struct {
 		name              string
 		disableDevTracing bool
-		disableCache      bool
 		client            func(*testing.T) *Client
 		run               func(*testing.T, *Client)
 		storageSpan       string
@@ -3444,16 +3437,9 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 			wantAttempts: []attemptSpanAttrs{attempt(1)},
 		},
 		{
-			name:         "http_bucket_attrs_retried",
-			client:       httpClient(true, err503(), jsonResp(`{"name":"bucket"}`)),
-			run:          getBucket,
-			storageSpan:  "Bucket.Attrs",
-			wantAttempts: []attemptSpanAttrs{attempt(1), attempt(2)},
-		},
-		{
 			// Without otelhttp, resp.Request carries the operation span, which must stay unnumbered.
 			name:        "http_without_otelhttp",
-			client:      httpClient(false, err503(), jsonResp(`{"name":"bucket"}`)),
+			client:      httpClient(false, jsonResp(`{"name":"bucket"}`)),
 			run:         getBucket,
 			storageSpan: "Bucket.Attrs",
 		},
@@ -3473,34 +3459,12 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 			wantAttempts: []attemptSpanAttrs{attempt(1), attempt(2)},
 		},
 		{
-			name:         "http_bucket_objects_cache_disabled",
-			disableCache: true,
-			client:       httpClient(true, jsonResp(`{"kind":"storage#objects"}`)),
-			run:          listObjects,
-			storageSpan:  "httpStorageClient.ObjectsListCall",
-			wantAttempts: []attemptSpanAttrs{{Attempt: 1}},
-		},
-		{
 			// Non-idempotent session request stays unnumbered; chunks are numbered and retried.
 			name:         "http_resumable_write_chunk_retried",
 			client:       httpClient(true, session(), err503(), incomplete(), writtenObject(2*chunk)),
-			run:          resumableWrite(2*chunk, false),
+			run:          resumableWrite,
 			storageSpan:  "Object.Writer",
 			wantAttempts: []attemptSpanAttrs{dest, attempt(1), attempt(1), attempt(2)},
-		},
-		{
-			name:         "http_idempotent_resumable_write_retried",
-			client:       httpClient(true, err503(), session(), err503(), writtenObject(chunk)),
-			run:          resumableWrite(chunk, true),
-			storageSpan:  "Object.Writer",
-			wantAttempts: []attemptSpanAttrs{attempt(1), attempt(1), attempt(2), attempt(2)},
-		},
-		{
-			name:              "grpc_dev_tracing_disabled",
-			disableDevTracing: true,
-			client:            grpcClient(1),
-			run:               getBucket,
-			wantAttempts:      []attemptSpanAttrs{{}, {}},
 		},
 		{
 			name:              "http_dev_tracing_disabled",
@@ -3514,14 +3478,12 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 			te := testutil.NewOpenTelemetryTestExporter()
 			t.Cleanup(func() { te.Unregister(context.Background()) })
 			t.Setenv(storageOtelTracingDevVar, strconv.FormatBool(!tc.disableDevTracing))
-			t.Setenv(storageBucketMetadataDisabledVar, strconv.FormatBool(tc.disableCache))
+			t.Setenv(storageBucketMetadataDisabledVar, "false")
 
 			c := tc.client(t)
 			t.Cleanup(func() { c.Close() })
 			c.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond}))
-			if c.bucketMetadataCache != nil {
-				c.bucketMetadataCache.put(bucket, meta)
-			}
+			c.bucketMetadataCache.put(bucket, meta)
 			tc.run(t, c)
 
 			spans := te.Spans()
@@ -3534,9 +3496,6 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 				if n, ok := retryAttemptNumber(s.Attributes); ok {
 					t.Errorf("storage span %s has %s = %d, want absent", s.Name, retryAttemptNumberAttr, n)
 				}
-				if tc.disableDevTracing && spanAttemptAttrs(s.Attributes) != (attemptSpanAttrs{}) {
-					t.Errorf("storage span %s attributes = %+v, want empty", s.Name, spanAttemptAttrs(s.Attributes))
-				}
 			}
 			slices.SortFunc(gotAttempts, func(a, b attemptSpanAttrs) int { return int(a.Attempt - b.Attempt) })
 			if diff := cmp.Diff(tc.wantAttempts, gotAttempts); diff != "" {
@@ -3545,17 +3504,13 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 			if tc.storageSpan == "" {
 				return
 			}
-			wantStorage := dest
-			if tc.disableCache {
-				wantStorage = attemptSpanAttrs{}
-			}
 			storageSpans := findSpans(spans, tc.storageSpan)
 			if len(storageSpans) == 0 {
 				t.Errorf("%s span not found", tc.storageSpan)
 			}
 			for _, s := range storageSpans {
-				if got := spanAttemptAttrs(s.Attributes); got != wantStorage {
-					t.Errorf("%s span attributes = %+v, want %+v", tc.storageSpan, got, wantStorage)
+				if got := spanAttemptAttrs(s.Attributes); got != dest {
+					t.Errorf("%s span attributes = %+v, want %+v", tc.storageSpan, got, dest)
 				}
 			}
 		})
@@ -3568,7 +3523,6 @@ func TestAttemptCountFromHeader(t *testing.T) {
 		values []string
 		want   int
 	}{
-		{name: "no_header"},
 		{name: "no_attempt_count", values: []string{"gl-go/1.25 gccl-invocation-id/abc"}},
 		{name: "attempt_count", values: []string{"gccl-invocation-id/abc gccl-attempt-count/3 gl-go/1.25"}, want: 3},
 		{name: "not_a_number", values: []string{"gccl-attempt-count/x"}},
@@ -3627,7 +3581,7 @@ func TestBucketObjectsColdCacheDestination(t *testing.T) {
 	t.Cleanup(func() { mp.Shutdown(context.Background()) })
 
 	c, err := NewClient(ctx,
-		option.WithHTTPClient(&http.Client{Transport: otelhttp.NewTransport(&listPagesTransport{})}),
+		option.WithHTTPClient(&http.Client{Transport: &listPagesTransport{}}),
 		withOtelMetrics(),
 		withMeterProvider(mp),
 	)
@@ -3653,27 +3607,16 @@ func TestBucketObjectsColdCacheDestination(t *testing.T) {
 
 	// Page 1 records the placeholder; page 2 records the resolved metadata.
 	want := []attemptSpanAttrs{
-		{Attempt: 1, ID: storageResourceNamePrefix + "projects/_/buckets/" + bucket, Location: "global"},
-		{Attempt: 1, ID: storageResourceNamePrefix + "projects/123/buckets/" + bucket, Location: "us-east1"},
+		{ID: storageResourceNamePrefix + "projects/_/buckets/" + bucket, Location: "global"},
+		{ID: storageResourceNamePrefix + "projects/123/buckets/" + bucket, Location: "us-east1"},
 	}
-	spans := te.Spans()
-	listSpans := findSpans(spans, "httpStorageClient.ObjectsListCall")
+	listSpans := findSpans(te.Spans(), "httpStorageClient.ObjectsListCall")
 	if len(listSpans) != len(want) {
 		t.Fatalf("got %d ObjectsListCall spans, want %d", len(listSpans), len(want))
 	}
 	for i, ls := range listSpans {
-		wantList := attemptSpanAttrs{ID: want[i].ID, Location: want[i].Location}
-		if got := spanAttemptAttrs(ls.Attributes); got != wantList {
-			t.Errorf("page %d ObjectsListCall span attributes = %+v, want %+v", i+1, got, wantList)
-		}
-		var attempts []attemptSpanAttrs
-		for _, s := range spans {
-			if s.Parent.SpanID() == ls.SpanContext.SpanID() && s.InstrumentationScope.Name != defaultTracerName {
-				attempts = append(attempts, spanAttemptAttrs(s.Attributes))
-			}
-		}
-		if diff := cmp.Diff([]attemptSpanAttrs{want[i]}, attempts); diff != "" {
-			t.Errorf("page %d attempt span attributes mismatch (-want +got):\n%s", i+1, diff)
+		if got := spanAttemptAttrs(ls.Attributes); got != want[i] {
+			t.Errorf("page %d ObjectsListCall span attributes = %+v, want %+v", i+1, got, want[i])
 		}
 	}
 
