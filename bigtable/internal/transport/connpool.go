@@ -16,6 +16,7 @@ package internal
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"math"
@@ -378,7 +379,11 @@ func (p *BigtableChannelPool) waitForDrainAndClose(entry *connEntry) {
 	defer p.finishDraining(entry)
 
 	// Create a context with a drain timeout
-	ctx, cancel := context.WithTimeout(p.poolCtx, maxDrainingTimeout)
+	timeout := p.drainTimeout
+	if timeout <= 0 {
+		timeout = maxDrainingTimeout
+	}
+	ctx, cancel := context.WithTimeout(p.poolCtx, timeout)
 	defer cancel()
 
 	ticker := time.NewTicker(250 * time.Millisecond) // 250ms tick
@@ -395,7 +400,11 @@ func (p *BigtableChannelPool) waitForDrainAndClose(entry *connEntry) {
 				return
 			}
 		case <-ctx.Done():
-			btopt.Debugf(p.logger, "bigtable_connpool: Draining connection timed out after %v with load %d. Force closing.", maxDrainingTimeout, entry.calculateConnLoad())
+			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+				btopt.Debugf(p.logger, "bigtable_connpool: Draining connection timed out after %v with load %d. Force closing.", timeout, entry.calculateConnLoad())
+			} else {
+				btopt.Debugf(p.logger, "bigtable_connpool: Draining connection canceled (%v) with load %d. Closing.", ctx.Err(), entry.calculateConnLoad())
+			}
 			entry.conn.Close()
 			return
 		}
@@ -437,6 +446,8 @@ type BigtableChannelPool struct {
 	// p.conns while waitForDrainAndClose waits for streams to finish.
 	drainingMu    sync.Mutex
 	drainingConns map[*connEntry]struct{}
+	// drainTimeout overrides maxDrainingTimeout for this pool when > 0.
+	drainTimeout time.Duration
 
 	poolCtx    context.Context    // Context for the pool's background tasks
 	poolCancel context.CancelFunc // Function to cancel the poolCtx
