@@ -2103,7 +2103,7 @@ func TestGRPCWriter_ChunkTransferTimeout_Telemetry(t *testing.T) {
 		meterProvider:          provider,
 	}
 
-	cm, _, err := initMetrics(ctx, "project-id", &cfg)
+	cm, _, err := initMetrics(ctx, "project-id", "GRPC", &cfg)
 	if err != nil {
 		t.Fatalf("initMetrics: %v", err)
 	}

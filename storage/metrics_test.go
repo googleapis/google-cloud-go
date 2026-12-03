@@ -63,19 +63,12 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func TestFormatMetricWithPrefix(t *testing.T) {
-	s := metricdata.Metrics{Name: "metric.name"}
-	if got, want := formatMetricWithPrefix(s, metricPrefix), "storage.googleapis.com/client/metric/name"; got != want {
-		t.Errorf("formatMetricWithPrefix(s, %q) = %q, want %q", metricPrefix, got, want)
-	}
-}
-
 func TestFormatClientMetricType(t *testing.T) {
 	for _, tc := range []struct {
 		otelName string
 		want     string
 	}{
-		// 11 Standard metrics.
+		// 19 registered metric types (18 implemented here; retries lands in #21002).
 		{"gcp.client.request.duration", "storage.googleapis.com/client/request_duration"},
 		{"gcp.storage.client.operations", "storage.googleapis.com/client/operations"},
 		{"gcp.storage.client.attempts", "storage.googleapis.com/client/attempts"},
@@ -276,7 +269,7 @@ func newTestMetrics(t *testing.T, debug bool) (*clientMetrics, *sdkmetric.Manual
 	mr := sdkmetric.NewManualReader()
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
 	t.Cleanup(func() { _ = provider.Shutdown(ctx) })
-	cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
+	cm, _, err := initMetrics(ctx, "project-id", "JSON", &storageConfig{
 		enableOtelMetrics:      true,
 		enableOtelDebugMetrics: debug,
 		meterProvider:          provider,
@@ -1170,7 +1163,7 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
 		t.Cleanup(func() { _ = provider.Shutdown(ctx) })
 
-		cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
+		cm, _, err := initMetrics(ctx, "project-id", "JSON", &storageConfig{
 			enableOtelMetrics: true,
 			meterProvider:     provider,
 		})
@@ -2595,44 +2588,13 @@ func TestKeepFilteredResourceAttribute(t *testing.T) {
 	}
 }
 
-func TestMetricBaseLabels(t *testing.T) {
-	m := make(map[string]string)
-	for _, kv := range metricBaseLabels() {
-		m[string(kv.Key)] = kv.Value.AsString()
-	}
-	if len(m) != 3 {
-		t.Fatalf("expected 3 base labels, got %d: %v", len(m), m)
-	}
-	if m["gcp.client.version"] != internal.Version {
-		t.Errorf("got version %q, want %q", m["gcp.client.version"], internal.Version)
-	}
-	if m["gcp.client.service"] != "storage" {
-		t.Errorf("got service %q, want storage", m["gcp.client.service"])
-	}
-	if m["gcp.client.artifact"] != "cloud.google.com/go/storage" {
-		t.Errorf("got artifact %q, want cloud.google.com/go/storage", m["gcp.client.artifact"])
-	}
-}
-
 func TestBuildMetricsResource(t *testing.T) {
 	ctx := context.Background()
-	opts := resource.WithAttributes(
+	baseOpts := resource.WithAttributes(
 		attribute.String("cloud.region", "us-central1"),
 		attribute.String("cloud.platform", "gcp_compute_engine"),
 		attribute.String("host.id", "vm-123"),
 	)
-	res1, proj1, err := buildMetricsResource(ctx, "proj-1", "GRPC", true, opts)
-	if err != nil {
-		t.Fatalf("buildMetricsResource(GRPC): %v", err)
-	}
-	if proj1 != "proj-1" {
-		t.Errorf("resolved project = %q, want proj-1", proj1)
-	}
-	res2, _, err := buildMetricsResource(ctx, "proj-1", "JSON", true, opts)
-	if err != nil {
-		t.Fatalf("buildMetricsResource(JSON): %v", err)
-	}
-
 	toMap := func(res *resource.Resource) map[string]string {
 		m := make(map[string]string)
 		for _, kv := range res.Attributes() {
@@ -2640,32 +2602,107 @@ func TestBuildMetricsResource(t *testing.T) {
 		}
 		return m
 	}
-	m1 := toMap(res1)
-	m2 := toMap(res2)
 
-	for k, want := range map[string]string{
-		"gcp.resource_type":   monitoredResourceName,
-		"project_id":          "proj-1",
-		"location":            "us-central1",
-		"cloud_platform":      "gcp_compute_engine",
-		"host_id":             "vm-123",
-		"api":                 "GRPC",
-		"gcp.client.version":  internal.Version,
-		"gcp.client.service":  "storage",
-		"gcp.client.artifact": "cloud.google.com/go/storage",
+	if got := len(metricBaseLabels()); got != 3 {
+		t.Fatalf("expected 3 base labels, got %d", got)
+	}
+
+	var seenInstances []string
+	for _, tc := range []struct {
+		name           string
+		projectID      string
+		api            string
+		requireProject bool
+		extraAttrs     []attribute.KeyValue
+		wantProject    string
+		wantAPI        string
+		wantErr        bool
+	}{
+		{
+			name:           "explicit project GRPC",
+			projectID:      "proj-1",
+			api:            "GRPC",
+			requireProject: true,
+			wantProject:    "proj-1",
+			wantAPI:        "GRPC",
+		},
+		{
+			name:           "explicit project JSON",
+			projectID:      "proj-1",
+			api:            "JSON",
+			requireProject: true,
+			wantProject:    "proj-1",
+			wantAPI:        "JSON",
+		},
+		{
+			name:           "project resolved from cloud.account.id",
+			projectID:      "",
+			api:            "",
+			requireProject: true,
+			extraAttrs:     []attribute.KeyValue{attribute.String("cloud.account.id", "detected-proj")},
+			wantProject:    "detected-proj",
+			wantAPI:        "JSON",
+		},
+		{
+			name:           "missing project with requireProject=true",
+			projectID:      "",
+			api:            "GRPC",
+			requireProject: true,
+			wantErr:        true,
+		},
+		{
+			name:           "missing project with requireProject=false preserves resource labels",
+			projectID:      "",
+			api:            "GRPC",
+			requireProject: false,
+			wantProject:    "",
+			wantAPI:        "GRPC",
+		},
 	} {
-		if m1[k] != want {
-			t.Errorf("res1[%q] = %q, want %q", k, m1[k], want)
-		}
-	}
-	if m2["api"] != "JSON" {
-		t.Errorf("res2[api] = %q, want JSON", m2["api"])
-	}
-	if _, err := uuid.Parse(m1["instance_id"]); err != nil {
-		t.Errorf("expected valid UUID for instance_id, got %q: %v", m1["instance_id"], err)
-	}
-	if m1["instance_id"] == m2["instance_id"] {
-		t.Errorf("expected distinct instance_id values across calls, got %q", m1["instance_id"])
+		t.Run(tc.name, func(t *testing.T) {
+			opts := []resource.Option{baseOpts}
+			if len(tc.extraAttrs) > 0 {
+				opts = append(opts, resource.WithAttributes(tc.extraAttrs...))
+			}
+			res, proj, err := buildMetricsResource(ctx, tc.projectID, tc.api, tc.requireProject, opts...)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("buildMetricsResource() = nil, want error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("buildMetricsResource(): %v", err)
+			}
+			if proj != tc.wantProject {
+				t.Errorf("resolved project = %q, want %q", proj, tc.wantProject)
+			}
+			m := toMap(res)
+			for k, want := range map[string]string{
+				"gcp.resource_type":   monitoredResourceName,
+				"project_id":          tc.wantProject,
+				"location":            "us-central1",
+				"cloud_platform":      "gcp_compute_engine",
+				"host_id":             "vm-123",
+				"api":                 tc.wantAPI,
+				"gcp.client.version":  internal.Version,
+				"gcp.client.service":  "storage",
+				"gcp.client.artifact": "cloud.google.com/go/storage",
+			} {
+				if m[k] != want {
+					t.Errorf("res[%q] = %q, want %q", k, m[k], want)
+				}
+			}
+			if _, err := uuid.Parse(m["instance_id"]); err != nil {
+				t.Errorf("expected valid UUID for instance_id, got %q: %v", m["instance_id"], err)
+			}
+			for _, prev := range seenInstances {
+				if m["instance_id"] == prev {
+					t.Errorf("expected distinct instance_id values across calls, got duplicate %q", prev)
+				}
+			}
+			seenInstances = append(seenInstances, m["instance_id"])
+		})
 	}
 }
 
@@ -3006,7 +3043,7 @@ func TestInitMetrics_EmptyProjectIDReturnsError(t *testing.T) {
 	}
 	// Ensure initMetrics fails fast instead of passing an empty project ID to
 	// mexporter.New (which would fall back to google.FindDefaultCredentials).
-	_, _, err := initMetrics(context.Background(), "", &storageConfig{})
+	_, _, err := initMetrics(context.Background(), "", "JSON", &storageConfig{})
 	if err == nil {
 		t.Fatal("initMetrics() with empty projectID = nil, want error")
 	}

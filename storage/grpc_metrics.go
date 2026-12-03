@@ -67,6 +67,10 @@ func (smr *storageMonitoredResource) exporter(monitoringOpts ...option.ClientOpt
 }
 
 func newStorageMonitoredResource(ctx context.Context, project, api string, opts ...resource.Option) (*storageMonitoredResource, error) {
+	return buildStorageMonitoredResource(ctx, project, api, true, opts...)
+}
+
+func buildStorageMonitoredResource(ctx context.Context, project, api string, requireProject bool, opts ...resource.Option) (*storageMonitoredResource, error) {
 	detectedAttrs, err := resource.New(ctx, opts...)
 	if err != nil {
 		return nil, err
@@ -81,7 +85,7 @@ func newStorageMonitoredResource(ctx context.Context, project, api string, opts 
 	// identified using ADC as a last resort. Otherwise metrics cannot be started.
 	if p, present := s.Value("cloud.account.id"); present && smr.project == "" {
 		smr.project = p.AsString()
-	} else if !present && smr.project == "" {
+	} else if requireProject && !present && smr.project == "" {
 		return nil, errors.New("google cloud project is required to start client-side metrics")
 	}
 	if v, ok := s.Value("cloud.region"); ok {

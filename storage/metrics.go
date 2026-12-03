@@ -297,17 +297,9 @@ func buildMetricsResource(ctx context.Context, projectID, api string, requirePro
 	if api == "" {
 		api = "JSON"
 	}
-	smr, err := newStorageMonitoredResource(ctx, projectID, api, opts...)
+	smr, err := buildStorageMonitoredResource(ctx, projectID, api, requireProject, opts...)
 	if err != nil {
-		if requireProject {
-			return nil, "", fmt.Errorf("storage: %w", err)
-		}
-		allOpts := append(append([]resource.Option(nil), opts...), resource.WithAttributes(metricBaseLabels()...))
-		res, rerr := resource.New(ctx, allOpts...)
-		if rerr != nil {
-			return nil, "", fmt.Errorf("storage: creating metrics resource: %w", rerr)
-		}
-		return res, projectID, nil
+		return nil, "", fmt.Errorf("storage: %w", err)
 	}
 	merged, err := resource.Merge(smr.resource, resource.NewSchemaless(metricBaseLabels()...))
 	if err != nil {
@@ -317,7 +309,7 @@ func buildMetricsResource(ctx context.Context, projectID, api string, requirePro
 }
 
 // initMetrics initializes clientMetrics with a meter provider and registered exporter.
-func initMetrics(ctx context.Context, projectID string, config *storageConfig) (*clientMetrics, func(), error) {
+func initMetrics(ctx context.Context, projectID, api string, config *storageConfig) (*clientMetrics, func(), error) {
 	var provider *sdkmetric.MeterProvider
 	var ownProvider bool
 
@@ -325,7 +317,7 @@ func initMetrics(ctx context.Context, projectID string, config *storageConfig) (
 		provider = config.meterProvider
 	} else {
 		requireProject := config.metricExporter == nil
-		res, resolvedProject, err := buildMetricsResource(ctx, projectID, config.metricsAPI, requireProject, resource.WithDetectors(gcp.NewDetector()))
+		res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, requireProject, resource.WithDetectors(gcp.NewDetector()))
 		if err != nil {
 			return nil, nil, err
 		}
@@ -1937,8 +1929,7 @@ func initClientMetrics(ctx context.Context, project, api string, config *storage
 	if !isOtelMetricsEnabled(config) && !isOtelDebugMetricsEnabled(config) {
 		return nil, nil
 	}
-	config.metricsAPI = api
-	cm, cleanup, err := initMetrics(ctx, project, config)
+	cm, cleanup, err := initMetrics(ctx, project, api, config)
 	if err != nil {
 		log.Printf("Failed to enable metrics: %v", err)
 		return nil, nil
