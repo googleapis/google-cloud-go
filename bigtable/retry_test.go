@@ -1418,8 +1418,8 @@ func TestRetryApplyBulk_NonIdempotentAggregateNotRetried(t *testing.T) {
 			must(writeMutateRowsResponse(ss, codes.Unavailable, codes.Unavailable))
 			return nil
 		}
-		t.Fatalf("unexpected retry attempt %d for non-idempotent aggregate entries", attempts)
-		return nil
+		t.Errorf("unexpected retry attempt %d for non-idempotent aggregate entries", attempts)
+		return status.Error(codes.Internal, "unexpected retry")
 	}
 
 	tbl, cleanup, err := setupDefaultFakeServer(grpc.StreamInterceptor(errInjector))
