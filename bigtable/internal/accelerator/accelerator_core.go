@@ -744,8 +744,8 @@ func validateSingleRowReadRequest(req *v2pb.ReadRowsRequest) error {
 }
 
 // validateSingleRowRange accepts only a closed-closed range whose start and
-// end bounds are byte-equal — the only range shape that pins to exactly one
-// row.
+// end bounds are non-empty and byte-equal — the only range shape that pins to
+// exactly one row (empty bounds denote an unbounded Bigtable scan).
 func validateSingleRowRange(r *v2pb.RowRange) error {
 	if r == nil {
 		return status.Error(codes.Unimplemented, "accelerator: nil RowRange")
@@ -757,6 +757,9 @@ func validateSingleRowRange(r *v2pb.RowRange) error {
 	end, ok := r.EndKey.(*v2pb.RowRange_EndKeyClosed)
 	if !ok {
 		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange must use end_key_closed")
+	}
+	if len(start.StartKeyClosed) == 0 {
+		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange bounds must be non-empty")
 	}
 	if !bytes.Equal(start.StartKeyClosed, end.EndKeyClosed) {
 		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange must have equal start and end bounds")
