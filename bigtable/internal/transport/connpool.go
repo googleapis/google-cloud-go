@@ -16,6 +16,7 @@ package internal
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"math"
@@ -395,7 +396,11 @@ func (p *BigtableChannelPool) waitForDrainAndClose(entry *connEntry) {
 				return
 			}
 		case <-ctx.Done():
-			btopt.Debugf(p.logger, "bigtable_connpool: Draining connection timed out after %v with load %d. Force closing.", maxDrainingTimeout, entry.calculateConnLoad())
+			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+				btopt.Debugf(p.logger, "bigtable_connpool: Draining connection timed out after %v with load %d. Force closing.", maxDrainingTimeout, entry.calculateConnLoad())
+			} else {
+				btopt.Debugf(p.logger, "bigtable_connpool: Draining connection canceled (%v) with load %d. Closing.", ctx.Err(), entry.calculateConnLoad())
+			}
 			entry.conn.Close()
 			return
 		}
