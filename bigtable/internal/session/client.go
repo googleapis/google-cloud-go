@@ -383,6 +383,7 @@ func NewClient(
 	project, instance, appProfile, clientName string,
 	metricsProvider metrics.MetricsProvider,
 	featureFlagsProto *btpb.FeatureFlags,
+	exporterOpts []option.ClientOption,
 	opts ...option.ClientOption,
 ) (Client, error) {
 	if ctx != nil {
@@ -398,7 +399,7 @@ func NewClient(
 		defer stopPropagation()
 	}
 
-	factory, err := newMetricsFactory(backgroundCtx, project, instance, appProfile, clientName, metricsProvider)
+	factory, err := newMetricsFactory(backgroundCtx, project, instance, appProfile, clientName, metricsProvider, exporterOpts...)
 	if err != nil {
 		cancel()
 		return nil, fmt.Errorf("session.NewClient: metrics.NewFactory: %w", err)
@@ -455,6 +456,17 @@ func NewClient(
 		return btransport.NewBigtableConn(grpcConn), nil
 	}
 
+	// See b/588877681.
+	var directAccessChecker btransport.DirectAccessChecker
+	if featureFlagsProto.GetDirectAccessRequested() {
+		directAccessChecker = btransport.NewSessionClientDirectAccessChecker(
+			daDial, fullInstance, appProfile, configMD,
+			factory.OtelMeterProvider, nil,
+		)
+	} else {
+		directAccessChecker = btransport.NewDisabledDirectAccessChecker(factory.OtelMeterProvider, nil)
+	}
+
 	disableSessionAware := btopt.DisableSessionAwareChannelPool()
 	if disableSessionAware {
 		if err := btransport.ValidateDynamicConfig(btopt.DefaultDynamicChannelPoolConfig(), poolSize); err != nil {
@@ -471,10 +483,7 @@ func NewClient(
 		btransport.WithMetricsReporterConfig(btopt.DefaultMetricsReporterConfig()),
 		btransport.WithMeterProvider(factory.OtelMeterProvider),
 		btransport.WithChannelPrimer(btransport.NoOpChannelPrimer{}),
-		btransport.WithDirectAccessChecker(btransport.NewSessionClientDirectAccessChecker(
-			daDial, fullInstance, appProfile, configMD,
-			factory.OtelMeterProvider, nil,
-		)),
+		btransport.WithDirectAccessChecker(directAccessChecker),
 	)
 	if err != nil {
 		cleanupOnErr()
@@ -854,6 +863,16 @@ func (sc *sessionClient) createSessionPool(
 		} else {
 			sc.sessionPoolsMu.Unlock()
 			unregister()
+			_ = pool.Close()
+			return nil, nil
+		}
+	} else {
+		sc.sessionPoolsMu.Lock()
+		cur, stillThere := sc.sessionPools[id]
+		sc.sessionPoolsMu.Unlock()
+		if !stillThere || cur != mp {
+			_ = pool.Close()
+			return nil, nil
 		}
 	}
 

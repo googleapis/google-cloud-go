@@ -85,6 +85,11 @@
                 "CreateWorkspace"
               ]
             },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "CreateWorkspaceLongRunning"
+              ]
+            },
             "DeleteBranch": {
               "methods": [
                 "DeleteBranch"
@@ -523,6 +528,11 @@
             "CreateWorkspace": {
               "methods": [
                 "CreateWorkspace"
+              ]
+            },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "CreateWorkspaceLongRunning"
               ]
             },
             "DeleteBranch": {

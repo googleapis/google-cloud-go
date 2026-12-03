@@ -308,6 +308,8 @@ const (
 	// Autonomous Database with the Oracle APEX Application Development workload
 	// type.
 	DBWorkload_APEX DBWorkload = 4
+	// Autonomous Database with the Lakehouse workload type.
+	DBWorkload_LH DBWorkload = 5
 )
 
 // Enum value maps for DBWorkload.
@@ -318,6 +320,7 @@ var (
 		2: "DW",
 		3: "AJD",
 		4: "APEX",
+		5: "LH",
 	}
 	DBWorkload_value = map[string]int32{
 		"DB_WORKLOAD_UNSPECIFIED": 0,
@@ -325,6 +328,7 @@ var (
 		"DW":                      2,
 		"AJD":                     3,
 		"APEX":                    4,
+		"LH":                      5,
 	}
 )
 
@@ -1569,12 +1573,12 @@ type AutonomousDatabase struct {
 	// Output only. The ID of the subscription entitlement associated with the
 	// Autonomous Database.
 	EntitlementId string `protobuf:"bytes,5,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
-	// Optional. Immutable. The password for the default ADMIN user.
+	// Optional. Input only. Immutable. The password for the default ADMIN user.
 	// Note: Only one of `admin_password_secret_version` or `admin_password` can
 	// be populated.
 	AdminPassword string `protobuf:"bytes,6,opt,name=admin_password,json=adminPassword,proto3" json:"admin_password,omitempty"`
-	// Optional. Immutable. The resource name of a secret version in Secret
-	// Manager which contains the database admin user's password. Format:
+	// Optional. Input only. Immutable. The resource name of a secret version in
+	// Secret Manager which contains the database admin user's password. Format:
 	// projects/{project}/secrets/{secret}/versions/{version}. Note: Only one of
 	// `admin_password_secret_version` or `admin_password` can be populated.
 	AdminPasswordSecretVersion string `protobuf:"bytes,18,opt,name=admin_password_secret_version,json=adminPasswordSecretVersion,proto3" json:"admin_password_secret_version,omitempty"`
@@ -3387,14 +3391,14 @@ var File_google_cloud_oracledatabase_v1_autonomous_database_proto protoreflect.F
 
 const file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/oracledatabase/v1/autonomous_database.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x1bgoogle/type/timeofday.proto\"\x9a\v\n" +
+	"8google/cloud/oracledatabase/v1/autonomous_database.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x1bgoogle/type/timeofday.proto\"\x9c\v\n" +
 	"\x12AutonomousDatabase\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12!\n" +
 	"\bdatabase\x18\x02 \x01(\tB\x05\xe2A\x02\x01\x05R\bdatabase\x12(\n" +
 	"\fdisplay_name\x18\x03 \x01(\tB\x05\xe2A\x02\x01\x05R\vdisplayName\x12+\n" +
-	"\x0eentitlement_id\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12,\n" +
-	"\x0eadmin_password\x18\x06 \x01(\tB\x05\xe2A\x02\x01\x05R\radminPassword\x12w\n" +
-	"\x1dadmin_password_secret_version\x18\x12 \x01(\tB4\xe2A\x02\x01\x05\xfaA,\n" +
+	"\x0eentitlement_id\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12-\n" +
+	"\x0eadmin_password\x18\x06 \x01(\tB\x06\xe2A\x03\x01\x04\x05R\radminPassword\x12x\n" +
+	"\x1dadmin_password_secret_version\x18\x12 \x01(\tB5\xe2A\x03\x01\x04\x05\xfaA,\n" +
 	"*secretmanager.googleapis.com/SecretVersionR\x1aadminPasswordSecretVersion\x12b\n" +
 	"\n" +
 	"properties\x18\a \x01(\v2<.google.cloud.oracledatabase.v1.AutonomousDatabasePropertiesB\x04\xe2A\x01\x01R\n" +
@@ -3729,14 +3733,15 @@ const file_google_cloud_oracledatabase_v1_autonomous_database_proto_rawDesc = ""
 	"\tDISABLING\x10\x03\x12\x0f\n" +
 	"\vNOT_ENABLED\x10\x04\x12\x13\n" +
 	"\x0fFAILED_ENABLING\x10\x05\x12\x14\n" +
-	"\x10FAILED_DISABLING\x10\x06*N\n" +
+	"\x10FAILED_DISABLING\x10\x06*V\n" +
 	"\n" +
 	"DBWorkload\x12\x1b\n" +
 	"\x17DB_WORKLOAD_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04OLTP\x10\x01\x12\x06\n" +
 	"\x02DW\x10\x02\x12\a\n" +
 	"\x03AJD\x10\x03\x12\b\n" +
-	"\x04APEX\x10\x04B\xf1\x01\n" +
+	"\x04APEX\x10\x04\x12\x06\n" +
+	"\x02LH\x10\x05B\xf1\x01\n" +
 	"\"com.google.cloud.oracledatabase.v1B\x17AutonomousDatabaseProtoP\x01ZJcloud.google.com/go/oracledatabase/apiv1/oracledatabasepb;oracledatabasepb\xaa\x02\x1eGoogle.Cloud.OracleDatabase.V1\xca\x02\x1eGoogle\\Cloud\\OracleDatabase\\V1\xea\x02!Google::Cloud::OracleDatabase::V1b\x06proto3"
 
 var (

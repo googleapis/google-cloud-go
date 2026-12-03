@@ -27,7 +27,6 @@ import (
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -93,6 +92,8 @@ type ReaderObjectAttrs struct {
 // NewReader creates a new Reader to read the contents of the
 // object.
 // ErrObjectNotExist will be returned if the object is not found.
+// If no generation is set, retried reads keep using the generation from the
+// first response, and fail with ErrObjectNotExist if it is replaced or deleted.
 //
 // The caller must call Close on the returned Reader when done reading.
 //
@@ -102,7 +103,7 @@ type ReaderObjectAttrs struct {
 // operations, which all use JSON. JSON will become the default in a future
 // release.
 func (o *ObjectHandle) NewReader(ctx context.Context, opts ...ReaderOption) (*Reader, error) {
-	return o.NewRangeReader(ctx, 0, -1, opts...)
+	return o.NewRangeReader(withAPIMethod(ctx, "Object.NewReader"), 0, -1, opts...)
 }
 
 // NewRangeReader reads part of an object, reading at most length bytes
@@ -110,6 +111,9 @@ func (o *ObjectHandle) NewReader(ctx context.Context, opts ...ReaderOption) (*Re
 // until the end. If offset is negative, the object is read abs(offset) bytes
 // from the end, and length must also be negative to indicate all remaining
 // bytes will be read.
+//
+// If no generation is set, retried reads keep using the generation from the
+// first response, and fail with ErrObjectNotExist if it is replaced or deleted.
 //
 // If the object's metadata property "Content-Encoding" is set to "gzip" or satisfies
 // decompressive transcoding per https://cloud.google.com/storage/docs/transcoding
@@ -272,6 +276,13 @@ func WithDisableReaderChecksum() ReaderOption {
 //
 // This uses the gRPC-specific bi-directional read API. The option
 // [WithGRPCBidiReads] must be selected in order to use this API.
+//
+// If no generation is set, all reads use the generation from the first
+// response. If that generation is replaced or deleted, reads fail with
+// ErrObjectNotExist.
+//
+// Preconditions set via [ObjectHandle.If] are sent on every stream the
+// downloader opens, including reconnects and additional connections.
 func (o *ObjectHandle) NewMultiRangeDownloader(ctx context.Context, opts ...MRDOption) (mrd *MultiRangeDownloader, err error) {
 	// This span covers the life of the MRD. It is closed via the context
 	// in MultiRangeDownloader.Close.
@@ -395,7 +406,7 @@ type Reader struct {
 	reader io.ReadCloser
 	ctx    context.Context
 	mu     sync.Mutex
-	err    error // Persistent error encountered during Read or WriteTo.
+	err    error // Persistent error encountered during Read, WriteTo, or Close.
 	handle *ReadHandle
 
 	bucket string
@@ -413,17 +424,14 @@ func (r *Reader) Close() error {
 	}
 	err := r.reader.Close()
 	r.mu.Lock()
-	if r.err != nil {
-		err = r.err
+	if r.err == nil && err != nil {
+		r.err = err
 	}
+	err = r.err
 	r.mu.Unlock()
 
 	if r.metricsState != nil {
-		if r.metricsState.metrics != nil {
-			if total := atomic.SwapInt64(&r.bytesRead, 0); total > 0 {
-				r.metricsState.metrics.responseBodySize.Record(r.ctx, total, metric.WithAttributes(attribute.String("rpc.system.name", r.metricsState.getSystemName()), attribute.String("rpc.method", "ReadObject"), attribute.String("server.address", stripPort(r.metricsState.getTarget()))))
-			}
-		}
+		r.metricsState.recordResponseBodySize(r.ctx, "ReadObject", atomic.LoadInt64(&r.bytesRead), err)
 		if r.metricsState.record != nil {
 			r.metricsState.record(err)
 		}
@@ -593,17 +601,14 @@ func (mrd *MultiRangeDownloader) Add(output io.Writer, offset, length int64, cal
 // it could lead to a deadlock.
 func (mrd *MultiRangeDownloader) Close() error {
 	err := mrd.impl.close(nil)
-	if state := metricsStateFromContext(mrd.impl.getSpanCtx()); state != nil {
-		if state.metrics != nil {
-			if total := mrd.impl.getBytesRead(); total > 0 {
-				state.metrics.responseBodySize.Record(mrd.impl.getSpanCtx(), total, metric.WithAttributes(attribute.String("rpc.system.name", state.getSystemName()), attribute.String("rpc.method", "ReadObject"), attribute.String("server.address", stripPort(state.getTarget()))))
-			}
-		}
+	spanCtx := mrd.impl.getSpanCtx()
+	if state := metricsStateFromContext(spanCtx); state != nil {
+		state.recordResponseBodySize(spanCtx, "ReadObject", mrd.impl.getBytesRead(), err)
 		if state.record != nil {
 			state.record(err)
 		}
 	}
-	endSpan(mrd.impl.getSpanCtx(), err)
+	endSpan(spanCtx, err)
 	return err
 }
 

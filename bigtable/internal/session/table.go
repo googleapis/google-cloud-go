@@ -264,6 +264,9 @@ func dispatch[Req proto.Message, R any, Resp interface {
 }](ctx context.Context, t *sessionTable, spec opSpec[Req, R, Resp]) (Resp, error) {
 	var zero Resp
 	method := spec.desc.Method()
+	if t.closed.Load() {
+		return zero, fmt.Errorf("session %s pool open: %w", method, ErrClientClosed)
+	}
 	pool, poolErr := spec.pool.get()
 	if poolErr != nil {
 		return zero, fmt.Errorf("session %s pool open: %w", method, poolErr)
@@ -444,8 +447,7 @@ func attachOutgoingMetadata(ctx context.Context, md metadata.MD) context.Context
 //     inherently non-idempotent — replaying them changes the result).
 //
 // Based on bigtable.mutationsAreRetryable (duplicated to avoid an
-// import cycle); session enforces the AddToCell / MergeToCell check
-// that the classic helper is missing today.
+// import cycle).
 func mutationsAreRetryable(muts []*btpb.Mutation) bool {
 	const serverTime int64 = -1
 	for _, mut := range muts {

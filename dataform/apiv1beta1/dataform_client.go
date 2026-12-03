@@ -79,6 +79,7 @@ type CallOptions struct {
 	ListWorkspaces                     []gax.CallOption
 	GetWorkspace                       []gax.CallOption
 	CreateWorkspace                    []gax.CallOption
+	CreateWorkspaceLongRunning         []gax.CallOption
 	DeleteWorkspace                    []gax.CallOption
 	InstallNpmPackages                 []gax.CallOption
 	PullGitCommits                     []gax.CallOption
@@ -185,6 +186,7 @@ func defaultCallOptions() *CallOptions {
 		ListWorkspaces:                     []gax.CallOption{},
 		GetWorkspace:                       []gax.CallOption{},
 		CreateWorkspace:                    []gax.CallOption{},
+		CreateWorkspaceLongRunning:         []gax.CallOption{},
 		DeleteWorkspace:                    []gax.CallOption{},
 		InstallNpmPackages:                 []gax.CallOption{},
 		PullGitCommits:                     []gax.CallOption{},
@@ -277,6 +279,7 @@ func defaultRESTCallOptions() *CallOptions {
 		ListWorkspaces:                     []gax.CallOption{},
 		GetWorkspace:                       []gax.CallOption{},
 		CreateWorkspace:                    []gax.CallOption{},
+		CreateWorkspaceLongRunning:         []gax.CallOption{},
 		DeleteWorkspace:                    []gax.CallOption{},
 		InstallNpmPackages:                 []gax.CallOption{},
 		PullGitCommits:                     []gax.CallOption{},
@@ -377,6 +380,8 @@ type internalClient interface {
 	ListWorkspaces(context.Context, *dataformpb.ListWorkspacesRequest, ...gax.CallOption) *WorkspaceIterator
 	GetWorkspace(context.Context, *dataformpb.GetWorkspaceRequest, ...gax.CallOption) (*dataformpb.Workspace, error)
 	CreateWorkspace(context.Context, *dataformpb.CreateWorkspaceRequest, ...gax.CallOption) (*dataformpb.Workspace, error)
+	CreateWorkspaceLongRunning(context.Context, *dataformpb.CreateWorkspaceRequest, ...gax.CallOption) (*CreateWorkspaceLongRunningOperation, error)
+	CreateWorkspaceLongRunningOperation(name string) *CreateWorkspaceLongRunningOperation
 	DeleteWorkspace(context.Context, *dataformpb.DeleteWorkspaceRequest, ...gax.CallOption) error
 	InstallNpmPackages(context.Context, *dataformpb.InstallNpmPackagesRequest, ...gax.CallOption) (*dataformpb.InstallNpmPackagesResponse, error)
 	PullGitCommits(context.Context, *dataformpb.PullGitCommitsRequest, ...gax.CallOption) (*dataformpb.PullGitCommitsResponse, error)
@@ -677,6 +682,17 @@ func (c *Client) GetWorkspace(ctx context.Context, req *dataformpb.GetWorkspaceR
 // CreateWorkspace creates a new Workspace in a given Repository.
 func (c *Client) CreateWorkspace(ctx context.Context, req *dataformpb.CreateWorkspaceRequest, opts ...gax.CallOption) (*dataformpb.Workspace, error) {
 	return c.internalClient.CreateWorkspace(ctx, req, opts...)
+}
+
+// CreateWorkspaceLongRunning creates a new Workspace in a given Repository asynchronously.
+func (c *Client) CreateWorkspaceLongRunning(ctx context.Context, req *dataformpb.CreateWorkspaceRequest, opts ...gax.CallOption) (*CreateWorkspaceLongRunningOperation, error) {
+	return c.internalClient.CreateWorkspaceLongRunning(ctx, req, opts...)
+}
+
+// CreateWorkspaceLongRunningOperation returns a new CreateWorkspaceLongRunningOperation from a given name.
+// The name must be that of a previously created CreateWorkspaceLongRunningOperation, possibly from a different process.
+func (c *Client) CreateWorkspaceLongRunningOperation(name string) *CreateWorkspaceLongRunningOperation {
+	return c.internalClient.CreateWorkspaceLongRunningOperation(name)
 }
 
 // DeleteWorkspace deletes a single Workspace.
@@ -1119,6 +1135,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientMetrics(metrics))
 		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientMetrics(metrics))
 		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientMetrics(metrics))
@@ -1218,6 +1235,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientTracing(tracing))
 		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientTracing(tracing))
 		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientTracing(tracing))
 		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientTracing(tracing))
@@ -1318,6 +1336,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListWorkspaces = append(client.CallOptions.ListWorkspaces, gax.WithClientLogging(logging))
 		client.CallOptions.GetWorkspace = append(client.CallOptions.GetWorkspace, gax.WithClientLogging(logging))
 		client.CallOptions.CreateWorkspace = append(client.CallOptions.CreateWorkspace, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkspaceLongRunning = append(client.CallOptions.CreateWorkspaceLongRunning, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteWorkspace = append(client.CallOptions.DeleteWorkspace, gax.WithClientLogging(logging))
 		client.CallOptions.InstallNpmPackages = append(client.CallOptions.InstallNpmPackages, gax.WithClientLogging(logging))
 		client.CallOptions.PullGitCommits = append(client.CallOptions.PullGitCommits, gax.WithClientLogging(logging))
@@ -1512,6 +1531,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListWorkspaces = append(callOpts.ListWorkspaces, gax.WithClientMetrics(metrics))
 		callOpts.GetWorkspace = append(callOpts.GetWorkspace, gax.WithClientMetrics(metrics))
 		callOpts.CreateWorkspace = append(callOpts.CreateWorkspace, gax.WithClientMetrics(metrics))
+		callOpts.CreateWorkspaceLongRunning = append(callOpts.CreateWorkspaceLongRunning, gax.WithClientMetrics(metrics))
 		callOpts.DeleteWorkspace = append(callOpts.DeleteWorkspace, gax.WithClientMetrics(metrics))
 		callOpts.InstallNpmPackages = append(callOpts.InstallNpmPackages, gax.WithClientMetrics(metrics))
 		callOpts.PullGitCommits = append(callOpts.PullGitCommits, gax.WithClientMetrics(metrics))
@@ -1611,6 +1631,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListWorkspaces = append(callOpts.ListWorkspaces, gax.WithClientTracing(tracing))
 		callOpts.GetWorkspace = append(callOpts.GetWorkspace, gax.WithClientTracing(tracing))
 		callOpts.CreateWorkspace = append(callOpts.CreateWorkspace, gax.WithClientTracing(tracing))
+		callOpts.CreateWorkspaceLongRunning = append(callOpts.CreateWorkspaceLongRunning, gax.WithClientTracing(tracing))
 		callOpts.DeleteWorkspace = append(callOpts.DeleteWorkspace, gax.WithClientTracing(tracing))
 		callOpts.InstallNpmPackages = append(callOpts.InstallNpmPackages, gax.WithClientTracing(tracing))
 		callOpts.PullGitCommits = append(callOpts.PullGitCommits, gax.WithClientTracing(tracing))
@@ -1711,6 +1732,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListWorkspaces = append(callOpts.ListWorkspaces, gax.WithClientLogging(logging))
 		callOpts.GetWorkspace = append(callOpts.GetWorkspace, gax.WithClientLogging(logging))
 		callOpts.CreateWorkspace = append(callOpts.CreateWorkspace, gax.WithClientLogging(logging))
+		callOpts.CreateWorkspaceLongRunning = append(callOpts.CreateWorkspaceLongRunning, gax.WithClientLogging(logging))
 		callOpts.DeleteWorkspace = append(callOpts.DeleteWorkspace, gax.WithClientLogging(logging))
 		callOpts.InstallNpmPackages = append(callOpts.InstallNpmPackages, gax.WithClientLogging(logging))
 		callOpts.PullGitCommits = append(callOpts.PullGitCommits, gax.WithClientLogging(logging))
@@ -2710,6 +2732,33 @@ func (c *gRPCClient) CreateWorkspace(ctx context.Context, req *dataformpb.Create
 		return nil, err
 	}
 	return resp, nil
+}
+
+func (c *gRPCClient) CreateWorkspaceLongRunning(ctx context.Context, req *dataformpb.CreateWorkspaceRequest, opts ...gax.CallOption) (*CreateWorkspaceLongRunningOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1beta1.Dataform/CreateWorkspaceLongRunning")
+	}
+	opts = append((*c.CallOptions).CreateWorkspaceLongRunning[0:len((*c.CallOptions).CreateWorkspaceLongRunning):len((*c.CallOptions).CreateWorkspaceLongRunning)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.CreateWorkspaceLongRunning, req, settings.GRPC, c.logger, "CreateWorkspaceLongRunning")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dataform.CreateWorkspaceLongRunningOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateWorkspaceLongRunningOperation{
+		lro: lro,
+	}, nil
 }
 
 func (c *gRPCClient) DeleteWorkspace(ctx context.Context, req *dataformpb.DeleteWorkspaceRequest, opts ...gax.CallOption) error {
@@ -6391,6 +6440,80 @@ func (c *restClient) CreateWorkspace(ctx context.Context, req *dataformpb.Create
 		return nil, e
 	}
 	return resp, nil
+}
+
+// CreateWorkspaceLongRunning creates a new Workspace in a given Repository asynchronously.
+func (c *restClient) CreateWorkspaceLongRunning(ctx context.Context, req *dataformpb.CreateWorkspaceRequest, opts ...gax.CallOption) (*CreateWorkspaceLongRunningOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetWorkspace()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/workspaces:createLongRunning", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("workspaceId", fmt.Sprintf("%v", req.GetWorkspaceId()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataform.v1beta1.Dataform/CreateWorkspaceLongRunning")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CreateWorkspaceLongRunning")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1beta1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*dataform.CreateWorkspaceLongRunningOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateWorkspaceLongRunningOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
 }
 
 // DeleteWorkspace deletes a single Workspace.
@@ -10178,6 +10301,24 @@ func (c *restClient) CreateCompilationResultLongRunningOperation(name string) *C
 	override := fmt.Sprintf("/v1beta1/%s", name)
 	return &CreateCompilationResultLongRunningOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dataform.CreateCompilationResultLongRunningOperation"),
+		pollPath: override,
+	}
+}
+
+// CreateWorkspaceLongRunningOperation returns a new CreateWorkspaceLongRunningOperation from a given name.
+// The name must be that of a previously created CreateWorkspaceLongRunningOperation, possibly from a different process.
+func (c *gRPCClient) CreateWorkspaceLongRunningOperation(name string) *CreateWorkspaceLongRunningOperation {
+	return &CreateWorkspaceLongRunningOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dataform.CreateWorkspaceLongRunningOperation"),
+	}
+}
+
+// CreateWorkspaceLongRunningOperation returns a new CreateWorkspaceLongRunningOperation from a given name.
+// The name must be that of a previously created CreateWorkspaceLongRunningOperation, possibly from a different process.
+func (c *restClient) CreateWorkspaceLongRunningOperation(name string) *CreateWorkspaceLongRunningOperation {
+	override := fmt.Sprintf("/v1beta1/%s", name)
+	return &CreateWorkspaceLongRunningOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*dataform.CreateWorkspaceLongRunningOperation"),
 		pollPath: override,
 	}
 }

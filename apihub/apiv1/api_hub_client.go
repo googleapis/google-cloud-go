@@ -27,9 +27,12 @@ import (
 	"time"
 
 	apihubpb "cloud.google.com/go/apihub/apiv1/apihubpb"
+	"cloud.google.com/go/longrunning"
+	lroauto "cloud.google.com/go/longrunning/autogen"
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -44,50 +47,53 @@ var newClientHook clientHook
 
 // CallOptions contains the retry settings for each method of Client.
 type CallOptions struct {
-	CreateApi          []gax.CallOption
-	GetApi             []gax.CallOption
-	ListApis           []gax.CallOption
-	UpdateApi          []gax.CallOption
-	DeleteApi          []gax.CallOption
-	CreateVersion      []gax.CallOption
-	GetVersion         []gax.CallOption
-	ListVersions       []gax.CallOption
-	UpdateVersion      []gax.CallOption
-	DeleteVersion      []gax.CallOption
-	CreateSpec         []gax.CallOption
-	GetSpec            []gax.CallOption
-	GetSpecContents    []gax.CallOption
-	ListSpecs          []gax.CallOption
-	UpdateSpec         []gax.CallOption
-	DeleteSpec         []gax.CallOption
-	CreateApiOperation []gax.CallOption
-	GetApiOperation    []gax.CallOption
-	ListApiOperations  []gax.CallOption
-	UpdateApiOperation []gax.CallOption
-	DeleteApiOperation []gax.CallOption
-	GetDefinition      []gax.CallOption
-	CreateDeployment   []gax.CallOption
-	GetDeployment      []gax.CallOption
-	ListDeployments    []gax.CallOption
-	UpdateDeployment   []gax.CallOption
-	DeleteDeployment   []gax.CallOption
-	CreateAttribute    []gax.CallOption
-	GetAttribute       []gax.CallOption
-	UpdateAttribute    []gax.CallOption
-	DeleteAttribute    []gax.CallOption
-	ListAttributes     []gax.CallOption
-	SearchResources    []gax.CallOption
-	CreateExternalApi  []gax.CallOption
-	GetExternalApi     []gax.CallOption
-	UpdateExternalApi  []gax.CallOption
-	DeleteExternalApi  []gax.CallOption
-	ListExternalApis   []gax.CallOption
-	GetLocation        []gax.CallOption
-	ListLocations      []gax.CallOption
-	CancelOperation    []gax.CallOption
-	DeleteOperation    []gax.CallOption
-	GetOperation       []gax.CallOption
-	ListOperations     []gax.CallOption
+	CreateApi                  []gax.CallOption
+	GetApi                     []gax.CallOption
+	ListApis                   []gax.CallOption
+	UpdateApi                  []gax.CallOption
+	DeleteApi                  []gax.CallOption
+	CreateVersion              []gax.CallOption
+	GetVersion                 []gax.CallOption
+	ListVersions               []gax.CallOption
+	UpdateVersion              []gax.CallOption
+	DeleteVersion              []gax.CallOption
+	CreateSpec                 []gax.CallOption
+	GetSpec                    []gax.CallOption
+	GetSpecContents            []gax.CallOption
+	FetchAdditionalSpecContent []gax.CallOption
+	ListSpecs                  []gax.CallOption
+	UpdateSpec                 []gax.CallOption
+	DeleteSpec                 []gax.CallOption
+	CreateApiOperation         []gax.CallOption
+	GetApiOperation            []gax.CallOption
+	ListApiOperations          []gax.CallOption
+	UpdateApiOperation         []gax.CallOption
+	DeleteApiOperation         []gax.CallOption
+	GetDefinition              []gax.CallOption
+	CreateDeployment           []gax.CallOption
+	GetDeployment              []gax.CallOption
+	ListDeployments            []gax.CallOption
+	UpdateDeployment           []gax.CallOption
+	DeleteDeployment           []gax.CallOption
+	CreateAttribute            []gax.CallOption
+	GetAttribute               []gax.CallOption
+	UpdateAttribute            []gax.CallOption
+	DeleteAttribute            []gax.CallOption
+	ListAttributes             []gax.CallOption
+	SearchResources            []gax.CallOption
+	CreateExternalApi          []gax.CallOption
+	GetExternalApi             []gax.CallOption
+	UpdateExternalApi          []gax.CallOption
+	DeleteExternalApi          []gax.CallOption
+	ListExternalApis           []gax.CallOption
+	RetrieveApiViews           []gax.CallOption
+	ConfigureAndDeployServer   []gax.CallOption
+	GetLocation                []gax.CallOption
+	ListLocations              []gax.CallOption
+	CancelOperation            []gax.CallOption
+	DeleteOperation            []gax.CallOption
+	GetOperation               []gax.CallOption
+	ListOperations             []gax.CallOption
 }
 
 func defaultRESTCallOptions() *CallOptions {
@@ -169,6 +175,17 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		GetSpecContents: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		FetchAdditionalSpecContent: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
@@ -336,6 +353,20 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusServiceUnavailable)
 			}),
 		},
+		RetrieveApiViews: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		ConfigureAndDeployServer: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		GetLocation:     []gax.CallOption{},
 		ListLocations:   []gax.CallOption{},
 		CancelOperation: []gax.CallOption{},
@@ -363,6 +394,7 @@ type internalClient interface {
 	CreateSpec(context.Context, *apihubpb.CreateSpecRequest, ...gax.CallOption) (*apihubpb.Spec, error)
 	GetSpec(context.Context, *apihubpb.GetSpecRequest, ...gax.CallOption) (*apihubpb.Spec, error)
 	GetSpecContents(context.Context, *apihubpb.GetSpecContentsRequest, ...gax.CallOption) (*apihubpb.SpecContents, error)
+	FetchAdditionalSpecContent(context.Context, *apihubpb.FetchAdditionalSpecContentRequest, ...gax.CallOption) (*apihubpb.FetchAdditionalSpecContentResponse, error)
 	ListSpecs(context.Context, *apihubpb.ListSpecsRequest, ...gax.CallOption) *SpecIterator
 	UpdateSpec(context.Context, *apihubpb.UpdateSpecRequest, ...gax.CallOption) (*apihubpb.Spec, error)
 	DeleteSpec(context.Context, *apihubpb.DeleteSpecRequest, ...gax.CallOption) error
@@ -388,6 +420,9 @@ type internalClient interface {
 	UpdateExternalApi(context.Context, *apihubpb.UpdateExternalApiRequest, ...gax.CallOption) (*apihubpb.ExternalApi, error)
 	DeleteExternalApi(context.Context, *apihubpb.DeleteExternalApiRequest, ...gax.CallOption) error
 	ListExternalApis(context.Context, *apihubpb.ListExternalApisRequest, ...gax.CallOption) *ExternalApiIterator
+	RetrieveApiViews(context.Context, *apihubpb.RetrieveApiViewsRequest, ...gax.CallOption) *ApiViewIterator
+	ConfigureAndDeployServer(context.Context, *apihubpb.ConfigureAndDeployServerRequest, ...gax.CallOption) (*ConfigureAndDeployServerOperation, error)
+	ConfigureAndDeployServerOperation(name string) *ConfigureAndDeployServerOperation
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
 	CancelOperation(context.Context, *longrunningpb.CancelOperationRequest, ...gax.CallOption) error
@@ -406,6 +441,11 @@ type Client struct {
 
 	// The call options for this service.
 	CallOptions *CallOptions
+
+	// LROClient is used internally to handle long-running operations.
+	// It is exposed so that its CallOptions can be modified if required.
+	// Users should not Close this client.
+	LROClient *lroauto.OperationsClient
 }
 
 // Wrapper methods routed to the internal client.
@@ -469,6 +509,8 @@ func (c *Client) ListApis(ctx context.Context, req *apihubpb.ListApisRequest, op
 //	api_style
 //
 //	attributes
+//
+//	fingerprint
 //
 // The
 // update_mask
@@ -573,6 +615,11 @@ func (c *Client) GetSpecContents(ctx context.Context, req *apihubpb.GetSpecConte
 	return c.internalClient.GetSpecContents(ctx, req, opts...)
 }
 
+// FetchAdditionalSpecContent fetch additional spec content.
+func (c *Client) FetchAdditionalSpecContent(ctx context.Context, req *apihubpb.FetchAdditionalSpecContentRequest, opts ...gax.CallOption) (*apihubpb.FetchAdditionalSpecContentResponse, error) {
+	return c.internalClient.FetchAdditionalSpecContent(ctx, req, opts...)
+}
+
 // ListSpecs list specs corresponding to a particular API resource.
 func (c *Client) ListSpecs(ctx context.Context, req *apihubpb.ListSpecsRequest, opts ...gax.CallOption) *SpecIterator {
 	return c.internalClient.ListSpecs(ctx, req, opts...)
@@ -614,7 +661,7 @@ func (c *Client) UpdateSpec(ctx context.Context, req *apihubpb.UpdateSpecRequest
 
 // DeleteSpec delete a spec.
 // Deleting a spec will also delete the associated operations from the
-// version.
+// version and remove any links between the spec and deployments.
 func (c *Client) DeleteSpec(ctx context.Context, req *apihubpb.DeleteSpecRequest, opts ...gax.CallOption) error {
 	return c.internalClient.DeleteSpec(ctx, req, opts...)
 }
@@ -652,6 +699,30 @@ func (c *Client) ListApiOperations(ctx context.Context, req *apihubpb.ListApiOpe
 //
 //	attributes
 //
+//	details.mcp_tool.title
+//
+//	details.mcp_tool.description
+//
+//	details.mcp_tool.input_schema
+//
+//	details.mcp_tool.output_schema
+//
+//	details.input_schema
+//
+//	details.output_schema
+//
+//	details.mcp_tool.annotations.title
+//
+//	details.mcp_tool.annotations.read_only_hint
+//
+//	details.mcp_tool.annotations.destructive_hint
+//
+//	details.mcp_tool.annotations.idempotent_hint
+//
+//	details.mcp_tool.annotations.open_world_hint
+//
+//	details.mcp_tool.annotations.additional_hints
+//
 // The
 // update_mask
 // should be used to specify the fields being updated.
@@ -667,6 +738,8 @@ func (c *Client) UpdateApiOperation(ctx context.Context, req *apihubpb.UpdateApi
 // DeleteApiOperation delete an operation in an API version and we can delete only the
 // operations created via create API. If the operation was created by parsing
 // the spec, then it can be deleted by editing or deleting the spec.
+// Deleting an operation will also remove any links between the operation and
+// deployments.
 func (c *Client) DeleteApiOperation(ctx context.Context, req *apihubpb.DeleteApiOperationRequest, opts ...gax.CallOption) error {
 	return c.internalClient.DeleteApiOperation(ctx, req, opts...)
 }
@@ -730,7 +803,9 @@ func (c *Client) UpdateDeployment(ctx context.Context, req *apihubpb.UpdateDeplo
 	return c.internalClient.UpdateDeployment(ctx, req, opts...)
 }
 
-// DeleteDeployment delete a deployment resource in the API hub.
+// DeleteDeployment deletes a deployment resource in the API hub. A deployment can only be
+// deleted after its links to any versions, specs, and API operations have
+// been removed.
 func (c *Client) DeleteDeployment(ctx context.Context, req *apihubpb.DeleteDeploymentRequest, opts ...gax.CallOption) error {
 	return c.internalClient.DeleteDeployment(ctx, req, opts...)
 }
@@ -840,12 +915,47 @@ func (c *Client) ListExternalApis(ctx context.Context, req *apihubpb.ListExterna
 	return c.internalClient.ListExternalApis(ctx, req, opts...)
 }
 
+// RetrieveApiViews retrieve API views.
+func (c *Client) RetrieveApiViews(ctx context.Context, req *apihubpb.RetrieveApiViewsRequest, opts ...gax.CallOption) *ApiViewIterator {
+	return c.internalClient.RetrieveApiViews(ctx, req, opts...)
+}
+
+// ConfigureAndDeployServer configures and deploys a given server config for given target. Currently
+// this API supports only deploying MCP server in Apigee X. For mcp server
+// deployment in apigee X, if there is already a mcp proxy deployed, then this
+// method will try to overwrite it by creating new revision i.e. all existing
+// tools will be removed and new set of tools will be deployed.
+func (c *Client) ConfigureAndDeployServer(ctx context.Context, req *apihubpb.ConfigureAndDeployServerRequest, opts ...gax.CallOption) (*ConfigureAndDeployServerOperation, error) {
+	return c.internalClient.ConfigureAndDeployServer(ctx, req, opts...)
+}
+
+// ConfigureAndDeployServerOperation returns a new ConfigureAndDeployServerOperation from a given name.
+// The name must be that of a previously created ConfigureAndDeployServerOperation, possibly from a different process.
+func (c *Client) ConfigureAndDeployServerOperation(name string) *ConfigureAndDeployServerOperation {
+	return c.internalClient.ConfigureAndDeployServerOperation(name)
+}
+
 // GetLocation gets information about a location.
 func (c *Client) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	return c.internalClient.GetLocation(ctx, req, opts...)
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *Client) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	return c.internalClient.ListLocations(ctx, req, opts...)
 }
@@ -877,6 +987,11 @@ type restClient struct {
 
 	// The http client.
 	httpClient *http.Client
+
+	// LROClient is used internally to handle long-running operations.
+	// It is exposed so that its CallOptions can be modified if required.
+	// Users should not Close this client.
+	LROClient **lroauto.OperationsClient
 
 	// The x-goog-* headers to be sent with each request.
 	xGoogHeaders []string
@@ -941,6 +1056,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.CreateSpec = append(callOpts.CreateSpec, gax.WithClientMetrics(metrics))
 		callOpts.GetSpec = append(callOpts.GetSpec, gax.WithClientMetrics(metrics))
 		callOpts.GetSpecContents = append(callOpts.GetSpecContents, gax.WithClientMetrics(metrics))
+		callOpts.FetchAdditionalSpecContent = append(callOpts.FetchAdditionalSpecContent, gax.WithClientMetrics(metrics))
 		callOpts.ListSpecs = append(callOpts.ListSpecs, gax.WithClientMetrics(metrics))
 		callOpts.UpdateSpec = append(callOpts.UpdateSpec, gax.WithClientMetrics(metrics))
 		callOpts.DeleteSpec = append(callOpts.DeleteSpec, gax.WithClientMetrics(metrics))
@@ -966,6 +1082,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.UpdateExternalApi = append(callOpts.UpdateExternalApi, gax.WithClientMetrics(metrics))
 		callOpts.DeleteExternalApi = append(callOpts.DeleteExternalApi, gax.WithClientMetrics(metrics))
 		callOpts.ListExternalApis = append(callOpts.ListExternalApis, gax.WithClientMetrics(metrics))
+		callOpts.RetrieveApiViews = append(callOpts.RetrieveApiViews, gax.WithClientMetrics(metrics))
+		callOpts.ConfigureAndDeployServer = append(callOpts.ConfigureAndDeployServer, gax.WithClientMetrics(metrics))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
@@ -997,6 +1115,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.CreateSpec = append(callOpts.CreateSpec, gax.WithClientTracing(tracing))
 		callOpts.GetSpec = append(callOpts.GetSpec, gax.WithClientTracing(tracing))
 		callOpts.GetSpecContents = append(callOpts.GetSpecContents, gax.WithClientTracing(tracing))
+		callOpts.FetchAdditionalSpecContent = append(callOpts.FetchAdditionalSpecContent, gax.WithClientTracing(tracing))
 		callOpts.ListSpecs = append(callOpts.ListSpecs, gax.WithClientTracing(tracing))
 		callOpts.UpdateSpec = append(callOpts.UpdateSpec, gax.WithClientTracing(tracing))
 		callOpts.DeleteSpec = append(callOpts.DeleteSpec, gax.WithClientTracing(tracing))
@@ -1022,6 +1141,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.UpdateExternalApi = append(callOpts.UpdateExternalApi, gax.WithClientTracing(tracing))
 		callOpts.DeleteExternalApi = append(callOpts.DeleteExternalApi, gax.WithClientTracing(tracing))
 		callOpts.ListExternalApis = append(callOpts.ListExternalApis, gax.WithClientTracing(tracing))
+		callOpts.RetrieveApiViews = append(callOpts.RetrieveApiViews, gax.WithClientTracing(tracing))
+		callOpts.ConfigureAndDeployServer = append(callOpts.ConfigureAndDeployServer, gax.WithClientTracing(tracing))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
@@ -1054,6 +1175,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.CreateSpec = append(callOpts.CreateSpec, gax.WithClientLogging(logging))
 		callOpts.GetSpec = append(callOpts.GetSpec, gax.WithClientLogging(logging))
 		callOpts.GetSpecContents = append(callOpts.GetSpecContents, gax.WithClientLogging(logging))
+		callOpts.FetchAdditionalSpecContent = append(callOpts.FetchAdditionalSpecContent, gax.WithClientLogging(logging))
 		callOpts.ListSpecs = append(callOpts.ListSpecs, gax.WithClientLogging(logging))
 		callOpts.UpdateSpec = append(callOpts.UpdateSpec, gax.WithClientLogging(logging))
 		callOpts.DeleteSpec = append(callOpts.DeleteSpec, gax.WithClientLogging(logging))
@@ -1079,6 +1201,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.UpdateExternalApi = append(callOpts.UpdateExternalApi, gax.WithClientLogging(logging))
 		callOpts.DeleteExternalApi = append(callOpts.DeleteExternalApi, gax.WithClientLogging(logging))
 		callOpts.ListExternalApis = append(callOpts.ListExternalApis, gax.WithClientLogging(logging))
+		callOpts.RetrieveApiViews = append(callOpts.RetrieveApiViews, gax.WithClientLogging(logging))
+		callOpts.ConfigureAndDeployServer = append(callOpts.ConfigureAndDeployServer, gax.WithClientLogging(logging))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
@@ -1086,6 +1210,16 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
 	}
+
+	lroOpts := []option.ClientOption{
+		option.WithHTTPClient(httpClient),
+		option.WithEndpoint(endpoint),
+	}
+	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
+	if err != nil {
+		return nil, err
+	}
+	c.LROClient = &opClient
 
 	return &Client{internalClient: c, CallOptions: callOpts}, nil
 }
@@ -1365,6 +1499,8 @@ func (c *restClient) ListApis(ctx context.Context, req *apihubpb.ListApisRequest
 //	api_style
 //
 //	attributes
+//
+//	fingerprint
 //
 // The
 // update_mask
@@ -2060,6 +2196,68 @@ func (c *restClient) GetSpecContents(ctx context.Context, req *apihubpb.GetSpecC
 	return resp, nil
 }
 
+// FetchAdditionalSpecContent fetch additional spec content.
+func (c *restClient) FetchAdditionalSpecContent(ctx context.Context, req *apihubpb.FetchAdditionalSpecContentRequest, opts ...gax.CallOption) (*apihubpb.FetchAdditionalSpecContentResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchAdditionalSpecContent", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetSpecContentType() != 0 {
+		params.Add("specContentType", fmt.Sprintf("%v", req.GetSpecContentType()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHub/FetchAdditionalSpecContent")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/apis/*/versions/*/specs/*}:fetchAdditionalSpecContent")
+	}
+	opts = append((*c.CallOptions).FetchAdditionalSpecContent[0:len((*c.CallOptions).FetchAdditionalSpecContent):len((*c.CallOptions).FetchAdditionalSpecContent)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &apihubpb.FetchAdditionalSpecContentResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchAdditionalSpecContent")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
 // ListSpecs list specs corresponding to a particular API resource.
 func (c *restClient) ListSpecs(ctx context.Context, req *apihubpb.ListSpecsRequest, opts ...gax.CallOption) *SpecIterator {
 	it := &SpecIterator{}
@@ -2250,7 +2448,7 @@ func (c *restClient) UpdateSpec(ctx context.Context, req *apihubpb.UpdateSpecReq
 
 // DeleteSpec delete a spec.
 // Deleting a spec will also delete the associated operations from the
-// version.
+// version and remove any links between the spec and deployments.
 func (c *restClient) DeleteSpec(ctx context.Context, req *apihubpb.DeleteSpecRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -2526,6 +2724,30 @@ func (c *restClient) ListApiOperations(ctx context.Context, req *apihubpb.ListAp
 //
 //	attributes
 //
+//	details.mcp_tool.title
+//
+//	details.mcp_tool.description
+//
+//	details.mcp_tool.input_schema
+//
+//	details.mcp_tool.output_schema
+//
+//	details.input_schema
+//
+//	details.output_schema
+//
+//	details.mcp_tool.annotations.title
+//
+//	details.mcp_tool.annotations.read_only_hint
+//
+//	details.mcp_tool.annotations.destructive_hint
+//
+//	details.mcp_tool.annotations.idempotent_hint
+//
+//	details.mcp_tool.annotations.open_world_hint
+//
+//	details.mcp_tool.annotations.additional_hints
+//
 // The
 // update_mask
 // should be used to specify the fields being updated.
@@ -2609,6 +2831,8 @@ func (c *restClient) UpdateApiOperation(ctx context.Context, req *apihubpb.Updat
 // DeleteApiOperation delete an operation in an API version and we can delete only the
 // operations created via create API. If the operation was created by parsing
 // the spec, then it can be deleted by editing or deleting the spec.
+// Deleting an operation will also remove any links between the operation and
+// deployments.
 func (c *restClient) DeleteApiOperation(ctx context.Context, req *apihubpb.DeleteApiOperationRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -3032,7 +3256,9 @@ func (c *restClient) UpdateDeployment(ctx context.Context, req *apihubpb.UpdateD
 	return resp, nil
 }
 
-// DeleteDeployment delete a deployment resource in the API hub.
+// DeleteDeployment deletes a deployment resource in the API hub. A deployment can only be
+// deleted after its links to any versions, specs, and API operations have
+// been removed.
 func (c *restClient) DeleteDeployment(ctx context.Context, req *apihubpb.DeleteDeploymentRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -3868,6 +4094,169 @@ func (c *restClient) ListExternalApis(ctx context.Context, req *apihubpb.ListExt
 	return it
 }
 
+// RetrieveApiViews retrieve API views.
+func (c *restClient) RetrieveApiViews(ctx context.Context, req *apihubpb.RetrieveApiViewsRequest, opts ...gax.CallOption) *ApiViewIterator {
+	it := &ApiViewIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*apihubpb.ApiView, string, error) {
+		resp := &apihubpb.RetrieveApiViewsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:retrieveApiViews", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "RetrieveApiViews")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetApiViews(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// ConfigureAndDeployServer configures and deploys a given server config for given target. Currently
+// this API supports only deploying MCP server in Apigee X. For mcp server
+// deployment in apigee X, if there is already a mcp proxy deployed, then this
+// method will try to overwrite it by creating new revision i.e. all existing
+// tools will be removed and new set of tools will be deployed.
+func (c *restClient) ConfigureAndDeployServer(ctx context.Context, req *apihubpb.ConfigureAndDeployServerRequest, opts ...gax.CallOption) (*ConfigureAndDeployServerOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/servers:configureAndDeployServer", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHub/ConfigureAndDeployServer")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/servers:configureAndDeployServer")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ConfigureAndDeployServer")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*apihub.ConfigureAndDeployServerOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &ConfigureAndDeployServerOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // GetLocation gets information about a location.
 func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -3928,6 +4317,21 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
@@ -4253,4 +4657,14 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 	it.pageInfo.Token = req.GetPageToken()
 
 	return it
+}
+
+// ConfigureAndDeployServerOperation returns a new ConfigureAndDeployServerOperation from a given name.
+// The name must be that of a previously created ConfigureAndDeployServerOperation, possibly from a different process.
+func (c *restClient) ConfigureAndDeployServerOperation(name string) *ConfigureAndDeployServerOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &ConfigureAndDeployServerOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*apihub.ConfigureAndDeployServerOperation"),
+		pollPath: override,
+	}
 }

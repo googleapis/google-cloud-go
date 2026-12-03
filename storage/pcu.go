@@ -297,6 +297,8 @@ func (s *pcuState) uploadPart(task uploadTask) (*ObjectHandle, *ObjectAttrs, err
 	pw.ObjectAttrs.Name = partName
 	pw.ObjectAttrs.Size = task.size
 	pw.ObjectAttrs.KMSKeyName = s.w.ObjectAttrs.KMSKeyName
+	pw.ObjectAttrs.ACL = s.w.ObjectAttrs.ACL
+	pw.ObjectAttrs.PredefinedACL = s.w.ObjectAttrs.PredefinedACL
 	pw.DisableAutoChecksum = s.w.DisableAutoChecksum
 	pw.ChunkSize = 0 // Force single-shot upload for parts.
 
@@ -556,8 +558,14 @@ func (s *pcuState) composeParts() error {
 				compName := path.Join(tmpObjectPrefix, fmt.Sprintf("int-%s-lv%d-%d", h, level, idx))
 
 				interHandle := s.w.o.c.Bucket(s.w.o.bucket).Object(compName)
-				composer := interHandle.Key(s.w.o.encryptionKey).ComposerFrom(finalComps[start:end]...)
+				// DoesNotExist makes the compose idempotent so transient errors are retried.
+				// It's set on a copy so interHandle (later used as a compose source and
+				// cleanup target) carries no precondition.
+				dst := interHandle.If(Conditions{DoesNotExist: true}).Key(s.w.o.encryptionKey)
+				composer := dst.ComposerFrom(finalComps[start:end]...)
 				composer.KMSKeyName = s.w.ObjectAttrs.KMSKeyName
+				composer.ACL = s.w.ObjectAttrs.ACL
+				composer.PredefinedACL = s.w.ObjectAttrs.PredefinedACL
 				composer.DeleteSourceObjects = true
 
 				interAttrs, err := s.composeFn(s.ctx, composer)

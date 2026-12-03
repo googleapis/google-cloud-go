@@ -15,11 +15,15 @@
 package internal
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/url"
+	"os"
+	"os/exec"
 	"reflect"
 	"sort"
 	"strings"
@@ -28,6 +32,9 @@ import (
 	"testing"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"google.golang.org/grpc/codes"
 	testpb "google.golang.org/grpc/interop/grpc_testing"
 	"google.golang.org/grpc/metadata"
@@ -1685,6 +1692,57 @@ func TestAddConnections(t *testing.T) {
 	}
 }
 
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+func TestAddConnectionsDebugLog(t *testing.T) {
+	// btopt.Debugf caches CBT_ENABLE_DEBUG at package init time, so run in a subprocess.
+	if os.Getenv("CBT_ENABLE_DEBUG") != "true" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestAddConnectionsDebugLog$")
+		cmd.Env = append(os.Environ(), "CBT_ENABLE_DEBUG=true")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("subprocess failed: %v\n%s", err, out)
+		}
+		return
+	}
+
+	ctx := context.Background()
+	fake := &fakeService{}
+	addr := setupTestServer(t, fake)
+	dialFunc := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
+
+	var buf lockedBuffer
+	opts := append(poolOpts(), WithLogger(log.New(&buf, "", 0)))
+	pool, err := NewBigtableChannelPool(ctx, 2, btopt.RoundRobin, dialFunc, time.Now(), opts...)
+	if err != nil {
+		t.Fatalf("NewBigtableChannelPool: %v", err)
+	}
+	defer pool.Close()
+
+	if !pool.addConnections(3, 10) {
+		t.Fatal("addConnections(3, 10) = false, want true")
+	}
+	got := buf.String()
+	want := "Added 3 connections, new size: 5"
+	if !strings.Contains(got, want) {
+		t.Errorf("debug log = %q, want substring %q", got, want)
+	}
+}
+
 func TestRemoveConnections(t *testing.T) {
 	ctx := context.Background()
 	fake := &fakeService{}
@@ -2061,6 +2119,76 @@ func TestDirectAccessLogic(t *testing.T) {
 	})
 }
 
+func TestRecordClientStartUpTransportType(t *testing.T) {
+	fake := &fakeService{}
+	addr := setupTestServer(t, fake)
+	baseDial := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
+
+	cases := []struct {
+		name              string
+		checker           func() DirectAccessChecker
+		wantTransportType string
+	}{
+		{
+			name: "CloudPath",
+			checker: func() DirectAccessChecker {
+				return newDisabledDirectAccessChecker(nil, nil)
+			},
+			wantTransportType: "cloudpath",
+		},
+		{
+			name: "DirectPath",
+			checker: func() DirectAccessChecker {
+				daDial := func() (*BigtableConn, error) {
+					c, err := baseDial()
+					if err != nil {
+						return nil, err
+					}
+					c.isALTSConn.Store(true)
+					return c, nil
+				}
+				return NewPingAndWarmDirectAccessChecker(daDial, newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil), nil, nil)
+			},
+			wantTransportType: "directpath",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			reader := sdkmetric.NewManualReader()
+			provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+
+			opts := []BigtableChannelPoolOption{
+				WithChannelPrimer(newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)),
+				WithDirectAccessChecker(tc.checker()),
+				WithMeterProvider(provider),
+			}
+			pool, err := NewBigtableChannelPool(ctx, 1, btopt.RoundRobin, baseDial, time.Now(), opts...)
+			if err != nil {
+				t.Fatalf("NewBigtableChannelPool failed: %v", err)
+			}
+			defer pool.Close()
+
+			rm := &metricdata.ResourceMetrics{}
+			if err := reader.Collect(ctx, rm); err != nil {
+				t.Fatalf("Collect failed: %v", err)
+			}
+			h := requireHistogram(t, rm, "startup_time")
+			if len(h.DataPoints) != 1 {
+				t.Fatalf("startup_time data points = %d, want 1", len(h.DataPoints))
+			}
+			wantAttrs := attribute.NewSet(
+				attribute.String("transport_type", tc.wantTransportType),
+				attribute.String("status", "OK"),
+			)
+			if !h.DataPoints[0].Attributes.Equals(&wantAttrs) {
+				t.Errorf("startup_time attributes = %v, want %v", h.DataPoints[0].Attributes, wantAttrs)
+			}
+		})
+	}
+}
+
 func TestConnPoolStatisticsVisitor(t *testing.T) {
 	ctx := context.Background()
 	poolSize := 3
@@ -2297,5 +2425,59 @@ func BenchmarkSelectionStrategies(b *testing.B) {
 				}
 			})
 		})
+	}
+}
+
+func TestBigtableChannelPool_CloseSerializesAgainstConcurrentReplace(t *testing.T) {
+	fake := &fakeService{}
+	addr := setupTestServer(t, fake)
+
+	var (
+		inReplaceDial atomic.Bool
+		dialEntered   = make(chan struct{})
+		releaseDial   = make(chan struct{})
+	)
+	dialFunc := func() (*BigtableConn, error) {
+		if inReplaceDial.Load() {
+			close(dialEntered)
+			<-releaseDial
+		}
+		return dialBigtableserver(addr)
+	}
+
+	opts := []BigtableChannelPoolOption{
+		WithChannelPrimer(NoOpChannelPrimer{}),
+		WithDirectAccessChecker(newDisabledDirectAccessChecker(nil, nil)),
+	}
+	pool, err := NewBigtableChannelPool(context.Background(), 1, btopt.RoundRobin, dialFunc, time.Now(), opts...)
+	if err != nil {
+		t.Fatalf("NewBigtableChannelPool: %v", err)
+	}
+
+	oldEntry := pool.getConns()[0]
+	inReplaceDial.Store(true)
+
+	replaceDone := make(chan struct{})
+	go func() {
+		defer close(replaceDone)
+		pool.replaceConnection(oldEntry)
+	}()
+
+	<-dialEntered
+
+	closeDone := make(chan error, 1)
+	go func() {
+		closeDone <- pool.Close()
+	}()
+
+	// Unblock replaceConnection's dial while Close is cancelling / acquiring dialMu.
+	close(releaseDial)
+	<-replaceDone
+	if err := <-closeDone; err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+
+	if got := pool.Num(); got != 0 {
+		t.Fatalf("pool.Num() after concurrent Close+replaceConnection = %d, want 0 (leaked connection)", got)
 	}
 }

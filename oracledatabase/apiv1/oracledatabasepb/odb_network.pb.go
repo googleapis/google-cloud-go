@@ -28,6 +28,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -105,7 +106,7 @@ type OdbNetwork struct {
 	// Identifier. The name of the OdbNetwork resource in the following format:
 	// projects/{project}/locations/{region}/odbNetworks/{odb_network}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The name of the VPC network in the following format:
+	// Required. Immutable. The name of the VPC network in the following format:
 	// projects/{project}/global/networks/{network}
 	Network string `protobuf:"bytes,2,opt,name=network,proto3" json:"network,omitempty"`
 	// Optional. Labels or tags associated with the resource.
@@ -117,10 +118,22 @@ type OdbNetwork struct {
 	// Output only. The ID of the subscription entitlement associated with the
 	// OdbNetwork.
 	EntitlementId string `protobuf:"bytes,6,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
-	// Optional. The GCP Oracle zone where OdbNetwork is hosted.
+	// Optional. Immutable. The GCP Oracle zone where OdbNetwork is hosted.
 	// Example: us-east4-b-r2.
 	// If not specified, the system will pick a zone based on availability.
 	GcpOracleZone string `protobuf:"bytes,7,opt,name=gcp_oracle_zone,json=gcpOracleZone,proto3" json:"gcp_oracle_zone,omitempty"`
+	// Optional. Configuration to enable the service (Oracledatabase@Google Cloud)
+	// to establish connectivity to the database.
+	//
+	// This should be specified if you intend to associate this OdbNetwork with a
+	// DatabaseConnection resource to `ExecuteSQL` on the database, or to create a
+	// ServiceIntegration with the Database.
+	//
+	// Please don't specify it otherwise to avoid complicating the network setup.
+	ServiceConnectivityConfig *ServiceConnectivityConfig `protobuf:"bytes,8,opt,name=service_connectivity_config,json=serviceConnectivityConfig,proto3" json:"service_connectivity_config,omitempty"`
+	// Output only. Indicates whether the OdbNetwork is currently reconciling
+	// changes.
+	Reconciling   bool `protobuf:"varint,9,opt,name=reconciling,proto3" json:"reconciling,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -202,6 +215,20 @@ func (x *OdbNetwork) GetGcpOracleZone() string {
 		return x.GcpOracleZone
 	}
 	return ""
+}
+
+func (x *OdbNetwork) GetServiceConnectivityConfig() *ServiceConnectivityConfig {
+	if x != nil {
+		return x.ServiceConnectivityConfig
+	}
+	return nil
+}
+
+func (x *OdbNetwork) GetReconciling() bool {
+	if x != nil {
+		return x.Reconciling
+	}
+	return false
 }
 
 // The request for `OdbNetwork.Create`.
@@ -351,6 +378,87 @@ func (x *DeleteOdbNetworkRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for `OdbNetwork.Update`.
+type UpdateOdbNetworkRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A mask specifying which fields in the OdbNetwork should be
+	// updated. A field specified in the mask is updated. If a mask isn't
+	// provided, the service treats this as an implied field mask equivalent to
+	// all fields that are populated (have a non-empty value). To clear or unset a
+	// field, the field must be explicitly specified in the `update_mask`.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only `labels` and
+	// `service_connectivity_config` can be updated.
+	// The provided labels will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing labels and update_mask will not update the labels.
+	// To clear all labels, specify `labels` in the `update_mask` and omit or
+	// leave the `labels` field empty in the update request.
+	OdbNetwork *OdbNetwork `protobuf:"bytes,2,opt,name=odb_network,json=odbNetwork,proto3" json:"odb_network,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateOdbNetworkRequest) Reset() {
+	*x = UpdateOdbNetworkRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateOdbNetworkRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateOdbNetworkRequest) ProtoMessage() {}
+
+func (x *UpdateOdbNetworkRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateOdbNetworkRequest.ProtoReflect.Descriptor instead.
+func (*UpdateOdbNetworkRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *UpdateOdbNetworkRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateOdbNetworkRequest) GetOdbNetwork() *OdbNetwork {
+	if x != nil {
+		return x.OdbNetwork
+	}
+	return nil
+}
+
+func (x *UpdateOdbNetworkRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for `OdbNetwork.List`.
 type ListOdbNetworksRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -373,7 +481,7 @@ type ListOdbNetworksRequest struct {
 
 func (x *ListOdbNetworksRequest) Reset() {
 	*x = ListOdbNetworksRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[3]
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -385,7 +493,7 @@ func (x *ListOdbNetworksRequest) String() string {
 func (*ListOdbNetworksRequest) ProtoMessage() {}
 
 func (x *ListOdbNetworksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[3]
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -398,7 +506,7 @@ func (x *ListOdbNetworksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOdbNetworksRequest.ProtoReflect.Descriptor instead.
 func (*ListOdbNetworksRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{3}
+	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListOdbNetworksRequest) GetParent() string {
@@ -452,7 +560,7 @@ type ListOdbNetworksResponse struct {
 
 func (x *ListOdbNetworksResponse) Reset() {
 	*x = ListOdbNetworksResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[4]
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -464,7 +572,7 @@ func (x *ListOdbNetworksResponse) String() string {
 func (*ListOdbNetworksResponse) ProtoMessage() {}
 
 func (x *ListOdbNetworksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[4]
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -477,7 +585,7 @@ func (x *ListOdbNetworksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOdbNetworksResponse.ProtoReflect.Descriptor instead.
 func (*ListOdbNetworksResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{4}
+	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListOdbNetworksResponse) GetOdbNetworks() []*OdbNetwork {
@@ -513,7 +621,7 @@ type GetOdbNetworkRequest struct {
 
 func (x *GetOdbNetworkRequest) Reset() {
 	*x = GetOdbNetworkRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[5]
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -525,7 +633,7 @@ func (x *GetOdbNetworkRequest) String() string {
 func (*GetOdbNetworkRequest) ProtoMessage() {}
 
 func (x *GetOdbNetworkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[5]
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -538,7 +646,7 @@ func (x *GetOdbNetworkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOdbNetworkRequest.ProtoReflect.Descriptor instead.
 func (*GetOdbNetworkRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{5}
+	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetOdbNetworkRequest) GetName() string {
@@ -548,22 +656,129 @@ func (x *GetOdbNetworkRequest) GetName() string {
 	return ""
 }
 
+// Configuration for a Private Service Connect (PSC) interface used by
+// Oracledatabase@Google Cloud to establish private connectivity to the
+// database.
+type PscInterfaceConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The resource name of the Network Attachment that
+	// Oracledatabase@Google Cloud will use to establish private connectivity to
+	// the database via a Private Service Connect Interface (PSC-I).
+	// Format:
+	// projects/{project}/regions/{region}/networkAttachments/{network_attachment}
+	NetworkAttachment string `protobuf:"bytes,1,opt,name=network_attachment,json=networkAttachment,proto3" json:"network_attachment,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PscInterfaceConfig) Reset() {
+	*x = PscInterfaceConfig{}
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PscInterfaceConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PscInterfaceConfig) ProtoMessage() {}
+
+func (x *PscInterfaceConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PscInterfaceConfig.ProtoReflect.Descriptor instead.
+func (*PscInterfaceConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *PscInterfaceConfig) GetNetworkAttachment() string {
+	if x != nil {
+		return x.NetworkAttachment
+	}
+	return ""
+}
+
+// Configuration to enable the service (Oracledatabase@Google Cloud) to
+// establish connectivity to the database.
+//
+// This should be specified if you intend to associate this OdbNetwork with a
+// DatabaseConnection resource to `ExecuteSQL` on the database, or to create a
+// ServiceIntegration with the Database.
+//
+// Please don't specify it otherwise to avoid complicating the network setup.
+type ServiceConnectivityConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Configuration for Private Service Connect (PSC) interface.
+	PscInterfaceConfig *PscInterfaceConfig `protobuf:"bytes,1,opt,name=psc_interface_config,json=pscInterfaceConfig,proto3" json:"psc_interface_config,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ServiceConnectivityConfig) Reset() {
+	*x = ServiceConnectivityConfig{}
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServiceConnectivityConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServiceConnectivityConfig) ProtoMessage() {}
+
+func (x *ServiceConnectivityConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServiceConnectivityConfig.ProtoReflect.Descriptor instead.
+func (*ServiceConnectivityConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ServiceConnectivityConfig) GetPscInterfaceConfig() *PscInterfaceConfig {
+	if x != nil {
+		return x.PscInterfaceConfig
+	}
+	return nil
+}
+
 var File_google_cloud_oracledatabase_v1_odb_network_proto protoreflect.FileDescriptor
 
 const file_google_cloud_oracledatabase_v1_odb_network_proto_rawDesc = "" +
 	"\n" +
-	"0google/cloud/oracledatabase/v1/odb_network.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd1\x05\n" +
+	"0google/cloud/oracledatabase/v1/odb_network.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfc\x06\n" +
 	"\n" +
 	"OdbNetwork\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
-	"\anetwork\x18\x02 \x01(\tB'\xe2A\x01\x02\xfaA \n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12B\n" +
+	"\anetwork\x18\x02 \x01(\tB(\xe2A\x02\x02\x05\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12T\n" +
 	"\x06labels\x18\x03 \x03(\v26.google.cloud.oracledatabase.v1.OdbNetwork.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12A\n" +
 	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12L\n" +
 	"\x05state\x18\x05 \x01(\x0e20.google.cloud.oracledatabase.v1.OdbNetwork.StateB\x04\xe2A\x01\x03R\x05state\x12+\n" +
-	"\x0eentitlement_id\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12,\n" +
-	"\x0fgcp_oracle_zone\x18\a \x01(\tB\x04\xe2A\x01\x01R\rgcpOracleZone\x1a9\n" +
+	"\x0eentitlement_id\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12-\n" +
+	"\x0fgcp_oracle_zone\x18\a \x01(\tB\x05\xe2A\x02\x01\x05R\rgcpOracleZone\x12\x7f\n" +
+	"\x1bservice_connectivity_config\x18\b \x01(\v29.google.cloud.oracledatabase.v1.ServiceConnectivityConfigB\x04\xe2A\x01\x01R\x19serviceConnectivityConfig\x12&\n" +
+	"\vreconciling\x18\t \x01(\bB\x04\xe2A\x01\x03R\vreconciling\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\\\n" +
@@ -587,7 +802,14 @@ const file_google_cloud_oracledatabase_v1_odb_network_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(oracledatabase.googleapis.com/OdbNetworkR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xea\x01\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xdc\x01\n" +
+	"\x17UpdateOdbNetworkRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12Q\n" +
+	"\vodb_network\x18\x02 \x01(\v2*.google.cloud.oracledatabase.v1.OdbNetworkB\x04\xe2A\x01\x02R\n" +
+	"odbNetwork\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xea\x01\n" +
 	"\x16ListOdbNetworksRequest\x12I\n" +
 	"\x06parent\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\x12(oracledatabase.googleapis.com/OdbNetworkR\x06parent\x12!\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
@@ -601,7 +823,12 @@ const file_google_cloud_oracledatabase_v1_odb_network_proto_rawDesc = "" +
 	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"]\n" +
 	"\x14GetOdbNetworkRequest\x12E\n" +
 	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
-	"(oracledatabase.googleapis.com/OdbNetworkR\x04nameB\xe9\x01\n" +
+	"(oracledatabase.googleapis.com/OdbNetworkR\x04name\"v\n" +
+	"\x12PscInterfaceConfig\x12`\n" +
+	"\x12network_attachment\x18\x01 \x01(\tB1\xe2A\x01\x01\xfaA*\n" +
+	"(compute.googleapis.com/NetworkAttachmentR\x11networkAttachment\"\x87\x01\n" +
+	"\x19ServiceConnectivityConfig\x12j\n" +
+	"\x14psc_interface_config\x18\x01 \x01(\v22.google.cloud.oracledatabase.v1.PscInterfaceConfigB\x04\xe2A\x01\x01R\x12pscInterfaceConfigB\xe9\x01\n" +
 	"\"com.google.cloud.oracledatabase.v1B\x0fOdbNetworkProtoP\x01ZJcloud.google.com/go/oracledatabase/apiv1/oracledatabasepb;oracledatabasepb\xaa\x02\x1eGoogle.Cloud.OracleDatabase.V1\xca\x02\x1eGoogle\\Cloud\\OracleDatabase\\V1\xea\x02!Google::Cloud::OracleDatabase::V1b\x06proto3"
 
 var (
@@ -617,29 +844,37 @@ func file_google_cloud_oracledatabase_v1_odb_network_proto_rawDescGZIP() []byte 
 }
 
 var file_google_cloud_oracledatabase_v1_odb_network_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_google_cloud_oracledatabase_v1_odb_network_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_google_cloud_oracledatabase_v1_odb_network_proto_goTypes = []any{
-	(OdbNetwork_State)(0),           // 0: google.cloud.oracledatabase.v1.OdbNetwork.State
-	(*OdbNetwork)(nil),              // 1: google.cloud.oracledatabase.v1.OdbNetwork
-	(*CreateOdbNetworkRequest)(nil), // 2: google.cloud.oracledatabase.v1.CreateOdbNetworkRequest
-	(*DeleteOdbNetworkRequest)(nil), // 3: google.cloud.oracledatabase.v1.DeleteOdbNetworkRequest
-	(*ListOdbNetworksRequest)(nil),  // 4: google.cloud.oracledatabase.v1.ListOdbNetworksRequest
-	(*ListOdbNetworksResponse)(nil), // 5: google.cloud.oracledatabase.v1.ListOdbNetworksResponse
-	(*GetOdbNetworkRequest)(nil),    // 6: google.cloud.oracledatabase.v1.GetOdbNetworkRequest
-	nil,                             // 7: google.cloud.oracledatabase.v1.OdbNetwork.LabelsEntry
-	(*timestamppb.Timestamp)(nil),   // 8: google.protobuf.Timestamp
+	(OdbNetwork_State)(0),             // 0: google.cloud.oracledatabase.v1.OdbNetwork.State
+	(*OdbNetwork)(nil),                // 1: google.cloud.oracledatabase.v1.OdbNetwork
+	(*CreateOdbNetworkRequest)(nil),   // 2: google.cloud.oracledatabase.v1.CreateOdbNetworkRequest
+	(*DeleteOdbNetworkRequest)(nil),   // 3: google.cloud.oracledatabase.v1.DeleteOdbNetworkRequest
+	(*UpdateOdbNetworkRequest)(nil),   // 4: google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest
+	(*ListOdbNetworksRequest)(nil),    // 5: google.cloud.oracledatabase.v1.ListOdbNetworksRequest
+	(*ListOdbNetworksResponse)(nil),   // 6: google.cloud.oracledatabase.v1.ListOdbNetworksResponse
+	(*GetOdbNetworkRequest)(nil),      // 7: google.cloud.oracledatabase.v1.GetOdbNetworkRequest
+	(*PscInterfaceConfig)(nil),        // 8: google.cloud.oracledatabase.v1.PscInterfaceConfig
+	(*ServiceConnectivityConfig)(nil), // 9: google.cloud.oracledatabase.v1.ServiceConnectivityConfig
+	nil,                               // 10: google.cloud.oracledatabase.v1.OdbNetwork.LabelsEntry
+	(*timestamppb.Timestamp)(nil),     // 11: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),     // 12: google.protobuf.FieldMask
 }
 var file_google_cloud_oracledatabase_v1_odb_network_proto_depIdxs = []int32{
-	7, // 0: google.cloud.oracledatabase.v1.OdbNetwork.labels:type_name -> google.cloud.oracledatabase.v1.OdbNetwork.LabelsEntry
-	8, // 1: google.cloud.oracledatabase.v1.OdbNetwork.create_time:type_name -> google.protobuf.Timestamp
-	0, // 2: google.cloud.oracledatabase.v1.OdbNetwork.state:type_name -> google.cloud.oracledatabase.v1.OdbNetwork.State
-	1, // 3: google.cloud.oracledatabase.v1.CreateOdbNetworkRequest.odb_network:type_name -> google.cloud.oracledatabase.v1.OdbNetwork
-	1, // 4: google.cloud.oracledatabase.v1.ListOdbNetworksResponse.odb_networks:type_name -> google.cloud.oracledatabase.v1.OdbNetwork
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	10, // 0: google.cloud.oracledatabase.v1.OdbNetwork.labels:type_name -> google.cloud.oracledatabase.v1.OdbNetwork.LabelsEntry
+	11, // 1: google.cloud.oracledatabase.v1.OdbNetwork.create_time:type_name -> google.protobuf.Timestamp
+	0,  // 2: google.cloud.oracledatabase.v1.OdbNetwork.state:type_name -> google.cloud.oracledatabase.v1.OdbNetwork.State
+	9,  // 3: google.cloud.oracledatabase.v1.OdbNetwork.service_connectivity_config:type_name -> google.cloud.oracledatabase.v1.ServiceConnectivityConfig
+	1,  // 4: google.cloud.oracledatabase.v1.CreateOdbNetworkRequest.odb_network:type_name -> google.cloud.oracledatabase.v1.OdbNetwork
+	12, // 5: google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest.update_mask:type_name -> google.protobuf.FieldMask
+	1,  // 6: google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest.odb_network:type_name -> google.cloud.oracledatabase.v1.OdbNetwork
+	1,  // 7: google.cloud.oracledatabase.v1.ListOdbNetworksResponse.odb_networks:type_name -> google.cloud.oracledatabase.v1.OdbNetwork
+	8,  // 8: google.cloud.oracledatabase.v1.ServiceConnectivityConfig.psc_interface_config:type_name -> google.cloud.oracledatabase.v1.PscInterfaceConfig
+	9,  // [9:9] is the sub-list for method output_type
+	9,  // [9:9] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_odb_network_proto_init() }
@@ -653,7 +888,7 @@ func file_google_cloud_oracledatabase_v1_odb_network_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_odb_network_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_odb_network_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
