@@ -92,7 +92,12 @@ func TestTracer_ClassicVsSessionTransportTypeAndConnErr(t *testing.T) {
 		if err != nil {
 			t.Fatalf("NewFactoryForTest: %v", err)
 		}
-		raw, err := proto.Marshal(&btpb.PeerInfo{TransportType: btpb.PeerInfo_TRANSPORT_TYPE_UNKNOWN})
+		// Set a non-default field so proto3 marshaling produces non-empty bytes;
+		// TRANSPORT_TYPE_UNKNOWN (0) alone marshals to []byte{} and is treated as absent.
+		raw, err := proto.Marshal(&btpb.PeerInfo{
+			TransportType:             btpb.PeerInfo_TRANSPORT_TYPE_UNKNOWN,
+			ApplicationFrontendRegion: "us-central1",
+		})
 		if err != nil {
 			t.Fatalf("proto.Marshal: %v", err)
 		}
