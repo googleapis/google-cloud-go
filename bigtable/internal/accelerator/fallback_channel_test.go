@@ -767,3 +767,45 @@ func TestFallbackChannel_DiverterMapInconsistencyRecordsDebugTagAndRoutesToClass
 }
 
 // testTableName and newClassicFallbackWithMock are defined in fallback_test.go.
+
+func TestExtractInstance_MatchesAdapterPrecedence(t *testing.T) {
+	t.Run("MutateRow_AuthorizedViewWinsOverTableName", func(t *testing.T) {
+		req := &v2pb.MutateRowRequest{
+			TableName:          "not-a-valid-resource",
+			AuthorizedViewName: "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+		}
+		if got := extractInstanceFromMutateRowReq(req); got != "av-inst" {
+			t.Errorf("extractInstanceFromMutateRowReq = %q, want %q", got, "av-inst")
+		}
+	})
+
+	t.Run("ReadRows_MaterializedViewWinsOverAuthorizedViewAndTable", func(t *testing.T) {
+		req := &v2pb.ReadRowsRequest{
+			TableName:            "not-a-valid-resource",
+			AuthorizedViewName:   "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+			MaterializedViewName: "projects/p/instances/mv-inst/materializedViews/mv",
+		}
+		if got := extractInstanceFromReadRowsReq(req); got != "mv-inst" {
+			t.Errorf("extractInstanceFromReadRowsReq = %q, want %q", got, "mv-inst")
+		}
+	})
+
+	t.Run("ReadRows_AuthorizedViewWinsOverTable", func(t *testing.T) {
+		req := &v2pb.ReadRowsRequest{
+			TableName:          "not-a-valid-resource",
+			AuthorizedViewName: "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+		}
+		if got := extractInstanceFromReadRowsReq(req); got != "av-inst" {
+			t.Errorf("extractInstanceFromReadRowsReq = %q, want %q", got, "av-inst")
+		}
+	})
+
+	t.Run("NilRequestsReturnEmpty", func(t *testing.T) {
+		if got := extractInstanceFromMutateRowReq(nil); got != "" {
+			t.Errorf("extractInstanceFromMutateRowReq(nil) = %q, want empty", got)
+		}
+		if got := extractInstanceFromReadRowsReq(nil); got != "" {
+			t.Errorf("extractInstanceFromReadRowsReq(nil) = %q, want empty", got)
+		}
+	})
+}
