@@ -1285,3 +1285,165 @@ func must(err error) {
 		panic(err)
 	}
 }
+
+func TestMutationsAreRetryable(t *testing.T) {
+	explicitSet := &btpb.Mutation{
+		Mutation: &btpb.Mutation_SetCell_{
+			SetCell: &btpb.Mutation_SetCell{
+				FamilyName:      "cf",
+				ColumnQualifier: []byte("q"),
+				TimestampMicros: 1000,
+				Value:           []byte("v"),
+			},
+		},
+	}
+	serverTimeSet := &btpb.Mutation{
+		Mutation: &btpb.Mutation_SetCell_{
+			SetCell: &btpb.Mutation_SetCell{
+				FamilyName:      "cf",
+				ColumnQualifier: []byte("q"),
+				TimestampMicros: int64(ServerTime),
+				Value:           []byte("v"),
+			},
+		},
+	}
+	addToCell := &btpb.Mutation{
+		Mutation: &btpb.Mutation_AddToCell_{
+			AddToCell: &btpb.Mutation_AddToCell{
+				FamilyName: "cf",
+			},
+		},
+	}
+	mergeToCell := &btpb.Mutation{
+		Mutation: &btpb.Mutation_MergeToCell_{
+			MergeToCell: &btpb.Mutation_MergeToCell{
+				FamilyName: "cf",
+			},
+		},
+	}
+	deleteRow := &btpb.Mutation{
+		Mutation: &btpb.Mutation_DeleteFromRow_{
+			DeleteFromRow: &btpb.Mutation_DeleteFromRow{},
+		},
+	}
+
+	tests := []struct {
+		name string
+		muts []*btpb.Mutation
+		want bool
+	}{
+		{name: "explicit_set_cell", muts: []*btpb.Mutation{explicitSet}, want: true},
+		{name: "delete_from_row", muts: []*btpb.Mutation{deleteRow}, want: true},
+		{name: "server_time_set_cell", muts: []*btpb.Mutation{serverTimeSet}, want: false},
+		{name: "add_to_cell", muts: []*btpb.Mutation{addToCell}, want: false},
+		{name: "merge_to_cell", muts: []*btpb.Mutation{mergeToCell}, want: false},
+		{name: "mixed_explicit_and_add_to_cell", muts: []*btpb.Mutation{explicitSet, addToCell}, want: false},
+		{name: "mixed_explicit_and_merge_to_cell", muts: []*btpb.Mutation{explicitSet, mergeToCell}, want: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := mutationsAreRetryable(tc.muts); got != tc.want {
+				t.Errorf("mutationsAreRetryable(%s) = %v, want %v", tc.name, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestRetryApply_NonIdempotentAggregateNotRetried(t *testing.T) {
+	tests := []struct {
+		name         string
+		buildMut     func() *Mutation
+		wantAttempts int
+	}{
+		{
+			name: "AddToCell",
+			buildMut: func() *Mutation {
+				m := NewMutation()
+				m.AddIntToCell("cf", "q", 1000, 1)
+				return m
+			},
+			wantAttempts: 1,
+		},
+		{
+			name: "MergeToCell",
+			buildMut: func() *Mutation {
+				m := NewMutation()
+				m.MergeBytesToCell("cf", "q", 1000, []byte{0, 0, 0, 0, 0, 0, 0, 1})
+				return m
+			},
+			wantAttempts: 1,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			attempts := 0
+			errInjector := func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+				if strings.HasSuffix(info.FullMethod, "MutateRow") {
+					attempts++
+					if attempts == 1 {
+						return nil, status.Error(codes.Unavailable, "transient error after commit")
+					}
+					return &btpb.MutateRowResponse{}, nil
+				}
+				return handler(ctx, req)
+			}
+
+			tbl, cleanup, err := setupDefaultFakeServer(grpc.UnaryInterceptor(errInjector))
+			if err != nil {
+				t.Fatalf("setupDefaultFakeServer() failed: %v", err)
+			}
+			t.Cleanup(cleanup)
+
+			err = tbl.Apply(t.Context(), "row1", tc.buildMut())
+			if got := status.Code(err); got != codes.Unavailable {
+				t.Errorf("Apply(%s) code = %v, want %v (err=%v)", tc.name, got, codes.Unavailable, err)
+			}
+			if attempts != tc.wantAttempts {
+				t.Errorf("Apply(%s) attempts = %d, want %d (must not retry non-idempotent aggregate)", tc.name, attempts, tc.wantAttempts)
+			}
+		})
+	}
+}
+
+func TestRetryApplyBulk_NonIdempotentAggregateNotRetried(t *testing.T) {
+	attempts := 0
+	errInjector := func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
+		if !strings.HasSuffix(info.FullMethod, "MutateRows") {
+			return handler(srv, ss)
+		}
+		req := new(btpb.MutateRowsRequest)
+		must(ss.RecvMsg(req))
+		attempts++
+		if attempts == 1 {
+			must(writeMutateRowsResponse(ss, codes.Unavailable, codes.Unavailable))
+			return nil
+		}
+		t.Errorf("unexpected retry attempt %d for non-idempotent aggregate entries", attempts)
+		return status.Error(codes.Internal, "unexpected retry")
+	}
+
+	tbl, cleanup, err := setupDefaultFakeServer(grpc.StreamInterceptor(errInjector))
+	if err != nil {
+		t.Fatalf("setupDefaultFakeServer() failed: %v", err)
+	}
+	t.Cleanup(cleanup)
+
+	m1 := NewMutation()
+	m1.AddIntToCell("cf", "q1", 1000, 1)
+	m2 := NewMutation()
+	m2.MergeBytesToCell("cf", "q2", 1000, []byte{0, 0, 0, 0, 0, 0, 0, 1})
+
+	errs, err := tbl.ApplyBulk(t.Context(), []string{"row1", "row2"}, []*Mutation{m1, m2})
+	if err != nil {
+		t.Fatalf("ApplyBulk top-level err = %v, want nil", err)
+	}
+	if attempts != 1 {
+		t.Errorf("ApplyBulk attempts = %d, want 1", attempts)
+	}
+	for i, e := range errs {
+		if got := status.Code(e); got != codes.Unavailable {
+			t.Errorf("errs[%d] code = %v, want %v", i, got, codes.Unavailable)
+		}
+	}
+}
