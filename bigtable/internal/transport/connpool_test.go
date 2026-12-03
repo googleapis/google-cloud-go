@@ -1689,7 +1689,25 @@ func TestAddConnections(t *testing.T) {
 	}
 }
 
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 func TestAddConnectionsDebugLog(t *testing.T) {
+	// btopt.Debugf caches CBT_ENABLE_DEBUG at package init time, so run in a subprocess.
 	if os.Getenv("CBT_ENABLE_DEBUG") != "true" {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestAddConnectionsDebugLog$")
 		cmd.Env = append(os.Environ(), "CBT_ENABLE_DEBUG=true")
@@ -1704,14 +1722,13 @@ func TestAddConnectionsDebugLog(t *testing.T) {
 	addr := setupTestServer(t, fake)
 	dialFunc := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
 
-	pool, err := NewBigtableChannelPool(ctx, 2, btopt.RoundRobin, dialFunc, time.Now(), poolOpts()...)
+	var buf lockedBuffer
+	opts := append(poolOpts(), WithLogger(log.New(&buf, "", 0)))
+	pool, err := NewBigtableChannelPool(ctx, 2, btopt.RoundRobin, dialFunc, time.Now(), opts...)
 	if err != nil {
 		t.Fatalf("NewBigtableChannelPool: %v", err)
 	}
 	defer pool.Close()
-
-	var buf bytes.Buffer
-	pool.logger = log.New(&buf, "", 0)
 
 	if !pool.addConnections(3, 10) {
 		t.Fatal("addConnections(3, 10) = false, want true")
