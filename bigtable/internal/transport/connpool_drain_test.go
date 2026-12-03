@@ -66,10 +66,6 @@ func TestWaitForDrainAndCloseDebugLog(t *testing.T) {
 	})
 
 	t.Run("DrainTimedOut", func(t *testing.T) {
-		origTimeout := maxDrainingTimeout
-		maxDrainingTimeout = 50 * time.Millisecond
-		t.Cleanup(func() { maxDrainingTimeout = origTimeout })
-
 		conn, err := dialBigtableserver(addr)
 		if err != nil {
 			t.Fatalf("dialBigtableserver: %v", err)
@@ -78,9 +74,10 @@ func TestWaitForDrainAndCloseDebugLog(t *testing.T) {
 		defer poolCancel()
 		var buf bytes.Buffer
 		pool := &BigtableChannelPool{
-			poolCtx:    poolCtx,
-			poolCancel: poolCancel,
-			logger:     log.New(&buf, "", 0),
+			poolCtx:      poolCtx,
+			poolCancel:   poolCancel,
+			logger:       log.New(&buf, "", 0),
+			drainTimeout: 50 * time.Millisecond,
 		}
 		entry := &connEntry{conn: conn}
 		entry.unaryLoad.Store(1)
