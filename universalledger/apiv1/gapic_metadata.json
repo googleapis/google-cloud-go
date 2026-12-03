@@ -1,0 +1,93 @@
+{
+  "schema": "1.0",
+  "comment": "This file maps proto services/RPCs to the corresponding library clients/methods.",
+  "language": "go",
+  "protoPackage": "google.cloud.universalledger.v1",
+  "libraryPackage": "cloud.google.com/go/universalledger/apiv1",
+  "services": {
+    "UniversalLedger": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "Client",
+          "rpcs": {
+            "GetEndpoint": {
+              "methods": [
+                "GetEndpoint"
+              ]
+            },
+            "ListEndpoints": {
+              "methods": [
+                "ListEndpoints"
+              ]
+            },
+            "QueryAccount": {
+              "methods": [
+                "QueryAccount"
+              ]
+            },
+            "QueryData": {
+              "methods": [
+                "QueryData"
+              ]
+            },
+            "QueryTransactionState": {
+              "methods": [
+                "QueryTransactionState"
+              ]
+            },
+            "SubmitOperationalTransaction": {
+              "methods": [
+                "SubmitOperationalTransaction"
+              ]
+            },
+            "SubmitTransaction": {
+              "methods": [
+                "SubmitTransaction"
+              ]
+            }
+          }
+        },
+        "rest": {
+          "libraryClient": "Client",
+          "rpcs": {
+            "GetEndpoint": {
+              "methods": [
+                "GetEndpoint"
+              ]
+            },
+            "ListEndpoints": {
+              "methods": [
+                "ListEndpoints"
+              ]
+            },
+            "QueryAccount": {
+              "methods": [
+                "QueryAccount"
+              ]
+            },
+            "QueryData": {
+              "methods": [
+                "QueryData"
+              ]
+            },
+            "QueryTransactionState": {
+              "methods": [
+                "QueryTransactionState"
+              ]
+            },
+            "SubmitOperationalTransaction": {
+              "methods": [
+                "SubmitOperationalTransaction"
+              ]
+            },
+            "SubmitTransaction": {
+              "methods": [
+                "SubmitTransaction"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
