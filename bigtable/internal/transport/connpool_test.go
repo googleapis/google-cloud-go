@@ -15,11 +15,15 @@
 package internal
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/url"
+	"os"
+	"os/exec"
 	"reflect"
 	"sort"
 	"strings"
@@ -1682,6 +1686,57 @@ func TestAddConnections(t *testing.T) {
 			}
 
 		})
+	}
+}
+
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+func TestAddConnectionsDebugLog(t *testing.T) {
+	// btopt.Debugf caches CBT_ENABLE_DEBUG at package init time, so run in a subprocess.
+	if os.Getenv("CBT_ENABLE_DEBUG") != "true" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestAddConnectionsDebugLog$")
+		cmd.Env = append(os.Environ(), "CBT_ENABLE_DEBUG=true")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("subprocess failed: %v\n%s", err, out)
+		}
+		return
+	}
+
+	ctx := context.Background()
+	fake := &fakeService{}
+	addr := setupTestServer(t, fake)
+	dialFunc := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
+
+	var buf lockedBuffer
+	opts := append(poolOpts(), WithLogger(log.New(&buf, "", 0)))
+	pool, err := NewBigtableChannelPool(ctx, 2, btopt.RoundRobin, dialFunc, time.Now(), opts...)
+	if err != nil {
+		t.Fatalf("NewBigtableChannelPool: %v", err)
+	}
+	defer pool.Close()
+
+	if !pool.addConnections(3, 10) {
+		t.Fatal("addConnections(3, 10) = false, want true")
+	}
+	got := buf.String()
+	want := "Added 3 connections, new size: 5"
+	if !strings.Contains(got, want) {
+		t.Errorf("debug log = %q, want substring %q", got, want)
 	}
 }
 
