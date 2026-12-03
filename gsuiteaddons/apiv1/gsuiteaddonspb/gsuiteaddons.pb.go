@@ -36,6 +36,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
 )
 
@@ -45,6 +46,297 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// A view that specifies which fields should be populated in the ChatAppConfig
+// resource.
+type GetChatAppConfigRequest_ChatAppConfigView int32
+
+const (
+	// The default or unset value. Defaults to `BASIC`.
+	GetChatAppConfigRequest_CHAT_APP_CONFIG_VIEW_UNSPECIFIED GetChatAppConfigRequest_ChatAppConfigView = 0
+	// Populates only the basic metadata about the app configuration, without
+	// the interactive feature configuration.
+	// This is the default value.
+	GetChatAppConfigRequest_BASIC GetChatAppConfigRequest_ChatAppConfigView = 1
+	// Populates all the fields including the interactive feature
+	// configurations.
+	GetChatAppConfigRequest_FULL GetChatAppConfigRequest_ChatAppConfigView = 2
+)
+
+// Enum value maps for GetChatAppConfigRequest_ChatAppConfigView.
+var (
+	GetChatAppConfigRequest_ChatAppConfigView_name = map[int32]string{
+		0: "CHAT_APP_CONFIG_VIEW_UNSPECIFIED",
+		1: "BASIC",
+		2: "FULL",
+	}
+	GetChatAppConfigRequest_ChatAppConfigView_value = map[string]int32{
+		"CHAT_APP_CONFIG_VIEW_UNSPECIFIED": 0,
+		"BASIC":                            1,
+		"FULL":                             2,
+	}
+)
+
+func (x GetChatAppConfigRequest_ChatAppConfigView) Enum() *GetChatAppConfigRequest_ChatAppConfigView {
+	p := new(GetChatAppConfigRequest_ChatAppConfigView)
+	*p = x
+	return p
+}
+
+func (x GetChatAppConfigRequest_ChatAppConfigView) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (GetChatAppConfigRequest_ChatAppConfigView) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[0].Descriptor()
+}
+
+func (GetChatAppConfigRequest_ChatAppConfigView) Type() protoreflect.EnumType {
+	return &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[0]
+}
+
+func (x GetChatAppConfigRequest_ChatAppConfigView) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use GetChatAppConfigRequest_ChatAppConfigView.Descriptor instead.
+func (GetChatAppConfigRequest_ChatAppConfigView) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{14, 0}
+}
+
+// The current state of the Chat app.
+type ChatAppConfig_AppState int32
+
+const (
+	// Default value. Unspecified.
+	ChatAppConfig_APP_STATE_UNSPECIFIED ChatAppConfig_AppState = 0
+	// Maps to LIVE in the Chat API configuration page.
+	// The app is active, it can be found and used by people with visibility.
+	ChatAppConfig_ACTIVE ChatAppConfig_AppState = 1
+	// The app is disabled, it can no longer be found by anyone, and nobody can
+	// talk to the app any more.
+	ChatAppConfig_DISABLED ChatAppConfig_AppState = 2
+)
+
+// Enum value maps for ChatAppConfig_AppState.
+var (
+	ChatAppConfig_AppState_name = map[int32]string{
+		0: "APP_STATE_UNSPECIFIED",
+		1: "ACTIVE",
+		2: "DISABLED",
+	}
+	ChatAppConfig_AppState_value = map[string]int32{
+		"APP_STATE_UNSPECIFIED": 0,
+		"ACTIVE":                1,
+		"DISABLED":              2,
+	}
+)
+
+func (x ChatAppConfig_AppState) Enum() *ChatAppConfig_AppState {
+	p := new(ChatAppConfig_AppState)
+	*p = x
+	return p
+}
+
+func (x ChatAppConfig_AppState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ChatAppConfig_AppState) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[1].Descriptor()
+}
+
+func (ChatAppConfig_AppState) Type() protoreflect.EnumType {
+	return &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[1]
+}
+
+func (x ChatAppConfig_AppState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ChatAppConfig_AppState.Descriptor instead.
+func (ChatAppConfig_AppState) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{16, 0}
+}
+
+// The markup syntax used to format message text for this Chat app.
+type ChatAppConfig_MarkupSyntax int32
+
+const (
+	// Default value. Unspecified. Existing Chat apps created before
+	// `markup_syntax` was introduced have this value and use
+	// `MARKUP_SYNTAX_CHAT` until explicitly updated.
+	ChatAppConfig_MARKUP_SYNTAX_UNSPECIFIED ChatAppConfig_MarkupSyntax = 0
+	// Uses Google Chat's markup syntax.
+	// See
+	// https://developers.google.com/workspace/chat/format-messages#format-texts
+	// for more information.
+	ChatAppConfig_MARKUP_SYNTAX_CHAT ChatAppConfig_MarkupSyntax = 1
+	// Uses Markdown syntax. This syntax is based on the
+	// [CommonMark](https://commonmark.org/help/) specification, with additional
+	// extensions.
+	// See
+	// https://developers.google.com/workspace/chat/format-messages#format-texts
+	// for more information.
+	ChatAppConfig_MARKUP_SYNTAX_MARKDOWN ChatAppConfig_MarkupSyntax = 2
+)
+
+// Enum value maps for ChatAppConfig_MarkupSyntax.
+var (
+	ChatAppConfig_MarkupSyntax_name = map[int32]string{
+		0: "MARKUP_SYNTAX_UNSPECIFIED",
+		1: "MARKUP_SYNTAX_CHAT",
+		2: "MARKUP_SYNTAX_MARKDOWN",
+	}
+	ChatAppConfig_MarkupSyntax_value = map[string]int32{
+		"MARKUP_SYNTAX_UNSPECIFIED": 0,
+		"MARKUP_SYNTAX_CHAT":        1,
+		"MARKUP_SYNTAX_MARKDOWN":    2,
+	}
+)
+
+func (x ChatAppConfig_MarkupSyntax) Enum() *ChatAppConfig_MarkupSyntax {
+	p := new(ChatAppConfig_MarkupSyntax)
+	*p = x
+	return p
+}
+
+func (x ChatAppConfig_MarkupSyntax) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ChatAppConfig_MarkupSyntax) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[2].Descriptor()
+}
+
+func (ChatAppConfig_MarkupSyntax) Type() protoreflect.EnumType {
+	return &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[2]
+}
+
+func (x ChatAppConfig_MarkupSyntax) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ChatAppConfig_MarkupSyntax.Descriptor instead.
+func (ChatAppConfig_MarkupSyntax) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{16, 1}
+}
+
+// Dialogflow edition type.
+type DialogflowEndpointConfig_DialogflowEdition int32
+
+const (
+	// Default value. Unspecified.
+	DialogflowEndpointConfig_DIALOGFLOW_EDITION_UNSPECIFIED DialogflowEndpointConfig_DialogflowEdition = 0
+	// Dialogflow ES edition. To use this edition, a Dialogflow ES agent must
+	// exist in the same Google Cloud project as the app. Google Chat sends all
+	// interactive events to that agent.
+	DialogflowEndpointConfig_ES DialogflowEndpointConfig_DialogflowEdition = 1
+	// Dialogflow CX edition. To use this edition, a Dialogflow CX agent must
+	// exist in the same Google Cloud project as the app and be specified in the
+	// `agent` field. Google Chat sends all interactive events to that agent.
+	DialogflowEndpointConfig_CX DialogflowEndpointConfig_DialogflowEdition = 2
+)
+
+// Enum value maps for DialogflowEndpointConfig_DialogflowEdition.
+var (
+	DialogflowEndpointConfig_DialogflowEdition_name = map[int32]string{
+		0: "DIALOGFLOW_EDITION_UNSPECIFIED",
+		1: "ES",
+		2: "CX",
+	}
+	DialogflowEndpointConfig_DialogflowEdition_value = map[string]int32{
+		"DIALOGFLOW_EDITION_UNSPECIFIED": 0,
+		"ES":                             1,
+		"CX":                             2,
+	}
+)
+
+func (x DialogflowEndpointConfig_DialogflowEdition) Enum() *DialogflowEndpointConfig_DialogflowEdition {
+	p := new(DialogflowEndpointConfig_DialogflowEdition)
+	*p = x
+	return p
+}
+
+func (x DialogflowEndpointConfig_DialogflowEdition) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DialogflowEndpointConfig_DialogflowEdition) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[3].Descriptor()
+}
+
+func (DialogflowEndpointConfig_DialogflowEdition) Type() protoreflect.EnumType {
+	return &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[3]
+}
+
+func (x DialogflowEndpointConfig_DialogflowEdition) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DialogflowEndpointConfig_DialogflowEdition.Descriptor instead.
+func (DialogflowEndpointConfig_DialogflowEdition) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{24, 0}
+}
+
+// The type of the App Command.
+type AppCommand_CommandType int32
+
+const (
+	// Default value. Unspecified.
+	AppCommand_COMMAND_TYPE_UNSPECIFIED AppCommand_CommandType = 0
+	// A command invoked by typing a '/' followed by the command name.
+	// It may accept additional arguments in the message text.
+	AppCommand_SLASH_COMMAND AppCommand_CommandType = 1
+	// A quick command invoked from the message compose context menu.
+	// Quick commands do not accept additional arguments.
+	AppCommand_QUICK_COMMAND AppCommand_CommandType = 2
+	// A command invoked from a message context menu.
+	AppCommand_MESSAGE_ACTION AppCommand_CommandType = 3
+)
+
+// Enum value maps for AppCommand_CommandType.
+var (
+	AppCommand_CommandType_name = map[int32]string{
+		0: "COMMAND_TYPE_UNSPECIFIED",
+		1: "SLASH_COMMAND",
+		2: "QUICK_COMMAND",
+		3: "MESSAGE_ACTION",
+	}
+	AppCommand_CommandType_value = map[string]int32{
+		"COMMAND_TYPE_UNSPECIFIED": 0,
+		"SLASH_COMMAND":            1,
+		"QUICK_COMMAND":            2,
+		"MESSAGE_ACTION":           3,
+	}
+)
+
+func (x AppCommand_CommandType) Enum() *AppCommand_CommandType {
+	p := new(AppCommand_CommandType)
+	*p = x
+	return p
+}
+
+func (x AppCommand_CommandType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AppCommand_CommandType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[4].Descriptor()
+}
+
+func (AppCommand_CommandType) Type() protoreflect.EnumType {
+	return &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes[4]
+}
+
+func (x AppCommand_CommandType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AppCommand_CommandType.Descriptor instead.
+func (AppCommand_CommandType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{25, 0}
+}
 
 // Request message to get Google Workspace add-ons authorization information.
 type GetAuthorizationRequest struct {
@@ -897,11 +1189,1031 @@ func (x *AddOns) GetHttpOptions() *_type.HttpOptions {
 	return nil
 }
 
+// Request message to get the Chat app configuration.
+type GetChatAppConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Resource name of the Chat app configuration.
+	//
+	// Format: `projects/{project}/chatAppConfig`, where `{project}` is the Google
+	// Cloud project number.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. The view of the ChatAppConfig to return. If unspecified, defaults
+	// to `BASIC`.
+	View          GetChatAppConfigRequest_ChatAppConfigView `protobuf:"varint,2,opt,name=view,proto3,enum=google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest_ChatAppConfigView" json:"view,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetChatAppConfigRequest) Reset() {
+	*x = GetChatAppConfigRequest{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetChatAppConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetChatAppConfigRequest) ProtoMessage() {}
+
+func (x *GetChatAppConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetChatAppConfigRequest.ProtoReflect.Descriptor instead.
+func (*GetChatAppConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetChatAppConfigRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetChatAppConfigRequest) GetView() GetChatAppConfigRequest_ChatAppConfigView {
+	if x != nil {
+		return x.View
+	}
+	return GetChatAppConfigRequest_CHAT_APP_CONFIG_VIEW_UNSPECIFIED
+}
+
+// Request message for UpdateChatAppConfig.
+type UpdateChatAppConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The app configuration to update.
+	ChatAppConfig *ChatAppConfig `protobuf:"bytes,1,opt,name=chat_app_config,json=chatAppConfig,proto3" json:"chat_app_config,omitempty"`
+	// Optional. The list of fields to update.
+	//
+	// If omitted, only the fields with non-empty values in the provided Chat app
+	// configuration are updated.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateChatAppConfigRequest) Reset() {
+	*x = UpdateChatAppConfigRequest{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateChatAppConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateChatAppConfigRequest) ProtoMessage() {}
+
+func (x *UpdateChatAppConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateChatAppConfigRequest.ProtoReflect.Descriptor instead.
+func (*UpdateChatAppConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *UpdateChatAppConfigRequest) GetChatAppConfig() *ChatAppConfig {
+	if x != nil {
+		return x.ChatAppConfig
+	}
+	return nil
+}
+
+func (x *UpdateChatAppConfigRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+// Represents the configuration of a Google Chat app built as a Google Workspace
+// add-on.
+type ChatAppConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Identifier. Resource name of the Chat app configuration.
+	//
+	// Format: `projects/{project}/chatAppConfig`, where `{project}` is the Google
+	// Cloud project number.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. The display name of the Chat app. Length should be between 3 and
+	// 25 characters.
+	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Optional. The URL for the app's avatar image. Must be an HTTPS URL that
+	// hosts a square (aspect ratio of 1:1) PNG image. Recommended minimum size:
+	// 256 by 256 pixels. A default app avatar will be used if not specified.
+	AvatarUri *string `protobuf:"bytes,3,opt,name=avatar_uri,json=avatarUri,proto3,oneof" json:"avatar_uri,omitempty"`
+	// Required. A short description of the Chat app.
+	// Should be between 1 and 40 characters.
+	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	// Optional. The state of the app. Defaults to `ACTIVE` if not specified.
+	State *ChatAppConfig_AppState `protobuf:"varint,5,opt,name=state,proto3,enum=google.cloud.gsuiteaddons.v1.ChatAppConfig_AppState,oneof" json:"state,omitempty"`
+	// Optional. The settings for interactive features of the app. If this is not
+	// provided, the app will be non-interactive, meaning that it can use the Chat
+	// API, but users can't interact with the app.
+	InteractiveFeatureConfig *InteractiveFeatureConfig `protobuf:"bytes,6,opt,name=interactive_feature_config,json=interactiveFeatureConfig,proto3" json:"interactive_feature_config,omitempty"`
+	// Optional. Whether to log errors to Cloud Logging. Defaults to `false` if
+	// not specified.
+	ErrorLoggingEnabled *bool `protobuf:"varint,7,opt,name=error_logging_enabled,json=errorLoggingEnabled,proto3,oneof" json:"error_logging_enabled,omitempty"`
+	// Optional. The default markup syntax for messages sent or read by this Chat
+	// app. Defaults to `MARKUP_SYNTAX_MARKDOWN` if not specified.
+	MarkupSyntax  *ChatAppConfig_MarkupSyntax `protobuf:"varint,8,opt,name=markup_syntax,json=markupSyntax,proto3,enum=google.cloud.gsuiteaddons.v1.ChatAppConfig_MarkupSyntax,oneof" json:"markup_syntax,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChatAppConfig) Reset() {
+	*x = ChatAppConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChatAppConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChatAppConfig) ProtoMessage() {}
+
+func (x *ChatAppConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChatAppConfig.ProtoReflect.Descriptor instead.
+func (*ChatAppConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ChatAppConfig) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ChatAppConfig) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *ChatAppConfig) GetAvatarUri() string {
+	if x != nil && x.AvatarUri != nil {
+		return *x.AvatarUri
+	}
+	return ""
+}
+
+func (x *ChatAppConfig) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *ChatAppConfig) GetState() ChatAppConfig_AppState {
+	if x != nil && x.State != nil {
+		return *x.State
+	}
+	return ChatAppConfig_APP_STATE_UNSPECIFIED
+}
+
+func (x *ChatAppConfig) GetInteractiveFeatureConfig() *InteractiveFeatureConfig {
+	if x != nil {
+		return x.InteractiveFeatureConfig
+	}
+	return nil
+}
+
+func (x *ChatAppConfig) GetErrorLoggingEnabled() bool {
+	if x != nil && x.ErrorLoggingEnabled != nil {
+		return *x.ErrorLoggingEnabled
+	}
+	return false
+}
+
+func (x *ChatAppConfig) GetMarkupSyntax() ChatAppConfig_MarkupSyntax {
+	if x != nil && x.MarkupSyntax != nil {
+		return *x.MarkupSyntax
+	}
+	return ChatAppConfig_MARKUP_SYNTAX_UNSPECIFIED
+}
+
+// Settings for the [interactive
+// features](https://developers.google.com/workspace/chat/interact-users-overview)
+// of the app.
+type InteractiveFeatureConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Whether the app can be added to 1:1 human DMs, group chats and
+	// spaces. Defaults to `false` if not specified.
+	SupportsMultiuserSpaces *bool `protobuf:"varint,1,opt,name=supports_multiuser_spaces,json=supportsMultiuserSpaces,proto3,oneof" json:"supports_multiuser_spaces,omitempty"`
+	// Required. How the app receives events from Google Chat.
+	ConnectionConfig *ConnectionConfig `protobuf:"bytes,2,opt,name=connection_config,json=connectionConfig,proto3" json:"connection_config,omitempty"`
+	// Optional. Configuration for app commands.
+	AppCommands []*AppCommand `protobuf:"bytes,3,rep,name=app_commands,json=appCommands,proto3" json:"app_commands,omitempty"`
+	// Optional. Configuration for link previews.
+	UrlPatterns []*UrlPattern `protobuf:"bytes,4,rep,name=url_patterns,json=urlPatterns,proto3" json:"url_patterns,omitempty"`
+	// Optional. The email addresses of users and groups in your Google Workspace
+	// domain who can find and use the app.
+	AllowlistedTestingPrincipals []string `protobuf:"bytes,5,rep,name=allowlisted_testing_principals,json=allowlistedTestingPrincipals,proto3" json:"allowlisted_testing_principals,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
+}
+
+func (x *InteractiveFeatureConfig) Reset() {
+	*x = InteractiveFeatureConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InteractiveFeatureConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InteractiveFeatureConfig) ProtoMessage() {}
+
+func (x *InteractiveFeatureConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InteractiveFeatureConfig.ProtoReflect.Descriptor instead.
+func (*InteractiveFeatureConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *InteractiveFeatureConfig) GetSupportsMultiuserSpaces() bool {
+	if x != nil && x.SupportsMultiuserSpaces != nil {
+		return *x.SupportsMultiuserSpaces
+	}
+	return false
+}
+
+func (x *InteractiveFeatureConfig) GetConnectionConfig() *ConnectionConfig {
+	if x != nil {
+		return x.ConnectionConfig
+	}
+	return nil
+}
+
+func (x *InteractiveFeatureConfig) GetAppCommands() []*AppCommand {
+	if x != nil {
+		return x.AppCommands
+	}
+	return nil
+}
+
+func (x *InteractiveFeatureConfig) GetUrlPatterns() []*UrlPattern {
+	if x != nil {
+		return x.UrlPatterns
+	}
+	return nil
+}
+
+func (x *InteractiveFeatureConfig) GetAllowlistedTestingPrincipals() []string {
+	if x != nil {
+		return x.AllowlistedTestingPrincipals
+	}
+	return nil
+}
+
+// How the app receives events.
+type ConnectionConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The type of connection.
+	//
+	// Types that are valid to be assigned to Config:
+	//
+	//	*ConnectionConfig_HttpEndpointConfig
+	//	*ConnectionConfig_AppsScriptEndpointConfig
+	//	*ConnectionConfig_CloudPubSubEndpointConfig
+	//	*ConnectionConfig_DialogflowEndpointConfig
+	Config        isConnectionConfig_Config `protobuf_oneof:"config"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectionConfig) Reset() {
+	*x = ConnectionConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectionConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectionConfig) ProtoMessage() {}
+
+func (x *ConnectionConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectionConfig.ProtoReflect.Descriptor instead.
+func (*ConnectionConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ConnectionConfig) GetConfig() isConnectionConfig_Config {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+func (x *ConnectionConfig) GetHttpEndpointConfig() *HttpEndpointConfig {
+	if x != nil {
+		if x, ok := x.Config.(*ConnectionConfig_HttpEndpointConfig); ok {
+			return x.HttpEndpointConfig
+		}
+	}
+	return nil
+}
+
+func (x *ConnectionConfig) GetAppsScriptEndpointConfig() *AppsScriptEndpointConfig {
+	if x != nil {
+		if x, ok := x.Config.(*ConnectionConfig_AppsScriptEndpointConfig); ok {
+			return x.AppsScriptEndpointConfig
+		}
+	}
+	return nil
+}
+
+func (x *ConnectionConfig) GetCloudPubSubEndpointConfig() *CloudPubSubEndpointConfig {
+	if x != nil {
+		if x, ok := x.Config.(*ConnectionConfig_CloudPubSubEndpointConfig); ok {
+			return x.CloudPubSubEndpointConfig
+		}
+	}
+	return nil
+}
+
+func (x *ConnectionConfig) GetDialogflowEndpointConfig() *DialogflowEndpointConfig {
+	if x != nil {
+		if x, ok := x.Config.(*ConnectionConfig_DialogflowEndpointConfig); ok {
+			return x.DialogflowEndpointConfig
+		}
+	}
+	return nil
+}
+
+type isConnectionConfig_Config interface {
+	isConnectionConfig_Config()
+}
+
+type ConnectionConfig_HttpEndpointConfig struct {
+	// HTTP endpoint configuration.
+	HttpEndpointConfig *HttpEndpointConfig `protobuf:"bytes,1,opt,name=http_endpoint_config,json=httpEndpointConfig,proto3,oneof"`
+}
+
+type ConnectionConfig_AppsScriptEndpointConfig struct {
+	// Apps Script deployment configuration.
+	AppsScriptEndpointConfig *AppsScriptEndpointConfig `protobuf:"bytes,2,opt,name=apps_script_endpoint_config,json=appsScriptEndpointConfig,proto3,oneof"`
+}
+
+type ConnectionConfig_CloudPubSubEndpointConfig struct {
+	// Pub/Sub topic configuration.
+	CloudPubSubEndpointConfig *CloudPubSubEndpointConfig `protobuf:"bytes,3,opt,name=cloud_pub_sub_endpoint_config,json=cloudPubSubEndpointConfig,proto3,oneof"`
+}
+
+type ConnectionConfig_DialogflowEndpointConfig struct {
+	// Dialogflow configuration.
+	DialogflowEndpointConfig *DialogflowEndpointConfig `protobuf:"bytes,4,opt,name=dialogflow_endpoint_config,json=dialogflowEndpointConfig,proto3,oneof"`
+}
+
+func (*ConnectionConfig_HttpEndpointConfig) isConnectionConfig_Config() {}
+
+func (*ConnectionConfig_AppsScriptEndpointConfig) isConnectionConfig_Config() {}
+
+func (*ConnectionConfig_CloudPubSubEndpointConfig) isConnectionConfig_Config() {}
+
+func (*ConnectionConfig_DialogflowEndpointConfig) isConnectionConfig_Config() {}
+
+// HTTP endpoint configuration.
+type HttpEndpointConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The HTTP endpoint URL configuration.
+	//
+	// Types that are valid to be assigned to Config:
+	//
+	//	*HttpEndpointConfig_CommonUrl
+	//	*HttpEndpointConfig_PerEventEndpointConfig
+	Config        isHttpEndpointConfig_Config `protobuf_oneof:"config"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HttpEndpointConfig) Reset() {
+	*x = HttpEndpointConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HttpEndpointConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HttpEndpointConfig) ProtoMessage() {}
+
+func (x *HttpEndpointConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HttpEndpointConfig.ProtoReflect.Descriptor instead.
+func (*HttpEndpointConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *HttpEndpointConfig) GetConfig() isHttpEndpointConfig_Config {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+func (x *HttpEndpointConfig) GetCommonUrl() string {
+	if x != nil {
+		if x, ok := x.Config.(*HttpEndpointConfig_CommonUrl); ok {
+			return x.CommonUrl
+		}
+	}
+	return ""
+}
+
+func (x *HttpEndpointConfig) GetPerEventEndpointConfig() *HttpPerEventEndpointConfig {
+	if x != nil {
+		if x, ok := x.Config.(*HttpEndpointConfig_PerEventEndpointConfig); ok {
+			return x.PerEventEndpointConfig
+		}
+	}
+	return nil
+}
+
+type isHttpEndpointConfig_Config interface {
+	isHttpEndpointConfig_Config()
+}
+
+type HttpEndpointConfig_CommonUrl struct {
+	// Optional. The HTTPS URL to which Google Chat sends all interactive
+	// events.
+	CommonUrl string `protobuf:"bytes,1,opt,name=common_url,json=commonUrl,proto3,oneof"`
+}
+
+type HttpEndpointConfig_PerEventEndpointConfig struct {
+	// Optional. Separate HTTPS URLs to which Google Chat sends each type of
+	// interactive event.
+	PerEventEndpointConfig *HttpPerEventEndpointConfig `protobuf:"bytes,2,opt,name=per_event_endpoint_config,json=perEventEndpointConfig,proto3,oneof"`
+}
+
+func (*HttpEndpointConfig_CommonUrl) isHttpEndpointConfig_Config() {}
+
+func (*HttpEndpointConfig_PerEventEndpointConfig) isHttpEndpointConfig_Config() {}
+
+// HTTP endpoint configuration for specific event types.
+type HttpPerEventEndpointConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. HTTPS URL endpoint for app command events.
+	AppCommandEndpoint string `protobuf:"bytes,1,opt,name=app_command_endpoint,json=appCommandEndpoint,proto3" json:"app_command_endpoint,omitempty"`
+	// Required. HTTPS URL endpoint for added to space events.
+	AddedToSpaceEndpoint string `protobuf:"bytes,2,opt,name=added_to_space_endpoint,json=addedToSpaceEndpoint,proto3" json:"added_to_space_endpoint,omitempty"`
+	// Required. HTTPS URL endpoint for message events.
+	MessageEndpoint string `protobuf:"bytes,3,opt,name=message_endpoint,json=messageEndpoint,proto3" json:"message_endpoint,omitempty"`
+	// Required. HTTPS URL endpoint for removed from space events.
+	RemovedFromSpaceEndpoint string `protobuf:"bytes,4,opt,name=removed_from_space_endpoint,json=removedFromSpaceEndpoint,proto3" json:"removed_from_space_endpoint,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *HttpPerEventEndpointConfig) Reset() {
+	*x = HttpPerEventEndpointConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HttpPerEventEndpointConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HttpPerEventEndpointConfig) ProtoMessage() {}
+
+func (x *HttpPerEventEndpointConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HttpPerEventEndpointConfig.ProtoReflect.Descriptor instead.
+func (*HttpPerEventEndpointConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *HttpPerEventEndpointConfig) GetAppCommandEndpoint() string {
+	if x != nil {
+		return x.AppCommandEndpoint
+	}
+	return ""
+}
+
+func (x *HttpPerEventEndpointConfig) GetAddedToSpaceEndpoint() string {
+	if x != nil {
+		return x.AddedToSpaceEndpoint
+	}
+	return ""
+}
+
+func (x *HttpPerEventEndpointConfig) GetMessageEndpoint() string {
+	if x != nil {
+		return x.MessageEndpoint
+	}
+	return ""
+}
+
+func (x *HttpPerEventEndpointConfig) GetRemovedFromSpaceEndpoint() string {
+	if x != nil {
+		return x.RemovedFromSpaceEndpoint
+	}
+	return ""
+}
+
+// Apps Script endpoint configuration.
+type AppsScriptEndpointConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Apps Script deployment ID.
+	DeploymentId string `protobuf:"bytes,1,opt,name=deployment_id,json=deploymentId,proto3" json:"deployment_id,omitempty"`
+	// Optional. The names of the Apps Script functions that Google Chat calls
+	// for each type of interactive event. If not specified, Chat calls the
+	// default function for each event type.
+	PerEventEndpointConfig *AppsScriptPerEventEndpointConfig `protobuf:"bytes,2,opt,name=per_event_endpoint_config,json=perEventEndpointConfig,proto3" json:"per_event_endpoint_config,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *AppsScriptEndpointConfig) Reset() {
+	*x = AppsScriptEndpointConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AppsScriptEndpointConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AppsScriptEndpointConfig) ProtoMessage() {}
+
+func (x *AppsScriptEndpointConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AppsScriptEndpointConfig.ProtoReflect.Descriptor instead.
+func (*AppsScriptEndpointConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *AppsScriptEndpointConfig) GetDeploymentId() string {
+	if x != nil {
+		return x.DeploymentId
+	}
+	return ""
+}
+
+func (x *AppsScriptEndpointConfig) GetPerEventEndpointConfig() *AppsScriptPerEventEndpointConfig {
+	if x != nil {
+		return x.PerEventEndpointConfig
+	}
+	return nil
+}
+
+// Apps Script endpoint configuration for specific event types.
+type AppsScriptPerEventEndpointConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Function name for app command events. If not specified, the
+	// default `onAppCommand` function name will be used.
+	AppCommandEndpoint *string `protobuf:"bytes,1,opt,name=app_command_endpoint,json=appCommandEndpoint,proto3,oneof" json:"app_command_endpoint,omitempty"`
+	// Optional. Function name for added to space events. If not specified, the
+	// default `onAddedToSpace` function name will be used.
+	AddedToSpaceEndpoint *string `protobuf:"bytes,2,opt,name=added_to_space_endpoint,json=addedToSpaceEndpoint,proto3,oneof" json:"added_to_space_endpoint,omitempty"`
+	// Optional. Function name for message events. If not specified, the default
+	// `onMessage` function name will be used.
+	MessageEndpoint *string `protobuf:"bytes,3,opt,name=message_endpoint,json=messageEndpoint,proto3,oneof" json:"message_endpoint,omitempty"`
+	// Optional. Function name for removed from space events. If not specified,
+	// the default `onRemovedFromSpace` function name will be used.
+	RemovedFromSpaceEndpoint *string `protobuf:"bytes,4,opt,name=removed_from_space_endpoint,json=removedFromSpaceEndpoint,proto3,oneof" json:"removed_from_space_endpoint,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *AppsScriptPerEventEndpointConfig) Reset() {
+	*x = AppsScriptPerEventEndpointConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AppsScriptPerEventEndpointConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AppsScriptPerEventEndpointConfig) ProtoMessage() {}
+
+func (x *AppsScriptPerEventEndpointConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AppsScriptPerEventEndpointConfig.ProtoReflect.Descriptor instead.
+func (*AppsScriptPerEventEndpointConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *AppsScriptPerEventEndpointConfig) GetAppCommandEndpoint() string {
+	if x != nil && x.AppCommandEndpoint != nil {
+		return *x.AppCommandEndpoint
+	}
+	return ""
+}
+
+func (x *AppsScriptPerEventEndpointConfig) GetAddedToSpaceEndpoint() string {
+	if x != nil && x.AddedToSpaceEndpoint != nil {
+		return *x.AddedToSpaceEndpoint
+	}
+	return ""
+}
+
+func (x *AppsScriptPerEventEndpointConfig) GetMessageEndpoint() string {
+	if x != nil && x.MessageEndpoint != nil {
+		return *x.MessageEndpoint
+	}
+	return ""
+}
+
+func (x *AppsScriptPerEventEndpointConfig) GetRemovedFromSpaceEndpoint() string {
+	if x != nil && x.RemovedFromSpaceEndpoint != nil {
+		return *x.RemovedFromSpaceEndpoint
+	}
+	return ""
+}
+
+// Pub/Sub endpoint configuration.
+type CloudPubSubEndpointConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Pub/Sub topic to which Google Chat publishes all interactive
+	// events. The topic must be in the same Google Cloud project as the app, and
+	// Chat must have permission to publish messages to the topic. For details,
+	// see [Build a Google Chat app with
+	// Pub/Sub](https://developers.google.com/workspace/chat/quickstart/pub-sub#configure-chat-app).
+	//
+	// Format: `projects/{project}/topics/{topic}`
+	Topic         string `protobuf:"bytes,1,opt,name=topic,proto3" json:"topic,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudPubSubEndpointConfig) Reset() {
+	*x = CloudPubSubEndpointConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudPubSubEndpointConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudPubSubEndpointConfig) ProtoMessage() {}
+
+func (x *CloudPubSubEndpointConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudPubSubEndpointConfig.ProtoReflect.Descriptor instead.
+func (*CloudPubSubEndpointConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *CloudPubSubEndpointConfig) GetTopic() string {
+	if x != nil {
+		return x.Topic
+	}
+	return ""
+}
+
+// Dialogflow endpoint configuration.
+type DialogflowEndpointConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Dialogflow edition.
+	DialogflowEdition DialogflowEndpointConfig_DialogflowEdition `protobuf:"varint,1,opt,name=dialogflow_edition,json=dialogflowEdition,proto3,enum=google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig_DialogflowEdition" json:"dialogflow_edition,omitempty"`
+	// Optional. The Dialogflow CX agent or environment name.
+	// Required for Dialogflow CX. Do not set for Dialogflow ES.
+	//
+	// Format: `projects/{project}/locations/{location}/agents/{agent}` or
+	// `projects/{project}/locations/{location}/agents/{agent}/environments/{environment}`.
+	Agent         *string `protobuf:"bytes,2,opt,name=agent,proto3,oneof" json:"agent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DialogflowEndpointConfig) Reset() {
+	*x = DialogflowEndpointConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DialogflowEndpointConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DialogflowEndpointConfig) ProtoMessage() {}
+
+func (x *DialogflowEndpointConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DialogflowEndpointConfig.ProtoReflect.Descriptor instead.
+func (*DialogflowEndpointConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *DialogflowEndpointConfig) GetDialogflowEdition() DialogflowEndpointConfig_DialogflowEdition {
+	if x != nil {
+		return x.DialogflowEdition
+	}
+	return DialogflowEndpointConfig_DIALOGFLOW_EDITION_UNSPECIFIED
+}
+
+func (x *DialogflowEndpointConfig) GetAgent() string {
+	if x != nil && x.Agent != nil {
+		return *x.Agent
+	}
+	return ""
+}
+
+// Configuration for an [app
+// command](https://developers.google.com/workspace/chat/commands).
+type AppCommand struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The type of this command.
+	CommandType AppCommand_CommandType `protobuf:"varint,1,opt,name=command_type,json=commandType,proto3,enum=google.cloud.gsuiteaddons.v1.AppCommand_CommandType" json:"command_type,omitempty"`
+	// Required. The ID of the command (1-1000). Must be unique within the app.
+	CommandId int32 `protobuf:"varint,2,opt,name=command_id,json=commandId,proto3" json:"command_id,omitempty"`
+	// Optional. The name of the command. Required for SLASH_COMMAND, do not set
+	// for other command types. Must start with a "/", e.g., "/command".
+	Command string `protobuf:"bytes,3,opt,name=command,proto3" json:"command,omitempty"`
+	// Optional. The user-friendly display name of the command. Required for
+	// MESSAGE_ACTION and QUICK_COMMAND, do not set for SLASH_COMMAND.
+	DisplayName string `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Required. A short description of the command.
+	Description string `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	// Optional. Whether this command should trigger a dialog. Defaults to
+	// `false`, if not specified.
+	DialogEnabled bool `protobuf:"varint,6,opt,name=dialog_enabled,json=dialogEnabled,proto3" json:"dialog_enabled,omitempty"`
+	// Optional. A notification to be sent to the user when they trigger the
+	// message action. Only supported for MESSAGE_ACTION commands.
+	LoadingNotificationMessage string `protobuf:"bytes,7,opt,name=loading_notification_message,json=loadingNotificationMessage,proto3" json:"loading_notification_message,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *AppCommand) Reset() {
+	*x = AppCommand{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AppCommand) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AppCommand) ProtoMessage() {}
+
+func (x *AppCommand) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AppCommand.ProtoReflect.Descriptor instead.
+func (*AppCommand) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *AppCommand) GetCommandType() AppCommand_CommandType {
+	if x != nil {
+		return x.CommandType
+	}
+	return AppCommand_COMMAND_TYPE_UNSPECIFIED
+}
+
+func (x *AppCommand) GetCommandId() int32 {
+	if x != nil {
+		return x.CommandId
+	}
+	return 0
+}
+
+func (x *AppCommand) GetCommand() string {
+	if x != nil {
+		return x.Command
+	}
+	return ""
+}
+
+func (x *AppCommand) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *AppCommand) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *AppCommand) GetDialogEnabled() bool {
+	if x != nil {
+		return x.DialogEnabled
+	}
+	return false
+}
+
+func (x *AppCommand) GetLoadingNotificationMessage() string {
+	if x != nil {
+		return x.LoadingNotificationMessage
+	}
+	return ""
+}
+
+// Configuration for a [link
+// preview](https://developers.google.com/workspace/chat/preview-links).
+type UrlPattern struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The domain to match.
+	// Match a specific subdomain, like "subdomain.example.com", or an entire
+	// domain by including an asterisk (*) as a leading wildcard character. For
+	// example, "*.example.com" matches "https://subdomain.example.com" and
+	// "https://any.number.of.subdomains.example.com".
+	HostPattern string `protobuf:"bytes,1,opt,name=host_pattern,json=hostPattern,proto3" json:"host_pattern,omitempty"`
+	// Optional. Path prefix appended to the host pattern. If blank, matches all
+	// URLs in the host pattern. For example, when paired with the host pattern
+	// "subdomain.example.com", specify "path/" to match page URLs that begin with
+	// "https://subdomain.example.com/path/".
+	PathPrefix    string `protobuf:"bytes,2,opt,name=path_prefix,json=pathPrefix,proto3" json:"path_prefix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UrlPattern) Reset() {
+	*x = UrlPattern{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UrlPattern) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UrlPattern) ProtoMessage() {}
+
+func (x *UrlPattern) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UrlPattern.ProtoReflect.Descriptor instead.
+func (*UrlPattern) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *UrlPattern) GetHostPattern() string {
+	if x != nil {
+		return x.HostPattern
+	}
+	return ""
+}
+
+func (x *UrlPattern) GetPathPrefix() string {
+	if x != nil {
+		return x.PathPrefix
+	}
+	return ""
+}
+
 var File_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto protoreflect.FileDescriptor
 
 const file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/gsuiteaddons/v1/gsuiteaddons.proto\x12\x1cgoogle.cloud.gsuiteaddons.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a>google/apps/script/type/calendar/calendar_addon_manifest.proto\x1a6google/apps/script/type/docs/docs_addon_manifest.proto\x1a8google/apps/script/type/drive/drive_addon_manifest.proto\x1a8google/apps/script/type/gmail/gmail_addon_manifest.proto\x1a-google/apps/script/type/script_manifest.proto\x1a:google/apps/script/type/sheets/sheets_addon_manifest.proto\x1a:google/apps/script/type/slides/slides_addon_manifest.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1egoogle/protobuf/wrappers.proto\"a\n" +
+	"/google/cloud/gsuiteaddons/v1/gsuiteaddons.proto\x12\x1cgoogle.cloud.gsuiteaddons.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a>google/apps/script/type/calendar/calendar_addon_manifest.proto\x1a6google/apps/script/type/docs/docs_addon_manifest.proto\x1a8google/apps/script/type/drive/drive_addon_manifest.proto\x1a8google/apps/script/type/gmail/gmail_addon_manifest.proto\x1a-google/apps/script/type/script_manifest.proto\x1a:google/apps/script/type/sheets/sheets_addon_manifest.proto\x1a:google/apps/script/type/slides/slides_addon_manifest.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1egoogle/protobuf/wrappers.proto\"a\n" +
 	"\x17GetAuthorizationRequest\x12F\n" +
 	"\x04name\x18\x02 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")gsuiteaddons.googleapis.com/AuthorizationR\x04name\"\xd1\x01\n" +
@@ -966,7 +2278,109 @@ const file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc = "" +
 	"\x06sheets\x18\b \x01(\v23.google.apps.script.type.sheets.SheetsAddOnManifestR\x06sheets\x12K\n" +
 	"\x06slides\x18\n" +
 	" \x01(\v23.google.apps.script.type.slides.SlidesAddOnManifestR\x06slides\x12G\n" +
-	"\fhttp_options\x18\x0f \x01(\v2$.google.apps.script.type.HttpOptionsR\vhttpOptions2\xa4\r\n" +
+	"\fhttp_options\x18\x0f \x01(\v2$.google.apps.script.type.HttpOptionsR\vhttpOptions\"\x94\x02\n" +
+	"\x17GetChatAppConfigRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")gsuiteaddons.googleapis.com/ChatAppConfigR\x04name\x12a\n" +
+	"\x04view\x18\x02 \x01(\x0e2G.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigViewB\x04\xe2A\x01\x01R\x04view\"N\n" +
+	"\x11ChatAppConfigView\x12$\n" +
+	" CHAT_APP_CONFIG_VIEW_UNSPECIFIED\x10\x00\x12\t\n" +
+	"\x05BASIC\x10\x01\x12\b\n" +
+	"\x04FULL\x10\x02\"\xba\x01\n" +
+	"\x1aUpdateChatAppConfigRequest\x12Y\n" +
+	"\x0fchat_app_config\x18\x01 \x01(\v2+.google.cloud.gsuiteaddons.v1.ChatAppConfigB\x04\xe2A\x01\x02R\rchatAppConfig\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"\xfb\x06\n" +
+	"\rChatAppConfig\x12\x19\n" +
+	"\x04name\x18\x01 \x01(\tB\x05\xe2A\x02\x02\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12(\n" +
+	"\n" +
+	"avatar_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x00R\tavatarUri\x88\x01\x01\x12&\n" +
+	"\vdescription\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\vdescription\x12U\n" +
+	"\x05state\x18\x05 \x01(\x0e24.google.cloud.gsuiteaddons.v1.ChatAppConfig.AppStateB\x04\xe2A\x01\x01H\x01R\x05state\x88\x01\x01\x12z\n" +
+	"\x1ainteractive_feature_config\x18\x06 \x01(\v26.google.cloud.gsuiteaddons.v1.InteractiveFeatureConfigB\x04\xe2A\x01\x01R\x18interactiveFeatureConfig\x12=\n" +
+	"\x15error_logging_enabled\x18\a \x01(\bB\x04\xe2A\x01\x01H\x02R\x13errorLoggingEnabled\x88\x01\x01\x12h\n" +
+	"\rmarkup_syntax\x18\b \x01(\x0e28.google.cloud.gsuiteaddons.v1.ChatAppConfig.MarkupSyntaxB\x04\xe2A\x01\x01H\x03R\fmarkupSyntax\x88\x01\x01\"?\n" +
+	"\bAppState\x12\x19\n" +
+	"\x15APP_STATE_UNSPECIFIED\x10\x00\x12\n" +
+	"\n" +
+	"\x06ACTIVE\x10\x01\x12\f\n" +
+	"\bDISABLED\x10\x02\"a\n" +
+	"\fMarkupSyntax\x12\x1d\n" +
+	"\x19MARKUP_SYNTAX_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12MARKUP_SYNTAX_CHAT\x10\x01\x12\x1a\n" +
+	"\x16MARKUP_SYNTAX_MARKDOWN\x10\x02:o\xeaAl\n" +
+	")gsuiteaddons.googleapis.com/ChatAppConfig\x12 projects/{project}/chatAppConfig*\x0echatAppConfigs2\rchatAppConfigB\r\n" +
+	"\v_avatar_uriB\b\n" +
+	"\x06_stateB\x18\n" +
+	"\x16_error_logging_enabledB\x10\n" +
+	"\x0e_markup_syntax\"\xd4\x03\n" +
+	"\x18InteractiveFeatureConfig\x12E\n" +
+	"\x19supports_multiuser_spaces\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R\x17supportsMultiuserSpaces\x88\x01\x01\x12a\n" +
+	"\x11connection_config\x18\x02 \x01(\v2..google.cloud.gsuiteaddons.v1.ConnectionConfigB\x04\xe2A\x01\x02R\x10connectionConfig\x12Q\n" +
+	"\fapp_commands\x18\x03 \x03(\v2(.google.cloud.gsuiteaddons.v1.AppCommandB\x04\xe2A\x01\x01R\vappCommands\x12Q\n" +
+	"\furl_patterns\x18\x04 \x03(\v2(.google.cloud.gsuiteaddons.v1.UrlPatternB\x04\xe2A\x01\x01R\vurlPatterns\x12J\n" +
+	"\x1eallowlisted_testing_principals\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x1callowlistedTestingPrincipalsB\x1c\n" +
+	"\x1a_supports_multiuser_spaces\"\xf0\x03\n" +
+	"\x10ConnectionConfig\x12d\n" +
+	"\x14http_endpoint_config\x18\x01 \x01(\v20.google.cloud.gsuiteaddons.v1.HttpEndpointConfigH\x00R\x12httpEndpointConfig\x12w\n" +
+	"\x1bapps_script_endpoint_config\x18\x02 \x01(\v26.google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfigH\x00R\x18appsScriptEndpointConfig\x12{\n" +
+	"\x1dcloud_pub_sub_endpoint_config\x18\x03 \x01(\v27.google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfigH\x00R\x19cloudPubSubEndpointConfig\x12v\n" +
+	"\x1adialogflow_endpoint_config\x18\x04 \x01(\v26.google.cloud.gsuiteaddons.v1.DialogflowEndpointConfigH\x00R\x18dialogflowEndpointConfigB\b\n" +
+	"\x06config\"\xc2\x01\n" +
+	"\x12HttpEndpointConfig\x12%\n" +
+	"\n" +
+	"common_url\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\tcommonUrl\x12{\n" +
+	"\x19per_event_endpoint_config\x18\x02 \x01(\v28.google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfigB\x04\xe2A\x01\x01H\x00R\x16perEventEndpointConfigB\b\n" +
+	"\x06config\"\x87\x02\n" +
+	"\x1aHttpPerEventEndpointConfig\x126\n" +
+	"\x14app_command_endpoint\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x12appCommandEndpoint\x12;\n" +
+	"\x17added_to_space_endpoint\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x14addedToSpaceEndpoint\x12/\n" +
+	"\x10message_endpoint\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x0fmessageEndpoint\x12C\n" +
+	"\x1bremoved_from_space_endpoint\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\x18removedFromSpaceEndpoint\"\xc6\x01\n" +
+	"\x18AppsScriptEndpointConfig\x12)\n" +
+	"\rdeployment_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\fdeploymentId\x12\x7f\n" +
+	"\x19per_event_endpoint_config\x18\x02 \x01(\v2>.google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfigB\x04\xe2A\x01\x01R\x16perEventEndpointConfig\"\x8b\x03\n" +
+	" AppsScriptPerEventEndpointConfig\x12;\n" +
+	"\x14app_command_endpoint\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\x12appCommandEndpoint\x88\x01\x01\x12@\n" +
+	"\x17added_to_space_endpoint\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x01R\x14addedToSpaceEndpoint\x88\x01\x01\x124\n" +
+	"\x10message_endpoint\x18\x03 \x01(\tB\x04\xe2A\x01\x01H\x02R\x0fmessageEndpoint\x88\x01\x01\x12H\n" +
+	"\x1bremoved_from_space_endpoint\x18\x04 \x01(\tB\x04\xe2A\x01\x01H\x03R\x18removedFromSpaceEndpoint\x88\x01\x01B\x17\n" +
+	"\x15_app_command_endpointB\x1a\n" +
+	"\x18_added_to_space_endpointB\x13\n" +
+	"\x11_message_endpointB\x1e\n" +
+	"\x1c_removed_from_space_endpoint\"W\n" +
+	"\x19CloudPubSubEndpointConfig\x12:\n" +
+	"\x05topic\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1bpubsub.googleapis.com/TopicR\x05topic\"\x8d\x02\n" +
+	"\x18DialogflowEndpointConfig\x12}\n" +
+	"\x12dialogflow_edition\x18\x01 \x01(\x0e2H.google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEditionB\x04\xe2A\x01\x02R\x11dialogflowEdition\x12\x1f\n" +
+	"\x05agent\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x00R\x05agent\x88\x01\x01\"G\n" +
+	"\x11DialogflowEdition\x12\"\n" +
+	"\x1eDIALOGFLOW_EDITION_UNSPECIFIED\x10\x00\x12\x06\n" +
+	"\x02ES\x10\x01\x12\x06\n" +
+	"\x02CX\x10\x02B\b\n" +
+	"\x06_agent\"\xdd\x03\n" +
+	"\n" +
+	"AppCommand\x12]\n" +
+	"\fcommand_type\x18\x01 \x01(\x0e24.google.cloud.gsuiteaddons.v1.AppCommand.CommandTypeB\x04\xe2A\x01\x02R\vcommandType\x12#\n" +
+	"\n" +
+	"command_id\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\tcommandId\x12\x1e\n" +
+	"\acommand\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\acommand\x12'\n" +
+	"\fdisplay_name\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\vdescription\x12+\n" +
+	"\x0edialog_enabled\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\rdialogEnabled\x12F\n" +
+	"\x1cloading_notification_message\x18\a \x01(\tB\x04\xe2A\x01\x01R\x1aloadingNotificationMessage\"e\n" +
+	"\vCommandType\x12\x1c\n" +
+	"\x18COMMAND_TYPE_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rSLASH_COMMAND\x10\x01\x12\x11\n" +
+	"\rQUICK_COMMAND\x10\x02\x12\x12\n" +
+	"\x0eMESSAGE_ACTION\x10\x03\"\\\n" +
+	"\n" +
+	"UrlPattern\x12'\n" +
+	"\fhost_pattern\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vhostPattern\x12%\n" +
+	"\vpath_prefix\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\n" +
+	"pathPrefix2\xf6\x10\n" +
 	"\fGSuiteAddOns\x12\xaa\x01\n" +
 	"\x10GetAuthorization\x125.google.cloud.gsuiteaddons.v1.GetAuthorizationRequest\x1a+.google.cloud.gsuiteaddons.v1.Authorization\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%\x12#/v1/{name=projects/*/authorization}\x12\xce\x01\n" +
 	"\x10CreateDeployment\x125.google.cloud.gsuiteaddons.v1.CreateDeploymentRequest\x1a(.google.cloud.gsuiteaddons.v1.Deployment\"Y\xdaA\x1fparent,deployment,deployment_id\x82\xd3\xe4\x93\x021:\n" +
@@ -979,7 +2393,10 @@ const file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc = "" +
 	"\x10DeleteDeployment\x125.google.cloud.gsuiteaddons.v1.DeleteDeploymentRequest\x1a\x16.google.protobuf.Empty\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%*#/v1/{name=projects/*/deployments/*}\x12\xa2\x01\n" +
 	"\x11InstallDeployment\x126.google.cloud.gsuiteaddons.v1.InstallDeploymentRequest\x1a\x16.google.protobuf.Empty\"=\xdaA\x04name\x82\xd3\xe4\x93\x020:\x01*\"+/v1/{name=projects/*/deployments/*}:install\x12\xa8\x01\n" +
 	"\x13UninstallDeployment\x128.google.cloud.gsuiteaddons.v1.UninstallDeploymentRequest\x1a\x16.google.protobuf.Empty\"?\xdaA\x04name\x82\xd3\xe4\x93\x022:\x01*\"-/v1/{name=projects/*/deployments/*}:uninstall\x12\xb8\x01\n" +
-	"\x10GetInstallStatus\x125.google.cloud.gsuiteaddons.v1.GetInstallStatusRequest\x1a+.google.cloud.gsuiteaddons.v1.InstallStatus\"@\xdaA\x04name\x82\xd3\xe4\x93\x023\x121/v1/{name=projects/*/deployments/*/installStatus}\x1aO\xcaA\x1bgsuiteaddons.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xdd\x01\n" +
+	"\x10GetInstallStatus\x125.google.cloud.gsuiteaddons.v1.GetInstallStatusRequest\x1a+.google.cloud.gsuiteaddons.v1.InstallStatus\"@\xdaA\x04name\x82\xd3\xe4\x93\x023\x121/v1/{name=projects/*/deployments/*/installStatus}\x12\xaa\x01\n" +
+	"\x10GetChatAppConfig\x125.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest\x1a+.google.cloud.gsuiteaddons.v1.ChatAppConfig\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%\x12#/v1/{name=projects/*/chatAppConfig}\x12\xe8\x01\n" +
+	"\x13UpdateChatAppConfig\x128.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest\x1a+.google.cloud.gsuiteaddons.v1.ChatAppConfig\"j\xdaA\x1bchat_app_config,update_mask\x82\xd3\xe4\x93\x02F:\x0fchat_app_config23/v1/{chat_app_config.name=projects/*/chatAppConfig}\x1a\x88\x01\xcaA\x1bgsuiteaddons.googleapis.com\xd2Aghttps://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/cloud-platform.read-onlyB\xaf\x02\xeaAO\n" +
+	"\x1bpubsub.googleapis.com/Topic\x12!projects/{project}/topics/{topic}*\x06topics2\x05topic\n" +
 	" com.google.cloud.gsuiteaddons.v1B\x11GSuiteAddOnsProtoP\x01ZDcloud.google.com/go/gsuiteaddons/apiv1/gsuiteaddonspb;gsuiteaddonspb\xaa\x02\x1cGoogle.Cloud.GSuiteAddOns.V1\xca\x02\x1cGoogle\\Cloud\\GSuiteAddOns\\V1\xea\x02\x1fGoogle::Cloud::GSuiteAddOns::V1b\x06proto3"
 
 var (
@@ -994,70 +2411,111 @@ func file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP() []byte {
 	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescData
 }
 
-var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_goTypes = []any{
-	(*GetAuthorizationRequest)(nil),        // 0: google.cloud.gsuiteaddons.v1.GetAuthorizationRequest
-	(*Authorization)(nil),                  // 1: google.cloud.gsuiteaddons.v1.Authorization
-	(*CreateDeploymentRequest)(nil),        // 2: google.cloud.gsuiteaddons.v1.CreateDeploymentRequest
-	(*ReplaceDeploymentRequest)(nil),       // 3: google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest
-	(*GetDeploymentRequest)(nil),           // 4: google.cloud.gsuiteaddons.v1.GetDeploymentRequest
-	(*ListDeploymentsRequest)(nil),         // 5: google.cloud.gsuiteaddons.v1.ListDeploymentsRequest
-	(*ListDeploymentsResponse)(nil),        // 6: google.cloud.gsuiteaddons.v1.ListDeploymentsResponse
-	(*DeleteDeploymentRequest)(nil),        // 7: google.cloud.gsuiteaddons.v1.DeleteDeploymentRequest
-	(*InstallDeploymentRequest)(nil),       // 8: google.cloud.gsuiteaddons.v1.InstallDeploymentRequest
-	(*UninstallDeploymentRequest)(nil),     // 9: google.cloud.gsuiteaddons.v1.UninstallDeploymentRequest
-	(*GetInstallStatusRequest)(nil),        // 10: google.cloud.gsuiteaddons.v1.GetInstallStatusRequest
-	(*InstallStatus)(nil),                  // 11: google.cloud.gsuiteaddons.v1.InstallStatus
-	(*Deployment)(nil),                     // 12: google.cloud.gsuiteaddons.v1.Deployment
-	(*AddOns)(nil),                         // 13: google.cloud.gsuiteaddons.v1.AddOns
-	(*wrapperspb.BoolValue)(nil),           // 14: google.protobuf.BoolValue
-	(*_type.CommonAddOnManifest)(nil),      // 15: google.apps.script.type.CommonAddOnManifest
-	(*gmail.GmailAddOnManifest)(nil),       // 16: google.apps.script.type.gmail.GmailAddOnManifest
-	(*drive.DriveAddOnManifest)(nil),       // 17: google.apps.script.type.drive.DriveAddOnManifest
-	(*calendar.CalendarAddOnManifest)(nil), // 18: google.apps.script.type.calendar.CalendarAddOnManifest
-	(*docs.DocsAddOnManifest)(nil),         // 19: google.apps.script.type.docs.DocsAddOnManifest
-	(*sheets.SheetsAddOnManifest)(nil),     // 20: google.apps.script.type.sheets.SheetsAddOnManifest
-	(*slides.SlidesAddOnManifest)(nil),     // 21: google.apps.script.type.slides.SlidesAddOnManifest
-	(*_type.HttpOptions)(nil),              // 22: google.apps.script.type.HttpOptions
-	(*emptypb.Empty)(nil),                  // 23: google.protobuf.Empty
+	(GetChatAppConfigRequest_ChatAppConfigView)(0),  // 0: google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView
+	(ChatAppConfig_AppState)(0),                     // 1: google.cloud.gsuiteaddons.v1.ChatAppConfig.AppState
+	(ChatAppConfig_MarkupSyntax)(0),                 // 2: google.cloud.gsuiteaddons.v1.ChatAppConfig.MarkupSyntax
+	(DialogflowEndpointConfig_DialogflowEdition)(0), // 3: google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEdition
+	(AppCommand_CommandType)(0),                     // 4: google.cloud.gsuiteaddons.v1.AppCommand.CommandType
+	(*GetAuthorizationRequest)(nil),                 // 5: google.cloud.gsuiteaddons.v1.GetAuthorizationRequest
+	(*Authorization)(nil),                           // 6: google.cloud.gsuiteaddons.v1.Authorization
+	(*CreateDeploymentRequest)(nil),                 // 7: google.cloud.gsuiteaddons.v1.CreateDeploymentRequest
+	(*ReplaceDeploymentRequest)(nil),                // 8: google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest
+	(*GetDeploymentRequest)(nil),                    // 9: google.cloud.gsuiteaddons.v1.GetDeploymentRequest
+	(*ListDeploymentsRequest)(nil),                  // 10: google.cloud.gsuiteaddons.v1.ListDeploymentsRequest
+	(*ListDeploymentsResponse)(nil),                 // 11: google.cloud.gsuiteaddons.v1.ListDeploymentsResponse
+	(*DeleteDeploymentRequest)(nil),                 // 12: google.cloud.gsuiteaddons.v1.DeleteDeploymentRequest
+	(*InstallDeploymentRequest)(nil),                // 13: google.cloud.gsuiteaddons.v1.InstallDeploymentRequest
+	(*UninstallDeploymentRequest)(nil),              // 14: google.cloud.gsuiteaddons.v1.UninstallDeploymentRequest
+	(*GetInstallStatusRequest)(nil),                 // 15: google.cloud.gsuiteaddons.v1.GetInstallStatusRequest
+	(*InstallStatus)(nil),                           // 16: google.cloud.gsuiteaddons.v1.InstallStatus
+	(*Deployment)(nil),                              // 17: google.cloud.gsuiteaddons.v1.Deployment
+	(*AddOns)(nil),                                  // 18: google.cloud.gsuiteaddons.v1.AddOns
+	(*GetChatAppConfigRequest)(nil),                 // 19: google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest
+	(*UpdateChatAppConfigRequest)(nil),              // 20: google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest
+	(*ChatAppConfig)(nil),                           // 21: google.cloud.gsuiteaddons.v1.ChatAppConfig
+	(*InteractiveFeatureConfig)(nil),                // 22: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig
+	(*ConnectionConfig)(nil),                        // 23: google.cloud.gsuiteaddons.v1.ConnectionConfig
+	(*HttpEndpointConfig)(nil),                      // 24: google.cloud.gsuiteaddons.v1.HttpEndpointConfig
+	(*HttpPerEventEndpointConfig)(nil),              // 25: google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig
+	(*AppsScriptEndpointConfig)(nil),                // 26: google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig
+	(*AppsScriptPerEventEndpointConfig)(nil),        // 27: google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig
+	(*CloudPubSubEndpointConfig)(nil),               // 28: google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig
+	(*DialogflowEndpointConfig)(nil),                // 29: google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig
+	(*AppCommand)(nil),                              // 30: google.cloud.gsuiteaddons.v1.AppCommand
+	(*UrlPattern)(nil),                              // 31: google.cloud.gsuiteaddons.v1.UrlPattern
+	(*wrapperspb.BoolValue)(nil),                    // 32: google.protobuf.BoolValue
+	(*_type.CommonAddOnManifest)(nil),               // 33: google.apps.script.type.CommonAddOnManifest
+	(*gmail.GmailAddOnManifest)(nil),                // 34: google.apps.script.type.gmail.GmailAddOnManifest
+	(*drive.DriveAddOnManifest)(nil),                // 35: google.apps.script.type.drive.DriveAddOnManifest
+	(*calendar.CalendarAddOnManifest)(nil),          // 36: google.apps.script.type.calendar.CalendarAddOnManifest
+	(*docs.DocsAddOnManifest)(nil),                  // 37: google.apps.script.type.docs.DocsAddOnManifest
+	(*sheets.SheetsAddOnManifest)(nil),              // 38: google.apps.script.type.sheets.SheetsAddOnManifest
+	(*slides.SlidesAddOnManifest)(nil),              // 39: google.apps.script.type.slides.SlidesAddOnManifest
+	(*_type.HttpOptions)(nil),                       // 40: google.apps.script.type.HttpOptions
+	(*fieldmaskpb.FieldMask)(nil),                   // 41: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                           // 42: google.protobuf.Empty
 }
 var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_depIdxs = []int32{
-	12, // 0: google.cloud.gsuiteaddons.v1.CreateDeploymentRequest.deployment:type_name -> google.cloud.gsuiteaddons.v1.Deployment
-	12, // 1: google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest.deployment:type_name -> google.cloud.gsuiteaddons.v1.Deployment
-	12, // 2: google.cloud.gsuiteaddons.v1.ListDeploymentsResponse.deployments:type_name -> google.cloud.gsuiteaddons.v1.Deployment
-	14, // 3: google.cloud.gsuiteaddons.v1.InstallStatus.installed:type_name -> google.protobuf.BoolValue
-	13, // 4: google.cloud.gsuiteaddons.v1.Deployment.add_ons:type_name -> google.cloud.gsuiteaddons.v1.AddOns
-	15, // 5: google.cloud.gsuiteaddons.v1.AddOns.common:type_name -> google.apps.script.type.CommonAddOnManifest
-	16, // 6: google.cloud.gsuiteaddons.v1.AddOns.gmail:type_name -> google.apps.script.type.gmail.GmailAddOnManifest
-	17, // 7: google.cloud.gsuiteaddons.v1.AddOns.drive:type_name -> google.apps.script.type.drive.DriveAddOnManifest
-	18, // 8: google.cloud.gsuiteaddons.v1.AddOns.calendar:type_name -> google.apps.script.type.calendar.CalendarAddOnManifest
-	19, // 9: google.cloud.gsuiteaddons.v1.AddOns.docs:type_name -> google.apps.script.type.docs.DocsAddOnManifest
-	20, // 10: google.cloud.gsuiteaddons.v1.AddOns.sheets:type_name -> google.apps.script.type.sheets.SheetsAddOnManifest
-	21, // 11: google.cloud.gsuiteaddons.v1.AddOns.slides:type_name -> google.apps.script.type.slides.SlidesAddOnManifest
-	22, // 12: google.cloud.gsuiteaddons.v1.AddOns.http_options:type_name -> google.apps.script.type.HttpOptions
-	0,  // 13: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetAuthorization:input_type -> google.cloud.gsuiteaddons.v1.GetAuthorizationRequest
-	2,  // 14: google.cloud.gsuiteaddons.v1.GSuiteAddOns.CreateDeployment:input_type -> google.cloud.gsuiteaddons.v1.CreateDeploymentRequest
-	3,  // 15: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ReplaceDeployment:input_type -> google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest
-	4,  // 16: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetDeployment:input_type -> google.cloud.gsuiteaddons.v1.GetDeploymentRequest
-	5,  // 17: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ListDeployments:input_type -> google.cloud.gsuiteaddons.v1.ListDeploymentsRequest
-	7,  // 18: google.cloud.gsuiteaddons.v1.GSuiteAddOns.DeleteDeployment:input_type -> google.cloud.gsuiteaddons.v1.DeleteDeploymentRequest
-	8,  // 19: google.cloud.gsuiteaddons.v1.GSuiteAddOns.InstallDeployment:input_type -> google.cloud.gsuiteaddons.v1.InstallDeploymentRequest
-	9,  // 20: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UninstallDeployment:input_type -> google.cloud.gsuiteaddons.v1.UninstallDeploymentRequest
-	10, // 21: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetInstallStatus:input_type -> google.cloud.gsuiteaddons.v1.GetInstallStatusRequest
-	1,  // 22: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetAuthorization:output_type -> google.cloud.gsuiteaddons.v1.Authorization
-	12, // 23: google.cloud.gsuiteaddons.v1.GSuiteAddOns.CreateDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
-	12, // 24: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ReplaceDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
-	12, // 25: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
-	6,  // 26: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ListDeployments:output_type -> google.cloud.gsuiteaddons.v1.ListDeploymentsResponse
-	23, // 27: google.cloud.gsuiteaddons.v1.GSuiteAddOns.DeleteDeployment:output_type -> google.protobuf.Empty
-	23, // 28: google.cloud.gsuiteaddons.v1.GSuiteAddOns.InstallDeployment:output_type -> google.protobuf.Empty
-	23, // 29: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UninstallDeployment:output_type -> google.protobuf.Empty
-	11, // 30: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetInstallStatus:output_type -> google.cloud.gsuiteaddons.v1.InstallStatus
-	22, // [22:31] is the sub-list for method output_type
-	13, // [13:22] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	17, // 0: google.cloud.gsuiteaddons.v1.CreateDeploymentRequest.deployment:type_name -> google.cloud.gsuiteaddons.v1.Deployment
+	17, // 1: google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest.deployment:type_name -> google.cloud.gsuiteaddons.v1.Deployment
+	17, // 2: google.cloud.gsuiteaddons.v1.ListDeploymentsResponse.deployments:type_name -> google.cloud.gsuiteaddons.v1.Deployment
+	32, // 3: google.cloud.gsuiteaddons.v1.InstallStatus.installed:type_name -> google.protobuf.BoolValue
+	18, // 4: google.cloud.gsuiteaddons.v1.Deployment.add_ons:type_name -> google.cloud.gsuiteaddons.v1.AddOns
+	33, // 5: google.cloud.gsuiteaddons.v1.AddOns.common:type_name -> google.apps.script.type.CommonAddOnManifest
+	34, // 6: google.cloud.gsuiteaddons.v1.AddOns.gmail:type_name -> google.apps.script.type.gmail.GmailAddOnManifest
+	35, // 7: google.cloud.gsuiteaddons.v1.AddOns.drive:type_name -> google.apps.script.type.drive.DriveAddOnManifest
+	36, // 8: google.cloud.gsuiteaddons.v1.AddOns.calendar:type_name -> google.apps.script.type.calendar.CalendarAddOnManifest
+	37, // 9: google.cloud.gsuiteaddons.v1.AddOns.docs:type_name -> google.apps.script.type.docs.DocsAddOnManifest
+	38, // 10: google.cloud.gsuiteaddons.v1.AddOns.sheets:type_name -> google.apps.script.type.sheets.SheetsAddOnManifest
+	39, // 11: google.cloud.gsuiteaddons.v1.AddOns.slides:type_name -> google.apps.script.type.slides.SlidesAddOnManifest
+	40, // 12: google.cloud.gsuiteaddons.v1.AddOns.http_options:type_name -> google.apps.script.type.HttpOptions
+	0,  // 13: google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.view:type_name -> google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView
+	21, // 14: google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest.chat_app_config:type_name -> google.cloud.gsuiteaddons.v1.ChatAppConfig
+	41, // 15: google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	1,  // 16: google.cloud.gsuiteaddons.v1.ChatAppConfig.state:type_name -> google.cloud.gsuiteaddons.v1.ChatAppConfig.AppState
+	22, // 17: google.cloud.gsuiteaddons.v1.ChatAppConfig.interactive_feature_config:type_name -> google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig
+	2,  // 18: google.cloud.gsuiteaddons.v1.ChatAppConfig.markup_syntax:type_name -> google.cloud.gsuiteaddons.v1.ChatAppConfig.MarkupSyntax
+	23, // 19: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.connection_config:type_name -> google.cloud.gsuiteaddons.v1.ConnectionConfig
+	30, // 20: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.app_commands:type_name -> google.cloud.gsuiteaddons.v1.AppCommand
+	31, // 21: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.url_patterns:type_name -> google.cloud.gsuiteaddons.v1.UrlPattern
+	24, // 22: google.cloud.gsuiteaddons.v1.ConnectionConfig.http_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.HttpEndpointConfig
+	26, // 23: google.cloud.gsuiteaddons.v1.ConnectionConfig.apps_script_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig
+	28, // 24: google.cloud.gsuiteaddons.v1.ConnectionConfig.cloud_pub_sub_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig
+	29, // 25: google.cloud.gsuiteaddons.v1.ConnectionConfig.dialogflow_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig
+	25, // 26: google.cloud.gsuiteaddons.v1.HttpEndpointConfig.per_event_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig
+	27, // 27: google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig.per_event_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig
+	3,  // 28: google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.dialogflow_edition:type_name -> google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEdition
+	4,  // 29: google.cloud.gsuiteaddons.v1.AppCommand.command_type:type_name -> google.cloud.gsuiteaddons.v1.AppCommand.CommandType
+	5,  // 30: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetAuthorization:input_type -> google.cloud.gsuiteaddons.v1.GetAuthorizationRequest
+	7,  // 31: google.cloud.gsuiteaddons.v1.GSuiteAddOns.CreateDeployment:input_type -> google.cloud.gsuiteaddons.v1.CreateDeploymentRequest
+	8,  // 32: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ReplaceDeployment:input_type -> google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest
+	9,  // 33: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetDeployment:input_type -> google.cloud.gsuiteaddons.v1.GetDeploymentRequest
+	10, // 34: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ListDeployments:input_type -> google.cloud.gsuiteaddons.v1.ListDeploymentsRequest
+	12, // 35: google.cloud.gsuiteaddons.v1.GSuiteAddOns.DeleteDeployment:input_type -> google.cloud.gsuiteaddons.v1.DeleteDeploymentRequest
+	13, // 36: google.cloud.gsuiteaddons.v1.GSuiteAddOns.InstallDeployment:input_type -> google.cloud.gsuiteaddons.v1.InstallDeploymentRequest
+	14, // 37: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UninstallDeployment:input_type -> google.cloud.gsuiteaddons.v1.UninstallDeploymentRequest
+	15, // 38: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetInstallStatus:input_type -> google.cloud.gsuiteaddons.v1.GetInstallStatusRequest
+	19, // 39: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetChatAppConfig:input_type -> google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest
+	20, // 40: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UpdateChatAppConfig:input_type -> google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest
+	6,  // 41: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetAuthorization:output_type -> google.cloud.gsuiteaddons.v1.Authorization
+	17, // 42: google.cloud.gsuiteaddons.v1.GSuiteAddOns.CreateDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
+	17, // 43: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ReplaceDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
+	17, // 44: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
+	11, // 45: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ListDeployments:output_type -> google.cloud.gsuiteaddons.v1.ListDeploymentsResponse
+	42, // 46: google.cloud.gsuiteaddons.v1.GSuiteAddOns.DeleteDeployment:output_type -> google.protobuf.Empty
+	42, // 47: google.cloud.gsuiteaddons.v1.GSuiteAddOns.InstallDeployment:output_type -> google.protobuf.Empty
+	42, // 48: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UninstallDeployment:output_type -> google.protobuf.Empty
+	16, // 49: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetInstallStatus:output_type -> google.cloud.gsuiteaddons.v1.InstallStatus
+	21, // 50: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetChatAppConfig:output_type -> google.cloud.gsuiteaddons.v1.ChatAppConfig
+	21, // 51: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UpdateChatAppConfig:output_type -> google.cloud.gsuiteaddons.v1.ChatAppConfig
+	41, // [41:52] is the sub-list for method output_type
+	30, // [30:41] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_init() }
@@ -1065,18 +2523,33 @@ func file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_init() {
 	if File_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto != nil {
 		return
 	}
+	file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[16].OneofWrappers = []any{}
+	file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[17].OneofWrappers = []any{}
+	file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[18].OneofWrappers = []any{
+		(*ConnectionConfig_HttpEndpointConfig)(nil),
+		(*ConnectionConfig_AppsScriptEndpointConfig)(nil),
+		(*ConnectionConfig_CloudPubSubEndpointConfig)(nil),
+		(*ConnectionConfig_DialogflowEndpointConfig)(nil),
+	}
+	file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[19].OneofWrappers = []any{
+		(*HttpEndpointConfig_CommonUrl)(nil),
+		(*HttpEndpointConfig_PerEventEndpointConfig)(nil),
+	}
+	file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[22].OneofWrappers = []any{}
+	file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[24].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc), len(file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   14,
+			NumEnums:      5,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_goTypes,
 		DependencyIndexes: file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_depIdxs,
+		EnumInfos:         file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes,
 		MessageInfos:      file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes,
 	}.Build()
 	File_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto = out.File

@@ -152,7 +152,7 @@ type internalImagesClient interface {
 //
 // The Images API.
 //
-// This client uses Images version 2026-09-01.
+// This client uses Images version 2026-11-01.
 type ImagesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalImagesClient
@@ -409,7 +409,7 @@ func (c *imagesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

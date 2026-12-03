@@ -15,6 +15,11 @@
                 "CancelOperation"
               ]
             },
+            "ConfigureAndDeployServer": {
+              "methods": [
+                "ConfigureAndDeployServer"
+              ]
+            },
             "CreateApi": {
               "methods": [
                 "CreateApi"
@@ -88,6 +93,11 @@
             "DeleteVersion": {
               "methods": [
                 "DeleteVersion"
+              ]
+            },
+            "FetchAdditionalSpecContent": {
+              "methods": [
+                "FetchAdditionalSpecContent"
               ]
             },
             "GetApi": {
@@ -190,6 +200,11 @@
                 "ListVersions"
               ]
             },
+            "RetrieveApiViews": {
+              "methods": [
+                "RetrieveApiViews"
+              ]
+            },
             "SearchResources": {
               "methods": [
                 "SearchResources"
@@ -228,6 +243,60 @@
             "UpdateVersion": {
               "methods": [
                 "UpdateVersion"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ApiHubAddon": {
+      "clients": {
+        "rest": {
+          "libraryClient": "ApiHubAddonClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "GetAddon": {
+              "methods": [
+                "GetAddon"
+              ]
+            },
+            "GetLocation": {
+              "methods": [
+                "GetLocation"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListAddons": {
+              "methods": [
+                "ListAddons"
+              ]
+            },
+            "ListLocations": {
+              "methods": [
+                "ListLocations"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "ManageAddonConfig": {
+              "methods": [
+                "ManageAddonConfig"
               ]
             }
           }
@@ -565,6 +634,11 @@
                 "ListPlugins"
               ]
             },
+            "ManagePluginInstanceSourceData": {
+              "methods": [
+                "ManagePluginInstanceSourceData"
+              ]
+            },
             "UpdatePluginInstance": {
               "methods": [
                 "UpdatePluginInstance"
@@ -740,6 +814,11 @@
             "LookupApiHubInstance": {
               "methods": [
                 "LookupApiHubInstance"
+              ]
+            },
+            "UpdateApiHubInstance": {
+              "methods": [
+                "UpdateApiHubInstance"
               ]
             }
           }

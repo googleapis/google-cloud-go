@@ -1629,11 +1629,9 @@ func (x *Cluster_EncryptionConfig) GetKmsKeyName() string {
 
 // Configuration of a memory layer.
 type MemoryLayer_MemoryConfig struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Output only. Reporting the current size of the memory layer in GiB.
-	StorageSizeGib int32 `protobuf:"varint,2,opt,name=storage_size_gib,json=storageSizeGib,proto3" json:"storage_size_gib,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MemoryLayer_MemoryConfig) Reset() {
@@ -1664,13 +1662,6 @@ func (x *MemoryLayer_MemoryConfig) ProtoReflect() protoreflect.Message {
 // Deprecated: Use MemoryLayer_MemoryConfig.ProtoReflect.Descriptor instead.
 func (*MemoryLayer_MemoryConfig) Descriptor() ([]byte, []int) {
 	return file_google_bigtable_admin_v2_instance_proto_rawDescGZIP(), []int{4, 0}
-}
-
-func (x *MemoryLayer_MemoryConfig) GetStorageSizeGib() int32 {
-	if x != nil {
-		return x.StorageSizeGib
-	}
-	return 0
 }
 
 // Read/write requests are routed to the nearest cluster in the instance, and
@@ -2096,14 +2087,13 @@ const file_google_bigtable_admin_v2_instance_proto_rawDesc = "" +
 	"\x16NODE_SCALING_FACTOR_1X\x10\x01\x12\x1a\n" +
 	"\x16NODE_SCALING_FACTOR_2X\x10\x02:x\xeaAu\n" +
 	"$bigtableadmin.googleapis.com/Cluster\x12:projects/{project}/instances/{instance}/clusters/{cluster}*\bclusters2\aclusterB\b\n" +
-	"\x06config\"\x8a\x04\n" +
+	"\x06config\"\xda\x03\n" +
 	"\vMemoryLayer\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12W\n" +
 	"\rmemory_config\x18\x02 \x01(\v22.google.bigtable.admin.v2.MemoryLayer.MemoryConfigR\fmemoryConfig\x12\x18\n" +
 	"\x04etag\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12G\n" +
-	"\x05state\x18\x04 \x01(\x0e2+.google.bigtable.admin.v2.MemoryLayer.StateB\x04\xe2A\x01\x03R\x05state\x1a>\n" +
-	"\fMemoryConfig\x12.\n" +
-	"\x10storage_size_gib\x18\x02 \x01(\x05B\x04\xe2A\x01\x03R\x0estorageSizeGib\"Q\n" +
+	"\x05state\x18\x04 \x01(\x0e2+.google.bigtable.admin.v2.MemoryLayer.StateB\x04\xe2A\x01\x03R\x05state\x1a\x0e\n" +
+	"\fMemoryConfig\"Q\n" +
 	"\x05State\x12\x13\n" +
 	"\x0fSTATE_NOT_KNOWN\x10\x00\x12\t\n" +
 	"\x05READY\x10\x01\x12\f\n" +

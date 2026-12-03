@@ -205,7 +205,7 @@ type internalRegionNetworkFirewallPoliciesClient interface {
 //
 // The RegionNetworkFirewallPolicies API.
 //
-// This client uses RegionNetworkFirewallPolicies version 2026-09-01.
+// This client uses RegionNetworkFirewallPolicies version 2026-11-01.
 type RegionNetworkFirewallPoliciesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalRegionNetworkFirewallPoliciesClient
@@ -505,7 +505,7 @@ func (c *regionNetworkFirewallPoliciesRESTClient) setGoogleClientInfo(keyval ...
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

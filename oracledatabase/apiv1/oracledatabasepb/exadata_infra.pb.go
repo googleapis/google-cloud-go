@@ -228,16 +228,16 @@ type CloudExadataInfrastructure struct {
 	// format:
 	// projects/{project}/locations/{region}/cloudExadataInfrastructures/{cloud_exadata_infrastructure}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. User friendly name for this resource.
+	// Optional. Immutable. User friendly name for this resource.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// Optional. The GCP Oracle zone where Oracle Exadata Infrastructure is
-	// hosted. Example: us-east4-b-r2. If not specified, the system will pick a
-	// zone based on availability.
+	// Optional. Immutable. The GCP Oracle zone where Oracle Exadata
+	// Infrastructure is hosted. Example: us-east4-b-r2. If not specified, the
+	// system will pick a zone based on availability.
 	GcpOracleZone string `protobuf:"bytes,8,opt,name=gcp_oracle_zone,json=gcpOracleZone,proto3" json:"gcp_oracle_zone,omitempty"`
 	// Output only. Entitlement ID of the private offer against which this
 	// infrastructure resource is provisioned.
 	EntitlementId string `protobuf:"bytes,4,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
-	// Optional. Various properties of the infra.
+	// Optional. Immutable. Various properties of the infra.
 	Properties *CloudExadataInfrastructureProperties `protobuf:"bytes,5,opt,name=properties,proto3" json:"properties,omitempty"`
 	// Optional. Labels or tags associated with the resource.
 	Labels map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -940,14 +940,14 @@ var File_google_cloud_oracledatabase_v1_exadata_infra_proto protoreflect.FileDes
 
 const file_google_cloud_oracledatabase_v1_exadata_infra_proto_rawDesc = "" +
 	"\n" +
-	"2google/cloud/oracledatabase/v1/exadata_infra.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x17google/type/month.proto\"\xe8\x05\n" +
+	"2google/cloud/oracledatabase/v1/exadata_infra.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\x1a\x17google/type/month.proto\"\xeb\x05\n" +
 	"\x1aCloudExadataInfrastructure\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12,\n" +
-	"\x0fgcp_oracle_zone\x18\b \x01(\tB\x04\xe2A\x01\x01R\rgcpOracleZone\x12+\n" +
-	"\x0eentitlement_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12j\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12(\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x05\xe2A\x02\x01\x05R\vdisplayName\x12-\n" +
+	"\x0fgcp_oracle_zone\x18\b \x01(\tB\x05\xe2A\x02\x01\x05R\rgcpOracleZone\x12+\n" +
+	"\x0eentitlement_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12k\n" +
 	"\n" +
-	"properties\x18\x05 \x01(\v2D.google.cloud.oracledatabase.v1.CloudExadataInfrastructurePropertiesB\x04\xe2A\x01\x01R\n" +
+	"properties\x18\x05 \x01(\v2D.google.cloud.oracledatabase.v1.CloudExadataInfrastructurePropertiesB\x05\xe2A\x02\x01\x05R\n" +
 	"properties\x12d\n" +
 	"\x06labels\x18\x06 \x03(\v2F.google.cloud.oracledatabase.v1.CloudExadataInfrastructure.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12A\n" +
 	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +

@@ -154,6 +154,98 @@
           "fullName": "google.cloud.agentregistry.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.agentregistry.v1.Client.CreateSkill",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.CreateSkill",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "CreateSkill"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.CreateSkillRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateSkillOperation",
+        "shortName": "CreateSkill"
+      },
+      "description": "CreateSkill =========================================================================\n# Skills Collection APIs\n\nCreates a Skill resource container, optionally publishing the initial\nSkillRevision inline in a single, atomic CRUD roundtrip.",
+      "file": "Client/CreateSkill/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_CreateSkill_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry CreateSkill Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.CreateSkillRevision",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.CreateSkillRevision",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "CreateSkillRevision"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.CreateSkillRevisionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateSkillRevisionOperation",
+        "shortName": "CreateSkillRevision"
+      },
+      "description": "CreateSkillRevision creates a new immutable revision and triggers validation pipelines.",
+      "file": "Client/CreateSkillRevision/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_CreateSkillRevision_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry CreateSkillRevision Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.agentregistry.v1.Client.DeleteBinding",
         "method": {
           "fullName": "google.cloud.agentregistry.v1.AgentRegistry.DeleteBinding",
@@ -291,6 +383,98 @@
           "fullName": "google.cloud.agentregistry.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.agentregistry.v1.Client.DeleteSkill",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.DeleteSkill",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "DeleteSkill"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.DeleteSkillRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DeleteSkillOperation",
+        "shortName": "DeleteSkill"
+      },
+      "description": "DeleteSkill deletes a Skill container along with all its revisions.",
+      "file": "Client/DeleteSkill/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_DeleteSkill_sync",
+      "segments": [
+        {
+          "end": 58,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry DeleteSkill Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.DeleteSkillRevision",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.DeleteSkillRevision",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "DeleteSkillRevision"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.DeleteSkillRevisionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DeleteSkillRevisionOperation",
+        "shortName": "DeleteSkillRevision"
+      },
+      "description": "DeleteSkillRevision deletes a specific revision (restricted to admins to purge accidentally\ncommitted secrets).",
+      "file": "Client/DeleteSkillRevision/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_DeleteSkillRevision_sync",
+      "segments": [
+        {
+          "end": 58,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry DeleteSkillRevision Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.agentregistry.v1.Client.FetchAvailableBindings",
         "method": {
           "fullName": "google.cloud.agentregistry.v1.AgentRegistry.FetchAvailableBindings",
@@ -383,6 +567,190 @@
           "fullName": "google.cloud.agentregistry.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetAiApplication",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetAiApplication",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetAiApplication"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetAiApplicationRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.AiApplication",
+        "shortName": "GetAiApplication"
+      },
+      "description": "GetAiApplication gets details of a single AI Application.",
+      "file": "Client/GetAiApplication/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetAiApplication_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetAiApplication Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetAiApplicationAgent",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationAgent",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetAiApplicationAgent"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetAiApplicationAgentRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.Agent",
+        "shortName": "GetAiApplicationAgent"
+      },
+      "description": "GetAiApplicationAgent gets details of a single Agent under an AI Application.",
+      "file": "Client/GetAiApplicationAgent/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetAiApplicationAgent_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetAiApplicationAgent Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetAiApplicationEndpoint",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationEndpoint",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetAiApplicationEndpoint"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetAiApplicationEndpointRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.Endpoint",
+        "shortName": "GetAiApplicationEndpoint"
+      },
+      "description": "GetAiApplicationEndpoint gets details of a single Endpoint under an AI Application.",
+      "file": "Client/GetAiApplicationEndpoint/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetAiApplicationEndpoint_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetAiApplicationEndpoint Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetAiApplicationMcpServer",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationMcpServer",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetAiApplicationMcpServer"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetAiApplicationMcpServerRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.McpServer",
+        "shortName": "GetAiApplicationMcpServer"
+      },
+      "description": "GetAiApplicationMcpServer gets details of a single McpServer under an AI Application.",
+      "file": "Client/GetAiApplicationMcpServer/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetAiApplicationMcpServer_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetAiApplicationMcpServer Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.agentregistry.v1.Client.GetBinding",
         "method": {
           "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetBinding",
@@ -468,6 +836,52 @@
         }
       ],
       "title": "agentregistry GetEndpoint Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetFinding",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetFinding",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetFinding"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetFindingRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.Finding",
+        "shortName": "GetFinding"
+      },
+      "description": "GetFinding gets details of a single Finding.",
+      "file": "Client/GetFinding/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetFinding_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetFinding Sample"
     },
     {
       "clientMethod": {
@@ -613,6 +1027,52 @@
           "fullName": "google.cloud.agentregistry.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetPublisher",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetPublisher",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetPublisher"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetPublisherRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.Publisher",
+        "shortName": "GetPublisher"
+      },
+      "description": "GetPublisher fetches details of a specific Publisher.",
+      "file": "Client/GetPublisher/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetPublisher_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetPublisher Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.agentregistry.v1.Client.GetService",
         "method": {
           "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetService",
@@ -659,6 +1119,144 @@
           "fullName": "google.cloud.agentregistry.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetSkill",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetSkill",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetSkill"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetSkillRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.Skill",
+        "shortName": "GetSkill"
+      },
+      "description": "GetSkill fetches the active configuration and metadata of a Skill.",
+      "file": "Client/GetSkill/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetSkill_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetSkill Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetSkillEncryptionSpec",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetSkillEncryptionSpec",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetSkillEncryptionSpec"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetSkillEncryptionSpecRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.SkillEncryptionSpec",
+        "shortName": "GetSkillEncryptionSpec"
+      },
+      "description": "GetSkillEncryptionSpec =========================================================================\n# Skill Encryption Spec Service Methods\n\nGets the customer-managed encryption key (CMEK) configuration for Skills in\na specific project and location.",
+      "file": "Client/GetSkillEncryptionSpec/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetSkillEncryptionSpec_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetSkillEncryptionSpec Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.GetSkillRevision",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.GetSkillRevision",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "GetSkillRevision"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.GetSkillRevisionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.SkillRevision",
+        "shortName": "GetSkillRevision"
+      },
+      "description": "GetSkillRevision gets details of a single immutable Revision.",
+      "file": "Client/GetSkillRevision/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_GetSkillRevision_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry GetSkillRevision Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.agentregistry.v1.Client.ListAgents",
         "method": {
           "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListAgents",
@@ -698,6 +1296,190 @@
         }
       ],
       "title": "agentregistry ListAgents Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.ListAiApplicationAgents",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationAgents",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "ListAiApplicationAgents"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.ListAiApplicationAgentsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "AgentIterator",
+        "shortName": "ListAiApplicationAgents"
+      },
+      "description": "ListAiApplicationAgents lists Agents under an AI Application.",
+      "file": "Client/ListAiApplicationAgents/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_ListAiApplicationAgents_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry ListAiApplicationAgents Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.ListAiApplicationEndpoints",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationEndpoints",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "ListAiApplicationEndpoints"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.ListAiApplicationEndpointsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "EndpointIterator",
+        "shortName": "ListAiApplicationEndpoints"
+      },
+      "description": "ListAiApplicationEndpoints lists Endpoints under an AI Application.",
+      "file": "Client/ListAiApplicationEndpoints/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_ListAiApplicationEndpoints_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry ListAiApplicationEndpoints Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.ListAiApplicationMcpServers",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationMcpServers",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "ListAiApplicationMcpServers"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.ListAiApplicationMcpServersRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "McpServerIterator",
+        "shortName": "ListAiApplicationMcpServers"
+      },
+      "description": "ListAiApplicationMcpServers lists McpServers under an AI Application.",
+      "file": "Client/ListAiApplicationMcpServers/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_ListAiApplicationMcpServers_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry ListAiApplicationMcpServers Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.ListAiApplications",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListAiApplications",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "ListAiApplications"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.ListAiApplicationsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "AiApplicationIterator",
+        "shortName": "ListAiApplications"
+      },
+      "description": "ListAiApplications lists AI Applications in a given project and location.",
+      "file": "Client/ListAiApplications/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_ListAiApplications_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry ListAiApplications Sample"
     },
     {
       "clientMethod": {
@@ -790,6 +1572,52 @@
         }
       ],
       "title": "agentregistry ListEndpoints Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.ListFindings",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListFindings",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "ListFindings"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.ListFindingsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "FindingIterator",
+        "shortName": "ListFindings"
+      },
+      "description": "ListFindings lists Findings in a given project and location.",
+      "file": "Client/ListFindings/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_ListFindings_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry ListFindings Sample"
     },
     {
       "clientMethod": {
@@ -935,6 +1763,52 @@
           "fullName": "google.cloud.agentregistry.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.agentregistry.v1.Client.ListPublishers",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListPublishers",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "ListPublishers"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.ListPublishersRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "PublisherIterator",
+        "shortName": "ListPublishers"
+      },
+      "description": "ListPublishers lists all Publishers in a location.",
+      "file": "Client/ListPublishers/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_ListPublishers_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry ListPublishers Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.agentregistry.v1.Client.ListServices",
         "method": {
           "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListServices",
@@ -974,6 +1848,98 @@
         }
       ],
       "title": "agentregistry ListServices Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.ListSkillRevisions",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListSkillRevisions",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "ListSkillRevisions"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.ListSkillRevisionsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "SkillRevisionIterator",
+        "shortName": "ListSkillRevisions"
+      },
+      "description": "ListSkillRevisions lists all revisions belonging to a parent Skill.",
+      "file": "Client/ListSkillRevisions/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_ListSkillRevisions_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry ListSkillRevisions Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.ListSkills",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.ListSkills",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "ListSkills"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.ListSkillsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "SkillIterator",
+        "shortName": "ListSkills"
+      },
+      "description": "ListSkills lists logical Skills available in a project.",
+      "file": "Client/ListSkills/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_ListSkills_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry ListSkills Sample"
     },
     {
       "clientMethod": {
@@ -1073,6 +2039,52 @@
           "fullName": "google.cloud.agentregistry.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.agentregistry.v1.Client.SearchSkills",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.SearchSkills",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "SearchSkills"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.SearchSkillsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "SkillIterator",
+        "shortName": "SearchSkills"
+      },
+      "description": "SearchSkills custom deep-search method to filter by frontmatter or query SKILL.md text\nblobs.",
+      "file": "Client/SearchSkills/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_SearchSkills_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry SearchSkills Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.agentregistry.v1.Client.UpdateBinding",
         "method": {
           "fullName": "google.cloud.agentregistry.v1.AgentRegistry.UpdateBinding",
@@ -1158,6 +2170,98 @@
         }
       ],
       "title": "agentregistry UpdateService Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.UpdateSkill",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.UpdateSkill",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "UpdateSkill"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.UpdateSkillRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateSkillOperation",
+        "shortName": "UpdateSkill"
+      },
+      "description": "UpdateSkill updates Skill metadata or overrides active pointers/state using REST\nstandard PATCH.",
+      "file": "Client/UpdateSkill/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_UpdateSkill_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry UpdateSkill Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistry.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistry.v1.Client.UpdateSkillEncryptionSpec",
+        "method": {
+          "fullName": "google.cloud.agentregistry.v1.AgentRegistry.UpdateSkillEncryptionSpec",
+          "service": {
+            "fullName": "google.cloud.agentregistry.v1.AgentRegistry",
+            "shortName": "AgentRegistry"
+          },
+          "shortName": "UpdateSkillEncryptionSpec"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistrypb.UpdateSkillEncryptionSpecRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateSkillEncryptionSpecOperation",
+        "shortName": "UpdateSkillEncryptionSpec"
+      },
+      "description": "UpdateSkillEncryptionSpec updates the customer-managed encryption key (CMEK) configuration for Skills\nin a specific project and location.\n\nThis method is only allowed when no Skills exist in the target project and\nlocation. If any Skill already exists in the location, the request fails\nwith `FAILED_PRECONDITION`.",
+      "file": "Client/UpdateSkillEncryptionSpec/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistry_v1_generated_AgentRegistry_UpdateSkillEncryptionSpec_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistry UpdateSkillEncryptionSpec Sample"
     }
   ]
 }
