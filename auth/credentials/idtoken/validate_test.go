@@ -375,6 +375,8 @@ func TestValidateES256Length(t *testing.T) {
 
 func TestParsePayload(t *testing.T) {
 	idToken, _ := createRS256JWT(t)
+	enc := base64.RawURLEncoding.EncodeToString
+	header, claims := commonToken(t, jwt.HeaderAlgRSA256)
 	tests := []struct {
 		name                string
 		token               string
@@ -387,6 +389,14 @@ func TestParsePayload(t *testing.T) {
 	}, {
 		name:    "unparseable token",
 		token:   "aaa.bbb.ccc",
+		wantErr: true,
+	}, {
+		name:    "null payload",
+		token:   header + "." + enc([]byte("null")) + "." + enc([]byte("sig")),
+		wantErr: true,
+	}, {
+		name:    "null header",
+		token:   enc([]byte("null")) + "." + claims + "." + enc([]byte("sig")),
 		wantErr: true,
 	}}
 
@@ -401,6 +411,35 @@ func TestParsePayload(t *testing.T) {
 				if payload == nil || payload.Audience != tt.wantPayloadAudience {
 					t.Errorf("ParsePayload(%q) got payload %+v, want payload with audience = %q", tt.token, payload, tt.wantPayloadAudience)
 				}
+			}
+		})
+	}
+}
+
+func TestValidate_NullSegments(t *testing.T) {
+	enc := base64.RawURLEncoding.EncodeToString
+	header, claims := commonToken(t, jwt.HeaderAlgRSA256)
+	v, err := NewValidator(&ValidatorOptions{})
+	if err != nil {
+		t.Fatalf("NewValidator() = %v", err)
+	}
+	tests := []struct {
+		name  string
+		token string
+	}{
+		{
+			name:  "null payload",
+			token: header + "." + enc([]byte("null")) + "." + enc([]byte("sig")),
+		},
+		{
+			name:  "null header",
+			token: enc([]byte("null")) + "." + claims + "." + enc([]byte("sig")),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := v.Validate(context.Background(), tt.token, testAudience); err == nil {
+				t.Fatalf("Validate(%q) = nil error, want error", tt.token)
 			}
 		})
 	}
