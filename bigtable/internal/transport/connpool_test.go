@@ -15,11 +15,15 @@
 package internal
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/url"
+	"os"
+	"os/exec"
 	"reflect"
 	"sort"
 	"strings"
@@ -1682,6 +1686,40 @@ func TestAddConnections(t *testing.T) {
 			}
 
 		})
+	}
+}
+
+func TestAddConnectionsDebugLog(t *testing.T) {
+	if os.Getenv("CBT_ENABLE_DEBUG") != "true" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestAddConnectionsDebugLog$")
+		cmd.Env = append(os.Environ(), "CBT_ENABLE_DEBUG=true")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("subprocess failed: %v\n%s", err, out)
+		}
+		return
+	}
+
+	ctx := context.Background()
+	fake := &fakeService{}
+	addr := setupTestServer(t, fake)
+	dialFunc := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
+
+	pool, err := NewBigtableChannelPool(ctx, 2, btopt.RoundRobin, dialFunc, time.Now(), poolOpts()...)
+	if err != nil {
+		t.Fatalf("NewBigtableChannelPool: %v", err)
+	}
+	defer pool.Close()
+
+	var buf bytes.Buffer
+	pool.logger = log.New(&buf, "", 0)
+
+	if !pool.addConnections(3, 10) {
+		t.Fatal("addConnections(3, 10) = false, want true")
+	}
+	got := buf.String()
+	want := "Added 3 connections, new size: 5"
+	if !strings.Contains(got, want) {
+		t.Errorf("debug log = %q, want substring %q", got, want)
 	}
 }
 
