@@ -17,6 +17,7 @@ package transport
 import (
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -934,7 +935,11 @@ func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
 	}
 
 	oldHTTPGet := httpGetMetadataMTLSConfig
-	t.Cleanup(func() { httpGetMetadataMTLSConfig = oldHTTPGet })
+	oldMTLSConfig := mtlsConfiguration
+	t.Cleanup(func() {
+		httpGetMetadataMTLSConfig = oldHTTPGet
+		mtlsConfiguration = oldMTLSConfig
+	})
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -950,10 +955,10 @@ func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
 
 			grpcCreds, err := GetGRPCTransportCredsAndEndpoint(tc.opts)
 			if tc.wantErr != nil {
-				if err != tc.wantErr {
+				if !errors.Is(err, tc.wantErr) {
 					t.Fatalf("GetGRPCTransportCredsAndEndpoint() err = %v, want %v", err, tc.wantErr)
 				}
-				if _, _, httpErr := GetHTTPTransportConfig(tc.opts); httpErr != tc.wantErr {
+				if _, _, httpErr := GetHTTPTransportConfig(tc.opts); !errors.Is(httpErr, tc.wantErr) {
 					t.Fatalf("GetHTTPTransportConfig() err = %v, want %v", httpErr, tc.wantErr)
 				}
 				return
