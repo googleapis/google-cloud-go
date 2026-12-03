@@ -962,7 +962,7 @@ func TestStorageURIAttribute(t *testing.T) {
 // attrs and whether it is present.
 func retryAttemptNumber(attrs []attribute.KeyValue) (int64, bool) {
 	for _, a := range attrs {
-		if a.Key == "gcp.client.retry.attempt_number" {
+		if a.Key == retryAttemptNumberAttr {
 			return a.Value.AsInt64(), true
 		}
 	}
@@ -3401,16 +3401,18 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 			t.Fatalf("ObjectIterator.Next = %v, want iterator.Done", err)
 		}
 	}
-	resumableWrite := func(t *testing.T, c *Client) {
-		t.Helper()
-		w := c.Bucket(bucket).Object("object").NewWriter(t.Context())
-		w.ChunkSize = chunk
-		w.DisableAutoChecksum = true
-		if _, err := w.Write(make([]byte, 2*chunk)); err != nil {
-			t.Fatalf("Write: %v", err)
-		}
-		if err := w.Close(); err != nil {
-			t.Fatalf("Close: %v", err)
+	writeObj := func(chunkSize, size int) func(*testing.T, *Client) {
+		return func(t *testing.T, c *Client) {
+			t.Helper()
+			w := c.Bucket(bucket).Object("object").NewWriter(t.Context())
+			w.ChunkSize = chunkSize
+			w.DisableAutoChecksum = true
+			if _, err := w.Write(make([]byte, size)); err != nil {
+				t.Fatalf("Write: %v", err)
+			}
+			if err := w.Close(); err != nil {
+				t.Fatalf("Close: %v", err)
+			}
 		}
 	}
 
@@ -3459,12 +3461,20 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 			wantAttempts: []attemptSpanAttrs{attempt(1), attempt(2)},
 		},
 		{
-			// Non-idempotent session request stays unnumbered; chunks are numbered and retried.
+			// Non-idempotent oneshot upload omits gccl-attempt-count and falls back to 1.
+			name:         "http_oneshot_write",
+			client:       httpClient(true, writtenObject(100)),
+			run:          writeObj(0, 100),
+			storageSpan:  "Object.Writer",
+			wantAttempts: []attemptSpanAttrs{attempt(1)},
+		},
+		{
+			// Non-idempotent session request falls back to 1; chunks read gccl-attempt-count.
 			name:         "http_resumable_write_chunk_retried",
 			client:       httpClient(true, session(), err503(), incomplete(), writtenObject(2*chunk)),
-			run:          resumableWrite,
+			run:          writeObj(chunk, 2*chunk),
 			storageSpan:  "Object.Writer",
-			wantAttempts: []attemptSpanAttrs{dest, attempt(1), attempt(1), attempt(2)},
+			wantAttempts: []attemptSpanAttrs{attempt(1), attempt(1), attempt(1), attempt(2)},
 		},
 		{
 			name:              "http_dev_tracing_disabled",
@@ -3531,7 +3541,10 @@ func TestAttemptCountFromHeader(t *testing.T) {
 		{name: "token_mid_field", values: []string{"x-gccl-attempt-count/4"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			h := http.Header{"X-Goog-Api-Client": tc.values}
+			h := http.Header{}
+			for _, v := range tc.values {
+				h.Add(xGoogHeaderKey, v)
+			}
 			if got := attemptCountFromHeader(h); got != tc.want {
 				t.Errorf("attemptCountFromHeader(%q) = %d, want %d", tc.values, got, tc.want)
 			}
@@ -3642,8 +3655,8 @@ func TestBucketObjectsColdCacheDestination(t *testing.T) {
 	}
 
 	// A subsequent 404 list call evicts the bucket from the cache.
-	if _, err := c.Bucket(bucket).Objects(ctx, nil).Next(); err == nil {
-		t.Fatal("ObjectIterator.Next = nil, want not-found error")
+	if _, err := c.Bucket(bucket).Objects(ctx, nil).Next(); !errors.Is(err, ErrBucketNotExist) {
+		t.Fatalf("ObjectIterator.Next = %v, want %v", err, ErrBucketNotExist)
 	}
 	if _, found := c.bucketMetadataCache.get(bucket); found {
 		t.Error("bucket remains in cache after a not-found list; want it evicted")

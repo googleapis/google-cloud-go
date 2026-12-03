@@ -918,8 +918,9 @@ func httpAttemptSpan(ctx context.Context, resp *http.Response) (trace.Span, bool
 	return span, true
 }
 
-// recordHTTPAttemptAttributes tags resp's otelhttp span with destination and attempt
-// attributes (using gccl-attempt-count for uploads; nil-resp failures stay untagged).
+// recordHTTPAttemptAttributes tags resp's otelhttp span with destination and
+// attempt attributes (using gccl-attempt-count or 1 for uploads; nil-resp
+// failures stay untagged).
 func recordHTTPAttemptAttributes(ctx context.Context, req *http.Request, resp *http.Response) {
 	span, ok := httpAttemptSpan(ctx, resp)
 	if !ok {
@@ -930,6 +931,9 @@ func recordHTTPAttemptAttributes(ctx context.Context, req *http.Request, resp *h
 		number = attempt.number
 	} else {
 		number = attemptCountFromHeader(req.Header)
+		if number == 0 && ctx.Value(writerBytesKey) != nil {
+			number = 1
+		}
 	}
 	setAttemptSpanAttributes(ctx, span, number)
 }
@@ -938,7 +942,7 @@ const attemptCountTokenPrefix = "gccl-attempt-count/"
 
 // attemptCountFromHeader parses a positive gccl-attempt-count/<n> token from h, or returns 0.
 func attemptCountFromHeader(h http.Header) int {
-	for _, v := range h.Values("X-Goog-Api-Client") {
+	for _, v := range h.Values(xGoogHeaderKey) {
 		for tok := range strings.FieldsSeq(v) {
 			s, ok := strings.CutPrefix(tok, attemptCountTokenPrefix)
 			if !ok {
