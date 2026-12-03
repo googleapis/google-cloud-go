@@ -419,10 +419,17 @@ func stampAttempt(ctx context.Context, result btransport.InvokeResult) {
 	// don't contribute to server_latencies. See CLIENT_SIDE_METRICS_SPEC.md
 	// #2 ("server_latencies" + connectivity interlock).
 	if result.PeerInfo != nil {
-		att.SetTransportType(btransport.TransportTypeName(result.PeerInfo.GetTransportType()))
+		tt := result.PeerInfo.GetTransportType()
+		if tt == btpb.PeerInfo_TRANSPORT_TYPE_UNKNOWN {
+			tt = btpb.PeerInfo_TRANSPORT_TYPE_SESSION_UNKNOWN
+		}
+		att.SetTransportType(btransport.TransportTypeName(tt))
 		att.SetTransportRegion(result.PeerInfo.GetApplicationFrontendRegion())
 		att.SetTransportZone(result.PeerInfo.GetApplicationFrontendZone())
 		att.SetTransportSubZone(result.PeerInfo.GetApplicationFrontendSubzone())
+		att.MarkPeerInfoPresent()
+	} else {
+		att.SetTransportType(btransport.TransportTypeName(btpb.PeerInfo_TRANSPORT_TYPE_SESSION_UNKNOWN))
 	}
 }
 
