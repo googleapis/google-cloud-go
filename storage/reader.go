@@ -417,12 +417,9 @@ type Reader struct {
 	object string
 
 	metricsState *metricsState
-	closeOnce    sync.Once // Guards recording metrics and ending the span in Close.
 }
 
 // Close closes the Reader. It must be called when done reading.
-// The Reader's metrics and trace span are recorded on the first call; if Close
-// is never called, the trace span is never ended.
 func (r *Reader) Close() error {
 	if !r.Attrs.Unfinalized && !r.Attrs.Decompressed {
 		if rem := atomic.LoadInt64(&r.remain); rem < 0 {
@@ -437,25 +434,14 @@ func (r *Reader) Close() error {
 	err = r.err
 	r.mu.Unlock()
 
-	r.closeOnce.Do(func() { r.finish(err) })
-	return err
-}
-
-// finish records the metrics for the read and ends the Object.Reader span
-// with err.
-func (r *Reader) finish(err error) {
-	ctx := r.ctx
-	if ctx == nil {
-		// Readers that were not created by NewRangeReader have no span.
-		ctx = context.Background()
-	}
 	if r.metricsState != nil {
-		r.metricsState.recordResponseBodySize(ctx, "ReadObject", atomic.LoadInt64(&r.bytesRead), err)
+		r.metricsState.recordResponseBodySize(r.ctx, "ReadObject", atomic.LoadInt64(&r.bytesRead), err)
 		if r.metricsState.record != nil {
 			r.metricsState.record(err)
 		}
 	}
-	endSpan(ctx, err)
+	endSpan(r.ctx, err)
+	return err
 }
 
 func (r *Reader) Read(p []byte) (int, error) {

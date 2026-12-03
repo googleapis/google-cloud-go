@@ -1620,7 +1620,8 @@ func setRangeReaderHeaders(h http.Header, params *newRangeReaderParams) error {
 
 // readerReopen returns a function that initiates a Read with offset and
 // length, assuming we have already read seen bytes.
-func readerReopen(header http.Header, params *newRangeReaderParams, s *settings, doDownload func(context.Context) (*http.Response, error), applyConditions func() error, setGeneration func()) func(context.Context, int64) (*http.Response, error) {
+func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
+	doDownload func(context.Context) (*http.Response, error), applyConditions func() error, setGeneration func()) func(context.Context, int64) (*http.Response, error) {
 	return func(ctx context.Context, seen int64) (*http.Response, error) {
 		// If the context has already expired, return immediately without making a
 		// call.
