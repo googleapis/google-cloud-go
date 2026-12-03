@@ -642,8 +642,8 @@ type grpcUploadChunkTracker struct {
 
 	mu              sync.Mutex
 	spans           []uploadChunkSpan
-	lastEndOffset   int64
 	confirmedOffset int64
+	chunkOpen       bool // True when the previous data message did not flush its chunk.
 	ended           bool
 	endErr          error
 }
@@ -659,22 +659,22 @@ func (ct *grpcUploadChunkTracker) onRequest(req *storagepb.BidiWriteObjectReques
 	defer ct.mu.Unlock()
 	if n == 0 {
 		// An empty Flush or FinishWrite closes the open chunk.
+		ct.chunkOpen = false
 		if m := len(ct.spans); m > 0 {
 			ct.spans[m-1].flushed = true
 			ct.finishConfirmedLocked()
 		}
 		return
 	}
+	wasOpen := ct.chunkOpen
+	ct.chunkOpen = !flushed
+	if ct.ended && wasOpen {
+		return
+	}
 	offset := req.GetWriteOffset()
 	// 1-based chunkSize window index; spans after a mid-chunk Flush or
 	// unaligned takeover can share a number (gcp.storage.payload.offset differs).
 	number := offset/ct.chunkSize + 1
-	if ct.ended && number <= (ct.lastEndOffset+ct.chunkSize-1)/ct.chunkSize {
-		return
-	}
-	if offset+n > ct.lastEndOffset {
-		ct.lastEndOffset = offset + n
-	}
 	if m := len(ct.spans); m > 0 && !ct.spans[m-1].flushed {
 		ct.spans[m-1].endOffset = offset + n
 		ct.spans[m-1].sizeBytes += n
