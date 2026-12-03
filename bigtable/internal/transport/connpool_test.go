@@ -28,6 +28,9 @@ import (
 	"testing"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"google.golang.org/grpc/codes"
 	testpb "google.golang.org/grpc/interop/grpc_testing"
 	"google.golang.org/grpc/metadata"
@@ -2059,6 +2062,76 @@ func TestDirectAccessLogic(t *testing.T) {
 			t.Error("Direct Access connection was unexpectedly closed")
 		}
 	})
+}
+
+func TestRecordClientStartUpTransportType(t *testing.T) {
+	fake := &fakeService{}
+	addr := setupTestServer(t, fake)
+	baseDial := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
+
+	cases := []struct {
+		name              string
+		checker           func() DirectAccessChecker
+		wantTransportType string
+	}{
+		{
+			name: "CloudPath",
+			checker: func() DirectAccessChecker {
+				return newDisabledDirectAccessChecker(nil, nil)
+			},
+			wantTransportType: "cloudpath",
+		},
+		{
+			name: "DirectPath",
+			checker: func() DirectAccessChecker {
+				daDial := func() (*BigtableConn, error) {
+					c, err := baseDial()
+					if err != nil {
+						return nil, err
+					}
+					c.isALTSConn.Store(true)
+					return c, nil
+				}
+				return NewPingAndWarmDirectAccessChecker(daDial, newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil), nil, nil)
+			},
+			wantTransportType: "directpath",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			reader := sdkmetric.NewManualReader()
+			provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+
+			opts := []BigtableChannelPoolOption{
+				WithChannelPrimer(newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)),
+				WithDirectAccessChecker(tc.checker()),
+				WithMeterProvider(provider),
+			}
+			pool, err := NewBigtableChannelPool(ctx, 1, btopt.RoundRobin, baseDial, time.Now(), opts...)
+			if err != nil {
+				t.Fatalf("NewBigtableChannelPool failed: %v", err)
+			}
+			defer pool.Close()
+
+			rm := &metricdata.ResourceMetrics{}
+			if err := reader.Collect(ctx, rm); err != nil {
+				t.Fatalf("Collect failed: %v", err)
+			}
+			h := requireHistogram(t, rm, "startup_time")
+			if len(h.DataPoints) != 1 {
+				t.Fatalf("startup_time data points = %d, want 1", len(h.DataPoints))
+			}
+			wantAttrs := attribute.NewSet(
+				attribute.String("transport_type", tc.wantTransportType),
+				attribute.String("status", "OK"),
+			)
+			if !h.DataPoints[0].Attributes.Equals(&wantAttrs) {
+				t.Errorf("startup_time attributes = %v, want %v", h.DataPoints[0].Attributes, wantAttrs)
+			}
+		})
+	}
 }
 
 func TestConnPoolStatisticsVisitor(t *testing.T) {

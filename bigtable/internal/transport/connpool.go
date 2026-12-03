@@ -588,9 +588,11 @@ func NewBigtableChannelPool(ctx context.Context, connPoolSize int, strategy btop
 
 	pool.startMonitors()
 
-	// record the client startup time
-	// TODO: currently Prime() is non-blocking, we will make Prime() blocking and infer the transport type here.
-	transportType := "unknown"
+	// Record the client startup time with the resolved transport type.
+	transportType := "cloudpath"
+	if isDirectAccess {
+		transportType = "directpath"
+	}
 	pool.recordClientStartUp(clientCreationTimestamp, transportType)
 
 	return pool, nil
