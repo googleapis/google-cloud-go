@@ -883,13 +883,17 @@ func (rs reverseScan) set(settings *readSettings) {
 }
 
 // mutationsAreRetryable returns true if all mutations are idempotent
-// and therefore retryable. A mutation is idempotent iff all cell timestamps
-// have an explicit timestamp set and do not rely on the timestamp being set on the server.
+// and therefore safe to retry. A mutation set is idempotent iff:
+//   - every SetCell carries an explicit timestamp (not ServerTime), and
+//   - no AddToCell or MergeToCell operations are present (replaying
+//     aggregate mutations changes the result).
 func mutationsAreRetryable(muts []*btpb.Mutation) bool {
 	serverTime := int64(ServerTime)
 	for _, mut := range muts {
-		setCell := mut.GetSetCell()
-		if setCell != nil && setCell.TimestampMicros == serverTime {
+		if setCell := mut.GetSetCell(); setCell != nil && setCell.TimestampMicros == serverTime {
+			return false
+		}
+		if mut.GetAddToCell() != nil || mut.GetMergeToCell() != nil {
 			return false
 		}
 	}
