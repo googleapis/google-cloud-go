@@ -660,6 +660,13 @@ var (
 	maxBytesBetweenResumeTokens = int32(128 * 1024 * 1024)
 )
 
+// drainStreamTimeout bounds how long the background goroutine spawned after
+// PartialResultSet.Last=true waits for trailing EOF before canceling the stream
+// context. HTTP/2 trailers follow Last=true in the same flight, so 5s is well
+// above normal RTT while bounding goroutine and HTTP/2 stream leaks if a server
+// never closes the stream.
+const drainStreamTimeout = 5 * time.Second
+
 func (d *resumableStreamDecoder) next() bool {
 	retryCodes := []codes.Code{codes.Unavailable, codes.Internal}
 	if d.retryResourceExhausted {
@@ -787,8 +794,13 @@ func (d *resumableStreamDecoder) tryRecv(retryer gax.Retryer) {
 				// Remove the cancel function to prevent iter.Stop from also calling it.
 				cancel := d.cancel
 				d.cancel = nil
+				vt, stream := d.vt, d.stream
 				go func() {
-					drainStream(d.vt, d.stream)
+					// A server may keep the stream open after Last=true, and the parent
+					// ctx may never end, so bound how long the drain waits for trailers.
+					timer := time.AfterFunc(drainStreamTimeout, cancel)
+					drainStream(vt, stream)
+					timer.Stop()
 					cancel()
 				}()
 			}

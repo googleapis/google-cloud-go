@@ -376,36 +376,6 @@
         }
       ]
     },
-    "beyondcorp": {
-      "component": "beyondcorp",
-      "extra-files": [
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/appconnections/apiv1/snippet_metadata.google.cloud.beyondcorp.appconnections.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/appconnectors/apiv1/snippet_metadata.google.cloud.beyondcorp.appconnectors.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/appgateways/apiv1/snippet_metadata.google.cloud.beyondcorp.appgateways.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/clientconnectorservices/apiv1/snippet_metadata.google.cloud.beyondcorp.clientconnectorservices.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/clientgateways/apiv1/snippet_metadata.google.cloud.beyondcorp.clientgateways.v1.json",
-          "type": "json"
-        }
-      ]
-    },
     "biglake": {
       "component": "biglake",
       "extra-files": [

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: go
-version: v0.52.0
+version: v0.54.0
 repo: googleapis/google-cloud-go
 sources:
   discovery:
@@ -235,14 +235,6 @@ libraries:
       - path: google/cloud/batch/v1
     keep:
       - apiv1/iam_policy_client.go
-  - name: beyondcorp
-    version: 1.11.1
-    apis:
-      - path: google/cloud/beyondcorp/appconnections/v1
-      - path: google/cloud/beyondcorp/appconnectors/v1
-      - path: google/cloud/beyondcorp/appgateways/v1
-      - path: google/cloud/beyondcorp/clientconnectorservices/v1
-      - path: google/cloud/beyondcorp/clientgateways/v1
   - name: biglake
     version: 1.6.1
     apis:
