@@ -2711,6 +2711,7 @@ func TestDrainStreamSendEOF(t *testing.T) {
 		}
 	})
 }
+
 func TestChunkCRCForReadID(t *testing.T) {
 	crc1 := uint32(111)
 	crc2 := uint32(222)
@@ -2749,5 +2750,43 @@ func TestChunkCRCForReadID(t *testing.T) {
 	}
 	if _, ok := chunkCRCForReadID(nil, defaultReadID); ok {
 		t.Errorf("chunkCRCForReadID(nil, %d) = true, want false", defaultReadID)
+	}
+}
+
+func TestGRPCReader_SetChunkCRC(t *testing.T) {
+	crc := uint32(0x12345678)
+	withCRC := &storagepb.BidiReadObjectResponse{
+		ObjectDataRanges: []*storagepb.ObjectRangeData{
+			{
+				ReadRange:       &storagepb.ReadRange{ReadId: defaultReadID},
+				ChecksummedData: &storagepb.ChecksummedData{Crc32C: &crc},
+			},
+		},
+	}
+	withoutCRC := &storagepb.BidiReadObjectResponse{
+		ObjectDataRanges: []*storagepb.ObjectRangeData{
+			{
+				ReadRange:       &storagepb.ReadRange{ReadId: defaultReadID},
+				ChecksummedData: &storagepb.ChecksummedData{},
+			},
+		},
+	}
+
+	r := &gRPCReader{gotChunkCRC: 99}
+	r.setChunkCRC(withCRC)
+	if !r.chunkCRCPresent || r.wantChunkCRC != crc || r.gotChunkCRC != 0 {
+		t.Fatalf("setChunkCRC(withCRC) = (present=%v, want=%x, got=%x), want (true, %x, 0)", r.chunkCRCPresent, r.wantChunkCRC, r.gotChunkCRC, crc)
+	}
+
+	r.gotChunkCRC = 42
+	r.setChunkCRC(withoutCRC)
+	if r.chunkCRCPresent || r.wantChunkCRC != 0 || r.gotChunkCRC != 0 {
+		t.Fatalf("setChunkCRC(withoutCRC) = (present=%v, want=%x, got=%x), want (false, 0, 0)", r.chunkCRCPresent, r.wantChunkCRC, r.gotChunkCRC)
+	}
+
+	disabled := &gRPCReader{disableCRCCheck: true, gotChunkCRC: 7, wantChunkCRC: 8, chunkCRCPresent: true}
+	disabled.setChunkCRC(withCRC)
+	if !disabled.chunkCRCPresent || disabled.wantChunkCRC != 8 || disabled.gotChunkCRC != 7 {
+		t.Fatalf("setChunkCRC with disableCRCCheck mutated state: (present=%v, want=%d, got=%d)", disabled.chunkCRCPresent, disabled.wantChunkCRC, disabled.gotChunkCRC)
 	}
 }

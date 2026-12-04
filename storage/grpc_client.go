@@ -2036,10 +2036,15 @@ func (r *gRPCReader) recv() error {
 		return err
 	}
 
-	r.currMsg = &readResponseDecoder{databufs: databufs}
-	err = r.currMsg.readFullObjectResponse()
-	recordBidiReadPayload(r.stream, r.currMsg, err)
-	return err
+	decoder := &readResponseDecoder{databufs: databufs}
+	err = decoder.readFullObjectResponse()
+	recordBidiReadPayload(r.stream, decoder, err)
+	if err != nil {
+		databufs.Free()
+		return err
+	}
+	r.currMsg = decoder
+	return nil
 }
 
 // ReadObjectResponse field and subfield numbers.
