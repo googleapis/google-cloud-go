@@ -196,6 +196,7 @@ type Channel struct {
 	diverters map[clientKey]*btransport.Diverter
 	loading   map[clientKey]*clientLoadState
 	closed    bool
+	closedCh  chan struct{}
 }
 
 // NewChannel constructs a Channel scoped to project (and optionally instance
@@ -251,6 +252,7 @@ func NewChannel(
 		clients:       make(map[clientKey]session.Client),
 		diverters:     make(map[clientKey]*btransport.Diverter),
 		loading:       make(map[clientKey]*clientLoadState),
+		closedCh:      make(chan struct{}),
 	}
 	if instance != "" {
 		sc, err := newSessionClient(ctx, project, instance, appProfile, clientName, opts...)
@@ -270,12 +272,12 @@ func NewChannel(
 // getOrCreateSessionClient returns the session.Client for (instanceID, appProfile),
 // dialing and caching a new one if needed using per-key single-flight
 // coordination so warm clients return immediately without waiting on cold dials.
-func (c *Channel) getOrCreateSessionClient(instanceID, appProfile string) (session.Client, error) {
-	sc, _, err := c.getOrCreateSessionClientAndDiverter(instanceID, appProfile)
+func (c *Channel) getOrCreateSessionClient(ctx context.Context, instanceID, appProfile string) (session.Client, error) {
+	sc, _, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
 	return sc, err
 }
 
-func (c *Channel) getOrCreateSessionClientAndDiverter(instanceID, appProfile string) (session.Client, *btransport.Diverter, error) {
+func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, instanceID, appProfile string) (session.Client, *btransport.Diverter, error) {
 	key := clientKey{instance: instanceID, appProfile: appProfile}
 	c.mu.RLock()
 	if c.closed {
@@ -304,9 +306,16 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(instanceID, appProfile str
 			c.loading = make(map[clientKey]*clientLoadState)
 		}
 		if ls, ok := c.loading[key]; ok {
+			closedCh := c.closedCh
 			c.mu.Unlock()
-			<-ls.ready
-			continue
+			select {
+			case <-ls.ready:
+				continue
+			case <-ctx.Done():
+				return nil, nil, status.FromContextError(ctx.Err()).Err()
+			case <-closedCh:
+				return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+			}
 		}
 		ls := &clientLoadState{ready: make(chan struct{})}
 		c.loading[key] = ls
@@ -366,25 +375,41 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(instanceID, appProfile str
 
 // useSessionForMethod reports whether the next RPC for (instanceID, reqAppProfile, methodScope)
 // should be routed to the session data path according to its server-driven
-// per-scope SessionLoad ratio. Returns true when c is nil or instanceID is empty
-// (letting downstream resource validation surface any malformed name error).
-// If resolving the session client or diverter fails, records a debug tag and
-// returns false so FallbackChannel routes the traffic to classic.
-func (c *Channel) useSessionForMethod(instanceID, reqAppProfile, methodScope string) bool {
+// per-scope SessionLoad ratio. Returns (true, nil) when c is nil or instanceID
+// is empty (letting downstream resource validation surface any malformed name
+// error). Context cancellation/deadline and closed-channel errors are returned
+// directly so FallbackChannel does not fall through to a cold classic dial.
+// Other diverter/dial errors record a debug tag and return (false, nil) so
+// FallbackChannel routes the traffic to classic.
+func (c *Channel) useSessionForMethod(ctx context.Context, instanceID, reqAppProfile, methodScope string) (bool, error) {
 	if c == nil || instanceID == "" {
-		return true
+		return true, nil
 	}
 	appProfile, err := c.resolveAppProfile(reqAppProfile)
 	if err != nil {
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
-		return false
+		return false, nil
 	}
-	_, d, err := c.getOrCreateSessionClientAndDiverter(instanceID, appProfile)
-	if err != nil || d == nil {
+	_, d, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
+	if err != nil {
+		if ctx.Err() != nil || c.isClosed() {
+			return false, err
+		}
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
-		return false
+		return false, nil
 	}
-	return d.UseSessionForMethod(methodScope)
+	if d == nil {
+		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
+		return false, nil
+	}
+	return d.UseSessionForMethod(methodScope), nil
+}
+
+func (c *Channel) isClosed() bool {
+	c.mu.RLock()
+	closed := c.closed
+	c.mu.RUnlock()
+	return closed
 }
 
 // resolveAppProfile returns the effective app profile for an RPC, checking
@@ -401,19 +426,6 @@ func (c *Channel) resolveAppProfile(reqAppProfile string) (string, error) {
 	return reqAppProfile, nil
 }
 
-// openHandle resolves an extracted resource to a per-resource, cached
-// session.TableAPI based on its kind. The adapter already determined the kind
-// from the populated V2 name field; here the full name is validated against
-// this daemon's scope and reduced to the instance ID and leaf ID(s)
-// session.Client expects, which re-prefixes them with its own project/instance.
-// A name targeting a different project (or a different instance when pinned) is
-// rejected rather than silently served from this daemon's scope.
-//
-// Validation runs before the cache lookup, so an out-of-scope name is rejected
-// without ever creating or caching a handle. In-scope names resolve through the
-// TableCache keyed by the full V2 name and effective app profile, so repeated
-// RPCs to the same resource share one warm handle; the cache's sweeper evicts
-// idle handles (releasing their pools) on TTL.
 // validateResource validates the resource name, project/instance scope, leaf
 // format, and app profile, returning the resolved (instanceID, appProfile).
 // Called by FallbackChannel before useSessionForMethod so invalid or
@@ -440,7 +452,20 @@ func (c *Channel) validateResource(res adapters.Resource) (string, string, error
 	return instanceID, appProfile, nil
 }
 
-func (c *Channel) openHandle(res adapters.Resource) (session.TableAPI, error) {
+// openHandle resolves an extracted resource to a per-resource, cached
+// session.TableAPI based on its kind. The adapter already determined the kind
+// from the populated V2 name field; here the full name is validated against
+// this daemon's scope and reduced to the instance ID and leaf ID(s)
+// session.Client expects, which re-prefixes them with its own project/instance.
+// A name targeting a different project (or a different instance when pinned) is
+// rejected rather than silently served from this daemon's scope.
+//
+// Validation runs before the cache lookup, so an out-of-scope name is rejected
+// without ever creating or caching a handle. In-scope names resolve through the
+// TableCache keyed by the full V2 name and effective app profile, so repeated
+// RPCs to the same resource share one warm handle; the cache's sweeper evicts
+// idle handles (releasing their pools) on TTL.
+func (c *Channel) openHandle(ctx context.Context, res adapters.Resource) (session.TableAPI, error) {
 	appProfile, err := c.resolveAppProfile(res.AppProfile)
 	if err != nil {
 		return nil, err
@@ -478,7 +503,7 @@ func (c *Channel) openHandle(res adapters.Resource) (session.TableAPI, error) {
 		return nil, status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
 	}
 
-	sc, err := c.getOrCreateSessionClient(instanceID, appProfile)
+	sc, err := c.getOrCreateSessionClient(ctx, instanceID, appProfile)
 	if err != nil {
 		return nil, err
 	}
@@ -536,7 +561,7 @@ func (c *Channel) mutateRowImpl(ctx context.Context, args, reply interface{}) er
 	// Resolve a cached handle for the resource, routed to a table or authorized
 	// view by the resource kind; repeated calls to the same resource reuse one
 	// warm handle from the TableCache.
-	tbl, err := c.openHandle(resource)
+	tbl, err := c.openHandle(ctx, resource)
 	if err != nil {
 		return err
 	}
@@ -588,6 +613,9 @@ func (c *Channel) Close() error {
 		return nil
 	}
 	c.closed = true
+	if c.closedCh != nil {
+		close(c.closedCh)
+	}
 	clients := make([]session.Client, 0, len(c.clients))
 	for _, sc := range c.clients {
 		if sc != nil {
@@ -694,7 +722,7 @@ func (s *readRowsClientStream) RecvMsg(m any) error {
 
 	// Routed to a table, authorized view, or materialized view by the
 	// resource kind the adapter extracted.
-	tbl, err := s.c.openHandle(resource)
+	tbl, err := s.c.openHandle(s.ctx, resource)
 	if err != nil {
 		return s.terminate(err)
 	}

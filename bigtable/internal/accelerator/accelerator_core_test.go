@@ -22,8 +22,10 @@ import (
 	"reflect"
 	"sync"
 	"testing"
+	"time"
 
 	"cloud.google.com/go/auth"
+	"cloud.google.com/go/bigtable"
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"cloud.google.com/go/bigtable/internal/session"
 	btransport "cloud.google.com/go/bigtable/internal/transport"
@@ -1011,7 +1013,7 @@ func TestChannel_SingleFlightAndMultiClientClose(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, err := channel.getOrCreateSessionClient("inst-1", "prof-1")
+			_, err := channel.getOrCreateSessionClient(context.Background(), "inst-1", "prof-1")
 			if err != nil {
 				t.Errorf("getOrCreateSessionClient: %v", err)
 			}
@@ -1023,7 +1025,7 @@ func TestChannel_SingleFlightAndMultiClientClose(t *testing.T) {
 		t.Fatalf("newSessionClient calls for (inst-1, prof-1) = %d; want 1", got)
 	}
 
-	if _, err := channel.getOrCreateSessionClient("inst-2", ""); err != nil {
+	if _, err := channel.getOrCreateSessionClient(context.Background(), "inst-2", ""); err != nil {
 		t.Fatalf("getOrCreateSessionClient(inst-2): %v", err)
 	}
 
@@ -1162,5 +1164,122 @@ func TestNewSessionClient_CredsUniverseDomainFailsClosed(t *testing.T) {
 				t.Fatal("newSessionClient() succeeded; want error")
 			}
 		})
+	}
+}
+
+func TestChannel_SingleFlightWaiterRespectsContextCancelAndClose(t *testing.T) {
+	origSession := newSessionClient
+	dialStarted := make(chan struct{})
+	releaseDial := make(chan struct{})
+	newSessionClient = func(
+		_ context.Context,
+		_, _, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		close(dialStarted)
+		<-releaseDial
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	t.Cleanup(func() { newSessionClient = origSession })
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	dialDone := make(chan struct{})
+	defer func() {
+		close(releaseDial)
+		<-dialDone
+		_ = ch.Close()
+	}()
+
+	// Start a blocked cold-dial.
+	go func() {
+		defer close(dialDone)
+		_, _ = ch.getOrCreateSessionClient(context.Background(), "inst-1", "")
+	}()
+	<-dialStarted
+
+	// Waiter with cancelled context must return immediately with Canceled.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err = ch.getOrCreateSessionClient(ctx, "inst-1", "")
+	if status.Code(err) != codes.Canceled {
+		t.Fatalf("waiter with cancelled ctx: code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	// Waiter blocked on ls.ready must unblock immediately when Channel.Close() is called.
+	closeErrCh := make(chan error, 1)
+	go func() {
+		_, err := ch.getOrCreateSessionClient(context.Background(), "inst-1", "")
+		closeErrCh <- err
+	}()
+	// Give the waiter goroutine a moment to enter the select.
+	time.Sleep(10 * time.Millisecond)
+	_ = ch.Close()
+	select {
+	case err := <-closeErrCh:
+		if status.Code(err) != codes.Unavailable {
+			t.Fatalf("waiter on Close(): code = %v, want Unavailable (err=%v)", status.Code(err), err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("waiter remained blocked after Channel.Close()")
+	}
+}
+
+func TestClassicFallback_SingleFlightWaiterRespectsContextCancelAndClose(t *testing.T) {
+	origClassic := newClassicClient
+	dialStarted := make(chan struct{})
+	releaseDial := make(chan struct{})
+	newClassicClient = func(
+		_ context.Context,
+		_, _ string,
+		_ bigtable.ClientConfig,
+		_ ...option.ClientOption,
+	) (classicClient, error) {
+		close(dialStarted)
+		<-releaseDial
+		return &mockClassicClient{}, nil
+	}
+	t.Cleanup(func() { newClassicClient = origClassic })
+
+	cf, err := newClassicFallback(context.Background(), "p", "", "")
+	if err != nil {
+		t.Fatalf("newClassicFallback: %v", err)
+	}
+	dialDone := make(chan struct{})
+	defer func() {
+		close(releaseDial)
+		<-dialDone
+		_ = cf.Close()
+	}()
+
+	go func() {
+		defer close(dialDone)
+		_, _ = cf.getOrCreateClient(context.Background(), "inst-1", "")
+	}()
+	<-dialStarted
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err = cf.getOrCreateClient(ctx, "inst-1", "")
+	if status.Code(err) != codes.Canceled {
+		t.Fatalf("classic waiter with cancelled ctx: code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	closeErrCh := make(chan error, 1)
+	go func() {
+		_, err := cf.getOrCreateClient(context.Background(), "inst-1", "")
+		closeErrCh <- err
+	}()
+	time.Sleep(10 * time.Millisecond)
+	_ = cf.Close()
+	select {
+	case err := <-closeErrCh:
+		if status.Code(err) != codes.Unavailable {
+			t.Fatalf("classic waiter on Close(): code = %v, want Unavailable (err=%v)", status.Code(err), err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("classic waiter remained blocked after classicFallback.Close()")
 	}
 }

@@ -149,15 +149,21 @@ func (fc *FallbackChannel) Invoke(ctx context.Context, method string, args, repl
 	if err != nil {
 		return err
 	}
-	if !fc.isInstanceTripped(instanceID) && fc.session.useSessionForMethod(instanceID, appProfile, btransport.ScopeMethodMutateRow) {
-		err := fc.session.Invoke(ctx, method, args, reply, opts...)
-		if err == nil {
-			return nil
-		}
-		if status.Code(err) != codes.Unimplemented {
+	if !fc.isInstanceTripped(instanceID) {
+		useSession, err := fc.session.useSessionForMethod(ctx, instanceID, appProfile, btransport.ScopeMethodMutateRow)
+		if err != nil {
 			return err
 		}
-		fc.tripInstance(instanceID)
+		if useSession {
+			err := fc.session.Invoke(ctx, method, args, reply, opts...)
+			if err == nil {
+				return nil
+			}
+			if status.Code(err) != codes.Unimplemented {
+				return err
+			}
+			fc.tripInstance(instanceID)
+		}
 	}
 
 	return fc.classic.MutateRow(ctx, resource, req)
@@ -275,8 +281,16 @@ func (s *fallbackReadRowsStream) SendMsg(m any) error {
 		if err != nil {
 			return err
 		}
-		if s.fc.isInstanceTripped(instanceID) || !s.fc.session.useSessionForMethod(instanceID, appProfile, btransport.ScopeMethodReadRow) {
+		if s.fc.isInstanceTripped(instanceID) {
 			s.inner = nil
+		} else {
+			useSession, err := s.fc.session.useSessionForMethod(s.ctx, instanceID, appProfile, btransport.ScopeMethodReadRow)
+			if err != nil {
+				return err
+			}
+			if !useSession {
+				s.inner = nil
+			}
 		}
 	}
 	if s.inner == nil {

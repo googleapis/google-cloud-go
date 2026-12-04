@@ -864,3 +864,103 @@ func TestFallbackChannel_InvalidResourceDoesNotDialSessionClient(t *testing.T) {
 		t.Errorf("newSessionClient called %d times for invalid/out-of-scope requests, want 0", dialCalls)
 	}
 }
+
+func TestFallbackChannel_CancelledOrClosedDoesNotFallThroughToClassic(t *testing.T) {
+	origSession := newSessionClient
+	origClassic := newClassicClient
+	dialStarted := make(chan struct{})
+	releaseDial := make(chan struct{})
+	newSessionClient = func(
+		_ context.Context,
+		_, _, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		close(dialStarted)
+		<-releaseDial
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	classicDialCalls := 0
+	newClassicClient = func(
+		_ context.Context,
+		_, _ string,
+		_ bigtable.ClientConfig,
+		_ ...option.ClientOption,
+	) (classicClient, error) {
+		classicDialCalls++
+		return &mockClassicClient{}, nil
+	}
+	t.Cleanup(func() {
+		newSessionClient = origSession
+		newClassicClient = origClassic
+	})
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	cf, err := newClassicFallback(context.Background(), "p", "", "")
+	if err != nil {
+		t.Fatalf("newClassicFallback: %v", err)
+	}
+	fc := newTestFallbackChannel(ch, cf)
+
+	dialDone := make(chan struct{})
+	defer func() {
+		close(releaseDial)
+		<-dialDone
+		_ = fc.Close()
+	}()
+
+	go func() {
+		defer close(dialDone)
+		_, _ = ch.getOrCreateSessionClient(context.Background(), "i", "")
+	}()
+	<-dialStarted
+
+	var tagBefore int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			tagBefore = snap.Count
+		}
+	}
+
+	// Cancelled ctx on MutateRow and ReadRows must return Canceled without dialing classic.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	mutReq := &v2pb.MutateRowRequest{TableName: testTableName, RowKey: []byte("k")}
+	if err := fc.Invoke(ctx, v2pb.Bigtable_MutateRow_FullMethodName, mutReq, &v2pb.MutateRowResponse{}); status.Code(err) != codes.Canceled {
+		t.Errorf("Invoke(cancelled ctx) code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	stream, err := fc.NewStream(ctx, &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+	if err != nil {
+		t.Fatalf("NewStream: %v", err)
+	}
+	readReq := &v2pb.ReadRowsRequest{
+		TableName: testTableName,
+		Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k")}},
+	}
+	if err := stream.SendMsg(readReq); status.Code(err) != codes.Canceled {
+		t.Errorf("SendMsg(cancelled ctx) code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	// Closing session channel must return Unavailable without dialing classic.
+	_ = ch.Close()
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, mutReq, &v2pb.MutateRowResponse{}); status.Code(err) != codes.Unavailable {
+		t.Errorf("Invoke(closed session) code = %v, want Unavailable (err=%v)", status.Code(err), err)
+	}
+
+	if classicDialCalls != 0 {
+		t.Errorf("newClassicClient called %d times on cancelled/closed session waiter, want 0", classicDialCalls)
+	}
+	var tagAfter int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			tagAfter = snap.Count
+		}
+	}
+	if tagAfter != tagBefore {
+		t.Errorf("TagAcceleratorSessionDiverterError incremented on cancel/close: before=%d after=%d", tagBefore, tagAfter)
+	}
+}
