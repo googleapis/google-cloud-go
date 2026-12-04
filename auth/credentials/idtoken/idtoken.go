@@ -208,11 +208,7 @@ func (o *Options) jsonBytes() ([]byte, error) {
 	if len(o.CredentialsJSON) > 0 {
 		return o.CredentialsJSON, nil
 	}
-	var fnOverride string
-	if o != nil {
-		fnOverride = o.CredentialsFile
-	}
-	filename := credsfile.GetFileNameFromEnv(fnOverride)
+	filename := credsfile.GetFileNameFromEnv(o.CredentialsFile)
 	if filename != "" {
 		return os.ReadFile(filename)
 	}

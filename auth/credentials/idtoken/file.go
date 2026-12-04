@@ -49,18 +49,23 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 	if err != nil {
 		return nil, err
 	}
+	if opts.UniverseDomain != "" {
+		credUD, err := creds.UniverseDomain(context.Background())
+		if err != nil {
+			return nil, fmt.Errorf("idtoken: unable to determine universe domain: %w", err)
+		}
+		if opts.UniverseDomain != credUD {
+			return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", opts.UniverseDomain, credUD)
+		}
+	}
 	switch credentials.CredType(t) {
 	case credentials.ServiceAccount:
 		f, err := credsfile.ParseServiceAccount(b)
 		if err != nil {
 			return nil, err
 		}
-		credUD := resolveUniverseDomain(f)
-		if opts.UniverseDomain != "" && opts.UniverseDomain != credUD {
-			return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", opts.UniverseDomain, credUD)
-		}
 		var tp auth.TokenProvider
-		if credUD == internal.DefaultUniverseDomain {
+		if resolveUniverseDomain(f) == internal.DefaultUniverseDomain {
 			tp, err = new2LOTokenProvider(f, opts)
 			if err != nil {
 				return nil, err
@@ -86,13 +91,6 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 			UniverseDomainProvider: auth.CredentialsPropertyFunc(creds.UniverseDomain),
 		}), nil
 	case credentials.ImpersonatedServiceAccount, credentials.ExternalAccount:
-		credUD, err := creds.UniverseDomain(context.Background())
-		if err != nil {
-			return nil, fmt.Errorf("idtoken: unable to determine universe domain: %w", err)
-		}
-		if opts.UniverseDomain != "" && opts.UniverseDomain != credUD {
-			return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", opts.UniverseDomain, credUD)
-		}
 		type url struct {
 			ServiceAccountImpersonationURL string `json:"service_account_impersonation_url"`
 		}
