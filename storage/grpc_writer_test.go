@@ -3813,15 +3813,13 @@ func TestGRPCWriter_RetryAfterLostFinalAck_SizeMismatch(t *testing.T) {
 		WithMaxAttempts(3),
 	}
 	tests := []struct {
-		name            string
-		finalizedSize   int64
-		opts            rotationUploadOpts
-		wantErr         error
-		wantErrSubstr   string
-		wantQueryStatus int
+		name          string
+		finalizedSize int64
+		opts          rotationUploadOpts
+		wantErr       error
 	}{
 		{
-			name:          "smaller finalized size retried with unacked buffer",
+			name:          "smaller finalized size with unacked buffer",
 			finalizedSize: 100,
 			opts: rotationUploadOpts{
 				chunks:       1,
@@ -3830,15 +3828,13 @@ func TestGRPCWriter_RetryAfterLostFinalAck_SizeMismatch(t *testing.T) {
 				writeSize:    150,
 				retryOpts:    retryAll,
 			},
-			wantErrSubstr:   "different size",
-			wantQueryStatus: 2,
+			wantErr: errFinalizedSizeMismatch,
 		},
 		{
-			name:            "larger finalized size",
-			finalizedSize:   300,
-			opts:            rotationUploadOpts{chunks: 2, retryOpts: retryAll},
-			wantErr:         errInvalidPersistedSize,
-			wantQueryStatus: 1,
+			name:          "larger finalized size",
+			finalizedSize: 300,
+			opts:          rotationUploadOpts{chunks: 2, retryOpts: retryAll},
+			wantErr:       errInvalidPersistedSize,
 		},
 	}
 	for _, tc := range tests {
@@ -3848,14 +3844,10 @@ func TestGRPCWriter_RetryAfterLostFinalAck_SizeMismatch(t *testing.T) {
 				finalizedSize: tc.finalizedSize,
 			}
 			err := runRotationUpload(t, srv, tc.opts)
-			if tc.wantErr != nil {
-				if !errors.Is(err, tc.wantErr) {
-					t.Fatalf("upload error = %v, want %v", err, tc.wantErr)
-				}
-			} else if err == nil || !strings.Contains(err.Error(), tc.wantErrSubstr) {
-				t.Fatalf("upload error = %v, want error containing %q", err, tc.wantErrSubstr)
+			if !errors.Is(err, tc.wantErr) {
+				t.Fatalf("upload error = %v, want %v", err, tc.wantErr)
 			}
-			assertRotationCalls(t, srv, tc.wantQueryStatus, 1)
+			assertRotationCalls(t, srv, 1, 1)
 		})
 	}
 }
@@ -4255,7 +4247,7 @@ func TestGRPCWriter_PersistedSizeBeyondSentData(t *testing.T) {
 	})
 }
 
-func TestGRPCWriter_InvalidPersistedSizeNotRetried(t *testing.T) {
+func TestGRPCWriter_TerminalWriteErrorsNotRetried(t *testing.T) {
 	invalidErr := fmt.Errorf("%w: persisted 1000, sent 100", errInvalidPersistedSize)
 	for _, tc := range []struct {
 		name         string
@@ -4263,11 +4255,14 @@ func TestGRPCWriter_InvalidPersistedSizeNotRetried(t *testing.T) {
 		forceOneShot bool
 		append       bool
 		firstErr     error
+		wantErr      error
 	}{
-		{name: "resumable_retry_always", policy: RetryAlways, firstErr: invalidErr},
-		{name: "resumable_retry_idempotent", policy: RetryIdempotent, firstErr: invalidErr},
-		{name: "oneshot_retry_always", policy: RetryAlways, forceOneShot: true, firstErr: invalidErr},
-		{name: "append_retry_never_redirect", policy: RetryNever, append: true, firstErr: errors.Join(invalidErr, bidiWriteObjectRedirectionError{})},
+		{name: "resumable_retry_always", policy: RetryAlways, firstErr: invalidErr, wantErr: errInvalidPersistedSize},
+		{name: "resumable_retry_idempotent", policy: RetryIdempotent, firstErr: invalidErr, wantErr: errInvalidPersistedSize},
+		{name: "oneshot_retry_always", policy: RetryAlways, forceOneShot: true, firstErr: invalidErr, wantErr: errInvalidPersistedSize},
+		{name: "append_retry_never_redirect", policy: RetryNever, append: true, firstErr: errors.Join(invalidErr, bidiWriteObjectRedirectionError{}), wantErr: errInvalidPersistedSize},
+		{name: "finalized_size_mismatch", policy: RetryAlways, firstErr: errFinalizedSizeMismatch, wantErr: errFinalizedSizeMismatch},
+		{name: "upload_already_finalized", policy: RetryAlways, firstErr: errUploadAlreadyFinalized, wantErr: errUploadAlreadyFinalized},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			retryCfg := &retryConfig{backoff: &gax.Backoff{Initial: time.Millisecond}}
@@ -4287,8 +4282,8 @@ func TestGRPCWriter_InvalidPersistedSizeNotRetried(t *testing.T) {
 				}
 				return nil
 			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"))
-			if !errors.Is(err, errInvalidPersistedSize) {
-				t.Errorf("run() error = %v, want %v", err, errInvalidPersistedSize)
+			if !errors.Is(err, tc.wantErr) {
+				t.Errorf("run() error = %v, want %v", err, tc.wantErr)
 			}
 			if calls != 1 {
 				t.Errorf("run() attempts = %d, want 1", calls)

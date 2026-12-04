@@ -60,6 +60,14 @@ var errStallTimeout = errors.New("storage: chunk transfer timeout")
 // size that is negative or larger than the bytes the writer has sent.
 var errInvalidPersistedSize = errors.New("storage: server reported persisted size outside the bytes sent")
 
+// errFinalizedSizeMismatch is returned when GCS finalized a resumable upload
+// with a size different from the total bytes written.
+var errFinalizedSizeMismatch = errors.New("storage.Writer: upload was finalized with a different size than was written")
+
+// errUploadAlreadyFinalized is returned when the writer tries to send data
+// after QueryWriteStatus reported that the upload was already finalized.
+var errUploadAlreadyFinalized = errors.New("storage.Writer: upload already finalized")
+
 // RPCs a gRPC read or write stall can occur in. They name the stage in
 // stallTimeoutError and the rpc.method attribute of the stall metric.
 const (
@@ -725,7 +733,7 @@ Loop:
 		w.bufFlushedIdx = 0
 	}
 
-	if w.append || w.finalizedSize == nil {
+	if w.finalizedSize == nil {
 		// Send any full quantum in w.buf, possibly including a flush
 		sentOffset, ok := w.sendBufferToTarget(chcs, w.buf, w.bufBaseOffset, cap(w.buf),
 			w.handleCompletion)
@@ -787,9 +795,9 @@ Loop:
 	shutdownErr := closeErr.err
 	if shutdownErr == nil {
 		finalOffset = w.bufBaseOffset + int64(len(w.buf))
-		if !w.append && w.finalizedSize != nil {
+		if w.finalizedSize != nil {
 			if *w.finalizedSize != finalOffset {
-				shutdownErr = errors.New("storage.Writer: upload was finalized with a different size than was written")
+				shutdownErr = errFinalizedSizeMismatch
 			} else {
 				committed = true
 			}
@@ -1756,7 +1764,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 				select {
 				case _, ok := <-cs.requests:
 					if ok {
-						s.streamErr = errors.New("storage.Writer: upload already finalized")
+						s.streamErr = errUploadAlreadyFinalized
 					}
 				case <-ctx.Done():
 					s.streamErr = ctx.Err()
@@ -2295,6 +2303,15 @@ func (p gRPCWriteRequestParams) apply(ctx context.Context) context.Context {
 	return gax.InsertMetadataIntoOutgoingContext(ctx, "x-goog-request-params", strings.Join(hds, "&"))
 }
 
+// isTerminalWriteError reports whether err cannot recover on retry, even when a
+// custom retry ErrorFunc or redirection handler would otherwise retry it.
+func isTerminalWriteError(err error) bool {
+	return isChunkRetryDeadlineError(err) ||
+		errors.Is(err, errInvalidPersistedSize) ||
+		errors.Is(err, errFinalizedSizeMismatch) ||
+		errors.Is(err, errUploadAlreadyFinalized)
+}
+
 func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 	oldr := w.settings.retry
 	if oldr == nil {
@@ -2315,7 +2332,7 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 			// RetryNever is configured.
 			newr.policy = RetryAlways
 			newr.shouldRetry = func(err error, retryCtx *RetryContext) bool {
-				if isChunkRetryDeadlineError(err) || errors.Is(err, errInvalidPersistedSize) {
+				if isTerminalWriteError(err) {
 					return false
 				}
 				return errors.Is(err, bidiWriteObjectRedirectionError{})
@@ -2331,9 +2348,9 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 	// RetryIdempotent.
 	newr.policy = RetryAlways
 	newr.shouldRetry = func(err error, retryCtx *RetryContext) bool {
-		// Exhausted per-chunk budgets and invalid persisted sizes cannot recover
-		// on retry. Checked before any user ErrorFunc.
-		if isChunkRetryDeadlineError(err) || errors.Is(err, errInvalidPersistedSize) {
+		// Terminal write errors cannot recover on retry. Checked before any
+		// user ErrorFunc.
+		if isTerminalWriteError(err) {
 			return false
 		}
 		if w.append && errors.Is(err, bidiWriteObjectRedirectionError{}) {
