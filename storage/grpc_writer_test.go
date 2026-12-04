@@ -3156,6 +3156,9 @@ type adaptiveRotationStorageServer struct {
 	// queryStatusExtra is added to the persisted size QueryWriteStatus reports.
 	queryStatusExtra int64
 
+	// streamErr[n] is returned immediately when the server accepts stream n.
+	streamErr map[int]error
+
 	mu               sync.Mutex
 	startCalls       int
 	queryStatusCalls int
@@ -3192,7 +3195,11 @@ func (s *adaptiveRotationStorageServer) BidiWriteObject(stream storagepb.Storage
 	recvDelay := s.recvDelay[streamNum]
 	stallAt, hasStall := s.stallStreamAt[streamNum]
 	halfCloseErr := s.halfCloseErr[streamNum]
+	streamErr := s.streamErr[streamNum]
 	s.mu.Unlock()
+	if streamErr != nil {
+		return streamErr
+	}
 
 	sleepOrCancel := func(d time.Duration) error {
 		select {
@@ -3314,13 +3321,17 @@ type rotationUploadOpts struct {
 // and returns the upload's error.
 func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts rotationUploadOpts) error {
 	t.Helper()
+	return runRotationUploadWithContext(t, context.Background(), srv, opts)
+}
+
+func runRotationUploadWithContext(t *testing.T, ctx context.Context, srv *adaptiveRotationStorageServer, opts rotationUploadOpts) error {
+	t.Helper()
 	if opts.chunkSize == 0 {
 		opts.chunkSize = 100
 	}
 	if opts.writeQuantum == 0 {
 		opts.writeQuantum = opts.chunkSize
 	}
-	ctx := context.Background()
 	lis, err := net.Listen("tcp", "localhost:0")
 	if err != nil {
 		t.Fatalf("net.Listen: %v", err)
@@ -3437,7 +3448,12 @@ func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts ro
 // mustRunRotationUpload is runRotationUpload for cases that must succeed.
 func mustRunRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts rotationUploadOpts) {
 	t.Helper()
-	if err := runRotationUpload(t, srv, opts); err != nil {
+	mustRunRotationUploadWithContext(t, context.Background(), srv, opts)
+}
+
+func mustRunRotationUploadWithContext(t *testing.T, ctx context.Context, srv *adaptiveRotationStorageServer, opts rotationUploadOpts) {
+	t.Helper()
+	if err := runRotationUploadWithContext(t, ctx, srv, opts); err != nil {
 		t.Fatalf("upload failed: %v", err)
 	}
 }
