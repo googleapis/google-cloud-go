@@ -141,8 +141,15 @@ func (fc *FallbackChannel) Invoke(ctx context.Context, method string, args, repl
 		return status.Errorf(codes.Internal, "accelerator fallback: unexpected request type %T for MutateRow", args)
 	}
 
-	instanceID := extractInstanceFromMutateRowReq(req)
-	if !fc.isInstanceTripped(instanceID) && fc.session.useSessionForMethod(instanceID, req.GetAppProfileId(), btransport.ScopeMethodMutateRow) {
+	resource, err := adapters.DefaultMutateRowRequestAdapter.ExtractResource(req)
+	if err != nil {
+		return err
+	}
+	instanceID, appProfile, err := fc.session.validateResource(resource)
+	if err != nil {
+		return err
+	}
+	if !fc.isInstanceTripped(instanceID) && fc.session.useSessionForMethod(instanceID, appProfile, btransport.ScopeMethodMutateRow) {
 		err := fc.session.Invoke(ctx, method, args, reply, opts...)
 		if err == nil {
 			return nil
@@ -153,10 +160,6 @@ func (fc *FallbackChannel) Invoke(ctx context.Context, method string, args, repl
 		fc.tripInstance(instanceID)
 	}
 
-	resource, err := adapters.DefaultMutateRowRequestAdapter.ExtractResource(req)
-	if err != nil {
-		return err
-	}
 	return fc.classic.MutateRow(ctx, resource, req)
 }
 
@@ -263,9 +266,16 @@ func (s *fallbackReadRowsStream) SendMsg(m any) error {
 		return err
 	}
 
-	if s.inner != nil && s.fc != nil {
-		instanceID := extractInstanceFromReadRowsReq(req)
-		if s.fc.isInstanceTripped(instanceID) || !s.fc.session.useSessionForMethod(instanceID, req.GetAppProfileId(), btransport.ScopeMethodReadRow) {
+	if s.inner != nil && s.fc != nil && s.fc.session != nil {
+		resource, err := adapters.DefaultReadRowRequestAdapter.ExtractResource(req)
+		if err != nil {
+			return err
+		}
+		instanceID, appProfile, err := s.fc.session.validateResource(resource)
+		if err != nil {
+			return err
+		}
+		if s.fc.isInstanceTripped(instanceID) || !s.fc.session.useSessionForMethod(instanceID, appProfile, btransport.ScopeMethodReadRow) {
 			s.inner = nil
 		}
 	}
