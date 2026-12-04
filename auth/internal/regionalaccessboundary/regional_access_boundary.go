@@ -27,6 +27,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -34,6 +35,7 @@ import (
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/internal"
 	"cloud.google.com/go/auth/internal/retry"
+	"cloud.google.com/go/compute/metadata"
 	"github.com/googleapis/gax-go/v2/internallog"
 )
 
@@ -60,30 +62,25 @@ var (
 		Multiplier:  2.0,
 		MaxAttempts: 6,
 	}
+
+	// ErrSkipRegionalAccessBoundary indicates that the Regional Access Boundary lookup
+	// should be permanently skipped for this instance or credential.
+	ErrSkipRegionalAccessBoundary = errors.New("regionalaccessboundary: skip lookup")
+
+	// serviceAccountEmailRegexp matches Google service account emails. GCE
+	// identities that do not match (for example GKE workload identity pools
+	// or non-service-account principals) skip the lookup.
+	serviceAccountEmailRegexp = regexp.MustCompile(`(?i)^[^@]+@[^@]+\.gserviceaccount\.com$`)
 )
 
-// isEnabled wraps isRegionalAccessBoundaryEnabled with sync.OnceValues to ensure it's
-// called only once.
-var isEnabled = sync.OnceValues(isRegionalAccessBoundaryEnabled)
-
-// IsEnabled returns if the Regional Access Boundary feature is enabled and an error if
-// the configuration is invalid. The underlying check is performed only once.
-func IsEnabled() (bool, error) {
-	return isEnabled()
-}
-
-// isRegionalAccessBoundaryEnabled checks if the Regional Access Boundary feature
-// is enabled via the GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED environment variable.
+// IsEnabled reports whether the Regional Access Boundary feature is enabled
+// via the GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED environment variable.
 //
 // If the environment variable is not set or empty, it is considered false.
-//
-// The environment variable is interpreted as a boolean with the following
-// (case-insensitive) rules:
-//   - "true", "1" are considered true.
-//   - All other values (including "false", "0", or invalid strings) are considered false.
-func isRegionalAccessBoundaryEnabled() (bool, error) {
+// Case-insensitive "true" and "1" are considered true; all other values are false.
+func IsEnabled() bool {
 	val := strings.ToLower(os.Getenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED"))
-	return val == "true" || val == "1", nil
+	return val == "true" || val == "1"
 }
 
 // ConfigProvider provides specific configuration for Regional Access Boundary lookups.
@@ -208,6 +205,7 @@ type DataProvider struct {
 	isFetching       bool
 	cooldownExpiry   time.Time
 	cooldownDuration time.Duration // tracks the current cooldown duration for exponential backoff
+	skipLookup       bool          // permanently skips RAB lookup if the identity is unsupported
 }
 
 // NewProvider wraps the provided base [auth.TokenProvider] and returns a new
@@ -249,9 +247,53 @@ func (p *DataProvider) Token(ctx context.Context) (*auth.Token, error) {
 	return &newToken, nil
 }
 
+// skipHosts are IAM and STS endpoints that do not require RAB headers.
+var skipHosts = map[string]bool{
+	"iam.googleapis.com":                 true,
+	"iam.mtls.googleapis.com":            true,
+	"iamcredentials.googleapis.com":      true,
+	"iamcredentials.mtls.googleapis.com": true,
+	"sts.googleapis.com":                 true,
+	"sts.mtls.googleapis.com":            true,
+}
+
+// regionalDomains are the domains of regional endpoints, which do not require
+// RAB headers. A host matches if it equals the domain or is a subdomain of it.
+var regionalDomains = []string{
+	"rep.googleapis.com",
+	"rep.sandbox.googleapis.com",
+	"rep.mtls.googleapis.com",
+	"rep.mtls.sandbox.googleapis.com",
+}
+
+// shouldSkipHost reports whether requests to host should skip the RAB lookup.
+// The comparison is case-insensitive and ignores a trailing dot.
+func shouldSkipHost(host string) bool {
+	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	if skipHosts[host] {
+		return true
+	}
+	for _, d := range regionalDomains {
+		if host == d || strings.HasSuffix(host, "."+d) {
+			return true
+		}
+	}
+	return false
+}
+
 // GetHeaderValue immediately returns a valid header if it's cached, or kicks off a background fetch
 // if it is unpopulated or expired.
 func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, accessToken *auth.Token) string {
+	p.mu.RLock()
+	skip := p.skipLookup
+	data := p.data
+	dataExpiry := p.dataExpiry
+	p.mu.RUnlock()
+
+	if skip {
+		return ""
+	}
+
 	if !strings.Contains(reqURL, "://") {
 		reqURL = "https://" + reqURL
 	}
@@ -263,33 +305,10 @@ func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, access
 		if h, _, err := net.SplitHostPort(host); err == nil {
 			host = h
 		}
-		// Skip lookup for regional endpoints.
-		if host == "rep.googleapis.com" || strings.HasSuffix(host, ".rep.googleapis.com") ||
-			host == "rep.sandbox.googleapis.com" || strings.HasSuffix(host, ".rep.sandbox.googleapis.com") {
-			return ""
-		}
-		// Skip lookup for IAM and STS endpoints as they do not require RAB headers.
-		if host == "iam.googleapis.com" || host == "iamcredentials.googleapis.com" ||
-			host == "sts.googleapis.com" {
+		if shouldSkipHost(host) {
 			return ""
 		}
 	}
-
-	// Skip lookup for non-default universe domains.
-	uniDomain, err := p.configProvider.GetUniverseDomain(ctx)
-	if err != nil {
-		p.logger.WarnContext(ctx, "regionalaccessboundary: error getting universe domain", "error", err)
-		return ""
-	}
-	if uniDomain != "" && uniDomain != internal.DefaultUniverseDomain {
-		return ""
-	}
-
-	// Return the cached data if present and not expired.
-	p.mu.RLock()
-	data := p.data
-	dataExpiry := p.dataExpiry
-	p.mu.RUnlock()
 
 	now := time.Now()
 	if data != nil && now.Before(dataExpiry) {
@@ -327,15 +346,42 @@ func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, access
 // fetchAsync performs the background lookup for Regional Access Boundary data.
 // It updates the provider's state based on the result (success or failure).
 func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) {
+	ctx, cancel := context.WithTimeout(ctx, 1*time.Minute)
+	defer cancel()
+
 	defer func() {
 		p.mu.Lock()
 		p.isFetching = false
 		p.mu.Unlock()
 	}()
 
-	url, err := p.configProvider.GetRegionalAccessBoundaryEndpoint(ctx)
+	// Only call the lookup endpoint when the credential is confirmed to belong
+	// to the default universe. Sending the token from another universe to the
+	// googleapis.com lookup endpoint would leak it.
+	uniDomain, err := p.configProvider.GetUniverseDomain(ctx)
 	if err != nil {
-		p.logger.WarnContext(ctx, "regionalaccessboundary: error getting the lookup endpoint", "error", err)
+		p.logger.DebugContext(ctx, "regionalaccessboundary: error getting universe domain", "error", err)
+		p.handleFetchFailure(ctx)
+		return
+	}
+	if uniDomain != internal.DefaultUniverseDomain {
+		p.mu.Lock()
+		p.skipLookup = true
+		p.mu.Unlock()
+		return
+	}
+
+	url, err := p.configProvider.GetRegionalAccessBoundaryEndpoint(ctx)
+	if errors.Is(err, ErrSkipRegionalAccessBoundary) {
+		// If the compute environment or identity does not support Regional Access Boundary
+		// lookups, permanently disable subsequent attempts to avoid redundant retries.
+		p.mu.Lock()
+		p.skipLookup = true
+		p.mu.Unlock()
+		return
+	}
+	if err != nil {
+		p.logger.DebugContext(ctx, "regionalaccessboundary: error getting the lookup endpoint", "error", err)
 		p.handleFetchFailure(ctx)
 		return
 	}
@@ -343,7 +389,7 @@ func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) 
 	newData, fetchErr := fetchRegionalAccessBoundaryData(ctx, p.client, url, accessToken, p.logger)
 
 	if fetchErr != nil {
-		p.logger.WarnContext(ctx, "regionalaccessboundary: async fetch failed", "error", fetchErr)
+		p.logger.DebugContext(ctx, "regionalaccessboundary: async fetch failed", "error", fetchErr)
 		p.handleFetchFailure(ctx)
 		return
 	}
@@ -412,28 +458,29 @@ func (sac *serviceAccountConfig) GetUniverseDomain(ctx context.Context) (string,
 }
 
 // GCEConfigProvider implements ConfigProvider for GCE environments.
-// It lazily fetches and caches the necessary metadata (service account email, universe domain)
+// It lazily fetches and caches the necessary service account email metadata.
 type GCEConfigProvider struct {
 	// universeDomainProvider provides the universe domain and underlying metadata client.
 	universeDomainProvider *internal.ComputeUniverseDomainProvider
+	logger                 *slog.Logger
 
 	// Caching for service account email
-	saMu    sync.Mutex
-	saEmail string
-
-	// Caching for universe domain
-	udOnce sync.Once
-	ud     string
-	udErr  error
+	saMu       sync.Mutex
+	saEmail    string
+	skipLookup bool
 }
 
 // NewGCEConfigProvider creates a new GCEConfigProvider
 // which uses the provided gceUDP to interact with the GCE metadata server.
-func NewGCEConfigProvider(gceUDP *internal.ComputeUniverseDomainProvider) *GCEConfigProvider {
+func NewGCEConfigProvider(gceUDP *internal.ComputeUniverseDomainProvider, logger *slog.Logger) *GCEConfigProvider {
+	if logger == nil {
+		logger = slog.New(slog.NewTextHandler(io.Discard, nil))
+	}
 	// The validity of gceUDP and its internal MetadataClient will be checked
 	// within the GetRegionalAccessBoundaryEndpoint and GetUniverseDomain methods.
 	return &GCEConfigProvider{
 		universeDomainProvider: gceUDP,
+		logger:                 internallog.New(logger),
 	}
 }
 
@@ -444,25 +491,13 @@ func (g *GCEConfigProvider) fetchSA(ctx context.Context) (string, error) {
 	mdClient := g.universeDomainProvider.MetadataClient
 	saEmail, err := mdClient.EmailWithContext(ctx, "default")
 	if err != nil {
+		var ndErr metadata.NotDefinedError
+		if errors.As(err, &ndErr) {
+			return "", ErrSkipRegionalAccessBoundary
+		}
 		return "", fmt.Errorf("regionalaccessboundary: GCE config: failed to get service account email: %w", err)
 	}
 	return saEmail, nil
-}
-
-func (g *GCEConfigProvider) fetchUD(ctx context.Context) {
-	if g.universeDomainProvider == nil || g.universeDomainProvider.MetadataClient == nil {
-		g.udErr = errors.New("regionalaccessboundary: GCEConfigProvider not properly initialized (missing ComputeUniverseDomainProvider or MetadataClient)")
-		return
-	}
-	ud, err := g.universeDomainProvider.GetProperty(ctx)
-	if err != nil {
-		g.udErr = fmt.Errorf("regionalaccessboundary: GCE config: failed to get universe domain: %w", err)
-		return
-	}
-	if ud == "" {
-		ud = internal.DefaultUniverseDomain
-	}
-	g.ud = ud
 }
 
 // GetRegionalAccessBoundaryEndpoint constructs the Regional Access Boundary lookup URL for a GCE environment.
@@ -470,6 +505,10 @@ func (g *GCEConfigProvider) fetchUD(ctx context.Context) {
 func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Context) (string, error) {
 	// Check if we already have a cached service account email.
 	g.saMu.Lock()
+	if g.skipLookup {
+		g.saMu.Unlock()
+		return "", ErrSkipRegionalAccessBoundary
+	}
 	if g.saEmail != "" {
 		email := g.saEmail
 		g.saMu.Unlock()
@@ -481,7 +520,26 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 	// during this I/O operation to avoid blocking other goroutines.
 	email, err := g.fetchSA(ctx)
 	if err != nil {
+		if errors.Is(err, ErrSkipRegionalAccessBoundary) {
+			g.saMu.Lock()
+			g.skipLookup = true
+			g.saMu.Unlock()
+		}
 		return "", err
+	}
+	email = strings.TrimSpace(email)
+
+	if !serviceAccountEmailRegexp.MatchString(email) {
+		// If the metadata server response is not a service account email (e.g.,
+		// a GKE Workload Identity pool ID or principal), permanently skip RAB lookups.
+		g.saMu.Lock()
+		alreadySkipped := g.skipLookup
+		g.skipLookup = true
+		g.saMu.Unlock()
+		if !alreadySkipped && g.logger != nil {
+			g.logger.DebugContext(ctx, "regionalaccessboundary: RAB lookup is skipped for this instance", "response", email)
+		}
+		return "", ErrSkipRegionalAccessBoundary
 	}
 
 	// Cache the successful result.
@@ -493,11 +551,16 @@ func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Contex
 }
 
 // GetUniverseDomain retrieves the universe domain from the GCE metadata server.
-// It uses a cached value after the first call.
 func (g *GCEConfigProvider) GetUniverseDomain(ctx context.Context) (string, error) {
-	g.udOnce.Do(func() { g.fetchUD(ctx) })
-	if g.udErr != nil {
-		return "", g.udErr
+	if g.universeDomainProvider == nil || g.universeDomainProvider.MetadataClient == nil {
+		return "", errors.New("regionalaccessboundary: GCEConfigProvider not properly initialized (missing ComputeUniverseDomainProvider or MetadataClient)")
 	}
-	return g.ud, nil
+	ud, err := g.universeDomainProvider.GetProperty(ctx)
+	if err != nil {
+		return "", fmt.Errorf("regionalaccessboundary: GCE config: failed to get universe domain: %w", err)
+	}
+	if ud == "" {
+		return internal.DefaultUniverseDomain, nil
+	}
+	return ud, nil
 }

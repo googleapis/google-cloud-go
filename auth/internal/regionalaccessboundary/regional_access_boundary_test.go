@@ -15,15 +15,18 @@
 package regionalaccessboundary
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"reflect"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -161,13 +164,13 @@ func TestFetchRegionalAccessBoundaryData(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			var server *httptest.Server
 			var url string
-			requestCount := 0
+			var requestCount atomic.Int32
 
 			if tt.serverResponse != nil {
 				server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					requestCount++
+					requestCount.Add(1)
 					// Use second response if it's a retry
-					if tt.secondResponse != nil && requestCount > 1 {
+					if tt.secondResponse != nil && requestCount.Load() > 1 {
 						w.Header().Set("Content-Type", "application/json")
 						w.WriteHeader(tt.secondResponse.status)
 						fmt.Fprint(w, tt.secondResponse.body)
@@ -202,8 +205,8 @@ func TestFetchRegionalAccessBoundaryData(t *testing.T) {
 
 			data, err := fetchRegionalAccessBoundaryData(tt.ctx, client, url, tt.token, nil)
 
-			if tt.wantRequestCount > 0 && requestCount != tt.wantRequestCount {
-				t.Errorf("fetchRegionalAccessBoundaryData() requestCount = %d, want %d", requestCount, tt.wantRequestCount)
+			if tt.wantRequestCount > 0 && requestCount.Load() != int32(tt.wantRequestCount) {
+				t.Errorf("fetchRegionalAccessBoundaryData() requestCount = %d, want %d", requestCount.Load(), tt.wantRequestCount)
 			}
 
 			if tt.wantErr != "" {
@@ -227,8 +230,8 @@ func TestFetchRegionalAccessBoundaryData(t *testing.T) {
 	}
 }
 
-func TestIsRegionalAccessBoundaryEnabled(t *testing.T) {
-	envVar := "GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED"
+func TestIsEnabled(t *testing.T) {
+	const envVar = "GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED"
 
 	tests := []struct {
 		name   string
@@ -274,13 +277,8 @@ func TestIsRegionalAccessBoundaryEnabled(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv(envVar, tt.envVal)
-
-			got, err := isRegionalAccessBoundaryEnabled()
-			if err != nil {
-				t.Fatalf("isRegionalAccessBoundaryEnabled() unexpected error: %v", err)
-			}
-			if got != tt.want {
-				t.Errorf("isRegionalAccessBoundaryEnabled() = %v, want %v", got, tt.want)
+			if got := IsEnabled(); got != tt.want {
+				t.Errorf("IsEnabled() = %v, want %v", got, tt.want)
 			}
 		})
 	}
@@ -471,7 +469,7 @@ func TestGCEConfigProvider(t *testing.T) {
 					http.NotFound(w, r)
 				}
 			},
-			wantErrEndpoint: "regionalaccessboundary: GCE config: failed to get service account email: metadata: GCE metadata \"instance/service-accounts/default/email\" not defined",
+			wantErrEndpoint: "regionalaccessboundary: skip lookup",
 			expectedUD:      defaultTestUD,
 		},
 		{
@@ -511,10 +509,10 @@ func TestGCEConfigProvider(t *testing.T) {
 				udp := &internal.ComputeUniverseDomainProvider{
 					MetadataClient: mdClient,
 				}
-				provider = NewGCEConfigProvider(udp)
+				provider = NewGCEConfigProvider(udp, nil)
 			} else {
 				t.Setenv("GCE_METADATA_HOST", "")
-				provider = NewGCEConfigProvider(tt.gceUDP)
+				provider = NewGCEConfigProvider(tt.gceUDP, nil)
 			}
 
 			endpoint, err := provider.GetRegionalAccessBoundaryEndpoint(ctx)
@@ -548,12 +546,12 @@ func TestGCEConfigProvider(t *testing.T) {
 
 func TestGCEConfigProvider_CachesResults(t *testing.T) {
 
-	var requestCount int
+	var requestCount atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requestCount++
+		requestCount.Add(1)
 		switch r.URL.Path {
 		case "/computeMetadata/v1/instance/service-accounts/default/email":
-			w.Write([]byte("test-sa@example.com"))
+			w.Write([]byte("test-sa@example.iam.gserviceaccount.com"))
 		case "/computeMetadata/v1/universe/universe-domain":
 			w.Write([]byte("example.com"))
 		default:
@@ -566,30 +564,31 @@ func TestGCEConfigProvider_CachesResults(t *testing.T) {
 	t.Setenv("GCE_METADATA_HOST", parsedURL.Host)
 	mdClient := metadata.NewClient(server.Client())
 	udp := &internal.ComputeUniverseDomainProvider{MetadataClient: mdClient}
-	provider := NewGCEConfigProvider(udp)
+	provider := NewGCEConfigProvider(udp, nil)
 
 	for i := 0; i < 5; i++ {
 		t.Run(fmt.Sprintf("call-%d", i+1), func(t *testing.T) {
 			provider.GetRegionalAccessBoundaryEndpoint(context.Background())
 			provider.GetUniverseDomain(context.Background())
 			// The actual number of requests to the metadata server is 2 (one for email, one for UD)
-			if requestCount > 2 {
-				t.Errorf("expected metadata server to be called at most 2 times, but was called %d times", requestCount)
+			if m := requestCount.Load(); m > 2 {
+				t.Errorf("expected metadata server to be called at most 2 times, but was called %d times", m)
 			}
 		})
 	}
 }
 
 func TestGCEConfigProvider_TransientFailure(t *testing.T) {
-	var failMDS bool = true
+	var failMDS atomic.Bool
+	failMDS.Store(true)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if failMDS {
+		if failMDS.Load() {
 			http.Error(w, "metadata server down", http.StatusInternalServerError)
 			return
 		}
 		switch r.URL.Path {
 		case "/computeMetadata/v1/instance/service-accounts/default/email":
-			w.Write([]byte("test-sa@example.com"))
+			w.Write([]byte("test-sa@example.iam.gserviceaccount.com"))
 		default:
 			http.NotFound(w, r)
 		}
@@ -600,7 +599,7 @@ func TestGCEConfigProvider_TransientFailure(t *testing.T) {
 	t.Setenv("GCE_METADATA_HOST", parsedURL.Host)
 	mdClient := metadata.NewClient(server.Client())
 	udp := &internal.ComputeUniverseDomainProvider{MetadataClient: mdClient}
-	provider := NewGCEConfigProvider(udp)
+	provider := NewGCEConfigProvider(udp, nil)
 
 	ctx := context.Background()
 
@@ -611,7 +610,7 @@ func TestGCEConfigProvider_TransientFailure(t *testing.T) {
 	}
 
 	// Enable success for the next call
-	failMDS = false
+	failMDS.Store(false)
 
 	// Second call should succeed (MDS up)
 	endpoint, err := provider.GetRegionalAccessBoundaryEndpoint(ctx)
@@ -619,7 +618,7 @@ func TestGCEConfigProvider_TransientFailure(t *testing.T) {
 		t.Fatalf("GetRegionalAccessBoundaryEndpoint() unexpected error on second call: %v", err)
 	}
 
-	want := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, "test-sa@example.com")
+	want := fmt.Sprintf(serviceAccountAllowedLocationsEndpoint, "test-sa@example.iam.gserviceaccount.com")
 	if endpoint != want {
 		t.Errorf("GetRegionalAccessBoundaryEndpoint() = %q, want %q", endpoint, want)
 	}
@@ -723,6 +722,41 @@ func TestDataProvider_Token(t *testing.T) {
 	}
 }
 
+func TestShouldSkipHost(t *testing.T) {
+	tests := []struct {
+		host string
+		want bool
+	}{
+		{"iam.googleapis.com", true},
+		{"iam.mtls.googleapis.com", true},
+		{"iamcredentials.googleapis.com", true},
+		{"iamcredentials.mtls.googleapis.com", true},
+		{"sts.googleapis.com", true},
+		{"sts.mtls.googleapis.com", true},
+		{"IAMCredentials.GoogleAPIs.com", true},
+		{"STS.MTLS.GOOGLEAPIS.COM", true},
+		{"sts.googleapis.com.", true},
+		{"rep.googleapis.com", true},
+		{"us-central1.rep.googleapis.com", true},
+		{"pubsub.us-central1.rep.sandbox.googleapis.com", true},
+		{"pubsub.us-central1.rep.mtls.googleapis.com", true},
+		{"pubsub.us-central1.rep.mtls.sandbox.googleapis.com", true},
+		{"US-CENTRAL1.REP.GOOGLEAPIS.COM", true},
+		{"pubsub.googleapis.com", false},
+		{"pubsub.mtls.googleapis.com", false},
+		{"myrep.googleapis.com", false},
+		{"iam.googleapis.com.evil.com", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.host, func(t *testing.T) {
+			if got := shouldSkipHost(tt.host); got != tt.want {
+				t.Errorf("shouldSkipHost(%q) = %v, want %v", tt.host, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestDataProvider_GetHeaderValue(t *testing.T) {
 	ctx := context.Background()
 
@@ -735,7 +769,13 @@ func TestDataProvider_GetHeaderValue(t *testing.T) {
 			{"Standard Regional URL", "https://us-central1.rep.googleapis.com/v1/...", false},
 			{"Regional Host Only", "us-central1.rep.googleapis.com", false},
 			{"Regional with Port", "us-central1.rep.googleapis.com:443", false},
+			{"Uppercase Regional URL", "https://US-CENTRAL1.REP.GOOGLEAPIS.COM/v1/...", false},
+			{"Regional mTLS URL", "https://pubsub.us-central1.rep.mtls.googleapis.com/v1/...", false},
+			{"Uppercase IAM URL", "https://IAM.googleapis.com/v1/...", false},
+			{"IAM Credentials mTLS URL", "https://iamcredentials.mtls.googleapis.com/v1/...", false},
+			{"STS trailing dot URL", "https://sts.googleapis.com./v1/token", false},
 			{"Injected Query Param", "https://pubsub.googleapis.com/v1/...?tracking=rep.googleapis.com", true},
+			{"Non-IAM mTLS URL", "https://pubsub.mtls.googleapis.com/v1/...", true},
 		}
 
 		for _, tt := range tests {
@@ -857,6 +897,7 @@ func TestDataProvider_GetHeaderValue(t *testing.T) {
 
 	t.Run("Endpoint_fetch_failure_sets_cooldown", func(t *testing.T) {
 		configProvider := &mockConfigProvider{
+			universeToReturn:    internal.DefaultUniverseDomain,
 			endpointErrToReturn: errors.New("endpoint error"),
 		}
 		provider, err := NewProvider(http.DefaultClient, configProvider, nil, nil)
@@ -889,4 +930,311 @@ func TestDataProvider_GetHeaderValue(t *testing.T) {
 			t.Errorf("Cooldown expiry was not set after endpoint failure")
 		}
 	})
+}
+
+func TestGCEConfigProvider_NonGSAIdentity_BypassesLookup(t *testing.T) {
+	ctx := context.Background()
+	nonGSAEmail := "project.svc.id.goog"
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/computeMetadata/v1/instance/service-accounts/default/email":
+			w.Write([]byte(nonGSAEmail))
+		case "/computeMetadata/v1/universe/universe-domain":
+			w.Write([]byte("googleapis.com"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	parsedURL, _ := url.Parse(server.URL)
+	t.Setenv("GCE_METADATA_HOST", parsedURL.Host)
+	mdClient := metadata.NewClient(server.Client())
+	udp := &internal.ComputeUniverseDomainProvider{MetadataClient: mdClient}
+
+	var logBuf bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&logBuf, &slog.HandlerOptions{
+		Level: slog.LevelDebug,
+	}))
+
+	gceConfig := NewGCEConfigProvider(udp, logger)
+
+	// Fetch endpoint first time - should log and return error
+	endpoint, err := gceConfig.GetRegionalAccessBoundaryEndpoint(ctx)
+	if !errors.Is(err, ErrSkipRegionalAccessBoundary) {
+		t.Fatalf("expected ErrSkipRegionalAccessBoundary, got %v", err)
+	}
+	if endpoint != "" {
+		t.Errorf("expected empty endpoint, got %q", endpoint)
+	}
+
+	// Verify that the debug log message was logged
+	logStr := logBuf.String()
+	if !strings.Contains(logStr, "RAB lookup is skipped for this instance") {
+		t.Errorf("expected log buffer to contain 'RAB lookup is skipped for this instance', got:\n%s", logStr)
+	}
+
+	// Reset log buffer to check one-time logging
+	logBuf.Reset()
+
+	// Fetch endpoint second time - should silently return SkipRegionalAccessBoundary without logging again
+	endpoint2, err2 := gceConfig.GetRegionalAccessBoundaryEndpoint(ctx)
+	if !errors.Is(err2, ErrSkipRegionalAccessBoundary) {
+		t.Fatalf("second call: expected ErrSkipRegionalAccessBoundary, got %v", err2)
+	}
+	if endpoint2 != "" {
+		t.Errorf("second call: expected empty endpoint, got %q", endpoint2)
+	}
+	if logBuf.Len() > 0 {
+		t.Errorf("expected no log output on second call, got:\n%s", logBuf.String())
+	}
+}
+
+func TestDataProvider_GetHeaderValue_BypassesNonGSA(t *testing.T) {
+	ctx := context.Background()
+	nonGSAEmail := "project.svc.id.goog[ns/sa]"
+
+	var mdsRequestCount atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mdsRequestCount.Add(1)
+		switch r.URL.Path {
+		case "/computeMetadata/v1/instance/service-accounts/default/email":
+			w.Write([]byte(nonGSAEmail))
+		case "/computeMetadata/v1/universe/universe-domain":
+			w.Write([]byte("googleapis.com"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	parsedURL, _ := url.Parse(server.URL)
+	t.Setenv("GCE_METADATA_HOST", parsedURL.Host)
+	mdClient := metadata.NewClient(server.Client())
+	udp := &internal.ComputeUniverseDomainProvider{MetadataClient: mdClient}
+
+	gceConfig := NewGCEConfigProvider(udp, nil)
+	token := &auth.Token{Value: "base-token"}
+	provider, err := NewProvider(server.Client(), gceConfig, nil, &mockTokenProvider{TokenToReturn: token})
+	if err != nil {
+		t.Fatalf("NewProvider() failed: %v", err)
+	}
+
+	// First call triggers background fetchAsync which fetches metadata email and detects invalid format.
+	val := provider.GetHeaderValue(ctx, "https://example.com/v1", token)
+	if val != "" {
+		t.Errorf("First call expected empty header, got %q", val)
+	}
+
+	// Wait for the async fetch to run, identify the invalid identity, and update provider.skipLookup to true.
+	deadline := time.Now().Add(1 * time.Second)
+	skipLookupSet := false
+	for time.Now().Before(deadline) {
+		provider.mu.RLock()
+		if provider.skipLookup {
+			skipLookupSet = true
+			provider.mu.RUnlock()
+			break
+		}
+		provider.mu.RUnlock()
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	if !skipLookupSet {
+		t.Fatal("skipLookup was not set on DataProvider after detecting invalid identity")
+	}
+
+	// Reset request count to check that no more calls are made to MDS.
+	mdsRequestCount.Store(0)
+
+	// Second and subsequent calls should immediately return empty string, bypassing all fetches.
+	for i := 0; i < 5; i++ {
+		val2 := provider.GetHeaderValue(ctx, "https://example.com/v1", token)
+		if val2 != "" {
+			t.Errorf("Call %d: expected empty header, got %q", i+2, val2)
+		}
+	}
+
+	if m := mdsRequestCount.Load(); m > 0 {
+		t.Errorf("expected zero MDS metadata calls during bypass, got %d", m)
+	}
+}
+
+func TestDataProvider_GetHeaderValue_BypassesMissingSA(t *testing.T) {
+	ctx := context.Background()
+
+	var mdsRequestCount atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mdsRequestCount.Add(1)
+		switch r.URL.Path {
+		case "/computeMetadata/v1/instance/service-accounts/default/email":
+			http.NotFound(w, r) // returns metadata.NotDefinedError
+		case "/computeMetadata/v1/universe/universe-domain":
+			w.Write([]byte("googleapis.com"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	parsedURL, _ := url.Parse(server.URL)
+	t.Setenv("GCE_METADATA_HOST", parsedURL.Host)
+	mdClient := metadata.NewClient(server.Client())
+	udp := &internal.ComputeUniverseDomainProvider{MetadataClient: mdClient}
+
+	gceConfig := NewGCEConfigProvider(udp, nil)
+	token := &auth.Token{Value: "base-token"}
+	provider, err := NewProvider(server.Client(), gceConfig, nil, &mockTokenProvider{TokenToReturn: token})
+	if err != nil {
+		t.Fatalf("NewProvider() failed: %v", err)
+	}
+
+	// First call triggers background fetchAsync which fetches metadata email, gets 404 (NotDefinedError),
+	// and returns ErrSkipRegionalAccessBoundary.
+	val := provider.GetHeaderValue(ctx, "https://example.com/v1", token)
+	if val != "" {
+		t.Errorf("First call expected empty header, got %q", val)
+	}
+
+	// Wait for the async fetch to run and update provider.skipLookup to true.
+	deadline := time.Now().Add(1 * time.Second)
+	skipLookupSet := false
+	for time.Now().Before(deadline) {
+		provider.mu.RLock()
+		if provider.skipLookup {
+			skipLookupSet = true
+			provider.mu.RUnlock()
+			break
+		}
+		provider.mu.RUnlock()
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	if !skipLookupSet {
+		t.Fatal("skipLookup was not set on DataProvider after detecting missing GCE SA")
+	}
+
+	// Reset request count to check that no more calls are made to MDS.
+	mdsRequestCount.Store(0)
+
+	// Second and subsequent calls should immediately return empty string, bypassing all fetches.
+	for i := 0; i < 5; i++ {
+		val2 := provider.GetHeaderValue(ctx, "https://example.com/v1", token)
+		if val2 != "" {
+			t.Errorf("Call %d: expected empty header, got %q", i+2, val2)
+		}
+	}
+
+	if m := mdsRequestCount.Load(); m > 0 {
+		t.Errorf("expected zero MDS metadata calls during bypass, got %d", m)
+	}
+}
+
+func TestDataProvider_FetchAsync_UniverseDomainGate(t *testing.T) {
+	tests := []struct {
+		name         string
+		universe     string
+		universeErr  error
+		wantSkip     bool
+		wantCooldown bool
+	}{
+		{
+			name:     "non-default universe permanently skips lookup",
+			universe: "custom-universe.com",
+			wantSkip: true,
+		},
+		{
+			name:     "empty universe permanently skips lookup",
+			universe: "",
+			wantSkip: true,
+		},
+		{
+			name:         "universe domain error sets cooldown",
+			universeErr:  errors.New("mds unavailable"),
+			wantCooldown: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mockConfig := &mockConfigProvider{
+				universeToReturn:    tt.universe,
+				universeErrToReturn: tt.universeErr,
+				endpointCallCh:      make(chan struct{}, 1),
+			}
+			token := &auth.Token{Value: "base-token"}
+			provider, err := NewProvider(http.DefaultClient, mockConfig, nil, &mockTokenProvider{TokenToReturn: token})
+			if err != nil {
+				t.Fatalf("NewProvider() failed: %v", err)
+			}
+
+			provider.fetchAsync(context.Background(), token)
+
+			select {
+			case <-mockConfig.endpointCallCh:
+				t.Error("fetchAsync requested the lookup endpoint without a confirmed default universe")
+			default:
+			}
+
+			provider.mu.RLock()
+			gotSkip := provider.skipLookup
+			gotCooldown := !provider.cooldownExpiry.IsZero()
+			provider.mu.RUnlock()
+			if gotSkip != tt.wantSkip {
+				t.Errorf("skipLookup = %v, want %v", gotSkip, tt.wantSkip)
+			}
+			if gotCooldown != tt.wantCooldown {
+				t.Errorf("cooldown set = %v, want %v", gotCooldown, tt.wantCooldown)
+			}
+		})
+	}
+}
+
+func TestDataProvider_GetHeaderValue_CachedDataSkipsUniverseDomainLookup(t *testing.T) {
+	mockConfig := &mockConfigProvider{universeToReturn: internal.DefaultUniverseDomain}
+	token := &auth.Token{Value: "base-token"}
+	provider, err := NewProvider(http.DefaultClient, mockConfig, nil, &mockTokenProvider{TokenToReturn: token})
+	if err != nil {
+		t.Fatalf("NewProvider() failed: %v", err)
+	}
+	provider.handleFetchSuccess(internal.NewRegionalAccessBoundaryData([]string{"us-central1"}, "0xABC"))
+
+	for i := 0; i < 3; i++ {
+		if got := provider.GetHeaderValue(context.Background(), "https://example.com/v1", token); got != "0xABC" {
+			t.Errorf("GetHeaderValue() = %q, want %q", got, "0xABC")
+		}
+	}
+
+	mockConfig.mu.Lock()
+	calls := mockConfig.universeCallCount
+	mockConfig.mu.Unlock()
+	if calls != 0 {
+		t.Errorf("GetUniverseDomain called %d times on the request path, want 0", calls)
+	}
+}
+
+func TestServiceAccountEmailRegexp(t *testing.T) {
+	tests := []struct {
+		email string
+		want  bool
+	}{
+		{"test-sa@my-project.iam.gserviceaccount.com", true},
+		{"123456-compute@developer.gserviceaccount.com", true},
+		{"Test-SA@My-Project.IAM.GServiceAccount.COM", true},
+		{"user@example.com", false},
+		{"user@gmail.com", false},
+		{"principal://iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/subject/user@example.com", false},
+		{"project.svc.id.goog", false},
+		{"project.svc.id.goog[ns/sa]", false},
+		{"sa@project.iam.gserviceaccount.com.evil.com", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.email, func(t *testing.T) {
+			if got := serviceAccountEmailRegexp.MatchString(tt.email); got != tt.want {
+				t.Errorf("serviceAccountEmailRegexp.MatchString(%q) = %v, want %v", tt.email, got, tt.want)
+			}
+		})
+	}
 }
