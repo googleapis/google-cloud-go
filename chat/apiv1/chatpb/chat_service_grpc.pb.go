@@ -70,6 +70,7 @@ const (
 	ChatService_DeleteCustomEmoji_FullMethodName              = "/google.chat.v1.ChatService/DeleteCustomEmoji"
 	ChatService_GetSpaceReadState_FullMethodName              = "/google.chat.v1.ChatService/GetSpaceReadState"
 	ChatService_UpdateSpaceReadState_FullMethodName           = "/google.chat.v1.ChatService/UpdateSpaceReadState"
+	ChatService_UpdateThreadReadState_FullMethodName          = "/google.chat.v1.ChatService/UpdateThreadReadState"
 	ChatService_GetThreadReadState_FullMethodName             = "/google.chat.v1.ChatService/GetThreadReadState"
 	ChatService_GetAvailability_FullMethodName                = "/google.chat.v1.ChatService/GetAvailability"
 	ChatService_MarkAsActive_FullMethodName                   = "/google.chat.v1.ChatService/MarkAsActive"
@@ -951,6 +952,17 @@ type ChatServiceClient interface {
 	//
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	UpdateSpaceReadState(ctx context.Context, in *UpdateSpaceReadStateRequest, opts ...grpc.CallOption) (*SpaceReadState, error)
+	// Updates a user's read state within a thread, used to identify read and
+	// unread messages. For an example, see [Update a user's thread read
+	// state](https://developers.google.com/workspace/chat/update-thread-read-state).
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with the [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.readstate`
+	UpdateThreadReadState(ctx context.Context, in *UpdateThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error)
 	// Returns details about a user's read state within a thread, used to identify
 	// read and unread messages. For an example, see [Get details about a user's
 	// thread read
@@ -1566,6 +1578,15 @@ func (c *chatServiceClient) GetSpaceReadState(ctx context.Context, in *GetSpaceR
 func (c *chatServiceClient) UpdateSpaceReadState(ctx context.Context, in *UpdateSpaceReadStateRequest, opts ...grpc.CallOption) (*SpaceReadState, error) {
 	out := new(SpaceReadState)
 	err := c.cc.Invoke(ctx, ChatService_UpdateSpaceReadState_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) UpdateThreadReadState(ctx context.Context, in *UpdateThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error) {
+	out := new(ThreadReadState)
+	err := c.cc.Invoke(ctx, ChatService_UpdateThreadReadState_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -2595,6 +2616,17 @@ type ChatServiceServer interface {
 	//
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	UpdateSpaceReadState(context.Context, *UpdateSpaceReadStateRequest) (*SpaceReadState, error)
+	// Updates a user's read state within a thread, used to identify read and
+	// unread messages. For an example, see [Update a user's thread read
+	// state](https://developers.google.com/workspace/chat/update-thread-read-state).
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with the [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.readstate`
+	UpdateThreadReadState(context.Context, *UpdateThreadReadStateRequest) (*ThreadReadState, error)
 	// Returns details about a user's read state within a thread, used to identify
 	// read and unread messages. For an example, see [Get details about a user's
 	// thread read
@@ -3001,6 +3033,9 @@ func (UnimplementedChatServiceServer) GetSpaceReadState(context.Context, *GetSpa
 }
 func (UnimplementedChatServiceServer) UpdateSpaceReadState(context.Context, *UpdateSpaceReadStateRequest) (*SpaceReadState, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateSpaceReadState not implemented")
+}
+func (UnimplementedChatServiceServer) UpdateThreadReadState(context.Context, *UpdateThreadReadStateRequest) (*ThreadReadState, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateThreadReadState not implemented")
 }
 func (UnimplementedChatServiceServer) GetThreadReadState(context.Context, *GetThreadReadStateRequest) (*ThreadReadState, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetThreadReadState not implemented")
@@ -3698,6 +3733,24 @@ func _ChatService_UpdateSpaceReadState_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_UpdateThreadReadState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateThreadReadStateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).UpdateThreadReadState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_UpdateThreadReadState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).UpdateThreadReadState(ctx, req.(*UpdateThreadReadStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ChatService_GetThreadReadState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetThreadReadStateRequest)
 	if err := dec(in); err != nil {
@@ -4168,6 +4221,10 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateSpaceReadState",
 			Handler:    _ChatService_UpdateSpaceReadState_Handler,
+		},
+		{
+			MethodName: "UpdateThreadReadState",
+			Handler:    _ChatService_UpdateThreadReadState_Handler,
 		},
 		{
 			MethodName: "GetThreadReadState",

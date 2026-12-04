@@ -29,6 +29,7 @@ import (
 	datetime "google.golang.org/genproto/googleapis/type/datetime"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -351,28 +352,29 @@ type DbSystem struct {
 	// Identifier. The name of the DbSystem resource in the following format:
 	// projects/{project}/locations/{region}/dbSystems/{db_system}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. The properties of the DbSystem.
+	// Optional. Immutable. The properties of the DbSystem.
 	Properties *DbSystemProperties `protobuf:"bytes,2,opt,name=properties,proto3" json:"properties,omitempty"`
-	// Optional. The GCP Oracle zone where Oracle DbSystem is hosted.
+	// Optional. Immutable. The GCP Oracle zone where Oracle DbSystem is hosted.
 	// Example: us-east4-b-r2.
 	// If not specified, the system will pick a zone based on availability.
 	GcpOracleZone string `protobuf:"bytes,3,opt,name=gcp_oracle_zone,json=gcpOracleZone,proto3" json:"gcp_oracle_zone,omitempty"`
 	// Optional. The labels or tags associated with the DbSystem.
 	Labels map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Optional. The name of the OdbNetwork associated with the DbSystem.
-	// Format: projects/{project}/locations/{location}/odbNetworks/{odb_network}
-	// It is optional but if specified, this should match the parent ODBNetwork of
-	// the OdbSubnet.
+	// Optional. Immutable. The name of the OdbNetwork associated with the
+	// DbSystem. Format:
+	// projects/{project}/locations/{location}/odbNetworks/{odb_network} It is
+	// optional but if specified, this should match the parent ODBNetwork of the
+	// OdbSubnet.
 	OdbNetwork string `protobuf:"bytes,5,opt,name=odb_network,json=odbNetwork,proto3" json:"odb_network,omitempty"`
-	// Required. The name of the OdbSubnet associated with the DbSystem for IP
-	// allocation. Format:
+	// Required. Immutable. The name of the OdbSubnet associated with the DbSystem
+	// for IP allocation. Format:
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}
 	OdbSubnet string `protobuf:"bytes,6,opt,name=odb_subnet,json=odbSubnet,proto3" json:"odb_subnet,omitempty"`
 	// Output only. The ID of the subscription entitlement associated with the
 	// DbSystem
 	EntitlementId string `protobuf:"bytes,7,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
-	// Required. The display name for the System db. The name does not have to
-	// be unique within your project.
+	// Required. Immutable. The display name for the System db. The name does not
+	// have to be unique within your project.
 	DisplayName string `protobuf:"bytes,8,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Output only. The date and time that the DbSystem was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -1043,6 +1045,86 @@ func (x *DeleteDbSystemRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for `DbSystem.Update`.
+type UpdateDbSystemRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A mask specifying which fields in the DbSystem should be updated.
+	// A field specified in the mask is updated. If a mask isn't provided, the
+	// service treats this as an implied field mask equivalent to all fields that
+	// are populated (have a non-empty value).
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only labels can be updated.
+	// The provided labels will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing labels and update_mask will not update the labels.
+	// To clear all labels, specify `labels` in the `update_mask` and omit or
+	// leave the `labels` field empty in the update request. To clear or unset a
+	// field, the field must be explicitly specified in the `update_mask`.
+	DbSystem *DbSystem `protobuf:"bytes,2,opt,name=db_system,json=dbSystem,proto3" json:"db_system,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateDbSystemRequest) Reset() {
+	*x = UpdateDbSystemRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateDbSystemRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateDbSystemRequest) ProtoMessage() {}
+
+func (x *UpdateDbSystemRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateDbSystemRequest.ProtoReflect.Descriptor instead.
+func (*UpdateDbSystemRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_db_system_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UpdateDbSystemRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateDbSystemRequest) GetDbSystem() *DbSystem {
+	if x != nil {
+		return x.DbSystem
+	}
+	return nil
+}
+
+func (x *UpdateDbSystemRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for `DbSystem.Get`.
 type GetDbSystemRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1055,7 +1137,7 @@ type GetDbSystemRequest struct {
 
 func (x *GetDbSystemRequest) Reset() {
 	*x = GetDbSystemRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[7]
+	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1067,7 +1149,7 @@ func (x *GetDbSystemRequest) String() string {
 func (*GetDbSystemRequest) ProtoMessage() {}
 
 func (x *GetDbSystemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[7]
+	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1080,7 +1162,7 @@ func (x *GetDbSystemRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDbSystemRequest.ProtoReflect.Descriptor instead.
 func (*GetDbSystemRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_db_system_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_oracledatabase_v1_db_system_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetDbSystemRequest) GetName() string {
@@ -1112,7 +1194,7 @@ type ListDbSystemsRequest struct {
 
 func (x *ListDbSystemsRequest) Reset() {
 	*x = ListDbSystemsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[8]
+	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1124,7 +1206,7 @@ func (x *ListDbSystemsRequest) String() string {
 func (*ListDbSystemsRequest) ProtoMessage() {}
 
 func (x *ListDbSystemsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[8]
+	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1137,7 +1219,7 @@ func (x *ListDbSystemsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDbSystemsRequest.ProtoReflect.Descriptor instead.
 func (*ListDbSystemsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_db_system_proto_rawDescGZIP(), []int{8}
+	return file_google_cloud_oracledatabase_v1_db_system_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListDbSystemsRequest) GetParent() string {
@@ -1191,7 +1273,7 @@ type ListDbSystemsResponse struct {
 
 func (x *ListDbSystemsResponse) Reset() {
 	*x = ListDbSystemsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[9]
+	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1203,7 +1285,7 @@ func (x *ListDbSystemsResponse) String() string {
 func (*ListDbSystemsResponse) ProtoMessage() {}
 
 func (x *ListDbSystemsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[9]
+	mi := &file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1216,7 +1298,7 @@ func (x *ListDbSystemsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDbSystemsResponse.ProtoReflect.Descriptor instead.
 func (*ListDbSystemsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_db_system_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_oracledatabase_v1_db_system_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListDbSystemsResponse) GetDbSystems() []*DbSystem {
@@ -1244,22 +1326,22 @@ var File_google_cloud_oracledatabase_v1_db_system_proto protoreflect.FileDescrip
 
 const file_google_cloud_oracledatabase_v1_db_system_proto_rawDesc = "" +
 	"\n" +
-	".google/cloud/oracledatabase/v1/db_system.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/oracledatabase/v1/database.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\"\x99\x06\n" +
+	".google/cloud/oracledatabase/v1/db_system.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/oracledatabase/v1/database.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\"\x9e\x06\n" +
 	"\bDbSystem\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12X\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12Y\n" +
 	"\n" +
-	"properties\x18\x02 \x01(\v22.google.cloud.oracledatabase.v1.DbSystemPropertiesB\x04\xe2A\x01\x01R\n" +
-	"properties\x12,\n" +
-	"\x0fgcp_oracle_zone\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\rgcpOracleZone\x12R\n" +
-	"\x06labels\x18\x04 \x03(\v24.google.cloud.oracledatabase.v1.DbSystem.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12R\n" +
-	"\vodb_network\x18\x05 \x01(\tB1\xe2A\x01\x01\xfaA*\n" +
+	"properties\x18\x02 \x01(\v22.google.cloud.oracledatabase.v1.DbSystemPropertiesB\x05\xe2A\x02\x01\x05R\n" +
+	"properties\x12-\n" +
+	"\x0fgcp_oracle_zone\x18\x03 \x01(\tB\x05\xe2A\x02\x01\x05R\rgcpOracleZone\x12R\n" +
+	"\x06labels\x18\x04 \x03(\v24.google.cloud.oracledatabase.v1.DbSystem.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12S\n" +
+	"\vodb_network\x18\x05 \x01(\tB2\xe2A\x02\x01\x05\xfaA*\n" +
 	"(oracledatabase.googleapis.com/OdbNetworkR\n" +
-	"odbNetwork\x12O\n" +
+	"odbNetwork\x12P\n" +
 	"\n" +
-	"odb_subnet\x18\x06 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"odb_subnet\x18\x06 \x01(\tB1\xe2A\x02\x02\x05\xfaA)\n" +
 	"'oracledatabase.googleapis.com/OdbSubnetR\todbSubnet\x12+\n" +
-	"\x0eentitlement_id\x18\a \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12'\n" +
-	"\fdisplay_name\x18\b \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12A\n" +
+	"\x0eentitlement_id\x18\a \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12(\n" +
+	"\fdisplay_name\x18\b \x01(\tB\x05\xe2A\x02\x02\x05R\vdisplayName\x12A\n" +
 	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12\x1d\n" +
 	"\aoci_url\x18\n" +
@@ -1347,7 +1429,13 @@ const file_google_cloud_oracledatabase_v1_db_system_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&oracledatabase.googleapis.com/DbSystemR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"Y\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd4\x01\n" +
+	"\x15UpdateDbSystemRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12K\n" +
+	"\tdb_system\x18\x02 \x01(\v2(.google.cloud.oracledatabase.v1.DbSystemB\x04\xe2A\x01\x02R\bdbSystem\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"Y\n" +
 	"\x12GetDbSystemRequest\x12C\n" +
 	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&oracledatabase.googleapis.com/DbSystemR\x04name\"\xe6\x01\n" +
@@ -1378,7 +1466,7 @@ func file_google_cloud_oracledatabase_v1_db_system_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_oracledatabase_v1_db_system_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_google_cloud_oracledatabase_v1_db_system_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_google_cloud_oracledatabase_v1_db_system_proto_goTypes = []any{
 	(DbSystemProperties_DbSystemDatabaseEdition)(0), // 0: google.cloud.oracledatabase.v1.DbSystemProperties.DbSystemDatabaseEdition
 	(DbSystemProperties_LicenseModel)(0),            // 1: google.cloud.oracledatabase.v1.DbSystemProperties.LicenseModel
@@ -1392,35 +1480,39 @@ var file_google_cloud_oracledatabase_v1_db_system_proto_goTypes = []any{
 	(*DbHome)(nil),                                  // 9: google.cloud.oracledatabase.v1.DbHome
 	(*CreateDbSystemRequest)(nil),                   // 10: google.cloud.oracledatabase.v1.CreateDbSystemRequest
 	(*DeleteDbSystemRequest)(nil),                   // 11: google.cloud.oracledatabase.v1.DeleteDbSystemRequest
-	(*GetDbSystemRequest)(nil),                      // 12: google.cloud.oracledatabase.v1.GetDbSystemRequest
-	(*ListDbSystemsRequest)(nil),                    // 13: google.cloud.oracledatabase.v1.ListDbSystemsRequest
-	(*ListDbSystemsResponse)(nil),                   // 14: google.cloud.oracledatabase.v1.ListDbSystemsResponse
-	nil,                                             // 15: google.cloud.oracledatabase.v1.DbSystem.LabelsEntry
-	(*timestamppb.Timestamp)(nil),                   // 16: google.protobuf.Timestamp
-	(*datetime.TimeZone)(nil),                       // 17: google.type.TimeZone
-	(*Database)(nil),                                // 18: google.cloud.oracledatabase.v1.Database
+	(*UpdateDbSystemRequest)(nil),                   // 12: google.cloud.oracledatabase.v1.UpdateDbSystemRequest
+	(*GetDbSystemRequest)(nil),                      // 13: google.cloud.oracledatabase.v1.GetDbSystemRequest
+	(*ListDbSystemsRequest)(nil),                    // 14: google.cloud.oracledatabase.v1.ListDbSystemsRequest
+	(*ListDbSystemsResponse)(nil),                   // 15: google.cloud.oracledatabase.v1.ListDbSystemsResponse
+	nil,                                             // 16: google.cloud.oracledatabase.v1.DbSystem.LabelsEntry
+	(*timestamppb.Timestamp)(nil),                   // 17: google.protobuf.Timestamp
+	(*datetime.TimeZone)(nil),                       // 18: google.type.TimeZone
+	(*Database)(nil),                                // 19: google.cloud.oracledatabase.v1.Database
+	(*fieldmaskpb.FieldMask)(nil),                   // 20: google.protobuf.FieldMask
 }
 var file_google_cloud_oracledatabase_v1_db_system_proto_depIdxs = []int32{
 	6,  // 0: google.cloud.oracledatabase.v1.DbSystem.properties:type_name -> google.cloud.oracledatabase.v1.DbSystemProperties
-	15, // 1: google.cloud.oracledatabase.v1.DbSystem.labels:type_name -> google.cloud.oracledatabase.v1.DbSystem.LabelsEntry
-	16, // 2: google.cloud.oracledatabase.v1.DbSystem.create_time:type_name -> google.protobuf.Timestamp
+	16, // 1: google.cloud.oracledatabase.v1.DbSystem.labels:type_name -> google.cloud.oracledatabase.v1.DbSystem.LabelsEntry
+	17, // 2: google.cloud.oracledatabase.v1.DbSystem.create_time:type_name -> google.protobuf.Timestamp
 	0,  // 3: google.cloud.oracledatabase.v1.DbSystemProperties.database_edition:type_name -> google.cloud.oracledatabase.v1.DbSystemProperties.DbSystemDatabaseEdition
 	1,  // 4: google.cloud.oracledatabase.v1.DbSystemProperties.license_model:type_name -> google.cloud.oracledatabase.v1.DbSystemProperties.LicenseModel
 	7,  // 5: google.cloud.oracledatabase.v1.DbSystemProperties.data_collection_options:type_name -> google.cloud.oracledatabase.v1.DataCollectionOptionsDbSystem
-	17, // 6: google.cloud.oracledatabase.v1.DbSystemProperties.time_zone:type_name -> google.type.TimeZone
+	18, // 6: google.cloud.oracledatabase.v1.DbSystemProperties.time_zone:type_name -> google.type.TimeZone
 	2,  // 7: google.cloud.oracledatabase.v1.DbSystemProperties.lifecycle_state:type_name -> google.cloud.oracledatabase.v1.DbSystemProperties.DbSystemLifecycleState
 	9,  // 8: google.cloud.oracledatabase.v1.DbSystemProperties.db_home:type_name -> google.cloud.oracledatabase.v1.DbHome
 	3,  // 9: google.cloud.oracledatabase.v1.DbSystemProperties.compute_model:type_name -> google.cloud.oracledatabase.v1.DbSystemProperties.ComputeModel
 	8,  // 10: google.cloud.oracledatabase.v1.DbSystemProperties.db_system_options:type_name -> google.cloud.oracledatabase.v1.DbSystemOptions
 	4,  // 11: google.cloud.oracledatabase.v1.DbSystemOptions.storage_management:type_name -> google.cloud.oracledatabase.v1.DbSystemOptions.StorageManagement
-	18, // 12: google.cloud.oracledatabase.v1.DbHome.database:type_name -> google.cloud.oracledatabase.v1.Database
+	19, // 12: google.cloud.oracledatabase.v1.DbHome.database:type_name -> google.cloud.oracledatabase.v1.Database
 	5,  // 13: google.cloud.oracledatabase.v1.CreateDbSystemRequest.db_system:type_name -> google.cloud.oracledatabase.v1.DbSystem
-	5,  // 14: google.cloud.oracledatabase.v1.ListDbSystemsResponse.db_systems:type_name -> google.cloud.oracledatabase.v1.DbSystem
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	20, // 14: google.cloud.oracledatabase.v1.UpdateDbSystemRequest.update_mask:type_name -> google.protobuf.FieldMask
+	5,  // 15: google.cloud.oracledatabase.v1.UpdateDbSystemRequest.db_system:type_name -> google.cloud.oracledatabase.v1.DbSystem
+	5,  // 16: google.cloud.oracledatabase.v1.ListDbSystemsResponse.db_systems:type_name -> google.cloud.oracledatabase.v1.DbSystem
+	17, // [17:17] is the sub-list for method output_type
+	17, // [17:17] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_db_system_proto_init() }
@@ -1435,7 +1527,7 @@ func file_google_cloud_oracledatabase_v1_db_system_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_db_system_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_db_system_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

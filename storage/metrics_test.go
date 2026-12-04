@@ -39,12 +39,14 @@ import (
 	"cloud.google.com/go/storage/experimental"
 	"cloud.google.com/go/storage/internal"
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
+	"github.com/google/go-cmp/cmp"
 	"github.com/google/uuid"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
+	"go.opentelemetry.io/otel/sdk/resource"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	"google.golang.org/api/googleapi"
@@ -63,18 +65,35 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func TestFormatMetricWithPrefix(t *testing.T) {
-	s := metricdata.Metrics{Name: "metric.name"}
+func TestFormatClientMetricType(t *testing.T) {
 	for _, tc := range []struct {
-		prefix string
-		want   string
+		otelName string
+		want     string
 	}{
-		{prefix: metricPrefix, want: "storage.googleapis.com/client/metric/name"},
-		{prefix: customMetricPrefix, want: "custom.googleapis.com/metric/name"},
+		// 19 registered metric types (18 implemented here; retries lands in #21002).
+		{"gcp.client.request.duration", "storage.googleapis.com/client/request_duration"},
+		{"gcp.storage.client.operations", "storage.googleapis.com/client/operations"},
+		{"gcp.storage.client.attempts", "storage.googleapis.com/client/attempts"},
+		{"gcp.storage.client.retries", "storage.googleapis.com/client/retries"},
+		{"gcp.storage.client.request.body.size", "storage.googleapis.com/client/request_body_size"},
+		{"gcp.storage.client.response.body.size", "storage.googleapis.com/client/response_body_size"},
+		{"gcp.storage.client.ttfb", "storage.googleapis.com/client/ttfb"},
+		{"gcp.storage.client.errors", "storage.googleapis.com/client/errors"},
+		{"http.client.request.duration", "storage.googleapis.com/client/http/client/request/duration"},
+		{"rpc.client.call.duration", "storage.googleapis.com/client/rpc/client/call/duration"},
+		{"gcp.storage.client.server.unreached", "storage.googleapis.com/client/server_unreached"},
+		// 8 Debug metrics.
+		{"gcp.storage.client.network.io", "storage.googleapis.com/client/network_io"},
+		{"gcp.storage.client.stall.duration", "storage.googleapis.com/client/stall_duration"},
+		{"gcp.storage.client.server.duration", "storage.googleapis.com/client/server_duration"},
+		{"gcp.storage.client.network.tls.handshake.duration", "storage.googleapis.com/client/network_tls_handshake_duration"},
+		{"gcp.storage.client.network.dns.lookup.duration", "storage.googleapis.com/client/network_dns_lookup_duration"},
+		{"gcp.storage.client.network.tcp.connect.duration", "storage.googleapis.com/client/network_tcp_connect_duration"},
+		{"gcp.storage.client.auth.credential_refresh.duration", "storage.googleapis.com/client/auth_credential_refresh_duration"},
+		{"gcp.storage.client.request.active", "storage.googleapis.com/client/request_active"},
 	} {
-		got := formatMetricWithPrefix(s, tc.prefix)
-		if got != tc.want {
-			t.Errorf("formatMetricWithPrefix(s, %q) = %q, want %q", tc.prefix, got, tc.want)
+		if got := formatClientMetricType(metricdata.Metrics{Name: tc.otelName}); got != tc.want {
+			t.Errorf("formatClientMetricType(%q) = %q, want %q", tc.otelName, got, tc.want)
 		}
 	}
 }
@@ -252,7 +271,7 @@ func newTestMetrics(t *testing.T, debug bool) (*clientMetrics, *sdkmetric.Manual
 	mr := sdkmetric.NewManualReader()
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
 	t.Cleanup(func() { _ = provider.Shutdown(ctx) })
-	cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
+	cm, _, err := initMetrics(ctx, "project-id", "JSON", &storageConfig{
 		enableOtelMetrics:      true,
 		enableOtelDebugMetrics: debug,
 		meterProvider:          provider,
@@ -1147,7 +1166,7 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
 		t.Cleanup(func() { _ = provider.Shutdown(ctx) })
 
-		cm, _, err := initMetrics(ctx, "project-id", &storageConfig{
+		cm, _, err := initMetrics(ctx, "project-id", "JSON", &storageConfig{
 			enableOtelMetrics: true,
 			meterProvider:     provider,
 		})
@@ -1816,6 +1835,7 @@ func TestComputeErrorType(t *testing.T) {
 		{name: "wrapped io.EOF on grpc read", err: fmt.Errorf("read: %w", io.EOF), want: "OK"},
 
 		// HTTP status, url.Error & EOF edge cases.
+		{name: "http 429 too many requests", isHTTP: true, statusCode: 429, want: "RESOURCE_EXHAUSTED"},
 		{name: "http 502 bad gateway", err: &googleapi.Error{Code: 502}, isHTTP: true, want: "UNAVAILABLE"},
 		{name: "http body io.EOF with 200", err: io.EOF, isHTTP: true, statusCode: 200, want: "OK"},
 		{name: "http body io.EOF with 404", err: io.EOF, isHTTP: true, statusCode: 404, want: "NOT_FOUND"},
@@ -2228,6 +2248,7 @@ func TestNewClient_DebugMetricsOnly(t *testing.T) {
 		"gcp.client.request.duration":           true,
 		"gcp.storage.client.operations":         true,
 		"gcp.storage.client.attempts":           true,
+		"gcp.storage.client.retries":            true,
 		"gcp.storage.client.errors":             true,
 		"gcp.storage.client.ttfb":               true,
 		"gcp.storage.client.request.body.size":  true,
@@ -2554,11 +2575,13 @@ func TestKeepFilteredResourceAttribute(t *testing.T) {
 		key  string
 		want bool
 	}{
-		{"cloud.platform", true},
-		{"cloud.region", true},
-		{"host.id", true},
-		{"gcp.client.instance_id", true},
 		{"gcp.client.version", true},
+		{"gcp.client.service", true},
+		{"gcp.client.artifact", true},
+		{"gcp.client.instance_id", false},
+		{"cloud.platform", false},
+		{"cloud.region", false},
+		{"host.id", false},
 		{"cloud.availability_zone", false},
 		{"service.name", false},
 		{"", false},
@@ -2570,34 +2593,143 @@ func TestKeepFilteredResourceAttribute(t *testing.T) {
 	}
 }
 
-func TestMetricBaseLabels(t *testing.T) {
-	toMap := func(kvs []attribute.KeyValue) map[string]string {
-		m := make(map[string]string, len(kvs))
-		for _, kv := range kvs {
+func TestBuildMetricsResource(t *testing.T) {
+	ctx := context.Background()
+	baseOpts := resource.WithAttributes(
+		attribute.String("cloud.region", "us-central1"),
+		attribute.String("cloud.platform", "gcp_compute_engine"),
+		attribute.String("host.id", "vm-123"),
+	)
+	toMap := func(res *resource.Resource) map[string]string {
+		m := make(map[string]string)
+		for _, kv := range res.Attributes() {
 			m[string(kv.Key)] = kv.Value.AsString()
 		}
 		return m
 	}
-	first := toMap(metricBaseLabels())
-	second := toMap(metricBaseLabels())
 
-	if len(first) != 4 {
-		t.Fatalf("expected 4 base labels, got %d", len(first))
+	if got := len(metricBaseLabels()); got != 3 {
+		t.Fatalf("expected 3 base labels, got %d", got)
 	}
-	if first["gcp.client.version"] != internal.Version {
-		t.Errorf("got version %q, want %q", first["gcp.client.version"], internal.Version)
+
+	r1, _, err := buildMetricsResource(ctx, "proj-1", "GRPC", true, baseOpts)
+	if err != nil {
+		t.Fatalf("buildMetricsResource(1): %v", err)
 	}
-	if first["gcp.client.service"] != "storage" {
-		t.Errorf("got service %q, want storage", first["gcp.client.service"])
+	r2, _, err := buildMetricsResource(ctx, "proj-1", "GRPC", true, baseOpts)
+	if err != nil {
+		t.Fatalf("buildMetricsResource(2): %v", err)
 	}
-	if first["gcp.client.artifact"] != "cloud.google.com/go/storage" {
-		t.Errorf("got artifact %q, want cloud.google.com/go/storage", first["gcp.client.artifact"])
+	if id1, id2 := toMap(r1)["instance_id"], toMap(r2)["instance_id"]; id1 == id2 {
+		t.Errorf("expected distinct instance_id values across calls, got duplicate %q", id1)
 	}
-	if _, err := uuid.Parse(first["gcp.client.instance_id"]); err != nil {
-		t.Errorf("expected valid UUID for gcp.client.instance_id, got %q: %v", first["gcp.client.instance_id"], err)
-	}
-	if first["gcp.client.instance_id"] == second["gcp.client.instance_id"] {
-		t.Errorf("expected distinct instance_id values across calls, got %q", first["gcp.client.instance_id"])
+
+	for _, tc := range []struct {
+		name           string
+		projectID      string
+		api            string
+		requireProject bool
+		extraAttrs     []attribute.KeyValue
+		wantProject    string
+		wantAPI        string
+		wantErr        string
+	}{
+		{
+			name:           "explicit project GRPC",
+			projectID:      "proj-1",
+			api:            "GRPC",
+			requireProject: true,
+			wantProject:    "proj-1",
+			wantAPI:        "GRPC",
+		},
+		{
+			name:           "explicit project JSON",
+			projectID:      "proj-1",
+			api:            "JSON",
+			requireProject: true,
+			wantProject:    "proj-1",
+			wantAPI:        "JSON",
+		},
+		{
+			name:           "project resolved from cloud.account.id",
+			projectID:      "",
+			api:            "JSON",
+			requireProject: true,
+			extraAttrs:     []attribute.KeyValue{attribute.String("cloud.account.id", "detected-proj")},
+			wantProject:    "detected-proj",
+			wantAPI:        "JSON",
+		},
+		{
+			name:           "missing project with requireProject=true",
+			projectID:      "",
+			api:            "GRPC",
+			requireProject: true,
+			wantErr:        "storage: google cloud project is required",
+		},
+		{
+			name:           "empty cloud.account.id with requireProject=true",
+			projectID:      "",
+			api:            "GRPC",
+			requireProject: true,
+			extraAttrs:     []attribute.KeyValue{attribute.String("cloud.account.id", "")},
+			wantErr:        "storage: google cloud project is required",
+		},
+		{
+			name:           "missing project with requireProject=false preserves resource labels",
+			projectID:      "",
+			api:            "GRPC",
+			requireProject: false,
+			wantProject:    "",
+			wantAPI:        "GRPC",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			opts := []resource.Option{baseOpts}
+			if len(tc.extraAttrs) > 0 {
+				opts = append(opts, resource.WithAttributes(tc.extraAttrs...))
+			}
+			res, proj, err := buildMetricsResource(ctx, tc.projectID, tc.api, tc.requireProject, opts...)
+			if tc.wantErr != "" {
+				if err == nil {
+					t.Fatalf("buildMetricsResource() = nil, want error containing %q", tc.wantErr)
+				}
+				if !strings.Contains(err.Error(), tc.wantErr) {
+					t.Errorf("buildMetricsResource() error = %q, want substring %q", err.Error(), tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("buildMetricsResource(): %v", err)
+			}
+			if proj != tc.wantProject {
+				t.Errorf("resolved project = %q, want %q", proj, tc.wantProject)
+			}
+			got := toMap(res)
+			if _, err := uuid.Parse(got["instance_id"]); err != nil {
+				t.Errorf("expected valid UUID for instance_id, got %q: %v", got["instance_id"], err)
+			}
+			delete(got, "instance_id")
+			want := map[string]string{
+				"cloud.region":        "us-central1",
+				"cloud.platform":      "gcp_compute_engine",
+				"host.id":             "vm-123",
+				"gcp.resource_type":   monitoredResourceName,
+				"project_id":          tc.wantProject,
+				"location":            "us-central1",
+				"cloud_platform":      "gcp_compute_engine",
+				"host_id":             "vm-123",
+				"api":                 tc.wantAPI,
+				"gcp.client.version":  internal.Version,
+				"gcp.client.service":  "storage",
+				"gcp.client.artifact": "cloud.google.com/go/storage",
+			}
+			for _, kv := range tc.extraAttrs {
+				want[string(kv.Key)] = kv.Value.AsString()
+			}
+			if diff := cmp.Diff(want, got); diff != "" {
+				t.Errorf("resource attributes mismatch (-want +got):\n%s", diff)
+			}
+		})
 	}
 }
 
@@ -2817,6 +2949,7 @@ func TestMetricUnits(t *testing.T) {
 	cm, mr := newTestMetrics(t, true)
 	cm.operations.Add(ctx, 1)
 	cm.attempts.Add(ctx, 1)
+	cm.retries.Add(ctx, 1)
 	cm.errors.Add(ctx, 1)
 	cm.serverUnreached.Add(ctx, 1)
 	cm.activeRequests.Add(ctx, 1)
@@ -2828,6 +2961,7 @@ func TestMetricUnits(t *testing.T) {
 	for name, wantUnit := range map[string]string{
 		"gcp.storage.client.operations":       "{operation}",
 		"gcp.storage.client.attempts":         "{attempt}",
+		"gcp.storage.client.retries":          "{retry}",
 		"gcp.storage.client.errors":           "{error}",
 		"gcp.storage.client.server.unreached": "{request}",
 		"gcp.storage.client.request.active":   "{request}",
@@ -2938,7 +3072,7 @@ func TestInitMetrics_EmptyProjectIDReturnsError(t *testing.T) {
 	}
 	// Ensure initMetrics fails fast instead of passing an empty project ID to
 	// mexporter.New (which would fall back to google.FindDefaultCredentials).
-	_, _, err := initMetrics(context.Background(), "", &storageConfig{})
+	_, _, err := initMetrics(context.Background(), "", "JSON", &storageConfig{})
 	if err == nil {
 		t.Fatal("initMetrics() with empty projectID = nil, want error")
 	}

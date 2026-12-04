@@ -642,6 +642,14 @@ func TestNewStream_ReadRows_RangeRejects(t *testing.T) {
 			EndKey:   &v2pb.RowRange_EndKeyClosed{EndKeyClosed: []byte("a")},
 		}},
 		{"unbounded", &v2pb.RowRange{}},
+		{"empty-closed-closed", &v2pb.RowRange{
+			StartKey: &v2pb.RowRange_StartKeyClosed{StartKeyClosed: []byte{}},
+			EndKey:   &v2pb.RowRange_EndKeyClosed{EndKeyClosed: []byte{}},
+		}},
+		{"nil-bounds-closed-closed", &v2pb.RowRange{
+			StartKey: &v2pb.RowRange_StartKeyClosed{StartKeyClosed: nil},
+			EndKey:   &v2pb.RowRange_EndKeyClosed{EndKeyClosed: nil},
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

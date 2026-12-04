@@ -79,6 +79,7 @@ type CallOptions struct {
 	DeleteCustomEmoji              []gax.CallOption
 	GetSpaceReadState              []gax.CallOption
 	UpdateSpaceReadState           []gax.CallOption
+	UpdateThreadReadState          []gax.CallOption
 	GetThreadReadState             []gax.CallOption
 	GetAvailability                []gax.CallOption
 	MarkAsActive                   []gax.CallOption
@@ -492,6 +493,18 @@ func defaultCallOptions() *CallOptions {
 			}),
 		},
 		UpdateSpaceReadState: []gax.CallOption{
+			gax.WithTimeout(30000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		UpdateThreadReadState: []gax.CallOption{
 			gax.WithTimeout(30000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
@@ -1079,6 +1092,17 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusServiceUnavailable)
 			}),
 		},
+		UpdateThreadReadState: []gax.CallOption{
+			gax.WithTimeout(30000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
 		GetThreadReadState: []gax.CallOption{
 			gax.WithTimeout(30000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
@@ -1320,6 +1344,7 @@ type internalClient interface {
 	DeleteCustomEmoji(context.Context, *chatpb.DeleteCustomEmojiRequest, ...gax.CallOption) error
 	GetSpaceReadState(context.Context, *chatpb.GetSpaceReadStateRequest, ...gax.CallOption) (*chatpb.SpaceReadState, error)
 	UpdateSpaceReadState(context.Context, *chatpb.UpdateSpaceReadStateRequest, ...gax.CallOption) (*chatpb.SpaceReadState, error)
+	UpdateThreadReadState(context.Context, *chatpb.UpdateThreadReadStateRequest, ...gax.CallOption) (*chatpb.ThreadReadState, error)
 	GetThreadReadState(context.Context, *chatpb.GetThreadReadStateRequest, ...gax.CallOption) (*chatpb.ThreadReadState, error)
 	GetAvailability(context.Context, *chatpb.GetAvailabilityRequest, ...gax.CallOption) (*chatpb.Availability, error)
 	MarkAsActive(context.Context, *chatpb.MarkAsActiveRequest, ...gax.CallOption) (*chatpb.Availability, error)
@@ -2447,6 +2472,20 @@ func (c *Client) UpdateSpaceReadState(ctx context.Context, req *chatpb.UpdateSpa
 	return c.internalClient.UpdateSpaceReadState(ctx, req, opts...)
 }
 
+// UpdateThreadReadState updates a user’s read state within a thread, used to identify read and
+// unread messages. For an example, see Update a user’s thread read
+// state (at https://developers.google.com/workspace/chat/update-thread-read-state).
+//
+// Requires user
+// authentication (at https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+// with the authorization
+// scope (at https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+//
+//	https://www.googleapis.com/auth/chat.users.readstate
+func (c *Client) UpdateThreadReadState(ctx context.Context, req *chatpb.UpdateThreadReadStateRequest, opts ...gax.CallOption) (*chatpb.ThreadReadState, error) {
+	return c.internalClient.UpdateThreadReadState(ctx, req, opts...)
+}
+
 // GetThreadReadState returns details about a user’s read state within a thread, used to identify
 // read and unread messages. For an example, see Get details about a user’s
 // thread read
@@ -2932,6 +2971,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteCustomEmoji = append(client.CallOptions.DeleteCustomEmoji, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetSpaceReadState = append(client.CallOptions.GetSpaceReadState, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateSpaceReadState = append(client.CallOptions.UpdateSpaceReadState, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateThreadReadState = append(client.CallOptions.UpdateThreadReadState, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetThreadReadState = append(client.CallOptions.GetThreadReadState, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetAvailability = append(client.CallOptions.GetAvailability, gax.WithClientMetrics(metrics))
 		client.CallOptions.MarkAsActive = append(client.CallOptions.MarkAsActive, gax.WithClientMetrics(metrics))
@@ -2997,6 +3037,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteCustomEmoji = append(client.CallOptions.DeleteCustomEmoji, gax.WithClientTracing(tracing))
 		client.CallOptions.GetSpaceReadState = append(client.CallOptions.GetSpaceReadState, gax.WithClientTracing(tracing))
 		client.CallOptions.UpdateSpaceReadState = append(client.CallOptions.UpdateSpaceReadState, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateThreadReadState = append(client.CallOptions.UpdateThreadReadState, gax.WithClientTracing(tracing))
 		client.CallOptions.GetThreadReadState = append(client.CallOptions.GetThreadReadState, gax.WithClientTracing(tracing))
 		client.CallOptions.GetAvailability = append(client.CallOptions.GetAvailability, gax.WithClientTracing(tracing))
 		client.CallOptions.MarkAsActive = append(client.CallOptions.MarkAsActive, gax.WithClientTracing(tracing))
@@ -3063,6 +3104,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteCustomEmoji = append(client.CallOptions.DeleteCustomEmoji, gax.WithClientLogging(logging))
 		client.CallOptions.GetSpaceReadState = append(client.CallOptions.GetSpaceReadState, gax.WithClientLogging(logging))
 		client.CallOptions.UpdateSpaceReadState = append(client.CallOptions.UpdateSpaceReadState, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateThreadReadState = append(client.CallOptions.UpdateThreadReadState, gax.WithClientLogging(logging))
 		client.CallOptions.GetThreadReadState = append(client.CallOptions.GetThreadReadState, gax.WithClientLogging(logging))
 		client.CallOptions.GetAvailability = append(client.CallOptions.GetAvailability, gax.WithClientLogging(logging))
 		client.CallOptions.MarkAsActive = append(client.CallOptions.MarkAsActive, gax.WithClientLogging(logging))
@@ -3207,6 +3249,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.DeleteCustomEmoji = append(callOpts.DeleteCustomEmoji, gax.WithClientMetrics(metrics))
 		callOpts.GetSpaceReadState = append(callOpts.GetSpaceReadState, gax.WithClientMetrics(metrics))
 		callOpts.UpdateSpaceReadState = append(callOpts.UpdateSpaceReadState, gax.WithClientMetrics(metrics))
+		callOpts.UpdateThreadReadState = append(callOpts.UpdateThreadReadState, gax.WithClientMetrics(metrics))
 		callOpts.GetThreadReadState = append(callOpts.GetThreadReadState, gax.WithClientMetrics(metrics))
 		callOpts.GetAvailability = append(callOpts.GetAvailability, gax.WithClientMetrics(metrics))
 		callOpts.MarkAsActive = append(callOpts.MarkAsActive, gax.WithClientMetrics(metrics))
@@ -3272,6 +3315,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.DeleteCustomEmoji = append(callOpts.DeleteCustomEmoji, gax.WithClientTracing(tracing))
 		callOpts.GetSpaceReadState = append(callOpts.GetSpaceReadState, gax.WithClientTracing(tracing))
 		callOpts.UpdateSpaceReadState = append(callOpts.UpdateSpaceReadState, gax.WithClientTracing(tracing))
+		callOpts.UpdateThreadReadState = append(callOpts.UpdateThreadReadState, gax.WithClientTracing(tracing))
 		callOpts.GetThreadReadState = append(callOpts.GetThreadReadState, gax.WithClientTracing(tracing))
 		callOpts.GetAvailability = append(callOpts.GetAvailability, gax.WithClientTracing(tracing))
 		callOpts.MarkAsActive = append(callOpts.MarkAsActive, gax.WithClientTracing(tracing))
@@ -3338,6 +3382,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.DeleteCustomEmoji = append(callOpts.DeleteCustomEmoji, gax.WithClientLogging(logging))
 		callOpts.GetSpaceReadState = append(callOpts.GetSpaceReadState, gax.WithClientLogging(logging))
 		callOpts.UpdateSpaceReadState = append(callOpts.UpdateSpaceReadState, gax.WithClientLogging(logging))
+		callOpts.UpdateThreadReadState = append(callOpts.UpdateThreadReadState, gax.WithClientLogging(logging))
 		callOpts.GetThreadReadState = append(callOpts.GetThreadReadState, gax.WithClientLogging(logging))
 		callOpts.GetAvailability = append(callOpts.GetAvailability, gax.WithClientLogging(logging))
 		callOpts.MarkAsActive = append(callOpts.MarkAsActive, gax.WithClientLogging(logging))
@@ -4333,6 +4378,27 @@ func (c *gRPCClient) UpdateSpaceReadState(ctx context.Context, req *chatpb.Updat
 	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		var err error
 		resp, err = executeRPC(ctx, c.client.UpdateSpaceReadState, req, settings.GRPC, c.logger, "UpdateSpaceReadState")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) UpdateThreadReadState(ctx context.Context, req *chatpb.UpdateThreadReadStateRequest, opts ...gax.CallOption) (*chatpb.ThreadReadState, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "thread_read_state.name", url.QueryEscape(req.GetThreadReadState().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/UpdateThreadReadState")
+	}
+	opts = append((*c.CallOptions).UpdateThreadReadState[0:len((*c.CallOptions).UpdateThreadReadState):len((*c.CallOptions).UpdateThreadReadState)], opts...)
+	var resp *chatpb.ThreadReadState
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateThreadReadState, req, settings.GRPC, c.logger, "UpdateThreadReadState")
 		return err
 	}, opts...)
 	if err != nil {
@@ -8046,6 +8112,88 @@ func (c *restClient) UpdateSpaceReadState(ctx context.Context, req *chatpb.Updat
 		httpReq.Header = headers
 
 		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateSpaceReadState")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// UpdateThreadReadState updates a user’s read state within a thread, used to identify read and
+// unread messages. For an example, see Update a user’s thread read
+// state (at https://developers.google.com/workspace/chat/update-thread-read-state).
+//
+// Requires user
+// authentication (at https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+// with the authorization
+// scope (at https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+//
+//	https://www.googleapis.com/auth/chat.users.readstate
+func (c *restClient) UpdateThreadReadState(ctx context.Context, req *chatpb.UpdateThreadReadStateRequest, opts ...gax.CallOption) (*chatpb.ThreadReadState, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetThreadReadState()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetThreadReadState().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetThreadReadState().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "thread_read_state.name", url.QueryEscape(req.GetThreadReadState().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/UpdateThreadReadState")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}")
+	}
+	opts = append((*c.CallOptions).UpdateThreadReadState[0:len((*c.CallOptions).UpdateThreadReadState):len((*c.CallOptions).UpdateThreadReadState)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &chatpb.ThreadReadState{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateThreadReadState")
 		if err != nil {
 			return err
 		}

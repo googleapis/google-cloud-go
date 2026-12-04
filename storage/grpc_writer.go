@@ -32,6 +32,7 @@ import (
 	gax "github.com/googleapis/gax-go/v2"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 )
@@ -1775,7 +1776,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 	// cleared, and chunkDelay re-enters warm-up so the first chunk on the new
 	// stream (which is routinely slower while the HTTP/2 window ramps up)
 	// updates the baseline without immediately triggering another rotation.
-	openStream := func() (*resumableStream, error) {
+	openStream := func(rotated bool) (*resumableStream, error) {
 		st, err := s.raw.BidiWriteObject(ctx, opts...)
 		if err != nil {
 			return nil, err
@@ -1788,9 +1789,18 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 			done:    make(chan struct{}),
 		}
 		go func() {
+			recordSlowStream := rotated
 			rs.rErr = func() error {
 				for {
 					resp, err := st.Recv()
+					if recordSlowStream {
+						recordSlowStream = false
+						if state := metricsStateFromContext(ctx); state != nil && state.metrics != nil {
+							p, _ := peer.FromContext(st.Context())
+							target := stripPort(state.getTarget())
+							state.metrics.recordRetryReason(ctx, "grpc", "WriteObject", target, networkPathOfPeer(p), "SLOW_STREAM")
+						}
+					}
 					if err != nil {
 						return err
 					}
@@ -1815,7 +1825,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 		return rs, nil
 	}
 
-	cur, err := openStream()
+	cur, err := openStream(false)
 	if err != nil {
 		s.streamErr = err
 		close(cs.completions)
@@ -1852,7 +1862,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 						if err := cur.closeAndWait(); err != nil {
 							return err
 						}
-						next, err := openStream()
+						next, err := openStream(true)
 						if err != nil {
 							return err
 						}

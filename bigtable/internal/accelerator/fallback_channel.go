@@ -113,26 +113,19 @@ func (fc *FallbackChannel) tripInstance(instanceID string) {
 }
 
 func extractInstanceFromMutateRowReq(req *v2pb.MutateRowRequest) string {
-	if req == nil {
+	res, err := adapters.DefaultMutateRowRequestAdapter.ExtractResource(req)
+	if err != nil {
 		return ""
 	}
-	if req.TableName != "" {
-		return extractInstanceFromResourceName(req.TableName)
-	}
-	return extractInstanceFromResourceName(req.AuthorizedViewName)
+	return extractInstanceFromResourceName(res.Name)
 }
 
 func extractInstanceFromReadRowsReq(req *v2pb.ReadRowsRequest) string {
-	if req == nil {
+	res, err := adapters.DefaultReadRowRequestAdapter.ExtractResource(req)
+	if err != nil {
 		return ""
 	}
-	if req.TableName != "" {
-		return extractInstanceFromResourceName(req.TableName)
-	}
-	if req.AuthorizedViewName != "" {
-		return extractInstanceFromResourceName(req.AuthorizedViewName)
-	}
-	return extractInstanceFromResourceName(req.MaterializedViewName)
+	return extractInstanceFromResourceName(res.Name)
 }
 
 // Invoke implements grpc.ClientConnInterface for unary RPCs (MutateRow).

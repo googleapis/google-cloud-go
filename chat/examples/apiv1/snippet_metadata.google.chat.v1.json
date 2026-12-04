@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/chat/apiv1",
-    "version": "1.11.0"
+    "version": "1.12.0"
   },
   "snippets": [
     {
@@ -2396,6 +2396,52 @@
         }
       ],
       "title": "chat UpdateSpaceReadState Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.chat.v1.Client.UpdateThreadReadState",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.UpdateThreadReadState",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "UpdateThreadReadState"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.UpdateThreadReadStateRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*chatpb.ThreadReadState",
+        "shortName": "UpdateThreadReadState"
+      },
+      "description": "UpdateThreadReadState updates a user's read state within a thread, used to identify read and\nunread messages. For an example, see [Update a user's thread read\nstate](https: //developers.google.com/workspace/chat/update-thread-read-state).\n\nRequires [user\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-user)\nwith the [authorization\nscope](https: //developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes): \n\n- `https: //www.googleapis.com/auth/chat.users.readstate`",
+      "file": "Client/UpdateThreadReadState/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_UpdateThreadReadState_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat UpdateThreadReadState Sample"
     },
     {
       "clientMethod": {

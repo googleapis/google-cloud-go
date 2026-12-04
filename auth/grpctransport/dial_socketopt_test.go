@@ -19,15 +19,10 @@ package grpctransport
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net"
 	"syscall"
 	"testing"
-	"time"
-
-	"cloud.google.com/go/auth"
-	"google.golang.org/grpc"
 )
 
 func TestDialTCPUserTimeout(t *testing.T) {
@@ -94,34 +89,4 @@ func getTCPUserTimeout(conn net.Conn) (int, error) {
 		return 0, controlErr
 	}
 	return timeout, nil
-}
-
-// Check that tcp timeout dialer overwrites user defined dialer.
-func TestDialWithDirectPathEnabled(t *testing.T) {
-	t.Skip("https://github.com/googleapis/google-api-go-client/issues/790")
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
-
-	userDialer := grpc.WithDialer(func(addr string, timeout time.Duration) (net.Conn, error) {
-		t.Error("did not expect a call to user dialer, got one")
-		cancel()
-		return nil, errors.New("not expected")
-	})
-
-	pool, err := Dial(ctx, true, &Options{
-		Credentials: auth.NewCredentials(&auth.CredentialsOptions{
-			TokenProvider: &staticTP{tok: &auth.Token{Value: "hey"}},
-		}),
-		GRPCDialOpts: []grpc.DialOption{userDialer},
-		Endpoint:     "example.google.com:443",
-		InternalOptions: &InternalOptions{
-			EnableDirectPath: true,
-		},
-	})
-	if err != nil {
-		t.Errorf("DialGRPC: error %v, want nil", err)
-	}
-	defer pool.Close()
-
-	// gRPC doesn't connect before the first call.
-	grpc.Invoke(ctx, "foo", nil, nil, pool.Connection())
 }
