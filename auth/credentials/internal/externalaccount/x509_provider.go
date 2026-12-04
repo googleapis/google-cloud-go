@@ -29,6 +29,7 @@ import (
 	"strings"
 	"time"
 
+	"cloud.google.com/go/auth/internal"
 	"cloud.google.com/go/auth/internal/transport/cert"
 	"github.com/googleapis/enterprise-certificate-proxy/client"
 )
@@ -250,8 +251,9 @@ func createX509Client(certificateConfigLocation string) (*http.Client, error) {
 
 	// Create a client with default settings plus the X509 workload cert and key.
 	client := &http.Client{
-		Transport: trans,
-		Timeout:   30 * time.Second,
+		Transport:     trans,
+		Timeout:       30 * time.Second,
+		CheckRedirect: internal.DisableRedirects,
 	}
 
 	return client, nil
