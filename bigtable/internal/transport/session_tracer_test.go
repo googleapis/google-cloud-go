@@ -16,6 +16,8 @@ package internal
 
 import (
 	"context"
+	"fmt"
+	"io"
 	"testing"
 	"time"
 
@@ -145,6 +147,41 @@ func TestSessionTracer_MetricsRoundTrip(t *testing.T) {
 				}
 				if got != tc.wantLabel {
 					t.Errorf("vrpcs label = %q, want %q", got, tc.wantLabel)
+				}
+			})
+		}
+	})
+
+	t.Run("RecordCloseStatusLabel", func(t *testing.T) {
+		cases := []struct {
+			name       string
+			streamErr  error
+			wantStatus string
+		}{
+			{"NilErr", nil, "OK"},
+			{"CleanEOF", io.EOF, "OK"},
+			{"WrappedEOF", fmt.Errorf("stream ended: %w", io.EOF), "OK"},
+			{"Unavailable", status.Error(codes.Unavailable, "boom"), "Unavailable"},
+			{"Canceled", status.Error(codes.Canceled, "bye"), "Canceled"},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				pool := "close-status-" + tc.name
+				tr := newSessionTracer(SessionTypeTable)
+				tr.setPoolName(pool)
+				tr.recordClose(context.Background(), nil, "GoAway", tc.streamErr, true, false)
+
+				rm := &metricdata.ResourceMetrics{}
+				if err := reader.Collect(context.Background(), rm); err != nil {
+					t.Fatalf("Collect: %v", err)
+				}
+				h := requireHistogram(t, rm, "session.durations")
+				got, ok := statusForPool(h.DataPoints, pool)
+				if !ok {
+					t.Fatalf("no data point for pool %q in session.durations", pool)
+				}
+				if got != tc.wantStatus {
+					t.Errorf("status label = %q, want %q", got, tc.wantStatus)
 				}
 			})
 		}

@@ -27,13 +27,16 @@ import (
 	sync "sync"
 	"time"
 
+	"cloud.google.com/go/spanner/internal/transport"
 	"golang.org/x/oauth2"
 	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -172,22 +175,58 @@ var LoginServiceServiceDesc = grpc.ServiceDesc{
 // can automatically inject the token as an "authorization: Bearer <token>" header on
 // outgoing RPCs and manage token caching and expiration tracking via oauth2.Token.Valid().
 type omniTokenSource struct {
-	ctx      context.Context
-	mu       sync.Mutex
-	username string
-	password []byte
-	opts     []option.ClientOption
-	token    *oauth2.Token
+	ctx            context.Context
+	mu             sync.Mutex
+	username       string
+	password       []byte
+	opts           []option.ClientOption
+	usesCustomConn bool
+	token          *oauth2.Token
+}
+
+// requireTransportSecurity is a zero-header gRPC PerRPCCredentials guard that
+// enforces PrivacyAndIntegrity (TLS) transport security at dial time, handshake
+// time, and Login stream creation time (including pre-dialed connections).
+type requireTransportSecurity struct{}
+
+// GetRequestMetadata validates that the underlying transport provides
+// PrivacyAndIntegrity security and emits no wire headers.
+func (requireTransportSecurity) GetRequestMetadata(ctx context.Context, _ ...string) (map[string]string, error) {
+	ri, ok := credentials.RequestInfoFromContext(ctx)
+	if !ok || ri.AuthInfo == nil {
+		return nil, status.Error(codes.Unauthenticated, "spanner omni: login requires a PrivacyAndIntegrity (TLS) transport")
+	}
+	// Enforce PrivacyAndIntegrity strictly because gRPC's CheckSecurityLevel
+	// permits InvalidSecurityLevel and AuthInfo types without CommonAuthInfo.
+	if ci, ok := ri.AuthInfo.(interface {
+		GetCommonAuthInfo() credentials.CommonAuthInfo
+	}); !ok || ci.GetCommonAuthInfo().SecurityLevel < credentials.PrivacyAndIntegrity {
+		return nil, status.Error(codes.Unauthenticated, "spanner omni: login requires a PrivacyAndIntegrity (TLS) transport")
+	}
+	return nil, nil
+}
+
+// RequireTransportSecurity reports that Omni login requires transport-level security.
+func (requireTransportSecurity) RequireTransportSecurity() bool {
+	return true
 }
 
 // NewTokenSource creates a new TokenSource for Omni authentication.
+// Transport-level PrivacyAndIntegrity security (such as TLS) is required for
+// OPAQUE login; insecure connections are rejected. Callers attaching the
+// returned TokenSource directly to a gRPC client must also use a
+// PrivacyAndIntegrity channel so bearer tokens are not sent in cleartext.
 func NewTokenSource(ctx context.Context, username string, password []byte, opts []option.ClientOption) oauth2.TokenSource {
-	tsOpts := append([]option.ClientOption{option.WithoutAuthentication()}, opts...)
+	tsOpts := make([]option.ClientOption, 0, len(opts)+2)
+	tsOpts = append(tsOpts, option.WithoutAuthentication())
+	tsOpts = append(tsOpts, opts...)
+	tsOpts = append(tsOpts, option.WithGRPCDialOption(grpc.WithPerRPCCredentials(requireTransportSecurity{})))
 	return &omniTokenSource{
-		ctx:      ctx,
-		username: username,
-		password: slices.Clone(password),
-		opts:     tsOpts,
+		ctx:            ctx,
+		username:       username,
+		password:       slices.Clone(password),
+		opts:           tsOpts,
+		usesCustomConn: transport.HasCustomConnection(opts),
 	}
 }
 
@@ -213,11 +252,15 @@ func (ts *omniTokenSource) Token() (*oauth2.Token, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to dial spanner omni: %w", err)
 	}
-	defer cc.Close()
+	if !ts.usesCustomConn {
+		defer cc.Close()
+	}
 
 	client := NewLoginServiceClient(cc)
 
-	stream, err := client.Login(ctx)
+	// Attach the transport-security guard as a call option as well so pre-dialed
+	// connections (WithGRPCConn/WithConnPool) fail closed before sending headers.
+	stream, err := client.Login(ctx, grpc.PerRPCCredentials(requireTransportSecurity{}))
 	if err != nil {
 		return nil, fmt.Errorf("failed to start login stream: %w", err)
 	}

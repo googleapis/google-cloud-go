@@ -193,6 +193,11 @@ func startSpan(ctx context.Context, name string, opts ...trace.SpanStartOption) 
 	return ctx, span
 }
 
+// withSpanFrom returns ctx with spanCtx's active span.
+func withSpanFrom(ctx, spanCtx context.Context) context.Context {
+	return trace.ContextWithSpan(ctx, trace.SpanFromContext(spanCtx))
+}
+
 func isNotFoundError(err error) bool {
 	if errors.Is(err, ErrBucketNotExist) {
 		return true

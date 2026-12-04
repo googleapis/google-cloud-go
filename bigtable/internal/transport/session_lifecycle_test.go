@@ -1051,3 +1051,13 @@ func TestHandleGoAway_UnstartedSessionDoesNotMutateLoops(t *testing.T) {
 		t.Fatal("WaitGoroutines() blocked on unstarted session after handleGoAway")
 	}
 }
+
+func TestClaimSlot_RejectsNonReadySession(t *testing.T) {
+	s, _ := makeActive(t, SessionHooks{})
+	s.state.Store(int32(StateClosing))
+
+	rpc := &vrpcImpl{id: 1, method: "ReadRow", resultChan: make(chan vrpcResult, 1)}
+	if s.claimSlot(rpc) {
+		t.Fatal("claimSlot succeeded in StateClosing, want false")
+	}
+}

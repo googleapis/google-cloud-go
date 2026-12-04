@@ -1835,6 +1835,7 @@ func TestComputeErrorType(t *testing.T) {
 		{name: "wrapped io.EOF on grpc read", err: fmt.Errorf("read: %w", io.EOF), want: "OK"},
 
 		// HTTP status, url.Error & EOF edge cases.
+		{name: "http 429 too many requests", isHTTP: true, statusCode: 429, want: "RESOURCE_EXHAUSTED"},
 		{name: "http 502 bad gateway", err: &googleapi.Error{Code: 502}, isHTTP: true, want: "UNAVAILABLE"},
 		{name: "http body io.EOF with 200", err: io.EOF, isHTTP: true, statusCode: 200, want: "OK"},
 		{name: "http body io.EOF with 404", err: io.EOF, isHTTP: true, statusCode: 404, want: "NOT_FOUND"},
@@ -2247,6 +2248,7 @@ func TestNewClient_DebugMetricsOnly(t *testing.T) {
 		"gcp.client.request.duration":           true,
 		"gcp.storage.client.operations":         true,
 		"gcp.storage.client.attempts":           true,
+		"gcp.storage.client.retries":            true,
 		"gcp.storage.client.errors":             true,
 		"gcp.storage.client.ttfb":               true,
 		"gcp.storage.client.request.body.size":  true,
@@ -2947,6 +2949,7 @@ func TestMetricUnits(t *testing.T) {
 	cm, mr := newTestMetrics(t, true)
 	cm.operations.Add(ctx, 1)
 	cm.attempts.Add(ctx, 1)
+	cm.retries.Add(ctx, 1)
 	cm.errors.Add(ctx, 1)
 	cm.serverUnreached.Add(ctx, 1)
 	cm.activeRequests.Add(ctx, 1)
@@ -2958,6 +2961,7 @@ func TestMetricUnits(t *testing.T) {
 	for name, wantUnit := range map[string]string{
 		"gcp.storage.client.operations":       "{operation}",
 		"gcp.storage.client.attempts":         "{attempt}",
+		"gcp.storage.client.retries":          "{retry}",
 		"gcp.storage.client.errors":           "{error}",
 		"gcp.storage.client.server.unreached": "{request}",
 		"gcp.storage.client.request.active":   "{request}",

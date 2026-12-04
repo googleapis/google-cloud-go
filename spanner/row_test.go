@@ -17,9 +17,11 @@ limitations under the License.
 package spanner
 
 import (
+	"context"
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"math/big"
 	"reflect"
 	"strconv"
 	"strings"
@@ -29,9 +31,13 @@ import (
 	"cloud.google.com/go/civil"
 	"cloud.google.com/go/internal/testutil"
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
+	pb "cloud.google.com/go/spanner/testdata/protos"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/uuid"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"google.golang.org/api/iterator"
+	"google.golang.org/grpc/codes"
 	proto "google.golang.org/protobuf/proto"
 	proto3 "google.golang.org/protobuf/types/known/structpb"
 )
@@ -682,10 +688,10 @@ func TestToStructInvalidDst(t *testing.T) {
 				PK1 string `spanner:"STRING"`
 				PK2 string `spanner:"STRING"`
 			}{},
-			errNoOrDupGoField(&struct {
+			errNoOrDupGoField(reflect.TypeOf(&struct {
 				PK1 string `spanner:"STRING"`
 				PK2 string `spanner:"STRING"`
-			}{}, "STRING"),
+			}{}), "STRING"),
 			row.ToStruct,
 		},
 		{
@@ -694,10 +700,10 @@ func TestToStructInvalidDst(t *testing.T) {
 				PK1 string `spanner:"STRING"`
 				PK2 string `spanner:"STRING"`
 			}{},
-			errDupGoField(&struct {
+			errDupGoField(reflect.TypeOf(&struct {
 				PK1 string `spanner:"STRING"`
 				PK2 string `spanner:"STRING"`
-			}{}, "STRING"),
+			}{}), "STRING"),
 			row.ToStructLenient,
 		},
 		{
@@ -705,9 +711,9 @@ func TestToStructInvalidDst(t *testing.T) {
 			&struct {
 				PK1 string `spanner:"_STRING"`
 			}{},
-			errNoOrDupGoField(&struct {
+			errNoOrDupGoField(reflect.TypeOf(&struct {
 				PK1 string `spanner:"_STRING"`
-			}{}, "STRING"),
+			}{}), "STRING"),
 			row.ToStruct,
 		},
 		{
@@ -907,7 +913,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{stringProto("nan")},
 			},
 			&NullFloat64{},
-			errDecodeColumn(0, errUnexpectedFloat64Str("nan")),
+			errDecodeColumn(0, errUnexpectedFloat64Str()),
 		},
 		{
 			// Field specifies FLOAT64 type, but value is wrongly encoded.
@@ -918,7 +924,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{stringProto("nan")},
 			},
 			proto.Float64(0),
-			errDecodeColumn(0, errUnexpectedFloat64Str("nan")),
+			errDecodeColumn(0, errUnexpectedFloat64Str()),
 		},
 		{
 			// Field specifies FLOAT32 type, value is having a nil Kind.
@@ -951,7 +957,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{stringProto("nan")},
 			},
 			&NullFloat32{},
-			errDecodeColumn(0, errUnexpectedFloat32Str("nan")),
+			errDecodeColumn(0, errUnexpectedFloat32Str()),
 		},
 		{
 			// Field specifies FLOAT32 type, but value is wrongly encoded.
@@ -962,7 +968,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{stringProto("nan")},
 			},
 			proto.Float32(0),
-			errDecodeColumn(0, errUnexpectedFloat32Str("nan")),
+			errDecodeColumn(0, errUnexpectedFloat32Str()),
 		},
 		{
 			// Field specifies BYTES type, value is having a nil Kind.
@@ -1173,7 +1179,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{listProto(boolProto(true))},
 			},
 			&[]NullInt64{},
-			errDecodeColumn(0, errDecodeArrayElement(0, boolProto(true),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"INT64", errSrcVal(boolProto(true), "String"))),
 		},
 		{
@@ -1218,7 +1224,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{listProto(boolProto(true))},
 			},
 			&[]NullString{},
-			errDecodeColumn(0, errDecodeArrayElement(0, boolProto(true),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"STRING", errSrcVal(boolProto(true), "String"))),
 		},
 		{
@@ -1263,7 +1269,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{listProto(boolProto(true))},
 			},
 			&[]NullFloat64{},
-			errDecodeColumn(0, errDecodeArrayElement(0, boolProto(true),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"FLOAT64", errSrcVal(boolProto(true), "Number"))),
 		},
 		{
@@ -1308,7 +1314,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{listProto(floatProto(1.0))},
 			},
 			&[][]byte{},
-			errDecodeColumn(0, errDecodeArrayElement(0, floatProto(1.0),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"BYTES", errSrcVal(floatProto(1.0), "String"))),
 		},
 		{
@@ -1353,7 +1359,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{listProto(floatProto(1.0))},
 			},
 			&[]NullBool{},
-			errDecodeColumn(0, errDecodeArrayElement(0, floatProto(1.0),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"BOOL", errSrcVal(floatProto(1.0), "Bool"))),
 		},
 		{
@@ -1398,7 +1404,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{listProto(floatProto(1.0))},
 			},
 			&[]NullTime{},
-			errDecodeColumn(0, errDecodeArrayElement(0, floatProto(1.0),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"TIMESTAMP", errSrcVal(floatProto(1.0), "String"))),
 		},
 		{
@@ -1443,7 +1449,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{listProto(floatProto(1.0))},
 			},
 			&[]NullDate{},
-			errDecodeColumn(0, errDecodeArrayElement(0, floatProto(1.0),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"DATE", errSrcVal(floatProto(1.0), "String"))),
 		},
 		{
@@ -1488,7 +1494,7 @@ func TestBrokenRow(t *testing.T) {
 				[]*proto3.Value{listProto(floatProto(1.0))},
 			},
 			&[]NullUUID{},
-			errDecodeColumn(0, errDecodeArrayElement(0, floatProto(1.0),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"UUID", errSrcVal(floatProto(1.0), "String"))),
 		},
 		{
@@ -1615,7 +1621,7 @@ func TestBrokenRow(t *testing.T) {
 				Col2 float64
 				Col3 string
 			}{},
-			errDecodeColumn(0, errDecodeArrayElement(0, bytesProto([]byte("value")),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"STRUCT", errSrcVal(bytesProto([]byte("value")), "List"))),
 		},
 		{
@@ -1633,7 +1639,7 @@ func TestBrokenRow(t *testing.T) {
 				Col2 float64
 				Col3 string
 			}{},
-			errDecodeColumn(0, errDecodeArrayElement(0, listProto(intProto(1), floatProto(2.0), stringProto("3")),
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"STRUCT", errNilSpannerStructType())),
 		},
 		{
@@ -1687,7 +1693,7 @@ func TestBrokenRow(t *testing.T) {
 			errDecodeColumn(
 				0,
 				errDecodeArrayElement(
-					0, listProto(intProto(1), boolProto(true), stringProto("3")), "STRUCT",
+					0, "STRUCT",
 					errDecodeStructField(
 						&sppb.StructType{
 							Fields: []*sppb.StructType_Field{
@@ -1725,7 +1731,7 @@ func TestBrokenRow(t *testing.T) {
 			errDecodeColumn(
 				0,
 				errDecodeArrayElement(
-					0, listProto(intProto(1)), "STRUCT",
+					0, "STRUCT",
 					errStructFieldsMismatchVals(
 						&sppb.StructType{
 							Fields: []*sppb.StructType_Field{
@@ -1756,7 +1762,7 @@ func TestBrokenRow(t *testing.T) {
 			&[]*struct {
 				Col1 int64
 			}{},
-			errDecodeColumn(0, errDecodeArrayElement(0, &proto3.Value{Kind: &proto3.Value_ListValue{}},
+			errDecodeColumn(0, errDecodeArrayElement(0,
 				"STRUCT", errNilListValue("STRUCT"))),
 		},
 	} {
@@ -2927,4 +2933,637 @@ func float32Pointer(f float32) *float32 {
 
 func float64Pointer(f float64) *float64 {
 	return &f
+}
+
+type fixedErrCustomDecoder string
+
+func (d *fixedErrCustomDecoder) DecodeSpanner(val interface{}) error {
+	return errors.New("custom decode failed")
+}
+
+type customNullJSONAlias NullJSON
+type customPGJsonBAlias PGJsonB
+type customNumericAlias big.Rat
+
+type redactAccountRow struct {
+	SSN string
+}
+
+type redactDupAccountRow struct {
+	Secret string
+	DupA   string `spanner:"Dup"`
+	DupB   string `spanner:"Dup"`
+}
+
+type redactSelectAllRow struct {
+	Name string
+}
+
+func TestDecodeErrorsRedactRawCellValues(t *testing.T) {
+	t.Parallel()
+
+	const (
+		secret      = "SECRET-CELL-TOKEN-987654321"
+		rangeSecret = "999999999999999999999999999999999"
+		jsonSecret  = "SECRET-JSON-TOKEN-987654321"
+	)
+
+	cases := []struct {
+		name           string
+		row            *Row
+		dst            interface{}
+		wantCode       codes.Code
+		wantSubstrings []string
+		forbid         []string
+	}{
+		{
+			name:           "INT64 syntax error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(int64),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "strconv.ParseInt: invalid syntax"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "INT64 range error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intType()}}, []*proto3.Value{stringProto(rangeSecret)}},
+			dst:            new(int64),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "strconv.ParseInt: value out of range"},
+			forbid:         []string{rangeSecret},
+		},
+		{
+			name:           "TIMESTAMP parse error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: timeType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(NullTime),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid time format"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "DATE parse error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: dateType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(NullDate),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid time format"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "BYTES base64 error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: bytesType()}}, []*proto3.Value{stringProto("!" + secret)}},
+			dst:            new([]byte),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "illegal base64 data at input byte 0"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "INTERVAL parse error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intervalType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(Interval),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid encoding"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "INTERVAL months out of range",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intervalType()}}, []*proto3.Value{stringProto("P4294967296M")}},
+			dst:            new(Interval),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "value out of range"},
+			forbid:         []string{"P4294967296M", "4294967296"},
+		},
+		{
+			name:           "INTERVAL days out of range",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intervalType()}}, []*proto3.Value{stringProto("P9999999D")}},
+			dst:            new(Interval),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "value out of range"},
+			forbid:         []string{"P9999999D", "9999999"},
+		},
+		{
+			name:           "INTERVAL nanoseconds out of range",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: intervalType()}}, []*proto3.Value{stringProto("PT99999999H")}},
+			dst:            new(Interval),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "value out of range"},
+			forbid:         []string{"PT99999999H", "99999999"},
+		},
+		{
+			name:           "UUID parse error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: uuidType()}}, []*proto3.Value{stringProto("urn:" + secret)}},
+			dst:            new(NullUUID),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid encoding"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "JSON syntax error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: jsonType()}}, []*proto3.Value{stringProto(jsonSecret)}},
+			dst:            new(NullJSON),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid JSON at offset 1"},
+			forbid:         []string{jsonSecret, "invalid character 'S'"},
+		},
+		{
+			name:           "PGJSONB syntax error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: pgJsonbType()}}, []*proto3.Value{stringProto(jsonSecret)}},
+			dst:            new(PGJsonB),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid JSON at offset 1"},
+			forbid:         []string{jsonSecret, "invalid character 'S'"},
+		},
+		{
+			name:           "custom NullJSON alias syntax error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: jsonType()}}, []*proto3.Value{stringProto(jsonSecret)}},
+			dst:            new(customNullJSONAlias),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid JSON at offset 1"},
+			forbid:         []string{jsonSecret, "invalid character 'S'"},
+		},
+		{
+			name:           "custom PGJsonB alias syntax error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: pgJsonbType()}}, []*proto3.Value{stringProto(jsonSecret)}},
+			dst:            new(customPGJsonBAlias),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "invalid JSON at offset 1"},
+			forbid:         []string{jsonSecret, "invalid character 'S'"},
+		},
+		{
+			name:           "errSrcVal wrong protobuf kind",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: boolType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(NullBool),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_StringValue", "Bool Value"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "errUnexpectedNumericStr",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(big.Rat),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for numeric number"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "errUnexpectedNumericStr NullNumeric",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(NullNumeric),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for numeric number"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "errUnexpectedNumericStr *big.Rat",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(*big.Rat),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for numeric number"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "errUnexpectedNumericStr customNumericAlias",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: numericType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(customNumericAlias),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for numeric number"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "errUnexpectedFloat64Str",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: floatType()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(float64),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for float64 number"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "errUnexpectedFloat32Str",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: float32Type()}}, []*proto3.Value{stringProto(secret)}},
+			dst:            new(float32),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "unexpected string value for float32 number"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "ARRAY<INT64> element decode error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: listType(intType())}}, []*proto3.Value{listProto(stringProto(secret))}},
+			dst:            new([]int64),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "cannot decode array element 0 as INT64"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "ARRAY<JSON> into NullJSON syntax error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: listType(jsonType())}}, []*proto3.Value{listProto(stringProto(jsonSecret))}},
+			dst:            new(NullJSON),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "*structpb.Value_ListValue", "invalid JSON at offset"},
+			forbid:         []string{jsonSecret, "invalid character 'S'"},
+		},
+		{
+			name:           "ARRAY<JSON> into []NullJSON syntax error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: listType(jsonType())}}, []*proto3.Value{listProto(stringProto(jsonSecret))}},
+			dst:            new([]NullJSON),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "cannot decode array element 0 as JSON", "invalid JSON at offset 1"},
+			forbid:         []string{jsonSecret, "invalid character 'S'"},
+		},
+		{
+			name:           "ARRAY<PGJSONB> into []PGJsonB syntax error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: listType(pgJsonbType())}}, []*proto3.Value{listProto(stringProto(jsonSecret))}},
+			dst:            new([]PGJsonB),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "cannot decode array element 0 as PGJSONB", "invalid JSON at offset 1"},
+			forbid:         []string{jsonSecret, "invalid character 'S'"},
+		},
+		{
+			name: "ARRAY<STRUCT> into []*struct element decode error",
+			row: &Row{
+				[]*sppb.StructType_Field{{Name: "Col0", Type: listType(structType(mkField("SSN", stringType()), mkField("Age", intType())))}},
+				[]*proto3.Value{listProto(listProto(stringProto(secret), stringProto("not-an-int")))},
+			},
+			dst: new([]*struct {
+				SSN string
+				Age int64
+			}),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "cannot decode array element 0 as STRUCT", "cannot decode field Age"},
+			forbid:         []string{secret, "not-an-int"},
+		},
+		{
+			name: "ARRAY<STRUCT> into []NullRow non-struct element",
+			row: &Row{
+				[]*sppb.StructType_Field{{Name: "Col0", Type: listType(structType(mkField("SSN", stringType())))}},
+				[]*proto3.Value{listProto(stringProto(secret))},
+			},
+			dst:            new([]NullRow),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"failed to decode column 0", "cannot decode array element 0 as STRUCT", "*structpb.Value_StringValue"},
+			forbid:         []string{secret},
+		},
+		{
+			name:           "ARRAY<STRING> custom Decoder non-spanner.Error",
+			row:            &Row{[]*sppb.StructType_Field{{Name: "Col0", Type: listType(stringType())}}, []*proto3.Value{listProto(stringProto(secret))}},
+			dst:            new([]fixedErrCustomDecoder),
+			wantCode:       codes.Unknown,
+			wantSubstrings: []string{"failed to decode column 0", "cannot decode array element 0 as STRING", "custom decode failed"},
+			forbid:         []string{secret},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.row.Column(0, tc.dst)
+			if err == nil {
+				t.Fatalf("Row.Column(0) returned nil error, want %v", tc.wantCode)
+			}
+			if got := ErrCode(err); got != tc.wantCode {
+				t.Errorf("ErrCode(err) = %v, want %v (err = %v)", got, tc.wantCode, err)
+			}
+			msg := err.Error()
+			for _, sub := range tc.wantSubstrings {
+				if !strings.Contains(msg, sub) {
+					t.Errorf("error %q missing expected substring %q", msg, sub)
+				}
+			}
+			for _, bad := range tc.forbid {
+				if strings.Contains(msg, bad) {
+					t.Errorf("error leaked sensitive content %q: %s", bad, msg)
+				}
+			}
+		})
+	}
+}
+
+func TestDecodeErrorsRedactTypedArrayDecoders(t *testing.T) {
+	t.Parallel()
+
+	const secret = "SECRET-CELL-TOKEN-987654321"
+
+	cases := []struct {
+		name        string
+		spannerType *sppb.Type
+		element     *proto3.Value
+		dst         interface{}
+		wantSQLType string
+		wantCode    codes.Code
+	}{
+		{"[]*string", listType(stringType()), listProto(stringProto(secret)), new([]*string), "STRING", codes.FailedPrecondition},
+		{"[]string", listType(stringType()), listProto(stringProto(secret)), new([]string), "STRING", codes.FailedPrecondition},
+		{"[]*int64", listType(intType()), stringProto(secret), new([]*int64), "INT64", codes.FailedPrecondition},
+		{"[]*bool", listType(boolType()), stringProto(secret), new([]*bool), "BOOL", codes.FailedPrecondition},
+		{"[]bool", listType(boolType()), stringProto(secret), new([]bool), "BOOL", codes.FailedPrecondition},
+		{"[]*float64", listType(floatType()), stringProto(secret), new([]*float64), "FLOAT64", codes.FailedPrecondition},
+		{"[]float64", listType(floatType()), stringProto(secret), new([]float64), "FLOAT64", codes.FailedPrecondition},
+		{"[]NullFloat32", listType(float32Type()), stringProto(secret), new([]NullFloat32), "FLOAT32", codes.FailedPrecondition},
+		{"[]*float32", listType(float32Type()), stringProto(secret), new([]*float32), "FLOAT32", codes.FailedPrecondition},
+		{"[]float32", listType(float32Type()), stringProto(secret), new([]float32), "FLOAT32", codes.FailedPrecondition},
+		{"[]NullNumeric", listType(numericType()), stringProto(secret), new([]NullNumeric), "NUMERIC", codes.FailedPrecondition},
+		{"[]*big.Rat", listType(numericType()), stringProto(secret), new([]*big.Rat), "NUMERIC", codes.FailedPrecondition},
+		{"[]big.Rat", listType(numericType()), stringProto(secret), new([]big.Rat), "NUMERIC", codes.FailedPrecondition},
+		{"[]PGNumeric", listType(pgNumericType()), nil, new([]PGNumeric), "PGNUMERIC", codes.FailedPrecondition},
+		{"[]*pb.SingerInfo", listType(protoMessageType("examples.spanner.music.SingerInfo")), stringProto("!" + secret), new([]*pb.SingerInfo), "PROTO", codes.FailedPrecondition},
+		{"[]*pb.Genre", listType(protoEnumType("examples.spanner.music.Genre")), stringProto(secret), new([]*pb.Genre), "ENUM", codes.FailedPrecondition},
+		{"[]*time.Time", listType(timeType()), stringProto(secret), new([]*time.Time), "TIMESTAMP", codes.FailedPrecondition},
+		{"[]time.Time", listType(timeType()), stringProto(secret), new([]time.Time), "TIMESTAMP", codes.FailedPrecondition},
+		{"[]*civil.Date", listType(dateType()), stringProto(secret), new([]*civil.Date), "DATE", codes.FailedPrecondition},
+		{"[]civil.Date", listType(dateType()), stringProto(secret), new([]civil.Date), "DATE", codes.FailedPrecondition},
+		{"[]*uuid.UUID", listType(uuidType()), stringProto(secret), new([]*uuid.UUID), "UUID", codes.FailedPrecondition},
+		{"[]uuid.UUID", listType(uuidType()), stringProto(secret), new([]uuid.UUID), "UUID", codes.FailedPrecondition},
+		{"[]Interval", listType(intervalType()), stringProto(secret), new([]Interval), "INTERVAL", codes.FailedPrecondition},
+		{"[]NullInterval", listType(intervalType()), stringProto(secret), new([]NullInterval), "INTERVAL", codes.FailedPrecondition},
+		// InvalidArgument: pre-existing decodeIntervalPointerArray passes **Interval, which decodeValue currently rejects as a type mismatch.
+		{"[]*Interval", listType(intervalType()), stringProto(secret), new([]*Interval), "INTERVAL", codes.InvalidArgument},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := &Row{
+				fields: []*sppb.StructType_Field{{Name: "Col0", Type: tc.spannerType}},
+				vals:   []*proto3.Value{listProto(tc.element)},
+			}
+			err := r.Column(0, tc.dst)
+			if err == nil {
+				t.Fatalf("Row.Column(0) returned nil error")
+			}
+			if got := ErrCode(err); got != tc.wantCode {
+				t.Errorf("ErrCode(err) = %v, want %v (err = %v)", got, tc.wantCode, err)
+			}
+			msg := err.Error()
+			wantPrefix := "cannot decode array element 0 as " + tc.wantSQLType
+			if !strings.Contains(msg, wantPrefix) {
+				t.Errorf("error %q missing expected %q", msg, wantPrefix)
+			}
+			if strings.Contains(msg, secret) {
+				t.Errorf("error leaked secret %q: %s", secret, msg)
+			}
+		})
+	}
+}
+
+func TestRowToStructRedactsAlreadyDecodedField(t *testing.T) {
+	t.Parallel()
+
+	const secret = "SECRET-STRUCT-SSN-987654321"
+	r := &Row{
+		fields: []*sppb.StructType_Field{
+			{Name: "SSN", Type: stringType()},
+			{Name: "Missing", Type: stringType()},
+		},
+		vals: []*proto3.Value{stringProto(secret), stringProto("extra")},
+	}
+	var dst redactAccountRow
+	err := r.ToStruct(&dst)
+	if err == nil {
+		t.Fatal("Row.ToStruct returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, secret) {
+		t.Errorf("Row.ToStruct leaked struct field secret %q: %s", secret, msg)
+	}
+	if !strings.Contains(msg, "(type *spanner.redactAccountRow)") || !strings.Contains(msg, "Missing") {
+		t.Errorf("Row.ToStruct error %q missing struct type or column name", msg)
+	}
+}
+
+func TestRowToStructLenientRedactsPrePopulatedField(t *testing.T) {
+	t.Parallel()
+
+	const secret = "SECRET-STRUCT-SSN-987654321"
+	r := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Dup", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto("v")},
+	}
+	dst := redactDupAccountRow{Secret: secret}
+	err := r.ToStructLenient(&dst)
+	if err == nil {
+		t.Fatal("Row.ToStructLenient returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, secret) {
+		t.Errorf("Row.ToStructLenient leaked struct field secret %q: %s", secret, msg)
+	}
+	if !strings.Contains(msg, "(type *spanner.redactDupAccountRow)") || !strings.Contains(msg, "Dup") {
+		t.Errorf("Row.ToStructLenient error %q missing struct type or field name", msg)
+	}
+}
+
+func TestSelectAllValueSliceErrorReportsGoStructType(t *testing.T) {
+	t.Parallel()
+
+	r := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto("v")},
+	}
+	it := &mockRowIterator{pending: []mockRow{{Row: r}}}
+	var dst []redactSelectAllRow
+	err := SelectAll(it, &dst)
+	if err == nil {
+		t.Fatal("SelectAll returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, "reflect.Value") {
+		t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
+	}
+	if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
+		t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
+	}
+}
+
+func TestSelectAllPointerSliceErrorReportsGoStructType(t *testing.T) {
+	t.Parallel()
+
+	r := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto("v")},
+	}
+	it := &mockRowIterator{pending: []mockRow{{Row: r}}}
+	var dst []*redactSelectAllRow
+	err := SelectAll(it, &dst)
+	if err == nil {
+		t.Fatal("SelectAll returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, "reflect.Value") {
+		t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
+	}
+	if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
+		t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
+	}
+}
+
+func TestSelectAllSubsequentRowMismatchRedactsSecret(t *testing.T) {
+	t.Parallel()
+
+	const secret = "SECRET-STRUCT-SSN-987654321"
+	r1 := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Name", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto("ok")},
+	}
+	r2 := &Row{
+		fields: []*sppb.StructType_Field{{Name: "Missing", Type: stringType()}},
+		vals:   []*proto3.Value{stringProto(secret)},
+	}
+	it := &mockRowIterator{pending: []mockRow{{Row: r1}, {Row: r2}}}
+	var dst []redactSelectAllRow
+	err := SelectAll(it, &dst)
+	if err == nil {
+		t.Fatal("SelectAll returned nil error")
+	}
+	if got := ErrCode(err); got != codes.InvalidArgument {
+		t.Errorf("ErrCode(err) = %v, want InvalidArgument", got)
+	}
+	msg := err.Error()
+	if strings.Contains(msg, secret) {
+		t.Errorf("SelectAll error leaked secret %q: %s", secret, msg)
+	}
+	if strings.Contains(msg, "reflect.Value") {
+		t.Errorf("SelectAll error leaked reflect.Value instead of struct type: %s", msg)
+	}
+	if !strings.Contains(msg, "(type spanner.redactSelectAllRow)") || !strings.Contains(msg, "Missing") {
+		t.Errorf("SelectAll error %q missing concrete struct type or column name", msg)
+	}
+}
+
+func TestDecodeErrorHelperEdgeCases(t *testing.T) {
+	t.Parallel()
+
+	const secret = "SECRET-EDGE-TOKEN-123456"
+
+	cases := []struct {
+		name           string
+		err            error
+		wantCode       codes.Code
+		wantSubstrings []string
+	}{
+		{
+			name:           "errBadEncoding nil value and nil error",
+			err:            errBadEncoding(nil, nil),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"value(Kind: <nil>)", "invalid encoding"},
+		},
+		{
+			name:           "errBadEncoding unknown custom error with secret",
+			err:            errBadEncoding(stringProto(secret), errors.New("parse failed: "+secret)),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"*structpb.Value_StringValue", "invalid encoding"},
+		},
+		{
+			name:           "errBadEncoding NumError with non-sentinel inner error",
+			err:            errBadEncoding(stringProto(secret), &strconv.NumError{Func: "ParseInt", Num: secret, Err: errors.New("inner: " + secret)}),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"*structpb.Value_StringValue", "invalid encoding"},
+		},
+		{
+			name:           "errSrcVal nil value",
+			err:            errSrcVal(nil, "String"),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"value(Kind: <nil>)", "String Value"},
+		},
+		{
+			name:           "errNotStructElement nil value",
+			err:            errNotStructElement(0, nil),
+			wantCode:       codes.FailedPrecondition,
+			wantSubstrings: []string{"cannot decode array element 0 as STRUCT", "value(Kind: <nil>)"},
+		},
+		{
+			name:           "errDupGoField nil type",
+			err:            errDupGoField(nil, "F"),
+			wantCode:       codes.InvalidArgument,
+			wantSubstrings: []string{"(type <nil>)", "F"},
+		},
+		{
+			name:           "errNoOrDupGoField nil type",
+			err:            errNoOrDupGoField(nil, "F"),
+			wantCode:       codes.InvalidArgument,
+			wantSubstrings: []string{"(type <nil>)", "F"},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.err == nil {
+				t.Fatal("helper returned nil error")
+			}
+			if got := ErrCode(tc.err); got != tc.wantCode {
+				t.Errorf("ErrCode(err) = %v, want %v", got, tc.wantCode)
+			}
+			msg := tc.err.Error()
+			if strings.Contains(msg, secret) {
+				t.Errorf("helper error leaked secret %q: %s", secret, msg)
+			}
+			for _, sub := range tc.wantSubstrings {
+				if !strings.Contains(msg, sub) {
+					t.Errorf("helper error %q missing expected substring %q", msg, sub)
+				}
+			}
+		})
+	}
+}
+
+func TestDecodeErrorsRedactInEndSpan(t *testing.T) {
+	t.Parallel()
+
+	const secret = "SECRET-TRACE-SPAN-987654321"
+
+	recorder := tracetest.NewSpanRecorder()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+
+	// 1. Row.Column bad TIMESTAMP error recorded via endSpan.
+	colRow := &Row{
+		fields: []*sppb.StructType_Field{{Name: "CreatedAt", Type: timeType()}},
+		vals:   []*proto3.Value{stringProto(secret)},
+	}
+	var ts NullTime
+	colErr := colRow.Column(0, &ts)
+	ctx1, _ := provider.Tracer("test").Start(context.Background(), "RowColumnDecode")
+	endSpan(ctx1, colErr)
+
+	// 2. Row.ToStruct missing-field error after populating secret field, recorded via endSpan.
+	structRow := &Row{
+		fields: []*sppb.StructType_Field{
+			{Name: "SSN", Type: stringType()},
+			{Name: "Missing", Type: stringType()},
+		},
+		vals: []*proto3.Value{stringProto(secret), stringProto("extra")},
+	}
+	var dst redactAccountRow
+	structErr := structRow.ToStruct(&dst)
+	ctx2, _ := provider.Tracer("test").Start(context.Background(), "RowToStructDecode")
+	endSpan(ctx2, structErr)
+
+	ended := recorder.Ended()
+	if got, want := len(ended), 2; got != want {
+		t.Fatalf("ended spans = %d, want %d", got, want)
+	}
+
+	wantSubs := []string{"failed to decode column 0", "Missing"}
+	for i, sp := range ended {
+		desc := sp.Status().Description
+		if strings.Contains(desc, secret) {
+			t.Errorf("span[%d] status description leaked secret %q: %s", i, secret, desc)
+		}
+		if !strings.Contains(desc, wantSubs[i]) {
+			t.Errorf("span[%d] status description %q missing expected %q", i, desc, wantSubs[i])
+		}
+		for _, ev := range sp.Events() {
+			for _, attr := range ev.Attributes {
+				if strings.Contains(attr.Value.Emit(), secret) {
+					t.Errorf("span[%d] event %q attribute %q leaked secret %q: %s", i, ev.Name, attr.Key, secret, attr.Value.Emit())
+				}
+			}
+		}
+	}
 }
