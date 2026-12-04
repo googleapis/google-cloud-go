@@ -16,9 +16,12 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -1826,6 +1829,53 @@ func TestDefaultSignBlob_UniverseDomain(t *testing.T) {
 				t.Errorf("SignBlob host = %q, want %q", gotHost, tc.wantHost)
 			}
 		})
+	}
+}
+
+type tokenProviderFunc func(context.Context) (*auth.Token, error)
+
+func (f tokenProviderFunc) Token(ctx context.Context) (*auth.Token, error) {
+	return f(ctx)
+}
+
+func TestDefaultSignBytesFuncWithCredsOnly(t *testing.T) {
+	t.Parallel()
+
+	errCustomProvider := errors.New("custom token provider invoked")
+	var calls atomic.Int32
+	creds := auth.NewCredentials(&auth.CredentialsOptions{
+		TokenProvider: tokenProviderFunc(func(context.Context) (*auth.Token, error) {
+			calls.Add(1)
+			return nil, errCustomProvider
+		}),
+	})
+
+	// Simulate a gRPC client where hc is nil and only creds is populated.
+	client := &Client{
+		creds:          creds,
+		universeDomain: defaultUniverseDomain,
+	}
+	signFn := client.Bucket("fakebucket").Retryer(WithPolicy(RetryNever)).defaultSignBytesFunc("example@example.com")
+
+	// Invoke concurrently to verify b.c.creds is cloned safely without data races.
+	var wg sync.WaitGroup
+	errs := make([]error, 4)
+	for i := range errs {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			_, errs[idx] = signFn([]byte("payload"))
+		}(i)
+	}
+	wg.Wait()
+
+	for i, err := range errs {
+		if !errors.Is(err, errCustomProvider) {
+			t.Errorf("call %d: defaultSignBytesFunc() err = %v, want errors.Is(_, %v)", i, err, errCustomProvider)
+		}
+	}
+	if got := calls.Load(); got != int32(len(errs)) {
+		t.Errorf("custom TokenProvider called %d times, want %d", got, len(errs))
 	}
 }
 

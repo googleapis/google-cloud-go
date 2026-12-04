@@ -928,7 +928,7 @@ func (x DiagnoseClusterRequest_TarballAccess) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DiagnoseClusterRequest_TarballAccess.Descriptor instead.
 func (DiagnoseClusterRequest_TarballAccess) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{41, 0}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{42, 0}
 }
 
 // Indicates whether to consume capacity from an reservation or not.
@@ -985,7 +985,7 @@ func (x ReservationAffinity_Type) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ReservationAffinity_Type.Descriptor instead.
 func (ReservationAffinity_Type) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{43, 0}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{44, 0}
 }
 
 // Describes the identifying information, config, and status of
@@ -1210,6 +1210,12 @@ type ClusterConfig struct {
 	DataprocMetricConfig *DataprocMetricConfig `protobuf:"bytes,23,opt,name=dataproc_metric_config,json=dataprocMetricConfig,proto3" json:"dataproc_metric_config,omitempty"`
 	// Optional. The node group settings.
 	AuxiliaryNodeGroups []*AuxiliaryNodeGroup `protobuf:"bytes,25,rep,name=auxiliary_node_groups,json=auxiliaryNodeGroups,proto3" json:"auxiliary_node_groups,omitempty"`
+	// Config for provisioning the Compute Engine resources.
+	//
+	// Types that are valid to be assigned to ProvisioningConfig:
+	//
+	//	*ClusterConfig_SchedulingConfig
+	ProvisioningConfig isClusterConfig_ProvisioningConfig `protobuf_oneof:"provisioning_config"`
 	// Optional. The High Obtainability (HO) config settings for the cluster's
 	// master instances.
 	//
@@ -1427,6 +1433,22 @@ func (x *ClusterConfig) GetAuxiliaryNodeGroups() []*AuxiliaryNodeGroup {
 	return nil
 }
 
+func (x *ClusterConfig) GetProvisioningConfig() isClusterConfig_ProvisioningConfig {
+	if x != nil {
+		return x.ProvisioningConfig
+	}
+	return nil
+}
+
+func (x *ClusterConfig) GetSchedulingConfig() *SchedulingConfig {
+	if x != nil {
+		if x, ok := x.ProvisioningConfig.(*ClusterConfig_SchedulingConfig); ok {
+			return x.SchedulingConfig
+		}
+	}
+	return nil
+}
+
 func (x *ClusterConfig) GetMasterFlexibleConfig() *FlexibleInstanceGroupConfig {
 	if x != nil {
 		return x.MasterFlexibleConfig
@@ -1447,6 +1469,18 @@ func (x *ClusterConfig) GetSecondaryWorkerFlexibleConfig() *FlexibleInstanceGrou
 	}
 	return nil
 }
+
+type isClusterConfig_ProvisioningConfig interface {
+	isClusterConfig_ProvisioningConfig()
+}
+
+type ClusterConfig_SchedulingConfig struct {
+	// Optional. Config for scheduling the resources to be allocated when
+	// available.
+	SchedulingConfig *SchedulingConfig `protobuf:"bytes,26,opt,name=scheduling_config,json=schedulingConfig,proto3,oneof"`
+}
+
+func (*ClusterConfig_SchedulingConfig) isClusterConfig_ProvisioningConfig() {}
 
 // The Dataproc cluster config for a cluster that does not directly control the
 // underlying compute resources, such as a [Dataproc-on-GKE
@@ -4121,6 +4155,67 @@ func (x *DataprocMetricConfig) GetMetrics() []*DataprocMetricConfig_Metric {
 	return nil
 }
 
+// Config for scheduling the request to create Compute Engine resources for the
+// cluster, when available.
+type SchedulingConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. How long to wait for worker resources to be allocated before
+	// failing the cluster creation request. Max/Default value: 13 days.
+	SchedulingTimeout *durationpb.Duration `protobuf:"bytes,1,opt,name=scheduling_timeout,json=schedulingTimeout,proto3" json:"scheduling_timeout,omitempty"`
+	// Optional. Required lifetime of the resources, once provisioned.
+	// Min 10 mins, Max/Default 7 days.
+	// Note that the cluster can still be deleted before reaching this time.
+	// This time is a maximum amount of time before the cluster is forcibly
+	// deleted. Lower times are more likely to start running sooner.
+	RequestedRunDuration *durationpb.Duration `protobuf:"bytes,2,opt,name=requested_run_duration,json=requestedRunDuration,proto3" json:"requested_run_duration,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *SchedulingConfig) Reset() {
+	*x = SchedulingConfig{}
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SchedulingConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SchedulingConfig) ProtoMessage() {}
+
+func (x *SchedulingConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SchedulingConfig.ProtoReflect.Descriptor instead.
+func (*SchedulingConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *SchedulingConfig) GetSchedulingTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.SchedulingTimeout
+	}
+	return nil
+}
+
+func (x *SchedulingConfig) GetRequestedRunDuration() *durationpb.Duration {
+	if x != nil {
+		return x.RequestedRunDuration
+	}
+	return nil
+}
+
 // A request to create a cluster.
 type CreateClusterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -4152,7 +4247,7 @@ type CreateClusterRequest struct {
 
 func (x *CreateClusterRequest) Reset() {
 	*x = CreateClusterRequest{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[33]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4164,7 +4259,7 @@ func (x *CreateClusterRequest) String() string {
 func (*CreateClusterRequest) ProtoMessage() {}
 
 func (x *CreateClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[33]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4177,7 +4272,7 @@ func (x *CreateClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateClusterRequest.ProtoReflect.Descriptor instead.
 func (*CreateClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{33}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CreateClusterRequest) GetProjectId() string {
@@ -4310,7 +4405,7 @@ type UpdateClusterRequest struct {
 
 func (x *UpdateClusterRequest) Reset() {
 	*x = UpdateClusterRequest{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[34]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4322,7 +4417,7 @@ func (x *UpdateClusterRequest) String() string {
 func (*UpdateClusterRequest) ProtoMessage() {}
 
 func (x *UpdateClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[34]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4335,7 +4430,7 @@ func (x *UpdateClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateClusterRequest.ProtoReflect.Descriptor instead.
 func (*UpdateClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{34}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *UpdateClusterRequest) GetProjectId() string {
@@ -4419,7 +4514,7 @@ type StopClusterRequest struct {
 
 func (x *StopClusterRequest) Reset() {
 	*x = StopClusterRequest{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[35]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4431,7 +4526,7 @@ func (x *StopClusterRequest) String() string {
 func (*StopClusterRequest) ProtoMessage() {}
 
 func (x *StopClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[35]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4444,7 +4539,7 @@ func (x *StopClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopClusterRequest.ProtoReflect.Descriptor instead.
 func (*StopClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{35}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *StopClusterRequest) GetProjectId() string {
@@ -4514,7 +4609,7 @@ type StartClusterRequest struct {
 
 func (x *StartClusterRequest) Reset() {
 	*x = StartClusterRequest{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[36]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4526,7 +4621,7 @@ func (x *StartClusterRequest) String() string {
 func (*StartClusterRequest) ProtoMessage() {}
 
 func (x *StartClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[36]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4539,7 +4634,7 @@ func (x *StartClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartClusterRequest.ProtoReflect.Descriptor instead.
 func (*StartClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{36}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *StartClusterRequest) GetProjectId() string {
@@ -4609,7 +4704,7 @@ type DeleteClusterRequest struct {
 
 func (x *DeleteClusterRequest) Reset() {
 	*x = DeleteClusterRequest{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[37]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4621,7 +4716,7 @@ func (x *DeleteClusterRequest) String() string {
 func (*DeleteClusterRequest) ProtoMessage() {}
 
 func (x *DeleteClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[37]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4634,7 +4729,7 @@ func (x *DeleteClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteClusterRequest.ProtoReflect.Descriptor instead.
 func (*DeleteClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{37}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *DeleteClusterRequest) GetProjectId() string {
@@ -4688,7 +4783,7 @@ type GetClusterRequest struct {
 
 func (x *GetClusterRequest) Reset() {
 	*x = GetClusterRequest{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[38]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4700,7 +4795,7 @@ func (x *GetClusterRequest) String() string {
 func (*GetClusterRequest) ProtoMessage() {}
 
 func (x *GetClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[38]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4713,7 +4808,7 @@ func (x *GetClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetClusterRequest.ProtoReflect.Descriptor instead.
 func (*GetClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{38}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GetClusterRequest) GetProjectId() string {
@@ -4775,7 +4870,7 @@ type ListClustersRequest struct {
 
 func (x *ListClustersRequest) Reset() {
 	*x = ListClustersRequest{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[39]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4787,7 +4882,7 @@ func (x *ListClustersRequest) String() string {
 func (*ListClustersRequest) ProtoMessage() {}
 
 func (x *ListClustersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[39]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4800,7 +4895,7 @@ func (x *ListClustersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListClustersRequest.ProtoReflect.Descriptor instead.
 func (*ListClustersRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{39}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ListClustersRequest) GetProjectId() string {
@@ -4853,7 +4948,7 @@ type ListClustersResponse struct {
 
 func (x *ListClustersResponse) Reset() {
 	*x = ListClustersResponse{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[40]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4865,7 +4960,7 @@ func (x *ListClustersResponse) String() string {
 func (*ListClustersResponse) ProtoMessage() {}
 
 func (x *ListClustersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[40]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4878,7 +4973,7 @@ func (x *ListClustersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListClustersResponse.ProtoReflect.Descriptor instead.
 func (*ListClustersResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{40}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ListClustersResponse) GetClusters() []*Cluster {
@@ -4927,7 +5022,7 @@ type DiagnoseClusterRequest struct {
 
 func (x *DiagnoseClusterRequest) Reset() {
 	*x = DiagnoseClusterRequest{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[41]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4939,7 +5034,7 @@ func (x *DiagnoseClusterRequest) String() string {
 func (*DiagnoseClusterRequest) ProtoMessage() {}
 
 func (x *DiagnoseClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[41]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4952,7 +5047,7 @@ func (x *DiagnoseClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagnoseClusterRequest.ProtoReflect.Descriptor instead.
 func (*DiagnoseClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{41}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *DiagnoseClusterRequest) GetProjectId() string {
@@ -5024,7 +5119,7 @@ type DiagnoseClusterResults struct {
 
 func (x *DiagnoseClusterResults) Reset() {
 	*x = DiagnoseClusterResults{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[42]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5036,7 +5131,7 @@ func (x *DiagnoseClusterResults) String() string {
 func (*DiagnoseClusterResults) ProtoMessage() {}
 
 func (x *DiagnoseClusterResults) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[42]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5049,7 +5144,7 @@ func (x *DiagnoseClusterResults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiagnoseClusterResults.ProtoReflect.Descriptor instead.
 func (*DiagnoseClusterResults) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{42}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *DiagnoseClusterResults) GetOutputUri() string {
@@ -5074,7 +5169,7 @@ type ReservationAffinity struct {
 
 func (x *ReservationAffinity) Reset() {
 	*x = ReservationAffinity{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[43]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5086,7 +5181,7 @@ func (x *ReservationAffinity) String() string {
 func (*ReservationAffinity) ProtoMessage() {}
 
 func (x *ReservationAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[43]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5099,7 +5194,7 @@ func (x *ReservationAffinity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReservationAffinity.ProtoReflect.Descriptor instead.
 func (*ReservationAffinity) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{43}
+	return file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ReservationAffinity) GetConsumeReservationType() ReservationAffinity_Type {
@@ -5149,7 +5244,7 @@ type InstanceFlexibilityPolicy_ProvisioningModelMix struct {
 
 func (x *InstanceFlexibilityPolicy_ProvisioningModelMix) Reset() {
 	*x = InstanceFlexibilityPolicy_ProvisioningModelMix{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[48]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5161,7 +5256,7 @@ func (x *InstanceFlexibilityPolicy_ProvisioningModelMix) String() string {
 func (*InstanceFlexibilityPolicy_ProvisioningModelMix) ProtoMessage() {}
 
 func (x *InstanceFlexibilityPolicy_ProvisioningModelMix) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[48]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5213,7 +5308,7 @@ type InstanceFlexibilityPolicy_InstanceSelection struct {
 
 func (x *InstanceFlexibilityPolicy_InstanceSelection) Reset() {
 	*x = InstanceFlexibilityPolicy_InstanceSelection{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[49]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5225,7 +5320,7 @@ func (x *InstanceFlexibilityPolicy_InstanceSelection) String() string {
 func (*InstanceFlexibilityPolicy_InstanceSelection) ProtoMessage() {}
 
 func (x *InstanceFlexibilityPolicy_InstanceSelection) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[49]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5276,7 +5371,7 @@ type InstanceFlexibilityPolicy_InstanceSelectionResult struct {
 
 func (x *InstanceFlexibilityPolicy_InstanceSelectionResult) Reset() {
 	*x = InstanceFlexibilityPolicy_InstanceSelectionResult{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[50]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5288,7 +5383,7 @@ func (x *InstanceFlexibilityPolicy_InstanceSelectionResult) String() string {
 func (*InstanceFlexibilityPolicy_InstanceSelectionResult) ProtoMessage() {}
 
 func (x *InstanceFlexibilityPolicy_InstanceSelectionResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[50]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5362,7 +5457,7 @@ type DataprocMetricConfig_Metric struct {
 
 func (x *DataprocMetricConfig_Metric) Reset() {
 	*x = DataprocMetricConfig_Metric{}
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[56]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5374,7 +5469,7 @@ func (x *DataprocMetricConfig_Metric) String() string {
 func (*DataprocMetricConfig_Metric) ProtoMessage() {}
 
 func (x *DataprocMetricConfig_Metric) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[56]
+	mi := &file_google_cloud_dataproc_v1_clusters_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5423,7 +5518,7 @@ const file_google_cloud_dataproc_v1_clusters_proto_rawDesc = "" +
 	"\ametrics\x18\t \x01(\v2(.google.cloud.dataproc.v1.ClusterMetricsB\x04\xe2A\x01\x03R\ametrics\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9e\x12\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x96\x13\n" +
 	"\rClusterConfig\x12\\\n" +
 	"\fcluster_type\x18\x1b \x01(\x0e23.google.cloud.dataproc.v1.ClusterConfig.ClusterTypeB\x04\xe2A\x01\x01R\vclusterType\x12\\\n" +
 	"\fcluster_tier\x18\x1d \x01(\x0e23.google.cloud.dataproc.v1.ClusterConfig.ClusterTierB\x04\xe2A\x01\x01R\vclusterTier\x12L\n" +
@@ -5445,7 +5540,8 @@ const file_google_cloud_dataproc_v1_clusters_proto_rawDesc = "" +
 	"\x0fendpoint_config\x18\x13 \x01(\v2(.google.cloud.dataproc.v1.EndpointConfigB\x04\xe2A\x01\x01R\x0eendpointConfig\x12Z\n" +
 	"\x10metastore_config\x18\x14 \x01(\v2).google.cloud.dataproc.v1.MetastoreConfigB\x04\xe2A\x01\x01R\x0fmetastoreConfig\x12j\n" +
 	"\x16dataproc_metric_config\x18\x17 \x01(\v2..google.cloud.dataproc.v1.DataprocMetricConfigB\x04\xe2A\x01\x01R\x14dataprocMetricConfig\x12f\n" +
-	"\x15auxiliary_node_groups\x18\x19 \x03(\v2,.google.cloud.dataproc.v1.AuxiliaryNodeGroupB\x04\xe2A\x01\x01R\x13auxiliaryNodeGroups\x12q\n" +
+	"\x15auxiliary_node_groups\x18\x19 \x03(\v2,.google.cloud.dataproc.v1.AuxiliaryNodeGroupB\x04\xe2A\x01\x01R\x13auxiliaryNodeGroups\x12_\n" +
+	"\x11scheduling_config\x18\x1a \x01(\v2*.google.cloud.dataproc.v1.SchedulingConfigB\x04\xe2A\x01\x01H\x00R\x10schedulingConfig\x12q\n" +
 	"\x16master_flexible_config\x18\x1f \x01(\v25.google.cloud.dataproc.v1.FlexibleInstanceGroupConfigB\x04\xe2A\x01\x01R\x14masterFlexibleConfig\x12q\n" +
 	"\x16worker_flexible_config\x18  \x01(\v25.google.cloud.dataproc.v1.FlexibleInstanceGroupConfigB\x04\xe2A\x01\x01R\x14workerFlexibleConfig\x12\x84\x01\n" +
 	" secondary_worker_flexible_config\x18! \x01(\v25.google.cloud.dataproc.v1.FlexibleInstanceGroupConfigB\x04\xe2A\x01\x01R\x1dsecondaryWorkerFlexibleConfig\"Z\n" +
@@ -5462,7 +5558,8 @@ const file_google_cloud_dataproc_v1_clusters_proto_rawDesc = "" +
 	"\x06Engine\x12\x16\n" +
 	"\x12ENGINE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aDEFAULT\x10\x01\x12\r\n" +
-	"\tLIGHTNING\x10\x02\"\xc8\x02\n" +
+	"\tLIGHTNING\x10\x02B\x15\n" +
+	"\x13provisioning_config\"\xc8\x02\n" +
 	"\x14VirtualClusterConfig\x12+\n" +
 	"\x0estaging_bucket\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\rstagingBucket\x12u\n" +
 	"\x19kubernetes_cluster_config\x18\x06 \x01(\v21.google.cloud.dataproc.v1.KubernetesClusterConfigB\x04\xe2A\x01\x02H\x00R\x17kubernetesClusterConfig\x12s\n" +
@@ -5743,7 +5840,10 @@ const file_google_cloud_dataproc_v1_clusters_proto_rawDesc = "" +
 	"\x14SPARK_HISTORY_SERVER\x10\x05\x12\x0f\n" +
 	"\vHIVESERVER2\x10\x06\x12\x11\n" +
 	"\rHIVEMETASTORE\x10\a\x12\t\n" +
-	"\x05FLINK\x10\b\"\xb8\x02\n" +
+	"\x05FLINK\x10\b\"\xb9\x01\n" +
+	"\x10SchedulingConfig\x12N\n" +
+	"\x12scheduling_timeout\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\x11schedulingTimeout\x12U\n" +
+	"\x16requested_run_duration\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\x14requestedRunDuration\"\xb8\x02\n" +
 	"\x14CreateClusterRequest\x12#\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12\x1c\n" +
@@ -5861,7 +5961,7 @@ func file_google_cloud_dataproc_v1_clusters_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_dataproc_v1_clusters_proto_enumTypes = make([]protoimpl.EnumInfo, 15)
-var file_google_cloud_dataproc_v1_clusters_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
+var file_google_cloud_dataproc_v1_clusters_proto_msgTypes = make([]protoimpl.MessageInfo, 58)
 var file_google_cloud_dataproc_v1_clusters_proto_goTypes = []any{
 	(ClusterConfig_ClusterType)(0),                            // 0: google.cloud.dataproc.v1.ClusterConfig.ClusterType
 	(ClusterConfig_ClusterTier)(0),                            // 1: google.cloud.dataproc.v1.ClusterConfig.ClusterTier
@@ -5911,44 +6011,45 @@ var file_google_cloud_dataproc_v1_clusters_proto_goTypes = []any{
 	(*MetastoreConfig)(nil),                                   // 45: google.cloud.dataproc.v1.MetastoreConfig
 	(*ClusterMetrics)(nil),                                    // 46: google.cloud.dataproc.v1.ClusterMetrics
 	(*DataprocMetricConfig)(nil),                              // 47: google.cloud.dataproc.v1.DataprocMetricConfig
-	(*CreateClusterRequest)(nil),                              // 48: google.cloud.dataproc.v1.CreateClusterRequest
-	(*UpdateClusterRequest)(nil),                              // 49: google.cloud.dataproc.v1.UpdateClusterRequest
-	(*StopClusterRequest)(nil),                                // 50: google.cloud.dataproc.v1.StopClusterRequest
-	(*StartClusterRequest)(nil),                               // 51: google.cloud.dataproc.v1.StartClusterRequest
-	(*DeleteClusterRequest)(nil),                              // 52: google.cloud.dataproc.v1.DeleteClusterRequest
-	(*GetClusterRequest)(nil),                                 // 53: google.cloud.dataproc.v1.GetClusterRequest
-	(*ListClustersRequest)(nil),                               // 54: google.cloud.dataproc.v1.ListClustersRequest
-	(*ListClustersResponse)(nil),                              // 55: google.cloud.dataproc.v1.ListClustersResponse
-	(*DiagnoseClusterRequest)(nil),                            // 56: google.cloud.dataproc.v1.DiagnoseClusterRequest
-	(*DiagnoseClusterResults)(nil),                            // 57: google.cloud.dataproc.v1.DiagnoseClusterResults
-	(*ReservationAffinity)(nil),                               // 58: google.cloud.dataproc.v1.ReservationAffinity
-	nil,                                                       // 59: google.cloud.dataproc.v1.Cluster.LabelsEntry
-	nil,                                                       // 60: google.cloud.dataproc.v1.EndpointConfig.HttpPortsEntry
-	nil,                                                       // 61: google.cloud.dataproc.v1.GceClusterConfig.MetadataEntry
-	nil,                                                       // 62: google.cloud.dataproc.v1.GceClusterConfig.ResourceManagerTagsEntry
-	(*InstanceFlexibilityPolicy_ProvisioningModelMix)(nil),    // 63: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.ProvisioningModelMix
-	(*InstanceFlexibilityPolicy_InstanceSelection)(nil),       // 64: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelection
-	(*InstanceFlexibilityPolicy_InstanceSelectionResult)(nil), // 65: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelectionResult
-	nil,                                 // 66: google.cloud.dataproc.v1.NodeGroup.LabelsEntry
-	nil,                                 // 67: google.cloud.dataproc.v1.IdentityConfig.UserServiceAccountMappingEntry
-	nil,                                 // 68: google.cloud.dataproc.v1.SoftwareConfig.PropertiesEntry
-	nil,                                 // 69: google.cloud.dataproc.v1.ClusterMetrics.HdfsMetricsEntry
-	nil,                                 // 70: google.cloud.dataproc.v1.ClusterMetrics.YarnMetricsEntry
-	(*DataprocMetricConfig_Metric)(nil), // 71: google.cloud.dataproc.v1.DataprocMetricConfig.Metric
-	(*KubernetesClusterConfig)(nil),     // 72: google.cloud.dataproc.v1.KubernetesClusterConfig
-	(*SparkHistoryServerConfig)(nil),    // 73: google.cloud.dataproc.v1.SparkHistoryServerConfig
-	(*durationpb.Duration)(nil),         // 74: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),       // 75: google.protobuf.Timestamp
-	(Component)(0),                      // 76: google.cloud.dataproc.v1.Component
-	(FailureAction)(0),                  // 77: google.cloud.dataproc.v1.FailureAction
-	(*fieldmaskpb.FieldMask)(nil),       // 78: google.protobuf.FieldMask
-	(*interval.Interval)(nil),           // 79: google.type.Interval
-	(*longrunningpb.Operation)(nil),     // 80: google.longrunning.Operation
+	(*SchedulingConfig)(nil),                                  // 48: google.cloud.dataproc.v1.SchedulingConfig
+	(*CreateClusterRequest)(nil),                              // 49: google.cloud.dataproc.v1.CreateClusterRequest
+	(*UpdateClusterRequest)(nil),                              // 50: google.cloud.dataproc.v1.UpdateClusterRequest
+	(*StopClusterRequest)(nil),                                // 51: google.cloud.dataproc.v1.StopClusterRequest
+	(*StartClusterRequest)(nil),                               // 52: google.cloud.dataproc.v1.StartClusterRequest
+	(*DeleteClusterRequest)(nil),                              // 53: google.cloud.dataproc.v1.DeleteClusterRequest
+	(*GetClusterRequest)(nil),                                 // 54: google.cloud.dataproc.v1.GetClusterRequest
+	(*ListClustersRequest)(nil),                               // 55: google.cloud.dataproc.v1.ListClustersRequest
+	(*ListClustersResponse)(nil),                              // 56: google.cloud.dataproc.v1.ListClustersResponse
+	(*DiagnoseClusterRequest)(nil),                            // 57: google.cloud.dataproc.v1.DiagnoseClusterRequest
+	(*DiagnoseClusterResults)(nil),                            // 58: google.cloud.dataproc.v1.DiagnoseClusterResults
+	(*ReservationAffinity)(nil),                               // 59: google.cloud.dataproc.v1.ReservationAffinity
+	nil,                                                       // 60: google.cloud.dataproc.v1.Cluster.LabelsEntry
+	nil,                                                       // 61: google.cloud.dataproc.v1.EndpointConfig.HttpPortsEntry
+	nil,                                                       // 62: google.cloud.dataproc.v1.GceClusterConfig.MetadataEntry
+	nil,                                                       // 63: google.cloud.dataproc.v1.GceClusterConfig.ResourceManagerTagsEntry
+	(*InstanceFlexibilityPolicy_ProvisioningModelMix)(nil),    // 64: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.ProvisioningModelMix
+	(*InstanceFlexibilityPolicy_InstanceSelection)(nil),       // 65: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelection
+	(*InstanceFlexibilityPolicy_InstanceSelectionResult)(nil), // 66: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelectionResult
+	nil,                                 // 67: google.cloud.dataproc.v1.NodeGroup.LabelsEntry
+	nil,                                 // 68: google.cloud.dataproc.v1.IdentityConfig.UserServiceAccountMappingEntry
+	nil,                                 // 69: google.cloud.dataproc.v1.SoftwareConfig.PropertiesEntry
+	nil,                                 // 70: google.cloud.dataproc.v1.ClusterMetrics.HdfsMetricsEntry
+	nil,                                 // 71: google.cloud.dataproc.v1.ClusterMetrics.YarnMetricsEntry
+	(*DataprocMetricConfig_Metric)(nil), // 72: google.cloud.dataproc.v1.DataprocMetricConfig.Metric
+	(*KubernetesClusterConfig)(nil),     // 73: google.cloud.dataproc.v1.KubernetesClusterConfig
+	(*SparkHistoryServerConfig)(nil),    // 74: google.cloud.dataproc.v1.SparkHistoryServerConfig
+	(*durationpb.Duration)(nil),         // 75: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),       // 76: google.protobuf.Timestamp
+	(Component)(0),                      // 77: google.cloud.dataproc.v1.Component
+	(FailureAction)(0),                  // 78: google.cloud.dataproc.v1.FailureAction
+	(*fieldmaskpb.FieldMask)(nil),       // 79: google.protobuf.FieldMask
+	(*interval.Interval)(nil),           // 80: google.type.Interval
+	(*longrunningpb.Operation)(nil),     // 81: google.longrunning.Operation
 }
 var file_google_cloud_dataproc_v1_clusters_proto_depIdxs = []int32{
 	16, // 0: google.cloud.dataproc.v1.Cluster.config:type_name -> google.cloud.dataproc.v1.ClusterConfig
 	17, // 1: google.cloud.dataproc.v1.Cluster.virtual_cluster_config:type_name -> google.cloud.dataproc.v1.VirtualClusterConfig
-	59, // 2: google.cloud.dataproc.v1.Cluster.labels:type_name -> google.cloud.dataproc.v1.Cluster.LabelsEntry
+	60, // 2: google.cloud.dataproc.v1.Cluster.labels:type_name -> google.cloud.dataproc.v1.Cluster.LabelsEntry
 	39, // 3: google.cloud.dataproc.v1.Cluster.status:type_name -> google.cloud.dataproc.v1.ClusterStatus
 	39, // 4: google.cloud.dataproc.v1.Cluster.status_history:type_name -> google.cloud.dataproc.v1.ClusterStatus
 	46, // 5: google.cloud.dataproc.v1.Cluster.metrics:type_name -> google.cloud.dataproc.v1.ClusterMetrics
@@ -5969,92 +6070,95 @@ var file_google_cloud_dataproc_v1_clusters_proto_depIdxs = []int32{
 	45, // 20: google.cloud.dataproc.v1.ClusterConfig.metastore_config:type_name -> google.cloud.dataproc.v1.MetastoreConfig
 	47, // 21: google.cloud.dataproc.v1.ClusterConfig.dataproc_metric_config:type_name -> google.cloud.dataproc.v1.DataprocMetricConfig
 	36, // 22: google.cloud.dataproc.v1.ClusterConfig.auxiliary_node_groups:type_name -> google.cloud.dataproc.v1.AuxiliaryNodeGroup
-	32, // 23: google.cloud.dataproc.v1.ClusterConfig.master_flexible_config:type_name -> google.cloud.dataproc.v1.FlexibleInstanceGroupConfig
-	32, // 24: google.cloud.dataproc.v1.ClusterConfig.worker_flexible_config:type_name -> google.cloud.dataproc.v1.FlexibleInstanceGroupConfig
-	32, // 25: google.cloud.dataproc.v1.ClusterConfig.secondary_worker_flexible_config:type_name -> google.cloud.dataproc.v1.FlexibleInstanceGroupConfig
-	72, // 26: google.cloud.dataproc.v1.VirtualClusterConfig.kubernetes_cluster_config:type_name -> google.cloud.dataproc.v1.KubernetesClusterConfig
-	18, // 27: google.cloud.dataproc.v1.VirtualClusterConfig.auxiliary_services_config:type_name -> google.cloud.dataproc.v1.AuxiliaryServicesConfig
-	45, // 28: google.cloud.dataproc.v1.AuxiliaryServicesConfig.metastore_config:type_name -> google.cloud.dataproc.v1.MetastoreConfig
-	73, // 29: google.cloud.dataproc.v1.AuxiliaryServicesConfig.spark_history_server_config:type_name -> google.cloud.dataproc.v1.SparkHistoryServerConfig
-	60, // 30: google.cloud.dataproc.v1.EndpointConfig.http_ports:type_name -> google.cloud.dataproc.v1.EndpointConfig.HttpPortsEntry
-	23, // 31: google.cloud.dataproc.v1.GceClusterConfig.multi_zone_config:type_name -> google.cloud.dataproc.v1.MultiZoneConfig
-	3,  // 32: google.cloud.dataproc.v1.GceClusterConfig.private_ipv6_google_access:type_name -> google.cloud.dataproc.v1.GceClusterConfig.PrivateIpv6GoogleAccess
-	61, // 33: google.cloud.dataproc.v1.GceClusterConfig.metadata:type_name -> google.cloud.dataproc.v1.GceClusterConfig.MetadataEntry
-	58, // 34: google.cloud.dataproc.v1.GceClusterConfig.reservation_affinity:type_name -> google.cloud.dataproc.v1.ReservationAffinity
-	24, // 35: google.cloud.dataproc.v1.GceClusterConfig.node_group_affinity:type_name -> google.cloud.dataproc.v1.NodeGroupAffinity
-	25, // 36: google.cloud.dataproc.v1.GceClusterConfig.shielded_instance_config:type_name -> google.cloud.dataproc.v1.ShieldedInstanceConfig
-	26, // 37: google.cloud.dataproc.v1.GceClusterConfig.confidential_instance_config:type_name -> google.cloud.dataproc.v1.ConfidentialInstanceConfig
-	62, // 38: google.cloud.dataproc.v1.GceClusterConfig.resource_manager_tags:type_name -> google.cloud.dataproc.v1.GceClusterConfig.ResourceManagerTagsEntry
-	4,  // 39: google.cloud.dataproc.v1.MultiZoneConfig.target_shape:type_name -> google.cloud.dataproc.v1.MultiZoneConfig.TargetShape
-	5,  // 40: google.cloud.dataproc.v1.ConfidentialInstanceConfig.confidential_instance_type:type_name -> google.cloud.dataproc.v1.ConfidentialInstanceConfig.ConfidentialInstanceType
-	29, // 41: google.cloud.dataproc.v1.InstanceGroupConfig.instance_references:type_name -> google.cloud.dataproc.v1.InstanceReference
-	34, // 42: google.cloud.dataproc.v1.InstanceGroupConfig.disk_config:type_name -> google.cloud.dataproc.v1.DiskConfig
-	6,  // 43: google.cloud.dataproc.v1.InstanceGroupConfig.preemptibility:type_name -> google.cloud.dataproc.v1.InstanceGroupConfig.Preemptibility
-	30, // 44: google.cloud.dataproc.v1.InstanceGroupConfig.managed_group_config:type_name -> google.cloud.dataproc.v1.ManagedGroupConfig
-	33, // 45: google.cloud.dataproc.v1.InstanceGroupConfig.accelerators:type_name -> google.cloud.dataproc.v1.AcceleratorConfig
-	31, // 46: google.cloud.dataproc.v1.InstanceGroupConfig.instance_flexibility_policy:type_name -> google.cloud.dataproc.v1.InstanceFlexibilityPolicy
-	28, // 47: google.cloud.dataproc.v1.InstanceGroupConfig.startup_config:type_name -> google.cloud.dataproc.v1.StartupConfig
-	63, // 48: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.provisioning_model_mix:type_name -> google.cloud.dataproc.v1.InstanceFlexibilityPolicy.ProvisioningModelMix
-	64, // 49: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.instance_selection_list:type_name -> google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelection
-	65, // 50: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.instance_selection_results:type_name -> google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelectionResult
-	7,  // 51: google.cloud.dataproc.v1.FlexibleInstanceGroupConfig.hardware_class:type_name -> google.cloud.dataproc.v1.FlexibleInstanceGroupConfig.HardwareClass
-	35, // 52: google.cloud.dataproc.v1.DiskConfig.attached_disk_configs:type_name -> google.cloud.dataproc.v1.AttachedDiskConfig
-	8,  // 53: google.cloud.dataproc.v1.AttachedDiskConfig.disk_type:type_name -> google.cloud.dataproc.v1.AttachedDiskConfig.DiskType
-	37, // 54: google.cloud.dataproc.v1.AuxiliaryNodeGroup.node_group:type_name -> google.cloud.dataproc.v1.NodeGroup
-	9,  // 55: google.cloud.dataproc.v1.NodeGroup.roles:type_name -> google.cloud.dataproc.v1.NodeGroup.Role
-	27, // 56: google.cloud.dataproc.v1.NodeGroup.node_group_config:type_name -> google.cloud.dataproc.v1.InstanceGroupConfig
-	66, // 57: google.cloud.dataproc.v1.NodeGroup.labels:type_name -> google.cloud.dataproc.v1.NodeGroup.LabelsEntry
-	74, // 58: google.cloud.dataproc.v1.NodeInitializationAction.execution_timeout:type_name -> google.protobuf.Duration
-	10, // 59: google.cloud.dataproc.v1.ClusterStatus.state:type_name -> google.cloud.dataproc.v1.ClusterStatus.State
-	75, // 60: google.cloud.dataproc.v1.ClusterStatus.state_start_time:type_name -> google.protobuf.Timestamp
-	11, // 61: google.cloud.dataproc.v1.ClusterStatus.substate:type_name -> google.cloud.dataproc.v1.ClusterStatus.Substate
-	41, // 62: google.cloud.dataproc.v1.SecurityConfig.kerberos_config:type_name -> google.cloud.dataproc.v1.KerberosConfig
-	42, // 63: google.cloud.dataproc.v1.SecurityConfig.identity_config:type_name -> google.cloud.dataproc.v1.IdentityConfig
-	67, // 64: google.cloud.dataproc.v1.IdentityConfig.user_service_account_mapping:type_name -> google.cloud.dataproc.v1.IdentityConfig.UserServiceAccountMappingEntry
-	68, // 65: google.cloud.dataproc.v1.SoftwareConfig.properties:type_name -> google.cloud.dataproc.v1.SoftwareConfig.PropertiesEntry
-	76, // 66: google.cloud.dataproc.v1.SoftwareConfig.optional_components:type_name -> google.cloud.dataproc.v1.Component
-	74, // 67: google.cloud.dataproc.v1.LifecycleConfig.idle_delete_ttl:type_name -> google.protobuf.Duration
-	75, // 68: google.cloud.dataproc.v1.LifecycleConfig.auto_delete_time:type_name -> google.protobuf.Timestamp
-	74, // 69: google.cloud.dataproc.v1.LifecycleConfig.auto_delete_ttl:type_name -> google.protobuf.Duration
-	74, // 70: google.cloud.dataproc.v1.LifecycleConfig.idle_stop_ttl:type_name -> google.protobuf.Duration
-	75, // 71: google.cloud.dataproc.v1.LifecycleConfig.auto_stop_time:type_name -> google.protobuf.Timestamp
-	74, // 72: google.cloud.dataproc.v1.LifecycleConfig.auto_stop_ttl:type_name -> google.protobuf.Duration
-	75, // 73: google.cloud.dataproc.v1.LifecycleConfig.idle_start_time:type_name -> google.protobuf.Timestamp
-	69, // 74: google.cloud.dataproc.v1.ClusterMetrics.hdfs_metrics:type_name -> google.cloud.dataproc.v1.ClusterMetrics.HdfsMetricsEntry
-	70, // 75: google.cloud.dataproc.v1.ClusterMetrics.yarn_metrics:type_name -> google.cloud.dataproc.v1.ClusterMetrics.YarnMetricsEntry
-	71, // 76: google.cloud.dataproc.v1.DataprocMetricConfig.metrics:type_name -> google.cloud.dataproc.v1.DataprocMetricConfig.Metric
-	15, // 77: google.cloud.dataproc.v1.CreateClusterRequest.cluster:type_name -> google.cloud.dataproc.v1.Cluster
-	77, // 78: google.cloud.dataproc.v1.CreateClusterRequest.action_on_failed_primary_workers:type_name -> google.cloud.dataproc.v1.FailureAction
-	15, // 79: google.cloud.dataproc.v1.UpdateClusterRequest.cluster:type_name -> google.cloud.dataproc.v1.Cluster
-	74, // 80: google.cloud.dataproc.v1.UpdateClusterRequest.graceful_decommission_timeout:type_name -> google.protobuf.Duration
-	78, // 81: google.cloud.dataproc.v1.UpdateClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
-	15, // 82: google.cloud.dataproc.v1.ListClustersResponse.clusters:type_name -> google.cloud.dataproc.v1.Cluster
-	13, // 83: google.cloud.dataproc.v1.DiagnoseClusterRequest.tarball_access:type_name -> google.cloud.dataproc.v1.DiagnoseClusterRequest.TarballAccess
-	79, // 84: google.cloud.dataproc.v1.DiagnoseClusterRequest.diagnosis_interval:type_name -> google.type.Interval
-	14, // 85: google.cloud.dataproc.v1.ReservationAffinity.consume_reservation_type:type_name -> google.cloud.dataproc.v1.ReservationAffinity.Type
-	34, // 86: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelection.disk_config:type_name -> google.cloud.dataproc.v1.DiskConfig
-	12, // 87: google.cloud.dataproc.v1.DataprocMetricConfig.Metric.metric_source:type_name -> google.cloud.dataproc.v1.DataprocMetricConfig.MetricSource
-	48, // 88: google.cloud.dataproc.v1.ClusterController.CreateCluster:input_type -> google.cloud.dataproc.v1.CreateClusterRequest
-	49, // 89: google.cloud.dataproc.v1.ClusterController.UpdateCluster:input_type -> google.cloud.dataproc.v1.UpdateClusterRequest
-	50, // 90: google.cloud.dataproc.v1.ClusterController.StopCluster:input_type -> google.cloud.dataproc.v1.StopClusterRequest
-	51, // 91: google.cloud.dataproc.v1.ClusterController.StartCluster:input_type -> google.cloud.dataproc.v1.StartClusterRequest
-	52, // 92: google.cloud.dataproc.v1.ClusterController.DeleteCluster:input_type -> google.cloud.dataproc.v1.DeleteClusterRequest
-	53, // 93: google.cloud.dataproc.v1.ClusterController.GetCluster:input_type -> google.cloud.dataproc.v1.GetClusterRequest
-	54, // 94: google.cloud.dataproc.v1.ClusterController.ListClusters:input_type -> google.cloud.dataproc.v1.ListClustersRequest
-	56, // 95: google.cloud.dataproc.v1.ClusterController.DiagnoseCluster:input_type -> google.cloud.dataproc.v1.DiagnoseClusterRequest
-	80, // 96: google.cloud.dataproc.v1.ClusterController.CreateCluster:output_type -> google.longrunning.Operation
-	80, // 97: google.cloud.dataproc.v1.ClusterController.UpdateCluster:output_type -> google.longrunning.Operation
-	80, // 98: google.cloud.dataproc.v1.ClusterController.StopCluster:output_type -> google.longrunning.Operation
-	80, // 99: google.cloud.dataproc.v1.ClusterController.StartCluster:output_type -> google.longrunning.Operation
-	80, // 100: google.cloud.dataproc.v1.ClusterController.DeleteCluster:output_type -> google.longrunning.Operation
-	15, // 101: google.cloud.dataproc.v1.ClusterController.GetCluster:output_type -> google.cloud.dataproc.v1.Cluster
-	55, // 102: google.cloud.dataproc.v1.ClusterController.ListClusters:output_type -> google.cloud.dataproc.v1.ListClustersResponse
-	80, // 103: google.cloud.dataproc.v1.ClusterController.DiagnoseCluster:output_type -> google.longrunning.Operation
-	96, // [96:104] is the sub-list for method output_type
-	88, // [88:96] is the sub-list for method input_type
-	88, // [88:88] is the sub-list for extension type_name
-	88, // [88:88] is the sub-list for extension extendee
-	0,  // [0:88] is the sub-list for field type_name
+	48, // 23: google.cloud.dataproc.v1.ClusterConfig.scheduling_config:type_name -> google.cloud.dataproc.v1.SchedulingConfig
+	32, // 24: google.cloud.dataproc.v1.ClusterConfig.master_flexible_config:type_name -> google.cloud.dataproc.v1.FlexibleInstanceGroupConfig
+	32, // 25: google.cloud.dataproc.v1.ClusterConfig.worker_flexible_config:type_name -> google.cloud.dataproc.v1.FlexibleInstanceGroupConfig
+	32, // 26: google.cloud.dataproc.v1.ClusterConfig.secondary_worker_flexible_config:type_name -> google.cloud.dataproc.v1.FlexibleInstanceGroupConfig
+	73, // 27: google.cloud.dataproc.v1.VirtualClusterConfig.kubernetes_cluster_config:type_name -> google.cloud.dataproc.v1.KubernetesClusterConfig
+	18, // 28: google.cloud.dataproc.v1.VirtualClusterConfig.auxiliary_services_config:type_name -> google.cloud.dataproc.v1.AuxiliaryServicesConfig
+	45, // 29: google.cloud.dataproc.v1.AuxiliaryServicesConfig.metastore_config:type_name -> google.cloud.dataproc.v1.MetastoreConfig
+	74, // 30: google.cloud.dataproc.v1.AuxiliaryServicesConfig.spark_history_server_config:type_name -> google.cloud.dataproc.v1.SparkHistoryServerConfig
+	61, // 31: google.cloud.dataproc.v1.EndpointConfig.http_ports:type_name -> google.cloud.dataproc.v1.EndpointConfig.HttpPortsEntry
+	23, // 32: google.cloud.dataproc.v1.GceClusterConfig.multi_zone_config:type_name -> google.cloud.dataproc.v1.MultiZoneConfig
+	3,  // 33: google.cloud.dataproc.v1.GceClusterConfig.private_ipv6_google_access:type_name -> google.cloud.dataproc.v1.GceClusterConfig.PrivateIpv6GoogleAccess
+	62, // 34: google.cloud.dataproc.v1.GceClusterConfig.metadata:type_name -> google.cloud.dataproc.v1.GceClusterConfig.MetadataEntry
+	59, // 35: google.cloud.dataproc.v1.GceClusterConfig.reservation_affinity:type_name -> google.cloud.dataproc.v1.ReservationAffinity
+	24, // 36: google.cloud.dataproc.v1.GceClusterConfig.node_group_affinity:type_name -> google.cloud.dataproc.v1.NodeGroupAffinity
+	25, // 37: google.cloud.dataproc.v1.GceClusterConfig.shielded_instance_config:type_name -> google.cloud.dataproc.v1.ShieldedInstanceConfig
+	26, // 38: google.cloud.dataproc.v1.GceClusterConfig.confidential_instance_config:type_name -> google.cloud.dataproc.v1.ConfidentialInstanceConfig
+	63, // 39: google.cloud.dataproc.v1.GceClusterConfig.resource_manager_tags:type_name -> google.cloud.dataproc.v1.GceClusterConfig.ResourceManagerTagsEntry
+	4,  // 40: google.cloud.dataproc.v1.MultiZoneConfig.target_shape:type_name -> google.cloud.dataproc.v1.MultiZoneConfig.TargetShape
+	5,  // 41: google.cloud.dataproc.v1.ConfidentialInstanceConfig.confidential_instance_type:type_name -> google.cloud.dataproc.v1.ConfidentialInstanceConfig.ConfidentialInstanceType
+	29, // 42: google.cloud.dataproc.v1.InstanceGroupConfig.instance_references:type_name -> google.cloud.dataproc.v1.InstanceReference
+	34, // 43: google.cloud.dataproc.v1.InstanceGroupConfig.disk_config:type_name -> google.cloud.dataproc.v1.DiskConfig
+	6,  // 44: google.cloud.dataproc.v1.InstanceGroupConfig.preemptibility:type_name -> google.cloud.dataproc.v1.InstanceGroupConfig.Preemptibility
+	30, // 45: google.cloud.dataproc.v1.InstanceGroupConfig.managed_group_config:type_name -> google.cloud.dataproc.v1.ManagedGroupConfig
+	33, // 46: google.cloud.dataproc.v1.InstanceGroupConfig.accelerators:type_name -> google.cloud.dataproc.v1.AcceleratorConfig
+	31, // 47: google.cloud.dataproc.v1.InstanceGroupConfig.instance_flexibility_policy:type_name -> google.cloud.dataproc.v1.InstanceFlexibilityPolicy
+	28, // 48: google.cloud.dataproc.v1.InstanceGroupConfig.startup_config:type_name -> google.cloud.dataproc.v1.StartupConfig
+	64, // 49: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.provisioning_model_mix:type_name -> google.cloud.dataproc.v1.InstanceFlexibilityPolicy.ProvisioningModelMix
+	65, // 50: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.instance_selection_list:type_name -> google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelection
+	66, // 51: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.instance_selection_results:type_name -> google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelectionResult
+	7,  // 52: google.cloud.dataproc.v1.FlexibleInstanceGroupConfig.hardware_class:type_name -> google.cloud.dataproc.v1.FlexibleInstanceGroupConfig.HardwareClass
+	35, // 53: google.cloud.dataproc.v1.DiskConfig.attached_disk_configs:type_name -> google.cloud.dataproc.v1.AttachedDiskConfig
+	8,  // 54: google.cloud.dataproc.v1.AttachedDiskConfig.disk_type:type_name -> google.cloud.dataproc.v1.AttachedDiskConfig.DiskType
+	37, // 55: google.cloud.dataproc.v1.AuxiliaryNodeGroup.node_group:type_name -> google.cloud.dataproc.v1.NodeGroup
+	9,  // 56: google.cloud.dataproc.v1.NodeGroup.roles:type_name -> google.cloud.dataproc.v1.NodeGroup.Role
+	27, // 57: google.cloud.dataproc.v1.NodeGroup.node_group_config:type_name -> google.cloud.dataproc.v1.InstanceGroupConfig
+	67, // 58: google.cloud.dataproc.v1.NodeGroup.labels:type_name -> google.cloud.dataproc.v1.NodeGroup.LabelsEntry
+	75, // 59: google.cloud.dataproc.v1.NodeInitializationAction.execution_timeout:type_name -> google.protobuf.Duration
+	10, // 60: google.cloud.dataproc.v1.ClusterStatus.state:type_name -> google.cloud.dataproc.v1.ClusterStatus.State
+	76, // 61: google.cloud.dataproc.v1.ClusterStatus.state_start_time:type_name -> google.protobuf.Timestamp
+	11, // 62: google.cloud.dataproc.v1.ClusterStatus.substate:type_name -> google.cloud.dataproc.v1.ClusterStatus.Substate
+	41, // 63: google.cloud.dataproc.v1.SecurityConfig.kerberos_config:type_name -> google.cloud.dataproc.v1.KerberosConfig
+	42, // 64: google.cloud.dataproc.v1.SecurityConfig.identity_config:type_name -> google.cloud.dataproc.v1.IdentityConfig
+	68, // 65: google.cloud.dataproc.v1.IdentityConfig.user_service_account_mapping:type_name -> google.cloud.dataproc.v1.IdentityConfig.UserServiceAccountMappingEntry
+	69, // 66: google.cloud.dataproc.v1.SoftwareConfig.properties:type_name -> google.cloud.dataproc.v1.SoftwareConfig.PropertiesEntry
+	77, // 67: google.cloud.dataproc.v1.SoftwareConfig.optional_components:type_name -> google.cloud.dataproc.v1.Component
+	75, // 68: google.cloud.dataproc.v1.LifecycleConfig.idle_delete_ttl:type_name -> google.protobuf.Duration
+	76, // 69: google.cloud.dataproc.v1.LifecycleConfig.auto_delete_time:type_name -> google.protobuf.Timestamp
+	75, // 70: google.cloud.dataproc.v1.LifecycleConfig.auto_delete_ttl:type_name -> google.protobuf.Duration
+	75, // 71: google.cloud.dataproc.v1.LifecycleConfig.idle_stop_ttl:type_name -> google.protobuf.Duration
+	76, // 72: google.cloud.dataproc.v1.LifecycleConfig.auto_stop_time:type_name -> google.protobuf.Timestamp
+	75, // 73: google.cloud.dataproc.v1.LifecycleConfig.auto_stop_ttl:type_name -> google.protobuf.Duration
+	76, // 74: google.cloud.dataproc.v1.LifecycleConfig.idle_start_time:type_name -> google.protobuf.Timestamp
+	70, // 75: google.cloud.dataproc.v1.ClusterMetrics.hdfs_metrics:type_name -> google.cloud.dataproc.v1.ClusterMetrics.HdfsMetricsEntry
+	71, // 76: google.cloud.dataproc.v1.ClusterMetrics.yarn_metrics:type_name -> google.cloud.dataproc.v1.ClusterMetrics.YarnMetricsEntry
+	72, // 77: google.cloud.dataproc.v1.DataprocMetricConfig.metrics:type_name -> google.cloud.dataproc.v1.DataprocMetricConfig.Metric
+	75, // 78: google.cloud.dataproc.v1.SchedulingConfig.scheduling_timeout:type_name -> google.protobuf.Duration
+	75, // 79: google.cloud.dataproc.v1.SchedulingConfig.requested_run_duration:type_name -> google.protobuf.Duration
+	15, // 80: google.cloud.dataproc.v1.CreateClusterRequest.cluster:type_name -> google.cloud.dataproc.v1.Cluster
+	78, // 81: google.cloud.dataproc.v1.CreateClusterRequest.action_on_failed_primary_workers:type_name -> google.cloud.dataproc.v1.FailureAction
+	15, // 82: google.cloud.dataproc.v1.UpdateClusterRequest.cluster:type_name -> google.cloud.dataproc.v1.Cluster
+	75, // 83: google.cloud.dataproc.v1.UpdateClusterRequest.graceful_decommission_timeout:type_name -> google.protobuf.Duration
+	79, // 84: google.cloud.dataproc.v1.UpdateClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
+	15, // 85: google.cloud.dataproc.v1.ListClustersResponse.clusters:type_name -> google.cloud.dataproc.v1.Cluster
+	13, // 86: google.cloud.dataproc.v1.DiagnoseClusterRequest.tarball_access:type_name -> google.cloud.dataproc.v1.DiagnoseClusterRequest.TarballAccess
+	80, // 87: google.cloud.dataproc.v1.DiagnoseClusterRequest.diagnosis_interval:type_name -> google.type.Interval
+	14, // 88: google.cloud.dataproc.v1.ReservationAffinity.consume_reservation_type:type_name -> google.cloud.dataproc.v1.ReservationAffinity.Type
+	34, // 89: google.cloud.dataproc.v1.InstanceFlexibilityPolicy.InstanceSelection.disk_config:type_name -> google.cloud.dataproc.v1.DiskConfig
+	12, // 90: google.cloud.dataproc.v1.DataprocMetricConfig.Metric.metric_source:type_name -> google.cloud.dataproc.v1.DataprocMetricConfig.MetricSource
+	49, // 91: google.cloud.dataproc.v1.ClusterController.CreateCluster:input_type -> google.cloud.dataproc.v1.CreateClusterRequest
+	50, // 92: google.cloud.dataproc.v1.ClusterController.UpdateCluster:input_type -> google.cloud.dataproc.v1.UpdateClusterRequest
+	51, // 93: google.cloud.dataproc.v1.ClusterController.StopCluster:input_type -> google.cloud.dataproc.v1.StopClusterRequest
+	52, // 94: google.cloud.dataproc.v1.ClusterController.StartCluster:input_type -> google.cloud.dataproc.v1.StartClusterRequest
+	53, // 95: google.cloud.dataproc.v1.ClusterController.DeleteCluster:input_type -> google.cloud.dataproc.v1.DeleteClusterRequest
+	54, // 96: google.cloud.dataproc.v1.ClusterController.GetCluster:input_type -> google.cloud.dataproc.v1.GetClusterRequest
+	55, // 97: google.cloud.dataproc.v1.ClusterController.ListClusters:input_type -> google.cloud.dataproc.v1.ListClustersRequest
+	57, // 98: google.cloud.dataproc.v1.ClusterController.DiagnoseCluster:input_type -> google.cloud.dataproc.v1.DiagnoseClusterRequest
+	81, // 99: google.cloud.dataproc.v1.ClusterController.CreateCluster:output_type -> google.longrunning.Operation
+	81, // 100: google.cloud.dataproc.v1.ClusterController.UpdateCluster:output_type -> google.longrunning.Operation
+	81, // 101: google.cloud.dataproc.v1.ClusterController.StopCluster:output_type -> google.longrunning.Operation
+	81, // 102: google.cloud.dataproc.v1.ClusterController.StartCluster:output_type -> google.longrunning.Operation
+	81, // 103: google.cloud.dataproc.v1.ClusterController.DeleteCluster:output_type -> google.longrunning.Operation
+	15, // 104: google.cloud.dataproc.v1.ClusterController.GetCluster:output_type -> google.cloud.dataproc.v1.Cluster
+	56, // 105: google.cloud.dataproc.v1.ClusterController.ListClusters:output_type -> google.cloud.dataproc.v1.ListClustersResponse
+	81, // 106: google.cloud.dataproc.v1.ClusterController.DiagnoseCluster:output_type -> google.longrunning.Operation
+	99, // [99:107] is the sub-list for method output_type
+	91, // [91:99] is the sub-list for method input_type
+	91, // [91:91] is the sub-list for extension type_name
+	91, // [91:91] is the sub-list for extension extendee
+	0,  // [0:91] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_dataproc_v1_clusters_proto_init() }
@@ -6064,6 +6168,9 @@ func file_google_cloud_dataproc_v1_clusters_proto_init() {
 	}
 	file_google_cloud_dataproc_v1_operations_proto_init()
 	file_google_cloud_dataproc_v1_shared_proto_init()
+	file_google_cloud_dataproc_v1_clusters_proto_msgTypes[1].OneofWrappers = []any{
+		(*ClusterConfig_SchedulingConfig)(nil),
+	}
 	file_google_cloud_dataproc_v1_clusters_proto_msgTypes[2].OneofWrappers = []any{
 		(*VirtualClusterConfig_KubernetesClusterConfig)(nil),
 	}
@@ -6078,15 +6185,15 @@ func file_google_cloud_dataproc_v1_clusters_proto_init() {
 		(*LifecycleConfig_AutoStopTime)(nil),
 		(*LifecycleConfig_AutoStopTtl)(nil),
 	}
-	file_google_cloud_dataproc_v1_clusters_proto_msgTypes[48].OneofWrappers = []any{}
-	file_google_cloud_dataproc_v1_clusters_proto_msgTypes[50].OneofWrappers = []any{}
+	file_google_cloud_dataproc_v1_clusters_proto_msgTypes[49].OneofWrappers = []any{}
+	file_google_cloud_dataproc_v1_clusters_proto_msgTypes[51].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_dataproc_v1_clusters_proto_rawDesc), len(file_google_cloud_dataproc_v1_clusters_proto_rawDesc)),
 			NumEnums:      15,
-			NumMessages:   57,
+			NumMessages:   58,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1,5 +1,12 @@
 # Changes
 
+## [1.20.2](https://github.com/googleapis/google-cloud-go/compare/translate/v1.20.1...translate/v1.20.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **translate:** Simplify veneer client instantiation ([#21049](https://github.com/googleapis/google-cloud-go/issues/21049)) ([93efab4](https://github.com/googleapis/google-cloud-go/commit/93efab4302a12f8db77ef24c23c7c18f408341e4))
+
 ## [1.20.1](https://github.com/googleapis/google-cloud-go/compare/translate/v1.20.0...translate/v1.20.1) (2026-10-28)
 
 

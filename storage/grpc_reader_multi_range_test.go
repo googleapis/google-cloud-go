@@ -261,12 +261,15 @@ func TestMultiRangeDownloaderSendsConditions(t *testing.T) {
 			failReadOn    int32
 			opts          []MRDOption
 			wantSpecs     int
+			// pinnedFrom is the index of the first stream opened after the
+			// first response, which sends the generation from that response.
+			pinnedFrom int
 		}{
 			// Stream 1 redirects, stream 2 is the redirect retry, and stream 3
 			// is the second connection from WithMinConnections(2).
-			{name: "redirect", redirectFirst: true, opts: []MRDOption{WithMinConnections(2)}, wantSpecs: 3},
+			{name: "redirect", redirectFirst: true, opts: []MRDOption{WithMinConnections(2)}, wantSpecs: 3, pinnedFrom: 2},
 			// Stream 1 fails its first read with Unavailable; stream 2 is the reconnect.
-			{name: "reconnect", failReadOn: 1, wantSpecs: 2},
+			{name: "reconnect", failReadOn: 1, wantSpecs: 2, pinnedFrom: 1},
 		} {
 			t.Run(tc.name+"/"+sc.name, func(t *testing.T) {
 				data := []byte("0123456789abcdef")
@@ -315,8 +318,13 @@ func TestMultiRangeDownloaderSendsConditions(t *testing.T) {
 						IfMetagenerationMatch:    got.IfMetagenerationMatch,
 						IfMetagenerationNotMatch: got.IfMetagenerationNotMatch,
 					}
-					if !proto.Equal(g, tc.want) {
-						t.Errorf("stream %d preconditions = %v, want %v", i, g, tc.want)
+					want := proto.Clone(tc.want).(*storagepb.BidiReadObjectSpec)
+					if i >= sc.pinnedFrom && want.Generation == 0 {
+						// The server reports generation 1.
+						want.Generation = 1
+					}
+					if !proto.Equal(g, want) {
+						t.Errorf("stream %d preconditions = %v, want %v", i, g, want)
 					}
 				}
 			})
@@ -373,4 +381,92 @@ func TestMultiRangeDownloaderReadStallExhaustsMaxAttempts(t *testing.T) {
 	if got := srv.streams.Load(); got != 2 {
 		t.Errorf("srv.streams.Load() = %d, want 2", got)
 	}
+}
+
+type mrdImmediateErrorServer struct {
+	storagepb.UnimplementedStorageServer
+	err error
+}
+
+func (s *mrdImmediateErrorServer) BidiReadObject(storagepb.Storage_BidiReadObjectServer) error {
+	return s.err
+}
+
+func TestNewBidiReadStreamSession_SendEOFDrainsStatus(t *testing.T) {
+	t.Run("non-redirect status", func(t *testing.T) {
+		srv := &mrdImmediateErrorServer{err: status.Error(codes.PermissionDenied, "denied on open")}
+		client := newBufconnGRPCClient(t, srv,
+			option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(sendEOFOnFirstStreamInterceptor())),
+		)
+
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+
+		_, err := client.Bucket("test-bucket").Object("test-object").NewMultiRangeDownloader(ctx)
+		if status.Code(err) != codes.PermissionDenied {
+			t.Fatalf("NewMultiRangeDownloader() err = %v, want codes.PermissionDenied (not io.EOF)", err)
+		}
+	})
+
+	t.Run("not found maps to ErrObjectNotExist", func(t *testing.T) {
+		srv := &mrdImmediateErrorServer{err: status.Error(codes.NotFound, "no such object")}
+		client := newBufconnGRPCClient(t, srv,
+			option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(sendEOFOnFirstStreamInterceptor())),
+		)
+
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+
+		_, err := client.Bucket("test-bucket").Object("test-object").NewMultiRangeDownloader(ctx)
+		if !errors.Is(err, ErrObjectNotExist) {
+			t.Fatalf("NewMultiRangeDownloader() err = %v, want ErrObjectNotExist", err)
+		}
+	})
+
+	t.Run("redirect recovery", func(t *testing.T) {
+		want := []byte("mrd data after send eof redirect")
+		srv := &bidiReadSendEOFRedirectServer{data: want}
+		client := newBufconnGRPCClient(t, srv,
+			option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(sendEOFOnFirstStreamInterceptor())),
+		)
+
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+
+		mrd, err := client.Bucket("test-bucket").Object("test-object").NewMultiRangeDownloader(ctx)
+		if err != nil {
+			t.Fatalf("NewMultiRangeDownloader() err = %v, want nil after draining Send io.EOF redirect", err)
+		}
+		if err := mrd.Close(); err != nil {
+			t.Fatalf("mrd.Close() = %v, want nil", err)
+		}
+		if gotStreams := srv.streams.Load(); gotStreams != 2 {
+			t.Errorf("server saw %d streams, want 2", gotStreams)
+		}
+	})
+
+	t.Run("openAndInitializeSession waitForResult=false populates redirect", func(t *testing.T) {
+		srv := &bidiReadSendEOFRedirectServer{data: []byte("mrd")}
+		client := newBufconnGRPCClient(t, srv,
+			option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(sendEOFOnFirstStreamInterceptor())),
+		)
+		gClient, ok := client.tc.(*grpcStorageClient)
+		if !ok {
+			t.Fatalf("client.tc = %T, want *grpcStorageClient", client.tc)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+
+		mgr := &multiRangeDownloaderManager{
+			client:       gClient,
+			settings:     initSettings(),
+			params:       &newMultiRangeDownloaderParams{bucket: "test-bucket", object: "test-object"},
+			sessionResps: make(chan mrdSessionResult, 1),
+		}
+		spec := &storagepb.BidiReadObjectSpec{Bucket: bucketResourceName(globalProjectAlias, "test-bucket"), Object: "test-object"}
+		_, res := mgr.openAndInitializeSession(ctx, 1, spec, false)
+		if res.redirect == nil || res.redirect.GetRoutingToken() != "eof-redirect-token" {
+			t.Fatalf("openAndInitializeSession(waitForResult=false) redirect = %v (err=%v), want routing_token=eof-redirect-token", res.redirect, res.err)
+		}
+	})
 }

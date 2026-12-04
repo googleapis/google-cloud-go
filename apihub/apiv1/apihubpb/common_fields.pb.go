@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -28,6 +28,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -270,6 +271,120 @@ func (AuthType) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{3}
 }
 
+// The data source on which the addon operates.
+type DataSource int32
+
+const (
+	// The data source of the addon is not specified.
+	DataSource_DATA_SOURCE_UNSPECIFIED DataSource = 0
+	// Addon operates on data collected from specific plugin instances.
+	DataSource_PLUGIN_INSTANCE DataSource = 1
+	// Addon operates on all data in the API hub.
+	DataSource_ALL_DATA DataSource = 2
+)
+
+// Enum value maps for DataSource.
+var (
+	DataSource_name = map[int32]string{
+		0: "DATA_SOURCE_UNSPECIFIED",
+		1: "PLUGIN_INSTANCE",
+		2: "ALL_DATA",
+	}
+	DataSource_value = map[string]int32{
+		"DATA_SOURCE_UNSPECIFIED": 0,
+		"PLUGIN_INSTANCE":         1,
+		"ALL_DATA":                2,
+	}
+)
+
+func (x DataSource) Enum() *DataSource {
+	p := new(DataSource)
+	*p = x
+	return p
+}
+
+func (x DataSource) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DataSource) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[4].Descriptor()
+}
+
+func (DataSource) Type() protoreflect.EnumType {
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[4]
+}
+
+func (x DataSource) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DataSource.Descriptor instead.
+func (DataSource) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{4}
+}
+
+// The state of the addon.
+type AddonState int32
+
+const (
+	// The addon state is not specified.
+	AddonState_ADDON_STATE_UNSPECIFIED AddonState = 0
+	// The addon is active.
+	AddonState_ACTIVE AddonState = 1
+	// The addon is being updated.
+	AddonState_UPDATING AddonState = 2
+	// The addon is in error state.
+	AddonState_ERROR AddonState = 3
+	// The addon is inactive.
+	AddonState_INACTIVE AddonState = 4
+)
+
+// Enum value maps for AddonState.
+var (
+	AddonState_name = map[int32]string{
+		0: "ADDON_STATE_UNSPECIFIED",
+		1: "ACTIVE",
+		2: "UPDATING",
+		3: "ERROR",
+		4: "INACTIVE",
+	}
+	AddonState_value = map[string]int32{
+		"ADDON_STATE_UNSPECIFIED": 0,
+		"ACTIVE":                  1,
+		"UPDATING":                2,
+		"ERROR":                   3,
+		"INACTIVE":                4,
+	}
+)
+
+func (x AddonState) Enum() *AddonState {
+	p := new(AddonState)
+	*p = x
+	return p
+}
+
+func (x AddonState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AddonState) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[5].Descriptor()
+}
+
+func (AddonState) Type() protoreflect.EnumType {
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[5]
+}
+
+func (x AddonState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AddonState.Descriptor instead.
+func (AddonState) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{5}
+}
+
 // Enum for the plugin category.
 type PluginCategory int32
 
@@ -308,11 +423,11 @@ func (x PluginCategory) String() string {
 }
 
 func (PluginCategory) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[4].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[6].Descriptor()
 }
 
 func (PluginCategory) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[4]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[6]
 }
 
 func (x PluginCategory) Number() protoreflect.EnumNumber {
@@ -321,7 +436,63 @@ func (x PluginCategory) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PluginCategory.Descriptor instead.
 func (PluginCategory) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{4}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{6}
+}
+
+// Enumerations of the spec content types.
+// More values may be added in the future.
+type SpecContentType int32
+
+const (
+	// Unspecified spec content type.
+	// Defaults to spec content uploaded by the user.
+	SpecContentType_SPEC_CONTENT_TYPE_UNSPECIFIED SpecContentType = 0
+	// The spec content type for boosted spec.
+	SpecContentType_BOOSTED_SPEC_CONTENT SpecContentType = 1
+	// The spec content type for OpenAPI spec. This enum is used for OpenAPI specs
+	// ingested via APIGEE X Gateway.
+	SpecContentType_GATEWAY_OPEN_API_SPEC SpecContentType = 2
+)
+
+// Enum value maps for SpecContentType.
+var (
+	SpecContentType_name = map[int32]string{
+		0: "SPEC_CONTENT_TYPE_UNSPECIFIED",
+		1: "BOOSTED_SPEC_CONTENT",
+		2: "GATEWAY_OPEN_API_SPEC",
+	}
+	SpecContentType_value = map[string]int32{
+		"SPEC_CONTENT_TYPE_UNSPECIFIED": 0,
+		"BOOSTED_SPEC_CONTENT":          1,
+		"GATEWAY_OPEN_API_SPEC":         2,
+	}
+)
+
+func (x SpecContentType) Enum() *SpecContentType {
+	p := new(SpecContentType)
+	*p = x
+	return p
+}
+
+func (x SpecContentType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SpecContentType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[7].Descriptor()
+}
+
+func (SpecContentType) Type() protoreflect.EnumType {
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[7]
+}
+
+func (x SpecContentType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SpecContentType.Descriptor instead.
+func (SpecContentType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{7}
 }
 
 // Specifies the parsing mode for API specifications during creation and
@@ -369,11 +540,11 @@ func (x Spec_ParsingMode) String() string {
 }
 
 func (Spec_ParsingMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[5].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[8].Descriptor()
 }
 
 func (Spec_ParsingMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[5]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[8]
 }
 
 func (x Spec_ParsingMode) Number() protoreflect.EnumNumber {
@@ -418,11 +589,11 @@ func (x Definition_Type) String() string {
 }
 
 func (Definition_Type) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[6].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[9].Descriptor()
 }
 
 func (Definition_Type) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[6]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[9]
 }
 
 func (x Definition_Type) Number() protoreflect.EnumNumber {
@@ -431,7 +602,7 @@ func (x Definition_Type) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Definition_Type.Descriptor instead.
 func (Definition_Type) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{5, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{6, 0}
 }
 
 // Enumeration of attribute definition types.
@@ -472,11 +643,11 @@ func (x Attribute_DefinitionType) String() string {
 }
 
 func (Attribute_DefinitionType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[7].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[10].Descriptor()
 }
 
 func (Attribute_DefinitionType) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[7]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[10]
 }
 
 func (x Attribute_DefinitionType) Number() protoreflect.EnumNumber {
@@ -485,7 +656,7 @@ func (x Attribute_DefinitionType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Attribute_DefinitionType.Descriptor instead.
 func (Attribute_DefinitionType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{6, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{7, 0}
 }
 
 // Enumeration for the scope of the attribute representing the resource in the
@@ -554,11 +725,11 @@ func (x Attribute_Scope) String() string {
 }
 
 func (Attribute_Scope) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[8].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[11].Descriptor()
 }
 
 func (Attribute_Scope) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[8]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[11]
 }
 
 func (x Attribute_Scope) Number() protoreflect.EnumNumber {
@@ -567,7 +738,7 @@ func (x Attribute_Scope) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Attribute_Scope.Descriptor instead.
 func (Attribute_Scope) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{6, 1}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{7, 1}
 }
 
 // Enumeration of attribute's data type.
@@ -615,11 +786,11 @@ func (x Attribute_DataType) String() string {
 }
 
 func (Attribute_DataType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[9].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[12].Descriptor()
 }
 
 func (Attribute_DataType) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[9]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[12]
 }
 
 func (x Attribute_DataType) Number() protoreflect.EnumNumber {
@@ -628,7 +799,7 @@ func (x Attribute_DataType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Attribute_DataType.Descriptor instead.
 func (Attribute_DataType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{6, 2}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{7, 2}
 }
 
 // Enumeration of spec formats.
@@ -672,11 +843,11 @@ func (x OpenApiSpecDetails_Format) String() string {
 }
 
 func (OpenApiSpecDetails_Format) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[10].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[13].Descriptor()
 }
 
 func (OpenApiSpecDetails_Format) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[10]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[13]
 }
 
 func (x OpenApiSpecDetails_Format) Number() protoreflect.EnumNumber {
@@ -685,7 +856,7 @@ func (x OpenApiSpecDetails_Format) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use OpenApiSpecDetails_Format.Descriptor instead.
 func (OpenApiSpecDetails_Format) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{9, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{10, 0}
 }
 
 // Enumeration of Method types.
@@ -749,11 +920,11 @@ func (x HttpOperation_Method) String() string {
 }
 
 func (HttpOperation_Method) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[11].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[14].Descriptor()
 }
 
 func (HttpOperation_Method) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[11]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[14]
 }
 
 func (x HttpOperation_Method) Number() protoreflect.EnumNumber {
@@ -762,7 +933,7 @@ func (x HttpOperation_Method) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use HttpOperation_Method.Descriptor instead.
 func (HttpOperation_Method) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{11, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{15, 0}
 }
 
 // Possible states for a dependency.
@@ -804,11 +975,11 @@ func (x Dependency_State) String() string {
 }
 
 func (Dependency_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[12].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[15].Descriptor()
 }
 
 func (Dependency_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[12]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[15]
 }
 
 func (x Dependency_State) Number() protoreflect.EnumNumber {
@@ -817,7 +988,7 @@ func (x Dependency_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Dependency_State.Descriptor instead.
 func (Dependency_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{17, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{21, 0}
 }
 
 // Possible modes of discovering the dependency.
@@ -853,11 +1024,11 @@ func (x Dependency_DiscoveryMode) String() string {
 }
 
 func (Dependency_DiscoveryMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[13].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[16].Descriptor()
 }
 
 func (Dependency_DiscoveryMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[13]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[16]
 }
 
 func (x Dependency_DiscoveryMode) Number() protoreflect.EnumNumber {
@@ -866,7 +1037,7 @@ func (x Dependency_DiscoveryMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Dependency_DiscoveryMode.Descriptor instead.
 func (Dependency_DiscoveryMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{17, 1}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{21, 1}
 }
 
 // Possible values representing an error in the dependency.
@@ -906,11 +1077,11 @@ func (x DependencyErrorDetail_Error) String() string {
 }
 
 func (DependencyErrorDetail_Error) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[14].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[17].Descriptor()
 }
 
 func (DependencyErrorDetail_Error) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[14]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[17]
 }
 
 func (x DependencyErrorDetail_Error) Number() protoreflect.EnumNumber {
@@ -919,7 +1090,7 @@ func (x DependencyErrorDetail_Error) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DependencyErrorDetail_Error.Descriptor instead.
 func (DependencyErrorDetail_Error) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{19, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{23, 0}
 }
 
 // State of the ApiHub Instance.
@@ -975,11 +1146,11 @@ func (x ApiHubInstance_State) String() string {
 }
 
 func (ApiHubInstance_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[15].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[18].Descriptor()
 }
 
 func (ApiHubInstance_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[15]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[18]
 }
 
 func (x ApiHubInstance_State) Number() protoreflect.EnumNumber {
@@ -988,7 +1159,7 @@ func (x ApiHubInstance_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ApiHubInstance_State.Descriptor instead.
 func (ApiHubInstance_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{25, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{29, 0}
 }
 
 // Types of data encryption.
@@ -1028,11 +1199,11 @@ func (x ApiHubInstance_Config_EncryptionType) String() string {
 }
 
 func (ApiHubInstance_Config_EncryptionType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[16].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[19].Descriptor()
 }
 
 func (ApiHubInstance_Config_EncryptionType) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[16]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[19]
 }
 
 func (x ApiHubInstance_Config_EncryptionType) Number() protoreflect.EnumNumber {
@@ -1041,7 +1212,7 @@ func (x ApiHubInstance_Config_EncryptionType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ApiHubInstance_Config_EncryptionType.Descriptor instead.
 func (ApiHubInstance_Config_EncryptionType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{25, 0, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{29, 0, 0}
 }
 
 // ValueType indicates the data type of the value.
@@ -1105,11 +1276,11 @@ func (x ConfigVariableTemplate_ValueType) String() string {
 }
 
 func (ConfigVariableTemplate_ValueType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[17].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[20].Descriptor()
 }
 
 func (ConfigVariableTemplate_ValueType) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[17]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[20]
 }
 
 func (x ConfigVariableTemplate_ValueType) Number() protoreflect.EnumNumber {
@@ -1118,7 +1289,7 @@ func (x ConfigVariableTemplate_ValueType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ConfigVariableTemplate_ValueType.Descriptor instead.
 func (ConfigVariableTemplate_ValueType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{29, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{33, 0}
 }
 
 // Enum of location an HTTP element can be.
@@ -1170,11 +1341,11 @@ func (x AuthConfig_ApiKeyConfig_HttpElementLocation) String() string {
 }
 
 func (AuthConfig_ApiKeyConfig_HttpElementLocation) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[18].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[21].Descriptor()
 }
 
 func (AuthConfig_ApiKeyConfig_HttpElementLocation) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[18]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[21]
 }
 
 func (x AuthConfig_ApiKeyConfig_HttpElementLocation) Number() protoreflect.EnumNumber {
@@ -1183,7 +1354,7 @@ func (x AuthConfig_ApiKeyConfig_HttpElementLocation) Number() protoreflect.EnumN
 
 // Deprecated: Use AuthConfig_ApiKeyConfig_HttpElementLocation.Descriptor instead.
 func (AuthConfig_ApiKeyConfig_HttpElementLocation) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{32, 2, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 2, 0}
 }
 
 // The possible types of the source.
@@ -1219,11 +1390,11 @@ func (x SourceMetadata_SourceType) String() string {
 }
 
 func (SourceMetadata_SourceType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[19].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[22].Descriptor()
 }
 
 func (SourceMetadata_SourceType) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[19]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[22]
 }
 
 func (x SourceMetadata_SourceType) Number() protoreflect.EnumNumber {
@@ -1232,7 +1403,7 @@ func (x SourceMetadata_SourceType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SourceMetadata_SourceType.Descriptor instead.
 func (SourceMetadata_SourceType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{33, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{37, 0}
 }
 
 // DiscoveredApiObservation protocol style
@@ -1276,11 +1447,11 @@ func (x DiscoveredApiObservation_Style) String() string {
 }
 
 func (DiscoveredApiObservation_Style) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[20].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[23].Descriptor()
 }
 
 func (DiscoveredApiObservation_Style) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[20]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[23]
 }
 
 func (x DiscoveredApiObservation_Style) Number() protoreflect.EnumNumber {
@@ -1289,7 +1460,7 @@ func (x DiscoveredApiObservation_Style) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DiscoveredApiObservation_Style.Descriptor instead.
 func (DiscoveredApiObservation_Style) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{34, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{38, 0}
 }
 
 // The possible types of the source from which the observation was collected.
@@ -1298,9 +1469,9 @@ type DiscoveredApiObservation_SourceType int32
 const (
 	// Source type not specified.
 	DiscoveredApiObservation_SOURCE_TYPE_UNSPECIFIED DiscoveredApiObservation_SourceType = 0
-	// GCP external load balancer.
+	// Google Cloud external load balancer.
 	DiscoveredApiObservation_GCP_XLB DiscoveredApiObservation_SourceType = 1
-	// GCP internal load balancer.
+	// Google Cloud internal load balancer.
 	DiscoveredApiObservation_GCP_ILB DiscoveredApiObservation_SourceType = 2
 )
 
@@ -1329,11 +1500,11 @@ func (x DiscoveredApiObservation_SourceType) String() string {
 }
 
 func (DiscoveredApiObservation_SourceType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[21].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[24].Descriptor()
 }
 
 func (DiscoveredApiObservation_SourceType) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[21]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[24]
 }
 
 func (x DiscoveredApiObservation_SourceType) Number() protoreflect.EnumNumber {
@@ -1342,7 +1513,7 @@ func (x DiscoveredApiObservation_SourceType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DiscoveredApiObservation_SourceType.Descriptor instead.
 func (DiscoveredApiObservation_SourceType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{34, 1}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{38, 1}
 }
 
 // The classification of the discovered API operation.
@@ -1382,11 +1553,11 @@ func (x DiscoveredApiOperation_Classification) String() string {
 }
 
 func (DiscoveredApiOperation_Classification) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[22].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[25].Descriptor()
 }
 
 func (DiscoveredApiOperation_Classification) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[22]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[25]
 }
 
 func (x DiscoveredApiOperation_Classification) Number() protoreflect.EnumNumber {
@@ -1395,7 +1566,7 @@ func (x DiscoveredApiOperation_Classification) Number() protoreflect.EnumNumber 
 
 // Deprecated: Use DiscoveredApiOperation_Classification.Descriptor instead.
 func (DiscoveredApiOperation_Classification) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{35, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{39, 0}
 }
 
 // Type of data
@@ -1447,11 +1618,11 @@ func (x HttpOperationDetails_DataType) String() string {
 }
 
 func (HttpOperationDetails_DataType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[23].Descriptor()
+	return file_google_cloud_apihub_v1_common_fields_proto_enumTypes[26].Descriptor()
 }
 
 func (HttpOperationDetails_DataType) Type() protoreflect.EnumType {
-	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[23]
+	return &file_google_cloud_apihub_v1_common_fields_proto_enumTypes[26]
 }
 
 func (x HttpOperationDetails_DataType) Number() protoreflect.EnumNumber {
@@ -1460,7 +1631,7 @@ func (x HttpOperationDetails_DataType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use HttpOperationDetails_DataType.Descriptor instead.
 func (HttpOperationDetails_DataType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{40, 0}
 }
 
 // An API resource in the API Hub.
@@ -1544,20 +1715,22 @@ type Api struct {
 	// `projects/{project}/locations/{location}/apis/{api}/versions/{version}`
 	SelectedVersion string `protobuf:"bytes,15,opt,name=selected_version,json=selectedVersion,proto3" json:"selected_version,omitempty"`
 	// Optional. The api requirement doc associated with the API resource.
-	// Carinality is 1 for this attribute. This maps to the following system
+	// Cardinality is 1 for this attribute. This maps to the following system
 	// defined attribute:
 	// `projects/{project}/locations/{location}/attributes/system-api-requirements`
 	// attribute. The value of the attribute should be a proper URI, and in case
 	// of Cloud Storage URI, it should point to a Cloud Storage object,
 	// not a directory.
 	ApiRequirements *AttributeValues `protobuf:"bytes,16,opt,name=api_requirements,json=apiRequirements,proto3" json:"api_requirements,omitempty"`
-	// Optional. Fingerprint of the API resource.
+	// Optional. Fingerprint of the API resource. This must be unique for each API
+	// resource. It can neither be unset nor be updated to an existing fingerprint
+	// of another API resource.
 	Fingerprint string `protobuf:"bytes,17,opt,name=fingerprint,proto3" json:"fingerprint,omitempty"`
 	// Output only. The list of sources and metadata from the sources of the API
 	// resource.
 	SourceMetadata []*SourceMetadata `protobuf:"bytes,18,rep,name=source_metadata,json=sourceMetadata,proto3" json:"source_metadata,omitempty"`
 	// Optional. The api functional requirements associated with the API resource.
-	// Carinality is 1 for this attribute.
+	// Cardinality is 1 for this attribute.
 	// This maps to the following system defined attribute:
 	// `projects/{project}/locations/{location}/attributes/system-api-functional-requirements`
 	// attribute. The value of the attribute should be a proper URI, and in case
@@ -1565,15 +1738,22 @@ type Api struct {
 	// not a directory.
 	ApiFunctionalRequirements *AttributeValues `protobuf:"bytes,19,opt,name=api_functional_requirements,json=apiFunctionalRequirements,proto3" json:"api_functional_requirements,omitempty"`
 	// Optional. The api technical requirements associated with the API resource.
-	// Carinality is 1 for this attribute. This maps to the following system
+	// Cardinality is 1 for this attribute. This maps to the following system
 	// defined attribute:
 	// `projects/{project}/locations/{location}/attributes/system-api-technical-requirements`
 	// attribute. The value of the attribute should be a proper URI, and in case
 	// of Cloud Storage URI, it should point to a Cloud Storage object,
 	// not a directory.
 	ApiTechnicalRequirements *AttributeValues `protobuf:"bytes,20,opt,name=api_technical_requirements,json=apiTechnicalRequirements,proto3" json:"api_technical_requirements,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// Optional. The type of the service.
+	// This maps to the following system defined attribute:
+	// `projects/{project}/locations/{location}/attributes/system-service-type`
+	// attribute.
+	// The cardinality of this attribute is 1. All values should be from the list
+	// of allowed values defined for the attribute.
+	ServiceType   *AttributeValues `protobuf:"bytes,21,opt,name=service_type,json=serviceType,proto3" json:"service_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Api) Reset() {
@@ -1746,6 +1926,13 @@ func (x *Api) GetApiTechnicalRequirements() *AttributeValues {
 	return nil
 }
 
+func (x *Api) GetServiceType() *AttributeValues {
+	if x != nil {
+		return x.ServiceType
+	}
+	return nil
+}
+
 // Represents a version of the API resource in API hub. This is also referred
 // to as the API version.
 type Version struct {
@@ -1776,10 +1963,11 @@ type Version struct {
 	// added or when an existing spec is updated. Format is
 	// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/definitions/{definition}`
 	Definitions []string `protobuf:"bytes,7,rep,name=definitions,proto3" json:"definitions,omitempty"`
-	// Optional. The deployments linked to this API version.
-	// Note: A particular API version could be deployed to multiple deployments
-	// (for dev deployment, UAT deployment, etc)
-	// Format is
+	// Optional. The deployments linked directly to this API version. Only
+	// directly-linked deployments are returned; deployments linked to this
+	// version's specs or operations are not included. Note: A particular API
+	// version could be deployed to multiple deployments (for dev deployment, UAT
+	// deployment, etc) Format is
 	// `projects/{project}/locations/{location}/deployments/{deployment}`
 	Deployments []string `protobuf:"bytes,8,rep,name=deployments,proto3" json:"deployments,omitempty"`
 	// Output only. The time at which the version was created.
@@ -2023,8 +2211,14 @@ type Spec struct {
 	ParsingMode Spec_ParsingMode `protobuf:"varint,12,opt,name=parsing_mode,json=parsingMode,proto3,enum=google.cloud.apihub.v1.Spec_ParsingMode" json:"parsing_mode,omitempty"`
 	// Output only. The list of sources and metadata from the sources of the spec.
 	SourceMetadata []*SourceMetadata `protobuf:"bytes,13,rep,name=source_metadata,json=sourceMetadata,proto3" json:"source_metadata,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Output only. The additional spec contents for the spec.
+	AdditionalSpecContents []*AdditionalSpecContent `protobuf:"bytes,14,rep,name=additional_spec_contents,json=additionalSpecContents,proto3" json:"additional_spec_contents,omitempty"`
+	// Optional. The deployments linked directly to this spec.
+	// Format is
+	// `projects/{project}/locations/{location}/deployments/{deployment}`
+	Deployments   []string `protobuf:"bytes,15,rep,name=deployments,proto3" json:"deployments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Spec) Reset() {
@@ -2148,6 +2342,104 @@ func (x *Spec) GetSourceMetadata() []*SourceMetadata {
 	return nil
 }
 
+func (x *Spec) GetAdditionalSpecContents() []*AdditionalSpecContent {
+	if x != nil {
+		return x.AdditionalSpecContents
+	}
+	return nil
+}
+
+func (x *Spec) GetDeployments() []string {
+	if x != nil {
+		return x.Deployments
+	}
+	return nil
+}
+
+// The additional spec content for the spec.
+// This contains the metadata and the last update time for the additional spec
+// content.
+type AdditionalSpecContent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The type of the spec content.
+	SpecContentType SpecContentType `protobuf:"varint,1,opt,name=spec_content_type,json=specContentType,proto3,enum=google.cloud.apihub.v1.SpecContentType" json:"spec_content_type,omitempty"`
+	// Optional. The additional spec contents.
+	SpecContents *SpecContents `protobuf:"bytes,2,opt,name=spec_contents,json=specContents,proto3" json:"spec_contents,omitempty"`
+	// Output only. The time at which the spec content was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Output only. The time at which the spec content was last updated.
+	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	// Optional. The labels of the spec content e.g. specboost addon version.
+	Labels        map[string]string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdditionalSpecContent) Reset() {
+	*x = AdditionalSpecContent{}
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdditionalSpecContent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdditionalSpecContent) ProtoMessage() {}
+
+func (x *AdditionalSpecContent) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdditionalSpecContent.ProtoReflect.Descriptor instead.
+func (*AdditionalSpecContent) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *AdditionalSpecContent) GetSpecContentType() SpecContentType {
+	if x != nil {
+		return x.SpecContentType
+	}
+	return SpecContentType_SPEC_CONTENT_TYPE_UNSPECIFIED
+}
+
+func (x *AdditionalSpecContent) GetSpecContents() *SpecContents {
+	if x != nil {
+		return x.SpecContents
+	}
+	return nil
+}
+
+func (x *AdditionalSpecContent) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *AdditionalSpecContent) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+func (x *AdditionalSpecContent) GetLabels() map[string]string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
 // Details of the deployment where APIs are hosted.
 // A deployment could represent an Apigee proxy, API gateway, other Google Cloud
 // services or non-Google Cloud services as well. A deployment entity is a root
@@ -2237,19 +2529,30 @@ type Deployment struct {
 	// not a directory.
 	SourceUri *AttributeValues `protobuf:"bytes,16,opt,name=source_uri,json=sourceUri,proto3" json:"source_uri,omitempty"`
 	// Optional. The project to which the deployment belongs.
-	// For GCP gateways, this will refer to the project identifier.
+	// For Google Cloud gateways, this will refer to the project identifier.
 	// For others like Edge/OPDK, this will refer to the org identifier.
 	SourceProject string `protobuf:"bytes,17,opt,name=source_project,json=sourceProject,proto3" json:"source_project,omitempty"`
 	// Optional. The environment at source for the deployment.
 	// For example: prod, dev, staging, etc.
 	SourceEnvironment string `protobuf:"bytes,18,opt,name=source_environment,json=sourceEnvironment,proto3" json:"source_environment,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Output only. The specs linked directly to this deployment.
+	// Note: a deployment could serve multiple specs (e.g., across different
+	// revisions of the same underlying gateway configuration).
+	Specs []string `protobuf:"bytes,19,rep,name=specs,proto3" json:"specs,omitempty"`
+	// Output only. The API operations linked directly to this deployment.
+	ApiOperations []string `protobuf:"bytes,20,rep,name=api_operations,json=apiOperations,proto3" json:"api_operations,omitempty"`
+	// Optional. A revision identifier for the underlying gateway configuration
+	// that this deployment serves. For Apigee gateway variants, this is typically
+	// the proxy revision number populated automatically when the deployment is
+	// discovered.
+	SourceRevision string `protobuf:"bytes,21,opt,name=source_revision,json=sourceRevision,proto3" json:"source_revision,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Deployment) Reset() {
 	*x = Deployment{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[3]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2261,7 +2564,7 @@ func (x *Deployment) String() string {
 func (*Deployment) ProtoMessage() {}
 
 func (x *Deployment) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[3]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2274,7 +2577,7 @@ func (x *Deployment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Deployment.ProtoReflect.Descriptor instead.
 func (*Deployment) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{3}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Deployment) GetName() string {
@@ -2403,6 +2706,27 @@ func (x *Deployment) GetSourceEnvironment() string {
 	return ""
 }
 
+func (x *Deployment) GetSpecs() []string {
+	if x != nil {
+		return x.Specs
+	}
+	return nil
+}
+
+func (x *Deployment) GetApiOperations() []string {
+	if x != nil {
+		return x.ApiOperations
+	}
+	return nil
+}
+
+func (x *Deployment) GetSourceRevision() string {
+	if x != nil {
+		return x.SourceRevision
+	}
+	return ""
+}
+
 // Represents an operation contained in an API version in the API Hub.
 // An operation is added/updated/deleted in an API version when a new spec is
 // added or an existing spec is updated/deleted in a version.
@@ -2441,13 +2765,19 @@ type ApiOperation struct {
 	// Output only. The list of sources and metadata from the sources of the API
 	// operation.
 	SourceMetadata []*SourceMetadata `protobuf:"bytes,7,rep,name=source_metadata,json=sourceMetadata,proto3" json:"source_metadata,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Optional. The deployments linked directly to this API operation. For
+	// operations parsed from a spec, `UpdateApiOperation` returns
+	// `FAILED_PRECONDITION`; link the parent spec to the deployment via
+	// `Spec.deployments` instead. Format is
+	// `projects/{project}/locations/{location}/deployments/{deployment}`
+	Deployments   []string `protobuf:"bytes,8,rep,name=deployments,proto3" json:"deployments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ApiOperation) Reset() {
 	*x = ApiOperation{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[4]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2459,7 +2789,7 @@ func (x *ApiOperation) String() string {
 func (*ApiOperation) ProtoMessage() {}
 
 func (x *ApiOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[4]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2472,7 +2802,7 @@ func (x *ApiOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiOperation.ProtoReflect.Descriptor instead.
 func (*ApiOperation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{4}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ApiOperation) GetName() string {
@@ -2524,6 +2854,13 @@ func (x *ApiOperation) GetSourceMetadata() []*SourceMetadata {
 	return nil
 }
 
+func (x *ApiOperation) GetDeployments() []string {
+	if x != nil {
+		return x.Deployments
+	}
+	return nil
+}
+
 // Represents a definition for example schema, request, response definitions
 // contained in an API version.
 // A definition is added/updated/deleted in an API version when a new spec is
@@ -2563,7 +2900,7 @@ type Definition struct {
 
 func (x *Definition) Reset() {
 	*x = Definition{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[5]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2575,7 +2912,7 @@ func (x *Definition) String() string {
 func (*Definition) ProtoMessage() {}
 
 func (x *Definition) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[5]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2588,7 +2925,7 @@ func (x *Definition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Definition.ProtoReflect.Descriptor instead.
 func (*Definition) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{5}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Definition) GetValue() isDefinition_Value {
@@ -2706,7 +3043,7 @@ type Attribute struct {
 
 func (x *Attribute) Reset() {
 	*x = Attribute{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[6]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2718,7 +3055,7 @@ func (x *Attribute) String() string {
 func (*Attribute) ProtoMessage() {}
 
 func (x *Attribute) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[6]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2731,7 +3068,7 @@ func (x *Attribute) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attribute.ProtoReflect.Descriptor instead.
 func (*Attribute) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{6}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Attribute) GetName() string {
@@ -2814,7 +3151,8 @@ func (x *Attribute) GetUpdateTime() *timestamppb.Timestamp {
 // The spec contents.
 type SpecContents struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The contents of the spec.
+	// Required. The contents of the spec. The contents should be base64 encoded
+	// when calling methods such as CreateSpec, UpdateSpec and CollectApiData.
 	Contents []byte `protobuf:"bytes,1,opt,name=contents,proto3" json:"contents,omitempty"`
 	// Required. The mime type of the content for example application/json,
 	// application/yaml, application/wsdl etc.
@@ -2825,7 +3163,7 @@ type SpecContents struct {
 
 func (x *SpecContents) Reset() {
 	*x = SpecContents{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[7]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2837,7 +3175,7 @@ func (x *SpecContents) String() string {
 func (*SpecContents) ProtoMessage() {}
 
 func (x *SpecContents) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[7]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2850,7 +3188,7 @@ func (x *SpecContents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpecContents.ProtoReflect.Descriptor instead.
 func (*SpecContents) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SpecContents) GetContents() []byte {
@@ -2883,7 +3221,7 @@ type SpecDetails struct {
 
 func (x *SpecDetails) Reset() {
 	*x = SpecDetails{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[8]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2895,7 +3233,7 @@ func (x *SpecDetails) String() string {
 func (*SpecDetails) ProtoMessage() {}
 
 func (x *SpecDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[8]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2908,7 +3246,7 @@ func (x *SpecDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpecDetails.ProtoReflect.Descriptor instead.
 func (*SpecDetails) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{8}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SpecDetails) GetDetails() isSpecDetails_Details {
@@ -2968,7 +3306,7 @@ type OpenApiSpecDetails struct {
 
 func (x *OpenApiSpecDetails) Reset() {
 	*x = OpenApiSpecDetails{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[9]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2980,7 +3318,7 @@ func (x *OpenApiSpecDetails) String() string {
 func (*OpenApiSpecDetails) ProtoMessage() {}
 
 func (x *OpenApiSpecDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[9]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2993,7 +3331,7 @@ func (x *OpenApiSpecDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpenApiSpecDetails.ProtoReflect.Descriptor instead.
 func (*OpenApiSpecDetails) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *OpenApiSpecDetails) GetFormat() OpenApiSpecDetails_Format {
@@ -3023,6 +3361,7 @@ type OperationDetails struct {
 	// Types that are valid to be assigned to Operation:
 	//
 	//	*OperationDetails_HttpOperation
+	//	*OperationDetails_McpTool
 	Operation isOperationDetails_Operation `protobuf_oneof:"operation"`
 	// Optional. Description of the operation behavior.
 	// For OpenAPI spec, this will map to `operation.description` in the
@@ -3040,7 +3379,7 @@ type OperationDetails struct {
 
 func (x *OperationDetails) Reset() {
 	*x = OperationDetails{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[10]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3052,7 +3391,7 @@ func (x *OperationDetails) String() string {
 func (*OperationDetails) ProtoMessage() {}
 
 func (x *OperationDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[10]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3065,7 +3404,7 @@ func (x *OperationDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperationDetails.ProtoReflect.Descriptor instead.
 func (*OperationDetails) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{10}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *OperationDetails) GetOperation() isOperationDetails_Operation {
@@ -3079,6 +3418,15 @@ func (x *OperationDetails) GetHttpOperation() *HttpOperation {
 	if x != nil {
 		if x, ok := x.Operation.(*OperationDetails_HttpOperation); ok {
 			return x.HttpOperation
+		}
+	}
+	return nil
+}
+
+func (x *OperationDetails) GetMcpTool() *McpTool {
+	if x != nil {
+		if x, ok := x.Operation.(*OperationDetails_McpTool); ok {
+			return x.McpTool
 		}
 	}
 	return nil
@@ -3114,7 +3462,272 @@ type OperationDetails_HttpOperation struct {
 	HttpOperation *HttpOperation `protobuf:"bytes,4,opt,name=http_operation,json=httpOperation,proto3,oneof"`
 }
 
+type OperationDetails_McpTool struct {
+	// The MCP Tool Operation.
+	McpTool *McpTool `protobuf:"bytes,5,opt,name=mcp_tool,json=mcpTool,proto3,oneof"`
+}
+
 func (*OperationDetails_HttpOperation) isOperationDetails_Operation() {}
+
+func (*OperationDetails_McpTool) isOperationDetails_Operation() {}
+
+// The operation schema needed for an operation.
+type OperationSchema struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The value of the schema.
+	//
+	// Types that are valid to be assigned to Value:
+	//
+	//	*OperationSchema_JsonSchema
+	Value         isOperationSchema_Value `protobuf_oneof:"value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OperationSchema) Reset() {
+	*x = OperationSchema{}
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OperationSchema) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OperationSchema) ProtoMessage() {}
+
+func (x *OperationSchema) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OperationSchema.ProtoReflect.Descriptor instead.
+func (*OperationSchema) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *OperationSchema) GetValue() isOperationSchema_Value {
+	if x != nil {
+		return x.Value
+	}
+	return nil
+}
+
+func (x *OperationSchema) GetJsonSchema() *structpb.Struct {
+	if x != nil {
+		if x, ok := x.Value.(*OperationSchema_JsonSchema); ok {
+			return x.JsonSchema
+		}
+	}
+	return nil
+}
+
+type isOperationSchema_Value interface {
+	isOperationSchema_Value()
+}
+
+type OperationSchema_JsonSchema struct {
+	// The JSON schema. Only valid JSON is accepted but semantic validation of
+	// schema is not supported right now.
+	JsonSchema *structpb.Struct `protobuf:"bytes,1,opt,name=json_schema,json=jsonSchema,proto3,oneof"`
+}
+
+func (*OperationSchema_JsonSchema) isOperationSchema_Value() {}
+
+// Details describing an MCP Tool.
+type McpTool struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the tool, unique within its parent scope (version).
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. Optional title for the tool.
+	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	// Optional. Description of what the tool does.
+	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	// Optional. Optional annotations for the tool.
+	Annotations *ToolAnnotations `protobuf:"bytes,4,opt,name=annotations,proto3" json:"annotations,omitempty"`
+	// Optional. Input schema for the operation. This can be parsed only from MCP
+	// schema type.
+	InputSchema *OperationSchema `protobuf:"bytes,5,opt,name=input_schema,json=inputSchema,proto3" json:"input_schema,omitempty"`
+	// Optional. Output schema for the operation. This can be parsed only from MCP
+	// schema type.
+	OutputSchema  *OperationSchema `protobuf:"bytes,6,opt,name=output_schema,json=outputSchema,proto3" json:"output_schema,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *McpTool) Reset() {
+	*x = McpTool{}
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *McpTool) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*McpTool) ProtoMessage() {}
+
+func (x *McpTool) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use McpTool.ProtoReflect.Descriptor instead.
+func (*McpTool) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *McpTool) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *McpTool) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *McpTool) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *McpTool) GetAnnotations() *ToolAnnotations {
+	if x != nil {
+		return x.Annotations
+	}
+	return nil
+}
+
+func (x *McpTool) GetInputSchema() *OperationSchema {
+	if x != nil {
+		return x.InputSchema
+	}
+	return nil
+}
+
+func (x *McpTool) GetOutputSchema() *OperationSchema {
+	if x != nil {
+		return x.OutputSchema
+	}
+	return nil
+}
+
+// Annotations for a Tool.
+type ToolAnnotations struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A human-readable title for the tool (if different from
+	// Tool.title).
+	Title string `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	// Optional. Hint indicating if the tool is read-only.
+	ReadOnlyHint *bool `protobuf:"varint,2,opt,name=read_only_hint,json=readOnlyHint,proto3,oneof" json:"read_only_hint,omitempty"`
+	// Optional. Hint indicating if the tool may have destructive side effects.
+	DestructiveHint *bool `protobuf:"varint,3,opt,name=destructive_hint,json=destructiveHint,proto3,oneof" json:"destructive_hint,omitempty"`
+	// Optional. Hint indicating if the tool is idempotent.
+	IdempotentHint *bool `protobuf:"varint,4,opt,name=idempotent_hint,json=idempotentHint,proto3,oneof" json:"idempotent_hint,omitempty"`
+	// Optional. Hint indicating if the tool interacts with the open world (e.g.,
+	// internet).
+	OpenWorldHint *bool `protobuf:"varint,5,opt,name=open_world_hint,json=openWorldHint,proto3,oneof" json:"open_world_hint,omitempty"`
+	// Optional. Additional hints which may help tools and not covered in
+	// defaults.
+	AdditionalHints map[string]string `protobuf:"bytes,6,rep,name=additional_hints,json=additionalHints,proto3" json:"additional_hints,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ToolAnnotations) Reset() {
+	*x = ToolAnnotations{}
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ToolAnnotations) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ToolAnnotations) ProtoMessage() {}
+
+func (x *ToolAnnotations) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ToolAnnotations.ProtoReflect.Descriptor instead.
+func (*ToolAnnotations) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ToolAnnotations) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *ToolAnnotations) GetReadOnlyHint() bool {
+	if x != nil && x.ReadOnlyHint != nil {
+		return *x.ReadOnlyHint
+	}
+	return false
+}
+
+func (x *ToolAnnotations) GetDestructiveHint() bool {
+	if x != nil && x.DestructiveHint != nil {
+		return *x.DestructiveHint
+	}
+	return false
+}
+
+func (x *ToolAnnotations) GetIdempotentHint() bool {
+	if x != nil && x.IdempotentHint != nil {
+		return *x.IdempotentHint
+	}
+	return false
+}
+
+func (x *ToolAnnotations) GetOpenWorldHint() bool {
+	if x != nil && x.OpenWorldHint != nil {
+		return *x.OpenWorldHint
+	}
+	return false
+}
+
+func (x *ToolAnnotations) GetAdditionalHints() map[string]string {
+	if x != nil {
+		return x.AdditionalHints
+	}
+	return nil
+}
 
 // The HTTP Operation.
 type HttpOperation struct {
@@ -3135,7 +3748,7 @@ type HttpOperation struct {
 
 func (x *HttpOperation) Reset() {
 	*x = HttpOperation{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[11]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3147,7 +3760,7 @@ func (x *HttpOperation) String() string {
 func (*HttpOperation) ProtoMessage() {}
 
 func (x *HttpOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[11]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3160,7 +3773,7 @@ func (x *HttpOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpOperation.ProtoReflect.Descriptor instead.
 func (*HttpOperation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{11}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *HttpOperation) GetPath() *Path {
@@ -3193,7 +3806,7 @@ type Path struct {
 
 func (x *Path) Reset() {
 	*x = Path{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[12]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3205,7 +3818,7 @@ func (x *Path) String() string {
 func (*Path) ProtoMessage() {}
 
 func (x *Path) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[12]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3218,7 +3831,7 @@ func (x *Path) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Path.ProtoReflect.Descriptor instead.
 func (*Path) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Path) GetPath() string {
@@ -3254,7 +3867,7 @@ type Schema struct {
 
 func (x *Schema) Reset() {
 	*x = Schema{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[13]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3266,7 +3879,7 @@ func (x *Schema) String() string {
 func (*Schema) ProtoMessage() {}
 
 func (x *Schema) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[13]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3279,7 +3892,7 @@ func (x *Schema) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Schema.ProtoReflect.Descriptor instead.
 func (*Schema) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Schema) GetDisplayName() string {
@@ -3309,7 +3922,7 @@ type Owner struct {
 
 func (x *Owner) Reset() {
 	*x = Owner{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[14]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3321,7 +3934,7 @@ func (x *Owner) String() string {
 func (*Owner) ProtoMessage() {}
 
 func (x *Owner) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[14]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3334,7 +3947,7 @@ func (x *Owner) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Owner.ProtoReflect.Descriptor instead.
 func (*Owner) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *Owner) GetDisplayName() string {
@@ -3362,7 +3975,7 @@ type Documentation struct {
 
 func (x *Documentation) Reset() {
 	*x = Documentation{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[15]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3374,7 +3987,7 @@ func (x *Documentation) String() string {
 func (*Documentation) ProtoMessage() {}
 
 func (x *Documentation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[15]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3387,7 +4000,7 @@ func (x *Documentation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Documentation.ProtoReflect.Descriptor instead.
 func (*Documentation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Documentation) GetExternalUri() string {
@@ -3418,7 +4031,7 @@ type AttributeValues struct {
 
 func (x *AttributeValues) Reset() {
 	*x = AttributeValues{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[16]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3430,7 +4043,7 @@ func (x *AttributeValues) String() string {
 func (*AttributeValues) ProtoMessage() {}
 
 func (x *AttributeValues) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[16]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3443,7 +4056,7 @@ func (x *AttributeValues) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttributeValues.ProtoReflect.Descriptor instead.
 func (*AttributeValues) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AttributeValues) GetValue() isAttributeValues_Value {
@@ -3571,7 +4184,7 @@ type Dependency struct {
 
 func (x *Dependency) Reset() {
 	*x = Dependency{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[17]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3583,7 +4196,7 @@ func (x *Dependency) String() string {
 func (*Dependency) ProtoMessage() {}
 
 func (x *Dependency) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[17]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3596,7 +4209,7 @@ func (x *Dependency) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dependency.ProtoReflect.Descriptor instead.
 func (*Dependency) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *Dependency) GetName() string {
@@ -3687,7 +4300,7 @@ type DependencyEntityReference struct {
 
 func (x *DependencyEntityReference) Reset() {
 	*x = DependencyEntityReference{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[18]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3699,7 +4312,7 @@ func (x *DependencyEntityReference) String() string {
 func (*DependencyEntityReference) ProtoMessage() {}
 
 func (x *DependencyEntityReference) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[18]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3712,7 +4325,7 @@ func (x *DependencyEntityReference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DependencyEntityReference.ProtoReflect.Descriptor instead.
 func (*DependencyEntityReference) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{18}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DependencyEntityReference) GetIdentifier() isDependencyEntityReference_Identifier {
@@ -3784,7 +4397,7 @@ type DependencyErrorDetail struct {
 
 func (x *DependencyErrorDetail) Reset() {
 	*x = DependencyErrorDetail{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[19]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3796,7 +4409,7 @@ func (x *DependencyErrorDetail) String() string {
 func (*DependencyErrorDetail) ProtoMessage() {}
 
 func (x *DependencyErrorDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[19]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3809,7 +4422,7 @@ func (x *DependencyErrorDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DependencyErrorDetail.ProtoReflect.Descriptor instead.
 func (*DependencyErrorDetail) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{19}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DependencyErrorDetail) GetError() DependencyErrorDetail_Error {
@@ -3847,7 +4460,7 @@ type LintResponse struct {
 
 func (x *LintResponse) Reset() {
 	*x = LintResponse{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[20]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3859,7 +4472,7 @@ func (x *LintResponse) String() string {
 func (*LintResponse) ProtoMessage() {}
 
 func (x *LintResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[20]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3872,7 +4485,7 @@ func (x *LintResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LintResponse.ProtoReflect.Descriptor instead.
 func (*LintResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{20}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *LintResponse) GetIssues() []*Issue {
@@ -3937,7 +4550,7 @@ type Issue struct {
 
 func (x *Issue) Reset() {
 	*x = Issue{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[21]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3949,7 +4562,7 @@ func (x *Issue) String() string {
 func (*Issue) ProtoMessage() {}
 
 func (x *Issue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[21]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3962,7 +4575,7 @@ func (x *Issue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Issue.ProtoReflect.Descriptor instead.
 func (*Issue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{21}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *Issue) GetCode() string {
@@ -4013,7 +4626,7 @@ type Range struct {
 
 func (x *Range) Reset() {
 	*x = Range{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[22]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4025,7 +4638,7 @@ func (x *Range) String() string {
 func (*Range) ProtoMessage() {}
 
 func (x *Range) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[22]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4038,7 +4651,7 @@ func (x *Range) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Range.ProtoReflect.Descriptor instead.
 func (*Range) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{22}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Range) GetStart() *Point {
@@ -4068,7 +4681,7 @@ type Point struct {
 
 func (x *Point) Reset() {
 	*x = Point{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[23]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4080,7 +4693,7 @@ func (x *Point) String() string {
 func (*Point) ProtoMessage() {}
 
 func (x *Point) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[23]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4093,7 +4706,7 @@ func (x *Point) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Point.ProtoReflect.Descriptor instead.
 func (*Point) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{23}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *Point) GetLine() int32 {
@@ -4137,7 +4750,7 @@ type OperationMetadata struct {
 
 func (x *OperationMetadata) Reset() {
 	*x = OperationMetadata{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[24]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4149,7 +4762,7 @@ func (x *OperationMetadata) String() string {
 func (*OperationMetadata) ProtoMessage() {}
 
 func (x *OperationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[24]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4162,7 +4775,7 @@ func (x *OperationMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperationMetadata.ProtoReflect.Descriptor instead.
 func (*OperationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{24}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *OperationMetadata) GetCreateTime() *timestamppb.Timestamp {
@@ -4244,7 +4857,7 @@ type ApiHubInstance struct {
 
 func (x *ApiHubInstance) Reset() {
 	*x = ApiHubInstance{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[25]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4256,7 +4869,7 @@ func (x *ApiHubInstance) String() string {
 func (*ApiHubInstance) ProtoMessage() {}
 
 func (x *ApiHubInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[25]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4269,7 +4882,7 @@ func (x *ApiHubInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiHubInstance.ProtoReflect.Descriptor instead.
 func (*ApiHubInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{25}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ApiHubInstance) GetName() string {
@@ -4335,10 +4948,10 @@ type ExternalApi struct {
 	// Identifier. Format:
 	// `projects/{project}/locations/{location}/externalApi/{externalApi}`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. Display name of the external API. Max length is 63 characters
+	// Required. Display name of the external API. Max length is 500 characters
 	// (Unicode Code Points).
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// Optional. Description of the external API. Max length is 2000 characters
+	// Optional. Description of the external API. Max length is 500000 characters
 	// (Unicode Code Points).
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	// Optional. List of endpoints on which this API is accessible.
@@ -4362,7 +4975,7 @@ type ExternalApi struct {
 
 func (x *ExternalApi) Reset() {
 	*x = ExternalApi{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[26]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4374,7 +4987,7 @@ func (x *ExternalApi) String() string {
 func (*ExternalApi) ProtoMessage() {}
 
 func (x *ExternalApi) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[26]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4387,7 +5000,7 @@ func (x *ExternalApi) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExternalApi.ProtoReflect.Descriptor instead.
 func (*ExternalApi) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{26}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ExternalApi) GetName() string {
@@ -4469,7 +5082,7 @@ type ConfigValueOption struct {
 
 func (x *ConfigValueOption) Reset() {
 	*x = ConfigValueOption{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[27]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4481,7 +5094,7 @@ func (x *ConfigValueOption) String() string {
 func (*ConfigValueOption) ProtoMessage() {}
 
 func (x *ConfigValueOption) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[27]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4494,7 +5107,7 @@ func (x *ConfigValueOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigValueOption.ProtoReflect.Descriptor instead.
 func (*ConfigValueOption) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{27}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ConfigValueOption) GetId() string {
@@ -4530,7 +5143,7 @@ type Secret struct {
 
 func (x *Secret) Reset() {
 	*x = Secret{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[28]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4542,7 +5155,7 @@ func (x *Secret) String() string {
 func (*Secret) ProtoMessage() {}
 
 func (x *Secret) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[28]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4555,7 +5168,7 @@ func (x *Secret) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Secret.ProtoReflect.Descriptor instead.
 func (*Secret) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{28}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *Secret) GetSecretVersion() string {
@@ -4593,7 +5206,7 @@ type ConfigVariableTemplate struct {
 
 func (x *ConfigVariableTemplate) Reset() {
 	*x = ConfigVariableTemplate{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[29]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4605,7 +5218,7 @@ func (x *ConfigVariableTemplate) String() string {
 func (*ConfigVariableTemplate) ProtoMessage() {}
 
 func (x *ConfigVariableTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[29]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4618,7 +5231,7 @@ func (x *ConfigVariableTemplate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigVariableTemplate.ProtoReflect.Descriptor instead.
 func (*ConfigVariableTemplate) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{29}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ConfigVariableTemplate) GetId() string {
@@ -4697,7 +5310,7 @@ type ConfigVariable struct {
 
 func (x *ConfigVariable) Reset() {
 	*x = ConfigVariable{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[30]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4709,7 +5322,7 @@ func (x *ConfigVariable) String() string {
 func (*ConfigVariable) ProtoMessage() {}
 
 func (x *ConfigVariable) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[30]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4722,7 +5335,7 @@ func (x *ConfigVariable) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigVariable.ProtoReflect.Descriptor instead.
 func (*ConfigVariable) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{30}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ConfigVariable) GetValue() isConfigVariable_Value {
@@ -4893,7 +5506,7 @@ type GoogleServiceAccountConfig struct {
 
 func (x *GoogleServiceAccountConfig) Reset() {
 	*x = GoogleServiceAccountConfig{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[31]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4905,7 +5518,7 @@ func (x *GoogleServiceAccountConfig) String() string {
 func (*GoogleServiceAccountConfig) ProtoMessage() {}
 
 func (x *GoogleServiceAccountConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[31]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4918,7 +5531,7 @@ func (x *GoogleServiceAccountConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GoogleServiceAccountConfig.ProtoReflect.Descriptor instead.
 func (*GoogleServiceAccountConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{31}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GoogleServiceAccountConfig) GetServiceAccount() string {
@@ -4948,7 +5561,7 @@ type AuthConfig struct {
 
 func (x *AuthConfig) Reset() {
 	*x = AuthConfig{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[32]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4960,7 +5573,7 @@ func (x *AuthConfig) String() string {
 func (*AuthConfig) ProtoMessage() {}
 
 func (x *AuthConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[32]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4973,7 +5586,7 @@ func (x *AuthConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthConfig.ProtoReflect.Descriptor instead.
 func (*AuthConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{32}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *AuthConfig) GetConfig() isAuthConfig_Config {
@@ -5081,7 +5694,7 @@ type SourceMetadata struct {
 
 func (x *SourceMetadata) Reset() {
 	*x = SourceMetadata{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[33]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5093,7 +5706,7 @@ func (x *SourceMetadata) String() string {
 func (*SourceMetadata) ProtoMessage() {}
 
 func (x *SourceMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[33]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5106,7 +5719,7 @@ func (x *SourceMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SourceMetadata.ProtoReflect.Descriptor instead.
 func (*SourceMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{33}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SourceMetadata) GetSource() isSourceMetadata_Source {
@@ -5186,8 +5799,8 @@ type DiscoveredApiObservation struct {
 	SourceLocations []string `protobuf:"bytes,6,rep,name=source_locations,json=sourceLocations,proto3" json:"source_locations,omitempty"`
 	// Optional. The number of observed API Operations.
 	ApiOperationCount int64 `protobuf:"varint,7,opt,name=api_operation_count,json=apiOperationCount,proto3" json:"api_operation_count,omitempty"`
-	// Optional. For an observation pushed from a gcp resource, this would be the
-	// gcp project id.
+	// Optional. For an observation pushed from a Google Cloud resource, this
+	// would be the Google Cloud project id.
 	Origin string `protobuf:"bytes,8,opt,name=origin,proto3" json:"origin,omitempty"`
 	// Optional. The type of the source from which the observation was collected.
 	SourceTypes []DiscoveredApiObservation_SourceType `protobuf:"varint,9,rep,packed,name=source_types,json=sourceTypes,proto3,enum=google.cloud.apihub.v1.DiscoveredApiObservation_SourceType" json:"source_types,omitempty"`
@@ -5208,7 +5821,7 @@ type DiscoveredApiObservation struct {
 
 func (x *DiscoveredApiObservation) Reset() {
 	*x = DiscoveredApiObservation{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[34]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5220,7 +5833,7 @@ func (x *DiscoveredApiObservation) String() string {
 func (*DiscoveredApiObservation) ProtoMessage() {}
 
 func (x *DiscoveredApiObservation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[34]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5233,7 +5846,7 @@ func (x *DiscoveredApiObservation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscoveredApiObservation.ProtoReflect.Descriptor instead.
 func (*DiscoveredApiObservation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{34}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *DiscoveredApiObservation) GetName() string {
@@ -5375,7 +5988,7 @@ type DiscoveredApiOperation struct {
 
 func (x *DiscoveredApiOperation) Reset() {
 	*x = DiscoveredApiOperation{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[35]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5387,7 +6000,7 @@ func (x *DiscoveredApiOperation) String() string {
 func (*DiscoveredApiOperation) ProtoMessage() {}
 
 func (x *DiscoveredApiOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[35]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5400,7 +6013,7 @@ func (x *DiscoveredApiOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscoveredApiOperation.ProtoReflect.Descriptor instead.
 func (*DiscoveredApiOperation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{35}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *DiscoveredApiOperation) GetOperation() isDiscoveredApiOperation_Operation {
@@ -5512,7 +6125,7 @@ type HttpOperationDetails struct {
 
 func (x *HttpOperationDetails) Reset() {
 	*x = HttpOperationDetails{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[36]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5524,7 +6137,7 @@ func (x *HttpOperationDetails) String() string {
 func (*HttpOperationDetails) ProtoMessage() {}
 
 func (x *HttpOperationDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[36]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5537,7 +6150,7 @@ func (x *HttpOperationDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpOperationDetails.ProtoReflect.Descriptor instead.
 func (*HttpOperationDetails) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *HttpOperationDetails) GetHttpOperation() *HttpOperation {
@@ -5587,8 +6200,8 @@ type Attribute_AllowedValue struct {
 	// will be used. In this case, the service will handle conflict resolution
 	// by adding a system generated suffix in case of duplicates.
 	//
-	// This value should be 4-63 characters, and valid characters
-	// are /[a-z][0-9]-/.
+	// This value should be 3-500 characters, and valid characters
+	// are /[a-z][A-Z][0-9]-_/.
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// Required. The display name of the allowed value.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -5603,7 +6216,7 @@ type Attribute_AllowedValue struct {
 
 func (x *Attribute_AllowedValue) Reset() {
 	*x = Attribute_AllowedValue{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[43]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5615,7 +6228,7 @@ func (x *Attribute_AllowedValue) String() string {
 func (*Attribute_AllowedValue) ProtoMessage() {}
 
 func (x *Attribute_AllowedValue) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[43]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5628,7 +6241,7 @@ func (x *Attribute_AllowedValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attribute_AllowedValue.ProtoReflect.Descriptor instead.
 func (*Attribute_AllowedValue) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{6, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{7, 0}
 }
 
 func (x *Attribute_AllowedValue) GetId() string {
@@ -5670,7 +6283,7 @@ type AttributeValues_EnumAttributeValues struct {
 
 func (x *AttributeValues_EnumAttributeValues) Reset() {
 	*x = AttributeValues_EnumAttributeValues{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[44]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5682,7 +6295,7 @@ func (x *AttributeValues_EnumAttributeValues) String() string {
 func (*AttributeValues_EnumAttributeValues) ProtoMessage() {}
 
 func (x *AttributeValues_EnumAttributeValues) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[44]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5695,7 +6308,7 @@ func (x *AttributeValues_EnumAttributeValues) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use AttributeValues_EnumAttributeValues.ProtoReflect.Descriptor instead.
 func (*AttributeValues_EnumAttributeValues) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{16, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{20, 0}
 }
 
 func (x *AttributeValues_EnumAttributeValues) GetValues() []*Attribute_AllowedValue {
@@ -5717,7 +6330,7 @@ type AttributeValues_StringAttributeValues struct {
 
 func (x *AttributeValues_StringAttributeValues) Reset() {
 	*x = AttributeValues_StringAttributeValues{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[45]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5729,7 +6342,7 @@ func (x *AttributeValues_StringAttributeValues) String() string {
 func (*AttributeValues_StringAttributeValues) ProtoMessage() {}
 
 func (x *AttributeValues_StringAttributeValues) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[45]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5742,7 +6355,7 @@ func (x *AttributeValues_StringAttributeValues) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use AttributeValues_StringAttributeValues.ProtoReflect.Descriptor instead.
 func (*AttributeValues_StringAttributeValues) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{16, 1}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{20, 1}
 }
 
 func (x *AttributeValues_StringAttributeValues) GetValues() []string {
@@ -5765,7 +6378,7 @@ type LintResponse_SummaryEntry struct {
 
 func (x *LintResponse_SummaryEntry) Reset() {
 	*x = LintResponse_SummaryEntry{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[47]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5777,7 +6390,7 @@ func (x *LintResponse_SummaryEntry) String() string {
 func (*LintResponse_SummaryEntry) ProtoMessage() {}
 
 func (x *LintResponse_SummaryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[47]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5790,7 +6403,7 @@ func (x *LintResponse_SummaryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LintResponse_SummaryEntry.ProtoReflect.Descriptor instead.
 func (*LintResponse_SummaryEntry) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{20, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{24, 0}
 }
 
 func (x *LintResponse_SummaryEntry) GetSeverity() Severity {
@@ -5826,13 +6439,16 @@ type ApiHubInstance_Config struct {
 	// the cmek_key_name must be provided. If no encryption type is provided,
 	// GMEK will be used.
 	EncryptionType ApiHubInstance_Config_EncryptionType `protobuf:"varint,4,opt,name=encryption_type,json=encryptionType,proto3,enum=google.cloud.apihub.v1.ApiHubInstance_Config_EncryptionType" json:"encryption_type,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Optional. The configuration for syncing MCP data in the API Hub instance
+	// to the Agent Registry.
+	AgentRegistrySyncConfig *ApiHubInstance_Config_AgentRegistrySyncConfig `protobuf:"bytes,5,opt,name=agent_registry_sync_config,json=agentRegistrySyncConfig,proto3" json:"agent_registry_sync_config,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *ApiHubInstance_Config) Reset() {
 	*x = ApiHubInstance_Config{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[48]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5844,7 +6460,7 @@ func (x *ApiHubInstance_Config) String() string {
 func (*ApiHubInstance_Config) ProtoMessage() {}
 
 func (x *ApiHubInstance_Config) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[48]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5857,7 +6473,7 @@ func (x *ApiHubInstance_Config) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiHubInstance_Config.ProtoReflect.Descriptor instead.
 func (*ApiHubInstance_Config) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{25, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{29, 0}
 }
 
 func (x *ApiHubInstance_Config) GetCmekKeyName() string {
@@ -5888,6 +6504,60 @@ func (x *ApiHubInstance_Config) GetEncryptionType() ApiHubInstance_Config_Encryp
 	return ApiHubInstance_Config_ENCRYPTION_TYPE_UNSPECIFIED
 }
 
+func (x *ApiHubInstance_Config) GetAgentRegistrySyncConfig() *ApiHubInstance_Config_AgentRegistrySyncConfig {
+	if x != nil {
+		return x.AgentRegistrySyncConfig
+	}
+	return nil
+}
+
+// The configuration for Agent Registry sync.
+type ApiHubInstance_Config_AgentRegistrySyncConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. If true, the MCP data sync to the Agent Registry will be
+	// disabled. The default value is false.
+	Disabled      bool `protobuf:"varint,1,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApiHubInstance_Config_AgentRegistrySyncConfig) Reset() {
+	*x = ApiHubInstance_Config_AgentRegistrySyncConfig{}
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApiHubInstance_Config_AgentRegistrySyncConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApiHubInstance_Config_AgentRegistrySyncConfig) ProtoMessage() {}
+
+func (x *ApiHubInstance_Config_AgentRegistrySyncConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApiHubInstance_Config_AgentRegistrySyncConfig.ProtoReflect.Descriptor instead.
+func (*ApiHubInstance_Config_AgentRegistrySyncConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{29, 0, 0}
+}
+
+func (x *ApiHubInstance_Config_AgentRegistrySyncConfig) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
 // The config variable value of data type multi select.
 type ConfigVariable_MultiSelectValues struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -5899,7 +6569,7 @@ type ConfigVariable_MultiSelectValues struct {
 
 func (x *ConfigVariable_MultiSelectValues) Reset() {
 	*x = ConfigVariable_MultiSelectValues{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[51]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5911,7 +6581,7 @@ func (x *ConfigVariable_MultiSelectValues) String() string {
 func (*ConfigVariable_MultiSelectValues) ProtoMessage() {}
 
 func (x *ConfigVariable_MultiSelectValues) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[51]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5924,7 +6594,7 @@ func (x *ConfigVariable_MultiSelectValues) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigVariable_MultiSelectValues.ProtoReflect.Descriptor instead.
 func (*ConfigVariable_MultiSelectValues) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{30, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{34, 0}
 }
 
 func (x *ConfigVariable_MultiSelectValues) GetValues() []*ConfigValueOption {
@@ -5945,7 +6615,7 @@ type ConfigVariable_MultiStringValues struct {
 
 func (x *ConfigVariable_MultiStringValues) Reset() {
 	*x = ConfigVariable_MultiStringValues{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[52]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5957,7 +6627,7 @@ func (x *ConfigVariable_MultiStringValues) String() string {
 func (*ConfigVariable_MultiStringValues) ProtoMessage() {}
 
 func (x *ConfigVariable_MultiStringValues) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[52]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5970,7 +6640,7 @@ func (x *ConfigVariable_MultiStringValues) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigVariable_MultiStringValues.ProtoReflect.Descriptor instead.
 func (*ConfigVariable_MultiStringValues) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{30, 1}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{34, 1}
 }
 
 func (x *ConfigVariable_MultiStringValues) GetValues() []string {
@@ -5991,7 +6661,7 @@ type ConfigVariable_MultiIntValues struct {
 
 func (x *ConfigVariable_MultiIntValues) Reset() {
 	*x = ConfigVariable_MultiIntValues{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[53]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6003,7 +6673,7 @@ func (x *ConfigVariable_MultiIntValues) String() string {
 func (*ConfigVariable_MultiIntValues) ProtoMessage() {}
 
 func (x *ConfigVariable_MultiIntValues) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[53]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6016,7 +6686,7 @@ func (x *ConfigVariable_MultiIntValues) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigVariable_MultiIntValues.ProtoReflect.Descriptor instead.
 func (*ConfigVariable_MultiIntValues) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{30, 2}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{34, 2}
 }
 
 func (x *ConfigVariable_MultiIntValues) GetValues() []int32 {
@@ -6041,7 +6711,7 @@ type AuthConfig_UserPasswordConfig struct {
 
 func (x *AuthConfig_UserPasswordConfig) Reset() {
 	*x = AuthConfig_UserPasswordConfig{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[54]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6053,7 +6723,7 @@ func (x *AuthConfig_UserPasswordConfig) String() string {
 func (*AuthConfig_UserPasswordConfig) ProtoMessage() {}
 
 func (x *AuthConfig_UserPasswordConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[54]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6066,7 +6736,7 @@ func (x *AuthConfig_UserPasswordConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthConfig_UserPasswordConfig.ProtoReflect.Descriptor instead.
 func (*AuthConfig_UserPasswordConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{32, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 0}
 }
 
 func (x *AuthConfig_UserPasswordConfig) GetUsername() string {
@@ -6099,7 +6769,7 @@ type AuthConfig_Oauth2ClientCredentialsConfig struct {
 
 func (x *AuthConfig_Oauth2ClientCredentialsConfig) Reset() {
 	*x = AuthConfig_Oauth2ClientCredentialsConfig{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[55]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6111,7 +6781,7 @@ func (x *AuthConfig_Oauth2ClientCredentialsConfig) String() string {
 func (*AuthConfig_Oauth2ClientCredentialsConfig) ProtoMessage() {}
 
 func (x *AuthConfig_Oauth2ClientCredentialsConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[55]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6124,7 +6794,7 @@ func (x *AuthConfig_Oauth2ClientCredentialsConfig) ProtoReflect() protoreflect.M
 
 // Deprecated: Use AuthConfig_Oauth2ClientCredentialsConfig.ProtoReflect.Descriptor instead.
 func (*AuthConfig_Oauth2ClientCredentialsConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{32, 1}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 1}
 }
 
 func (x *AuthConfig_Oauth2ClientCredentialsConfig) GetClientId() string {
@@ -6163,7 +6833,7 @@ type AuthConfig_ApiKeyConfig struct {
 
 func (x *AuthConfig_ApiKeyConfig) Reset() {
 	*x = AuthConfig_ApiKeyConfig{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[56]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6175,7 +6845,7 @@ func (x *AuthConfig_ApiKeyConfig) String() string {
 func (*AuthConfig_ApiKeyConfig) ProtoMessage() {}
 
 func (x *AuthConfig_ApiKeyConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[56]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6188,7 +6858,7 @@ func (x *AuthConfig_ApiKeyConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthConfig_ApiKeyConfig.ProtoReflect.Descriptor instead.
 func (*AuthConfig_ApiKeyConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{32, 2}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 2}
 }
 
 func (x *AuthConfig_ApiKeyConfig) GetName() string {
@@ -6227,7 +6897,7 @@ type SourceMetadata_PluginInstanceActionSource struct {
 
 func (x *SourceMetadata_PluginInstanceActionSource) Reset() {
 	*x = SourceMetadata_PluginInstanceActionSource{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[57]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6239,7 +6909,7 @@ func (x *SourceMetadata_PluginInstanceActionSource) String() string {
 func (*SourceMetadata_PluginInstanceActionSource) ProtoMessage() {}
 
 func (x *SourceMetadata_PluginInstanceActionSource) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[57]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6252,7 +6922,7 @@ func (x *SourceMetadata_PluginInstanceActionSource) ProtoReflect() protoreflect.
 
 // Deprecated: Use SourceMetadata_PluginInstanceActionSource.ProtoReflect.Descriptor instead.
 func (*SourceMetadata_PluginInstanceActionSource) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{33, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{37, 0}
 }
 
 func (x *SourceMetadata_PluginInstanceActionSource) GetPluginInstance() string {
@@ -6284,7 +6954,7 @@ type DiscoveredApiOperation_MatchResult struct {
 
 func (x *DiscoveredApiOperation_MatchResult) Reset() {
 	*x = DiscoveredApiOperation_MatchResult{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[58]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6296,7 +6966,7 @@ func (x *DiscoveredApiOperation_MatchResult) String() string {
 func (*DiscoveredApiOperation_MatchResult) ProtoMessage() {}
 
 func (x *DiscoveredApiOperation_MatchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[58]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6309,7 +6979,7 @@ func (x *DiscoveredApiOperation_MatchResult) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use DiscoveredApiOperation_MatchResult.ProtoReflect.Descriptor instead.
 func (*DiscoveredApiOperation_MatchResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{35, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{39, 0}
 }
 
 func (x *DiscoveredApiOperation_MatchResult) GetName() string {
@@ -6332,7 +7002,7 @@ type HttpOperationDetails_PathParam struct {
 
 func (x *HttpOperationDetails_PathParam) Reset() {
 	*x = HttpOperationDetails_PathParam{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[59]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6344,7 +7014,7 @@ func (x *HttpOperationDetails_PathParam) String() string {
 func (*HttpOperationDetails_PathParam) ProtoMessage() {}
 
 func (x *HttpOperationDetails_PathParam) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[59]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6357,7 +7027,7 @@ func (x *HttpOperationDetails_PathParam) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpOperationDetails_PathParam.ProtoReflect.Descriptor instead.
 func (*HttpOperationDetails_PathParam) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 0}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{40, 0}
 }
 
 func (x *HttpOperationDetails_PathParam) GetPosition() int32 {
@@ -6390,7 +7060,7 @@ type HttpOperationDetails_QueryParam struct {
 
 func (x *HttpOperationDetails_QueryParam) Reset() {
 	*x = HttpOperationDetails_QueryParam{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[60]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6402,7 +7072,7 @@ func (x *HttpOperationDetails_QueryParam) String() string {
 func (*HttpOperationDetails_QueryParam) ProtoMessage() {}
 
 func (x *HttpOperationDetails_QueryParam) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[60]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6415,7 +7085,7 @@ func (x *HttpOperationDetails_QueryParam) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpOperationDetails_QueryParam.ProtoReflect.Descriptor instead.
 func (*HttpOperationDetails_QueryParam) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 1}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{40, 1}
 }
 
 func (x *HttpOperationDetails_QueryParam) GetName() string {
@@ -6454,7 +7124,7 @@ type HttpOperationDetails_Header struct {
 
 func (x *HttpOperationDetails_Header) Reset() {
 	*x = HttpOperationDetails_Header{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[61]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6466,7 +7136,7 @@ func (x *HttpOperationDetails_Header) String() string {
 func (*HttpOperationDetails_Header) ProtoMessage() {}
 
 func (x *HttpOperationDetails_Header) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[61]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6479,7 +7149,7 @@ func (x *HttpOperationDetails_Header) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpOperationDetails_Header.ProtoReflect.Descriptor instead.
 func (*HttpOperationDetails_Header) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 2}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{40, 2}
 }
 
 func (x *HttpOperationDetails_Header) GetName() string {
@@ -6514,7 +7184,7 @@ type HttpOperationDetails_HttpRequest struct {
 
 func (x *HttpOperationDetails_HttpRequest) Reset() {
 	*x = HttpOperationDetails_HttpRequest{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[62]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6526,7 +7196,7 @@ func (x *HttpOperationDetails_HttpRequest) String() string {
 func (*HttpOperationDetails_HttpRequest) ProtoMessage() {}
 
 func (x *HttpOperationDetails_HttpRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[62]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6539,7 +7209,7 @@ func (x *HttpOperationDetails_HttpRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HttpOperationDetails_HttpRequest.ProtoReflect.Descriptor instead.
 func (*HttpOperationDetails_HttpRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 3}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{40, 3}
 }
 
 func (x *HttpOperationDetails_HttpRequest) GetHeaders() map[string]*HttpOperationDetails_Header {
@@ -6562,7 +7232,7 @@ type HttpOperationDetails_HttpResponse struct {
 
 func (x *HttpOperationDetails_HttpResponse) Reset() {
 	*x = HttpOperationDetails_HttpResponse{}
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[63]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6574,7 +7244,7 @@ func (x *HttpOperationDetails_HttpResponse) String() string {
 func (*HttpOperationDetails_HttpResponse) ProtoMessage() {}
 
 func (x *HttpOperationDetails_HttpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[63]
+	mi := &file_google_cloud_apihub_v1_common_fields_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6587,7 +7257,7 @@ func (x *HttpOperationDetails_HttpResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use HttpOperationDetails_HttpResponse.ProtoReflect.Descriptor instead.
 func (*HttpOperationDetails_HttpResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{36, 4}
+	return file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP(), []int{40, 4}
 }
 
 func (x *HttpOperationDetails_HttpResponse) GetHeaders() map[string]*HttpOperationDetails_Header {
@@ -6608,7 +7278,7 @@ var File_google_cloud_apihub_v1_common_fields_proto protoreflect.FileDescriptor
 
 const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\n" +
-	"*google/cloud/apihub/v1/common_fields.proto\x12\x16google.cloud.apihub.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf3\f\n" +
+	"*google/cloud/apihub/v1/common_fields.proto\x12\x16google.cloud.apihub.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc5\r\n" +
 	"\x03Api\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12&\n" +
@@ -6637,7 +7307,8 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\vfingerprint\x18\x11 \x01(\tB\x04\xe2A\x01\x01R\vfingerprint\x12U\n" +
 	"\x0fsource_metadata\x18\x12 \x03(\v2&.google.cloud.apihub.v1.SourceMetadataB\x04\xe2A\x01\x03R\x0esourceMetadata\x12m\n" +
 	"\x1bapi_functional_requirements\x18\x13 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesB\x04\xe2A\x01\x01R\x19apiFunctionalRequirements\x12k\n" +
-	"\x1aapi_technical_requirements\x18\x14 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesB\x04\xe2A\x01\x01R\x18apiTechnicalRequirements\x1af\n" +
+	"\x1aapi_technical_requirements\x18\x14 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesB\x04\xe2A\x01\x01R\x18apiTechnicalRequirements\x12P\n" +
+	"\fservice_type\x18\x15 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesB\x04\xe2A\x01\x01R\vserviceType\x1af\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12=\n" +
 	"\x05value\x18\x02 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesR\x05value:\x028\x01:]\xeaAZ\n" +
@@ -6675,7 +7346,8 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12=\n" +
 	"\x05value\x18\x02 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesR\x05value:\x028\x01:|\xeaAy\n" +
-	"\x1dapihub.googleapis.com/Version\x12Eprojects/{project}/locations/{location}/apis/{api}/versions/{version}*\bversions2\aversion\"\xa2\t\n" +
+	"\x1dapihub.googleapis.com/Version\x12Eprojects/{project}/locations/{location}/apis/{api}/versions/{version}*\bversions2\aversion\"\xde\n" +
+	"\n" +
 	"\x04Spec\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12J\n" +
@@ -6695,7 +7367,10 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"attributes\x12Q\n" +
 	"\rdocumentation\x18\v \x01(\v2%.google.cloud.apihub.v1.DocumentationB\x04\xe2A\x01\x01R\rdocumentation\x12R\n" +
 	"\fparsing_mode\x18\f \x01(\x0e2(.google.cloud.apihub.v1.Spec.ParsingModeB\x05\xe2A\x02\x01\x04R\vparsingMode\x12U\n" +
-	"\x0fsource_metadata\x18\r \x03(\v2&.google.cloud.apihub.v1.SourceMetadataB\x04\xe2A\x01\x03R\x0esourceMetadata\x1af\n" +
+	"\x0fsource_metadata\x18\r \x03(\v2&.google.cloud.apihub.v1.SourceMetadataB\x04\xe2A\x01\x03R\x0esourceMetadata\x12m\n" +
+	"\x18additional_spec_contents\x18\x0e \x03(\v2-.google.cloud.apihub.v1.AdditionalSpecContentB\x04\xe2A\x01\x03R\x16additionalSpecContents\x12K\n" +
+	"\vdeployments\x18\x0f \x03(\tB)\xe2A\x01\x01\xfaA\"\n" +
+	" apihub.googleapis.com/DeploymentR\vdeployments\x1af\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12=\n" +
 	"\x05value\x18\x02 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesR\x05value:\x028\x01\"D\n" +
@@ -6704,8 +7379,18 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\aRELAXED\x10\x01\x12\n" +
 	"\n" +
 	"\x06STRICT\x10\x02:\x80\x01\xeaA}\n" +
-	"\x1aapihub.googleapis.com/Spec\x12Rprojects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}*\x05specs2\x04spec\"\xd2\n" +
-	"\n" +
+	"\x1aapihub.googleapis.com/Spec\x12Rprojects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}*\x05specs2\x04spec\"\xdd\x03\n" +
+	"\x15AdditionalSpecContent\x12Y\n" +
+	"\x11spec_content_type\x18\x01 \x01(\x0e2'.google.cloud.apihub.v1.SpecContentTypeB\x04\xe2A\x01\x02R\x0fspecContentType\x12O\n" +
+	"\rspec_contents\x18\x02 \x01(\v2$.google.cloud.apihub.v1.SpecContentsB\x04\xe2A\x01\x01R\fspecContents\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12W\n" +
+	"\x06labels\x18\x05 \x03(\v29.google.cloud.apihub.v1.AdditionalSpecContent.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x1a9\n" +
+	"\vLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x90\f\n" +
 	"\n" +
 	"Deployment\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
@@ -6731,12 +7416,17 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\n" +
 	"source_uri\x18\x10 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesB\x04\xe2A\x01\x01R\tsourceUri\x12+\n" +
 	"\x0esource_project\x18\x11 \x01(\tB\x04\xe2A\x01\x01R\rsourceProject\x123\n" +
-	"\x12source_environment\x18\x12 \x01(\tB\x04\xe2A\x01\x01R\x11sourceEnvironment\x1af\n" +
+	"\x12source_environment\x18\x12 \x01(\tB\x04\xe2A\x01\x01R\x11sourceEnvironment\x129\n" +
+	"\x05specs\x18\x13 \x03(\tB#\xe2A\x01\x03\xfaA\x1c\n" +
+	"\x1aapihub.googleapis.com/SpecR\x05specs\x12R\n" +
+	"\x0eapi_operations\x18\x14 \x03(\tB+\xe2A\x01\x03\xfaA$\n" +
+	"\"apihub.googleapis.com/ApiOperationR\rapiOperations\x12-\n" +
+	"\x0fsource_revision\x18\x15 \x01(\tB\x04\xe2A\x01\x01R\x0esourceRevision\x1af\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12=\n" +
 	"\x05value\x18\x02 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesR\x05value:\x028\x01:\x80\x01\xeaA}\n" +
 	" apihub.googleapis.com/Deployment\x12@projects/{project}/locations/{location}/deployments/{deployment}*\vdeployments2\n" +
-	"deployment\"\xf2\x05\n" +
+	"deployment\"\xbf\x06\n" +
 	"\fApiOperation\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x127\n" +
 	"\x04spec\x18\x02 \x01(\tB#\xe2A\x01\x03\xfaA\x1c\n" +
@@ -6749,7 +7439,9 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\n" +
 	"attributes\x18\x06 \x03(\v24.google.cloud.apihub.v1.ApiOperation.AttributesEntryB\x04\xe2A\x01\x01R\n" +
 	"attributes\x12U\n" +
-	"\x0fsource_metadata\x18\a \x03(\v2&.google.cloud.apihub.v1.SourceMetadataB\x04\xe2A\x01\x03R\x0esourceMetadata\x1af\n" +
+	"\x0fsource_metadata\x18\a \x03(\v2&.google.cloud.apihub.v1.SourceMetadataB\x04\xe2A\x01\x03R\x0esourceMetadata\x12K\n" +
+	"\vdeployments\x18\b \x03(\tB)\xe2A\x01\x01\xfaA\"\n" +
+	" apihub.googleapis.com/DeploymentR\vdeployments\x1af\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12=\n" +
 	"\x05value\x18\x02 \x01(\v2'.google.cloud.apihub.v1.AttributeValuesR\x05value:\x028\x01:\xa3\x01\xeaA\x9f\x01\n" +
@@ -6841,15 +7533,41 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\x12FORMAT_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11OPEN_API_SPEC_2_0\x10\x01\x12\x15\n" +
 	"\x11OPEN_API_SPEC_3_0\x10\x02\x12\x15\n" +
-	"\x11OPEN_API_SPEC_3_1\x10\x03\"\x90\x02\n" +
+	"\x11OPEN_API_SPEC_3_1\x10\x03\"\xce\x02\n" +
 	"\x10OperationDetails\x12N\n" +
-	"\x0ehttp_operation\x18\x04 \x01(\v2%.google.cloud.apihub.v1.HttpOperationH\x00R\rhttpOperation\x12&\n" +
+	"\x0ehttp_operation\x18\x04 \x01(\v2%.google.cloud.apihub.v1.HttpOperationH\x00R\rhttpOperation\x12<\n" +
+	"\bmcp_tool\x18\x05 \x01(\v2\x1f.google.cloud.apihub.v1.McpToolH\x00R\amcpTool\x12&\n" +
 	"\vdescription\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12Q\n" +
 	"\rdocumentation\x18\x02 \x01(\v2%.google.cloud.apihub.v1.DocumentationB\x04\xe2A\x01\x01R\rdocumentation\x12$\n" +
 	"\n" +
 	"deprecated\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\n" +
 	"deprecatedB\v\n" +
-	"\toperation\"\x8a\x02\n" +
+	"\toperation\"V\n" +
+	"\x0fOperationSchema\x12:\n" +
+	"\vjson_schema\x18\x01 \x01(\v2\x17.google.protobuf.StructH\x00R\n" +
+	"jsonSchemaB\a\n" +
+	"\x05value\"\xde\x02\n" +
+	"\aMcpTool\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12\x1a\n" +
+	"\x05title\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x05title\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12O\n" +
+	"\vannotations\x18\x04 \x01(\v2'.google.cloud.apihub.v1.ToolAnnotationsB\x04\xe2A\x01\x01R\vannotations\x12P\n" +
+	"\finput_schema\x18\x05 \x01(\v2'.google.cloud.apihub.v1.OperationSchemaB\x04\xe2A\x01\x01R\vinputSchema\x12R\n" +
+	"\routput_schema\x18\x06 \x01(\v2'.google.cloud.apihub.v1.OperationSchemaB\x04\xe2A\x01\x01R\foutputSchema\"\xfe\x03\n" +
+	"\x0fToolAnnotations\x12\x1a\n" +
+	"\x05title\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x05title\x12/\n" +
+	"\x0eread_only_hint\x18\x02 \x01(\bB\x04\xe2A\x01\x01H\x00R\freadOnlyHint\x88\x01\x01\x124\n" +
+	"\x10destructive_hint\x18\x03 \x01(\bB\x04\xe2A\x01\x01H\x01R\x0fdestructiveHint\x88\x01\x01\x122\n" +
+	"\x0fidempotent_hint\x18\x04 \x01(\bB\x04\xe2A\x01\x01H\x02R\x0eidempotentHint\x88\x01\x01\x121\n" +
+	"\x0fopen_world_hint\x18\x05 \x01(\bB\x04\xe2A\x01\x01H\x03R\ropenWorldHint\x88\x01\x01\x12m\n" +
+	"\x10additional_hints\x18\x06 \x03(\v2<.google.cloud.apihub.v1.ToolAnnotations.AdditionalHintsEntryB\x04\xe2A\x01\x01R\x0fadditionalHints\x1aB\n" +
+	"\x14AdditionalHintsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x11\n" +
+	"\x0f_read_only_hintB\x13\n" +
+	"\x11_destructive_hintB\x12\n" +
+	"\x10_idempotent_hintB\x12\n" +
+	"\x10_open_world_hint\"\x8a\x02\n" +
 	"\rHttpOperation\x126\n" +
 	"\x04path\x18\x01 \x01(\v2\x1c.google.cloud.apihub.v1.PathB\x04\xe2A\x01\x01R\x04path\x12J\n" +
 	"\x06method\x18\x02 \x01(\x0e2,.google.cloud.apihub.v1.HttpOperation.MethodB\x04\xe2A\x01\x01R\x06method\"u\n" +
@@ -6966,7 +7684,8 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\x0estatus_message\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\rstatusMessage\x12;\n" +
 	"\x16requested_cancellation\x18\x06 \x01(\bB\x04\xe2A\x01\x03R\x15requestedCancellation\x12%\n" +
 	"\vapi_version\x18\a \x01(\tB\x04\xe2A\x01\x03R\n" +
-	"apiVersion\"\xf6\b\n" +
+	"apiVersion\"\xbe\n" +
+	"\n" +
 	"\x0eApiHubInstance\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -6977,12 +7696,15 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\rstate_message\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\fstateMessage\x12K\n" +
 	"\x06config\x18\x06 \x01(\v2-.google.cloud.apihub.v1.ApiHubInstance.ConfigB\x04\xe2A\x01\x02R\x06config\x12P\n" +
 	"\x06labels\x18\a \x03(\v22.google.cloud.apihub.v1.ApiHubInstance.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12&\n" +
-	"\vdescription\x18\b \x01(\tB\x04\xe2A\x01\x01R\vdescription\x1a\xc2\x02\n" +
+	"\vdescription\x18\b \x01(\tB\x04\xe2A\x01\x01R\vdescription\x1a\x8a\x04\n" +
 	"\x06Config\x12(\n" +
 	"\rcmek_key_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vcmekKeyName\x12+\n" +
 	"\x0edisable_search\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\rdisableSearch\x12-\n" +
 	"\x0fvertex_location\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0evertexLocation\x12k\n" +
-	"\x0fencryption_type\x18\x04 \x01(\x0e2<.google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionTypeB\x04\xe2A\x01\x01R\x0eencryptionType\"E\n" +
+	"\x0fencryption_type\x18\x04 \x01(\x0e2<.google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionTypeB\x04\xe2A\x01\x01R\x0eencryptionType\x12\x88\x01\n" +
+	"\x1aagent_registry_sync_config\x18\x05 \x01(\v2E.google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfigB\x04\xe2A\x01\x01R\x17agentRegistrySyncConfig\x1a;\n" +
+	"\x17AgentRegistrySyncConfig\x12 \n" +
+	"\bdisabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\bdisabled\"E\n" +
 	"\x0eEncryptionType\x12\x1f\n" +
 	"\x1bENCRYPTION_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04GMEK\x10\x01\x12\b\n" +
@@ -7229,11 +7951,28 @@ const file_google_cloud_apihub_v1_common_fields_proto_rawDesc = "" +
 	"\x16GOOGLE_SERVICE_ACCOUNT\x10\x02\x12\x11\n" +
 	"\rUSER_PASSWORD\x10\x03\x12\v\n" +
 	"\aAPI_KEY\x10\x04\x12\x1d\n" +
-	"\x19OAUTH2_CLIENT_CREDENTIALS\x10\x05*T\n" +
+	"\x19OAUTH2_CLIENT_CREDENTIALS\x10\x05*L\n" +
+	"\n" +
+	"DataSource\x12\x1b\n" +
+	"\x17DATA_SOURCE_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fPLUGIN_INSTANCE\x10\x01\x12\f\n" +
+	"\bALL_DATA\x10\x02*\\\n" +
+	"\n" +
+	"AddonState\x12\x1b\n" +
+	"\x17ADDON_STATE_UNSPECIFIED\x10\x00\x12\n" +
+	"\n" +
+	"\x06ACTIVE\x10\x01\x12\f\n" +
+	"\bUPDATING\x10\x02\x12\t\n" +
+	"\x05ERROR\x10\x03\x12\f\n" +
+	"\bINACTIVE\x10\x04*T\n" +
 	"\x0ePluginCategory\x12\x1f\n" +
 	"\x1bPLUGIN_CATEGORY_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vAPI_GATEWAY\x10\x01\x12\x10\n" +
-	"\fAPI_PRODUCER\x10\x02B\xf7\x02\xeaAe\n" +
+	"\fAPI_PRODUCER\x10\x02*i\n" +
+	"\x0fSpecContentType\x12!\n" +
+	"\x1dSPEC_CONTENT_TYPE_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14BOOSTED_SPEC_CONTENT\x10\x01\x12\x19\n" +
+	"\x15GATEWAY_OPEN_API_SPEC\x10\x02B\xf7\x02\xeaAe\n" +
 	"#aiplatform.googleapis.com/Extension\x12>projects/{project}/locations/{location}/extensions/{extension}\xeaAY\n" +
 	"!iam.googleapis.com/ServiceAccount\x124projects/{project}/serviceAccounts/{service_account}\n" +
 	"\x1acom.google.cloud.apihub.v1B\x11CommonFieldsProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
@@ -7250,269 +7989,294 @@ func file_google_cloud_apihub_v1_common_fields_proto_rawDescGZIP() []byte {
 	return file_google_cloud_apihub_v1_common_fields_proto_rawDescData
 }
 
-var file_google_cloud_apihub_v1_common_fields_proto_enumTypes = make([]protoimpl.EnumInfo, 24)
-var file_google_cloud_apihub_v1_common_fields_proto_msgTypes = make([]protoimpl.MessageInfo, 68)
+var file_google_cloud_apihub_v1_common_fields_proto_enumTypes = make([]protoimpl.EnumInfo, 27)
+var file_google_cloud_apihub_v1_common_fields_proto_msgTypes = make([]protoimpl.MessageInfo, 75)
 var file_google_cloud_apihub_v1_common_fields_proto_goTypes = []any{
 	(LintState)(0),                                   // 0: google.cloud.apihub.v1.LintState
 	(Linter)(0),                                      // 1: google.cloud.apihub.v1.Linter
 	(Severity)(0),                                    // 2: google.cloud.apihub.v1.Severity
 	(AuthType)(0),                                    // 3: google.cloud.apihub.v1.AuthType
-	(PluginCategory)(0),                              // 4: google.cloud.apihub.v1.PluginCategory
-	(Spec_ParsingMode)(0),                            // 5: google.cloud.apihub.v1.Spec.ParsingMode
-	(Definition_Type)(0),                             // 6: google.cloud.apihub.v1.Definition.Type
-	(Attribute_DefinitionType)(0),                    // 7: google.cloud.apihub.v1.Attribute.DefinitionType
-	(Attribute_Scope)(0),                             // 8: google.cloud.apihub.v1.Attribute.Scope
-	(Attribute_DataType)(0),                          // 9: google.cloud.apihub.v1.Attribute.DataType
-	(OpenApiSpecDetails_Format)(0),                   // 10: google.cloud.apihub.v1.OpenApiSpecDetails.Format
-	(HttpOperation_Method)(0),                        // 11: google.cloud.apihub.v1.HttpOperation.Method
-	(Dependency_State)(0),                            // 12: google.cloud.apihub.v1.Dependency.State
-	(Dependency_DiscoveryMode)(0),                    // 13: google.cloud.apihub.v1.Dependency.DiscoveryMode
-	(DependencyErrorDetail_Error)(0),                 // 14: google.cloud.apihub.v1.DependencyErrorDetail.Error
-	(ApiHubInstance_State)(0),                        // 15: google.cloud.apihub.v1.ApiHubInstance.State
-	(ApiHubInstance_Config_EncryptionType)(0),        // 16: google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType
-	(ConfigVariableTemplate_ValueType)(0),            // 17: google.cloud.apihub.v1.ConfigVariableTemplate.ValueType
-	(AuthConfig_ApiKeyConfig_HttpElementLocation)(0), // 18: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation
-	(SourceMetadata_SourceType)(0),                   // 19: google.cloud.apihub.v1.SourceMetadata.SourceType
-	(DiscoveredApiObservation_Style)(0),              // 20: google.cloud.apihub.v1.DiscoveredApiObservation.Style
-	(DiscoveredApiObservation_SourceType)(0),         // 21: google.cloud.apihub.v1.DiscoveredApiObservation.SourceType
-	(DiscoveredApiOperation_Classification)(0),       // 22: google.cloud.apihub.v1.DiscoveredApiOperation.Classification
-	(HttpOperationDetails_DataType)(0),               // 23: google.cloud.apihub.v1.HttpOperationDetails.DataType
-	(*Api)(nil),                                      // 24: google.cloud.apihub.v1.Api
-	(*Version)(nil),                                  // 25: google.cloud.apihub.v1.Version
-	(*Spec)(nil),                                     // 26: google.cloud.apihub.v1.Spec
-	(*Deployment)(nil),                               // 27: google.cloud.apihub.v1.Deployment
-	(*ApiOperation)(nil),                             // 28: google.cloud.apihub.v1.ApiOperation
-	(*Definition)(nil),                               // 29: google.cloud.apihub.v1.Definition
-	(*Attribute)(nil),                                // 30: google.cloud.apihub.v1.Attribute
-	(*SpecContents)(nil),                             // 31: google.cloud.apihub.v1.SpecContents
-	(*SpecDetails)(nil),                              // 32: google.cloud.apihub.v1.SpecDetails
-	(*OpenApiSpecDetails)(nil),                       // 33: google.cloud.apihub.v1.OpenApiSpecDetails
-	(*OperationDetails)(nil),                         // 34: google.cloud.apihub.v1.OperationDetails
-	(*HttpOperation)(nil),                            // 35: google.cloud.apihub.v1.HttpOperation
-	(*Path)(nil),                                     // 36: google.cloud.apihub.v1.Path
-	(*Schema)(nil),                                   // 37: google.cloud.apihub.v1.Schema
-	(*Owner)(nil),                                    // 38: google.cloud.apihub.v1.Owner
-	(*Documentation)(nil),                            // 39: google.cloud.apihub.v1.Documentation
-	(*AttributeValues)(nil),                          // 40: google.cloud.apihub.v1.AttributeValues
-	(*Dependency)(nil),                               // 41: google.cloud.apihub.v1.Dependency
-	(*DependencyEntityReference)(nil),                // 42: google.cloud.apihub.v1.DependencyEntityReference
-	(*DependencyErrorDetail)(nil),                    // 43: google.cloud.apihub.v1.DependencyErrorDetail
-	(*LintResponse)(nil),                             // 44: google.cloud.apihub.v1.LintResponse
-	(*Issue)(nil),                                    // 45: google.cloud.apihub.v1.Issue
-	(*Range)(nil),                                    // 46: google.cloud.apihub.v1.Range
-	(*Point)(nil),                                    // 47: google.cloud.apihub.v1.Point
-	(*OperationMetadata)(nil),                        // 48: google.cloud.apihub.v1.OperationMetadata
-	(*ApiHubInstance)(nil),                           // 49: google.cloud.apihub.v1.ApiHubInstance
-	(*ExternalApi)(nil),                              // 50: google.cloud.apihub.v1.ExternalApi
-	(*ConfigValueOption)(nil),                        // 51: google.cloud.apihub.v1.ConfigValueOption
-	(*Secret)(nil),                                   // 52: google.cloud.apihub.v1.Secret
-	(*ConfigVariableTemplate)(nil),                   // 53: google.cloud.apihub.v1.ConfigVariableTemplate
-	(*ConfigVariable)(nil),                           // 54: google.cloud.apihub.v1.ConfigVariable
-	(*GoogleServiceAccountConfig)(nil),               // 55: google.cloud.apihub.v1.GoogleServiceAccountConfig
-	(*AuthConfig)(nil),                               // 56: google.cloud.apihub.v1.AuthConfig
-	(*SourceMetadata)(nil),                           // 57: google.cloud.apihub.v1.SourceMetadata
-	(*DiscoveredApiObservation)(nil),                 // 58: google.cloud.apihub.v1.DiscoveredApiObservation
-	(*DiscoveredApiOperation)(nil),                   // 59: google.cloud.apihub.v1.DiscoveredApiOperation
-	(*HttpOperationDetails)(nil),                     // 60: google.cloud.apihub.v1.HttpOperationDetails
-	nil,                                              // 61: google.cloud.apihub.v1.Api.AttributesEntry
-	nil,                                              // 62: google.cloud.apihub.v1.Version.AttributesEntry
-	nil,                                              // 63: google.cloud.apihub.v1.Spec.AttributesEntry
-	nil,                                              // 64: google.cloud.apihub.v1.Deployment.AttributesEntry
-	nil,                                              // 65: google.cloud.apihub.v1.ApiOperation.AttributesEntry
-	nil,                                              // 66: google.cloud.apihub.v1.Definition.AttributesEntry
-	(*Attribute_AllowedValue)(nil),                   // 67: google.cloud.apihub.v1.Attribute.AllowedValue
-	(*AttributeValues_EnumAttributeValues)(nil),      // 68: google.cloud.apihub.v1.AttributeValues.EnumAttributeValues
-	(*AttributeValues_StringAttributeValues)(nil),    // 69: google.cloud.apihub.v1.AttributeValues.StringAttributeValues
-	nil,                                      // 70: google.cloud.apihub.v1.Dependency.AttributesEntry
-	(*LintResponse_SummaryEntry)(nil),        // 71: google.cloud.apihub.v1.LintResponse.SummaryEntry
-	(*ApiHubInstance_Config)(nil),            // 72: google.cloud.apihub.v1.ApiHubInstance.Config
-	nil,                                      // 73: google.cloud.apihub.v1.ApiHubInstance.LabelsEntry
-	nil,                                      // 74: google.cloud.apihub.v1.ExternalApi.AttributesEntry
-	(*ConfigVariable_MultiSelectValues)(nil), // 75: google.cloud.apihub.v1.ConfigVariable.MultiSelectValues
-	(*ConfigVariable_MultiStringValues)(nil), // 76: google.cloud.apihub.v1.ConfigVariable.MultiStringValues
-	(*ConfigVariable_MultiIntValues)(nil),    // 77: google.cloud.apihub.v1.ConfigVariable.MultiIntValues
-	(*AuthConfig_UserPasswordConfig)(nil),    // 78: google.cloud.apihub.v1.AuthConfig.UserPasswordConfig
-	(*AuthConfig_Oauth2ClientCredentialsConfig)(nil),  // 79: google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig
-	(*AuthConfig_ApiKeyConfig)(nil),                   // 80: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig
-	(*SourceMetadata_PluginInstanceActionSource)(nil), // 81: google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource
-	(*DiscoveredApiOperation_MatchResult)(nil),        // 82: google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult
-	(*HttpOperationDetails_PathParam)(nil),            // 83: google.cloud.apihub.v1.HttpOperationDetails.PathParam
-	(*HttpOperationDetails_QueryParam)(nil),           // 84: google.cloud.apihub.v1.HttpOperationDetails.QueryParam
-	(*HttpOperationDetails_Header)(nil),               // 85: google.cloud.apihub.v1.HttpOperationDetails.Header
-	(*HttpOperationDetails_HttpRequest)(nil),          // 86: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest
-	(*HttpOperationDetails_HttpResponse)(nil),         // 87: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse
-	nil,                           // 88: google.cloud.apihub.v1.HttpOperationDetails.QueryParamsEntry
-	nil,                           // 89: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.HeadersEntry
-	nil,                           // 90: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.HeadersEntry
-	nil,                           // 91: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.ResponseCodesEntry
-	(*timestamppb.Timestamp)(nil), // 92: google.protobuf.Timestamp
+	(DataSource)(0),                                  // 4: google.cloud.apihub.v1.DataSource
+	(AddonState)(0),                                  // 5: google.cloud.apihub.v1.AddonState
+	(PluginCategory)(0),                              // 6: google.cloud.apihub.v1.PluginCategory
+	(SpecContentType)(0),                             // 7: google.cloud.apihub.v1.SpecContentType
+	(Spec_ParsingMode)(0),                            // 8: google.cloud.apihub.v1.Spec.ParsingMode
+	(Definition_Type)(0),                             // 9: google.cloud.apihub.v1.Definition.Type
+	(Attribute_DefinitionType)(0),                    // 10: google.cloud.apihub.v1.Attribute.DefinitionType
+	(Attribute_Scope)(0),                             // 11: google.cloud.apihub.v1.Attribute.Scope
+	(Attribute_DataType)(0),                          // 12: google.cloud.apihub.v1.Attribute.DataType
+	(OpenApiSpecDetails_Format)(0),                   // 13: google.cloud.apihub.v1.OpenApiSpecDetails.Format
+	(HttpOperation_Method)(0),                        // 14: google.cloud.apihub.v1.HttpOperation.Method
+	(Dependency_State)(0),                            // 15: google.cloud.apihub.v1.Dependency.State
+	(Dependency_DiscoveryMode)(0),                    // 16: google.cloud.apihub.v1.Dependency.DiscoveryMode
+	(DependencyErrorDetail_Error)(0),                 // 17: google.cloud.apihub.v1.DependencyErrorDetail.Error
+	(ApiHubInstance_State)(0),                        // 18: google.cloud.apihub.v1.ApiHubInstance.State
+	(ApiHubInstance_Config_EncryptionType)(0),        // 19: google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType
+	(ConfigVariableTemplate_ValueType)(0),            // 20: google.cloud.apihub.v1.ConfigVariableTemplate.ValueType
+	(AuthConfig_ApiKeyConfig_HttpElementLocation)(0), // 21: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation
+	(SourceMetadata_SourceType)(0),                   // 22: google.cloud.apihub.v1.SourceMetadata.SourceType
+	(DiscoveredApiObservation_Style)(0),              // 23: google.cloud.apihub.v1.DiscoveredApiObservation.Style
+	(DiscoveredApiObservation_SourceType)(0),         // 24: google.cloud.apihub.v1.DiscoveredApiObservation.SourceType
+	(DiscoveredApiOperation_Classification)(0),       // 25: google.cloud.apihub.v1.DiscoveredApiOperation.Classification
+	(HttpOperationDetails_DataType)(0),               // 26: google.cloud.apihub.v1.HttpOperationDetails.DataType
+	(*Api)(nil),                                      // 27: google.cloud.apihub.v1.Api
+	(*Version)(nil),                                  // 28: google.cloud.apihub.v1.Version
+	(*Spec)(nil),                                     // 29: google.cloud.apihub.v1.Spec
+	(*AdditionalSpecContent)(nil),                    // 30: google.cloud.apihub.v1.AdditionalSpecContent
+	(*Deployment)(nil),                               // 31: google.cloud.apihub.v1.Deployment
+	(*ApiOperation)(nil),                             // 32: google.cloud.apihub.v1.ApiOperation
+	(*Definition)(nil),                               // 33: google.cloud.apihub.v1.Definition
+	(*Attribute)(nil),                                // 34: google.cloud.apihub.v1.Attribute
+	(*SpecContents)(nil),                             // 35: google.cloud.apihub.v1.SpecContents
+	(*SpecDetails)(nil),                              // 36: google.cloud.apihub.v1.SpecDetails
+	(*OpenApiSpecDetails)(nil),                       // 37: google.cloud.apihub.v1.OpenApiSpecDetails
+	(*OperationDetails)(nil),                         // 38: google.cloud.apihub.v1.OperationDetails
+	(*OperationSchema)(nil),                          // 39: google.cloud.apihub.v1.OperationSchema
+	(*McpTool)(nil),                                  // 40: google.cloud.apihub.v1.McpTool
+	(*ToolAnnotations)(nil),                          // 41: google.cloud.apihub.v1.ToolAnnotations
+	(*HttpOperation)(nil),                            // 42: google.cloud.apihub.v1.HttpOperation
+	(*Path)(nil),                                     // 43: google.cloud.apihub.v1.Path
+	(*Schema)(nil),                                   // 44: google.cloud.apihub.v1.Schema
+	(*Owner)(nil),                                    // 45: google.cloud.apihub.v1.Owner
+	(*Documentation)(nil),                            // 46: google.cloud.apihub.v1.Documentation
+	(*AttributeValues)(nil),                          // 47: google.cloud.apihub.v1.AttributeValues
+	(*Dependency)(nil),                               // 48: google.cloud.apihub.v1.Dependency
+	(*DependencyEntityReference)(nil),                // 49: google.cloud.apihub.v1.DependencyEntityReference
+	(*DependencyErrorDetail)(nil),                    // 50: google.cloud.apihub.v1.DependencyErrorDetail
+	(*LintResponse)(nil),                             // 51: google.cloud.apihub.v1.LintResponse
+	(*Issue)(nil),                                    // 52: google.cloud.apihub.v1.Issue
+	(*Range)(nil),                                    // 53: google.cloud.apihub.v1.Range
+	(*Point)(nil),                                    // 54: google.cloud.apihub.v1.Point
+	(*OperationMetadata)(nil),                        // 55: google.cloud.apihub.v1.OperationMetadata
+	(*ApiHubInstance)(nil),                           // 56: google.cloud.apihub.v1.ApiHubInstance
+	(*ExternalApi)(nil),                              // 57: google.cloud.apihub.v1.ExternalApi
+	(*ConfigValueOption)(nil),                        // 58: google.cloud.apihub.v1.ConfigValueOption
+	(*Secret)(nil),                                   // 59: google.cloud.apihub.v1.Secret
+	(*ConfigVariableTemplate)(nil),                   // 60: google.cloud.apihub.v1.ConfigVariableTemplate
+	(*ConfigVariable)(nil),                           // 61: google.cloud.apihub.v1.ConfigVariable
+	(*GoogleServiceAccountConfig)(nil),               // 62: google.cloud.apihub.v1.GoogleServiceAccountConfig
+	(*AuthConfig)(nil),                               // 63: google.cloud.apihub.v1.AuthConfig
+	(*SourceMetadata)(nil),                           // 64: google.cloud.apihub.v1.SourceMetadata
+	(*DiscoveredApiObservation)(nil),                 // 65: google.cloud.apihub.v1.DiscoveredApiObservation
+	(*DiscoveredApiOperation)(nil),                   // 66: google.cloud.apihub.v1.DiscoveredApiOperation
+	(*HttpOperationDetails)(nil),                     // 67: google.cloud.apihub.v1.HttpOperationDetails
+	nil,                                              // 68: google.cloud.apihub.v1.Api.AttributesEntry
+	nil,                                              // 69: google.cloud.apihub.v1.Version.AttributesEntry
+	nil,                                              // 70: google.cloud.apihub.v1.Spec.AttributesEntry
+	nil,                                              // 71: google.cloud.apihub.v1.AdditionalSpecContent.LabelsEntry
+	nil,                                              // 72: google.cloud.apihub.v1.Deployment.AttributesEntry
+	nil,                                              // 73: google.cloud.apihub.v1.ApiOperation.AttributesEntry
+	nil,                                              // 74: google.cloud.apihub.v1.Definition.AttributesEntry
+	(*Attribute_AllowedValue)(nil),                   // 75: google.cloud.apihub.v1.Attribute.AllowedValue
+	nil,                                              // 76: google.cloud.apihub.v1.ToolAnnotations.AdditionalHintsEntry
+	(*AttributeValues_EnumAttributeValues)(nil),      // 77: google.cloud.apihub.v1.AttributeValues.EnumAttributeValues
+	(*AttributeValues_StringAttributeValues)(nil), // 78: google.cloud.apihub.v1.AttributeValues.StringAttributeValues
+	nil,                               // 79: google.cloud.apihub.v1.Dependency.AttributesEntry
+	(*LintResponse_SummaryEntry)(nil), // 80: google.cloud.apihub.v1.LintResponse.SummaryEntry
+	(*ApiHubInstance_Config)(nil),     // 81: google.cloud.apihub.v1.ApiHubInstance.Config
+	nil,                               // 82: google.cloud.apihub.v1.ApiHubInstance.LabelsEntry
+	(*ApiHubInstance_Config_AgentRegistrySyncConfig)(nil), // 83: google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig
+	nil,                                               // 84: google.cloud.apihub.v1.ExternalApi.AttributesEntry
+	(*ConfigVariable_MultiSelectValues)(nil),          // 85: google.cloud.apihub.v1.ConfigVariable.MultiSelectValues
+	(*ConfigVariable_MultiStringValues)(nil),          // 86: google.cloud.apihub.v1.ConfigVariable.MultiStringValues
+	(*ConfigVariable_MultiIntValues)(nil),             // 87: google.cloud.apihub.v1.ConfigVariable.MultiIntValues
+	(*AuthConfig_UserPasswordConfig)(nil),             // 88: google.cloud.apihub.v1.AuthConfig.UserPasswordConfig
+	(*AuthConfig_Oauth2ClientCredentialsConfig)(nil),  // 89: google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig
+	(*AuthConfig_ApiKeyConfig)(nil),                   // 90: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig
+	(*SourceMetadata_PluginInstanceActionSource)(nil), // 91: google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource
+	(*DiscoveredApiOperation_MatchResult)(nil),        // 92: google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult
+	(*HttpOperationDetails_PathParam)(nil),            // 93: google.cloud.apihub.v1.HttpOperationDetails.PathParam
+	(*HttpOperationDetails_QueryParam)(nil),           // 94: google.cloud.apihub.v1.HttpOperationDetails.QueryParam
+	(*HttpOperationDetails_Header)(nil),               // 95: google.cloud.apihub.v1.HttpOperationDetails.Header
+	(*HttpOperationDetails_HttpRequest)(nil),          // 96: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest
+	(*HttpOperationDetails_HttpResponse)(nil),         // 97: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse
+	nil,                           // 98: google.cloud.apihub.v1.HttpOperationDetails.QueryParamsEntry
+	nil,                           // 99: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.HeadersEntry
+	nil,                           // 100: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.HeadersEntry
+	nil,                           // 101: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.ResponseCodesEntry
+	(*timestamppb.Timestamp)(nil), // 102: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),       // 103: google.protobuf.Struct
 }
 var file_google_cloud_apihub_v1_common_fields_proto_depIdxs = []int32{
-	39,  // 0: google.cloud.apihub.v1.Api.documentation:type_name -> google.cloud.apihub.v1.Documentation
-	38,  // 1: google.cloud.apihub.v1.Api.owner:type_name -> google.cloud.apihub.v1.Owner
-	92,  // 2: google.cloud.apihub.v1.Api.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 3: google.cloud.apihub.v1.Api.update_time:type_name -> google.protobuf.Timestamp
-	40,  // 4: google.cloud.apihub.v1.Api.target_user:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 5: google.cloud.apihub.v1.Api.team:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 6: google.cloud.apihub.v1.Api.business_unit:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 7: google.cloud.apihub.v1.Api.maturity_level:type_name -> google.cloud.apihub.v1.AttributeValues
-	61,  // 8: google.cloud.apihub.v1.Api.attributes:type_name -> google.cloud.apihub.v1.Api.AttributesEntry
-	40,  // 9: google.cloud.apihub.v1.Api.api_style:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 10: google.cloud.apihub.v1.Api.api_requirements:type_name -> google.cloud.apihub.v1.AttributeValues
-	57,  // 11: google.cloud.apihub.v1.Api.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
-	40,  // 12: google.cloud.apihub.v1.Api.api_functional_requirements:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 13: google.cloud.apihub.v1.Api.api_technical_requirements:type_name -> google.cloud.apihub.v1.AttributeValues
-	39,  // 14: google.cloud.apihub.v1.Version.documentation:type_name -> google.cloud.apihub.v1.Documentation
-	92,  // 15: google.cloud.apihub.v1.Version.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 16: google.cloud.apihub.v1.Version.update_time:type_name -> google.protobuf.Timestamp
-	40,  // 17: google.cloud.apihub.v1.Version.lifecycle:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 18: google.cloud.apihub.v1.Version.compliance:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 19: google.cloud.apihub.v1.Version.accreditation:type_name -> google.cloud.apihub.v1.AttributeValues
-	62,  // 20: google.cloud.apihub.v1.Version.attributes:type_name -> google.cloud.apihub.v1.Version.AttributesEntry
-	57,  // 21: google.cloud.apihub.v1.Version.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
-	40,  // 22: google.cloud.apihub.v1.Spec.spec_type:type_name -> google.cloud.apihub.v1.AttributeValues
-	31,  // 23: google.cloud.apihub.v1.Spec.contents:type_name -> google.cloud.apihub.v1.SpecContents
-	32,  // 24: google.cloud.apihub.v1.Spec.details:type_name -> google.cloud.apihub.v1.SpecDetails
-	92,  // 25: google.cloud.apihub.v1.Spec.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 26: google.cloud.apihub.v1.Spec.update_time:type_name -> google.protobuf.Timestamp
-	44,  // 27: google.cloud.apihub.v1.Spec.lint_response:type_name -> google.cloud.apihub.v1.LintResponse
-	63,  // 28: google.cloud.apihub.v1.Spec.attributes:type_name -> google.cloud.apihub.v1.Spec.AttributesEntry
-	39,  // 29: google.cloud.apihub.v1.Spec.documentation:type_name -> google.cloud.apihub.v1.Documentation
-	5,   // 30: google.cloud.apihub.v1.Spec.parsing_mode:type_name -> google.cloud.apihub.v1.Spec.ParsingMode
-	57,  // 31: google.cloud.apihub.v1.Spec.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
-	39,  // 32: google.cloud.apihub.v1.Deployment.documentation:type_name -> google.cloud.apihub.v1.Documentation
-	40,  // 33: google.cloud.apihub.v1.Deployment.deployment_type:type_name -> google.cloud.apihub.v1.AttributeValues
-	92,  // 34: google.cloud.apihub.v1.Deployment.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 35: google.cloud.apihub.v1.Deployment.update_time:type_name -> google.protobuf.Timestamp
-	40,  // 36: google.cloud.apihub.v1.Deployment.slo:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 37: google.cloud.apihub.v1.Deployment.environment:type_name -> google.cloud.apihub.v1.AttributeValues
-	64,  // 38: google.cloud.apihub.v1.Deployment.attributes:type_name -> google.cloud.apihub.v1.Deployment.AttributesEntry
-	57,  // 39: google.cloud.apihub.v1.Deployment.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
-	40,  // 40: google.cloud.apihub.v1.Deployment.management_url:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 41: google.cloud.apihub.v1.Deployment.source_uri:type_name -> google.cloud.apihub.v1.AttributeValues
-	34,  // 42: google.cloud.apihub.v1.ApiOperation.details:type_name -> google.cloud.apihub.v1.OperationDetails
-	92,  // 43: google.cloud.apihub.v1.ApiOperation.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 44: google.cloud.apihub.v1.ApiOperation.update_time:type_name -> google.protobuf.Timestamp
-	65,  // 45: google.cloud.apihub.v1.ApiOperation.attributes:type_name -> google.cloud.apihub.v1.ApiOperation.AttributesEntry
-	57,  // 46: google.cloud.apihub.v1.ApiOperation.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
-	37,  // 47: google.cloud.apihub.v1.Definition.schema:type_name -> google.cloud.apihub.v1.Schema
-	6,   // 48: google.cloud.apihub.v1.Definition.type:type_name -> google.cloud.apihub.v1.Definition.Type
-	92,  // 49: google.cloud.apihub.v1.Definition.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 50: google.cloud.apihub.v1.Definition.update_time:type_name -> google.protobuf.Timestamp
-	66,  // 51: google.cloud.apihub.v1.Definition.attributes:type_name -> google.cloud.apihub.v1.Definition.AttributesEntry
-	7,   // 52: google.cloud.apihub.v1.Attribute.definition_type:type_name -> google.cloud.apihub.v1.Attribute.DefinitionType
-	8,   // 53: google.cloud.apihub.v1.Attribute.scope:type_name -> google.cloud.apihub.v1.Attribute.Scope
-	9,   // 54: google.cloud.apihub.v1.Attribute.data_type:type_name -> google.cloud.apihub.v1.Attribute.DataType
-	67,  // 55: google.cloud.apihub.v1.Attribute.allowed_values:type_name -> google.cloud.apihub.v1.Attribute.AllowedValue
-	92,  // 56: google.cloud.apihub.v1.Attribute.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 57: google.cloud.apihub.v1.Attribute.update_time:type_name -> google.protobuf.Timestamp
-	33,  // 58: google.cloud.apihub.v1.SpecDetails.open_api_spec_details:type_name -> google.cloud.apihub.v1.OpenApiSpecDetails
-	10,  // 59: google.cloud.apihub.v1.OpenApiSpecDetails.format:type_name -> google.cloud.apihub.v1.OpenApiSpecDetails.Format
-	38,  // 60: google.cloud.apihub.v1.OpenApiSpecDetails.owner:type_name -> google.cloud.apihub.v1.Owner
-	35,  // 61: google.cloud.apihub.v1.OperationDetails.http_operation:type_name -> google.cloud.apihub.v1.HttpOperation
-	39,  // 62: google.cloud.apihub.v1.OperationDetails.documentation:type_name -> google.cloud.apihub.v1.Documentation
-	36,  // 63: google.cloud.apihub.v1.HttpOperation.path:type_name -> google.cloud.apihub.v1.Path
-	11,  // 64: google.cloud.apihub.v1.HttpOperation.method:type_name -> google.cloud.apihub.v1.HttpOperation.Method
-	68,  // 65: google.cloud.apihub.v1.AttributeValues.enum_values:type_name -> google.cloud.apihub.v1.AttributeValues.EnumAttributeValues
-	69,  // 66: google.cloud.apihub.v1.AttributeValues.string_values:type_name -> google.cloud.apihub.v1.AttributeValues.StringAttributeValues
-	69,  // 67: google.cloud.apihub.v1.AttributeValues.json_values:type_name -> google.cloud.apihub.v1.AttributeValues.StringAttributeValues
-	69,  // 68: google.cloud.apihub.v1.AttributeValues.uri_values:type_name -> google.cloud.apihub.v1.AttributeValues.StringAttributeValues
-	42,  // 69: google.cloud.apihub.v1.Dependency.consumer:type_name -> google.cloud.apihub.v1.DependencyEntityReference
-	42,  // 70: google.cloud.apihub.v1.Dependency.supplier:type_name -> google.cloud.apihub.v1.DependencyEntityReference
-	12,  // 71: google.cloud.apihub.v1.Dependency.state:type_name -> google.cloud.apihub.v1.Dependency.State
-	13,  // 72: google.cloud.apihub.v1.Dependency.discovery_mode:type_name -> google.cloud.apihub.v1.Dependency.DiscoveryMode
-	43,  // 73: google.cloud.apihub.v1.Dependency.error_detail:type_name -> google.cloud.apihub.v1.DependencyErrorDetail
-	92,  // 74: google.cloud.apihub.v1.Dependency.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 75: google.cloud.apihub.v1.Dependency.update_time:type_name -> google.protobuf.Timestamp
-	70,  // 76: google.cloud.apihub.v1.Dependency.attributes:type_name -> google.cloud.apihub.v1.Dependency.AttributesEntry
-	14,  // 77: google.cloud.apihub.v1.DependencyErrorDetail.error:type_name -> google.cloud.apihub.v1.DependencyErrorDetail.Error
-	92,  // 78: google.cloud.apihub.v1.DependencyErrorDetail.error_time:type_name -> google.protobuf.Timestamp
-	45,  // 79: google.cloud.apihub.v1.LintResponse.issues:type_name -> google.cloud.apihub.v1.Issue
-	71,  // 80: google.cloud.apihub.v1.LintResponse.summary:type_name -> google.cloud.apihub.v1.LintResponse.SummaryEntry
-	0,   // 81: google.cloud.apihub.v1.LintResponse.state:type_name -> google.cloud.apihub.v1.LintState
-	1,   // 82: google.cloud.apihub.v1.LintResponse.linter:type_name -> google.cloud.apihub.v1.Linter
-	92,  // 83: google.cloud.apihub.v1.LintResponse.create_time:type_name -> google.protobuf.Timestamp
-	2,   // 84: google.cloud.apihub.v1.Issue.severity:type_name -> google.cloud.apihub.v1.Severity
-	46,  // 85: google.cloud.apihub.v1.Issue.range:type_name -> google.cloud.apihub.v1.Range
-	47,  // 86: google.cloud.apihub.v1.Range.start:type_name -> google.cloud.apihub.v1.Point
-	47,  // 87: google.cloud.apihub.v1.Range.end:type_name -> google.cloud.apihub.v1.Point
-	92,  // 88: google.cloud.apihub.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 89: google.cloud.apihub.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
-	92,  // 90: google.cloud.apihub.v1.ApiHubInstance.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 91: google.cloud.apihub.v1.ApiHubInstance.update_time:type_name -> google.protobuf.Timestamp
-	15,  // 92: google.cloud.apihub.v1.ApiHubInstance.state:type_name -> google.cloud.apihub.v1.ApiHubInstance.State
-	72,  // 93: google.cloud.apihub.v1.ApiHubInstance.config:type_name -> google.cloud.apihub.v1.ApiHubInstance.Config
-	73,  // 94: google.cloud.apihub.v1.ApiHubInstance.labels:type_name -> google.cloud.apihub.v1.ApiHubInstance.LabelsEntry
-	39,  // 95: google.cloud.apihub.v1.ExternalApi.documentation:type_name -> google.cloud.apihub.v1.Documentation
-	74,  // 96: google.cloud.apihub.v1.ExternalApi.attributes:type_name -> google.cloud.apihub.v1.ExternalApi.AttributesEntry
-	92,  // 97: google.cloud.apihub.v1.ExternalApi.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 98: google.cloud.apihub.v1.ExternalApi.update_time:type_name -> google.protobuf.Timestamp
-	17,  // 99: google.cloud.apihub.v1.ConfigVariableTemplate.value_type:type_name -> google.cloud.apihub.v1.ConfigVariableTemplate.ValueType
-	51,  // 100: google.cloud.apihub.v1.ConfigVariableTemplate.enum_options:type_name -> google.cloud.apihub.v1.ConfigValueOption
-	51,  // 101: google.cloud.apihub.v1.ConfigVariableTemplate.multi_select_options:type_name -> google.cloud.apihub.v1.ConfigValueOption
-	52,  // 102: google.cloud.apihub.v1.ConfigVariable.secret_value:type_name -> google.cloud.apihub.v1.Secret
-	51,  // 103: google.cloud.apihub.v1.ConfigVariable.enum_value:type_name -> google.cloud.apihub.v1.ConfigValueOption
-	75,  // 104: google.cloud.apihub.v1.ConfigVariable.multi_select_values:type_name -> google.cloud.apihub.v1.ConfigVariable.MultiSelectValues
-	76,  // 105: google.cloud.apihub.v1.ConfigVariable.multi_string_values:type_name -> google.cloud.apihub.v1.ConfigVariable.MultiStringValues
-	77,  // 106: google.cloud.apihub.v1.ConfigVariable.multi_int_values:type_name -> google.cloud.apihub.v1.ConfigVariable.MultiIntValues
-	55,  // 107: google.cloud.apihub.v1.AuthConfig.google_service_account_config:type_name -> google.cloud.apihub.v1.GoogleServiceAccountConfig
-	78,  // 108: google.cloud.apihub.v1.AuthConfig.user_password_config:type_name -> google.cloud.apihub.v1.AuthConfig.UserPasswordConfig
-	80,  // 109: google.cloud.apihub.v1.AuthConfig.api_key_config:type_name -> google.cloud.apihub.v1.AuthConfig.ApiKeyConfig
-	79,  // 110: google.cloud.apihub.v1.AuthConfig.oauth2_client_credentials_config:type_name -> google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig
-	3,   // 111: google.cloud.apihub.v1.AuthConfig.auth_type:type_name -> google.cloud.apihub.v1.AuthType
-	81,  // 112: google.cloud.apihub.v1.SourceMetadata.plugin_instance_action_source:type_name -> google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource
-	19,  // 113: google.cloud.apihub.v1.SourceMetadata.source_type:type_name -> google.cloud.apihub.v1.SourceMetadata.SourceType
-	92,  // 114: google.cloud.apihub.v1.SourceMetadata.original_resource_create_time:type_name -> google.protobuf.Timestamp
-	92,  // 115: google.cloud.apihub.v1.SourceMetadata.original_resource_update_time:type_name -> google.protobuf.Timestamp
-	20,  // 116: google.cloud.apihub.v1.DiscoveredApiObservation.style:type_name -> google.cloud.apihub.v1.DiscoveredApiObservation.Style
-	92,  // 117: google.cloud.apihub.v1.DiscoveredApiObservation.last_event_detected_time:type_name -> google.protobuf.Timestamp
-	21,  // 118: google.cloud.apihub.v1.DiscoveredApiObservation.source_types:type_name -> google.cloud.apihub.v1.DiscoveredApiObservation.SourceType
-	92,  // 119: google.cloud.apihub.v1.DiscoveredApiObservation.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 120: google.cloud.apihub.v1.DiscoveredApiObservation.update_time:type_name -> google.protobuf.Timestamp
-	57,  // 121: google.cloud.apihub.v1.DiscoveredApiObservation.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
-	60,  // 122: google.cloud.apihub.v1.DiscoveredApiOperation.http_operation:type_name -> google.cloud.apihub.v1.HttpOperationDetails
-	92,  // 123: google.cloud.apihub.v1.DiscoveredApiOperation.first_seen_time:type_name -> google.protobuf.Timestamp
-	92,  // 124: google.cloud.apihub.v1.DiscoveredApiOperation.last_seen_time:type_name -> google.protobuf.Timestamp
-	22,  // 125: google.cloud.apihub.v1.DiscoveredApiOperation.classification:type_name -> google.cloud.apihub.v1.DiscoveredApiOperation.Classification
-	82,  // 126: google.cloud.apihub.v1.DiscoveredApiOperation.match_results:type_name -> google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult
-	57,  // 127: google.cloud.apihub.v1.DiscoveredApiOperation.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
-	92,  // 128: google.cloud.apihub.v1.DiscoveredApiOperation.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 129: google.cloud.apihub.v1.DiscoveredApiOperation.update_time:type_name -> google.protobuf.Timestamp
-	35,  // 130: google.cloud.apihub.v1.HttpOperationDetails.http_operation:type_name -> google.cloud.apihub.v1.HttpOperation
-	83,  // 131: google.cloud.apihub.v1.HttpOperationDetails.path_params:type_name -> google.cloud.apihub.v1.HttpOperationDetails.PathParam
-	88,  // 132: google.cloud.apihub.v1.HttpOperationDetails.query_params:type_name -> google.cloud.apihub.v1.HttpOperationDetails.QueryParamsEntry
-	86,  // 133: google.cloud.apihub.v1.HttpOperationDetails.request:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpRequest
-	87,  // 134: google.cloud.apihub.v1.HttpOperationDetails.response:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpResponse
-	40,  // 135: google.cloud.apihub.v1.Api.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 136: google.cloud.apihub.v1.Version.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 137: google.cloud.apihub.v1.Spec.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 138: google.cloud.apihub.v1.Deployment.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 139: google.cloud.apihub.v1.ApiOperation.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
-	40,  // 140: google.cloud.apihub.v1.Definition.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
-	67,  // 141: google.cloud.apihub.v1.AttributeValues.EnumAttributeValues.values:type_name -> google.cloud.apihub.v1.Attribute.AllowedValue
-	40,  // 142: google.cloud.apihub.v1.Dependency.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
-	2,   // 143: google.cloud.apihub.v1.LintResponse.SummaryEntry.severity:type_name -> google.cloud.apihub.v1.Severity
-	16,  // 144: google.cloud.apihub.v1.ApiHubInstance.Config.encryption_type:type_name -> google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType
-	40,  // 145: google.cloud.apihub.v1.ExternalApi.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
-	51,  // 146: google.cloud.apihub.v1.ConfigVariable.MultiSelectValues.values:type_name -> google.cloud.apihub.v1.ConfigValueOption
-	52,  // 147: google.cloud.apihub.v1.AuthConfig.UserPasswordConfig.password:type_name -> google.cloud.apihub.v1.Secret
-	52,  // 148: google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig.client_secret:type_name -> google.cloud.apihub.v1.Secret
-	52,  // 149: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.api_key:type_name -> google.cloud.apihub.v1.Secret
-	18,  // 150: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.http_element_location:type_name -> google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation
-	23,  // 151: google.cloud.apihub.v1.HttpOperationDetails.PathParam.data_type:type_name -> google.cloud.apihub.v1.HttpOperationDetails.DataType
-	23,  // 152: google.cloud.apihub.v1.HttpOperationDetails.QueryParam.data_type:type_name -> google.cloud.apihub.v1.HttpOperationDetails.DataType
-	23,  // 153: google.cloud.apihub.v1.HttpOperationDetails.Header.data_type:type_name -> google.cloud.apihub.v1.HttpOperationDetails.DataType
-	89,  // 154: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.headers:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.HeadersEntry
-	90,  // 155: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.headers:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.HeadersEntry
-	91,  // 156: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.response_codes:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.ResponseCodesEntry
-	84,  // 157: google.cloud.apihub.v1.HttpOperationDetails.QueryParamsEntry.value:type_name -> google.cloud.apihub.v1.HttpOperationDetails.QueryParam
-	85,  // 158: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.HeadersEntry.value:type_name -> google.cloud.apihub.v1.HttpOperationDetails.Header
-	85,  // 159: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.HeadersEntry.value:type_name -> google.cloud.apihub.v1.HttpOperationDetails.Header
-	160, // [160:160] is the sub-list for method output_type
-	160, // [160:160] is the sub-list for method input_type
-	160, // [160:160] is the sub-list for extension type_name
-	160, // [160:160] is the sub-list for extension extendee
-	0,   // [0:160] is the sub-list for field type_name
+	46,  // 0: google.cloud.apihub.v1.Api.documentation:type_name -> google.cloud.apihub.v1.Documentation
+	45,  // 1: google.cloud.apihub.v1.Api.owner:type_name -> google.cloud.apihub.v1.Owner
+	102, // 2: google.cloud.apihub.v1.Api.create_time:type_name -> google.protobuf.Timestamp
+	102, // 3: google.cloud.apihub.v1.Api.update_time:type_name -> google.protobuf.Timestamp
+	47,  // 4: google.cloud.apihub.v1.Api.target_user:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 5: google.cloud.apihub.v1.Api.team:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 6: google.cloud.apihub.v1.Api.business_unit:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 7: google.cloud.apihub.v1.Api.maturity_level:type_name -> google.cloud.apihub.v1.AttributeValues
+	68,  // 8: google.cloud.apihub.v1.Api.attributes:type_name -> google.cloud.apihub.v1.Api.AttributesEntry
+	47,  // 9: google.cloud.apihub.v1.Api.api_style:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 10: google.cloud.apihub.v1.Api.api_requirements:type_name -> google.cloud.apihub.v1.AttributeValues
+	64,  // 11: google.cloud.apihub.v1.Api.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
+	47,  // 12: google.cloud.apihub.v1.Api.api_functional_requirements:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 13: google.cloud.apihub.v1.Api.api_technical_requirements:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 14: google.cloud.apihub.v1.Api.service_type:type_name -> google.cloud.apihub.v1.AttributeValues
+	46,  // 15: google.cloud.apihub.v1.Version.documentation:type_name -> google.cloud.apihub.v1.Documentation
+	102, // 16: google.cloud.apihub.v1.Version.create_time:type_name -> google.protobuf.Timestamp
+	102, // 17: google.cloud.apihub.v1.Version.update_time:type_name -> google.protobuf.Timestamp
+	47,  // 18: google.cloud.apihub.v1.Version.lifecycle:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 19: google.cloud.apihub.v1.Version.compliance:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 20: google.cloud.apihub.v1.Version.accreditation:type_name -> google.cloud.apihub.v1.AttributeValues
+	69,  // 21: google.cloud.apihub.v1.Version.attributes:type_name -> google.cloud.apihub.v1.Version.AttributesEntry
+	64,  // 22: google.cloud.apihub.v1.Version.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
+	47,  // 23: google.cloud.apihub.v1.Spec.spec_type:type_name -> google.cloud.apihub.v1.AttributeValues
+	35,  // 24: google.cloud.apihub.v1.Spec.contents:type_name -> google.cloud.apihub.v1.SpecContents
+	36,  // 25: google.cloud.apihub.v1.Spec.details:type_name -> google.cloud.apihub.v1.SpecDetails
+	102, // 26: google.cloud.apihub.v1.Spec.create_time:type_name -> google.protobuf.Timestamp
+	102, // 27: google.cloud.apihub.v1.Spec.update_time:type_name -> google.protobuf.Timestamp
+	51,  // 28: google.cloud.apihub.v1.Spec.lint_response:type_name -> google.cloud.apihub.v1.LintResponse
+	70,  // 29: google.cloud.apihub.v1.Spec.attributes:type_name -> google.cloud.apihub.v1.Spec.AttributesEntry
+	46,  // 30: google.cloud.apihub.v1.Spec.documentation:type_name -> google.cloud.apihub.v1.Documentation
+	8,   // 31: google.cloud.apihub.v1.Spec.parsing_mode:type_name -> google.cloud.apihub.v1.Spec.ParsingMode
+	64,  // 32: google.cloud.apihub.v1.Spec.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
+	30,  // 33: google.cloud.apihub.v1.Spec.additional_spec_contents:type_name -> google.cloud.apihub.v1.AdditionalSpecContent
+	7,   // 34: google.cloud.apihub.v1.AdditionalSpecContent.spec_content_type:type_name -> google.cloud.apihub.v1.SpecContentType
+	35,  // 35: google.cloud.apihub.v1.AdditionalSpecContent.spec_contents:type_name -> google.cloud.apihub.v1.SpecContents
+	102, // 36: google.cloud.apihub.v1.AdditionalSpecContent.create_time:type_name -> google.protobuf.Timestamp
+	102, // 37: google.cloud.apihub.v1.AdditionalSpecContent.update_time:type_name -> google.protobuf.Timestamp
+	71,  // 38: google.cloud.apihub.v1.AdditionalSpecContent.labels:type_name -> google.cloud.apihub.v1.AdditionalSpecContent.LabelsEntry
+	46,  // 39: google.cloud.apihub.v1.Deployment.documentation:type_name -> google.cloud.apihub.v1.Documentation
+	47,  // 40: google.cloud.apihub.v1.Deployment.deployment_type:type_name -> google.cloud.apihub.v1.AttributeValues
+	102, // 41: google.cloud.apihub.v1.Deployment.create_time:type_name -> google.protobuf.Timestamp
+	102, // 42: google.cloud.apihub.v1.Deployment.update_time:type_name -> google.protobuf.Timestamp
+	47,  // 43: google.cloud.apihub.v1.Deployment.slo:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 44: google.cloud.apihub.v1.Deployment.environment:type_name -> google.cloud.apihub.v1.AttributeValues
+	72,  // 45: google.cloud.apihub.v1.Deployment.attributes:type_name -> google.cloud.apihub.v1.Deployment.AttributesEntry
+	64,  // 46: google.cloud.apihub.v1.Deployment.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
+	47,  // 47: google.cloud.apihub.v1.Deployment.management_url:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 48: google.cloud.apihub.v1.Deployment.source_uri:type_name -> google.cloud.apihub.v1.AttributeValues
+	38,  // 49: google.cloud.apihub.v1.ApiOperation.details:type_name -> google.cloud.apihub.v1.OperationDetails
+	102, // 50: google.cloud.apihub.v1.ApiOperation.create_time:type_name -> google.protobuf.Timestamp
+	102, // 51: google.cloud.apihub.v1.ApiOperation.update_time:type_name -> google.protobuf.Timestamp
+	73,  // 52: google.cloud.apihub.v1.ApiOperation.attributes:type_name -> google.cloud.apihub.v1.ApiOperation.AttributesEntry
+	64,  // 53: google.cloud.apihub.v1.ApiOperation.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
+	44,  // 54: google.cloud.apihub.v1.Definition.schema:type_name -> google.cloud.apihub.v1.Schema
+	9,   // 55: google.cloud.apihub.v1.Definition.type:type_name -> google.cloud.apihub.v1.Definition.Type
+	102, // 56: google.cloud.apihub.v1.Definition.create_time:type_name -> google.protobuf.Timestamp
+	102, // 57: google.cloud.apihub.v1.Definition.update_time:type_name -> google.protobuf.Timestamp
+	74,  // 58: google.cloud.apihub.v1.Definition.attributes:type_name -> google.cloud.apihub.v1.Definition.AttributesEntry
+	10,  // 59: google.cloud.apihub.v1.Attribute.definition_type:type_name -> google.cloud.apihub.v1.Attribute.DefinitionType
+	11,  // 60: google.cloud.apihub.v1.Attribute.scope:type_name -> google.cloud.apihub.v1.Attribute.Scope
+	12,  // 61: google.cloud.apihub.v1.Attribute.data_type:type_name -> google.cloud.apihub.v1.Attribute.DataType
+	75,  // 62: google.cloud.apihub.v1.Attribute.allowed_values:type_name -> google.cloud.apihub.v1.Attribute.AllowedValue
+	102, // 63: google.cloud.apihub.v1.Attribute.create_time:type_name -> google.protobuf.Timestamp
+	102, // 64: google.cloud.apihub.v1.Attribute.update_time:type_name -> google.protobuf.Timestamp
+	37,  // 65: google.cloud.apihub.v1.SpecDetails.open_api_spec_details:type_name -> google.cloud.apihub.v1.OpenApiSpecDetails
+	13,  // 66: google.cloud.apihub.v1.OpenApiSpecDetails.format:type_name -> google.cloud.apihub.v1.OpenApiSpecDetails.Format
+	45,  // 67: google.cloud.apihub.v1.OpenApiSpecDetails.owner:type_name -> google.cloud.apihub.v1.Owner
+	42,  // 68: google.cloud.apihub.v1.OperationDetails.http_operation:type_name -> google.cloud.apihub.v1.HttpOperation
+	40,  // 69: google.cloud.apihub.v1.OperationDetails.mcp_tool:type_name -> google.cloud.apihub.v1.McpTool
+	46,  // 70: google.cloud.apihub.v1.OperationDetails.documentation:type_name -> google.cloud.apihub.v1.Documentation
+	103, // 71: google.cloud.apihub.v1.OperationSchema.json_schema:type_name -> google.protobuf.Struct
+	41,  // 72: google.cloud.apihub.v1.McpTool.annotations:type_name -> google.cloud.apihub.v1.ToolAnnotations
+	39,  // 73: google.cloud.apihub.v1.McpTool.input_schema:type_name -> google.cloud.apihub.v1.OperationSchema
+	39,  // 74: google.cloud.apihub.v1.McpTool.output_schema:type_name -> google.cloud.apihub.v1.OperationSchema
+	76,  // 75: google.cloud.apihub.v1.ToolAnnotations.additional_hints:type_name -> google.cloud.apihub.v1.ToolAnnotations.AdditionalHintsEntry
+	43,  // 76: google.cloud.apihub.v1.HttpOperation.path:type_name -> google.cloud.apihub.v1.Path
+	14,  // 77: google.cloud.apihub.v1.HttpOperation.method:type_name -> google.cloud.apihub.v1.HttpOperation.Method
+	77,  // 78: google.cloud.apihub.v1.AttributeValues.enum_values:type_name -> google.cloud.apihub.v1.AttributeValues.EnumAttributeValues
+	78,  // 79: google.cloud.apihub.v1.AttributeValues.string_values:type_name -> google.cloud.apihub.v1.AttributeValues.StringAttributeValues
+	78,  // 80: google.cloud.apihub.v1.AttributeValues.json_values:type_name -> google.cloud.apihub.v1.AttributeValues.StringAttributeValues
+	78,  // 81: google.cloud.apihub.v1.AttributeValues.uri_values:type_name -> google.cloud.apihub.v1.AttributeValues.StringAttributeValues
+	49,  // 82: google.cloud.apihub.v1.Dependency.consumer:type_name -> google.cloud.apihub.v1.DependencyEntityReference
+	49,  // 83: google.cloud.apihub.v1.Dependency.supplier:type_name -> google.cloud.apihub.v1.DependencyEntityReference
+	15,  // 84: google.cloud.apihub.v1.Dependency.state:type_name -> google.cloud.apihub.v1.Dependency.State
+	16,  // 85: google.cloud.apihub.v1.Dependency.discovery_mode:type_name -> google.cloud.apihub.v1.Dependency.DiscoveryMode
+	50,  // 86: google.cloud.apihub.v1.Dependency.error_detail:type_name -> google.cloud.apihub.v1.DependencyErrorDetail
+	102, // 87: google.cloud.apihub.v1.Dependency.create_time:type_name -> google.protobuf.Timestamp
+	102, // 88: google.cloud.apihub.v1.Dependency.update_time:type_name -> google.protobuf.Timestamp
+	79,  // 89: google.cloud.apihub.v1.Dependency.attributes:type_name -> google.cloud.apihub.v1.Dependency.AttributesEntry
+	17,  // 90: google.cloud.apihub.v1.DependencyErrorDetail.error:type_name -> google.cloud.apihub.v1.DependencyErrorDetail.Error
+	102, // 91: google.cloud.apihub.v1.DependencyErrorDetail.error_time:type_name -> google.protobuf.Timestamp
+	52,  // 92: google.cloud.apihub.v1.LintResponse.issues:type_name -> google.cloud.apihub.v1.Issue
+	80,  // 93: google.cloud.apihub.v1.LintResponse.summary:type_name -> google.cloud.apihub.v1.LintResponse.SummaryEntry
+	0,   // 94: google.cloud.apihub.v1.LintResponse.state:type_name -> google.cloud.apihub.v1.LintState
+	1,   // 95: google.cloud.apihub.v1.LintResponse.linter:type_name -> google.cloud.apihub.v1.Linter
+	102, // 96: google.cloud.apihub.v1.LintResponse.create_time:type_name -> google.protobuf.Timestamp
+	2,   // 97: google.cloud.apihub.v1.Issue.severity:type_name -> google.cloud.apihub.v1.Severity
+	53,  // 98: google.cloud.apihub.v1.Issue.range:type_name -> google.cloud.apihub.v1.Range
+	54,  // 99: google.cloud.apihub.v1.Range.start:type_name -> google.cloud.apihub.v1.Point
+	54,  // 100: google.cloud.apihub.v1.Range.end:type_name -> google.cloud.apihub.v1.Point
+	102, // 101: google.cloud.apihub.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	102, // 102: google.cloud.apihub.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
+	102, // 103: google.cloud.apihub.v1.ApiHubInstance.create_time:type_name -> google.protobuf.Timestamp
+	102, // 104: google.cloud.apihub.v1.ApiHubInstance.update_time:type_name -> google.protobuf.Timestamp
+	18,  // 105: google.cloud.apihub.v1.ApiHubInstance.state:type_name -> google.cloud.apihub.v1.ApiHubInstance.State
+	81,  // 106: google.cloud.apihub.v1.ApiHubInstance.config:type_name -> google.cloud.apihub.v1.ApiHubInstance.Config
+	82,  // 107: google.cloud.apihub.v1.ApiHubInstance.labels:type_name -> google.cloud.apihub.v1.ApiHubInstance.LabelsEntry
+	46,  // 108: google.cloud.apihub.v1.ExternalApi.documentation:type_name -> google.cloud.apihub.v1.Documentation
+	84,  // 109: google.cloud.apihub.v1.ExternalApi.attributes:type_name -> google.cloud.apihub.v1.ExternalApi.AttributesEntry
+	102, // 110: google.cloud.apihub.v1.ExternalApi.create_time:type_name -> google.protobuf.Timestamp
+	102, // 111: google.cloud.apihub.v1.ExternalApi.update_time:type_name -> google.protobuf.Timestamp
+	20,  // 112: google.cloud.apihub.v1.ConfigVariableTemplate.value_type:type_name -> google.cloud.apihub.v1.ConfigVariableTemplate.ValueType
+	58,  // 113: google.cloud.apihub.v1.ConfigVariableTemplate.enum_options:type_name -> google.cloud.apihub.v1.ConfigValueOption
+	58,  // 114: google.cloud.apihub.v1.ConfigVariableTemplate.multi_select_options:type_name -> google.cloud.apihub.v1.ConfigValueOption
+	59,  // 115: google.cloud.apihub.v1.ConfigVariable.secret_value:type_name -> google.cloud.apihub.v1.Secret
+	58,  // 116: google.cloud.apihub.v1.ConfigVariable.enum_value:type_name -> google.cloud.apihub.v1.ConfigValueOption
+	85,  // 117: google.cloud.apihub.v1.ConfigVariable.multi_select_values:type_name -> google.cloud.apihub.v1.ConfigVariable.MultiSelectValues
+	86,  // 118: google.cloud.apihub.v1.ConfigVariable.multi_string_values:type_name -> google.cloud.apihub.v1.ConfigVariable.MultiStringValues
+	87,  // 119: google.cloud.apihub.v1.ConfigVariable.multi_int_values:type_name -> google.cloud.apihub.v1.ConfigVariable.MultiIntValues
+	62,  // 120: google.cloud.apihub.v1.AuthConfig.google_service_account_config:type_name -> google.cloud.apihub.v1.GoogleServiceAccountConfig
+	88,  // 121: google.cloud.apihub.v1.AuthConfig.user_password_config:type_name -> google.cloud.apihub.v1.AuthConfig.UserPasswordConfig
+	90,  // 122: google.cloud.apihub.v1.AuthConfig.api_key_config:type_name -> google.cloud.apihub.v1.AuthConfig.ApiKeyConfig
+	89,  // 123: google.cloud.apihub.v1.AuthConfig.oauth2_client_credentials_config:type_name -> google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig
+	3,   // 124: google.cloud.apihub.v1.AuthConfig.auth_type:type_name -> google.cloud.apihub.v1.AuthType
+	91,  // 125: google.cloud.apihub.v1.SourceMetadata.plugin_instance_action_source:type_name -> google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource
+	22,  // 126: google.cloud.apihub.v1.SourceMetadata.source_type:type_name -> google.cloud.apihub.v1.SourceMetadata.SourceType
+	102, // 127: google.cloud.apihub.v1.SourceMetadata.original_resource_create_time:type_name -> google.protobuf.Timestamp
+	102, // 128: google.cloud.apihub.v1.SourceMetadata.original_resource_update_time:type_name -> google.protobuf.Timestamp
+	23,  // 129: google.cloud.apihub.v1.DiscoveredApiObservation.style:type_name -> google.cloud.apihub.v1.DiscoveredApiObservation.Style
+	102, // 130: google.cloud.apihub.v1.DiscoveredApiObservation.last_event_detected_time:type_name -> google.protobuf.Timestamp
+	24,  // 131: google.cloud.apihub.v1.DiscoveredApiObservation.source_types:type_name -> google.cloud.apihub.v1.DiscoveredApiObservation.SourceType
+	102, // 132: google.cloud.apihub.v1.DiscoveredApiObservation.create_time:type_name -> google.protobuf.Timestamp
+	102, // 133: google.cloud.apihub.v1.DiscoveredApiObservation.update_time:type_name -> google.protobuf.Timestamp
+	64,  // 134: google.cloud.apihub.v1.DiscoveredApiObservation.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
+	67,  // 135: google.cloud.apihub.v1.DiscoveredApiOperation.http_operation:type_name -> google.cloud.apihub.v1.HttpOperationDetails
+	102, // 136: google.cloud.apihub.v1.DiscoveredApiOperation.first_seen_time:type_name -> google.protobuf.Timestamp
+	102, // 137: google.cloud.apihub.v1.DiscoveredApiOperation.last_seen_time:type_name -> google.protobuf.Timestamp
+	25,  // 138: google.cloud.apihub.v1.DiscoveredApiOperation.classification:type_name -> google.cloud.apihub.v1.DiscoveredApiOperation.Classification
+	92,  // 139: google.cloud.apihub.v1.DiscoveredApiOperation.match_results:type_name -> google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult
+	64,  // 140: google.cloud.apihub.v1.DiscoveredApiOperation.source_metadata:type_name -> google.cloud.apihub.v1.SourceMetadata
+	102, // 141: google.cloud.apihub.v1.DiscoveredApiOperation.create_time:type_name -> google.protobuf.Timestamp
+	102, // 142: google.cloud.apihub.v1.DiscoveredApiOperation.update_time:type_name -> google.protobuf.Timestamp
+	42,  // 143: google.cloud.apihub.v1.HttpOperationDetails.http_operation:type_name -> google.cloud.apihub.v1.HttpOperation
+	93,  // 144: google.cloud.apihub.v1.HttpOperationDetails.path_params:type_name -> google.cloud.apihub.v1.HttpOperationDetails.PathParam
+	98,  // 145: google.cloud.apihub.v1.HttpOperationDetails.query_params:type_name -> google.cloud.apihub.v1.HttpOperationDetails.QueryParamsEntry
+	96,  // 146: google.cloud.apihub.v1.HttpOperationDetails.request:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpRequest
+	97,  // 147: google.cloud.apihub.v1.HttpOperationDetails.response:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpResponse
+	47,  // 148: google.cloud.apihub.v1.Api.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 149: google.cloud.apihub.v1.Version.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 150: google.cloud.apihub.v1.Spec.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 151: google.cloud.apihub.v1.Deployment.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 152: google.cloud.apihub.v1.ApiOperation.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
+	47,  // 153: google.cloud.apihub.v1.Definition.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
+	75,  // 154: google.cloud.apihub.v1.AttributeValues.EnumAttributeValues.values:type_name -> google.cloud.apihub.v1.Attribute.AllowedValue
+	47,  // 155: google.cloud.apihub.v1.Dependency.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
+	2,   // 156: google.cloud.apihub.v1.LintResponse.SummaryEntry.severity:type_name -> google.cloud.apihub.v1.Severity
+	19,  // 157: google.cloud.apihub.v1.ApiHubInstance.Config.encryption_type:type_name -> google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType
+	83,  // 158: google.cloud.apihub.v1.ApiHubInstance.Config.agent_registry_sync_config:type_name -> google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig
+	47,  // 159: google.cloud.apihub.v1.ExternalApi.AttributesEntry.value:type_name -> google.cloud.apihub.v1.AttributeValues
+	58,  // 160: google.cloud.apihub.v1.ConfigVariable.MultiSelectValues.values:type_name -> google.cloud.apihub.v1.ConfigValueOption
+	59,  // 161: google.cloud.apihub.v1.AuthConfig.UserPasswordConfig.password:type_name -> google.cloud.apihub.v1.Secret
+	59,  // 162: google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig.client_secret:type_name -> google.cloud.apihub.v1.Secret
+	59,  // 163: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.api_key:type_name -> google.cloud.apihub.v1.Secret
+	21,  // 164: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.http_element_location:type_name -> google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation
+	26,  // 165: google.cloud.apihub.v1.HttpOperationDetails.PathParam.data_type:type_name -> google.cloud.apihub.v1.HttpOperationDetails.DataType
+	26,  // 166: google.cloud.apihub.v1.HttpOperationDetails.QueryParam.data_type:type_name -> google.cloud.apihub.v1.HttpOperationDetails.DataType
+	26,  // 167: google.cloud.apihub.v1.HttpOperationDetails.Header.data_type:type_name -> google.cloud.apihub.v1.HttpOperationDetails.DataType
+	99,  // 168: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.headers:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.HeadersEntry
+	100, // 169: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.headers:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.HeadersEntry
+	101, // 170: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.response_codes:type_name -> google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.ResponseCodesEntry
+	94,  // 171: google.cloud.apihub.v1.HttpOperationDetails.QueryParamsEntry.value:type_name -> google.cloud.apihub.v1.HttpOperationDetails.QueryParam
+	95,  // 172: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.HeadersEntry.value:type_name -> google.cloud.apihub.v1.HttpOperationDetails.Header
+	95,  // 173: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.HeadersEntry.value:type_name -> google.cloud.apihub.v1.HttpOperationDetails.Header
+	174, // [174:174] is the sub-list for method output_type
+	174, // [174:174] is the sub-list for method input_type
+	174, // [174:174] is the sub-list for extension type_name
+	174, // [174:174] is the sub-list for extension extendee
+	0,   // [0:174] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_apihub_v1_common_fields_proto_init() }
@@ -7520,26 +8284,31 @@ func file_google_cloud_apihub_v1_common_fields_proto_init() {
 	if File_google_cloud_apihub_v1_common_fields_proto != nil {
 		return
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[5].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[6].OneofWrappers = []any{
 		(*Definition_Schema)(nil),
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[8].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[9].OneofWrappers = []any{
 		(*SpecDetails_OpenApiSpecDetails)(nil),
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[10].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[11].OneofWrappers = []any{
 		(*OperationDetails_HttpOperation)(nil),
+		(*OperationDetails_McpTool)(nil),
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[16].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[12].OneofWrappers = []any{
+		(*OperationSchema_JsonSchema)(nil),
+	}
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[14].OneofWrappers = []any{}
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[20].OneofWrappers = []any{
 		(*AttributeValues_EnumValues)(nil),
 		(*AttributeValues_StringValues)(nil),
 		(*AttributeValues_JsonValues)(nil),
 		(*AttributeValues_UriValues)(nil),
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[18].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[22].OneofWrappers = []any{
 		(*DependencyEntityReference_OperationResourceName)(nil),
 		(*DependencyEntityReference_ExternalApiResourceName)(nil),
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[30].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[34].OneofWrappers = []any{
 		(*ConfigVariable_StringValue)(nil),
 		(*ConfigVariable_IntValue)(nil),
 		(*ConfigVariable_BoolValue)(nil),
@@ -7549,16 +8318,16 @@ func file_google_cloud_apihub_v1_common_fields_proto_init() {
 		(*ConfigVariable_MultiStringValues_)(nil),
 		(*ConfigVariable_MultiIntValues_)(nil),
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[32].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[36].OneofWrappers = []any{
 		(*AuthConfig_GoogleServiceAccountConfig)(nil),
 		(*AuthConfig_UserPasswordConfig_)(nil),
 		(*AuthConfig_ApiKeyConfig_)(nil),
 		(*AuthConfig_Oauth2ClientCredentialsConfig_)(nil),
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[33].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[37].OneofWrappers = []any{
 		(*SourceMetadata_PluginInstanceActionSource_)(nil),
 	}
-	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[35].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_common_fields_proto_msgTypes[39].OneofWrappers = []any{
 		(*DiscoveredApiOperation_HttpOperation)(nil),
 	}
 	type x struct{}
@@ -7566,8 +8335,8 @@ func file_google_cloud_apihub_v1_common_fields_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_apihub_v1_common_fields_proto_rawDesc), len(file_google_cloud_apihub_v1_common_fields_proto_rawDesc)),
-			NumEnums:      24,
-			NumMessages:   68,
+			NumEnums:      27,
+			NumMessages:   75,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

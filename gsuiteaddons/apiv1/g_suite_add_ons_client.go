@@ -53,6 +53,8 @@ type CallOptions struct {
 	InstallDeployment   []gax.CallOption
 	UninstallDeployment []gax.CallOption
 	GetInstallStatus    []gax.CallOption
+	GetChatAppConfig    []gax.CallOption
+	UpdateChatAppConfig []gax.CallOption
 }
 
 func defaultGRPCClientOptions() []option.ClientOption {
@@ -159,6 +161,32 @@ func defaultCallOptions() *CallOptions {
 				})
 			}),
 		},
+		GetChatAppConfig: []gax.CallOption{
+			gax.WithTimeout(10000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+					codes.Unknown,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		UpdateChatAppConfig: []gax.CallOption{
+			gax.WithTimeout(10000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+					codes.Unknown,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
 	}
 }
 
@@ -245,6 +273,30 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusInternalServerError)
 			}),
 		},
+		GetChatAppConfig: []gax.CallOption{
+			gax.WithTimeout(10000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable,
+					http.StatusInternalServerError)
+			}),
+		},
+		UpdateChatAppConfig: []gax.CallOption{
+			gax.WithTimeout(10000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable,
+					http.StatusInternalServerError)
+			}),
+		},
 	}
 }
 
@@ -262,39 +314,14 @@ type internalClient interface {
 	InstallDeployment(context.Context, *gsuiteaddonspb.InstallDeploymentRequest, ...gax.CallOption) error
 	UninstallDeployment(context.Context, *gsuiteaddonspb.UninstallDeploymentRequest, ...gax.CallOption) error
 	GetInstallStatus(context.Context, *gsuiteaddonspb.GetInstallStatusRequest, ...gax.CallOption) (*gsuiteaddonspb.InstallStatus, error)
+	GetChatAppConfig(context.Context, *gsuiteaddonspb.GetChatAppConfigRequest, ...gax.CallOption) (*gsuiteaddonspb.ChatAppConfig, error)
+	UpdateChatAppConfig(context.Context, *gsuiteaddonspb.UpdateChatAppConfigRequest, ...gax.CallOption) (*gsuiteaddonspb.ChatAppConfig, error)
 }
 
 // Client is a client for interacting with Google Workspace add-ons API.
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
 //
-// A service for managing Google Workspace add-ons deployments.
-//
-// A Google Workspace add-on is a third-party embedded component that can be
-// installed in Google Workspace Applications like Gmail, Calendar, Drive, and
-// the Google Docs, Sheets, and Slides editors. Google Workspace add-ons can
-// display UI cards, receive contextual information from the host application,
-// and perform actions in the host application (See:
-// https://developers.google.com/gsuite/add-ons/overview (at https://developers.google.com/gsuite/add-ons/overview) for more information).
-//
-// A Google Workspace add-on deployment resource specifies metadata about the
-// add-on, including a specification of the entry points in the host application
-// that trigger add-on executions (see:
-// https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests (at https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests)).
-// Add-on deployments defined via the Google Workspace add-ons API define their
-// entrypoints using HTTPS URLs (See:
-// https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes (at https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes)),
-//
-// A Google Workspace add-on deployment can be installed in developer mode,
-// which allows an add-on developer to test the experience an end-user would see
-// when installing and running the add-on in their G Suite applications.  When
-// running in developer mode, more detailed error messages are exposed in the
-// add-on UI to aid in debugging.
-//
-// A Google Workspace add-on deployment can be published to Google Workspace
-// Marketplace, which allows other Google Workspace users to discover and
-// install the add-on.  See:
-// https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview (at https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview)
-// for details.
+// A service for managing Google Workspace add-ons.
 type Client struct {
 	// The internal transport-dependent client.
 	internalClient internalClient
@@ -375,6 +402,28 @@ func (c *Client) GetInstallStatus(ctx context.Context, req *gsuiteaddonspb.GetIn
 	return c.internalClient.GetInstallStatus(ctx, req, opts...)
 }
 
+// GetChatAppConfig gets the Chat app configuration of a project. Only Chat apps built as
+// Google Workspace add-ons are supported. Each Google Cloud project has
+// exactly one Chat app configuration.
+//
+// Requires authenticating and authorizing with user credentials and the
+// gsuiteaddons.chatAppConfigs.get and chat.bots.get IAM permissions on
+// the project.
+func (c *Client) GetChatAppConfig(ctx context.Context, req *gsuiteaddonspb.GetChatAppConfigRequest, opts ...gax.CallOption) (*gsuiteaddonspb.ChatAppConfig, error) {
+	return c.internalClient.GetChatAppConfig(ctx, req, opts...)
+}
+
+// UpdateChatAppConfig updates the Chat app configuration of a project. Only Chat apps built as
+// Google Workspace add-ons are supported. Each Google Cloud project has
+// exactly one Chat app configuration.
+//
+// Requires authenticating and authorizing with user credentials and the
+// gsuiteaddons.chatAppConfigs.update, chat.bots.update and
+// chat.bots.get IAM permissions on the project.
+func (c *Client) UpdateChatAppConfig(ctx context.Context, req *gsuiteaddonspb.UpdateChatAppConfigRequest, opts ...gax.CallOption) (*gsuiteaddonspb.ChatAppConfig, error) {
+	return c.internalClient.UpdateChatAppConfig(ctx, req, opts...)
+}
+
 // gRPCClient is a client for interacting with Google Workspace add-ons API over gRPC transport.
 //
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
@@ -397,34 +446,7 @@ type gRPCClient struct {
 // NewClient creates a new g suite add ons client based on gRPC.
 // The returned client must be Closed when it is done being used to clean up its underlying connections.
 //
-// A service for managing Google Workspace add-ons deployments.
-//
-// A Google Workspace add-on is a third-party embedded component that can be
-// installed in Google Workspace Applications like Gmail, Calendar, Drive, and
-// the Google Docs, Sheets, and Slides editors. Google Workspace add-ons can
-// display UI cards, receive contextual information from the host application,
-// and perform actions in the host application (See:
-// https://developers.google.com/gsuite/add-ons/overview (at https://developers.google.com/gsuite/add-ons/overview) for more information).
-//
-// A Google Workspace add-on deployment resource specifies metadata about the
-// add-on, including a specification of the entry points in the host application
-// that trigger add-on executions (see:
-// https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests (at https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests)).
-// Add-on deployments defined via the Google Workspace add-ons API define their
-// entrypoints using HTTPS URLs (See:
-// https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes (at https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes)),
-//
-// A Google Workspace add-on deployment can be installed in developer mode,
-// which allows an add-on developer to test the experience an end-user would see
-// when installing and running the add-on in their G Suite applications.  When
-// running in developer mode, more detailed error messages are exposed in the
-// add-on UI to aid in debugging.
-//
-// A Google Workspace add-on deployment can be published to Google Workspace
-// Marketplace, which allows other Google Workspace users to discover and
-// install the add-on.  See:
-// https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview (at https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview)
-// for details.
+// A service for managing Google Workspace add-ons.
 func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error) {
 	clientOpts := defaultGRPCClientOptions()
 	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
@@ -479,6 +501,8 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.InstallDeployment = append(client.CallOptions.InstallDeployment, gax.WithClientMetrics(metrics))
 		client.CallOptions.UninstallDeployment = append(client.CallOptions.UninstallDeployment, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetInstallStatus = append(client.CallOptions.GetInstallStatus, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetChatAppConfig = append(client.CallOptions.GetChatAppConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateChatAppConfig = append(client.CallOptions.UpdateChatAppConfig, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -500,6 +524,8 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.InstallDeployment = append(client.CallOptions.InstallDeployment, gax.WithClientTracing(tracing))
 		client.CallOptions.UninstallDeployment = append(client.CallOptions.UninstallDeployment, gax.WithClientTracing(tracing))
 		client.CallOptions.GetInstallStatus = append(client.CallOptions.GetInstallStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChatAppConfig = append(client.CallOptions.GetChatAppConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateChatAppConfig = append(client.CallOptions.UpdateChatAppConfig, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -522,6 +548,8 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.InstallDeployment = append(client.CallOptions.InstallDeployment, gax.WithClientLogging(logging))
 		client.CallOptions.UninstallDeployment = append(client.CallOptions.UninstallDeployment, gax.WithClientLogging(logging))
 		client.CallOptions.GetInstallStatus = append(client.CallOptions.GetInstallStatus, gax.WithClientLogging(logging))
+		client.CallOptions.GetChatAppConfig = append(client.CallOptions.GetChatAppConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateChatAppConfig = append(client.CallOptions.UpdateChatAppConfig, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
@@ -573,34 +601,7 @@ type restClient struct {
 
 // NewRESTClient creates a new g suite add ons rest client.
 //
-// A service for managing Google Workspace add-ons deployments.
-//
-// A Google Workspace add-on is a third-party embedded component that can be
-// installed in Google Workspace Applications like Gmail, Calendar, Drive, and
-// the Google Docs, Sheets, and Slides editors. Google Workspace add-ons can
-// display UI cards, receive contextual information from the host application,
-// and perform actions in the host application (See:
-// https://developers.google.com/gsuite/add-ons/overview (at https://developers.google.com/gsuite/add-ons/overview) for more information).
-//
-// A Google Workspace add-on deployment resource specifies metadata about the
-// add-on, including a specification of the entry points in the host application
-// that trigger add-on executions (see:
-// https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests (at https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests)).
-// Add-on deployments defined via the Google Workspace add-ons API define their
-// entrypoints using HTTPS URLs (See:
-// https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes (at https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes)),
-//
-// A Google Workspace add-on deployment can be installed in developer mode,
-// which allows an add-on developer to test the experience an end-user would see
-// when installing and running the add-on in their G Suite applications.  When
-// running in developer mode, more detailed error messages are exposed in the
-// add-on UI to aid in debugging.
-//
-// A Google Workspace add-on deployment can be published to Google Workspace
-// Marketplace, which allows other Google Workspace users to discover and
-// install the add-on.  See:
-// https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview (at https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview)
-// for details.
+// A service for managing Google Workspace add-ons.
 func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, error) {
 	clientOpts := append(defaultRESTClientOptions(), opts...)
 	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
@@ -648,6 +649,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.InstallDeployment = append(callOpts.InstallDeployment, gax.WithClientMetrics(metrics))
 		callOpts.UninstallDeployment = append(callOpts.UninstallDeployment, gax.WithClientMetrics(metrics))
 		callOpts.GetInstallStatus = append(callOpts.GetInstallStatus, gax.WithClientMetrics(metrics))
+		callOpts.GetChatAppConfig = append(callOpts.GetChatAppConfig, gax.WithClientMetrics(metrics))
+		callOpts.UpdateChatAppConfig = append(callOpts.UpdateChatAppConfig, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -669,6 +672,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.InstallDeployment = append(callOpts.InstallDeployment, gax.WithClientTracing(tracing))
 		callOpts.UninstallDeployment = append(callOpts.UninstallDeployment, gax.WithClientTracing(tracing))
 		callOpts.GetInstallStatus = append(callOpts.GetInstallStatus, gax.WithClientTracing(tracing))
+		callOpts.GetChatAppConfig = append(callOpts.GetChatAppConfig, gax.WithClientTracing(tracing))
+		callOpts.UpdateChatAppConfig = append(callOpts.UpdateChatAppConfig, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -691,6 +696,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.InstallDeployment = append(callOpts.InstallDeployment, gax.WithClientLogging(logging))
 		callOpts.UninstallDeployment = append(callOpts.UninstallDeployment, gax.WithClientLogging(logging))
 		callOpts.GetInstallStatus = append(callOpts.GetInstallStatus, gax.WithClientLogging(logging))
+		callOpts.GetChatAppConfig = append(callOpts.GetChatAppConfig, gax.WithClientLogging(logging))
+		callOpts.UpdateChatAppConfig = append(callOpts.UpdateChatAppConfig, gax.WithClientLogging(logging))
 	}
 
 	return &Client{internalClient: c, CallOptions: callOpts}, nil
@@ -930,6 +937,48 @@ func (c *gRPCClient) GetInstallStatus(ctx context.Context, req *gsuiteaddonspb.G
 	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		var err error
 		resp, err = executeRPC(ctx, c.client.GetInstallStatus, req, settings.GRPC, c.logger, "GetInstallStatus")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) GetChatAppConfig(ctx context.Context, req *gsuiteaddonspb.GetChatAppConfigRequest, opts ...gax.CallOption) (*gsuiteaddonspb.ChatAppConfig, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gsuiteaddons.v1.GSuiteAddOns/GetChatAppConfig")
+	}
+	opts = append((*c.CallOptions).GetChatAppConfig[0:len((*c.CallOptions).GetChatAppConfig):len((*c.CallOptions).GetChatAppConfig)], opts...)
+	var resp *gsuiteaddonspb.ChatAppConfig
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetChatAppConfig, req, settings.GRPC, c.logger, "GetChatAppConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) UpdateChatAppConfig(ctx context.Context, req *gsuiteaddonspb.UpdateChatAppConfigRequest, opts ...gax.CallOption) (*gsuiteaddonspb.ChatAppConfig, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "chat_app_config.name", url.QueryEscape(req.GetChatAppConfig().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gsuiteaddons.v1.GSuiteAddOns/UpdateChatAppConfig")
+	}
+	opts = append((*c.CallOptions).UpdateChatAppConfig[0:len((*c.CallOptions).UpdateChatAppConfig):len((*c.CallOptions).UpdateChatAppConfig)], opts...)
+	var resp *gsuiteaddonspb.ChatAppConfig
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateChatAppConfig, req, settings.GRPC, c.logger, "UpdateChatAppConfig")
 		return err
 	}, opts...)
 	if err != nil {
@@ -1466,6 +1515,153 @@ func (c *restClient) GetInstallStatus(ctx context.Context, req *gsuiteaddonspb.G
 		httpReq.Header = headers
 
 		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetInstallStatus")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// GetChatAppConfig gets the Chat app configuration of a project. Only Chat apps built as
+// Google Workspace add-ons are supported. Each Google Cloud project has
+// exactly one Chat app configuration.
+//
+// Requires authenticating and authorizing with user credentials and the
+// gsuiteaddons.chatAppConfigs.get and chat.bots.get IAM permissions on
+// the project.
+func (c *restClient) GetChatAppConfig(ctx context.Context, req *gsuiteaddonspb.GetChatAppConfigRequest, opts ...gax.CallOption) (*gsuiteaddonspb.ChatAppConfig, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetView() != 0 {
+		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gsuiteaddons.v1.GSuiteAddOns/GetChatAppConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/chatAppConfig}")
+	}
+	opts = append((*c.CallOptions).GetChatAppConfig[0:len((*c.CallOptions).GetChatAppConfig):len((*c.CallOptions).GetChatAppConfig)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &gsuiteaddonspb.ChatAppConfig{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetChatAppConfig")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// UpdateChatAppConfig updates the Chat app configuration of a project. Only Chat apps built as
+// Google Workspace add-ons are supported. Each Google Cloud project has
+// exactly one Chat app configuration.
+//
+// Requires authenticating and authorizing with user credentials and the
+// gsuiteaddons.chatAppConfigs.update, chat.bots.update and
+// chat.bots.get IAM permissions on the project.
+func (c *restClient) UpdateChatAppConfig(ctx context.Context, req *gsuiteaddonspb.UpdateChatAppConfigRequest, opts ...gax.CallOption) (*gsuiteaddonspb.ChatAppConfig, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetChatAppConfig()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetChatAppConfig().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetChatAppConfig().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "chat_app_config.name", url.QueryEscape(req.GetChatAppConfig().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gsuiteaddons.v1.GSuiteAddOns/UpdateChatAppConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{chat_app_config.name=projects/*/chatAppConfig}")
+	}
+	opts = append((*c.CallOptions).UpdateChatAppConfig[0:len((*c.CallOptions).UpdateChatAppConfig):len((*c.CallOptions).UpdateChatAppConfig)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &gsuiteaddonspb.ChatAppConfig{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateChatAppConfig")
 		if err != nil {
 			return err
 		}
