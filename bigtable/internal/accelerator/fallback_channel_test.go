@@ -809,3 +809,58 @@ func TestExtractInstance_MatchesAdapterPrecedence(t *testing.T) {
 		}
 	})
 }
+
+func TestFallbackChannel_InvalidResourceDoesNotDialSessionClient(t *testing.T) {
+	origSession := newSessionClient
+	dialCalls := 0
+	newSessionClient = func(
+		_ context.Context,
+		_, _, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		dialCalls++
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	t.Cleanup(func() { newSessionClient = origSession })
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	defer ch.Close()
+
+	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{})
+	fc := newTestFallbackChannel(ch, cf)
+
+	badTableNames := []string{
+		"",
+		"projects/other-p/instances/i/tables/t",
+		"projects/p/instances/i/tables/",
+		"projects/p/instances//tables/t",
+	}
+
+	for _, name := range badTableNames {
+		req := &v2pb.MutateRowRequest{TableName: name, RowKey: []byte("k")}
+		err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{})
+		if status.Code(err) != codes.InvalidArgument {
+			t.Errorf("MutateRow(%q) code = %v, want InvalidArgument (err=%v)", name, status.Code(err), err)
+		}
+
+		stream, err := fc.NewStream(context.Background(), &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+		if err != nil {
+			t.Fatalf("NewStream(%q): %v", name, err)
+		}
+		readReq := &v2pb.ReadRowsRequest{
+			TableName: name,
+			Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k")}},
+		}
+		err = stream.SendMsg(readReq)
+		if status.Code(err) != codes.InvalidArgument {
+			t.Errorf("ReadRows.SendMsg(%q) code = %v, want InvalidArgument (err=%v)", name, status.Code(err), err)
+		}
+	}
+
+	if dialCalls != 0 {
+		t.Errorf("newSessionClient called %d times for invalid/out-of-scope requests, want 0", dialCalls)
+	}
+}

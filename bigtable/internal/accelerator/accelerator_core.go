@@ -414,6 +414,32 @@ func (c *Channel) resolveAppProfile(reqAppProfile string) (string, error) {
 // TableCache keyed by the full V2 name and effective app profile, so repeated
 // RPCs to the same resource share one warm handle; the cache's sweeper evicts
 // idle handles (releasing their pools) on TTL.
+// validateResource validates the resource name, project/instance scope, leaf
+// format, and app profile, returning the resolved (instanceID, appProfile).
+// Called by FallbackChannel before useSessionForMethod so invalid or
+// out-of-scope requests fail fast without dialing a session.Client pool.
+func (c *Channel) validateResource(res adapters.Resource) (string, string, error) {
+	appProfile, err := c.resolveAppProfile(res.AppProfile)
+	if err != nil {
+		return "", "", err
+	}
+	var instanceID string
+	switch res.Kind {
+	case adapters.ResourceTable:
+		instanceID, _, err = c.parseTableName(res.Name)
+	case adapters.ResourceAuthorizedView:
+		instanceID, _, _, err = c.parseAuthorizedViewName(res.Name)
+	case adapters.ResourceMaterializedView:
+		instanceID, _, err = c.parseMaterializedViewName(res.Name)
+	default:
+		return "", "", status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
+	}
+	if err != nil {
+		return "", "", err
+	}
+	return instanceID, appProfile, nil
+}
+
 func (c *Channel) openHandle(res adapters.Resource) (session.TableAPI, error) {
 	appProfile, err := c.resolveAppProfile(res.AppProfile)
 	if err != nil {
