@@ -1028,6 +1028,9 @@ func TestGRPCWriter_CanResumeSession(t *testing.T) {
 	if !takeover.canResumeSession() {
 		t.Errorf("append takeover sender should report canResumeSession() == true")
 	}
+	if takeover.hasWriteHandle() {
+		t.Errorf("append takeover sender without WriteHandle should report hasWriteHandle() == false")
+	}
 }
 
 // discardBidiWriteStream accepts and drops every request sent on it.
@@ -4130,6 +4133,30 @@ func statusWithErrorInfo(t *testing.T, code codes.Code, msg, reason string) erro
 	return st.Err()
 }
 
+func idleEvictedError(t *testing.T) error {
+	t.Helper()
+	return statusWithErrorInfo(t, codes.Aborted, "Idle stream has been closed.", "GRPC_REQUEST_TIMEOUT")
+}
+
+func redirectStatusErr(token string) (error, error) {
+	st, err := status.New(codes.Aborted, "redirect").WithDetails(&storagepb.BidiWriteObjectRedirectedError{
+		RoutingToken: proto.String(token),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return st.Err(), nil
+}
+
+func redirectStatusError(t *testing.T, token string) error {
+	t.Helper()
+	stErr, err := redirectStatusErr(token)
+	if err != nil {
+		t.Fatalf("status.WithDetails() failed: %v", err)
+	}
+	return stErr
+}
+
 func TestIsIdleStreamEvictedError(t *testing.T) {
 	tests := []struct {
 		name string
@@ -4153,23 +4180,203 @@ func TestIsIdleStreamEvictedError(t *testing.T) {
 	}
 }
 
+type appendDormantFuncSender struct {
+	*funcSender
+	hasHandle    bool
+	tokenCleared atomic.Bool
+}
+
+func (s *appendDormantFuncSender) hasWriteHandle() bool { return s.hasHandle }
+func (s *appendDormantFuncSender) clearRoutingToken()   { s.tokenCleared.Store(true) }
+
+func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
+	idleErr := idleEvictedError(t)
+
+	t.Run("handleIdleStreamEnd_guards_and_cancellation", func(t *testing.T) {
+		tests := []struct {
+			name             string
+			cancelCtx        bool
+			cancelAttempt    bool
+			awaitingFirstAck bool
+			flushOutstanding bool
+			streamErr        error
+			wantErr          error
+		}{
+			{name: "ctx_canceled_with_nil_error", cancelCtx: true, streamErr: nil, wantErr: context.Canceled},
+			{name: "ctx_canceled_with_idle_error", cancelCtx: true, streamErr: idleErr, wantErr: context.Canceled},
+			{name: "attempt_ctx_canceled", cancelAttempt: true, streamErr: idleErr, wantErr: idleErr},
+			{name: "awaiting_first_ack_blocks_dormancy", awaitingFirstAck: true, streamErr: idleErr, wantErr: idleErr},
+			{name: "flush_outstanding_blocks_dormancy", flushOutstanding: true, streamErr: idleErr, wantErr: idleErr},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				attemptCtx, attemptCancel := context.WithCancel(ctx)
+				defer attemptCancel()
+				if tc.cancelCtx {
+					cancel()
+				}
+				if tc.cancelAttempt {
+					attemptCancel()
+				}
+				w := &gRPCWriter{
+					append:           true,
+					awaitingFirstAck: tc.awaitingFirstAck,
+					streamSender: &appendDormantFuncSender{
+						funcSender: &funcSender{errResult: tc.streamErr},
+						hasHandle:  true,
+					},
+				}
+				if tc.flushOutstanding {
+					w.buf = make([]byte, 8)
+					w.bufUnsentIdx = 8
+				}
+				if got := w.handleIdleStreamEnd(ctx, attemptCtx); !errors.Is(got, tc.wantErr) || w.dormant.Load() {
+					t.Errorf("handleIdleStreamEnd() = (%v, dormant=%v), want (%v, false)", got, w.dormant.Load(), tc.wantErr)
+				}
+			})
+		}
+	})
+
+	t.Run("sent_unflushed_quantum_and_budget_reset_across_dormancy", func(t *testing.T) {
+		clk := newFakeClock()
+		gotQuantum, evictCh, dormantEntered := make(chan struct{}), make(chan struct{}), make(chan struct{})
+		var (
+			mu       sync.Mutex
+			streams  int
+			received []byte
+		)
+		sender := &appendDormantFuncSender{
+			hasHandle: true,
+			funcSender: &funcSender{
+				connectFn: func(_ context.Context, cs gRPCBufSenderChans) error {
+					mu.Lock()
+					streams++
+					n := streams
+					mu.Unlock()
+					if n == 1 {
+						req := <-cs.requests
+						if string(req.buf) != "abcd" || req.flush {
+							return fmt.Errorf("stream 1 req = (%q, flush=%v), want (\"abcd\", false)", req.buf, req.flush)
+						}
+						close(gotQuantum)
+						<-evictCh
+						return idleErr
+					}
+					for req := range cs.requests {
+						if req.requestAck {
+							cs.requestAcks <- struct{}{}
+							continue
+						}
+						mu.Lock()
+						if req.offset == int64(len(received)) {
+							received = append(received, req.buf...)
+						}
+						cur := int64(len(received))
+						mu.Unlock()
+						if req.flush || req.finishWrite {
+							cs.completions <- gRPCBidiWriteCompletion{flushOffset: cur}
+						}
+					}
+					return nil
+				},
+			},
+		}
+
+		ctx := t.Context()
+		w := &gRPCWriter{
+			preRunCtx: ctx, settings: &settings{}, append: true, flushSupported: true, hasResource: true,
+			chunkSize: 8, writeQuantum: 4, sendableUnits: 2, budget: testBudget(clk, 10*time.Second),
+			streamSender: sender, writesChan: make(chan gRPCWriterCommand, 1), donec: make(chan struct{}),
+			setError: func(error) {}, progress: func(int64) {}, setObj: func(*ObjectAttrs) {}, setSize: func(int64) {},
+		}
+		go func() {
+			defer close(w.donec)
+			for {
+				err := w.writeLoop(ctx)
+				if !w.dormant.Load() {
+					w.streamResult = err
+					return
+				}
+				close(dormantEntered)
+				done, waitErr := w.waitWhileDormant()
+				w.dormant.Store(false)
+				if done {
+					w.streamResult = waitErr
+					return
+				}
+			}
+		}()
+
+		if _, err := w.Write([]byte("abcdef")); err != nil {
+			t.Fatalf("Write(initial) failed: %v", err)
+		}
+		<-gotQuantum
+		close(evictCh)
+		<-dormantEntered
+
+		if !sender.tokenCleared.Load() {
+			t.Errorf("clearRoutingToken was not called when entering dormancy")
+		}
+		clk.Advance(time.Hour)
+		if _, err := w.Write([]byte("gh")); err != nil {
+			t.Fatalf("Write(after dormancy) failed: %v", err)
+		}
+		if off, err := w.Flush(); err != nil || off != 8 {
+			t.Fatalf("Flush() = (%d, %v), want (8, nil)", off, err)
+		}
+		if err := w.Close(); err != nil {
+			t.Fatalf("Close() failed: %v", err)
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		if streams != 2 || string(received) != "abcdefgh" {
+			t.Errorf("replayed = (streams=%d, data=%q), want (2, %q)", streams, received, "abcdefgh")
+		}
+	})
+
+	t.Run("waitWhileDormant_canceled_ctx_beats_queued_command", func(t *testing.T) {
+		for _, cmd := range []gRPCWriterCommand{
+			&gRPCWriterCommandClose{err: nil},
+			&gRPCWriterCommandWrite{p: []byte("x"), done: make(chan struct{})},
+		} {
+			for range 20 {
+				ctx, cancel := context.WithCancel(t.Context())
+				cancel()
+				w := &gRPCWriter{preRunCtx: ctx, hasResource: true, writesChan: make(chan gRPCWriterCommand, 1)}
+				w.writesChan <- cmd
+				if done, err := w.waitWhileDormant(); !done || !errors.Is(err, context.Canceled) {
+					t.Fatalf("waitWhileDormant(%T) = (%v, %v), want (true, context.Canceled)", cmd, done, err)
+				}
+			}
+		}
+	})
+}
+
 type appendIdleEvictServer struct {
 	storagepb.UnimplementedStorageServer
 
-	mu              sync.Mutex
-	streams         atomic.Int32
-	evictStream     int32 // 1-based stream to evict when evictCh closes; defaults to 1
-	evictCh         chan struct{}
-	evictErr        error
-	redirects       map[int32]string // 1-based stream -> routing token to redirect with
-	failStream      int32            // 1-based stream that fails on first request
-	failStreamErr   error
-	failActiveFlush bool
-	omitWriteHandle bool
-	firstMsgs       []*storagepb.BidiWriteObjectRequest
-	requestParams   []string
-	buf             []byte
-	flushedLen      int
+	mu sync.Mutex
+
+	streams atomic.Int32
+	// evictStream is the 1-based stream to evict when evictCh closes; it defaults to 1.
+	evictStream int32
+	evictCh     <-chan struct{}
+	evictErr    error
+	// redirects maps a 1-based stream number to the routing token to redirect with.
+	redirects map[int32]string
+	// failStream is the 1-based stream number that fails on its first request.
+	failStream    int32
+	failStreamErr error
+	// omitResourceOnStream returns PersistedSize instead of Resource on the given 1-based stream.
+	omitResourceOnStream int32
+	failActiveFlush      bool
+	omitWriteHandle      bool
+	firstMsgs            []*storagepb.BidiWriteObjectRequest
+	requestParams        []string
+	buf                  []byte
+	flushedLen           int
 }
 
 func (s *appendIdleEvictServer) snapshot() (string, []*storagepb.BidiWriteObjectRequest, []string) {
@@ -4189,13 +4396,11 @@ func (s *appendIdleEvictServer) BidiWriteObject(stream storagepb.Storage_BidiWri
 	s.mu.Unlock()
 
 	if tok, ok := s.redirects[streamNum]; ok {
-		st, err := status.New(codes.Aborted, "redirect").WithDetails(&storagepb.BidiWriteObjectRedirectedError{
-			RoutingToken: proto.String(tok),
-		})
+		stErr, err := redirectStatusErr(tok)
 		if err != nil {
 			return err
 		}
-		return st.Err()
+		return stErr
 	}
 
 	type recvMsg struct {
@@ -4264,9 +4469,7 @@ func (s *appendIdleEvictServer) BidiWriteObject(stream storagepb.Storage_BidiWri
 			s.mu.Unlock()
 			return status.Errorf(codes.OutOfRange, "write_offset = %d, want %d", req.GetWriteOffset(), gotLen)
 		}
-		if d, ok := req.Data.(*storagepb.BidiWriteObjectRequest_ChecksummedData); ok && d.ChecksummedData != nil {
-			s.buf = append(s.buf, d.ChecksummedData.GetContent()...)
-		}
+		s.buf = append(s.buf, req.GetChecksummedData().GetContent()...)
 		curLen := len(s.buf)
 		if req.GetFlush() || req.GetFinishWrite() || isTakeoverOpen {
 			s.flushedLen = curLen
@@ -4275,15 +4478,18 @@ func (s *appendIdleEvictServer) BidiWriteObject(stream storagepb.Storage_BidiWri
 
 		if req.GetFinishWrite() || req.GetFlush() || isTakeoverOpen {
 			flushedOnce = true
-			resp := &storagepb.BidiWriteObjectResponse{
-				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{
+			resp := &storagepb.BidiWriteObjectResponse{}
+			if s.omitResourceOnStream == streamNum {
+				resp.WriteStatus = &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: int64(curLen)}
+			} else {
+				resp.WriteStatus = &storagepb.BidiWriteObjectResponse_Resource{
 					Resource: &storagepb.Object{
 						Bucket:     "projects/_/buckets/b",
 						Name:       "obj",
 						Generation: 1,
 						Size:       int64(curLen),
 					},
-				},
+				}
 			}
 			if !s.omitWriteHandle {
 				resp.WriteHandle = &storagepb.BidiWriteHandle{Handle: []byte("idle-handle")}
@@ -4298,20 +4504,11 @@ func (s *appendIdleEvictServer) BidiWriteObject(stream storagepb.Storage_BidiWri
 	}
 }
 
-func openFlushedAppendWriter(t *testing.T, ctx context.Context, srv *appendIdleEvictServer, retryOpts []RetryOption, configure func(*Writer)) (*Writer, *atomic.Int32) {
+func openFlushedAppendWriter(ctx context.Context, t *testing.T, srv *appendIdleEvictServer, retryOpts []RetryOption, configure func(*Writer)) *Writer {
 	t.Helper()
 	client := newBufconnGRPCClient(t, srv)
-	var errorFuncCalls atomic.Int32
 	if len(retryOpts) > 0 {
 		client.SetRetry(retryOpts...)
-	} else {
-		client.SetRetry(
-			WithBackoff(gax.Backoff{Initial: time.Millisecond}),
-			WithErrorFuncWithContext(func(err error, _ *RetryContext) bool {
-				errorFuncCalls.Add(1)
-				return ShouldRetry(err)
-			}),
-		)
 	}
 	w := client.Bucket("b").Object("obj").NewWriter(ctx)
 	w.Append = true
@@ -4324,10 +4521,10 @@ func openFlushedAppendWriter(t *testing.T, ctx context.Context, srv *appendIdleE
 	if _, err := w.Flush(); err != nil {
 		t.Fatalf("Writer.Flush(initial) failed: %v", err)
 	}
-	return w, &errorFuncCalls
+	return w
 }
 
-func waitForDormant(t *testing.T, ctx context.Context, w *Writer) {
+func waitForDormant(ctx context.Context, t *testing.T, w *Writer) {
 	t.Helper()
 	gw := w.iw.(*gRPCWriter)
 	ticker := time.NewTicker(time.Millisecond)
@@ -4347,49 +4544,71 @@ func waitForDormant(t *testing.T, ctx context.Context, w *Writer) {
 }
 
 func TestGRPCWriter_AppendIdleEviction_Reopen(t *testing.T) {
-	idleErr := statusWithErrorInfo(t, codes.Aborted, "Idle stream has been closed.", "GRPC_REQUEST_TIMEOUT")
-	largeTail := strings.Repeat("z", 3*1024*1024)
+	idleErr := idleEvictedError(t)
 	tests := []struct {
 		name                 string
+		evictErr             error
 		redirects            map[int32]string
 		evictStream          int32
-		retryOpts            []RetryOption
-		chunkSize            int
-		chunkRetryDeadline   time.Duration
+		retryOpts            func(*atomic.Int32) []RetryOption
 		chunkTransferTimeout time.Duration
 		dormantWait          time.Duration
-		bufferBeforeEv       string
-		writeAfterEv         string
+		writeAfterEviction   string
 		wantContent          string
 		wantStreams          int32
-		wantRoutingTokenOn   map[int]string // 0-based stream index -> expected routing_token substring ("" means absent)
+		// wantRoutingTokenOn maps a 0-based stream index to the expected routing_token substring ("" means absent).
+		wantRoutingTokenOn map[int]string
 	}{
 		{
-			name:                 "clears_stale_token_respects_timers_and_follows_redirect",
-			redirects:            map[int32]string{1: "stale-tok", 3: "fresh-tok"},
-			evictStream:          2,
-			chunkRetryDeadline:   30 * time.Millisecond,
+			name:        "clears_stale_token_buffers_small_write_and_follows_redirect",
+			evictErr:    idleErr,
+			redirects:   map[int32]string{1: "stale-tok", 3: "fresh-tok"},
+			evictStream: 2,
+			retryOpts: func(calls *atomic.Int32) []RetryOption {
+				return []RetryOption{
+					WithBackoff(gax.Backoff{Initial: time.Millisecond}),
+					WithErrorFuncWithContext(func(err error, _ *RetryContext) bool {
+						calls.Add(1)
+						return ShouldRetry(err)
+					}),
+				}
+			},
 			chunkTransferTimeout: 20 * time.Millisecond,
-			dormantWait:          50 * time.Millisecond,
-			writeAfterEv:         "world",
+			dormantWait:          40 * time.Millisecond,
+			writeAfterEviction:   "world",
 			wantContent:          "hello world",
 			wantStreams:          4,
 			wantRoutingTokenOn:   map[int]string{1: "routing_token=stale-tok", 2: "", 3: "routing_token=fresh-tok"},
 		},
 		{
-			name:         "retry_never_and_max_attempts_1",
-			retryOpts:    []RetryOption{WithPolicy(RetryNever), WithMaxAttempts(1)},
-			writeAfterEv: "world",
-			wantContent:  "hello world",
-			wantStreams:  2,
+			name:               "idle_redirect_preserves_routing_token_and_wakes_on_flush",
+			evictErr:           redirectStatusError(t, "idle-tok"),
+			wantContent:        "hello ",
+			wantStreams:        2,
+			wantRoutingTokenOn: map[int]string{1: "routing_token=idle-tok"},
 		},
 		{
-			name:           "buffered_sent_unflushed_quantum",
-			chunkSize:      4 * 1024 * 1024,
-			bufferBeforeEv: largeTail,
-			writeAfterEv:   "!",
-			wantContent:    "hello " + largeTail + "!",
-			wantStreams:    2,
+			name:        "idle_clean_eof_wakes_on_flush",
+			evictErr:    nil,
+			wantContent: "hello ",
+			wantStreams: 2,
+		},
+		{
+			name:               "idle_unavailable_default_retry_parks_dormant",
+			evictErr:           status.Error(codes.Unavailable, "transient"),
+			writeAfterEviction: "world",
+			wantContent:        "hello world",
+			wantStreams:        2,
+		},
+		{
+			name:     "retry_never_and_max_attempts_1",
+			evictErr: idleErr,
+			retryOpts: func(*atomic.Int32) []RetryOption {
+				return []RetryOption{WithPolicy(RetryNever), WithMaxAttempts(1)}
+			},
+			writeAfterEviction: "world",
+			wantContent:        "hello world",
+			wantStreams:        2,
 		},
 	}
 
@@ -4400,28 +4619,24 @@ func TestGRPCWriter_AppendIdleEviction_Reopen(t *testing.T) {
 			srv := &appendIdleEvictServer{
 				evictStream: evictStream,
 				evictCh:     evictCh,
-				evictErr:    idleErr,
+				evictErr:    tc.evictErr,
 				redirects:   tc.redirects,
 			}
 			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 			defer cancel()
 
-			w, errFuncCalls := openFlushedAppendWriter(t, ctx, srv, tc.retryOpts, func(w *Writer) {
+			var errFuncCalls atomic.Int32
+			var retryOpts []RetryOption
+			if tc.retryOpts != nil {
+				retryOpts = tc.retryOpts(&errFuncCalls)
+			}
+			w := openFlushedAppendWriter(ctx, t, srv, retryOpts, func(w *Writer) {
 				w.FinalizeOnClose = true
-				if tc.chunkSize > 0 {
-					w.ChunkSize = tc.chunkSize
-				}
-				w.ChunkRetryDeadline = tc.chunkRetryDeadline
 				w.ChunkTransferTimeout = tc.chunkTransferTimeout
 			})
-			if tc.bufferBeforeEv != "" {
-				if _, err := w.Write([]byte(tc.bufferBeforeEv)); err != nil {
-					t.Fatalf("Writer.Write(buffered) failed: %v", err)
-				}
-			}
 
 			close(evictCh)
-			waitForDormant(t, ctx, w)
+			waitForDormant(ctx, t, w)
 			if tc.dormantWait > 0 {
 				time.Sleep(tc.dormantWait)
 			}
@@ -4432,8 +4647,14 @@ func TestGRPCWriter_AppendIdleEviction_Reopen(t *testing.T) {
 				t.Errorf("errorFuncCalls.Load() = %d on idle eviction, want 0", got)
 			}
 
-			if _, err := w.Write([]byte(tc.writeAfterEv)); err != nil {
-				t.Fatalf("Writer.Write(after eviction) failed: %v", err)
+			if tc.writeAfterEviction != "" {
+				if _, err := w.Write([]byte(tc.writeAfterEviction)); err != nil {
+					t.Fatalf("Writer.Write(after eviction) failed: %v", err)
+				}
+				// Small buffered writes below writeQuantum stay dormant until Flush/Close.
+				if got := srv.streams.Load(); got != evictStream {
+					t.Fatalf("srv.streams.Load() = %d after small buffered Write, want %d", got, evictStream)
+				}
 			}
 			if off, err := w.Flush(); err != nil || off != int64(len(tc.wantContent)) {
 				t.Fatalf("Writer.Flush(after eviction) = (%d, %v), want (%d, nil)", off, err, len(tc.wantContent))
@@ -4450,7 +4671,7 @@ func TestGRPCWriter_AppendIdleEviction_Reopen(t *testing.T) {
 
 			gotContent, firstMsgs, reqParams := srv.snapshot()
 			if gotContent != tc.wantContent {
-				t.Errorf("uploaded content len = %d, want %d", len(gotContent), len(tc.wantContent))
+				t.Errorf("uploaded content = %q, want %q", gotContent, tc.wantContent)
 			}
 			aos := firstMsgs[len(firstMsgs)-1].GetAppendObjectSpec()
 			if aos.GetGeneration() != 1 || string(aos.GetWriteHandle().GetHandle()) != "idle-handle" {
@@ -4470,63 +4691,90 @@ func TestGRPCWriter_AppendIdleEviction_Reopen(t *testing.T) {
 }
 
 func TestGRPCWriter_AppendTakeoverIdleEviction(t *testing.T) {
-	idleErr := statusWithErrorInfo(t, codes.Aborted, "Idle stream has been closed.", "GRPC_REQUEST_TIMEOUT")
-	evictCh := make(chan struct{})
-	srv := &appendIdleEvictServer{evictCh: evictCh, evictErr: idleErr, buf: []byte("hello "), flushedLen: 6}
-	client := newBufconnGRPCClient(t, srv)
-	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
-	defer cancel()
+	idleErr := idleEvictedError(t)
 
-	w, off, err := client.Bucket("b").Object("obj").Generation(1).NewWriterFromAppendableObject(ctx, &AppendableWriterOpts{FinalizeOnClose: true})
-	if err != nil || off != 6 {
-		t.Fatalf("NewWriterFromAppendableObject() = (%d, %v), want (6, nil)", off, err)
-	}
-	close(evictCh)
-	waitForDormant(t, ctx, w)
-	if _, err := w.Write([]byte("world")); err != nil {
-		t.Fatalf("Writer.Write() after eviction failed: %v", err)
-	}
-	if err := w.Close(); err != nil {
-		t.Fatalf("Writer.Close() after eviction failed: %v", err)
-	}
-	gotContent, _, _ := srv.snapshot()
-	if got := srv.streams.Load(); got != 2 || gotContent != "hello world" {
-		t.Errorf("takeover reopen = (streams=%d, content=%q), want (2, %q)", got, gotContent, "hello world")
-	}
-}
+	t.Run("evict_after_takeover_reopens", func(t *testing.T) {
+		evictCh := make(chan struct{})
+		srv := &appendIdleEvictServer{evictCh: evictCh, evictErr: idleErr, buf: []byte("hello "), flushedLen: 6}
+		client := newBufconnGRPCClient(t, srv)
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
 
-func TestGRPCWriter_AppendTakeoverInitialFailureDoesNotPark(t *testing.T) {
-	srv := &appendIdleEvictServer{
-		failStream:    1,
-		failStreamErr: statusWithErrorInfo(t, codes.Aborted, "Idle stream has been closed.", "GRPC_REQUEST_TIMEOUT"),
-	}
-	client := newBufconnGRPCClient(t, srv)
-	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
-	defer cancel()
+		w, off, err := client.Bucket("b").Object("obj").Generation(1).NewWriterFromAppendableObject(ctx, &AppendableWriterOpts{FinalizeOnClose: true})
+		if err != nil || off != 6 {
+			t.Fatalf("NewWriterFromAppendableObject() = (%d, %v), want (6, nil)", off, err)
+		}
+		close(evictCh)
+		waitForDormant(ctx, t, w)
+		if _, err := w.Write([]byte("world")); err != nil {
+			t.Fatalf("Writer.Write() after eviction failed: %v", err)
+		}
+		if err := w.Close(); err != nil {
+			t.Fatalf("Writer.Close() after eviction failed: %v", err)
+		}
+		gotContent, _, _ := srv.snapshot()
+		if got := srv.streams.Load(); got != 2 || gotContent != "hello world" {
+			t.Errorf("takeover reopen = (streams=%d, content=%q), want (2, %q)", got, gotContent, "hello world")
+		}
+	})
 
-	_, _, err := client.Bucket("b").Object("obj").Generation(1).NewWriterFromAppendableObject(ctx, &AppendableWriterOpts{})
-	if status.Code(err) != codes.Aborted || srv.streams.Load() != 1 {
-		t.Fatalf("NewWriterFromAppendableObject() = (code=%v, streams=%d), want (Aborted, 1)", status.Code(err), srv.streams.Load())
-	}
+	t.Run("initial_failure_before_handle_does_not_park", func(t *testing.T) {
+		srv := &appendIdleEvictServer{failStream: 1, failStreamErr: idleErr}
+		client := newBufconnGRPCClient(t, srv)
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+
+		_, _, err := client.Bucket("b").Object("obj").Generation(1).NewWriterFromAppendableObject(ctx, &AppendableWriterOpts{})
+		if status.Code(err) != codes.Aborted || srv.streams.Load() != 1 {
+			t.Fatalf("NewWriterFromAppendableObject() = (code=%v, streams=%d), want (Aborted, 1)", status.Code(err), srv.streams.Load())
+		}
+	})
+
+	t.Run("missing_write_handle_after_takeover_does_not_park", func(t *testing.T) {
+		evictCh := make(chan struct{})
+		srv := &appendIdleEvictServer{evictCh: evictCh, evictErr: idleErr, omitWriteHandle: true, buf: []byte("hello "), flushedLen: 6}
+		client := newBufconnGRPCClient(t, srv)
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+
+		w, off, err := client.Bucket("b").Object("obj").Generation(1).NewWriterFromAppendableObject(ctx, &AppendableWriterOpts{})
+		if err != nil || off != 6 {
+			t.Fatalf("NewWriterFromAppendableObject() = (%d, %v), want (6, nil)", off, err)
+		}
+		close(evictCh)
+		select {
+		case <-w.donec:
+		case <-ctx.Done():
+			t.Fatalf("timed out waiting for writer failure: %v", ctx.Err())
+		}
+		err = w.Close()
+		if status.Code(err) != codes.Aborted || srv.streams.Load() != 1 {
+			t.Fatalf("Close() = (code=%v, err=%v, streams=%d), want (Aborted, 1)", status.Code(err), err, srv.streams.Load())
+		}
+	})
 }
 
 func TestGRPCWriter_AppendIdleEviction_DormantClose(t *testing.T) {
-	idleErr := statusWithErrorInfo(t, codes.Aborted, "Idle stream has been closed.", "GRPC_REQUEST_TIMEOUT")
+	idleErr := idleEvictedError(t)
 	callerAbortErr := errors.New("caller aborted")
 	tests := []struct {
-		name            string
-		finalizeOnClose bool
-		bufferBeforeEv  string
-		closeWithErr    error
-		cancelCtx       bool
-		wantStreams     int32
-		wantFinishWrite bool
-		wantContent     string
-		wantErr         error
+		name                 string
+		finalizeOnClose      bool
+		omitResourceOnStream int32
+		bufferBeforeEviction string
+		zeroWriteWhileParked bool
+		closeWithErr         error
+		cancelCtx            bool
+		wantStreams          int32
+		wantFinishWrite      bool
+		wantContent          string
+		wantErr              error
 	}{
 		{name: "unfinalized_empty_skips_reconnect", wantStreams: 1, wantContent: "hello "},
+		{name: "unfinalized_zero_byte_write_skips_reconnect", zeroWriteWhileParked: true, wantStreams: 1, wantContent: "hello "},
+		{name: "unfinalized_without_resource_reconnects", omitResourceOnStream: 1, wantStreams: 2, wantContent: "hello "},
 		{name: "finalizing_empty_reconnects", finalizeOnClose: true, wantStreams: 2, wantFinishWrite: true, wantContent: "hello "},
-		{name: "unfinalized_buffered_reconnects", bufferBeforeEv: "world", wantStreams: 2, wantContent: "hello world"},
+		{name: "unfinalized_buffered_reconnects", bufferBeforeEviction: "world", wantStreams: 2, wantContent: "hello world"},
 		{name: "close_with_error_skips_reconnect", closeWithErr: callerAbortErr, wantStreams: 1, wantErr: callerAbortErr},
 		{name: "context_canceled_skips_reconnect", cancelCtx: true, wantStreams: 1, wantErr: context.Canceled},
 	}
@@ -4534,19 +4782,28 @@ func TestGRPCWriter_AppendIdleEviction_DormantClose(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			evictCh := make(chan struct{})
-			srv := &appendIdleEvictServer{evictCh: evictCh, evictErr: idleErr}
+			srv := &appendIdleEvictServer{
+				evictCh:              evictCh,
+				evictErr:             idleErr,
+				omitResourceOnStream: tc.omitResourceOnStream,
+			}
 			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 			defer cancel()
 
-			w, _ := openFlushedAppendWriter(t, ctx, srv, nil, func(w *Writer) { w.FinalizeOnClose = tc.finalizeOnClose })
-			if tc.bufferBeforeEv != "" {
-				if _, err := w.Write([]byte(tc.bufferBeforeEv)); err != nil {
+			w := openFlushedAppendWriter(ctx, t, srv, nil, func(w *Writer) { w.FinalizeOnClose = tc.finalizeOnClose })
+			if tc.bufferBeforeEviction != "" {
+				if _, err := w.Write([]byte(tc.bufferBeforeEviction)); err != nil {
 					t.Fatalf("Writer.Write(buffered) failed: %v", err)
 				}
 			}
 			close(evictCh)
-			waitForDormant(t, ctx, w)
+			waitForDormant(ctx, t, w)
 
+			if tc.zeroWriteWhileParked {
+				if n, err := w.Write(nil); n != 0 || err != nil {
+					t.Fatalf("Writer.Write(nil) = (%d, %v), want (0, nil)", n, err)
+				}
+			}
 			if tc.cancelCtx {
 				cancel()
 			}
@@ -4581,64 +4838,119 @@ func TestGRPCWriter_AppendIdleEviction_DormantClose(t *testing.T) {
 	}
 }
 
-func TestGRPCWriter_AppendIdleEviction_Errors(t *testing.T) {
-	idleErr := statusWithErrorInfo(t, codes.Aborted, "Idle stream has been closed.", "GRPC_REQUEST_TIMEOUT")
+func TestGRPCWriter_AppendIdleEviction_ImmediateErrors(t *testing.T) {
+	idleErr := idleEvictedError(t)
+	unavailableErr := status.Error(codes.Unavailable, "transient")
 	tests := []struct {
 		name            string
 		evictErr        error
 		omitWriteHandle bool
-		failActiveFlush bool
-		failStream      int32
-		failStreamErr   error
+		retryOpts       func(*atomic.Int32) []RetryOption
 		wantCode        codes.Code
-		wantStreams     int32
+		wantErrFuncCall bool
 	}{
-		{name: "unrelated_aborted_while_idle", evictErr: status.Error(codes.Aborted, "concurrent writer conflict"), wantCode: codes.Aborted, wantStreams: 1},
-		{name: "missing_write_handle", evictErr: idleErr, omitWriteHandle: true, wantCode: codes.Aborted, wantStreams: 1},
-		{name: "eviction_during_active_flush", evictErr: idleErr, failActiveFlush: true, wantCode: codes.Aborted, wantStreams: 1},
-		{name: "takeover_conflict_on_lazy_reconnect", evictErr: idleErr, failStream: 2, failStreamErr: status.Error(codes.FailedPrecondition, "stale write handle"), wantCode: codes.FailedPrecondition, wantStreams: 2},
+		{name: "unrelated_aborted_default_retry", evictErr: status.Error(codes.Aborted, "concurrent writer conflict"), wantCode: codes.Aborted},
+		{name: "missing_write_handle", evictErr: idleErr, omitWriteHandle: true, wantCode: codes.Aborted},
+		{
+			name:     "idle_unavailable_retry_never",
+			evictErr: unavailableErr,
+			retryOpts: func(*atomic.Int32) []RetryOption {
+				return []RetryOption{WithPolicy(RetryNever)}
+			},
+			wantCode: codes.Unavailable,
+		},
+		{
+			name:     "idle_unavailable_max_attempts_1",
+			evictErr: unavailableErr,
+			retryOpts: func(*atomic.Int32) []RetryOption {
+				return []RetryOption{WithMaxAttempts(1)}
+			},
+			wantCode: codes.Unavailable,
+		},
+		{
+			name:     "idle_unavailable_custom_error_func",
+			evictErr: unavailableErr,
+			retryOpts: func(calls *atomic.Int32) []RetryOption {
+				return []RetryOption{WithErrorFunc(func(error) bool {
+					calls.Add(1)
+					return false
+				})}
+			},
+			wantCode:        codes.Unavailable,
+			wantErrFuncCall: true,
+		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			evictCh := make(chan struct{})
 			srv := &appendIdleEvictServer{
+				evictCh:         evictCh,
 				evictErr:        tc.evictErr,
 				omitWriteHandle: tc.omitWriteHandle,
-				failActiveFlush: tc.failActiveFlush,
-				failStream:      tc.failStream,
-				failStreamErr:   tc.failStreamErr,
-			}
-			if !tc.failActiveFlush {
-				srv.evictCh = evictCh
 			}
 			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 			defer cancel()
 
-			w, _ := openFlushedAppendWriter(t, ctx, srv, nil, nil)
-			if srv.evictCh != nil {
-				close(evictCh)
-				if tc.failStream == 2 {
-					waitForDormant(t, ctx, w)
-				} else {
-					select {
-					case <-w.donec:
-					case <-ctx.Done():
-						t.Fatalf("timed out waiting for writer failure: %v", ctx.Err())
-					}
-				}
+			var errFuncCalls atomic.Int32
+			var retryOpts []RetryOption
+			if tc.retryOpts != nil {
+				retryOpts = tc.retryOpts(&errFuncCalls)
+			}
+			w := openFlushedAppendWriter(ctx, t, srv, retryOpts, nil)
+			close(evictCh)
+			select {
+			case <-w.donec:
+			case <-ctx.Done():
+				t.Fatalf("timed out waiting for writer failure: %v", ctx.Err())
 			}
 
-			_, err := w.Write([]byte("world"))
-			if err == nil {
-				_, err = w.Flush()
+			err := w.Close()
+			if status.Code(err) != tc.wantCode || srv.streams.Load() != 1 {
+				t.Fatalf("post-eviction = (code=%v err=%v streams=%d), want (code=%v streams=1)", status.Code(err), err, srv.streams.Load(), tc.wantCode)
 			}
-			if closeErr := w.Close(); closeErr != nil && err == nil {
-				err = closeErr
-			}
-			if status.Code(err) != tc.wantCode || srv.streams.Load() != tc.wantStreams {
-				t.Fatalf("post-eviction = (code=%v err=%v streams=%d), want (code=%v streams=%d)", status.Code(err), err, srv.streams.Load(), tc.wantCode, tc.wantStreams)
+			if tc.wantErrFuncCall && errFuncCalls.Load() == 0 {
+				t.Errorf("custom ErrorFunc was not called on idle Unavailable error")
 			}
 		})
+	}
+}
+
+func TestGRPCWriter_AppendIdleEviction_ActiveFlushFails(t *testing.T) {
+	srv := &appendIdleEvictServer{evictErr: idleEvictedError(t), failActiveFlush: true}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+
+	w := openFlushedAppendWriter(ctx, t, srv, nil, nil)
+	if _, err := w.Write([]byte("world")); err != nil {
+		t.Fatalf("Writer.Write() failed: %v", err)
+	}
+	_, err := w.Flush()
+	if status.Code(err) != codes.Aborted || srv.streams.Load() != 1 {
+		t.Fatalf("Flush() = (code=%v err=%v streams=%d), want (Aborted, 1)", status.Code(err), err, srv.streams.Load())
+	}
+}
+
+func TestGRPCWriter_AppendIdleEviction_TakeoverConflictOnReconnect(t *testing.T) {
+	evictCh := make(chan struct{})
+	srv := &appendIdleEvictServer{
+		evictCh:       evictCh,
+		evictErr:      idleEvictedError(t),
+		failStream:    2,
+		failStreamErr: status.Error(codes.FailedPrecondition, "stale write handle"),
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+
+	w := openFlushedAppendWriter(ctx, t, srv, nil, nil)
+	close(evictCh)
+	waitForDormant(ctx, t, w)
+
+	if _, err := w.Write([]byte("world")); err != nil {
+		t.Fatalf("Writer.Write() failed: %v", err)
+	}
+	_, err := w.Flush()
+	if status.Code(err) != codes.FailedPrecondition || srv.streams.Load() != 2 {
+		t.Fatalf("Flush() = (code=%v err=%v streams=%d), want (FailedPrecondition, 2)", status.Code(err), err, srv.streams.Load())
 	}
 }

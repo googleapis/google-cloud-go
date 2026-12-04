@@ -60,6 +60,9 @@ var errStallTimeout = errors.New("storage: chunk transfer timeout")
 // size that is negative or larger than the bytes the writer has sent.
 var errInvalidPersistedSize = errors.New("storage: server reported persisted size outside the bytes sent")
 
+// errWritesChanClosed is returned if the internal command channel closes unexpectedly.
+var errWritesChanClosed = errors.New("storage.Writer: unexpectedly closed w.writesChan")
+
 // RPCs a gRPC read or write stall can occur in. They name the stage in
 // stallTimeoutError and the rpc.method attribute of the stall metric.
 const (
@@ -276,7 +279,6 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 		w.streamSender = w.pickBufferSender()
 		writerRetry := w.writerRetryConfig()
 		for {
-			w.dormant.Store(false)
 			w.streamResult = checkCanceled(run(w.preRunCtx, func(ctx context.Context) error {
 				w.lastErr = w.writeLoop(ctx)
 				return w.lastErr
@@ -405,6 +407,14 @@ func (b *chunkRetryBudget) start() {
 
 // stop clears the stopwatch so idle time does not count against the chunk.
 func (b *chunkRetryBudget) stop() { b.expiresAt = time.Time{} }
+
+// reset clears the retry budget state when entering dormancy so the next active
+// stream starts fresh.
+func (b *chunkRetryBudget) reset() {
+	b.stop()
+	b.attempts = 0
+	b.progressMade = false
+}
 
 // expired reports whether a running stopwatch has elapsed.
 func (b *chunkRetryBudget) expired() bool {
@@ -634,8 +644,8 @@ func (w *gRPCWriter) gatherFirstBuffer() error {
 			return nil
 		}
 	}
-	// Nothing should ever close w.writesChan, so we should never get here
-	return errors.New("storage.Writer: unexpectedly closed w.writesChan")
+	// Nothing should ever close w.writesChan, so we should never get here.
+	return errWritesChanClosed
 }
 
 // appendIdleReopenSender is optionally implemented by appendable stream senders
@@ -665,42 +675,24 @@ func isIdleStreamEvictedError(err error) bool {
 	return !hasErrorInfo && strings.Contains(st.Message(), "Idle stream has been closed")
 }
 
-// tryEnterDormant transitions an idle, resumable appendable writer into the
-// dormant state when its stream closes with an idle eviction, redirect, clean
-// EOF, or default-retryable error.
-func (w *gRPCWriter) tryEnterDormant(ctx, attemptCtx context.Context, err error) bool {
-	if !w.append || ctx.Err() != nil || attemptCtx.Err() != nil {
-		return false
-	}
-	if w.preRunCtx != nil && w.preRunCtx.Err() != nil {
-		return false
-	}
-	if w.currentCommand != nil || w.flushOutstanding() {
-		return false
-	}
-	sender, ok := w.streamSender.(appendIdleReopenSender)
-	if !ok || !sender.hasWriteHandle() {
-		return false
-	}
-	if !w.isDormantEligibleError(err) {
-		return false
-	}
-	if !errors.Is(err, bidiWriteObjectRedirectionError{}) {
-		sender.clearRoutingToken()
-	}
-	w.bufUnsentIdx = w.bufFlushedIdx
-	w.budget.attempts = 0
-	w.budget.stop()
-	w.budget.consumeProgress()
-	w.lastErr = nil
-	w.dormant.Store(true)
-	return true
-}
-
+// handleIdleStreamEnd transitions an idle, resumable appendable writer into the
+// dormant state when its stream closes with an eligible error, returning nil so
+// writeLoop exits run() without retrying. Otherwise it returns the stream error,
+// remapping nil or idle-eviction errors to ctx.Err() when ctx has already ended
+// so cancellation is not masked.
 func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error {
 	err := w.streamSender.err()
-	if w.tryEnterDormant(ctx, attemptCtx, err) {
-		return nil
+	if w.append && ctx.Err() == nil && attemptCtx.Err() == nil &&
+		w.currentCommand == nil && !w.awaitingFirstAck && !w.flushOutstanding() {
+		if sender, ok := w.streamSender.(appendIdleReopenSender); ok && sender.hasWriteHandle() && w.isDormantEligibleError(err) {
+			if !errors.Is(err, bidiWriteObjectRedirectionError{}) {
+				sender.clearRoutingToken()
+			}
+			w.bufUnsentIdx = w.bufFlushedIdx
+			w.budget.reset()
+			w.dormant.Store(true)
+			return nil
+		}
 	}
 	if ctx.Err() != nil && (err == nil || isIdleStreamEvictedError(err)) {
 		return ctx.Err()
@@ -708,47 +700,64 @@ func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error 
 	return err
 }
 
+// isDormantEligibleError reports whether an idle stream error should park the
+// writer dormant instead of retrying or failing in run(). It delegates
+// default-retryable errors back to run() whenever the caller configured
+// RetryNever, WithMaxAttempts, or a custom retry predicate.
 func (w *gRPCWriter) isDormantEligibleError(err error) bool {
 	if err == nil || isIdleStreamEvictedError(err) || errors.Is(err, bidiWriteObjectRedirectionError{}) {
 		return true
 	}
-	var retry *retryConfig
-	if w.settings != nil {
-		retry = w.settings.retry
-	}
-	if retry == nil {
-		return ShouldRetry(err)
-	}
-	if retry.policy == RetryNever || retry.shouldRetry != nil {
+	if w.settings != nil && w.settings.retry != nil &&
+		(w.settings.retry.policy == RetryNever || w.settings.retry.shouldRetry != nil || w.settings.retry.maxAttempts != nil) {
 		return false
 	}
 	return ShouldRetry(err)
 }
 
-// waitWhileDormant parks an idle appendable writer outside run() until the
-// caller sends Write, Flush, or Close, or the writer context ends. It returns
-// done=true when the writer finishes without opening a new stream.
+// waitWhileDormant parks an idle appendable writer outside run() until a
+// command needs a live stream, Close completes without reconnecting, or the
+// writer context ends. It returns done=true when the writer finishes without
+// opening a new stream.
 func (w *gRPCWriter) waitWhileDormant() (bool, error) {
-	if err := w.preRunCtx.Err(); err != nil {
-		return true, err
-	}
-	select {
-	case <-w.preRunCtx.Done():
-		return true, w.preRunCtx.Err()
-	case cmd, ok := <-w.writesChan:
-		if !ok {
-			return true, errors.New("storage.Writer: unexpectedly closed w.writesChan")
-		}
-		if closeCmd, isClose := cmd.(*gRPCWriterCommandClose); isClose {
-			if closeCmd.err != nil {
+	for {
+		select {
+		case <-w.preRunCtx.Done():
+			return true, w.preRunCtx.Err()
+		case cmd, ok := <-w.writesChan:
+			if !ok {
+				return true, errWritesChanClosed
+			}
+			if closeCmd, isClose := cmd.(*gRPCWriterCommandClose); isClose && closeCmd.err != nil {
 				return true, closeCmd.err
 			}
-			if !w.finalizeOnClose && len(w.buf) == 0 && !w.awaitingFirstAck && w.hasResource {
-				return true, nil
+			// Re-check context cancellation before acting on cmd so a concurrent
+			// cancel() + Close()/Write() does not mask context.Canceled or reopen.
+			if err := w.preRunCtx.Err(); err != nil {
+				return true, err
 			}
+			switch v := cmd.(type) {
+			case *gRPCWriterCommandClose:
+				if !w.finalizeOnClose && len(w.buf) == 0 && w.hasResource {
+					return true, nil
+				}
+			case *gRPCWriterCommandWrite:
+				if len(v.p) == 0 {
+					v.markDone()
+					continue
+				}
+				if !w.forceOneShot && w.bufFlushedIdx == 0 && len(w.buf)+len(v.p) < w.writeQuantum {
+					if w.buf == nil {
+						w.buf = make([]byte, 0, w.chunkSize)
+					}
+					w.buf = append(w.buf, v.p...)
+					v.markDone()
+					continue
+				}
+			}
+			w.currentCommand = cmd
+			return false, nil
 		}
-		w.currentCommand = cmd
-		return false, nil
 	}
 }
 
@@ -824,7 +833,7 @@ Loop:
 		select {
 		case c, ok := <-completions:
 			if !ok {
-				return w.streamSender.err()
+				return w.handleIdleStreamEnd(ctx, attemptCtx)
 			}
 			w.handleCompletion(c)
 		default:
@@ -892,8 +901,8 @@ Loop:
 				w.handleCompletion(c)
 			case cmd, ok := <-w.writesChan:
 				if !ok {
-					// Nothing should ever close w.writesChan, so we should never get here
-					return errors.New("storage.Writer: unexpectedly closed w.writesChan")
+					// Nothing should ever close w.writesChan, so we should never get here.
+					return errWritesChanClosed
 				}
 				w.currentCommand = cmd
 			}
