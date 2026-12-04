@@ -587,6 +587,48 @@ func partialResultSetDecoderTests() []partialResultSetDecoderTest {
 			wantTxID: transactionID{1, 2, 3, 4, 5},
 			wantD:    true,
 		},
+		{
+			// Chunked ListValue where the boundary crosses non-mergeable kinds
+			// (StringValue followed by NullValue, and nested ListValue followed
+			// by NullValue) must concatenate elements rather than failing merge.
+			input: []*sppb.PartialResultSet{
+				{
+					Metadata: kvListMeta,
+					Values: []*proto3.Value{
+						proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("first")}}),
+					},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{
+						proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewNullValue(), proto3.NewStringValue("third")}}),
+						proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("nested")}})}}),
+					},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{
+						proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewNullValue(), proto3.NewStringValue("tail")}}),
+					},
+				},
+			},
+			wantF: []*Row{
+				{
+					fields: kvListMeta.RowType.Fields,
+					vals: []*proto3.Value{
+						proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("first"), proto3.NewNullValue(), proto3.NewStringValue("third")}}),
+						proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{
+							proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("nested")}}),
+							proto3.NewNullValue(),
+							proto3.NewStringValue("tail"),
+						}}),
+					},
+				},
+			},
+			wantTxID: transactionID{5, 6, 7, 8, 9},
+			wantTs:   trxTs,
+			wantD:    true,
+		},
 	}
 }
 
@@ -614,6 +656,144 @@ nextTest:
 		if got := p.done(); got != test.wantD {
 			t.Errorf("test %d: partialResultSetDecoder.done() = %v", i, got)
 		}
+	}
+}
+
+func TestPartialResultSetDecoder_MergeEdgeCases(t *testing.T) {
+	t.Parallel()
+
+	nestLists := func(leaf *proto3.Value, depth int) *proto3.Value {
+		cur := leaf
+		for i := 0; i < depth; i++ {
+			cur = proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{cur}})
+		}
+		return cur
+	}
+
+	var nilStrKind *proto3.Value_StringValue
+	var nilListKind *proto3.Value_ListValue
+
+	tests := []struct {
+		name     string
+		a, b     *proto3.Value
+		want     *proto3.Value
+		wantCode codes.Code
+	}{
+		{
+			name:     "max nesting depth succeeds",
+			a:        nestLists(proto3.NewStringValue("a"), maxChunkedListMergeDepth),
+			b:        nestLists(proto3.NewStringValue("b"), maxChunkedListMergeDepth),
+			want:     nestLists(proto3.NewStringValue("ab"), maxChunkedListMergeDepth),
+			wantCode: codes.OK,
+		},
+		{
+			name:     "nesting depth exceeded",
+			a:        nestLists(proto3.NewStringValue("a"), maxChunkedListMergeDepth+1),
+			b:        nestLists(proto3.NewStringValue("b"), maxChunkedListMergeDepth+1),
+			wantCode: codes.FailedPrecondition,
+		},
+		{
+			name:     "nil value rejected",
+			a:        nil,
+			b:        proto3.NewStringValue("b"),
+			wantCode: codes.FailedPrecondition,
+		},
+		{
+			name:     "typed nil string kind rejected",
+			a:        &proto3.Value{Kind: nilStrKind},
+			b:        proto3.NewStringValue("b"),
+			wantCode: codes.FailedPrecondition,
+		},
+		{
+			name:     "typed nil list kind rejected",
+			a:        &proto3.Value{Kind: nilListKind},
+			b:        proto3.NewListValue(&proto3.ListValue{}),
+			wantCode: codes.FailedPrecondition,
+		},
+		{
+			name:     "top-level string vs null mismatch",
+			a:        proto3.NewStringValue("a"),
+			b:        proto3.NewNullValue(),
+			wantCode: codes.FailedPrecondition,
+		},
+		{
+			name:     "top-level list vs string mismatch",
+			a:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("a")}}),
+			b:        proto3.NewStringValue("b"),
+			wantCode: codes.FailedPrecondition,
+		},
+		{
+			name:     "unsupported scalar merge",
+			a:        proto3.NewNumberValue(1),
+			b:        proto3.NewNumberValue(2),
+			wantCode: codes.FailedPrecondition,
+		},
+		{
+			name:     "empty left list returns right",
+			a:        proto3.NewListValue(&proto3.ListValue{}),
+			b:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("x")}}),
+			want:     proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("x")}}),
+			wantCode: codes.OK,
+		},
+		{
+			name:     "empty right list returns left",
+			a:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("x")}}),
+			b:        proto3.NewListValue(&proto3.ListValue{}),
+			want:     proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("x")}}),
+			wantCode: codes.OK,
+		},
+		{
+			name:     "list boundary with nil element rejected",
+			a:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("a")}}),
+			b:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{nil, proto3.NewStringValue("b")}}),
+			wantCode: codes.FailedPrecondition,
+		},
+		{
+			name:     "list boundary across distinct mergeable kinds concatenates",
+			a:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("a")}}),
+			b:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("b")}})}}),
+			want:     proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("a"), proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("b")}})}}),
+			wantCode: codes.OK,
+		},
+		{
+			name:     "nested scalar boundary inside list",
+			a:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("a")}})}}),
+			b:        proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewNullValue(), proto3.NewStringValue("b")}})}}),
+			want:     proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewListValue(&proto3.ListValue{Values: []*proto3.Value{proto3.NewStringValue("a"), proto3.NewNullValue(), proto3.NewStringValue("b")}})}}),
+			wantCode: codes.OK,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var origA, origB *proto3.Value
+			if tc.wantCode != codes.OK {
+				if tc.a != nil {
+					origA = proto.Clone(tc.a).(*proto3.Value)
+				}
+				if tc.b != nil {
+					origB = proto.Clone(tc.b).(*proto3.Value)
+				}
+			}
+			var p partialResultSetDecoder
+			got, err := p.merge(tc.a, tc.b)
+			if tc.wantCode == codes.OK {
+				if err != nil {
+					t.Fatalf("merge() unexpected error: %v", err)
+				}
+				if !proto.Equal(got, tc.want) {
+					t.Fatalf("merge() mismatch:\n Want: %v\n  Got: %v", tc.want, got)
+				}
+				return
+			}
+			if g := ErrCode(err); g != tc.wantCode {
+				t.Fatalf("merge() error code = %v (%v), want %v", g, err, tc.wantCode)
+			}
+			if !proto.Equal(tc.a, origA) || !proto.Equal(tc.b, origB) {
+				t.Fatalf("merge() mutated inputs on error:\n got a=%v b=%v\n want a=%v b=%v", tc.a, tc.b, origA, origB)
+			}
+		})
 	}
 }
 
