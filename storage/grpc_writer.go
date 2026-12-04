@@ -408,8 +408,7 @@ func (b *chunkRetryBudget) start() {
 // stop clears the stopwatch so idle time does not count against the chunk.
 func (b *chunkRetryBudget) stop() { b.expiresAt = time.Time{} }
 
-// reset clears the retry budget state when entering dormancy so the next active
-// stream starts fresh.
+// reset clears the retry budget state when entering dormancy.
 func (b *chunkRetryBudget) reset() {
 	b.stop()
 	b.attempts = 0
@@ -648,16 +647,15 @@ func (w *gRPCWriter) gatherFirstBuffer() error {
 	return errWritesChanClosed
 }
 
-// appendIdleReopenSender is optionally implemented by appendable stream senders
-// that support lazy reconnection after server-side idle stream eviction.
+// appendIdleReopenSender is optionally implemented by appendable senders that
+// support lazy reconnection after idle stream eviction.
 type appendIdleReopenSender interface {
 	hasWriteHandle() bool
 	clearRoutingToken()
 }
 
 // isIdleStreamEvictedError reports whether err is a GCS idle-stream eviction
-// (ABORTED with ErrorInfo reason GRPC_REQUEST_TIMEOUT, or the idle-closed
-// message when no ErrorInfo detail is present).
+// (ABORTED with GRPC_REQUEST_TIMEOUT, or the idle-closed message if no ErrorInfo).
 func isIdleStreamEvictedError(err error) bool {
 	st, ok := status.FromError(err)
 	if !ok || st.Code() != codes.Aborted {
@@ -675,11 +673,9 @@ func isIdleStreamEvictedError(err error) bool {
 	return !hasErrorInfo && strings.Contains(st.Message(), "Idle stream has been closed")
 }
 
-// handleIdleStreamEnd transitions an idle, resumable appendable writer into the
-// dormant state when its stream closes with an eligible error, returning nil so
-// writeLoop exits run() without retrying. Otherwise it returns the stream error,
-// remapping nil or idle-eviction errors to ctx.Err() when ctx has already ended
-// so cancellation is not masked.
+// handleIdleStreamEnd parks an idle, resumable appendable writer dormant on an
+// eligible stream close and remaps nil or idle-eviction errors to ctx.Err() if
+// ctx has already ended.
 func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error {
 	err := w.streamSender.err()
 	if w.append && ctx.Err() == nil && attemptCtx.Err() == nil &&
@@ -701,9 +697,8 @@ func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error 
 }
 
 // isDormantEligibleError reports whether an idle stream error should park the
-// writer dormant instead of retrying or failing in run(). It delegates
-// default-retryable errors back to run() whenever the caller configured
-// RetryNever, WithMaxAttempts, or a custom retry predicate.
+// writer dormant instead of letting run() enforce RetryNever, WithMaxAttempts,
+// or a custom retry predicate.
 func (w *gRPCWriter) isDormantEligibleError(err error) bool {
 	if err == nil || isIdleStreamEvictedError(err) || errors.Is(err, bidiWriteObjectRedirectionError{}) {
 		return true
@@ -716,9 +711,7 @@ func (w *gRPCWriter) isDormantEligibleError(err error) bool {
 }
 
 // waitWhileDormant parks an idle appendable writer outside run() until a
-// command needs a live stream, Close completes without reconnecting, or the
-// writer context ends. It returns done=true when the writer finishes without
-// opening a new stream.
+// command needs a live stream, Close completes locally, or preRunCtx ends.
 func (w *gRPCWriter) waitWhileDormant() (bool, error) {
 	for {
 		select {
@@ -731,8 +724,7 @@ func (w *gRPCWriter) waitWhileDormant() (bool, error) {
 			if closeCmd, isClose := cmd.(*gRPCWriterCommandClose); isClose && closeCmd.err != nil {
 				return true, closeCmd.err
 			}
-			// Re-check context cancellation before acting on cmd so a concurrent
-			// cancel() + Close()/Write() does not mask context.Canceled or reopen.
+			// Re-check cancellation so a concurrent cancel()+Close()/Write() never masks it.
 			if err := w.preRunCtx.Err(); err != nil {
 				return true, err
 			}
