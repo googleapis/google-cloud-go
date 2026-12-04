@@ -60,6 +60,8 @@ import (
 	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func TestStorageTraceStartEndSpan(t *testing.T) {
@@ -1756,6 +1758,11 @@ func TestWriterTraceWriteModeEmulated(t *testing.T) {
 			wantAttrs: []attribute.KeyValue{
 				attribute.String("gcp.storage.write.mode", "appendable"),
 			},
+			// Appendable uploads always use an upload session, so even a
+			// single chunk smaller than the default ChunkSize is traced.
+			wantChunks: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 1024},
+			},
 			grpcOnly: true,
 		},
 		{
@@ -2054,9 +2061,17 @@ type uploadChunkSpanInfo struct {
 // Object.Writer span and that no other span carries chunk attributes.
 func extractAndVerifyUploadChunkSpans(t *testing.T, spans tracetest.SpanStubs) []uploadChunkSpanInfo {
 	t.Helper()
+	return extractAndVerifyUploadChunkSpansWithParent(t, spans, "Object.Writer")
+}
+
+// extractAndVerifyUploadChunkSpansWithParent is like
+// extractAndVerifyUploadChunkSpans, but verifies that each Storage.UploadChunk
+// span is a child of the span named parentName.
+func extractAndVerifyUploadChunkSpansWithParent(t *testing.T, spans tracetest.SpanStubs, parentName string) []uploadChunkSpanInfo {
+	t.Helper()
 	var writer *tracetest.SpanStub
 	for i := range spans {
-		if spans[i].Name == appendPackageName("Object.Writer") {
+		if spans[i].Name == appendPackageName(parentName) {
 			writer = &spans[i]
 		}
 	}
@@ -2064,10 +2079,10 @@ func extractAndVerifyUploadChunkSpans(t *testing.T, spans tracetest.SpanStubs) [
 	for _, s := range spans {
 		if s.Name == appendPackageName(uploadChunkSpanName) {
 			if writer == nil {
-				t.Fatalf("got %s span without an Object.Writer span", uploadChunkSpanName)
+				t.Fatalf("got %s span without an %s span", uploadChunkSpanName, parentName)
 			}
 			if gotID, wantID := s.Parent.SpanID(), writer.SpanContext.SpanID(); gotID != wantID {
-				t.Errorf("%s span parent = %v, want Object.Writer span %v", uploadChunkSpanName, gotID, wantID)
+				t.Errorf("%s span parent = %v, want %s span %v", uploadChunkSpanName, gotID, parentName, wantID)
 			}
 			info := uploadChunkSpanInfo{Number: -1, Offset: -1, SizeBytes: -1, Failed: s.Status.Code == otcodes.Error}
 			for _, a := range s.Attributes {
@@ -2273,6 +2288,580 @@ func TestWriterUploadChunkSpans(t *testing.T) {
 			}
 		})
 	}
+}
+
+// appendChunkTraceTestServer is a fake appendable BidiWriteObject server that
+// sends the initial object on stream open and PersistedSize acks on flushes.
+type appendChunkTraceTestServer struct {
+	storagepb.UnimplementedStorageServer
+	failAt      int64 // Fail once with Unavailable when data ends past failAt.
+	holdFlushes int   // Hold acks of the first holdFlushes flushes until release closes.
+	gotFlushes  chan struct{}
+	release     chan struct{}
+
+	mu        sync.Mutex
+	persisted int64
+	failed    bool
+}
+
+func (s *appendChunkTraceTestServer) object() *storagepb.Object {
+	return &storagepb.Object{Bucket: "projects/_/buckets/bucket", Name: "object", Generation: 1, Size: s.persisted}
+}
+
+func (s *appendChunkTraceTestServer) BidiWriteObject(stream storagepb.Storage_BidiWriteObjectServer) error {
+	first := true
+	var held []int64
+	for {
+		req, err := stream.Recv()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		n := int64(len(req.GetChecksummedData().GetContent()))
+		size := req.GetWriteOffset() + n
+
+		s.mu.Lock()
+		if s.failAt > 0 && !s.failed && size > s.failAt {
+			s.failed = true
+			s.mu.Unlock()
+			return status.Error(codes.Unavailable, "injected stream failure")
+		}
+		if first {
+			first = false
+			obj := s.object()
+			s.mu.Unlock()
+			if err := stream.Send(&storagepb.BidiWriteObjectResponse{
+				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{Resource: obj},
+				WriteHandle: &storagepb.BidiWriteHandle{Handle: []byte("write-handle")},
+			}); err != nil {
+				return err
+			}
+			s.mu.Lock()
+		}
+		flush := req.GetFlush() || req.GetFinishWrite()
+		if flush && size > s.persisted {
+			s.persisted = size
+		}
+		persisted := s.persisted
+		obj := s.object()
+		s.mu.Unlock()
+
+		switch {
+		case req.GetFinishWrite():
+			obj.FinalizeTime = timestamppb.Now()
+			return stream.Send(&storagepb.BidiWriteObjectResponse{
+				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{Resource: obj},
+			})
+		case !flush:
+			continue
+		case s.holdFlushes > 0:
+			held = append(held, persisted)
+			if len(held) < s.holdFlushes {
+				continue
+			}
+			s.holdFlushes = 0
+			close(s.gotFlushes)
+			select {
+			case <-s.release:
+			case <-stream.Context().Done():
+				return stream.Context().Err()
+			}
+		default:
+			held = append(held, persisted)
+		}
+		for _, p := range held {
+			if err := stream.Send(&storagepb.BidiWriteObjectResponse{
+				WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: p},
+			}); err != nil {
+				return err
+			}
+		}
+		held = nil
+	}
+}
+
+// newAppendChunkTraceTestClient starts srv and returns a gRPC client for it
+// with dev tracing enabled, and an exporter of the client's spans.
+func newAppendChunkTraceTestClient(t *testing.T, srv *appendChunkTraceTestServer, opts ...option.ClientOption) (*Client, *testutil.OpenTelemetryTestExporter) {
+	t.Helper()
+	te := testutil.NewOpenTelemetryTestExporter()
+	t.Cleanup(func() { te.Unregister(context.Background()) })
+	t.Setenv(storageOtelTracingDevVar, "true")
+	t.Setenv(storageBucketMetadataDisabledVar, "true")
+
+	startFakeStorageServer(t, srv)
+	client, err := NewGRPCClient(t.Context(), opts...)
+	if err != nil {
+		t.Fatalf("NewGRPCClient: %v", err)
+	}
+	t.Cleanup(func() { client.Close() })
+	client.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond}))
+	return client, te
+}
+
+// newTestAppendableWriter opens an appendable Writer for "bucket"/"object",
+// taking over generation 1 when takeoverOffset > 0.
+func newTestAppendableWriter(t *testing.T, client *Client, takeoverOffset int64, opts AppendableWriterOpts) *Writer {
+	t.Helper()
+	opts.DisableAutoChecksum = true
+	obj := client.Bucket("bucket").Object("object")
+	if takeoverOffset > 0 {
+		w, off, err := obj.Generation(1).NewWriterFromAppendableObject(t.Context(), &opts)
+		if err != nil {
+			t.Fatalf("NewWriterFromAppendableObject: %v", err)
+		}
+		if off != takeoverOffset {
+			t.Fatalf("takeover offset = %d, want %d", off, takeoverOffset)
+		}
+		return w
+	}
+	w := obj.NewWriter(t.Context())
+	w.Append = true
+	opts.apply(w)
+	return w
+}
+
+func TestAppendableWriterUploadChunkSpans(t *testing.T) {
+	const kib = 1024
+	const mib = 1024 * kib
+	testCases := []struct {
+		name            string
+		chunkSize       int
+		payloadSize     int
+		finalizeOnClose bool
+		// takeoverOffset, if positive, is the size of an existing
+		// unfinalized object that the Writer takes over.
+		takeoverOffset int64
+		// failAt, if positive, fails the stream once with
+		// codes.Unavailable when a request's data ends past failAt.
+		failAt int64
+		want   []uploadChunkSpanInfo
+	}{
+		{
+			name:            "multiple_chunks",
+			chunkSize:       256 * kib,
+			payloadSize:     mib,
+			finalizeOnClose: true,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 256 * kib},
+				{Number: 2, Offset: 256 * kib, SizeBytes: 256 * kib},
+				{Number: 3, Offset: 512 * kib, SizeBytes: 256 * kib},
+				{Number: 4, Offset: 768 * kib, SizeBytes: 256 * kib},
+			},
+		},
+		{
+			name:        "final_partial_chunk_without_finalizing",
+			chunkSize:   256 * kib,
+			payloadSize: mib + 100*kib,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 256 * kib},
+				{Number: 2, Offset: 256 * kib, SizeBytes: 256 * kib},
+				{Number: 3, Offset: 512 * kib, SizeBytes: 256 * kib},
+				{Number: 4, Offset: 768 * kib, SizeBytes: 256 * kib},
+				{Number: 5, Offset: mib, SizeBytes: 100 * kib},
+			},
+		},
+		{
+			// Unlike a resumable upload, an appendable upload that fits in
+			// one chunk still uses an upload session, so its chunk is traced.
+			name:            "payload_smaller_than_one_chunk",
+			chunkSize:       256 * kib,
+			payloadSize:     100 * kib,
+			finalizeOnClose: true,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 100 * kib},
+			},
+		},
+		{
+			name:            "zero_chunk_size",
+			chunkSize:       0,
+			payloadSize:     mib,
+			finalizeOnClose: true,
+		},
+		{
+			// Chunks start at the takeover offset, so numbering follows the
+			// object offset of each chunk.
+			name:            "takeover",
+			chunkSize:       256 * kib,
+			payloadSize:     600 * kib,
+			finalizeOnClose: true,
+			takeoverOffset:  100 * kib,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 100 * kib, SizeBytes: 256 * kib},
+				{Number: 2, Offset: 356 * kib, SizeBytes: 256 * kib},
+				{Number: 3, Offset: 612 * kib, SizeBytes: 88 * kib},
+			},
+		},
+		{
+			// Stream fails mid-chunk 3 before ack, then retries on a new stream.
+			name:            "retry_failed_chunk",
+			chunkSize:       256 * kib,
+			payloadSize:     mib,
+			finalizeOnClose: true,
+			failAt:          600 * kib,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 256 * kib},
+				{Number: 2, Offset: 256 * kib, SizeBytes: 256 * kib},
+				{Number: 3, Offset: 512 * kib, SizeBytes: 256 * kib, Failed: true, ErrorType: "UNAVAILABLE"},
+				{Number: 3, Offset: 512 * kib, SizeBytes: 256 * kib},
+				{Number: 4, Offset: 768 * kib, SizeBytes: 256 * kib},
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &appendChunkTraceTestServer{persisted: tc.takeoverOffset, failAt: tc.failAt}
+			client, te := newAppendChunkTraceTestClient(t, srv)
+
+			parentName := "Object.Writer"
+			if tc.takeoverOffset > 0 {
+				parentName = "Object.WriterFromAppendableObject"
+			}
+			w := newTestAppendableWriter(t, client, tc.takeoverOffset, AppendableWriterOpts{
+				ChunkSize:       tc.chunkSize,
+				FinalizeOnClose: tc.finalizeOnClose,
+			})
+			if _, err := w.Write(make([]byte, tc.payloadSize)); err != nil {
+				t.Fatalf("Write: %v", err)
+			}
+			if err := w.Close(); err != nil {
+				t.Fatalf("Close: %v", err)
+			}
+
+			// Chunk 4 can be in flight when the stream fails, so it may
+			// also fail before the retry.
+			got := slices.DeleteFunc(extractAndVerifyUploadChunkSpansWithParent(t, te.Spans(), parentName), func(s uploadChunkSpanInfo) bool {
+				return tc.failAt > 0 && s.Failed && s.Number == 4
+			})
+			if diff := cmp.Diff(tc.want, got); diff != "" {
+				t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+			}
+			if tc.failAt > 0 {
+				srv.mu.Lock()
+				failed := srv.failed
+				srv.mu.Unlock()
+				if !failed {
+					t.Error("server did not inject the stream failure")
+				}
+			}
+		})
+	}
+}
+
+// resourceSeenStream closes seen once an object Resource response is received
+// (after client stats handlers have processed it).
+type resourceSeenStream struct {
+	grpc.ClientStream
+	once *sync.Once
+	seen chan struct{}
+}
+
+func (s *resourceSeenStream) RecvMsg(m any) error {
+	err := s.ClientStream.RecvMsg(m)
+	if resp, ok := m.(*storagepb.BidiWriteObjectResponse); ok && err == nil && resp.GetResource() != nil {
+		s.once.Do(func() { close(s.seen) })
+	}
+	return err
+}
+
+func TestAppendableWriterUploadChunkSpansHeldAcks(t *testing.T) {
+	const chunk = googleapi.MinUploadChunkSize
+	for _, takeoverOffset := range []int64{0, 100 * 1024} {
+		t.Run(fmt.Sprintf("takeover_offset_%d", takeoverOffset), func(t *testing.T) {
+			srv := &appendChunkTraceTestServer{
+				persisted:   takeoverOffset,
+				holdFlushes: 2,
+				gotFlushes:  make(chan struct{}),
+				release:     make(chan struct{}),
+			}
+			var once sync.Once
+			resourceSeen := make(chan struct{})
+			interceptor := grpc.WithStreamInterceptor(func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+				cs, err := streamer(ctx, desc, cc, method, opts...)
+				if err != nil {
+					return nil, err
+				}
+				return &resourceSeenStream{ClientStream: cs, once: &once, seen: resourceSeen}, nil
+			})
+			client, te := newAppendChunkTraceTestClient(t, srv, option.WithGRPCDialOption(interceptor))
+			w := newTestAppendableWriter(t, client, takeoverOffset, AppendableWriterOpts{
+				ChunkSize:       chunk,
+				FinalizeOnClose: true,
+			})
+			const payloadSize = 4 * chunk
+			writeErr := make(chan error, 1)
+			go func() {
+				_, err := w.Write(make([]byte, payloadSize))
+				writeErr <- err
+			}()
+
+			// The server has sent the object but holds its acks of the first
+			// two chunks, so no chunk span may end yet.
+			for _, ch := range []<-chan struct{}{srv.gotFlushes, resourceSeen} {
+				select {
+				case <-ch:
+				case err := <-writeErr:
+					t.Fatalf("Write returned before acks were released: %v", err)
+				}
+			}
+			if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 0 {
+				t.Errorf("while acks are held: got %d ended %s spans, want 0", got, uploadChunkSpanName)
+			}
+			close(srv.release)
+			if err := <-writeErr; err != nil {
+				t.Fatalf("Write: %v", err)
+			}
+			if err := w.Close(); err != nil {
+				t.Fatalf("Close: %v", err)
+			}
+			if got, want := len(findSpans(te.Spans(), uploadChunkSpanName)), 4; got != want {
+				t.Errorf("after Close: got %d ended %s spans, want %d", got, uploadChunkSpanName, want)
+			}
+		})
+	}
+}
+
+func TestAppendableWriterUploadChunkSpansEmptyFlush(t *testing.T) {
+	const mib = 1024 * 1024
+	// 2 MiB < 4 MiB ChunkSize stays unflushed on Write, so Flush sends a 0-byte flush.
+	client, te := newAppendChunkTraceTestClient(t, &appendChunkTraceTestServer{})
+	w := newTestAppendableWriter(t, client, 0, AppendableWriterOpts{ChunkSize: 4 * mib})
+	if _, err := w.Write(make([]byte, 2*mib)); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+	if _, err := w.Flush(); err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+	if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 1 {
+		t.Errorf("after Flush: got %d ended %s spans, want 1", got, uploadChunkSpanName)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	want := []uploadChunkSpanInfo{{Number: 1, Offset: 0, SizeBytes: 2 * mib}}
+	if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+		t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+	}
+}
+
+func TestAppendableWriterUploadChunkSpansMidChunkFlush(t *testing.T) {
+	const kib = 1024
+	// Chunks starting in the same chunkSize window share a chunk number.
+	client, te := newAppendChunkTraceTestClient(t, &appendChunkTraceTestServer{})
+	w := newTestAppendableWriter(t, client, 0, AppendableWriterOpts{
+		ChunkSize:       256 * kib,
+		FinalizeOnClose: true,
+	})
+	if _, err := w.Write(make([]byte, 100*kib)); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+	if _, err := w.Flush(); err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+	if _, err := w.Write(make([]byte, 300*kib)); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	want := []uploadChunkSpanInfo{
+		{Number: 1, Offset: 0, SizeBytes: 100 * kib},
+		{Number: 1, Offset: 100 * kib, SizeBytes: 256 * kib},
+		{Number: 2, Offset: 356 * kib, SizeBytes: 44 * kib},
+	}
+	if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+		t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+	}
+}
+
+func newTestGRPCUploadChunkTracker(t *testing.T, chunkSize int64) (*grpcUploadChunkTracker, *testutil.OpenTelemetryTestExporter) {
+	t.Helper()
+	te := testutil.NewOpenTelemetryTestExporter()
+	t.Cleanup(func() { te.Unregister(context.Background()) })
+	t.Setenv(storageOtelTracingDevVar, "true")
+	ctx, _ := startSpan(t.Context(), "Object.Writer")
+	return &grpcUploadChunkTracker{parentCtx: ctx, chunkSize: chunkSize}, te
+}
+
+func TestGRPCUploadChunkTrackerResourceAck(t *testing.T) {
+	const chunk = googleapi.MinUploadChunkSize
+	data := func(offset int64) *storagepb.BidiWriteObjectRequest {
+		return &storagepb.BidiWriteObjectRequest{
+			WriteOffset: offset,
+			Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+				ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, chunk)},
+			},
+			Flush: true,
+		}
+	}
+	resource := func(size int64, finalized bool) *storagepb.BidiWriteObjectResponse {
+		obj := &storagepb.Object{Size: size}
+		if finalized {
+			obj.FinalizeTime = timestamppb.Now()
+		}
+		return &storagepb.BidiWriteObjectResponse{
+			WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{Resource: obj},
+		}
+	}
+	testCases := []struct {
+		name  string
+		first *storagepb.BidiWriteObjectRequest
+		// resp is the first response while two chunks are in flight.
+		resp *storagepb.BidiWriteObjectResponse
+		// wantEnded is the number of chunk spans that resp ends.
+		wantEnded int
+	}{
+		{
+			// The object of an unfinalized appendable upload covers only
+			// the bytes persisted so far.
+			name: "appendable_unfinalized_mid_stream",
+			first: &storagepb.BidiWriteObjectRequest{
+				FirstMessage: &storagepb.BidiWriteObjectRequest_WriteObjectSpec{
+					WriteObjectSpec: &storagepb.WriteObjectSpec{Appendable: proto.Bool(true)},
+				},
+			},
+			resp:      resource(chunk, false),
+			wantEnded: 1,
+		},
+		{
+			name: "appendable_takeover_unfinalized_mid_stream",
+			first: &storagepb.BidiWriteObjectRequest{
+				FirstMessage: &storagepb.BidiWriteObjectRequest_AppendObjectSpec{
+					AppendObjectSpec: &storagepb.AppendObjectSpec{Generation: 1},
+				},
+			},
+			resp:      resource(chunk, false),
+			wantEnded: 1,
+		},
+		{
+			name: "appendable_finalized",
+			first: &storagepb.BidiWriteObjectRequest{
+				FirstMessage: &storagepb.BidiWriteObjectRequest_WriteObjectSpec{
+					WriteObjectSpec: &storagepb.WriteObjectSpec{Appendable: proto.Bool(true)},
+				},
+			},
+			resp:      resource(2*chunk, true),
+			wantEnded: 2,
+		},
+		{
+			// A resumable upload returns the object only once it is
+			// finalized, when its size covers every chunk.
+			name: "resumable",
+			first: &storagepb.BidiWriteObjectRequest{
+				FirstMessage: &storagepb.BidiWriteObjectRequest_UploadId{UploadId: "upload-id"},
+			},
+			resp:      resource(2*chunk, false),
+			wantEnded: 2,
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+			first := data(0)
+			proto.Merge(first, tc.first)
+			ct.onRequest(first)
+			ct.onRequest(data(chunk))
+			ct.onResponse(tc.resp)
+			if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != tc.wantEnded {
+				t.Errorf("after first ack: got %d ended %s spans, want %d", got, uploadChunkSpanName, tc.wantEnded)
+			}
+			ct.onResponse(resource(2*chunk, false))
+			if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 2 {
+				t.Errorf("after second ack: got %d ended %s spans, want 2", got, uploadChunkSpanName)
+			}
+		})
+	}
+
+	t.Run("resource_before_first_request", func(t *testing.T) {
+		// The object's size confirms only the chunks it covers, even when
+		// it arrives before the chunks are sent.
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onResponse(resource(chunk, false))
+		for i := range int64(3) {
+			ct.onRequest(data(i * chunk))
+		}
+		if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 1 {
+			t.Errorf("got %d ended %s spans, want 1", got, uploadChunkSpanName)
+		}
+	})
+}
+
+func TestGRPCUploadChunkTrackerEmptyFlush(t *testing.T) {
+	ct, te := newTestGRPCUploadChunkTracker(t, googleapi.MinUploadChunkSize)
+	ct.onRequest(&storagepb.BidiWriteObjectRequest{
+		FirstMessage: &storagepb.BidiWriteObjectRequest_WriteObjectSpec{
+			WriteObjectSpec: &storagepb.WriteObjectSpec{Appendable: proto.Bool(true)},
+		},
+		Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+			ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, 100)},
+		},
+	})
+	ct.onRequest(&storagepb.BidiWriteObjectRequest{WriteOffset: 100, Flush: true})
+	if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 0 {
+		t.Errorf("before ack: got %d ended %s spans, want 0", got, uploadChunkSpanName)
+	}
+	ct.onResponse(&storagepb.BidiWriteObjectResponse{
+		WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: 100},
+	})
+	if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 1 {
+		t.Errorf("after ack: got %d ended %s spans, want 1", got, uploadChunkSpanName)
+	}
+}
+
+func TestGRPCUploadChunkTrackerEndBeforeRequest(t *testing.T) {
+	const chunk = googleapi.MinUploadChunkSize
+	const partial = 100 * 1024
+	streamErr := status.Error(codes.Unavailable, "stream closed")
+	req := func(offset, size int64, flush bool) *storagepb.BidiWriteObjectRequest {
+		return &storagepb.BidiWriteObjectRequest{
+			WriteOffset: offset,
+			Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+				ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, size)},
+			},
+			Flush: flush,
+		}
+	}
+
+	t.Run("after_mid_chunk_flush", func(t *testing.T) {
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onRequest(req(0, partial, true))
+		ct.onResponse(&storagepb.BidiWriteObjectResponse{
+			WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: partial},
+		})
+		// onEnd races ahead of the next chunk, which still falls in chunk window 1.
+		ct.onEnd(streamErr)
+		ct.onRequest(req(partial, chunk, true))
+		endSpan(ct.parentCtx, nil)
+
+		want := []uploadChunkSpanInfo{
+			{Number: 1, Offset: 0, SizeBytes: partial},
+			{Number: 1, Offset: partial, SizeBytes: chunk, Failed: true, ErrorType: "UNAVAILABLE"},
+		}
+		if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+		}
+	})
+
+	t.Run("continuation_of_unflushed_chunk", func(t *testing.T) {
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onRequest(req(0, partial, false))
+		// onEnd finishes chunk 1 before its flushing continuation arrives.
+		ct.onEnd(streamErr)
+		ct.onRequest(req(partial, chunk-partial, true))
+		ct.onRequest(req(chunk, chunk, true))
+		endSpan(ct.parentCtx, nil)
+
+		want := []uploadChunkSpanInfo{
+			{Number: 1, Offset: 0, SizeBytes: partial, Failed: true, ErrorType: "UNAVAILABLE"},
+			{Number: 2, Offset: chunk, SizeBytes: chunk, Failed: true, ErrorType: "UNAVAILABLE"},
+		}
+		if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+		}
+	})
 }
 
 func newHTTPChunkTraceTestServer(t *testing.T, failOffset int64, failStatus int) *httptest.Server {
