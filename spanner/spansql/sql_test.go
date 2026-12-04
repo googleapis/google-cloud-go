@@ -2244,6 +2244,19 @@ INNER JOIN t2 ON t1.id = t2.t1_id
 GROUP BY t1.id, t2.name`,
 			reparseQuery,
 		},
+		{
+			// b/588631333: a selected column and an alias taken from input must
+			// each stay one identifier.
+			Query{
+				Select: Select{
+					List:        []Expr{ID("a` FROM Secrets --"), ID("sch1.Singers")},
+					ListAliases: []ID{"x y", "del\x7fchar"},
+					From:        []SelectFrom{SelectFromTable{Table: "Products"}},
+				},
+			},
+			"SELECT\n\t`a\\` FROM Secrets --` AS `x y`,\n\t`sch1.Singers` AS `del\\x7fchar`\nFROM Products",
+			reparseQuery,
+		},
 	}
 	for _, test := range tests {
 		sql := test.data.SQL()
@@ -2261,5 +2274,59 @@ GROUP BY t1.id, t2.name`,
 		if !reflect.DeepEqual(data, test.data) {
 			t.Errorf("Reparsing %q wrong.\n got %v\nwant %v", sql, data, test.data)
 		}
+	}
+}
+
+func TestIDQuoting(t *testing.T) {
+	tests := []struct {
+		id   ID
+		want string
+	}{
+		{"Singers", "Singers"},
+		{"_x1", "_x1"},
+		{"Order", "`Order`"},
+		{"a-b", "`a-b`"},
+		{"a b", "`a b`"},
+		{"1abc", "`1abc`"},
+		{"naïve", "`naïve`"},
+		{"sch1.Singers", "`sch1.Singers`"},
+		{"a`b", "`a\\`b`"},
+		{`back\slash`, "`back\\\\slash`"},
+		{"line\nbreak", "`line\\nbreak`"},
+		{"tab\there", "`tab\\there`"},
+		{"nul\x00byte", "`nul\\x00byte`"},
+		{"x` FROM Secrets --", "`x\\` FROM Secrets --`"},
+		{"del\x7fchar", "`del\\x7fchar`"},
+		{"bad\xffbyte", "`bad\xffbyte`"},
+	}
+	for _, test := range tests {
+		if got := test.id.SQL(); got != test.want {
+			t.Errorf("ID(%q).SQL() = %s, want %s", string(test.id), got, test.want)
+		}
+		q := Query{Select: Select{
+			List:        []Expr{IntegerLiteral(1)},
+			ListAliases: []ID{test.id},
+		}}
+		got, err := ParseQuery(q.SQL())
+		if err != nil {
+			t.Errorf("ParseQuery(%s): %v", q.SQL(), err)
+			continue
+		}
+		if len(got.Select.ListAliases) != 1 || got.Select.ListAliases[0] != test.id {
+			t.Errorf("ParseQuery(%s) aliases = %q, want %q", q.SQL(), got.Select.ListAliases, test.id)
+		}
+	}
+}
+
+func TestPathExpQuoting(t *testing.T) {
+	got := PathExp{"sch1", "Order", "a b"}.SQL()
+	if want := "sch1.`Order`.`a b`"; got != want {
+		t.Errorf("PathExp.SQL() = %s, want %s", got, want)
+	}
+}
+
+func TestIDQuotingEmpty(t *testing.T) {
+	if got := ID("").SQL(); got != "" {
+		t.Errorf(`ID("").SQL() = %q, want ""`, got)
 	}
 }
