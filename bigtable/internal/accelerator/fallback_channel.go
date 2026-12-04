@@ -142,7 +142,7 @@ func (fc *FallbackChannel) Invoke(ctx context.Context, method string, args, repl
 	}
 
 	instanceID := extractInstanceFromMutateRowReq(req)
-	if !fc.isInstanceTripped(instanceID) && fc.session.useSessionForMethod(instanceID, req.GetAppProfileId(), btransport.ScopeMethodMutateRow) {
+	if !fc.isInstanceTripped(instanceID) && fc.session.useSessionForMethod(ctx, instanceID, req.GetAppProfileId(), btransport.ScopeMethodMutateRow) {
 		err := fc.session.Invoke(ctx, method, args, reply, opts...)
 		if err == nil {
 			return nil
@@ -265,7 +265,7 @@ func (s *fallbackReadRowsStream) SendMsg(m any) error {
 
 	if s.inner != nil && s.fc != nil {
 		instanceID := extractInstanceFromReadRowsReq(req)
-		if s.fc.isInstanceTripped(instanceID) || !s.fc.session.useSessionForMethod(instanceID, req.GetAppProfileId(), btransport.ScopeMethodReadRow) {
+		if s.fc.isInstanceTripped(instanceID) || !s.fc.session.useSessionForMethod(s.ctx, instanceID, req.GetAppProfileId(), btransport.ScopeMethodReadRow) {
 			s.inner = nil
 		}
 	}
