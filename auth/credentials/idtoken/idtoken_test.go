@@ -395,3 +395,120 @@ func TestNewCredentials_UserCredentials_ADC_Unsupported(t *testing.T) {
 		t.Errorf("got error message %q, want error message containing %q", err.Error(), wantErrMsg)
 	}
 }
+
+func TestNewCredentials_MissingFileReturnsError(t *testing.T) {
+	t.Run("CredentialsFile", func(t *testing.T) {
+		_, err := NewCredentials(&Options{
+			Audience:        "aud",
+			CredentialsFile: "/nonexistent/path/creds.json",
+		})
+		if err == nil {
+			t.Fatal("NewCredentials() = nil error, want file read error")
+		}
+		if !os.IsNotExist(err) {
+			t.Errorf("NewCredentials() err = %v, want os.ErrNotExist", err)
+		}
+	})
+	t.Run("GOOGLE_APPLICATION_CREDENTIALS", func(t *testing.T) {
+		t.Setenv(credsfile.GoogleAppCredsEnvVar, "/nonexistent/path/adc.json")
+		_, err := NewCredentials(&Options{
+			Audience: "aud",
+		})
+		if err == nil {
+			t.Fatal("NewCredentials() = nil error, want file read error")
+		}
+		if !os.IsNotExist(err) {
+			t.Errorf("NewCredentials() err = %v, want os.ErrNotExist", err)
+		}
+	})
+}
+
+func TestNewCredentials_UniverseDomainMismatch(t *testing.T) {
+	saGDU := readTestFile(t, "../../internal/testdata/sa.json")
+	saTPC := readTestFile(t, "../../internal/testdata/sa_universe_domain.json")
+	impGDU := readTestFile(t, "../../internal/testdata/imp.json")
+	extGDU := readTestFile(t, "../../internal/testdata/exaccount_url.json")
+
+	tests := []struct {
+		name     string
+		credType credentials.CredType
+		json     []byte
+		optsUD   string
+	}{
+		{
+			name:     "GDU SA with TPC Options.UniverseDomain",
+			credType: credentials.ServiceAccount,
+			json:     saGDU,
+			optsUD:   "example.com",
+		},
+		{
+			name:     "TPC SA with GDU Options.UniverseDomain",
+			credType: credentials.ServiceAccount,
+			json:     saTPC,
+			optsUD:   internal.DefaultUniverseDomain,
+		},
+		{
+			name:     "TPC SA with different TPC Options.UniverseDomain",
+			credType: credentials.ServiceAccount,
+			json:     saTPC,
+			optsUD:   "other.example.com",
+		},
+		{
+			name:     "GDU ImpersonatedSA with TPC Options.UniverseDomain",
+			credType: credentials.ImpersonatedServiceAccount,
+			json:     impGDU,
+			optsUD:   "example.com",
+		},
+		{
+			name:     "GDU ExternalAccount with TPC Options.UniverseDomain",
+			credType: credentials.ExternalAccount,
+			json:     extGDU,
+			optsUD:   "example.com",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run("NewCredentials/"+tc.name, func(t *testing.T) {
+			_, err := NewCredentials(&Options{
+				Audience:        "aud",
+				CredentialsJSON: tc.json,
+				UniverseDomain:  tc.optsUD,
+			})
+			if err == nil {
+				t.Fatal("NewCredentials() = nil error, want universe domain mismatch error")
+			}
+			if !strings.Contains(err.Error(), "does not match") {
+				t.Errorf("NewCredentials() err = %q, want mismatch error", err)
+			}
+		})
+		t.Run("NewCredentialsFromJSON/"+tc.name, func(t *testing.T) {
+			_, err := NewCredentialsFromJSON(tc.credType, tc.json, &Options{
+				Audience:       "aud",
+				UniverseDomain: tc.optsUD,
+			})
+			if err == nil {
+				t.Fatal("NewCredentialsFromJSON() = nil error, want universe domain mismatch error")
+			}
+			if !strings.Contains(err.Error(), "does not match") {
+				t.Errorf("NewCredentialsFromJSON() err = %q, want mismatch error", err)
+			}
+		})
+	}
+
+	t.Run("NewCredentialsFromJSON/TPC SA matching Options.UniverseDomain", func(t *testing.T) {
+		creds, err := NewCredentialsFromJSON(credentials.ServiceAccount, saTPC, &Options{
+			Audience:       "aud",
+			UniverseDomain: "example.com",
+		})
+		if err != nil {
+			t.Fatalf("NewCredentialsFromJSON() = %v, want nil", err)
+		}
+		got, err := creds.UniverseDomain(context.Background())
+		if err != nil {
+			t.Fatalf("creds.UniverseDomain() = %v", err)
+		}
+		if got != "example.com" {
+			t.Errorf("creds.UniverseDomain() = %q, want %q", got, "example.com")
+		}
+	})
+}

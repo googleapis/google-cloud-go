@@ -200,3 +200,90 @@ func TestComputeCredentials_Invalid(t *testing.T) {
 		t.Fatal("computeCredentials() = nil, expected non-nil error", err)
 	}
 }
+
+func TestComputeCredentials_UniverseDomainValidation(t *testing.T) {
+	wantTok, _ := createRS256JWT(t)
+	tests := []struct {
+		name           string
+		optsUD         string
+		mdsUDStatus    int
+		mdsUDBody      string
+		wantErr        bool
+		wantErrContain string
+		wantIdentity   bool
+	}{
+		{
+			name:         "matching non-GDU universe succeeds",
+			optsUD:       "example.com",
+			mdsUDStatus:  http.StatusOK,
+			mdsUDBody:    "example.com",
+			wantIdentity: true,
+		},
+		{
+			name:           "mismatch GDU MDS vs non-GDU option rejected",
+			optsUD:         "example.com",
+			mdsUDStatus:    http.StatusOK,
+			mdsUDBody:      "googleapis.com",
+			wantErr:        true,
+			wantErrContain: "does not match",
+			wantIdentity:   false,
+		},
+		{
+			name:           "MDS universe error fails closed",
+			optsUD:         "example.com",
+			mdsUDStatus:    http.StatusInternalServerError,
+			mdsUDBody:      "server error",
+			wantErr:        true,
+			wantErrContain: "unable to determine universe domain",
+			wantIdentity:   false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var identityCalled atomic.Bool
+			ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if strings.Contains(r.URL.Path, "universe/universe-domain") {
+					w.WriteHeader(tc.mdsUDStatus)
+					w.Write([]byte(tc.mdsUDBody))
+					return
+				}
+				if strings.Contains(r.URL.Path, identitySuffix) {
+					identityCalled.Store(true)
+					w.Write([]byte(wantTok))
+					return
+				}
+				http.NotFound(w, r)
+			}))
+			defer ts.Close()
+			t.Setenv(metadataHostEnv, strings.TrimPrefix(ts.URL, "http://"))
+
+			creds, err := computeCredentials(&Options{
+				Audience:       "aud",
+				UniverseDomain: tc.optsUD,
+			})
+			if err != nil {
+				t.Fatalf("computeCredentials() = %v", err)
+			}
+			tok, err := creds.Token(context.Background())
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("Token() = nil error, want error")
+				}
+				if !strings.Contains(err.Error(), tc.wantErrContain) {
+					t.Errorf("Token() err = %q, want substring %q", err, tc.wantErrContain)
+				}
+			} else {
+				if err != nil {
+					t.Fatalf("Token() unexpected error: %v", err)
+				}
+				if tok.Value != wantTok {
+					t.Errorf("tok.Value = %q, want %q", tok.Value, wantTok)
+				}
+			}
+			if got := identityCalled.Load(); got != tc.wantIdentity {
+				t.Errorf("identity endpoint called = %v, want %v", got, tc.wantIdentity)
+			}
+		})
+	}
+}

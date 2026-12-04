@@ -15,6 +15,7 @@
 package idtoken
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"path/filepath"
@@ -54,8 +55,12 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 		if err != nil {
 			return nil, err
 		}
+		credUD := resolveUniverseDomain(f)
+		if opts.UniverseDomain != "" && opts.UniverseDomain != credUD {
+			return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", opts.UniverseDomain, credUD)
+		}
 		var tp auth.TokenProvider
-		if resolveUniverseDomain(f) == internal.DefaultUniverseDomain {
+		if credUD == internal.DefaultUniverseDomain {
 			tp, err = new2LOTokenProvider(f, opts)
 			if err != nil {
 				return nil, err
@@ -81,6 +86,13 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 			UniverseDomainProvider: auth.CredentialsPropertyFunc(creds.UniverseDomain),
 		}), nil
 	case credentials.ImpersonatedServiceAccount, credentials.ExternalAccount:
+		credUD, err := creds.UniverseDomain(context.Background())
+		if err != nil {
+			return nil, fmt.Errorf("idtoken: unable to determine universe domain: %w", err)
+		}
+		if opts.UniverseDomain != "" && opts.UniverseDomain != credUD {
+			return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", opts.UniverseDomain, credUD)
+		}
 		type url struct {
 			ServiceAccountImpersonationURL string `json:"service_account_impersonation_url"`
 		}
@@ -102,6 +114,7 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 			IncludeEmail:    true,
 			Client:          opts.client(),
 			Credentials:     baseCreds, // Use the non-impersonated base credentials!
+			UniverseDomain:  opts.UniverseDomain,
 			Logger:          internallog.New(opts.Logger),
 		}
 		idTokenCreds, err := impersonate.NewIDTokenCredentials(&config)
@@ -183,6 +196,7 @@ func baseCredsForImpersonation(t string, b []byte, opts *Options, creds *auth.Cr
 			QuotaProjectID:           f.QuotaProjectID,
 			Scopes:                   []string{"https://www.googleapis.com/auth/cloud-platform"},
 			WorkforcePoolUserProject: f.WorkforcePoolUserProject,
+			UniverseDomain:           f.UniverseDomain,
 			Client:                   opts.client(),
 			Logger:                   opts.Logger,
 			IsDefaultClient:          opts.Client == nil,
