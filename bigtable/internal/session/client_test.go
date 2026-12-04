@@ -773,6 +773,9 @@ func TestNewClient_DecouplesFromConstructorCtx(t *testing.T) {
 			return bp.Num()
 		}(), defaultSessionChannelPoolSize)
 	}
+	if sc.managedChannelPool.ConnRecycler != nil {
+		t.Errorf("managedChannelPool.ConnRecycler = %v, want nil (disabled on session pool)", sc.managedChannelPool.ConnRecycler)
+	}
 
 	if err := c.Close(); err != nil {
 		t.Errorf("Close: %v", err)
