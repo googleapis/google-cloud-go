@@ -443,6 +443,59 @@ func TestNewClient_HandlesNonTransportAsDefaultTransport(t *testing.T) {
 	}
 }
 
+func TestNewClient_DisablesRedirects(t *testing.T) {
+	var redirected bool
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirected" {
+			redirected = true
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		http.Redirect(w, r, "/redirected", http.StatusFound)
+	}))
+	defer ts.Close()
+
+	client, err := NewClient(&Options{
+		Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+			TokenProvider: staticTP("fakeToken"),
+		}),
+	})
+	if err != nil {
+		t.Fatalf("NewClient() = %v", err)
+	}
+
+	resp, err := client.Get(ts.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got, want := resp.Header.Get("Location"), "/redirected"; got != want {
+		t.Errorf("got Location %q, want %q", got, want)
+	}
+	if redirected {
+		t.Error("client unexpectedly followed redirect by default")
+	}
+
+	// Callers can still opt in to following redirects by overriding CheckRedirect.
+	client.CheckRedirect = nil
+	resp, err = client.Get(ts.URL)
+	if err != nil {
+		t.Fatalf("client.Get() after overriding CheckRedirect = %v, want nil", err)
+	}
+	resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+	if !redirected {
+		t.Error("expected client to follow redirect after overriding CheckRedirect")
+	}
+}
+
 type staticTP string
 
 func (tp staticTP) Token(context.Context) (*auth.Token, error) {
