@@ -20,6 +20,7 @@ import (
 	"sync"
 
 	"cloud.google.com/go/spanner/internal"
+	"cloud.google.com/go/spanner/internal/transport"
 	"github.com/googleapis/gax-go/v2"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -221,14 +222,16 @@ func recordGFELatencyMetricsOT(ctx context.Context, md metadata.MD, keyMethod st
 		return nil
 	}
 	attr := otConfig.attributeMap
-	metrics := parseServerTimingHeader(md)
-	if len(metrics) == 0 && otConfig.gfeHeaderMissingCount != nil {
-		otConfig.gfeHeaderMissingCount.Add(ctx, 1, metric.WithAttributes(attr...))
+	st := transport.ParseServerTimingHeaders(md)
+	if !st.HasGFELatency {
+		if !st.HasAFELatency && otConfig.gfeHeaderMissingCount != nil {
+			otConfig.gfeHeaderMissingCount.Add(ctx, 1, metric.WithAttributes(attr...))
+		}
 		return nil
 	}
 	attr = append(attr, attributeKeyMethod.String(keyMethod))
 	if otConfig.gfeLatency != nil {
-		otConfig.gfeLatency.Record(ctx, metrics[gfeTimingHeader].Milliseconds(), metric.WithAttributes(attr...))
+		otConfig.gfeLatency.Record(ctx, st.GFELatency().Milliseconds(), metric.WithAttributes(attr...))
 	}
 	return nil
 }
