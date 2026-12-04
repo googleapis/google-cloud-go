@@ -527,3 +527,71 @@ func TestBatchingExport(t *testing.T) {
 		})
 	}
 }
+
+func TestExportTimeSeries_NoDeadlockOnConversionAndBatchErrors(t *testing.T) {
+	testServer, err := metricstest.NewServer()
+	requireNoError(t, err)
+	//nolint:errcheck
+	go testServer.Serve()
+	t.Cleanup(testServer.Shutdown)
+
+	clientOpts := []option.ClientOption{
+		option.WithEndpoint(testServer.Endpoint),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+	}
+	exporter, err := newMonitoringExporter(context.Background(), "PROJECT_ID_NOT_REAL", clientOpts...)
+	requireNoError(t, err)
+	t.Cleanup(func() {
+		assertNoError(t, exporter.Shutdown(context.Background()))
+	})
+
+	for _, numValid := range []int{1, sendBatchSize, sendBatchSize + 1} {
+		t.Run(fmt.Sprintf("%d_valid_plus_conversion_error", numValid), func(t *testing.T) {
+			metrics := make([]metricdata.Metrics, 0, numValid+1)
+			for i := 0; i < numValid; i++ {
+				metrics = append(metrics, metricdata.Metrics{
+					Name: "testing",
+					Data: metricdata.Histogram[float64]{
+						DataPoints: []metricdata.HistogramDataPoint[float64]{{}},
+					},
+				})
+			}
+			// Unsupported aggregation causes recordsToTimeSeriesPbs to return both
+			// valid time series and a non-nil conversion error.
+			metrics = append(metrics, metricdata.Metrics{
+				Name: "unsupported",
+				Data: metricdata.ExponentialHistogram[float64]{},
+			})
+
+			canceledCtx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			done := make(chan error, 1)
+			go func() {
+				done <- exporter.Export(canceledCtx, &metricdata.ResourceMetrics{
+					ScopeMetrics: []metricdata.ScopeMetrics{{
+						Scope:   instrumentation.Scope{Name: BuiltInMetricsMeterName},
+						Metrics: metrics,
+					}},
+				})
+			}()
+
+			select {
+			case exportErr := <-done:
+				if exportErr == nil {
+					t.Fatal("Export() = nil, want joined conversion and RPC errors")
+				}
+				var aggErr errUnexpectedAggregationKind
+				if !errors.As(exportErr, &aggErr) {
+					t.Errorf("Export() error = %v, want wrapped errUnexpectedAggregationKind", exportErr)
+				}
+				if !errors.Is(exportErr, context.Canceled) && !strings.Contains(exportErr.Error(), "Canceled") {
+					t.Errorf("Export() error = %v, want RPC cancellation error", exportErr)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("Export() deadlocked on simultaneous conversion error and batch RPC failures")
+			}
+		})
+	}
+}

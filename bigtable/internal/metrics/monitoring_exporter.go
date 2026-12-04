@@ -205,39 +205,34 @@ func (me *monitoringExporter) exportTimeSeries(ctx context.Context, rm *otelmetr
 
 	name := fmt.Sprintf("projects/%s", me.projectID)
 
-	var wg sync.WaitGroup
-	errs := make(chan error, len(tss)/sendBatchSize+1)
+	var (
+		wg        sync.WaitGroup
+		mu        sync.Mutex
+		allErrors []error
+	)
 	if err != nil {
-		errs <- err
-	}
-
-	for i := 0; i < len(tss); i += sendBatchSize {
-		j := i + sendBatchSize
-		if j > len(tss) {
-			j = len(tss)
-		}
-
-		wg.Add(1)
-		go func(i, j int) {
-			defer wg.Done()
-			req := &monitoringpb.CreateTimeSeriesRequest{
-				Name:       name,
-				TimeSeries: tss[i:j],
-			}
-			if err := me.client.CreateServiceTimeSeries(ctx, req); err != nil {
-				errs <- err
-			}
-		}(i, j)
-	}
-
-	wg.Wait()
-	close(errs)
-
-	var allErrors []error
-	for err := range errs {
 		allErrors = append(allErrors, err)
 	}
 
+	for i := 0; i < len(tss); i += sendBatchSize {
+		j := min(i+sendBatchSize, len(tss))
+
+		wg.Add(1)
+		go func(batch []*monitoringpb.TimeSeries) {
+			defer wg.Done()
+			req := &monitoringpb.CreateTimeSeriesRequest{
+				Name:       name,
+				TimeSeries: batch,
+			}
+			if err := me.client.CreateServiceTimeSeries(ctx, req); err != nil {
+				mu.Lock()
+				allErrors = append(allErrors, err)
+				mu.Unlock()
+			}
+		}(tss[i:j])
+	}
+
+	wg.Wait()
 	return errors.Join(allErrors...)
 }
 
