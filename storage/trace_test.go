@@ -3474,6 +3474,24 @@ func TestReaderSpanErrors(t *testing.T) {
 			checkErr:    func(err error) bool { return errors.Is(err, errChecksumMismatch) },
 			wantErrType: "CHECKSUM_MISMATCH",
 		},
+		{
+			name: "mid_stream_reopen_exhausted_grpc_bidi",
+			run: func(t *testing.T) error {
+				c := newTestTraceGRPCClient(t, &readerSpanTestServer{}, WithGRPCBidiReads())
+				c.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond}), WithMaxAttempts(1))
+				r, err := c.Bucket("bucket").Object("object").NewRangeReader(t.Context(), 10, 20)
+				if err != nil {
+					t.Fatalf("NewRangeReader: %v", err)
+				}
+				_, readErr := io.Copy(io.Discard, r)
+				if closeErr := r.Close(); !errors.Is(closeErr, readErr) {
+					t.Errorf("Close error = %v, want %v", closeErr, readErr)
+				}
+				return readErr
+			},
+			checkErr:    func(err error) bool { return status.Code(err) == codes.Unavailable },
+			wantErrType: "UNAVAILABLE",
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			te := testutil.NewOpenTelemetryTestExporter()

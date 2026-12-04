@@ -172,8 +172,7 @@ func (o *ObjectHandle) NewRangeReader(ctx context.Context, offset, length int64,
 
 	r, err = o.c.tc.NewRangeReader(ctx, params, storageOpts...)
 
-	// Pass the context so that the span can be closed in Reader.Close. On error,
-	// the deferred call above closes the span now.
+	// Pass the context so that the span can be closed in Reader.Close.
 	if err == nil {
 		r.ctx = ctx
 	}
