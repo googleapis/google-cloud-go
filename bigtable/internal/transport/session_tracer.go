@@ -197,15 +197,20 @@ func (t *sessionTracer) StartedAt() time.Time {
 }
 
 // peerInfoLabels derives the (transport_type, afe_location) metric-label
-// pair from a PeerInfo. Nil peerInfo yields ("unknown", "") — matching
-// pre-handshake state. Callers pass Session.PeerInfo() (an
+// pair from a PeerInfo. Nil peerInfo or TRANSPORT_TYPE_UNKNOWN on a session
+// stream yields "session_unknown" — matching Java's
+// SessionStream.DISCONNECTED_PEER_INFO. Callers pass Session.PeerInfo() (an
 // atomic.Pointer load — SESSION_SPEC #3 makes the pointer set-once, so
 // the returned strings are stable for the session's lifetime).
 func peerInfoLabels(pi *spb.PeerInfo) (transportType, afeLocation string) {
 	if pi == nil {
-		return "unknown", ""
+		return metricsinternal.TransportTypeName(spb.PeerInfo_TRANSPORT_TYPE_SESSION_UNKNOWN), ""
 	}
-	return metricsinternal.TransportTypeName(pi.GetTransportType()), pi.GetApplicationFrontendSubzone()
+	tt := pi.GetTransportType()
+	if tt == spb.PeerInfo_TRANSPORT_TYPE_UNKNOWN {
+		tt = spb.PeerInfo_TRANSPORT_TYPE_SESSION_UNKNOWN
+	}
+	return metricsinternal.TransportTypeName(tt), pi.GetApplicationFrontendSubzone()
 }
 
 // recordOpen records the latency to open the session and flips the
