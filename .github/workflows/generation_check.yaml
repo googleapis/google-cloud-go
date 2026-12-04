@@ -46,7 +46,7 @@ jobs:
           fi
       - name: Create issue if previous step fails
         if: ${{ failure() && github.ref == 'refs/heads/main' }}
-        uses: googleapis/librarian/.github/actions/create-issue-on-failure@main # zizmor: ignore[unpinned-uses]
+        uses: googleapis/librarian/.github/actions/create-issue-on-failure@7feec997824e2136c7452b7cdbe64890a9d8654b # v0.54.0
         with:
           title: "Librarian generate diff check failed on main branch"
           body: |
