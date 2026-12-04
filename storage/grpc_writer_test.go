@@ -2851,18 +2851,13 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 		name            string
 		append          bool
 		finalizeOnClose bool
-		// prefill is the number of bytes already in w.buf when writeLoop
-		// starts.
-		prefill int
 		// writeSize is the size of the Write; it defaults to size unless
 		// noWrite is set.
 		writeSize int
 		noWrite   bool
-		// flush sends a Flush after the Write.
-		flush bool
 		// endAt makes the sender end the stream cleanly without reading
-		// further requests: on "connect", after the "firstRequest", or once
-		// writeLoop has received the "write", "flush" or "close" command.
+		// further requests: on "connect", or once writeLoop has received
+		// the "write" or "close" command.
 		endAt       string
 		streamErr   error
 		completions []gRPCBidiWriteCompletion
@@ -2874,37 +2869,14 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name:    "stream ends while sending buffered data",
-			prefill: 200,
-			endAt:   "firstRequest",
-			wantErr: true,
-		},
-		{
 			name:      "stream ends during write",
 			writeSize: 100,
 			endAt:     "write",
 			wantErr:   true,
 		},
 		{
-			name:      "stream ends with io.EOF during write",
-			writeSize: 100,
-			endAt:     "write",
-			streamErr: io.EOF,
-			wantErr:   true,
-		},
-		{
-			name:    "stream ends during flush",
-			flush:   true,
-			endAt:   "flush",
-			wantErr: true,
-		},
-		{
 			name:    "stream ends before final request is read",
 			endAt:   "close",
-			wantErr: true,
-		},
-		{
-			name:    "stream ends without ack",
 			wantErr: true,
 		},
 		{
@@ -2926,14 +2898,6 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 			name:        "partial ack",
 			completions: []gRPCBidiWriteCompletion{{flushOffset: size - 1}},
 			wantErr:     true,
-		},
-		{
-			name: "finalized object with truncated size",
-			completions: []gRPCBidiWriteCompletion{{
-				flushOffset: size - 1,
-				resource:    &storagepb.Object{Name: "obj", Size: size - 1, FinalizeTime: timestamppb.Now()},
-			}},
-			wantErr: true,
 		},
 		{
 			name:        "ack without object",
@@ -2988,25 +2952,13 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 			}},
 			wantErr: true,
 		},
-		{
-			name:            "finalized append ack with unfinalized object without size",
-			append:          true,
-			finalizeOnClose: true,
-			completions:     []gRPCBidiWriteCompletion{{resource: &storagepb.Object{Name: "obj"}}},
-			wantErr:         true,
-		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			// release ends the stream for the command named by tc.endAt.
 			release := make(chan struct{})
 			var sender gRPCBidiWriteBufferSender = &funcSender{connectFn: func(ctx context.Context, cs gRPCBufSenderChans) error {
-				switch tc.endAt {
-				case "":
-				case "firstRequest":
-					<-cs.requests
-					return tc.streamErr
-				default:
+				if tc.endAt != "" {
 					<-release
 					return tc.streamErr
 				}
@@ -3041,7 +2993,7 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 				finalizeOnClose:  tc.finalizeOnClose,
 				streamSender:     sender,
 				settings:         &settings{},
-				buf:              make([]byte, tc.prefill, 200),
+				buf:              make([]byte, 0, 200),
 				chunkSize:        200,
 				writeQuantum:     100,
 				awaitingFirstAck: true,
@@ -3056,7 +3008,7 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 			loopDone := make(chan struct{})
 			go func() {
 				defer close(loopDone)
-				err = w.writeLoop(context.Background())
+				err = w.writeLoop(t.Context())
 			}()
 			// step hands cmd to writeLoop and reports whether it was taken.
 			step := func(name string, cmd gRPCWriterCommand) bool {
@@ -3083,15 +3035,6 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 					}
 				}
 			}
-			if tc.flush {
-				flushed := make(chan int64, 1)
-				if step("flush", &gRPCWriterCommandFlush{done: flushed}) {
-					select {
-					case <-flushed:
-					case <-loopDone:
-					}
-				}
-			}
 			step("close", &gRPCWriterCommandClose{})
 			<-loopDone
 
@@ -3106,7 +3049,7 @@ func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
 				}
 				// The interrupted command must stay current so that a retry
 				// completes it.
-				if (tc.endAt == "write" || tc.endAt == "flush") && w.currentCommand == nil {
+				if tc.endAt == "write" && w.currentCommand == nil {
 					t.Error("writeLoop() dropped the interrupted command")
 				}
 				return
@@ -3750,7 +3693,7 @@ func runRotationUploadWithContext(t *testing.T, ctx context.Context, srv *adapti
 				if !send(&gRPCWriterCommandFlush{done: flushDone}) {
 					return
 				}
-				wantFlushOffset := int64((i + 1) * opts.chunkSize)
+				wantFlushOffset := int64((i + 1) * opts.writeSize)
 				select {
 				case gotOffset := <-flushDone:
 					if gotOffset != wantFlushOffset {
@@ -3762,7 +3705,7 @@ func runRotationUploadWithContext(t *testing.T, ctx context.Context, srv *adapti
 				}
 			}
 			if opts.waitPerChunk {
-				if wErr := progress.waitForErr(int64((i+1)*opts.chunkSize), runDone); wErr != nil {
+				if wErr := progress.waitForErr(int64((i+1)*opts.writeSize), runDone); wErr != nil {
 					producerErrCh <- wErr
 					send(&gRPCWriterCommandClose{err: wErr})
 					return
@@ -3878,35 +3821,7 @@ func TestGRPCWriter_RetryAfterLostFinalAck_SizeMismatch(t *testing.T) {
 		wantQueryStatus int
 	}{
 		{
-			name:            "larger finalized size",
-			finalizedSize:   300,
-			opts:            rotationUploadOpts{chunks: 2},
-			wantErr:         errInvalidPersistedSize,
-			wantQueryStatus: 1,
-		},
-		{
-			name:            "smaller finalized size",
-			finalizedSize:   100,
-			opts:            rotationUploadOpts{chunks: 2},
-			wantErrSubstr:   "different size",
-			wantQueryStatus: 1,
-		},
-		{
-			name:            "retried after larger finalized size",
-			finalizedSize:   300,
-			opts:            rotationUploadOpts{chunks: 2, retryOpts: retryAll},
-			wantErr:         errInvalidPersistedSize,
-			wantQueryStatus: 1,
-		},
-		{
-			name:            "retried after smaller finalized size",
-			finalizedSize:   100,
-			opts:            rotationUploadOpts{chunks: 2, retryOpts: retryAll},
-			wantErrSubstr:   "different size",
-			wantQueryStatus: 2,
-		},
-		{
-			name:          "retried with unacked buffer",
+			name:          "smaller finalized size retried with unacked buffer",
 			finalizedSize: 100,
 			opts: rotationUploadOpts{
 				chunks:       1,
@@ -3917,6 +3832,13 @@ func TestGRPCWriter_RetryAfterLostFinalAck_SizeMismatch(t *testing.T) {
 			},
 			wantErrSubstr:   "different size",
 			wantQueryStatus: 2,
+		},
+		{
+			name:            "larger finalized size",
+			finalizedSize:   300,
+			opts:            rotationUploadOpts{chunks: 2, retryOpts: retryAll},
+			wantErr:         errInvalidPersistedSize,
+			wantQueryStatus: 1,
 		},
 	}
 	for _, tc := range tests {

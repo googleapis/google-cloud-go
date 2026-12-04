@@ -331,11 +331,9 @@ type gRPCWriter struct {
 	// awaitingFirstAck is true until the server has confirmed any offset,
 	// including offset 0. Flush waits for that first confirmation.
 	awaitingFirstAck bool
-	// gotResource is true once GCS has returned the object resource. Outside
-	// of appends, GCS only returns it once the upload is finalized.
-	gotResource bool
-	// resourceSize is the size of the last object resource returned by GCS.
-	resourceSize int64
+	// finalizedSize holds the size of the object resource returned by GCS for a
+	// non-appendable upload in this attempt, or nil if none has been returned.
+	finalizedSize *int64
 	// maxSentOffset is the highest object offset handed to streamSender. The
 	// service cannot have persisted more than this.
 	maxSentOffset int64
@@ -538,11 +536,13 @@ func (w *gRPCWriter) handleCompletion(c gRPCBidiWriteCompletion) {
 		return
 	}
 	if c.resource != nil {
-		w.gotResource = true
-		w.resourceSize = c.resource.GetSize()
 		w.setObj(newObjectFromProto(c.resource))
-		if !w.append && w.resourceSize != w.bufBaseOffset+int64(len(w.buf)) {
-			return
+		if !w.append {
+			size := c.resource.GetSize()
+			w.finalizedSize = &size
+			if *w.finalizedSize != w.bufBaseOffset+int64(len(w.buf)) {
+				return
+			}
 		}
 	}
 
@@ -641,8 +641,7 @@ func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
 	} else {
 		w.budget.stop()
 	}
-	w.gotResource = false
-	w.resourceSize = 0
+	w.finalizedSize = nil
 	// Allow each request in w.buf to be sent and result in a completion without
 	// blocking.
 	requests := make(chan gRPCBidiWriteRequest, w.sendableUnits)
@@ -726,7 +725,7 @@ Loop:
 		w.bufFlushedIdx = 0
 	}
 
-	if w.append || !w.gotResource {
+	if w.append || w.finalizedSize == nil {
 		// Send any full quantum in w.buf, possibly including a flush
 		sentOffset, ok := w.sendBufferToTarget(chcs, w.buf, w.bufBaseOffset, cap(w.buf),
 			w.handleCompletion)
@@ -788,8 +787,8 @@ Loop:
 	shutdownErr := closeErr.err
 	if shutdownErr == nil {
 		finalOffset = w.bufBaseOffset + int64(len(w.buf))
-		if !w.append && w.gotResource {
-			if w.resourceSize != finalOffset {
+		if !w.append && w.finalizedSize != nil {
+			if *w.finalizedSize != finalOffset {
 				shutdownErr = errors.New("storage.Writer: upload was finalized with a different size than was written")
 			} else {
 				committed = true
@@ -825,13 +824,13 @@ Loop:
 	for c := range completions {
 		w.handleCompletion(c)
 		// Once every byte is acknowledged and, if the close finalizes, the
-		// finalized object has been returned, only stream teardown remains. A
-		// finalized object with size 0 also confirms the close, while a
-		// non-zero smaller size does not.
+		// finalized object has been returned, only stream teardown remains.
 		hasFinalObj := c.resource != nil && (!w.append || c.resource.GetFinalizeTime() != nil)
 		acked := c.flushOffset >= finalOffset && (!finalizes || hasFinalObj)
-		finalized := finalizes && c.resource.GetFinalizeTime() != nil &&
-			(c.resource.GetSize() == 0 || c.resource.GetSize() >= finalOffset)
+		// Older storage-testbench images omit Size (reporting 0) on the first
+		// finalizing appendable response; non-zero sizes must satisfy acked above.
+		finalized := w.append && w.finalizeOnClose && c.resource.GetFinalizeTime() != nil &&
+			c.resource.GetSize() == 0
 		if acked || finalized {
 			finalAcked = true
 			if w.watchdog != nil {
@@ -1760,6 +1759,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 						s.streamErr = errors.New("storage.Writer: upload already finalized")
 					}
 				case <-ctx.Done():
+					s.streamErr = ctx.Err()
 				}
 			}()
 			return
