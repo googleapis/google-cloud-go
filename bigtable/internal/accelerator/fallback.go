@@ -102,9 +102,6 @@ func newClassicFallback(ctx context.Context, project, instance, appProfile strin
 }
 
 func (f *classicFallback) getOrCreateClient(ctx context.Context, instanceID, appProfile string) (classicClient, error) {
-	if ctx == nil {
-		ctx = context.Background()
-	}
 	key := clientKey{instance: instanceID, appProfile: appProfile}
 	for {
 		f.mu.Lock()

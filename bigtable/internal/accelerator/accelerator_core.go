@@ -278,9 +278,6 @@ func (c *Channel) getOrCreateSessionClient(ctx context.Context, instanceID, appP
 }
 
 func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, instanceID, appProfile string) (session.Client, *btransport.Diverter, error) {
-	if ctx == nil {
-		ctx = context.Background()
-	}
 	key := clientKey{instance: instanceID, appProfile: appProfile}
 	c.mu.RLock()
 	if c.closed {
