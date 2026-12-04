@@ -375,25 +375,41 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, insta
 
 // useSessionForMethod reports whether the next RPC for (instanceID, reqAppProfile, methodScope)
 // should be routed to the session data path according to its server-driven
-// per-scope SessionLoad ratio. Returns true when c is nil or instanceID is empty
-// (letting downstream resource validation surface any malformed name error).
-// If resolving the session client or diverter fails, records a debug tag and
-// returns false so FallbackChannel routes the traffic to classic.
-func (c *Channel) useSessionForMethod(ctx context.Context, instanceID, reqAppProfile, methodScope string) bool {
+// per-scope SessionLoad ratio. Returns (true, nil) when c is nil or instanceID
+// is empty (letting downstream resource validation surface any malformed name
+// error). Context cancellation/deadline and closed-channel errors are returned
+// directly so FallbackChannel does not fall through to a cold classic dial.
+// Other diverter/dial errors record a debug tag and return (false, nil) so
+// FallbackChannel routes the traffic to classic.
+func (c *Channel) useSessionForMethod(ctx context.Context, instanceID, reqAppProfile, methodScope string) (bool, error) {
 	if c == nil || instanceID == "" {
-		return true
+		return true, nil
 	}
 	appProfile, err := c.resolveAppProfile(reqAppProfile)
 	if err != nil {
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
-		return false
+		return false, nil
 	}
 	_, d, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
-	if err != nil || d == nil {
+	if err != nil {
+		if ctx.Err() != nil || c.isClosed() {
+			return false, err
+		}
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
-		return false
+		return false, nil
 	}
-	return d.UseSessionForMethod(methodScope)
+	if d == nil {
+		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
+		return false, nil
+	}
+	return d.UseSessionForMethod(methodScope), nil
+}
+
+func (c *Channel) isClosed() bool {
+	c.mu.RLock()
+	closed := c.closed
+	c.mu.RUnlock()
+	return closed
 }
 
 // resolveAppProfile returns the effective app profile for an RPC, checking
@@ -408,6 +424,32 @@ func (c *Channel) resolveAppProfile(reqAppProfile string) (string, error) {
 		return c.appProfile, nil
 	}
 	return reqAppProfile, nil
+}
+
+// validateResource validates the resource name, project/instance scope, leaf
+// format, and app profile, returning the resolved (instanceID, appProfile).
+// Called by FallbackChannel before useSessionForMethod so invalid or
+// out-of-scope requests fail fast without dialing a session.Client pool.
+func (c *Channel) validateResource(res adapters.Resource) (string, string, error) {
+	appProfile, err := c.resolveAppProfile(res.AppProfile)
+	if err != nil {
+		return "", "", err
+	}
+	var instanceID string
+	switch res.Kind {
+	case adapters.ResourceTable:
+		instanceID, _, err = c.parseTableName(res.Name)
+	case adapters.ResourceAuthorizedView:
+		instanceID, _, _, err = c.parseAuthorizedViewName(res.Name)
+	case adapters.ResourceMaterializedView:
+		instanceID, _, err = c.parseMaterializedViewName(res.Name)
+	default:
+		return "", "", status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
+	}
+	if err != nil {
+		return "", "", err
+	}
+	return instanceID, appProfile, nil
 }
 
 // openHandle resolves an extracted resource to a per-resource, cached

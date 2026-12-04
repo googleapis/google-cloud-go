@@ -34,6 +34,7 @@ import (
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/encoding/gzip"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/stats"
@@ -371,6 +372,66 @@ func TestDialStaticPoolFallbackPoolAndRequestIDInjection(t *testing.T) {
 	// delegates to FallbackPool.Close().
 	if err := fbRaw.Close(); err != nil {
 		t.Fatalf("fbRaw.Close() (delegating to FallbackPool.Close()) failed: %v", err)
+	}
+}
+
+type testSingleConnPool struct {
+	*grpc.ClientConn
+}
+
+func (p testSingleConnPool) Conn() *grpc.ClientConn { return p.ClientConn }
+func (p testSingleConnPool) Num() int               { return 1 }
+
+func TestHasCustomConnection(t *testing.T) {
+	t.Parallel()
+
+	conn, err := grpc.NewClient("passthrough:///unused", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatalf("grpc.NewClient() unexpected error: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = conn.Close()
+	})
+
+	tests := []struct {
+		name string
+		opts []option.ClientOption
+		want bool
+	}{
+		{
+			name: "no options",
+			opts: nil,
+			want: false,
+		},
+		{
+			name: "nil option with endpoint",
+			opts: []option.ClientOption{nil, option.WithEndpoint("localhost:443")},
+			want: false,
+		},
+		{
+			name: "WithGRPCConn non-nil",
+			opts: []option.ClientOption{option.WithGRPCConn(conn)},
+			want: true,
+		},
+		{
+			name: "WithGRPCConn nil",
+			opts: []option.ClientOption{option.WithGRPCConn(nil)},
+			want: false,
+		},
+		{
+			name: "WithConnPool non-nil",
+			opts: []option.ClientOption{gtransport.WithConnPool(testSingleConnPool{ClientConn: conn})},
+			want: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if w, g := tt.want, HasCustomConnection(tt.opts); w != g {
+				t.Errorf("HasCustomConnection() mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+		})
 	}
 }
 

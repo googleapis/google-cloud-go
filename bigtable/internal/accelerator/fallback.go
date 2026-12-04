@@ -63,9 +63,9 @@ type classicFallback struct {
 	opts        []option.ClientOption
 	scopePrefix string // "projects/<project>/instances/<instance>/" or "projects/<project>/instances/"
 
-	mu      sync.Mutex
-	clients map[clientKey]classicClient
-	loading map[clientKey]*clientLoadState
+	mu       sync.Mutex
+	clients  map[clientKey]classicClient
+	loading  map[clientKey]*clientLoadState
 	tables   map[string]bigtable.TableAPI // keyed by full V2 resource name (+ app profile)
 	closed   bool
 	closedCh chan struct{}

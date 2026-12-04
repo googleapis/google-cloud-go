@@ -457,6 +457,42 @@ func (c *CachedExecuteStreamingSQLClient) Header() (metadata.MD, error) {
 	return c.md, c.err
 }
 
+// HasCustomConnPool reports whether opts configure a non-nil gtransport.WithConnPool.
+// Because internaloption.UnsafeResolver does not expose DialSettings.GRPCConnPool,
+// it probes gtransport.DialPool with a sentinel WithGRPCConn and SkipDialSettingsValidation:
+// if a custom ConnPool is set (including via wrapped options), DialPool returns it
+// immediately before inspecting GRPCConn; otherwise DialPool returns a singleConnPool
+// wrapping probeConn without dialing any network endpoint.
+func HasCustomConnPool(opts []option.ClientOption) bool {
+	probeConn := new(grpc.ClientConn)
+	probeOpts := make([]option.ClientOption, 0, len(opts)+3)
+	probeOpts = append(probeOpts, opts...)
+	probeOpts = append(probeOpts,
+		option.WithGRPCConn(probeConn),
+		option.WithHTTPClient(nil),
+		internaloption.SkipDialSettingsValidation(),
+	)
+	pool, err := gtransport.DialPool(context.Background(), probeOpts...)
+	return err != nil || pool == nil || pool.Conn() != probeConn
+}
+
+// HasCustomConnection reports whether opts configure a caller-owned gRPC
+// connection (option.WithGRPCConn) or connection pool (gtransport.WithConnPool).
+// Nil options are ignored; resolver errors conservatively return true.
+func HasCustomConnection(opts []option.ClientOption) bool {
+	filtered := make([]option.ClientOption, 0, len(opts))
+	for _, opt := range opts {
+		if opt != nil {
+			filtered = append(filtered, opt)
+		}
+	}
+	res, err := internaloption.NewUnsafeResolver(filtered...)
+	if err != nil || res.ResolvedGRPCConnIsCustom() || HasCustomConnPool(filtered) {
+		return true
+	}
+	return false
+}
+
 // ExecuteStreamingSQL invokes raw.ExecuteStreamingSql with peer info context and wraps
 // the returned stream in a CachedExecuteStreamingSQLClient.
 //
