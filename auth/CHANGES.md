@@ -1,5 +1,12 @@
 # Changes
 
+## [0.24.6](https://github.com/googleapis/google-cloud-go/compare/auth/v0.24.5...auth/v0.24.6) (2026-12-04)
+
+
+### Bug Fixes
+
+* **auth/credentials/idtoken:** Reject null JWT header and payload segments ([#21076](https://github.com/googleapis/google-cloud-go/issues/21076)) ([ed889fc](https://github.com/googleapis/google-cloud-go/commit/ed889fc070d2b2271c57f8257b451e2f96a673d9))
+
 ## [0.24.5](https://github.com/googleapis/google-cloud-go/compare/auth/v0.24.4...auth/v0.24.5) (2026-11-25)
 
 
