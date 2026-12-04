@@ -206,7 +206,9 @@ func (me *monitoringExporter) exportTimeSeries(ctx context.Context, rm *otelmetr
 	name := fmt.Sprintf("projects/%s", me.projectID)
 
 	var wg sync.WaitGroup
-	errs := make(chan error, len(tss)/sendBatchSize+1)
+	numBatches := (len(tss) + sendBatchSize - 1) / sendBatchSize
+	// Buffer all batch RPC errors plus a possible partial conversion error from recordsToTimeSeriesPbs.
+	errs := make(chan error, numBatches+1)
 	if err != nil {
 		errs <- err
 	}
