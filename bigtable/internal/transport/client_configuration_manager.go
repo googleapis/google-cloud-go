@@ -73,10 +73,15 @@ func pollingInterval(cfg *bigtablepb.ClientConfiguration) time.Duration {
 	return interval
 }
 
-// validityDuration returns PollingConfiguration.ValidityDuration, or the
-// default when the field is absent. Capped at maxValidityDuration to avoid
-// time.Duration overflow when adding to time.Now().
+// validityDuration returns PollingConfiguration.ValidityDuration,
+// maxValidityDuration when StopPolling is set (no further polls will refresh
+// the lease, so the config remains valid indefinitely), or the default when
+// the field is absent. Capped at maxValidityDuration to avoid time.Duration
+// overflow when adding to time.Now().
 func validityDuration(cfg *bigtablepb.ClientConfiguration) time.Duration {
+	if cfg.GetStopPolling() {
+		return maxValidityDuration
+	}
 	var d time.Duration
 	if vd := cfg.GetPollingConfiguration().GetValidityDuration(); vd != nil {
 		d = vd.AsDuration()
@@ -565,9 +570,11 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 	pollStart := time.Now()
 	resp, err := m.fetchClientConfiguration(ctx)
 
-	// Caller cancelled (typically Close()). Don't trigger fallback-to-default
-	// or fire any listeners — pools they target are about to be torn down.
-	if ctx.Err() != nil {
+	// Manager shutting down (Close() or parent ctx cancelled). Don't trigger
+	// fallback-to-default or fire any listeners — pools they target are about
+	// to be torn down. Per-poll pollDeadline timeouts on ctx still proceed to
+	// record the failure and enforce validUntil lease expiry.
+	if (m.ctx != nil && m.ctx.Err() != nil) || m.isClosed() {
 		return
 	}
 
@@ -634,6 +641,8 @@ func (m *ClientConfigurationManager) poll(ctx context.Context) {
 	// Always refresh the validity window — the server's reply re-affirms
 	// the current config, so we shouldn't later fall back to default just
 	// because the prior ValidityDuration elapsed during a no-op poll.
+	// When StopPolling is set, validityDuration returns maxValidityDuration
+	// (effectively infinite) so the config stays valid without further polls.
 	m.validUntil = time.Now().Add(validityDuration(resp))
 	// Capture the raw response for configz + poll-history observability.
 	// Clone so subsequent server-side mutations cannot reach debug readers
