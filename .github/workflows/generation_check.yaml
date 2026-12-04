@@ -23,9 +23,8 @@ jobs:
           filters: |
             librarian:
               - 'librarian.yaml'
-      # Version of librarian is pulled from librarian.yaml,
-      # main corresponds to the action's source definition.
-      - uses: googleapis/librarian@main # zizmor: ignore[unpinned-uses]
+      # Pin action to match librarian.yaml so its go.mod pins the Go toolchain version.
+      - uses: googleapis/librarian@7feec997824e2136c7452b7cdbe64890a9d8654b # v0.54.0
         if: steps.changes.outputs.librarian == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         with:
           protoc-version: '33.2'
