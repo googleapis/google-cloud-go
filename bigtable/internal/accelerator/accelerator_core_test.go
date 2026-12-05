@@ -19,13 +19,19 @@ import (
 	"context"
 	"errors"
 	"io"
+	"reflect"
+	"sync"
 	"testing"
+	"time"
 
+	"cloud.google.com/go/auth"
+	"cloud.google.com/go/bigtable"
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"cloud.google.com/go/bigtable/internal/session"
 	btransport "cloud.google.com/go/bigtable/internal/transport"
 	"go.opentelemetry.io/otel/metric"
 	"google.golang.org/api/option"
+	"google.golang.org/api/option/internaloption"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -51,6 +57,14 @@ func (m *mockSessionTableAPI) MutateRow(ctx context.Context, req *v2pb.SessionMu
 	return &v2pb.SessionMutateRowResponse{}, nil
 }
 
+func (m *mockSessionTableAPI) CheckAndMutateRow(ctx context.Context, req *v2pb.SessionCheckAndMutateRowRequest) (*v2pb.SessionCheckAndMutateRowResponse, error) {
+	return &v2pb.SessionCheckAndMutateRowResponse{}, nil
+}
+
+func (m *mockSessionTableAPI) ReadModifyWriteRow(ctx context.Context, req *v2pb.SessionReadModifyWriteRowRequest) (*v2pb.SessionReadModifyWriteRowResponse, error) {
+	return &v2pb.SessionReadModifyWriteRowResponse{}, nil
+}
+
 func (m *mockSessionTableAPI) Close() error { return nil }
 
 // mockSessionClient hands back a fixed SessionTableApi for any resource and
@@ -66,6 +80,11 @@ type mockSessionClient struct {
 	newAVCalled int
 	lastMVView  string
 	newMVCalled int
+
+	closeCalled       int
+	closeErr          error
+	diversionListener func(*v2pb.SessionClientConfiguration)
+	skipInitialLoad   bool
 }
 
 func (m *mockSessionClient) OpenTable(name string) session.TableAPI {
@@ -92,9 +111,26 @@ func (m *mockSessionClient) SessionDebug() btransport.SessionDebugProvider { ret
 func (m *mockSessionClient) ChannelDebug() btransport.ChannelDebugProvider { return nil }
 func (m *mockSessionClient) ConfigDebug() btransport.ConfigDebugProvider   { return nil }
 
-func (m *mockSessionClient) AddSessionLoadListener(func(float64)) func() { return func() {} }
+func (m *mockSessionClient) AddSessionDiversionListener(fn func(*v2pb.SessionClientConfiguration)) func() {
+	m.diversionListener = fn
+	if !m.skipInitialLoad && fn != nil {
+		fn(&v2pb.SessionClientConfiguration{
+			SessionDiversionConfiguration: &v2pb.SessionDiversionConfiguration{
+				DiversionStrategy: &v2pb.SessionDiversionConfiguration_GlobalDiversion{
+					GlobalDiversion: &v2pb.SessionScopeDiversionConfiguration{
+						SessionLoad: 1.0,
+					},
+				},
+			},
+		})
+	}
+	return func() { m.diversionListener = nil }
+}
 
-func (m *mockSessionClient) Close() error { return nil }
+func (m *mockSessionClient) Close() error {
+	m.closeCalled++
+	return m.closeErr
+}
 
 // stubSessionClient swaps the package-level newSessionClient seam so NewChannel
 // builds a Channel backed by the given mock. Restores via t.Cleanup. Must NOT be
@@ -129,8 +165,8 @@ func newTestChannel(t *testing.T, sc *mockSessionClient) *Channel {
 
 func TestNewChannel_Constructs(t *testing.T) {
 	channel := newTestChannel(t, &mockSessionClient{table: &mockSessionTableAPI{}})
-	if channel.sc == nil {
-		t.Error("Channel.sc is nil after construction")
+	if len(channel.clients) != 1 {
+		t.Errorf("len(channel.clients) = %d; want 1", len(channel.clients))
 	}
 }
 
@@ -608,6 +644,14 @@ func TestNewStream_ReadRows_RangeRejects(t *testing.T) {
 			EndKey:   &v2pb.RowRange_EndKeyClosed{EndKeyClosed: []byte("a")},
 		}},
 		{"unbounded", &v2pb.RowRange{}},
+		{"empty-closed-closed", &v2pb.RowRange{
+			StartKey: &v2pb.RowRange_StartKeyClosed{StartKeyClosed: []byte{}},
+			EndKey:   &v2pb.RowRange_EndKeyClosed{EndKeyClosed: []byte{}},
+		}},
+		{"nil-bounds-closed-closed", &v2pb.RowRange{
+			StartKey: &v2pb.RowRange_StartKeyClosed{StartKeyClosed: nil},
+			EndKey:   &v2pb.RowRange_EndKeyClosed{EndKeyClosed: nil},
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -801,5 +845,441 @@ func TestComposeUserAgent(t *testing.T) {
 				t.Errorf("ComposeUserAgent(%q) = %q; want %q", tc.prefix, got, tc.want)
 			}
 		})
+	}
+}
+
+func TestProjectScopedChannel_RoutesMultipleInstancesAndAppProfiles(t *testing.T) {
+	orig := newSessionClient
+	clients := make(map[clientKey]*mockSessionClient)
+	newSessionClient = func(
+		_ context.Context,
+		project, instance, appProfile, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		if project != "p" {
+			t.Errorf("newSessionClient project = %q; want p", project)
+		}
+		sc := &mockSessionClient{table: &mockSessionTableAPI{}}
+		clients[clientKey{instance: instance, appProfile: appProfile}] = sc
+		return sc, nil
+	}
+	t.Cleanup(func() { newSessionClient = orig })
+
+	channel, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	t.Cleanup(func() { _ = channel.Close() })
+
+	// No session.Client dialed at startup when instance is empty.
+	if len(clients) != 0 {
+		t.Fatalf("expected 0 session clients before first RPC; got %d", len(clients))
+	}
+
+	// MutateRow on instance-a, default app profile.
+	if err := channel.Invoke(context.Background(),
+		v2pb.Bigtable_MutateRow_FullMethodName,
+		&v2pb.MutateRowRequest{
+			TableName: "projects/p/instances/inst-a/tables/t1",
+			RowKey:    []byte("k"),
+		}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("MutateRow(inst-a, default): %v", err)
+	}
+
+	// MutateRow on instance-a, app-profile-1.
+	if err := channel.Invoke(context.Background(),
+		v2pb.Bigtable_MutateRow_FullMethodName,
+		&v2pb.MutateRowRequest{
+			TableName:    "projects/p/instances/inst-a/tables/t1",
+			AppProfileId: "prof-1",
+			RowKey:       []byte("k"),
+		}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("MutateRow(inst-a, prof-1): %v", err)
+	}
+
+	// ReadRows on instance-b, app-profile-2.
+	stream, err := channel.NewStream(context.Background(), nil, v2pb.Bigtable_ReadRows_FullMethodName)
+	if err != nil {
+		t.Fatalf("NewStream: %v", err)
+	}
+	if err := stream.SendMsg(&v2pb.ReadRowsRequest{
+		TableName:    "projects/p/instances/inst-b/tables/t2",
+		AppProfileId: "prof-2",
+		Rows:         &v2pb.RowSet{RowKeys: [][]byte{[]byte("k")}},
+	}); err != nil {
+		t.Fatalf("SendMsg: %v", err)
+	}
+	if err := stream.RecvMsg(&v2pb.ReadRowsResponse{}); err != nil {
+		t.Fatalf("RecvMsg: %v", err)
+	}
+
+	if len(clients) != 3 {
+		t.Fatalf("expected 3 session clients for 3 (instance, appProfile) pairs; got %d", len(clients))
+	}
+	if sc := clients[clientKey{instance: "inst-a", appProfile: ""}]; sc == nil || sc.newTableCalled != 1 || sc.lastTableName != "t1" {
+		t.Errorf("client(inst-a, ''): %+v", sc)
+	}
+	if sc := clients[clientKey{instance: "inst-a", appProfile: "prof-1"}]; sc == nil || sc.newTableCalled != 1 || sc.lastTableName != "t1" {
+		t.Errorf("client(inst-a, 'prof-1'): %+v", sc)
+	}
+	if sc := clients[clientKey{instance: "inst-b", appProfile: "prof-2"}]; sc == nil || sc.newTableCalled != 1 || sc.lastTableName != "t2" {
+		t.Errorf("client(inst-b, 'prof-2'): %+v", sc)
+	}
+
+	// Wrong project is still rejected with InvalidArgument without dialing.
+	err = channel.Invoke(context.Background(),
+		v2pb.Bigtable_MutateRow_FullMethodName,
+		&v2pb.MutateRowRequest{
+			TableName: "projects/other/instances/inst-a/tables/t1",
+			RowKey:    []byte("k"),
+		}, &v2pb.MutateRowResponse{})
+	if got := status.Code(err); got != codes.InvalidArgument {
+		t.Fatalf("wrong project code = %v; want InvalidArgument", got)
+	}
+	if len(clients) != 3 {
+		t.Fatalf("expected no new session client for wrong project; got %d", len(clients))
+	}
+}
+
+func TestChannel_PinnedAppProfileEnforcement(t *testing.T) {
+	sc := &mockSessionClient{table: &mockSessionTableAPI{}}
+	channel := newTestChannel(t, sc) // pinned to project="p", instance="i", appProfile="ap"
+
+	// Empty request AppProfileId uses the pinned appProfile ("ap") and succeeds.
+	if err := channel.Invoke(context.Background(),
+		v2pb.Bigtable_MutateRow_FullMethodName,
+		&v2pb.MutateRowRequest{
+			TableName: "projects/p/instances/i/tables/t",
+			RowKey:    []byte("k"),
+		}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("MutateRow with empty app_profile_id: %v", err)
+	}
+
+	// Matching request AppProfileId ("ap") succeeds.
+	if err := channel.Invoke(context.Background(),
+		v2pb.Bigtable_MutateRow_FullMethodName,
+		&v2pb.MutateRowRequest{
+			TableName:    "projects/p/instances/i/tables/t",
+			AppProfileId: "ap",
+			RowKey:       []byte("k"),
+		}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("MutateRow with matching app_profile_id: %v", err)
+	}
+
+	// Mismatched request AppProfileId is rejected with InvalidArgument.
+	err := channel.Invoke(context.Background(),
+		v2pb.Bigtable_MutateRow_FullMethodName,
+		&v2pb.MutateRowRequest{
+			TableName:    "projects/p/instances/i/tables/t",
+			AppProfileId: "other-profile",
+			RowKey:       []byte("k"),
+		}, &v2pb.MutateRowResponse{})
+	if got := status.Code(err); got != codes.InvalidArgument {
+		t.Errorf("MutateRow with mismatched app_profile_id: code = %v, want InvalidArgument", got)
+	}
+}
+
+func TestChannel_SingleFlightAndMultiClientClose(t *testing.T) {
+	orig := newSessionClient
+	var (
+		mu      sync.Mutex
+		created = make(map[clientKey]*mockSessionClient)
+		calls   = make(map[clientKey]int)
+	)
+	newSessionClient = func(
+		_ context.Context,
+		_, instance, appProfile, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		k := clientKey{instance: instance, appProfile: appProfile}
+		calls[k]++
+		sc := &mockSessionClient{table: &mockSessionTableAPI{}}
+		created[k] = sc
+		return sc, nil
+	}
+	t.Cleanup(func() { newSessionClient = orig })
+
+	channel, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	t.Cleanup(func() { _ = channel.Close() })
+
+	// Concurrent requests for the same (instance, appProfile) dial only once.
+	var wg sync.WaitGroup
+	for i := 0; i < 10; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, err := channel.getOrCreateSessionClient(context.Background(), "inst-1", "prof-1")
+			if err != nil {
+				t.Errorf("getOrCreateSessionClient: %v", err)
+			}
+		}()
+	}
+	wg.Wait()
+
+	if got := calls[clientKey{instance: "inst-1", appProfile: "prof-1"}]; got != 1 {
+		t.Fatalf("newSessionClient calls for (inst-1, prof-1) = %d; want 1", got)
+	}
+
+	if _, err := channel.getOrCreateSessionClient(context.Background(), "inst-2", ""); err != nil {
+		t.Fatalf("getOrCreateSessionClient(inst-2): %v", err)
+	}
+
+	// Closing the channel closes all cached clients.
+	if err := channel.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if created[clientKey{instance: "inst-1", appProfile: "prof-1"}].closeCalled != 1 {
+		t.Errorf("expected inst-1 client to be closed on Channel.Close; closeCalled = %d",
+			created[clientKey{instance: "inst-1", appProfile: "prof-1"}].closeCalled)
+	}
+	if created[clientKey{instance: "inst-2", appProfile: ""}].closeCalled != 1 {
+		t.Errorf("expected inst-2 client to be closed on Channel.Close; closeCalled = %d",
+			created[clientKey{instance: "inst-2", appProfile: ""}].closeCalled)
+	}
+}
+
+func TestNewChannel_DisabledForTPC(t *testing.T) {
+	tests := []struct {
+		name    string
+		envVar  string
+		opts    []option.ClientOption
+		wantErr bool
+	}{
+		{name: "default GDU"},
+		{name: "explicit GDU overrides TPC env", envVar: "tpc.example.test", opts: []option.ClientOption{option.WithUniverseDomain("googleapis.com")}},
+		{name: "TPC option", opts: []option.ClientOption{option.WithUniverseDomain("tpc.example.test")}, wantErr: true},
+		{name: "TPC env var", envVar: "tpc.example.test", wantErr: true},
+		{name: "GDU default endpoint", opts: []option.ClientOption{option.WithEndpoint("bigtable.googleapis.com:443")}},
+		{name: "GDU regional endpoint", opts: []option.ClientOption{option.WithEndpoint("us-east1-bigtable.googleapis.com:443")}},
+		{name: "GDU staging endpoint", opts: []option.ClientOption{option.WithEndpoint("test-bigtable.sandbox.googleapis.com:443")}},
+		{name: "GDU dns scheme endpoint", opts: []option.ClientOption{option.WithEndpoint("dns:///bigtable.googleapis.com:443")}},
+		{name: "GDU https endpoint", opts: []option.ClientOption{option.WithEndpoint("https://bigtable.googleapis.com:443")}},
+		{name: "loopback IPv4 endpoint", opts: []option.ClientOption{option.WithEndpoint("127.0.0.1:12345")}},
+		{name: "loopback IPv6 endpoint", opts: []option.ClientOption{option.WithEndpoint("[::1]:12345")}},
+		{name: "localhost endpoint", opts: []option.ClientOption{option.WithEndpoint("localhost:12345")}},
+		{name: "TPC endpointClearedByTrailingEmpty", opts: []option.ClientOption{option.WithEndpoint("bigtable.tpc.example.test:443"), option.WithEndpoint("")}},
+		{name: "TPC endpoint without universe domain", opts: []option.ClientOption{option.WithEndpoint("bigtable.tpc.example.test:443")}, wantErr: true},
+		{name: "TPC endpoint even with explicit GDU universe domain", opts: []option.ClientOption{option.WithEndpoint("bigtable.tpc.example.test:443"), option.WithUniverseDomain("googleapis.com")}, wantErr: true},
+		{name: "TPC endpoint suffix spoof", opts: []option.ClientOption{option.WithEndpoint("evilgoogleapis.com:443")}, wantErr: true},
+		{name: "TPC https path spoof", opts: []option.ClientOption{option.WithEndpoint("https://bigtable.tpc.example.test:443/bigtable.googleapis.com")}, wantErr: true},
+		{name: "custom dns authority rejected", opts: []option.ClientOption{option.WithEndpoint("dns://127.0.0.1:53/bigtable.tpc.example.test:443")}, wantErr: true},
+		{name: "non-loopback IP rejected", opts: []option.ClientOption{option.WithEndpoint("10.0.0.1:443")}, wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", tc.envVar)
+			called := false
+			orig := newSessionClient
+			newSessionClient = func(_ context.Context, _, _, _, _ string, _ ...option.ClientOption) (session.Client, error) {
+				called = true
+				return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+			}
+			t.Cleanup(func() { newSessionClient = orig })
+
+			ch, err := NewChannel(context.Background(), "p", "i", "ap", "", tc.opts...)
+			if tc.wantErr {
+				if err == nil {
+					_ = ch.Close()
+					t.Fatal("NewChannel() succeeded for TPC; want error")
+				}
+				if called {
+					t.Error("newSessionClient was called despite TPC rejection")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("NewChannel() error: %v", err)
+			}
+			_ = ch.Close()
+		})
+	}
+}
+
+func TestNewChannel_EnablesNewAuthAndJwtWithScope(t *testing.T) {
+	var captured []option.ClientOption
+	orig := newSessionClient
+	newSessionClient = func(_ context.Context, _, _, _, _ string, opts ...option.ClientOption) (session.Client, error) {
+		captured = opts
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	t.Cleanup(func() { newSessionClient = orig })
+
+	ch, err := NewChannel(context.Background(), "p", "i", "ap", "")
+	if err != nil {
+		t.Fatalf("NewChannel() error: %v", err)
+	}
+	defer ch.Close()
+
+	wantNewAuth := reflect.TypeOf(internaloption.EnableNewAuthLibrary())
+	wantJwtScope := reflect.TypeOf(internaloption.EnableJwtWithScope())
+	var sawNewAuth, sawJwtScope bool
+	for _, opt := range captured {
+		switch reflect.TypeOf(opt) {
+		case wantNewAuth:
+			sawNewAuth = true
+		case wantJwtScope:
+			sawJwtScope = true
+		}
+	}
+	if !sawNewAuth || !sawJwtScope {
+		t.Errorf("NewChannel() options missing auth flags: EnableNewAuthLibrary=%v, EnableJwtWithScope=%v", sawNewAuth, sawJwtScope)
+	}
+}
+
+type staticTokenProvider struct{}
+
+func (staticTokenProvider) Token(context.Context) (*auth.Token, error) {
+	return &auth.Token{Value: "tok"}, nil
+}
+
+func TestNewSessionClient_CredsUniverseDomainFailsClosed(t *testing.T) {
+	staticTP := staticTokenProvider{}
+	tests := []struct {
+		name string
+		udFn func(context.Context) (string, error)
+	}{
+		{
+			name: "TPC credentials universe domain",
+			udFn: func(context.Context) (string, error) { return "tpc.example.test", nil },
+		},
+		{
+			name: "credentials universe domain error",
+			udFn: func(context.Context) (string, error) { return "", errors.New("mds timeout") },
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			creds := auth.NewCredentials(&auth.CredentialsOptions{
+				TokenProvider:          staticTP,
+				UniverseDomainProvider: auth.CredentialsPropertyFunc(tc.udFn),
+			})
+			sc, err := newSessionClient(context.Background(), "p", "i", "ap", "", option.WithAuthCredentials(creds))
+			if err == nil {
+				_ = sc.Close()
+				t.Fatal("newSessionClient() succeeded; want error")
+			}
+		})
+	}
+}
+
+func TestChannel_SingleFlightWaiterRespectsContextCancelAndClose(t *testing.T) {
+	origSession := newSessionClient
+	dialStarted := make(chan struct{})
+	releaseDial := make(chan struct{})
+	newSessionClient = func(
+		_ context.Context,
+		_, _, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		close(dialStarted)
+		<-releaseDial
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	t.Cleanup(func() { newSessionClient = origSession })
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	dialDone := make(chan struct{})
+	defer func() {
+		close(releaseDial)
+		<-dialDone
+		_ = ch.Close()
+	}()
+
+	// Start a blocked cold-dial.
+	go func() {
+		defer close(dialDone)
+		_, _ = ch.getOrCreateSessionClient(context.Background(), "inst-1", "")
+	}()
+	<-dialStarted
+
+	// Waiter with cancelled context must return immediately with Canceled.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err = ch.getOrCreateSessionClient(ctx, "inst-1", "")
+	if status.Code(err) != codes.Canceled {
+		t.Fatalf("waiter with cancelled ctx: code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	// Waiter blocked on ls.ready must unblock immediately when Channel.Close() is called.
+	closeErrCh := make(chan error, 1)
+	go func() {
+		_, err := ch.getOrCreateSessionClient(context.Background(), "inst-1", "")
+		closeErrCh <- err
+	}()
+	// Give the waiter goroutine a moment to enter the select.
+	time.Sleep(10 * time.Millisecond)
+	_ = ch.Close()
+	select {
+	case err := <-closeErrCh:
+		if status.Code(err) != codes.Unavailable {
+			t.Fatalf("waiter on Close(): code = %v, want Unavailable (err=%v)", status.Code(err), err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("waiter remained blocked after Channel.Close()")
+	}
+}
+
+func TestClassicFallback_SingleFlightWaiterRespectsContextCancelAndClose(t *testing.T) {
+	origClassic := newClassicClient
+	dialStarted := make(chan struct{})
+	releaseDial := make(chan struct{})
+	newClassicClient = func(
+		_ context.Context,
+		_, _ string,
+		_ bigtable.ClientConfig,
+		_ ...option.ClientOption,
+	) (classicClient, error) {
+		close(dialStarted)
+		<-releaseDial
+		return &mockClassicClient{}, nil
+	}
+	t.Cleanup(func() { newClassicClient = origClassic })
+
+	cf, err := newClassicFallback(context.Background(), "p", "", "")
+	if err != nil {
+		t.Fatalf("newClassicFallback: %v", err)
+	}
+	dialDone := make(chan struct{})
+	defer func() {
+		close(releaseDial)
+		<-dialDone
+		_ = cf.Close()
+	}()
+
+	go func() {
+		defer close(dialDone)
+		_, _ = cf.getOrCreateClient(context.Background(), "inst-1", "")
+	}()
+	<-dialStarted
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err = cf.getOrCreateClient(ctx, "inst-1", "")
+	if status.Code(err) != codes.Canceled {
+		t.Fatalf("classic waiter with cancelled ctx: code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	closeErrCh := make(chan error, 1)
+	go func() {
+		_, err := cf.getOrCreateClient(context.Background(), "inst-1", "")
+		closeErrCh <- err
+	}()
+	time.Sleep(10 * time.Millisecond)
+	_ = cf.Close()
+	select {
+	case err := <-closeErrCh:
+		if status.Code(err) != codes.Unavailable {
+			t.Fatalf("classic waiter on Close(): code = %v, want Unavailable (err=%v)", status.Code(err), err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("classic waiter remained blocked after classicFallback.Close()")
 	}
 }

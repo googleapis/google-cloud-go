@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/networkconnectivity/apiv1",
-    "version": "1.30.0"
+    "version": "1.31.0"
   },
   "snippets": [
     {
@@ -2358,6 +2358,52 @@
           "fullName": "google.cloud.networkconnectivity.v1.HubClient",
           "shortName": "HubClient"
         },
+        "fullName": "google.cloud.networkconnectivity.v1.HubClient.CreateGatewayAdvertisedRoute",
+        "method": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubService.CreateGatewayAdvertisedRoute",
+          "service": {
+            "fullName": "google.cloud.networkconnectivity.v1.HubService",
+            "shortName": "HubService"
+          },
+          "shortName": "CreateGatewayAdvertisedRoute"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "networkconnectivitypb.CreateGatewayAdvertisedRouteRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateGatewayAdvertisedRouteOperation",
+        "shortName": "CreateGatewayAdvertisedRoute"
+      },
+      "description": "CreateGatewayAdvertisedRoute create a GatewayAdvertisedRoute",
+      "file": "HubClient/CreateGatewayAdvertisedRoute/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "networkconnectivity_v1_generated_HubService_CreateGatewayAdvertisedRoute_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "networkconnectivity CreateGatewayAdvertisedRoute Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubClient",
+          "shortName": "HubClient"
+        },
         "fullName": "google.cloud.networkconnectivity.v1.HubClient.CreateHub",
         "method": {
           "fullName": "google.cloud.networkconnectivity.v1.HubService.CreateHub",
@@ -2443,6 +2489,52 @@
         }
       ],
       "title": "networkconnectivity CreateSpoke Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubClient",
+          "shortName": "HubClient"
+        },
+        "fullName": "google.cloud.networkconnectivity.v1.HubClient.DeleteGatewayAdvertisedRoute",
+        "method": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubService.DeleteGatewayAdvertisedRoute",
+          "service": {
+            "fullName": "google.cloud.networkconnectivity.v1.HubService",
+            "shortName": "HubService"
+          },
+          "shortName": "DeleteGatewayAdvertisedRoute"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "networkconnectivitypb.DeleteGatewayAdvertisedRouteRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DeleteGatewayAdvertisedRouteOperation",
+        "shortName": "DeleteGatewayAdvertisedRoute"
+      },
+      "description": "DeleteGatewayAdvertisedRoute delete a GatewayAdvertisedRoute",
+      "file": "HubClient/DeleteGatewayAdvertisedRoute/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "networkconnectivity_v1_generated_HubService_DeleteGatewayAdvertisedRoute_sync",
+      "segments": [
+        {
+          "end": 58,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "networkconnectivity DeleteGatewayAdvertisedRoute Sample"
     },
     {
       "clientMethod": {
@@ -2580,6 +2672,52 @@
         }
       ],
       "title": "networkconnectivity DeleteSpoke Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubClient",
+          "shortName": "HubClient"
+        },
+        "fullName": "google.cloud.networkconnectivity.v1.HubClient.GetGatewayAdvertisedRoute",
+        "method": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubService.GetGatewayAdvertisedRoute",
+          "service": {
+            "fullName": "google.cloud.networkconnectivity.v1.HubService",
+            "shortName": "HubService"
+          },
+          "shortName": "GetGatewayAdvertisedRoute"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "networkconnectivitypb.GetGatewayAdvertisedRouteRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*networkconnectivitypb.GatewayAdvertisedRoute",
+        "shortName": "GetGatewayAdvertisedRoute"
+      },
+      "description": "GetGatewayAdvertisedRoute get a GatewayAdvertisedRoute",
+      "file": "HubClient/GetGatewayAdvertisedRoute/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "networkconnectivity_v1_generated_HubService_GetGatewayAdvertisedRoute_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "networkconnectivity GetGatewayAdvertisedRoute Sample"
     },
     {
       "clientMethod": {
@@ -2948,6 +3086,52 @@
         }
       ],
       "title": "networkconnectivity GetSpoke Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubClient",
+          "shortName": "HubClient"
+        },
+        "fullName": "google.cloud.networkconnectivity.v1.HubClient.ListGatewayAdvertisedRoutes",
+        "method": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubService.ListGatewayAdvertisedRoutes",
+          "service": {
+            "fullName": "google.cloud.networkconnectivity.v1.HubService",
+            "shortName": "HubService"
+          },
+          "shortName": "ListGatewayAdvertisedRoutes"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "networkconnectivitypb.ListGatewayAdvertisedRoutesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "GatewayAdvertisedRouteIterator",
+        "shortName": "ListGatewayAdvertisedRoutes"
+      },
+      "description": "ListGatewayAdvertisedRoutes list GatewayAdvertisedRoutes",
+      "file": "HubClient/ListGatewayAdvertisedRoutes/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "networkconnectivity_v1_generated_HubService_ListGatewayAdvertisedRoutes_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "networkconnectivity ListGatewayAdvertisedRoutes Sample"
     },
     {
       "clientMethod": {
@@ -3546,6 +3730,52 @@
         }
       ],
       "title": "networkconnectivity TestIamPermissions Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubClient",
+          "shortName": "HubClient"
+        },
+        "fullName": "google.cloud.networkconnectivity.v1.HubClient.UpdateGatewayAdvertisedRoute",
+        "method": {
+          "fullName": "google.cloud.networkconnectivity.v1.HubService.UpdateGatewayAdvertisedRoute",
+          "service": {
+            "fullName": "google.cloud.networkconnectivity.v1.HubService",
+            "shortName": "HubService"
+          },
+          "shortName": "UpdateGatewayAdvertisedRoute"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "networkconnectivitypb.UpdateGatewayAdvertisedRouteRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateGatewayAdvertisedRouteOperation",
+        "shortName": "UpdateGatewayAdvertisedRoute"
+      },
+      "description": "UpdateGatewayAdvertisedRoute update a GatewayAdvertisedRoute",
+      "file": "HubClient/UpdateGatewayAdvertisedRoute/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "networkconnectivity_v1_generated_HubService_UpdateGatewayAdvertisedRoute_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "networkconnectivity UpdateGatewayAdvertisedRoute Sample"
     },
     {
       "clientMethod": {

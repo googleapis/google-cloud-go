@@ -253,6 +253,55 @@ func (ScheduleState) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_auditmanager_v1_auditmanager_proto_rawDescGZIP(), []int{2}
 }
 
+// Additional formats in which the audit report can be exported.
+type ReportExportFormat int32
+
+const (
+	// Default value. This value is unused.
+	ReportExportFormat_REPORT_EXPORT_FORMAT_UNSPECIFIED ReportExportFormat = 0
+	// Portable Document Format (PDF).
+	ReportExportFormat_REPORT_EXPORT_FORMAT_PDF ReportExportFormat = 1
+)
+
+// Enum value maps for ReportExportFormat.
+var (
+	ReportExportFormat_name = map[int32]string{
+		0: "REPORT_EXPORT_FORMAT_UNSPECIFIED",
+		1: "REPORT_EXPORT_FORMAT_PDF",
+	}
+	ReportExportFormat_value = map[string]int32{
+		"REPORT_EXPORT_FORMAT_UNSPECIFIED": 0,
+		"REPORT_EXPORT_FORMAT_PDF":         1,
+	}
+)
+
+func (x ReportExportFormat) Enum() *ReportExportFormat {
+	p := new(ReportExportFormat)
+	*p = x
+	return p
+}
+
+func (x ReportExportFormat) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReportExportFormat) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[3].Descriptor()
+}
+
+func (ReportExportFormat) Type() protoreflect.EnumType {
+	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[3]
+}
+
+func (x ReportExportFormat) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReportExportFormat.Descriptor instead.
+func (ReportExportFormat) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_rawDescGZIP(), []int{3}
+}
+
 // Format for the audit scope report.
 type GenerateAuditScopeReportRequest_AuditScopeReportFormat int32
 
@@ -286,11 +335,11 @@ func (x GenerateAuditScopeReportRequest_AuditScopeReportFormat) String() string 
 }
 
 func (GenerateAuditScopeReportRequest_AuditScopeReportFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[3].Descriptor()
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[4].Descriptor()
 }
 
 func (GenerateAuditScopeReportRequest_AuditScopeReportFormat) Type() protoreflect.EnumType {
-	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[3]
+	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[4]
 }
 
 func (x GenerateAuditScopeReportRequest_AuditScopeReportFormat) Number() protoreflect.EnumNumber {
@@ -335,11 +384,11 @@ func (x GenerateAuditReportRequest_AuditReportFormat) String() string {
 }
 
 func (GenerateAuditReportRequest_AuditReportFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[4].Descriptor()
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[5].Descriptor()
 }
 
 func (GenerateAuditReportRequest_AuditReportFormat) Type() protoreflect.EnumType {
-	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[4]
+	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[5]
 }
 
 func (x GenerateAuditReportRequest_AuditReportFormat) Number() protoreflect.EnumNumber {
@@ -392,11 +441,11 @@ func (x ResourceEnrollmentStatus_ResourceEnrollmentState) String() string {
 }
 
 func (ResourceEnrollmentStatus_ResourceEnrollmentState) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[5].Descriptor()
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[6].Descriptor()
 }
 
 func (ResourceEnrollmentStatus_ResourceEnrollmentState) Type() protoreflect.EnumType {
-	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[5]
+	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[6]
 }
 
 func (x ResourceEnrollmentStatus_ResourceEnrollmentState) Number() protoreflect.EnumNumber {
@@ -426,6 +475,10 @@ const (
 	// The process completed, but the report summary's status is unknown. This
 	// state isn't used for new reports.
 	AuditReport_SUMMARY_UNKNOWN AuditReport_ReportGenerationState = 4
+	// The process completed and the mandatory report was generated, but an
+	// optional additional report export (for example, PDF) failed. The
+	// operation state is `OPERATION_STATE_DONE`.
+	AuditReport_DONE_WITH_ERRORS AuditReport_ReportGenerationState = 5
 )
 
 // Enum value maps for AuditReport_ReportGenerationState.
@@ -436,6 +489,7 @@ var (
 		2: "COMPLETED",
 		3: "FAILED",
 		4: "SUMMARY_UNKNOWN",
+		5: "DONE_WITH_ERRORS",
 	}
 	AuditReport_ReportGenerationState_value = map[string]int32{
 		"REPORT_GENERATION_STATE_UNSPECIFIED": 0,
@@ -443,6 +497,7 @@ var (
 		"COMPLETED":                           2,
 		"FAILED":                              3,
 		"SUMMARY_UNKNOWN":                     4,
+		"DONE_WITH_ERRORS":                    5,
 	}
 )
 
@@ -457,11 +512,11 @@ func (x AuditReport_ReportGenerationState) String() string {
 }
 
 func (AuditReport_ReportGenerationState) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[6].Descriptor()
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[7].Descriptor()
 }
 
 func (AuditReport_ReportGenerationState) Type() protoreflect.EnumType {
-	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[6]
+	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[7]
 }
 
 func (x AuditReport_ReportGenerationState) Number() protoreflect.EnumNumber {
@@ -574,11 +629,11 @@ func (x Control_Family) String() string {
 }
 
 func (Control_Family) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[7].Descriptor()
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[8].Descriptor()
 }
 
 func (Control_Family) Type() protoreflect.EnumType {
-	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[7]
+	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[8]
 }
 
 func (x Control_Family) Number() protoreflect.EnumNumber {
@@ -623,11 +678,11 @@ func (x AuditSchedule_AuditReportFormat) String() string {
 }
 
 func (AuditSchedule_AuditReportFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[8].Descriptor()
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[9].Descriptor()
 }
 
 func (AuditSchedule_AuditReportFormat) Type() protoreflect.EnumType {
-	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[8]
+	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[9]
 }
 
 func (x AuditSchedule_AuditReportFormat) Number() protoreflect.EnumNumber {
@@ -689,11 +744,11 @@ func (x ScheduleConfig_Frequency) String() string {
 }
 
 func (ScheduleConfig_Frequency) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[9].Descriptor()
+	return file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[10].Descriptor()
 }
 
 func (ScheduleConfig_Frequency) Type() protoreflect.EnumType {
-	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[9]
+	return &file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes[10]
 }
 
 func (x ScheduleConfig_Frequency) Number() protoreflect.EnumNumber {
@@ -829,9 +884,14 @@ type GenerateAuditScopeReportRequest struct {
 	//     validation in custom UIs before submitting requests.
 	//   - **CI/CD & Automation**: Test your scripts, permissions, and parameters
 	//     safely without consuming resource quotas.
-	ValidateOnly  bool `protobuf:"varint,6,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ValidateOnly bool `protobuf:"varint,6,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
+	// Optional. Maps dynamic parameter overrides by Cloud Control resource name
+	// at execution time. For example,
+	// `{"organizations/123/locations/global/cloudControls/control-1":
+	// {parameters: [...]}}`
+	ParameterOverrides map[string]*ParameterOverrides `protobuf:"bytes,7,rep,name=parameter_overrides,json=parameterOverrides,proto3" json:"parameter_overrides,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GenerateAuditScopeReportRequest) Reset() {
@@ -900,6 +960,13 @@ func (x *GenerateAuditScopeReportRequest) GetValidateOnly() bool {
 	return false
 }
 
+func (x *GenerateAuditScopeReportRequest) GetParameterOverrides() map[string]*ParameterOverrides {
+	if x != nil {
+		return x.ParameterOverrides
+	}
+	return nil
+}
+
 // Request message for
 // [GenerateAuditReport][google.cloud.auditmanager.v1.AuditManager.GenerateAuditReport].
 type GenerateAuditReportRequest struct {
@@ -928,6 +995,11 @@ type GenerateAuditReportRequest struct {
 	// Required. The framework that's used for the audit report. For example,
 	// `NIST_800_53`.
 	ComplianceFramework string `protobuf:"bytes,5,opt,name=compliance_framework,json=complianceFramework,proto3" json:"compliance_framework,omitempty"`
+	// Optional. Maps dynamic parameter overrides by Cloud Control resource name
+	// at execution time. For example,
+	// `{"organizations/123/locations/global/cloudControls/control-1":
+	// {parameters: [...]}}`
+	ParameterOverrides map[string]*ParameterOverrides `protobuf:"bytes,7,rep,name=parameter_overrides,json=parameterOverrides,proto3" json:"parameter_overrides,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. If `true`, only validates the request and does not generate the
 	// audit report. This executes standard request validation (such as schema,
 	// framework existence, scope, and IAM checks) and skips the apply phase.
@@ -941,9 +1013,12 @@ type GenerateAuditReportRequest struct {
 	//   - **CI/CD & Automation**: Test your scripts, permissions, and parameters
 	//     safely without triggering expensive Long-Running Operations (LROs) or
 	//     consuming resource quotas.
-	ValidateOnly  bool `protobuf:"varint,8,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ValidateOnly bool `protobuf:"varint,8,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
+	// Optional. Formats in which to export the audit report, in addition to the
+	// ODF report. Each format can be listed only once.
+	ReportExportFormats []ReportExportFormat `protobuf:"varint,9,rep,packed,name=report_export_formats,json=reportExportFormats,proto3,enum=google.cloud.auditmanager.v1.ReportExportFormat" json:"report_export_formats,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *GenerateAuditReportRequest) Reset() {
@@ -1021,11 +1096,25 @@ func (x *GenerateAuditReportRequest) GetComplianceFramework() string {
 	return ""
 }
 
+func (x *GenerateAuditReportRequest) GetParameterOverrides() map[string]*ParameterOverrides {
+	if x != nil {
+		return x.ParameterOverrides
+	}
+	return nil
+}
+
 func (x *GenerateAuditReportRequest) GetValidateOnly() bool {
 	if x != nil {
 		return x.ValidateOnly
 	}
 	return false
+}
+
+func (x *GenerateAuditReportRequest) GetReportExportFormats() []ReportExportFormat {
+	if x != nil {
+		return x.ReportExportFormats
+	}
+	return nil
 }
 
 type isGenerateAuditReportRequest_Destination interface {
@@ -2027,9 +2116,15 @@ type AuditReport struct {
 	ComplianceFramework string `protobuf:"bytes,10,opt,name=compliance_framework,json=complianceFramework,proto3" json:"compliance_framework,omitempty"`
 	// Output only. Project number, folder ID, or organization ID that the audit
 	// report was generated for.
-	ScopeId       string `protobuf:"bytes,11,opt,name=scope_id,json=scopeId,proto3" json:"scope_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ScopeId string `protobuf:"bytes,11,opt,name=scope_id,json=scopeId,proto3" json:"scope_id,omitempty"`
+	// Output only. Parameter values provided by the user and values for
+	// tunable parameters, stored in the DB, keyed by control name.
+	CloudControlParameterStates map[string]*CloudControlParameterStates `protobuf:"bytes,16,rep,name=cloud_control_parameter_states,json=cloudControlParameterStates,proto3" json:"cloud_control_parameter_states,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Output only. Additional formats in which the audit report was requested to
+	// be exported.
+	ReportExportFormats []ReportExportFormat `protobuf:"varint,17,rep,packed,name=report_export_formats,json=reportExportFormats,proto3,enum=google.cloud.auditmanager.v1.ReportExportFormat" json:"report_export_formats,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *AuditReport) Reset() {
@@ -2138,6 +2233,20 @@ func (x *AuditReport) GetScopeId() string {
 		return x.ScopeId
 	}
 	return ""
+}
+
+func (x *AuditReport) GetCloudControlParameterStates() map[string]*CloudControlParameterStates {
+	if x != nil {
+		return x.CloudControlParameterStates
+	}
+	return nil
+}
+
+func (x *AuditReport) GetReportExportFormats() []ReportExportFormat {
+	if x != nil {
+		return x.ReportExportFormats
+	}
+	return nil
 }
 
 // Regulatory family of the control.
@@ -2552,11 +2661,12 @@ func (x *ControlDetails) GetControlReportSummary() *ReportSummary {
 // [CreateAuditSchedule][google.cloud.auditmanager.v1.AuditManager.CreateAuditSchedule].
 type CreateAuditScheduleRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. Project or folder that this audit schedule is for, in one of the
-	// following formats:
+	// Required. Project, folder, or organization that this audit schedule is for,
+	// in one of the following formats:
 	//
 	// * `projects/{project}/locations/{location}`
 	// * `folders/{folder}/locations/{location}`
+	// * `organizations/{organization}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. Audit schedule to create.
 	AuditSchedule *AuditSchedule `protobuf:"bytes,2,opt,name=audit_schedule,json=auditSchedule,proto3" json:"audit_schedule,omitempty"`
@@ -2911,6 +3021,7 @@ func (x *ListAuditSchedulesResponse) GetUnreachable() []string {
 //
 // * `projects/{project}/locations/{location}/auditSchedules/{audit_schedule}`
 // * `folders/{folder}/locations/{location}/auditSchedules/{audit_schedule}`
+// * `organizations/{organization}/locations/{location}/auditSchedules/{audit_schedule}`
 type AuditSchedule struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Unique identifier for the audit schedule.
@@ -2946,9 +3057,17 @@ type AuditSchedule struct {
 	// Output only. Timestamp when the audit run was last triggered.
 	LastTriggerTime *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=last_trigger_time,json=lastTriggerTime,proto3" json:"last_trigger_time,omitempty"`
 	// Output only. Describes the error if the schedule is in an error state.
-	ErrorMessage  string `protobuf:"bytes,13,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ErrorMessage string `protobuf:"bytes,13,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	// Optional. Maps dynamic parameter overrides by Cloud Control resource name
+	// at execution time. For example,
+	// `{"organizations/123/locations/global/cloudControls/control-1":
+	// {parameters: [...]}}`
+	ParameterOverrides map[string]*ParameterOverrides `protobuf:"bytes,14,rep,name=parameter_overrides,json=parameterOverrides,proto3" json:"parameter_overrides,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Optional. Formats in which to export each scheduled audit report, in
+	// addition to the ODF report. Each format can be listed only once.
+	ReportExportFormats []ReportExportFormat `protobuf:"varint,15,rep,packed,name=report_export_formats,json=reportExportFormats,proto3,enum=google.cloud.auditmanager.v1.ReportExportFormat" json:"report_export_formats,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *AuditSchedule) Reset() {
@@ -3063,6 +3182,20 @@ func (x *AuditSchedule) GetErrorMessage() string {
 		return x.ErrorMessage
 	}
 	return ""
+}
+
+func (x *AuditSchedule) GetParameterOverrides() map[string]*ParameterOverrides {
+	if x != nil {
+		return x.ParameterOverrides
+	}
+	return nil
+}
+
+func (x *AuditSchedule) GetReportExportFormats() []ReportExportFormat {
+	if x != nil {
+		return x.ReportExportFormats
+	}
+	return nil
 }
 
 // Timing and frequency parameters for recurring audit runs.
@@ -3221,30 +3354,39 @@ var File_google_cloud_auditmanager_v1_auditmanager_proto protoreflect.FileDescri
 
 const file_google_cloud_auditmanager_v1_auditmanager_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/auditmanager/v1/auditmanager.proto\x12\x1cgoogle.cloud.auditmanager.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\x02\n" +
+	"/google/cloud/auditmanager/v1/auditmanager.proto\x12\x1cgoogle.cloud.auditmanager.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/auditmanager/v1/parameters.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb3\x02\n" +
 	"\x15EnrollResourceRequest\x12\x1a\n" +
 	"\x05scope\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05scope\x12q\n" +
 	"\fdestinations\x18\x02 \x03(\v2G.google.cloud.auditmanager.v1.EnrollResourceRequest.EligibleDestinationB\x04\xe2A\x01\x02R\fdestinations\x12)\n" +
 	"\rvalidate_only\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\x1a`\n" +
 	"\x13EligibleDestination\x120\n" +
 	"\x13eligible_gcs_bucket\x18\x03 \x01(\tH\x00R\x11eligibleGcsBucketB\x17\n" +
-	"\x15eligible_destinations\"\xc3\x03\n" +
+	"\x15eligible_destinations\"\xcb\x05\n" +
 	"\x1fGenerateAuditScopeReportRequest\x12\x1a\n" +
 	"\x05scope\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05scope\x127\n" +
 	"\x13compliance_standard\x18\x03 \x01(\tB\x06\xe2A\x01\x01\x18\x01R\x12complianceStandard\x12\x7f\n" +
 	"\rreport_format\x18\x04 \x01(\x0e2T.google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.AuditScopeReportFormatB\x04\xe2A\x01\x02R\freportFormat\x127\n" +
 	"\x14compliance_framework\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\x13complianceFramework\x12)\n" +
-	"\rvalidate_only\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\"f\n" +
+	"\rvalidate_only\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\x12\x8c\x01\n" +
+	"\x13parameter_overrides\x18\a \x03(\v2U.google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.ParameterOverridesEntryB\x04\xe2A\x01\x01R\x12parameterOverrides\x1aw\n" +
+	"\x17ParameterOverridesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12F\n" +
+	"\x05value\x18\x02 \x01(\v20.google.cloud.auditmanager.v1.ParameterOverridesR\x05value:\x028\x01\"f\n" +
 	"\x16AuditScopeReportFormat\x12)\n" +
 	"%AUDIT_SCOPE_REPORT_FORMAT_UNSPECIFIED\x10\x00\x12!\n" +
-	"\x1dAUDIT_SCOPE_REPORT_FORMAT_ODF\x10\x01\"\xcd\x03\n" +
+	"\x1dAUDIT_SCOPE_REPORT_FORMAT_ODF\x10\x01\"\xbc\x06\n" +
 	"\x1aGenerateAuditReportRequest\x12\x19\n" +
 	"\agcs_uri\x18\x02 \x01(\tH\x00R\x06gcsUri\x12\x1a\n" +
 	"\x05scope\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05scope\x127\n" +
 	"\x13compliance_standard\x18\x03 \x01(\tB\x06\xe2A\x01\x01\x18\x01R\x12complianceStandard\x12u\n" +
 	"\rreport_format\x18\x04 \x01(\x0e2J.google.cloud.auditmanager.v1.GenerateAuditReportRequest.AuditReportFormatB\x04\xe2A\x01\x02R\freportFormat\x127\n" +
-	"\x14compliance_framework\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\x13complianceFramework\x12)\n" +
-	"\rvalidate_only\x18\b \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\"U\n" +
+	"\x14compliance_framework\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\x13complianceFramework\x12\x87\x01\n" +
+	"\x13parameter_overrides\x18\a \x03(\v2P.google.cloud.auditmanager.v1.GenerateAuditReportRequest.ParameterOverridesEntryB\x04\xe2A\x01\x01R\x12parameterOverrides\x12)\n" +
+	"\rvalidate_only\x18\b \x01(\bB\x04\xe2A\x01\x01R\fvalidateOnly\x12j\n" +
+	"\x15report_export_formats\x18\t \x03(\x0e20.google.cloud.auditmanager.v1.ReportExportFormatB\x04\xe2A\x01\x01R\x13reportExportFormats\x1aw\n" +
+	"\x17ParameterOverridesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12F\n" +
+	"\x05value\x18\x02 \x01(\v20.google.cloud.auditmanager.v1.ParameterOverridesR\x05value:\x028\x01\"U\n" +
 	"\x11AuditReportFormat\x12#\n" +
 	"\x1fAUDIT_REPORT_FORMAT_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17AUDIT_REPORT_FORMAT_ODF\x10\x01B\r\n" +
@@ -3324,7 +3466,7 @@ const file_google_cloud_auditmanager_v1_auditmanager_proto_rawDesc = "" +
 	"\fNOT_ENROLLED\x10\x01\x12\r\n" +
 	"\tINHERITED\x10\x02\x12\f\n" +
 	"\bENROLLED\x10\x03:\x9b\x03\xeaA\x97\x03\n" +
-	"4auditmanager.googleapis.com/ResourceEnrollmentStatus\x12]folders/{folder}/locations/{location}/resourceEnrollmentStatuses/{resource_enrollment_status}\x12_projects/{project}/locations/{location}/resourceEnrollmentStatuses/{resource_enrollment_status}\x12iorganizations/{organization}/locations/{location}/resourceEnrollmentStatuses/{resource_enrollment_status}*\x1aresourceEnrollmentStatuses2\x18resourceEnrollmentStatus\"\x87\t\n" +
+	"4auditmanager.googleapis.com/ResourceEnrollmentStatus\x12]folders/{folder}/locations/{location}/resourceEnrollmentStatuses/{resource_enrollment_status}\x12_projects/{project}/locations/{location}/resourceEnrollmentStatuses/{resource_enrollment_status}\x12iorganizations/{organization}/locations/{location}/resourceEnrollmentStatuses/{resource_enrollment_status}*\x1aresourceEnrollmentStatuses2\x18resourceEnrollmentStatus\"\xad\f\n" +
 	"\vAuditReport\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12X\n" +
 	"\x0ereport_summary\x18\x02 \x01(\v2+.google.cloud.auditmanager.v1.ReportSummaryB\x04\xe2A\x01\x03R\rreportSummary\x12'\n" +
@@ -3338,14 +3480,20 @@ const file_google_cloud_auditmanager_v1_auditmanager_proto_rawDesc = "" +
 	"\x17report_generation_state\x18\t \x01(\x0e2?.google.cloud.auditmanager.v1.AuditReport.ReportGenerationStateB\x04\xe2A\x01\x03R\x15reportGenerationState\x127\n" +
 	"\x14compliance_framework\x18\n" +
 	" \x01(\tB\x04\xe2A\x01\x03R\x13complianceFramework\x12\x1f\n" +
-	"\bscope_id\x18\v \x01(\tB\x04\xe2A\x01\x03R\ascopeId\"\x81\x01\n" +
+	"\bscope_id\x18\v \x01(\tB\x04\xe2A\x01\x03R\ascopeId\x12\x95\x01\n" +
+	"\x1ecloud_control_parameter_states\x18\x10 \x03(\v2J.google.cloud.auditmanager.v1.AuditReport.CloudControlParameterStatesEntryB\x04\xe2A\x01\x03R\x1bcloudControlParameterStates\x12j\n" +
+	"\x15report_export_formats\x18\x11 \x03(\x0e20.google.cloud.auditmanager.v1.ReportExportFormatB\x04\xe2A\x01\x03R\x13reportExportFormats\x1a\x89\x01\n" +
+	" CloudControlParameterStatesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12O\n" +
+	"\x05value\x18\x02 \x01(\v29.google.cloud.auditmanager.v1.CloudControlParameterStatesR\x05value:\x028\x01\"\x97\x01\n" +
 	"\x15ReportGenerationState\x12'\n" +
 	"#REPORT_GENERATION_STATE_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vIN_PROGRESS\x10\x01\x12\r\n" +
 	"\tCOMPLETED\x10\x02\x12\n" +
 	"\n" +
 	"\x06FAILED\x10\x03\x12\x13\n" +
-	"\x0fSUMMARY_UNKNOWN\x10\x04:\x9f\x02\xeaA\x9b\x02\n" +
+	"\x0fSUMMARY_UNKNOWN\x10\x04\x12\x14\n" +
+	"\x10DONE_WITH_ERRORS\x10\x05:\x9f\x02\xeaA\x9b\x02\n" +
 	"'auditmanager.googleapis.com/AuditReport\x12Cprojects/{project}/locations/{location}/auditReports/{audit_report}\x12Afolders/{folder}/locations/{location}/auditReports/{audit_report}\x12Morganizations/{organization}/locations/{location}/auditReports/{audit_report}*\fauditReports2\vauditReport\"O\n" +
 	"\rControlFamily\x12\x1b\n" +
 	"\tfamily_id\x18\x01 \x01(\tR\bfamilyId\x12!\n" +
@@ -3419,7 +3567,7 @@ const file_google_cloud_auditmanager_v1_auditmanager_proto_rawDesc = "" +
 	"\x1aListAuditSchedulesResponse\x12T\n" +
 	"\x0faudit_schedules\x18\x01 \x03(\v2+.google.cloud.auditmanager.v1.AuditScheduleR\x0eauditSchedules\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"\x8a\t\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"\xeb\v\n" +
 	"\rAuditSchedule\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12\x1d\n" +
@@ -3435,7 +3583,12 @@ const file_google_cloud_auditmanager_v1_auditmanager_proto_rawDesc = "" +
 	"\rnext_run_time\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\vnextRunTime\x12L\n" +
 	"\x11last_trigger_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0flastTriggerTime\x12)\n" +
-	"\rerror_message\x18\r \x01(\tB\x04\xe2A\x01\x03R\ferrorMessage\"U\n" +
+	"\rerror_message\x18\r \x01(\tB\x04\xe2A\x01\x03R\ferrorMessage\x12z\n" +
+	"\x13parameter_overrides\x18\x0e \x03(\v2C.google.cloud.auditmanager.v1.AuditSchedule.ParameterOverridesEntryB\x04\xe2A\x01\x01R\x12parameterOverrides\x12j\n" +
+	"\x15report_export_formats\x18\x0f \x03(\x0e20.google.cloud.auditmanager.v1.ReportExportFormatB\x04\xe2A\x01\x01R\x13reportExportFormats\x1aw\n" +
+	"\x17ParameterOverridesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12F\n" +
+	"\x05value\x18\x02 \x01(\v20.google.cloud.auditmanager.v1.ParameterOverridesR\x05value:\x028\x01\"U\n" +
 	"\x11AuditReportFormat\x12#\n" +
 	"\x1fAUDIT_REPORT_FORMAT_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17AUDIT_REPORT_FORMAT_ODF\x10\x01:\xb1\x02\xeaA\xad\x02\n" +
@@ -3479,7 +3632,10 @@ const file_google_cloud_auditmanager_v1_auditmanager_proto_rawDesc = "" +
 	"\x18SCHEDULE_STATE_COMPLETED\x10\x03\x12\x1f\n" +
 	"\x1bSCHEDULE_STATE_FAILED_SETUP\x10\x04\x12\x18\n" +
 	"\x14SCHEDULE_STATE_ERROR\x10\x05\x12\x1a\n" +
-	"\x16SCHEDULE_STATE_DELETED\x10\x062\xda!\n" +
+	"\x16SCHEDULE_STATE_DELETED\x10\x06*X\n" +
+	"\x12ReportExportFormat\x12$\n" +
+	" REPORT_EXPORT_FORMAT_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18REPORT_EXPORT_FORMAT_PDF\x10\x012\xda!\n" +
 	"\fAuditManager\x12\x84\x03\n" +
 	"\x13CreateAuditSchedule\x128.google.cloud.auditmanager.v1.CreateAuditScheduleRequest\x1a+.google.cloud.auditmanager.v1.AuditSchedule\"\x85\x02\xdaA'parent,audit_schedule,audit_schedule_id\x82\xd3\xe4\x93\x02\xd4\x01:\x0eaudit_scheduleZC:\x0eaudit_schedule\"1/v1/{parent=folders/*/locations/*}/auditSchedulesZI:\x0eaudit_schedule\"7/v1/{parent=organizations/*/locations/*}/auditSchedules\"2/v1/{parent=projects/*/locations/*}/auditSchedules\x12\xa4\x03\n" +
 	"\x13UpdateAuditSchedule\x128.google.cloud.auditmanager.v1.UpdateAuditScheduleRequest\x1a+.google.cloud.auditmanager.v1.AuditSchedule\"\xa5\x02\xdaA\x1aaudit_schedule,update_mask\x82\xd3\xe4\x93\x02\x81\x02:\x0eaudit_scheduleZR:\x0eaudit_schedule2@/v1/{audit_schedule.name=folders/*/locations/*/auditSchedules/*}ZX:\x0eaudit_schedule2F/v1/{audit_schedule.name=organizations/*/locations/*/auditSchedules/*}2A/v1/{audit_schedule.name=projects/*/locations/*/auditSchedules/*}\x12\xab\x02\n" +
@@ -3512,119 +3668,137 @@ func file_google_cloud_auditmanager_v1_auditmanager_proto_rawDescGZIP() []byte {
 	return file_google_cloud_auditmanager_v1_auditmanager_proto_rawDescData
 }
 
-var file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_google_cloud_auditmanager_v1_auditmanager_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_google_cloud_auditmanager_v1_auditmanager_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
+var file_google_cloud_auditmanager_v1_auditmanager_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_google_cloud_auditmanager_v1_auditmanager_proto_goTypes = []any{
-	(OperationState)(0),  // 0: google.cloud.auditmanager.v1.OperationState
-	(ComplianceState)(0), // 1: google.cloud.auditmanager.v1.ComplianceState
-	(ScheduleState)(0),   // 2: google.cloud.auditmanager.v1.ScheduleState
-	(GenerateAuditScopeReportRequest_AuditScopeReportFormat)(0), // 3: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.AuditScopeReportFormat
-	(GenerateAuditReportRequest_AuditReportFormat)(0),           // 4: google.cloud.auditmanager.v1.GenerateAuditReportRequest.AuditReportFormat
-	(ResourceEnrollmentStatus_ResourceEnrollmentState)(0),       // 5: google.cloud.auditmanager.v1.ResourceEnrollmentStatus.ResourceEnrollmentState
-	(AuditReport_ReportGenerationState)(0),                      // 6: google.cloud.auditmanager.v1.AuditReport.ReportGenerationState
-	(Control_Family)(0),                                         // 7: google.cloud.auditmanager.v1.Control.Family
-	(AuditSchedule_AuditReportFormat)(0),                        // 8: google.cloud.auditmanager.v1.AuditSchedule.AuditReportFormat
-	(ScheduleConfig_Frequency)(0),                               // 9: google.cloud.auditmanager.v1.ScheduleConfig.Frequency
-	(*EnrollResourceRequest)(nil),                               // 10: google.cloud.auditmanager.v1.EnrollResourceRequest
-	(*GenerateAuditScopeReportRequest)(nil),                     // 11: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest
-	(*GenerateAuditReportRequest)(nil),                          // 12: google.cloud.auditmanager.v1.GenerateAuditReportRequest
-	(*GetResourceEnrollmentStatusRequest)(nil),                  // 13: google.cloud.auditmanager.v1.GetResourceEnrollmentStatusRequest
-	(*ListResourceEnrollmentStatusesRequest)(nil),               // 14: google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesRequest
-	(*ListResourceEnrollmentStatusesResponse)(nil),              // 15: google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesResponse
-	(*ListAuditReportsRequest)(nil),                             // 16: google.cloud.auditmanager.v1.ListAuditReportsRequest
-	(*ListAuditReportsResponse)(nil),                            // 17: google.cloud.auditmanager.v1.ListAuditReportsResponse
-	(*GetAuditReportRequest)(nil),                               // 18: google.cloud.auditmanager.v1.GetAuditReportRequest
-	(*ListControlsRequest)(nil),                                 // 19: google.cloud.auditmanager.v1.ListControlsRequest
-	(*ListControlsResponse)(nil),                                // 20: google.cloud.auditmanager.v1.ListControlsResponse
-	(*ReportGenerationProgress)(nil),                            // 21: google.cloud.auditmanager.v1.ReportGenerationProgress
-	(*Enrollment)(nil),                                          // 22: google.cloud.auditmanager.v1.Enrollment
-	(*AuditScopeReport)(nil),                                    // 23: google.cloud.auditmanager.v1.AuditScopeReport
-	(*OperationMetadata)(nil),                                   // 24: google.cloud.auditmanager.v1.OperationMetadata
-	(*ResourceEnrollmentStatus)(nil),                            // 25: google.cloud.auditmanager.v1.ResourceEnrollmentStatus
-	(*AuditReport)(nil),                                         // 26: google.cloud.auditmanager.v1.AuditReport
-	(*ControlFamily)(nil),                                       // 27: google.cloud.auditmanager.v1.ControlFamily
-	(*Control)(nil),                                             // 28: google.cloud.auditmanager.v1.Control
-	(*DestinationDetails)(nil),                                  // 29: google.cloud.auditmanager.v1.DestinationDetails
-	(*ReportSummary)(nil),                                       // 30: google.cloud.auditmanager.v1.ReportSummary
-	(*ControlDetails)(nil),                                      // 31: google.cloud.auditmanager.v1.ControlDetails
-	(*CreateAuditScheduleRequest)(nil),                          // 32: google.cloud.auditmanager.v1.CreateAuditScheduleRequest
-	(*UpdateAuditScheduleRequest)(nil),                          // 33: google.cloud.auditmanager.v1.UpdateAuditScheduleRequest
-	(*GetAuditScheduleRequest)(nil),                             // 34: google.cloud.auditmanager.v1.GetAuditScheduleRequest
-	(*ListAuditSchedulesRequest)(nil),                           // 35: google.cloud.auditmanager.v1.ListAuditSchedulesRequest
-	(*ListAuditSchedulesResponse)(nil),                          // 36: google.cloud.auditmanager.v1.ListAuditSchedulesResponse
-	(*AuditSchedule)(nil),                                       // 37: google.cloud.auditmanager.v1.AuditSchedule
-	(*ScheduleConfig)(nil),                                      // 38: google.cloud.auditmanager.v1.ScheduleConfig
-	(*EnrollResourceRequest_EligibleDestination)(nil),           // 39: google.cloud.auditmanager.v1.EnrollResourceRequest.EligibleDestination
-	(*timestamppb.Timestamp)(nil),                               // 40: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                               // 41: google.protobuf.FieldMask
-	(*longrunningpb.Operation)(nil),                             // 42: google.longrunning.Operation
+	(OperationState)(0),     // 0: google.cloud.auditmanager.v1.OperationState
+	(ComplianceState)(0),    // 1: google.cloud.auditmanager.v1.ComplianceState
+	(ScheduleState)(0),      // 2: google.cloud.auditmanager.v1.ScheduleState
+	(ReportExportFormat)(0), // 3: google.cloud.auditmanager.v1.ReportExportFormat
+	(GenerateAuditScopeReportRequest_AuditScopeReportFormat)(0), // 4: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.AuditScopeReportFormat
+	(GenerateAuditReportRequest_AuditReportFormat)(0),           // 5: google.cloud.auditmanager.v1.GenerateAuditReportRequest.AuditReportFormat
+	(ResourceEnrollmentStatus_ResourceEnrollmentState)(0),       // 6: google.cloud.auditmanager.v1.ResourceEnrollmentStatus.ResourceEnrollmentState
+	(AuditReport_ReportGenerationState)(0),                      // 7: google.cloud.auditmanager.v1.AuditReport.ReportGenerationState
+	(Control_Family)(0),                                         // 8: google.cloud.auditmanager.v1.Control.Family
+	(AuditSchedule_AuditReportFormat)(0),                        // 9: google.cloud.auditmanager.v1.AuditSchedule.AuditReportFormat
+	(ScheduleConfig_Frequency)(0),                               // 10: google.cloud.auditmanager.v1.ScheduleConfig.Frequency
+	(*EnrollResourceRequest)(nil),                               // 11: google.cloud.auditmanager.v1.EnrollResourceRequest
+	(*GenerateAuditScopeReportRequest)(nil),                     // 12: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest
+	(*GenerateAuditReportRequest)(nil),                          // 13: google.cloud.auditmanager.v1.GenerateAuditReportRequest
+	(*GetResourceEnrollmentStatusRequest)(nil),                  // 14: google.cloud.auditmanager.v1.GetResourceEnrollmentStatusRequest
+	(*ListResourceEnrollmentStatusesRequest)(nil),               // 15: google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesRequest
+	(*ListResourceEnrollmentStatusesResponse)(nil),              // 16: google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesResponse
+	(*ListAuditReportsRequest)(nil),                             // 17: google.cloud.auditmanager.v1.ListAuditReportsRequest
+	(*ListAuditReportsResponse)(nil),                            // 18: google.cloud.auditmanager.v1.ListAuditReportsResponse
+	(*GetAuditReportRequest)(nil),                               // 19: google.cloud.auditmanager.v1.GetAuditReportRequest
+	(*ListControlsRequest)(nil),                                 // 20: google.cloud.auditmanager.v1.ListControlsRequest
+	(*ListControlsResponse)(nil),                                // 21: google.cloud.auditmanager.v1.ListControlsResponse
+	(*ReportGenerationProgress)(nil),                            // 22: google.cloud.auditmanager.v1.ReportGenerationProgress
+	(*Enrollment)(nil),                                          // 23: google.cloud.auditmanager.v1.Enrollment
+	(*AuditScopeReport)(nil),                                    // 24: google.cloud.auditmanager.v1.AuditScopeReport
+	(*OperationMetadata)(nil),                                   // 25: google.cloud.auditmanager.v1.OperationMetadata
+	(*ResourceEnrollmentStatus)(nil),                            // 26: google.cloud.auditmanager.v1.ResourceEnrollmentStatus
+	(*AuditReport)(nil),                                         // 27: google.cloud.auditmanager.v1.AuditReport
+	(*ControlFamily)(nil),                                       // 28: google.cloud.auditmanager.v1.ControlFamily
+	(*Control)(nil),                                             // 29: google.cloud.auditmanager.v1.Control
+	(*DestinationDetails)(nil),                                  // 30: google.cloud.auditmanager.v1.DestinationDetails
+	(*ReportSummary)(nil),                                       // 31: google.cloud.auditmanager.v1.ReportSummary
+	(*ControlDetails)(nil),                                      // 32: google.cloud.auditmanager.v1.ControlDetails
+	(*CreateAuditScheduleRequest)(nil),                          // 33: google.cloud.auditmanager.v1.CreateAuditScheduleRequest
+	(*UpdateAuditScheduleRequest)(nil),                          // 34: google.cloud.auditmanager.v1.UpdateAuditScheduleRequest
+	(*GetAuditScheduleRequest)(nil),                             // 35: google.cloud.auditmanager.v1.GetAuditScheduleRequest
+	(*ListAuditSchedulesRequest)(nil),                           // 36: google.cloud.auditmanager.v1.ListAuditSchedulesRequest
+	(*ListAuditSchedulesResponse)(nil),                          // 37: google.cloud.auditmanager.v1.ListAuditSchedulesResponse
+	(*AuditSchedule)(nil),                                       // 38: google.cloud.auditmanager.v1.AuditSchedule
+	(*ScheduleConfig)(nil),                                      // 39: google.cloud.auditmanager.v1.ScheduleConfig
+	(*EnrollResourceRequest_EligibleDestination)(nil),           // 40: google.cloud.auditmanager.v1.EnrollResourceRequest.EligibleDestination
+	nil,                                 // 41: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.ParameterOverridesEntry
+	nil,                                 // 42: google.cloud.auditmanager.v1.GenerateAuditReportRequest.ParameterOverridesEntry
+	nil,                                 // 43: google.cloud.auditmanager.v1.AuditReport.CloudControlParameterStatesEntry
+	nil,                                 // 44: google.cloud.auditmanager.v1.AuditSchedule.ParameterOverridesEntry
+	(*timestamppb.Timestamp)(nil),       // 45: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),       // 46: google.protobuf.FieldMask
+	(*ParameterOverrides)(nil),          // 47: google.cloud.auditmanager.v1.ParameterOverrides
+	(*CloudControlParameterStates)(nil), // 48: google.cloud.auditmanager.v1.CloudControlParameterStates
+	(*longrunningpb.Operation)(nil),     // 49: google.longrunning.Operation
 }
 var file_google_cloud_auditmanager_v1_auditmanager_proto_depIdxs = []int32{
-	39, // 0: google.cloud.auditmanager.v1.EnrollResourceRequest.destinations:type_name -> google.cloud.auditmanager.v1.EnrollResourceRequest.EligibleDestination
-	3,  // 1: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.report_format:type_name -> google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.AuditScopeReportFormat
-	4,  // 2: google.cloud.auditmanager.v1.GenerateAuditReportRequest.report_format:type_name -> google.cloud.auditmanager.v1.GenerateAuditReportRequest.AuditReportFormat
-	25, // 3: google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesResponse.resource_enrollment_statuses:type_name -> google.cloud.auditmanager.v1.ResourceEnrollmentStatus
-	26, // 4: google.cloud.auditmanager.v1.ListAuditReportsResponse.audit_reports:type_name -> google.cloud.auditmanager.v1.AuditReport
-	28, // 5: google.cloud.auditmanager.v1.ListControlsResponse.controls:type_name -> google.cloud.auditmanager.v1.Control
-	0,  // 6: google.cloud.auditmanager.v1.ReportGenerationProgress.state:type_name -> google.cloud.auditmanager.v1.OperationState
-	29, // 7: google.cloud.auditmanager.v1.Enrollment.destination_details:type_name -> google.cloud.auditmanager.v1.DestinationDetails
-	40, // 8: google.cloud.auditmanager.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	40, // 9: google.cloud.auditmanager.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
-	22, // 10: google.cloud.auditmanager.v1.ResourceEnrollmentStatus.enrollment:type_name -> google.cloud.auditmanager.v1.Enrollment
-	5,  // 11: google.cloud.auditmanager.v1.ResourceEnrollmentStatus.enrollment_state:type_name -> google.cloud.auditmanager.v1.ResourceEnrollmentStatus.ResourceEnrollmentState
-	30, // 12: google.cloud.auditmanager.v1.AuditReport.report_summary:type_name -> google.cloud.auditmanager.v1.ReportSummary
-	29, // 13: google.cloud.auditmanager.v1.AuditReport.destination_details:type_name -> google.cloud.auditmanager.v1.DestinationDetails
-	40, // 14: google.cloud.auditmanager.v1.AuditReport.create_time:type_name -> google.protobuf.Timestamp
-	31, // 15: google.cloud.auditmanager.v1.AuditReport.control_details:type_name -> google.cloud.auditmanager.v1.ControlDetails
-	6,  // 16: google.cloud.auditmanager.v1.AuditReport.report_generation_state:type_name -> google.cloud.auditmanager.v1.AuditReport.ReportGenerationState
-	7,  // 17: google.cloud.auditmanager.v1.Control.family:type_name -> google.cloud.auditmanager.v1.Control.Family
-	27, // 18: google.cloud.auditmanager.v1.Control.control_family:type_name -> google.cloud.auditmanager.v1.ControlFamily
-	28, // 19: google.cloud.auditmanager.v1.ControlDetails.control:type_name -> google.cloud.auditmanager.v1.Control
-	1,  // 20: google.cloud.auditmanager.v1.ControlDetails.compliance_state:type_name -> google.cloud.auditmanager.v1.ComplianceState
-	30, // 21: google.cloud.auditmanager.v1.ControlDetails.control_report_summary:type_name -> google.cloud.auditmanager.v1.ReportSummary
-	37, // 22: google.cloud.auditmanager.v1.CreateAuditScheduleRequest.audit_schedule:type_name -> google.cloud.auditmanager.v1.AuditSchedule
-	37, // 23: google.cloud.auditmanager.v1.UpdateAuditScheduleRequest.audit_schedule:type_name -> google.cloud.auditmanager.v1.AuditSchedule
-	41, // 24: google.cloud.auditmanager.v1.UpdateAuditScheduleRequest.update_mask:type_name -> google.protobuf.FieldMask
-	37, // 25: google.cloud.auditmanager.v1.ListAuditSchedulesResponse.audit_schedules:type_name -> google.cloud.auditmanager.v1.AuditSchedule
-	8,  // 26: google.cloud.auditmanager.v1.AuditSchedule.report_format:type_name -> google.cloud.auditmanager.v1.AuditSchedule.AuditReportFormat
-	38, // 27: google.cloud.auditmanager.v1.AuditSchedule.schedule_config:type_name -> google.cloud.auditmanager.v1.ScheduleConfig
-	2,  // 28: google.cloud.auditmanager.v1.AuditSchedule.state:type_name -> google.cloud.auditmanager.v1.ScheduleState
-	40, // 29: google.cloud.auditmanager.v1.AuditSchedule.create_time:type_name -> google.protobuf.Timestamp
-	40, // 30: google.cloud.auditmanager.v1.AuditSchedule.update_time:type_name -> google.protobuf.Timestamp
-	40, // 31: google.cloud.auditmanager.v1.AuditSchedule.next_run_time:type_name -> google.protobuf.Timestamp
-	40, // 32: google.cloud.auditmanager.v1.AuditSchedule.last_trigger_time:type_name -> google.protobuf.Timestamp
-	40, // 33: google.cloud.auditmanager.v1.ScheduleConfig.start_time:type_name -> google.protobuf.Timestamp
-	40, // 34: google.cloud.auditmanager.v1.ScheduleConfig.end_time:type_name -> google.protobuf.Timestamp
-	9,  // 35: google.cloud.auditmanager.v1.ScheduleConfig.frequency:type_name -> google.cloud.auditmanager.v1.ScheduleConfig.Frequency
-	32, // 36: google.cloud.auditmanager.v1.AuditManager.CreateAuditSchedule:input_type -> google.cloud.auditmanager.v1.CreateAuditScheduleRequest
-	33, // 37: google.cloud.auditmanager.v1.AuditManager.UpdateAuditSchedule:input_type -> google.cloud.auditmanager.v1.UpdateAuditScheduleRequest
-	34, // 38: google.cloud.auditmanager.v1.AuditManager.GetAuditSchedule:input_type -> google.cloud.auditmanager.v1.GetAuditScheduleRequest
-	35, // 39: google.cloud.auditmanager.v1.AuditManager.ListAuditSchedules:input_type -> google.cloud.auditmanager.v1.ListAuditSchedulesRequest
-	10, // 40: google.cloud.auditmanager.v1.AuditManager.EnrollResource:input_type -> google.cloud.auditmanager.v1.EnrollResourceRequest
-	11, // 41: google.cloud.auditmanager.v1.AuditManager.GenerateAuditScopeReport:input_type -> google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest
-	12, // 42: google.cloud.auditmanager.v1.AuditManager.GenerateAuditReport:input_type -> google.cloud.auditmanager.v1.GenerateAuditReportRequest
-	16, // 43: google.cloud.auditmanager.v1.AuditManager.ListAuditReports:input_type -> google.cloud.auditmanager.v1.ListAuditReportsRequest
-	18, // 44: google.cloud.auditmanager.v1.AuditManager.GetAuditReport:input_type -> google.cloud.auditmanager.v1.GetAuditReportRequest
-	13, // 45: google.cloud.auditmanager.v1.AuditManager.GetResourceEnrollmentStatus:input_type -> google.cloud.auditmanager.v1.GetResourceEnrollmentStatusRequest
-	14, // 46: google.cloud.auditmanager.v1.AuditManager.ListResourceEnrollmentStatuses:input_type -> google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesRequest
-	19, // 47: google.cloud.auditmanager.v1.AuditManager.ListControls:input_type -> google.cloud.auditmanager.v1.ListControlsRequest
-	37, // 48: google.cloud.auditmanager.v1.AuditManager.CreateAuditSchedule:output_type -> google.cloud.auditmanager.v1.AuditSchedule
-	37, // 49: google.cloud.auditmanager.v1.AuditManager.UpdateAuditSchedule:output_type -> google.cloud.auditmanager.v1.AuditSchedule
-	37, // 50: google.cloud.auditmanager.v1.AuditManager.GetAuditSchedule:output_type -> google.cloud.auditmanager.v1.AuditSchedule
-	36, // 51: google.cloud.auditmanager.v1.AuditManager.ListAuditSchedules:output_type -> google.cloud.auditmanager.v1.ListAuditSchedulesResponse
-	22, // 52: google.cloud.auditmanager.v1.AuditManager.EnrollResource:output_type -> google.cloud.auditmanager.v1.Enrollment
-	23, // 53: google.cloud.auditmanager.v1.AuditManager.GenerateAuditScopeReport:output_type -> google.cloud.auditmanager.v1.AuditScopeReport
-	42, // 54: google.cloud.auditmanager.v1.AuditManager.GenerateAuditReport:output_type -> google.longrunning.Operation
-	17, // 55: google.cloud.auditmanager.v1.AuditManager.ListAuditReports:output_type -> google.cloud.auditmanager.v1.ListAuditReportsResponse
-	26, // 56: google.cloud.auditmanager.v1.AuditManager.GetAuditReport:output_type -> google.cloud.auditmanager.v1.AuditReport
-	25, // 57: google.cloud.auditmanager.v1.AuditManager.GetResourceEnrollmentStatus:output_type -> google.cloud.auditmanager.v1.ResourceEnrollmentStatus
-	15, // 58: google.cloud.auditmanager.v1.AuditManager.ListResourceEnrollmentStatuses:output_type -> google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesResponse
-	20, // 59: google.cloud.auditmanager.v1.AuditManager.ListControls:output_type -> google.cloud.auditmanager.v1.ListControlsResponse
-	48, // [48:60] is the sub-list for method output_type
-	36, // [36:48] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	40, // 0: google.cloud.auditmanager.v1.EnrollResourceRequest.destinations:type_name -> google.cloud.auditmanager.v1.EnrollResourceRequest.EligibleDestination
+	4,  // 1: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.report_format:type_name -> google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.AuditScopeReportFormat
+	41, // 2: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.parameter_overrides:type_name -> google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.ParameterOverridesEntry
+	5,  // 3: google.cloud.auditmanager.v1.GenerateAuditReportRequest.report_format:type_name -> google.cloud.auditmanager.v1.GenerateAuditReportRequest.AuditReportFormat
+	42, // 4: google.cloud.auditmanager.v1.GenerateAuditReportRequest.parameter_overrides:type_name -> google.cloud.auditmanager.v1.GenerateAuditReportRequest.ParameterOverridesEntry
+	3,  // 5: google.cloud.auditmanager.v1.GenerateAuditReportRequest.report_export_formats:type_name -> google.cloud.auditmanager.v1.ReportExportFormat
+	26, // 6: google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesResponse.resource_enrollment_statuses:type_name -> google.cloud.auditmanager.v1.ResourceEnrollmentStatus
+	27, // 7: google.cloud.auditmanager.v1.ListAuditReportsResponse.audit_reports:type_name -> google.cloud.auditmanager.v1.AuditReport
+	29, // 8: google.cloud.auditmanager.v1.ListControlsResponse.controls:type_name -> google.cloud.auditmanager.v1.Control
+	0,  // 9: google.cloud.auditmanager.v1.ReportGenerationProgress.state:type_name -> google.cloud.auditmanager.v1.OperationState
+	30, // 10: google.cloud.auditmanager.v1.Enrollment.destination_details:type_name -> google.cloud.auditmanager.v1.DestinationDetails
+	45, // 11: google.cloud.auditmanager.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	45, // 12: google.cloud.auditmanager.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
+	23, // 13: google.cloud.auditmanager.v1.ResourceEnrollmentStatus.enrollment:type_name -> google.cloud.auditmanager.v1.Enrollment
+	6,  // 14: google.cloud.auditmanager.v1.ResourceEnrollmentStatus.enrollment_state:type_name -> google.cloud.auditmanager.v1.ResourceEnrollmentStatus.ResourceEnrollmentState
+	31, // 15: google.cloud.auditmanager.v1.AuditReport.report_summary:type_name -> google.cloud.auditmanager.v1.ReportSummary
+	30, // 16: google.cloud.auditmanager.v1.AuditReport.destination_details:type_name -> google.cloud.auditmanager.v1.DestinationDetails
+	45, // 17: google.cloud.auditmanager.v1.AuditReport.create_time:type_name -> google.protobuf.Timestamp
+	32, // 18: google.cloud.auditmanager.v1.AuditReport.control_details:type_name -> google.cloud.auditmanager.v1.ControlDetails
+	7,  // 19: google.cloud.auditmanager.v1.AuditReport.report_generation_state:type_name -> google.cloud.auditmanager.v1.AuditReport.ReportGenerationState
+	43, // 20: google.cloud.auditmanager.v1.AuditReport.cloud_control_parameter_states:type_name -> google.cloud.auditmanager.v1.AuditReport.CloudControlParameterStatesEntry
+	3,  // 21: google.cloud.auditmanager.v1.AuditReport.report_export_formats:type_name -> google.cloud.auditmanager.v1.ReportExportFormat
+	8,  // 22: google.cloud.auditmanager.v1.Control.family:type_name -> google.cloud.auditmanager.v1.Control.Family
+	28, // 23: google.cloud.auditmanager.v1.Control.control_family:type_name -> google.cloud.auditmanager.v1.ControlFamily
+	29, // 24: google.cloud.auditmanager.v1.ControlDetails.control:type_name -> google.cloud.auditmanager.v1.Control
+	1,  // 25: google.cloud.auditmanager.v1.ControlDetails.compliance_state:type_name -> google.cloud.auditmanager.v1.ComplianceState
+	31, // 26: google.cloud.auditmanager.v1.ControlDetails.control_report_summary:type_name -> google.cloud.auditmanager.v1.ReportSummary
+	38, // 27: google.cloud.auditmanager.v1.CreateAuditScheduleRequest.audit_schedule:type_name -> google.cloud.auditmanager.v1.AuditSchedule
+	38, // 28: google.cloud.auditmanager.v1.UpdateAuditScheduleRequest.audit_schedule:type_name -> google.cloud.auditmanager.v1.AuditSchedule
+	46, // 29: google.cloud.auditmanager.v1.UpdateAuditScheduleRequest.update_mask:type_name -> google.protobuf.FieldMask
+	38, // 30: google.cloud.auditmanager.v1.ListAuditSchedulesResponse.audit_schedules:type_name -> google.cloud.auditmanager.v1.AuditSchedule
+	9,  // 31: google.cloud.auditmanager.v1.AuditSchedule.report_format:type_name -> google.cloud.auditmanager.v1.AuditSchedule.AuditReportFormat
+	39, // 32: google.cloud.auditmanager.v1.AuditSchedule.schedule_config:type_name -> google.cloud.auditmanager.v1.ScheduleConfig
+	2,  // 33: google.cloud.auditmanager.v1.AuditSchedule.state:type_name -> google.cloud.auditmanager.v1.ScheduleState
+	45, // 34: google.cloud.auditmanager.v1.AuditSchedule.create_time:type_name -> google.protobuf.Timestamp
+	45, // 35: google.cloud.auditmanager.v1.AuditSchedule.update_time:type_name -> google.protobuf.Timestamp
+	45, // 36: google.cloud.auditmanager.v1.AuditSchedule.next_run_time:type_name -> google.protobuf.Timestamp
+	45, // 37: google.cloud.auditmanager.v1.AuditSchedule.last_trigger_time:type_name -> google.protobuf.Timestamp
+	44, // 38: google.cloud.auditmanager.v1.AuditSchedule.parameter_overrides:type_name -> google.cloud.auditmanager.v1.AuditSchedule.ParameterOverridesEntry
+	3,  // 39: google.cloud.auditmanager.v1.AuditSchedule.report_export_formats:type_name -> google.cloud.auditmanager.v1.ReportExportFormat
+	45, // 40: google.cloud.auditmanager.v1.ScheduleConfig.start_time:type_name -> google.protobuf.Timestamp
+	45, // 41: google.cloud.auditmanager.v1.ScheduleConfig.end_time:type_name -> google.protobuf.Timestamp
+	10, // 42: google.cloud.auditmanager.v1.ScheduleConfig.frequency:type_name -> google.cloud.auditmanager.v1.ScheduleConfig.Frequency
+	47, // 43: google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest.ParameterOverridesEntry.value:type_name -> google.cloud.auditmanager.v1.ParameterOverrides
+	47, // 44: google.cloud.auditmanager.v1.GenerateAuditReportRequest.ParameterOverridesEntry.value:type_name -> google.cloud.auditmanager.v1.ParameterOverrides
+	48, // 45: google.cloud.auditmanager.v1.AuditReport.CloudControlParameterStatesEntry.value:type_name -> google.cloud.auditmanager.v1.CloudControlParameterStates
+	47, // 46: google.cloud.auditmanager.v1.AuditSchedule.ParameterOverridesEntry.value:type_name -> google.cloud.auditmanager.v1.ParameterOverrides
+	33, // 47: google.cloud.auditmanager.v1.AuditManager.CreateAuditSchedule:input_type -> google.cloud.auditmanager.v1.CreateAuditScheduleRequest
+	34, // 48: google.cloud.auditmanager.v1.AuditManager.UpdateAuditSchedule:input_type -> google.cloud.auditmanager.v1.UpdateAuditScheduleRequest
+	35, // 49: google.cloud.auditmanager.v1.AuditManager.GetAuditSchedule:input_type -> google.cloud.auditmanager.v1.GetAuditScheduleRequest
+	36, // 50: google.cloud.auditmanager.v1.AuditManager.ListAuditSchedules:input_type -> google.cloud.auditmanager.v1.ListAuditSchedulesRequest
+	11, // 51: google.cloud.auditmanager.v1.AuditManager.EnrollResource:input_type -> google.cloud.auditmanager.v1.EnrollResourceRequest
+	12, // 52: google.cloud.auditmanager.v1.AuditManager.GenerateAuditScopeReport:input_type -> google.cloud.auditmanager.v1.GenerateAuditScopeReportRequest
+	13, // 53: google.cloud.auditmanager.v1.AuditManager.GenerateAuditReport:input_type -> google.cloud.auditmanager.v1.GenerateAuditReportRequest
+	17, // 54: google.cloud.auditmanager.v1.AuditManager.ListAuditReports:input_type -> google.cloud.auditmanager.v1.ListAuditReportsRequest
+	19, // 55: google.cloud.auditmanager.v1.AuditManager.GetAuditReport:input_type -> google.cloud.auditmanager.v1.GetAuditReportRequest
+	14, // 56: google.cloud.auditmanager.v1.AuditManager.GetResourceEnrollmentStatus:input_type -> google.cloud.auditmanager.v1.GetResourceEnrollmentStatusRequest
+	15, // 57: google.cloud.auditmanager.v1.AuditManager.ListResourceEnrollmentStatuses:input_type -> google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesRequest
+	20, // 58: google.cloud.auditmanager.v1.AuditManager.ListControls:input_type -> google.cloud.auditmanager.v1.ListControlsRequest
+	38, // 59: google.cloud.auditmanager.v1.AuditManager.CreateAuditSchedule:output_type -> google.cloud.auditmanager.v1.AuditSchedule
+	38, // 60: google.cloud.auditmanager.v1.AuditManager.UpdateAuditSchedule:output_type -> google.cloud.auditmanager.v1.AuditSchedule
+	38, // 61: google.cloud.auditmanager.v1.AuditManager.GetAuditSchedule:output_type -> google.cloud.auditmanager.v1.AuditSchedule
+	37, // 62: google.cloud.auditmanager.v1.AuditManager.ListAuditSchedules:output_type -> google.cloud.auditmanager.v1.ListAuditSchedulesResponse
+	23, // 63: google.cloud.auditmanager.v1.AuditManager.EnrollResource:output_type -> google.cloud.auditmanager.v1.Enrollment
+	24, // 64: google.cloud.auditmanager.v1.AuditManager.GenerateAuditScopeReport:output_type -> google.cloud.auditmanager.v1.AuditScopeReport
+	49, // 65: google.cloud.auditmanager.v1.AuditManager.GenerateAuditReport:output_type -> google.longrunning.Operation
+	18, // 66: google.cloud.auditmanager.v1.AuditManager.ListAuditReports:output_type -> google.cloud.auditmanager.v1.ListAuditReportsResponse
+	27, // 67: google.cloud.auditmanager.v1.AuditManager.GetAuditReport:output_type -> google.cloud.auditmanager.v1.AuditReport
+	26, // 68: google.cloud.auditmanager.v1.AuditManager.GetResourceEnrollmentStatus:output_type -> google.cloud.auditmanager.v1.ResourceEnrollmentStatus
+	16, // 69: google.cloud.auditmanager.v1.AuditManager.ListResourceEnrollmentStatuses:output_type -> google.cloud.auditmanager.v1.ListResourceEnrollmentStatusesResponse
+	21, // 70: google.cloud.auditmanager.v1.AuditManager.ListControls:output_type -> google.cloud.auditmanager.v1.ListControlsResponse
+	59, // [59:71] is the sub-list for method output_type
+	47, // [47:59] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_auditmanager_v1_auditmanager_proto_init() }
@@ -3632,6 +3806,7 @@ func file_google_cloud_auditmanager_v1_auditmanager_proto_init() {
 	if File_google_cloud_auditmanager_v1_auditmanager_proto != nil {
 		return
 	}
+	file_google_cloud_auditmanager_v1_parameters_proto_init()
 	file_google_cloud_auditmanager_v1_auditmanager_proto_msgTypes[2].OneofWrappers = []any{
 		(*GenerateAuditReportRequest_GcsUri)(nil),
 	}
@@ -3649,8 +3824,8 @@ func file_google_cloud_auditmanager_v1_auditmanager_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_auditmanager_v1_auditmanager_proto_rawDesc), len(file_google_cloud_auditmanager_v1_auditmanager_proto_rawDesc)),
-			NumEnums:      10,
-			NumMessages:   30,
+			NumEnums:      11,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

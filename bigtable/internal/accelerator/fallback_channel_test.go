@@ -21,6 +21,9 @@ import (
 
 	"cloud.google.com/go/bigtable"
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
+	"cloud.google.com/go/bigtable/internal/session"
+	btransport "cloud.google.com/go/bigtable/internal/transport"
+	"google.golang.org/api/option"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	gmetadata "google.golang.org/grpc/metadata"
@@ -401,7 +404,7 @@ func TestFallbackChannel_Close_BothErrors(t *testing.T) {
 	_ = sessionChannel.Close()
 
 	// Build a classic fallback with a nil client so it returns nil too.
-	cf := &classicFallback{c: nil}
+	cf := &classicFallback{}
 	fc := newTestFallbackChannel(sessionChannel, cf)
 
 	if err := fc.Close(); err != nil {
@@ -415,7 +418,7 @@ func TestFallbackChannel_Close_ClassicCloseNilClientNoError(t *testing.T) {
 	sessionChannel := newTestChannel(t, &mockSessionClient{table: &mockSessionTableAPI{}})
 	_ = sessionChannel.Close()
 
-	cf := &classicFallback{c: nil}
+	cf := &classicFallback{}
 	fc := newTestFallbackChannel(sessionChannel, cf)
 
 	// nil client → Close returns nil — just verify no panic.
@@ -424,4 +427,540 @@ func TestFallbackChannel_Close_ClassicCloseNilClientNoError(t *testing.T) {
 	}
 }
 
+func TestFallbackChannel_MultiInstance_PerInstanceTripping(t *testing.T) {
+	origSession := newSessionClient
+	sessionCalls := make(map[string]int)
+	newSessionClient = func(
+		_ context.Context,
+		_, instance, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		tbl := &mockSessionTableAPI{
+			mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
+				sessionCalls[instance]++
+				if instance == "inst-legacy" {
+					return nil, status.Error(codes.Unimplemented, "session not enabled on inst-legacy")
+				}
+				return &v2pb.SessionMutateRowResponse{}, nil
+			},
+			readRowFn: func(_ context.Context, _ *v2pb.SessionReadRowRequest) (*v2pb.SessionReadRowResponse, error) {
+				sessionCalls[instance]++
+				if instance == "inst-legacy" {
+					return nil, status.Error(codes.Unimplemented, "session not enabled on inst-legacy")
+				}
+				return &v2pb.SessionReadRowResponse{}, nil
+			},
+		}
+		return &mockSessionClient{table: tbl}, nil
+	}
+	t.Cleanup(func() { newSessionClient = origSession })
+
+	sessionChannel, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	t.Cleanup(func() { _ = sessionChannel.Close() })
+
+	classicCalls := make(map[string]int)
+	cf := &classicFallback{
+		project:     "p",
+		scopePrefix: scopePrefixFor("p", ""),
+		tables: map[string]bigtable.TableAPI{
+			"projects/p/instances/inst-legacy/tables/t": &mockTableAPI{
+				applyFn: func(_ context.Context, _ string, _ *bigtable.Mutation, _ ...bigtable.ApplyOption) error {
+					classicCalls["inst-legacy"]++
+					return nil
+				},
+				readRowFn: func(_ context.Context, _ string, _ ...bigtable.ReadOption) (bigtable.Row, error) {
+					classicCalls["inst-legacy"]++
+					return nil, nil
+				},
+			},
+			"projects/p/instances/inst-session/tables/t": &mockTableAPI{
+				applyFn: func(_ context.Context, _ string, _ *bigtable.Mutation, _ ...bigtable.ApplyOption) error {
+					classicCalls["inst-session"]++
+					return nil
+				},
+			},
+		},
+	}
+	fc := newTestFallbackChannel(sessionChannel, cf)
+
+	// 1. MutateRow on inst-legacy returns Unimplemented from session, trips inst-legacy, and falls back to classic.
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName: "projects/p/instances/inst-legacy/tables/t",
+		RowKey:    []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke(inst-legacy, 1): %v", err)
+	}
+	// 2. Second MutateRow and ReadRows on inst-legacy skip session completely and go straight to classic.
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName: "projects/p/instances/inst-legacy/tables/t",
+		RowKey:    []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke(inst-legacy, 2): %v", err)
+	}
+	stream, err := fc.NewStream(context.Background(), &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+	if err != nil {
+		t.Fatalf("NewStream(inst-legacy): %v", err)
+	}
+	if err := stream.SendMsg(&v2pb.ReadRowsRequest{
+		TableName: "projects/p/instances/inst-legacy/tables/t",
+		Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k")}},
+	}); err != nil {
+		t.Fatalf("SendMsg(inst-legacy): %v", err)
+	}
+	if err := stream.RecvMsg(&v2pb.ReadRowsResponse{}); err != nil {
+		t.Fatalf("RecvMsg(inst-legacy): %v", err)
+	}
+
+	if sessionCalls["inst-legacy"] != 1 {
+		t.Errorf("sessionCalls[inst-legacy] = %d; want 1 (tripped after first call)", sessionCalls["inst-legacy"])
+	}
+	if classicCalls["inst-legacy"] != 3 {
+		t.Errorf("classicCalls[inst-legacy] = %d; want 3", classicCalls["inst-legacy"])
+	}
+
+	// 3. MutateRow on inst-session still uses the session fast path (not tripped by inst-legacy!).
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName: "projects/p/instances/inst-session/tables/t",
+		RowKey:    []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke(inst-session): %v", err)
+	}
+	if sessionCalls["inst-session"] != 1 {
+		t.Errorf("sessionCalls[inst-session] = %d; want 1", sessionCalls["inst-session"])
+	}
+	if classicCalls["inst-session"] != 0 {
+		t.Errorf("classicCalls[inst-session] = %d; want 0", classicCalls["inst-session"])
+	}
+}
+
+func TestFallbackChannel_SessionLoadDivertsToClassicWithoutTripping(t *testing.T) {
+	sessionCalls := 0
+	sc := &mockSessionClient{
+		skipInitialLoad: true,
+		table: &mockSessionTableAPI{
+			mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
+				sessionCalls++
+				return &v2pb.SessionMutateRowResponse{}, nil
+			},
+			readRowFn: func(_ context.Context, _ *v2pb.SessionReadRowRequest) (*v2pb.SessionReadRowResponse, error) {
+				sessionCalls++
+				return &v2pb.SessionReadRowResponse{}, nil
+			},
+		},
+	}
+	sessionChannel := newTestChannel(t, sc)
+	if sc.diversionListener == nil {
+		t.Fatal("expected Channel to register a SessionDiversionListener on session.Client")
+	}
+
+	classicCalls := 0
+	mock := &mockTableAPI{
+		applyFn: func(_ context.Context, _ string, _ *bigtable.Mutation, _ ...bigtable.ApplyOption) error {
+			classicCalls++
+			return nil
+		},
+		readRowFn: func(_ context.Context, _ string, _ ...bigtable.ReadOption) (bigtable.Row, error) {
+			classicCalls++
+			return bigtable.Row{"cf": {{Column: "cf:q", Timestamp: 1, Value: []byte("classic")}}}, nil
+		},
+	}
+	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{testTableName: mock})
+	fc := newTestFallbackChannel(sessionChannel, cf)
+
+	// 1. Initial Diverter load is 0.0 (before control-plane poll) -> routes to classic without tripping breaker.
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName: testTableName,
+		RowKey:    []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke (initial load=0.0): %v", err)
+	}
+	stream, err := fc.NewStream(context.Background(), &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+	if err != nil {
+		t.Fatalf("NewStream (initial load=0.0): %v", err)
+	}
+	if err := stream.SendMsg(singleKeyReadReq("k")); err != nil {
+		t.Fatalf("SendMsg (initial load=0.0): %v", err)
+	}
+	if err := stream.RecvMsg(&v2pb.ReadRowsResponse{}); err != nil {
+		t.Fatalf("RecvMsg (initial load=0.0): %v", err)
+	}
+	if sessionCalls != 0 || classicCalls != 2 {
+		t.Fatalf("after initial load=0.0 RPCs: sessionCalls=%d, classicCalls=%d; want 0, 2", sessionCalls, classicCalls)
+	}
+	if fc.isInstanceTripped("i") {
+		t.Error("expected initial SessionLoad=0.0 diversion not to trip the sticky Unimplemented breaker")
+	}
+
+	// 2. Server updates GlobalDiversion to 1.0 -> routes MutateRow through session.
+	sc.diversionListener(&v2pb.SessionClientConfiguration{
+		SessionDiversionConfiguration: &v2pb.SessionDiversionConfiguration{
+			DiversionStrategy: &v2pb.SessionDiversionConfiguration_GlobalDiversion{
+				GlobalDiversion: &v2pb.SessionScopeDiversionConfiguration{SessionLoad: 1.0},
+			},
+		},
+	})
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName: testTableName,
+		RowKey:    []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke (global load=1.0): %v", err)
+	}
+	if sessionCalls != 1 || classicCalls != 2 {
+		t.Fatalf("after global load=1.0 Invoke: sessionCalls=%d, classicCalls=%d; want 1, 2", sessionCalls, classicCalls)
+	}
+
+	// 3. Server switches to PerScopeDiversion (ReadRow=1.0, MutateRow=0.0) ->
+	// routes ReadRows through session and MutateRow through classic independently.
+	sc.diversionListener(&v2pb.SessionClientConfiguration{
+		SessionDiversionConfiguration: &v2pb.SessionDiversionConfiguration{
+			DiversionStrategy: &v2pb.SessionDiversionConfiguration_PerScopeDiversion_{
+				PerScopeDiversion: &v2pb.SessionDiversionConfiguration_PerScopeDiversion{
+					ScopeDiversions: map[string]*v2pb.SessionScopeDiversionConfiguration{
+						btransport.ScopeMethodReadRow:   {SessionLoad: 1.0},
+						btransport.ScopeMethodMutateRow: {SessionLoad: 0.0},
+					},
+				},
+			},
+		},
+	})
+	stream, err = fc.NewStream(context.Background(), &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+	if err != nil {
+		t.Fatalf("NewStream (per-scope ReadRow=1.0): %v", err)
+	}
+	if err := stream.SendMsg(singleKeyReadReq("k")); err != nil {
+		t.Fatalf("SendMsg (per-scope ReadRow=1.0): %v", err)
+	}
+	if err := stream.RecvMsg(&v2pb.ReadRowsResponse{}); err != nil {
+		t.Fatalf("RecvMsg (per-scope ReadRow=1.0): %v", err)
+	}
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName: testTableName,
+		RowKey:    []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke (per-scope MutateRow=0.0): %v", err)
+	}
+	if sessionCalls != 2 || classicCalls != 3 {
+		t.Fatalf("after per-scope ReadRow=1.0/MutateRow=0.0: sessionCalls=%d, classicCalls=%d; want 2, 3", sessionCalls, classicCalls)
+	}
+
+	// 4. Server lowers GlobalDiversion back to 0.0 -> routes back to classic without tripping breaker.
+	sc.diversionListener(&v2pb.SessionClientConfiguration{
+		SessionDiversionConfiguration: &v2pb.SessionDiversionConfiguration{
+			DiversionStrategy: &v2pb.SessionDiversionConfiguration_GlobalDiversion{
+				GlobalDiversion: &v2pb.SessionScopeDiversionConfiguration{SessionLoad: 0.0},
+			},
+		},
+	})
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName: testTableName,
+		RowKey:    []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke (global load=0.0): %v", err)
+	}
+	if sessionCalls != 2 || classicCalls != 4 {
+		t.Fatalf("after global load=0.0 Invoke: sessionCalls=%d, classicCalls=%d; want 2, 4", sessionCalls, classicCalls)
+	}
+	if fc.isInstanceTripped("i") {
+		t.Error("expected SessionLoad=0.0 diversion not to trip the sticky Unimplemented breaker")
+	}
+}
+
+func TestFallbackStream_UnsupportedReadRowsShapeDoesNotSkewDiverter(t *testing.T) {
+	sc := &mockSessionClient{table: &mockSessionTableAPI{}}
+	sessionChannel := newTestChannel(t, sc)
+	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{testTableName: &mockTableAPI{}})
+	fc := newTestFallbackChannel(sessionChannel, cf)
+
+	diverter := sessionChannel.diverters[clientKey{instance: "i", appProfile: "ap"}]
+	if diverter == nil {
+		t.Fatal("expected diverter to be initialized for pinned instance")
+	}
+
+	unsupportedReqs := []*v2pb.ReadRowsRequest{
+		{
+			TableName: testTableName,
+			Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k1"), []byte("k2")}},
+		},
+		{
+			TableName: testTableName,
+			Rows: &v2pb.RowSet{RowRanges: []*v2pb.RowRange{{
+				StartKey: &v2pb.RowRange_StartKeyClosed{StartKeyClosed: []byte("a")},
+				EndKey:   &v2pb.RowRange_EndKeyOpen{EndKeyOpen: []byte("z")},
+			}}},
+		},
+		{
+			TableName: testTableName,
+			Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k1")}},
+			Reversed:  true,
+		},
+	}
+
+	for i, req := range unsupportedReqs {
+		stream, err := fc.NewStream(context.Background(), &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+		if err != nil {
+			t.Fatalf("case %d: NewStream: %v", i, err)
+		}
+		if err := stream.SendMsg(req); status.Code(err) != codes.Unimplemented {
+			t.Errorf("case %d: SendMsg err = %v, want codes.Unimplemented", i, err)
+		}
+	}
+
+	snap := diverter.Snapshot()
+	if snap.SessionPicks != 0 || snap.ClassicPicks != 0 {
+		t.Errorf("unsupported ReadRows shapes skewed Diverter picks: session=%d classic=%d, want 0/0",
+			snap.SessionPicks, snap.ClassicPicks)
+	}
+}
+
+func TestFallbackChannel_DiverterMapInconsistencyRecordsDebugTagAndRoutesToClassic(t *testing.T) {
+	sc := &mockSessionClient{table: &mockSessionTableAPI{}}
+	stubSessionClient(t, sc)
+	sessionChannel, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	t.Cleanup(func() { _ = sessionChannel.Close() })
+
+	// Force inconsistent map state: clients is non-nil while diverters is nil.
+	sessionChannel.diverters = nil
+
+	classicCalls := 0
+	mock := &mockTableAPI{
+		applyFn: func(_ context.Context, _ string, _ *bigtable.Mutation, _ ...bigtable.ApplyOption) error {
+			classicCalls++
+			return nil
+		},
+	}
+	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{testTableName: mock})
+	fc := newTestFallbackChannel(sessionChannel, cf)
+
+	var before int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			before = snap.Count
+		}
+	}
+
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName: testTableName,
+		RowKey:    []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke: %v", err)
+	}
+	if classicCalls != 1 {
+		t.Errorf("classicCalls = %d; want 1", classicCalls)
+	}
+
+	var after int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			after = snap.Count
+		}
+	}
+	if after <= before {
+		t.Errorf("expected debug tag %q to be incremented (before=%d, after=%d)",
+			btransport.TagAcceleratorSessionDiverterError, before, after)
+	}
+}
+
 // testTableName and newClassicFallbackWithMock are defined in fallback_test.go.
+
+func TestExtractInstance_MatchesAdapterPrecedence(t *testing.T) {
+	t.Run("MutateRow_AuthorizedViewWinsOverTableName", func(t *testing.T) {
+		req := &v2pb.MutateRowRequest{
+			TableName:          "not-a-valid-resource",
+			AuthorizedViewName: "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+		}
+		if got := extractInstanceFromMutateRowReq(req); got != "av-inst" {
+			t.Errorf("extractInstanceFromMutateRowReq = %q, want %q", got, "av-inst")
+		}
+	})
+
+	t.Run("ReadRows_MaterializedViewWinsOverAuthorizedViewAndTable", func(t *testing.T) {
+		req := &v2pb.ReadRowsRequest{
+			TableName:            "not-a-valid-resource",
+			AuthorizedViewName:   "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+			MaterializedViewName: "projects/p/instances/mv-inst/materializedViews/mv",
+		}
+		if got := extractInstanceFromReadRowsReq(req); got != "mv-inst" {
+			t.Errorf("extractInstanceFromReadRowsReq = %q, want %q", got, "mv-inst")
+		}
+	})
+
+	t.Run("ReadRows_AuthorizedViewWinsOverTable", func(t *testing.T) {
+		req := &v2pb.ReadRowsRequest{
+			TableName:          "not-a-valid-resource",
+			AuthorizedViewName: "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+		}
+		if got := extractInstanceFromReadRowsReq(req); got != "av-inst" {
+			t.Errorf("extractInstanceFromReadRowsReq = %q, want %q", got, "av-inst")
+		}
+	})
+
+	t.Run("NilRequestsReturnEmpty", func(t *testing.T) {
+		if got := extractInstanceFromMutateRowReq(nil); got != "" {
+			t.Errorf("extractInstanceFromMutateRowReq(nil) = %q, want empty", got)
+		}
+		if got := extractInstanceFromReadRowsReq(nil); got != "" {
+			t.Errorf("extractInstanceFromReadRowsReq(nil) = %q, want empty", got)
+		}
+	})
+}
+
+func TestFallbackChannel_InvalidResourceDoesNotDialSessionClient(t *testing.T) {
+	origSession := newSessionClient
+	dialCalls := 0
+	newSessionClient = func(
+		_ context.Context,
+		_, _, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		dialCalls++
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	t.Cleanup(func() { newSessionClient = origSession })
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	defer ch.Close()
+
+	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{})
+	fc := newTestFallbackChannel(ch, cf)
+
+	badTableNames := []string{
+		"",
+		"projects/other-p/instances/i/tables/t",
+		"projects/p/instances/i/tables/",
+		"projects/p/instances//tables/t",
+	}
+
+	for _, name := range badTableNames {
+		req := &v2pb.MutateRowRequest{TableName: name, RowKey: []byte("k")}
+		err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{})
+		if status.Code(err) != codes.InvalidArgument {
+			t.Errorf("MutateRow(%q) code = %v, want InvalidArgument (err=%v)", name, status.Code(err), err)
+		}
+
+		stream, err := fc.NewStream(context.Background(), &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+		if err != nil {
+			t.Fatalf("NewStream(%q): %v", name, err)
+		}
+		readReq := &v2pb.ReadRowsRequest{
+			TableName: name,
+			Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k")}},
+		}
+		err = stream.SendMsg(readReq)
+		if status.Code(err) != codes.InvalidArgument {
+			t.Errorf("ReadRows.SendMsg(%q) code = %v, want InvalidArgument (err=%v)", name, status.Code(err), err)
+		}
+	}
+
+	if dialCalls != 0 {
+		t.Errorf("newSessionClient called %d times for invalid/out-of-scope requests, want 0", dialCalls)
+	}
+}
+
+func TestFallbackChannel_CancelledOrClosedDoesNotFallThroughToClassic(t *testing.T) {
+	origSession := newSessionClient
+	origClassic := newClassicClient
+	dialStarted := make(chan struct{})
+	releaseDial := make(chan struct{})
+	newSessionClient = func(
+		_ context.Context,
+		_, _, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		close(dialStarted)
+		<-releaseDial
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	classicDialCalls := 0
+	newClassicClient = func(
+		_ context.Context,
+		_, _ string,
+		_ bigtable.ClientConfig,
+		_ ...option.ClientOption,
+	) (classicClient, error) {
+		classicDialCalls++
+		return &mockClassicClient{}, nil
+	}
+	t.Cleanup(func() {
+		newSessionClient = origSession
+		newClassicClient = origClassic
+	})
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	cf, err := newClassicFallback(context.Background(), "p", "", "")
+	if err != nil {
+		t.Fatalf("newClassicFallback: %v", err)
+	}
+	fc := newTestFallbackChannel(ch, cf)
+
+	dialDone := make(chan struct{})
+	defer func() {
+		close(releaseDial)
+		<-dialDone
+		_ = fc.Close()
+	}()
+
+	go func() {
+		defer close(dialDone)
+		_, _ = ch.getOrCreateSessionClient(context.Background(), "i", "")
+	}()
+	<-dialStarted
+
+	var tagBefore int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			tagBefore = snap.Count
+		}
+	}
+
+	// Cancelled ctx on MutateRow and ReadRows must return Canceled without dialing classic.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	mutReq := &v2pb.MutateRowRequest{TableName: testTableName, RowKey: []byte("k")}
+	if err := fc.Invoke(ctx, v2pb.Bigtable_MutateRow_FullMethodName, mutReq, &v2pb.MutateRowResponse{}); status.Code(err) != codes.Canceled {
+		t.Errorf("Invoke(cancelled ctx) code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	stream, err := fc.NewStream(ctx, &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+	if err != nil {
+		t.Fatalf("NewStream: %v", err)
+	}
+	readReq := &v2pb.ReadRowsRequest{
+		TableName: testTableName,
+		Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k")}},
+	}
+	if err := stream.SendMsg(readReq); status.Code(err) != codes.Canceled {
+		t.Errorf("SendMsg(cancelled ctx) code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	// Closing session channel must return Unavailable without dialing classic.
+	_ = ch.Close()
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, mutReq, &v2pb.MutateRowResponse{}); status.Code(err) != codes.Unavailable {
+		t.Errorf("Invoke(closed session) code = %v, want Unavailable (err=%v)", status.Code(err), err)
+	}
+
+	if classicDialCalls != 0 {
+		t.Errorf("newClassicClient called %d times on cancelled/closed session waiter, want 0", classicDialCalls)
+	}
+	var tagAfter int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			tagAfter = snap.Count
+		}
+	}
+	if tagAfter != tagBefore {
+		t.Errorf("TagAcceleratorSessionDiverterError incremented on cancel/close: before=%d after=%d", tagBefore, tagAfter)
+	}
+}

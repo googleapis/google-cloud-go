@@ -46,6 +46,7 @@ import (
 	"github.com/googleapis/gax-go/v2/callctx"
 	otcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	"google.golang.org/api/googleapi"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
@@ -883,6 +884,9 @@ func TestNewRangeReaderRemainEmulated(t *testing.T) {
 						})
 						if err != nil {
 							t.Fatalf("NewRangeReader: %v", err)
+						}
+						if r.Attrs.Unfinalized {
+							t.Errorf("Attrs.Unfinalized = true, want false")
 						}
 						if got := r.Remain(); got != tc.wantLen {
 							t.Errorf("Remain() before read = %d, want %d", got, tc.wantLen)
@@ -1884,6 +1888,12 @@ func TestNewRangeReaderUnfinalizedEmulated(t *testing.T) {
 	if err != nil {
 		t.Errorf("NewRangeReader: %v", err)
 	}
+	if !r.Attrs.Unfinalized {
+		t.Errorf("Attrs.Unfinalized = false, want true")
+	}
+	if got := r.Remain(); got != -1 {
+		t.Errorf("Remain() = %d, want -1", got)
+	}
 
 	// Copy exactly the same amount of bytes as object size. This would
 	// trigger a seen == size check for the next copy.
@@ -2482,6 +2492,9 @@ func TestMultiRangeDownloaderEmulated(t *testing.T) {
 		if err != nil {
 			t.Fatalf("error opening multirangedownloader: %v", err)
 		}
+		if reader.Attrs.Unfinalized {
+			t.Errorf("Attrs.Unfinalized = true, want false")
+		}
 		callback1 := func(x, y int64, err error) {
 			res[0].offset = x
 			res[0].limit = y
@@ -2696,6 +2709,85 @@ func TestMRDAddSanityCheckEmulated(t *testing.T) {
 		}
 		if err = reader.Close(); status.Code(err) != codes.OutOfRange {
 			t.Errorf("Unexpected err while closing reader %v", err)
+		}
+	})
+}
+
+// TestMRDAddDuringAndAfterFailureEmulated checks that Adds issued during and
+// after a permanent failure all receive a callback and do not race with
+// shutdown. Run with -race.
+func TestMRDAddDuringAndAfterFailureEmulated(t *testing.T) {
+	transportClientTest(skipHTTP("mrd is implemented for grpc client"), t, func(t *testing.T, ctx context.Context, project, bucket string, client storageClient) {
+		setBidiReads(t, client)
+		content := make([]byte, 5000)
+		rand.New(rand.NewSource(0)).Read(content)
+		// Populate test data.
+		_, err := client.CreateBucket(context.Background(), project, bucket, &BucketAttrs{
+			Name: bucket,
+		}, nil)
+		if err != nil {
+			t.Fatalf("client.CreateBucket: %v", err)
+		}
+		objectName := fmt.Sprintf("%d-object", time.Now().UnixNano())
+		w := veneerClient.Bucket(bucket).Object(objectName).NewWriter(context.Background())
+		if _, err := w.Write(content); err != nil {
+			t.Fatalf("failed to populate test data: %v", err)
+		}
+		if err := w.Close(); err != nil {
+			t.Fatalf("closing object: %v", err)
+		}
+		params := &newMultiRangeDownloaderParams{
+			bucket: bucket,
+			object: objectName,
+			gen:    defaultGen,
+		}
+		reader, err := client.NewMultiRangeDownloader(context.Background(), params)
+		if err != nil {
+			t.Fatalf("NewMultiRangeDownloader: %v", err)
+		}
+
+		var added, called atomic.Int64
+		var sawOutOfRange atomic.Bool
+		add := func(offset int64) {
+			added.Add(1)
+			reader.Add(io.Discard, offset, 100, func(_, _ int64, cbErr error) {
+				if status.Code(cbErr) == codes.OutOfRange {
+					sawOutOfRange.Store(true)
+				}
+				called.Add(1)
+			})
+		}
+
+		// Offset > object size: OutOfRange fails the only stream (default
+		// minConnections=1), which fails the manager and cancels its context.
+		add(10000)
+		// Phase 1: keep adding until the manager has failed, so Adds race shutdown.
+		// Pace the loop so it does not queue tens of thousands of ranges before
+		// the emulator reports the out-of-range read.
+		deadline := time.Now().Add(10 * time.Second)
+		for reader.Error() == nil && time.Now().Before(deadline) {
+			add(10)
+			time.Sleep(time.Millisecond)
+		}
+		if reader.Error() == nil {
+			t.Fatal("downloader did not enter permanent error state within 10s")
+		}
+		// Phase 2: Adds after failure take the fast-fail path and run their
+		// callbacks from this goroutine while cleanup() may still be waiting.
+		for i := 0; i < 1000; i++ {
+			add(10)
+		}
+
+		// Wait covers the callbacks of every Add above.
+		reader.Wait()
+		if got, want := called.Load(), added.Load(); got != want {
+			t.Errorf("callbacks fired = %d, want %d", got, want)
+		}
+		if err := reader.Close(); status.Code(err) != codes.OutOfRange {
+			t.Errorf("Close: got %v, want OutOfRange", err)
+		}
+		if !sawOutOfRange.Load() {
+			t.Error("expected at least one callback to report OutOfRange")
 		}
 	})
 }
@@ -3333,6 +3425,140 @@ func TestRetryMaxDurationEmulated(t *testing.T) {
 		}
 		if got, want := err.Error(), "200ms"; !strings.Contains(got, want) {
 			t.Errorf("got error: %q, want to contain duration: %q", got, want)
+		}
+	})
+}
+
+// Test that writers honor maxAttempts and RetryNever, and that progress resets attempts.
+func TestWriterRetryMaxAttemptsEmulated(t *testing.T) {
+	transportClientTest(context.Background(), t, func(t *testing.T, ctx context.Context, project, bucket string, client storageClient) {
+		_, err := client.CreateBucket(ctx, project, bucket, &BucketAttrs{}, nil)
+		if err != nil {
+			t.Fatalf("creating bucket: %v", err)
+		}
+		backoff := &gax.Backoff{Initial: 10 * time.Millisecond}
+
+		// Failure cases have exactly as many failure instructions as the attempts
+		// expected, so an extra attempt would succeed and fail the test.
+		for _, tc := range []struct {
+			name             string
+			instructions     []string
+			grpcInstructions []string
+			httpOnly         bool
+			singleShot       bool
+			config           *retryConfig
+			wantErr          bool
+			wantErrMsg       string
+		}{
+			{
+				name:         "single_shot",
+				instructions: []string{"return-503", "return-503"},
+				singleShot:   true,
+				config:       &retryConfig{maxAttempts: intPointer(2), backoff: backoff},
+				wantErr:      true,
+				wantErrMsg:   "retry failed after 2 attempts",
+			},
+			{
+				name:         "session_init_exhausted",
+				instructions: []string{"return-503", "return-503"},
+				config:       &retryConfig{maxAttempts: intPointer(2), backoff: backoff},
+				wantErr:      true,
+				wantErrMsg:   "retry failed after 2 attempts",
+			},
+			{
+				name:         "resumable_chunk",
+				instructions: []string{"return-503-after-257K", "return-503", "return-503"},
+				// On gRPC, return-503-after-257K persists 1 KiB past chunk 1; QueryWriteStatus
+				// observes that progress and resets attempts, so 3 further failures are needed.
+				grpcInstructions: []string{"return-503-after-257K", "return-503", "return-503", "return-503"},
+				config:           &retryConfig{maxAttempts: intPointer(3), backoff: backoff},
+				wantErr:          true,
+				wantErrMsg:       "retry failed after 3 attempts",
+			},
+			{
+				// Session init retries must not use up chunk 1's retry budget.
+				name:         "session_init_retry_does_not_consume_chunk_budget",
+				instructions: []string{"return-503", "return-503-after-128K"},
+				config:       &retryConfig{maxAttempts: intPointer(2), backoff: backoff},
+				// gRPC resets attempts only on persisted progress, so this is HTTP only.
+				httpOnly: true,
+			},
+			{
+				name:         "resumable_chunk_progress_resets_attempts",
+				instructions: []string{"return-503-after-257K", "return-503-after-513K"},
+				config:       &retryConfig{maxAttempts: intPointer(2), backoff: backoff},
+			},
+			{
+				name:         "resumable_chunk_retry_never",
+				instructions: []string{"return-503-after-257K"},
+				config:       &retryConfig{policy: RetryNever, maxAttempts: intPointer(3), backoff: backoff},
+				wantErr:      true,
+			},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				_, isHTTP := client.(*httpStorageClient)
+				if tc.httpOnly && !isHTTP {
+					t.Skip("HTTP only")
+				}
+				instructions := tc.instructions
+				if !isHTTP && len(tc.grpcInstructions) > 0 {
+					instructions = tc.grpcInstructions
+				}
+				testID := createRetryTest(t, client, map[string][]string{"storage.objects.insert": instructions})
+				ctx := callctx.SetHeaders(ctx, "x-retry-test-id", testID)
+
+				chunkSize := 256 * 1024
+				if tc.singleShot {
+					// The data fits in one chunk, so it is sent in a single request.
+					chunkSize = googleapi.DefaultUploadChunkSize
+				}
+				var writeErr error
+				params := &openWriterParams{
+					attrs: &ObjectAttrs{
+						Bucket:     bucket,
+						Name:       fmt.Sprintf("object-%d", time.Now().Nanosecond()),
+						Generation: defaultGen,
+					},
+					bucket:    bucket,
+					chunkSize: chunkSize,
+					ctx:       ctx,
+					donec:     make(chan struct{}),
+					setError:  func(err error) { writeErr = err },
+					progress:  func(_ int64) {},
+					setObj:    func(o *ObjectAttrs) {},
+					setSize:   func(int64) {},
+				}
+
+				pw, err := client.OpenWriter(params, idempotent(true), withRetryConfig(tc.config))
+				if err != nil {
+					t.Fatalf("OpenWriter: %v", err)
+				}
+				pw.Write(bytes.Repeat([]byte("A"), 600*1024))
+				pw.Close()
+				<-params.donec
+
+				// All instructions must be used, so the writer did not stop early.
+				checkRetryTestCompleted(t, testID)
+				if !tc.wantErr {
+					if writeErr != nil {
+						t.Fatalf("OpenWriter err = %v, want nil", writeErr)
+					}
+					return
+				}
+				if writeErr == nil {
+					t.Fatal("OpenWriter err = nil, want 503/Unavailable error")
+				}
+				if !errorIsStatusCode(writeErr, 503, codes.Unavailable) {
+					t.Fatalf("OpenWriter err = %v, want 503/Unavailable API error", writeErr)
+				}
+				gotMsg := writeErr.Error()
+				if tc.wantErrMsg != "" && !strings.Contains(gotMsg, tc.wantErrMsg) {
+					t.Errorf("OpenWriter err = %q, want error containing %q", gotMsg, tc.wantErrMsg)
+				}
+				if tc.wantErrMsg == "" && strings.Contains(gotMsg, "retry failed after") {
+					t.Errorf("OpenWriter err = %q, want unwrapped error", gotMsg)
+				}
+			})
 		}
 	})
 }

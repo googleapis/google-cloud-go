@@ -133,7 +133,7 @@ type internalSnapshotsClient interface {
 //
 // The Snapshots API.
 //
-// This client uses Snapshots version 2026-09-01.
+// This client uses Snapshots version 2026-11-01.
 type SnapshotsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalSnapshotsClient
@@ -374,7 +374,7 @@ func (c *snapshotsRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

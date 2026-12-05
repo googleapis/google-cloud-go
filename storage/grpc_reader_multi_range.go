@@ -36,7 +36,6 @@ import (
 )
 
 const (
-	mrdCommandChannelSize    = 1
 	mrdResponseChannelSize   = 100
 	mrdSendChannelSize       = 100
 	mrdAddStreamsChannelSize = 100
@@ -155,7 +154,10 @@ func (c *grpcStorageClient) NewMultiRangeDownloader(ctx context.Context, params 
 	}
 	params.defaults()
 
-	readSpec := makeBidiReadObjectSpec(params)
+	readSpec, err := makeBidiReadObjectSpec(params)
+	if err != nil {
+		return nil, err
+	}
 
 	mCtx, cancel := context.WithCancel(ctx)
 
@@ -166,7 +168,7 @@ func (c *grpcStorageClient) NewMultiRangeDownloader(ctx context.Context, params 
 		client:         c,
 		settings:       s,
 		params:         params,
-		cmds:           make(chan mrdCommand, mrdCommandChannelSize),
+		cmds:           make(chan mrdCommand),
 		sessionResps:   make(chan mrdSessionResult, mrdResponseChannelSize),
 		readIDCounter:  1,
 		readSpec:       readSpec,
@@ -191,6 +193,7 @@ func (c *grpcStorageClient) NewMultiRangeDownloader(ctx context.Context, params 
 	}
 	session, finalSpec, err := manager.createNewSession(initialStreamID, readSpec, true)
 	if err != nil {
+		cancel()
 		manager.setPermanentError(err)
 		return nil, err
 	}
@@ -222,22 +225,22 @@ func (c *grpcStorageClient) NewMultiRangeDownloader(ctx context.Context, params 
 	}
 }
 
-func makeBidiReadObjectSpec(params *newMultiRangeDownloaderParams) *storagepb.BidiReadObjectSpec {
+func makeBidiReadObjectSpec(params *newMultiRangeDownloaderParams) (*storagepb.BidiReadObjectSpec, error) {
 	b := bucketResourceName(globalProjectAlias, params.bucket)
 	readSpec := &storagepb.BidiReadObjectSpec{
 		Bucket:                    b,
 		Object:                    params.object,
 		CommonObjectRequestParams: toProtoCommonObjectRequestParams(params.encryptionKey),
 	}
-	if params.gen >= 0 {
-		readSpec.Generation = params.gen
+	if err := applyCondsProto("grpcStorageClient.NewMultiRangeDownloader", params.gen, params.conds, readSpec); err != nil {
+		return nil, err
 	}
 	if params.handle != nil && len(*params.handle) > 0 {
 		readSpec.ReadHandle = &storagepb.BidiReadHandle{
 			Handle: *params.handle,
 		}
 	}
-	return readSpec
+	return readSpec, nil
 }
 
 func (m *newMultiRangeDownloaderParams) defaults() {
@@ -387,7 +390,7 @@ type multiRangeDownloaderManager struct {
 	attrsReady         chan struct{}
 	attrsOnce          sync.Once
 	spanCtx            context.Context
-	callbackWg         sync.WaitGroup
+	callbacks          callbackTracker
 	streamCreating     bool
 	streamPicker       streamPickerStrategy
 	streamIDCounter    int
@@ -438,8 +441,11 @@ func (m *multiRangeDownloaderManager) add(output io.Writer, offset, length int64
 }
 
 func (m *multiRangeDownloaderManager) close(err error) error {
+	// In every branch, wait for the event loop and then for in-flight
+	// callbacks, so that Close covers every Add that happened before it.
 	if m.ctx.Err() != nil {
 		m.wg.Wait()
+		m.callbacks.wait()
 		if pErr := m.getPermanentError(); pErr != nil {
 			return pErr
 		}
@@ -450,12 +456,14 @@ func (m *multiRangeDownloaderManager) close(err error) error {
 	case m.cmds <- cmd:
 		<-m.ctx.Done()
 		m.wg.Wait()
+		m.callbacks.wait()
 		if pErr := m.getPermanentError(); pErr != nil && !errors.Is(pErr, errClosed) {
 			return pErr
 		}
 		return nil
 	case <-m.ctx.Done():
 		m.wg.Wait()
+		m.callbacks.wait()
 		if m.getPermanentError() != nil {
 			return m.getPermanentError()
 		}
@@ -464,26 +472,23 @@ func (m *multiRangeDownloaderManager) close(err error) error {
 }
 
 func (m *multiRangeDownloaderManager) wait() {
-	if err := m.ctx.Err(); err != nil {
-		m.callbackWg.Wait()
-		return
-	}
-	doneC := make(chan struct{})
-	cmd := &mrdWaitCmd{doneC: doneC}
-	select {
-	case m.cmds <- cmd:
+	if m.ctx.Err() == nil {
+		doneC := make(chan struct{})
+		cmd := &mrdWaitCmd{doneC: doneC}
 		select {
-		case <-doneC:
-			m.callbackWg.Wait()
-			return
+		case m.cmds <- cmd:
+			select {
+			case <-doneC:
+			case <-m.ctx.Done():
+			}
 		case <-m.ctx.Done():
-			m.callbackWg.Wait()
-			return
 		}
-	case <-m.ctx.Done():
-		m.callbackWg.Wait()
-		return
 	}
+	if m.ctx.Err() != nil {
+		// Let cleanup finish, as it may still start callbacks.
+		m.wg.Wait()
+	}
+	m.callbacks.wait()
 }
 
 func (m *multiRangeDownloaderManager) getHandle() []byte {
@@ -531,9 +536,9 @@ func (m *multiRangeDownloaderManager) runCallback(origOffset, numBytes int64, er
 	if cb == nil {
 		return
 	}
-	m.callbackWg.Add(1)
+	m.callbacks.add()
 	go func() {
-		defer m.callbackWg.Done()
+		defer m.callbacks.done()
 		cb(origOffset, numBytes, err)
 	}()
 }
@@ -665,42 +670,12 @@ sessionDrainLoop:
 	m.attrsOnce.Do(func() { close(m.attrsReady) })
 	clear(m.streams)
 	// Stop any session that is still being opened and make new calls to Add,
-	// Wait and Close return immediately.
+	// Wait and Close return immediately. cmds is unbuffered, so no command can
+	// be left in it now that the event loop has stopped receiving; senders
+	// fall back on ctx.Done() instead.
 	m.cancel()
-	// Complete any commands leftover in cmds channel.
-cmdDrainLoop:
-	for {
-		select {
-		case cmd, ok := <-m.cmds:
-			if !ok {
-				break cmdDrainLoop
-			}
-			// Parse type of command.
-			switch cmd := cmd.(type) {
-			case *mrdCloseCmd:
-			case *mrdWaitCmd:
-				close(cmd.doneC)
-			case *mrdAddCmd:
-				m.runCallback(cmd.offset, cmd.length, finalErr, cmd.callback)
-			case *mrdGetHandleCmd:
-				// Non-blocking send of handle if attributes are ready, otherwise close.
-				select {
-				case <-m.attrsReady:
-					select {
-					case cmd.respC <- m.lastReadHandle:
-					default:
-						close(cmd.respC)
-					}
-				default:
-					close(cmd.respC)
-				}
-			}
-		default:
-			break cmdDrainLoop
-		}
-	}
-	// Wait for all callbacks (including any initiated by the drained command) to finish.
-	m.callbackWg.Wait()
+	// Wait for all callbacks to finish.
+	m.callbacks.wait()
 }
 
 func (m *multiRangeDownloaderManager) addNewStream() {
@@ -799,6 +774,7 @@ func (m *multiRangeDownloaderManager) createNewSession(id int, readSpec *storage
 		// Process the successful first result
 		m.processSessionResult(firstResult)
 		if pErr := m.getPermanentError(); pErr != nil {
+			newSession.Shutdown()
 			return nil, nil, pErr
 		}
 	}
@@ -806,29 +782,67 @@ func (m *multiRangeDownloaderManager) createNewSession(id int, readSpec *storage
 }
 
 func (m *multiRangeDownloaderManager) openAndInitializeSession(ctx context.Context, id int, spec *storagepb.BidiReadObjectSpec, waitForResult bool) (*bidiReadStreamSession, mrdSessionResult) {
-	session, err := newBidiReadStreamSession(ctx, id, m.sessionResps, m.client, m.settings, m.params, spec)
-	if err != nil {
-		return nil, mrdSessionResult{err: err}
-	}
 	if !waitForResult {
+		session, err := newBidiReadStreamSession(ctx, id, m.sessionResps, m.client, m.settings, m.params, spec)
+		if err != nil {
+			res := mrdSessionResult{err: err}
+			if redirectErr, ok := isRedirectError(err); ok {
+				res.redirect = redirectErr
+			}
+			return nil, res
+		}
 		return session, mrdSessionResult{}
 	}
-	for {
-		select {
-		case result := <-m.sessionResps:
-			if result.session != session {
-				// Stale session result, free it if it has data.
-				if result.decoder != nil {
-					result.decoder.databufs.Free()
+
+	var (
+		session *bidiReadStreamSession
+		result  mrdSessionResult
+	)
+	err := executeWithReadStallTimeout(ctx, m.client.readStallMgr, m.params.bucket, func(ctx context.Context) error {
+		var err error
+		session, err = newBidiReadStreamSession(ctx, id, m.sessionResps, m.client, m.settings, m.params, spec)
+		if err != nil {
+			return err
+		}
+		for {
+			select {
+			case res := <-m.sessionResps:
+				if res.session != session {
+					// Stale session result, free it if it has data.
+					if res.decoder != nil {
+						res.decoder.databufs.Free()
+					}
+					continue
 				}
-				continue
+				result = res
+				return res.err
+			case <-ctx.Done():
+				session.Shutdown()
+				session = nil
+				return ctx.Err()
 			}
-			return session, result
-		case <-ctx.Done():
+		}
+	}, func(stallTimeout time.Duration) {
+		target := stripPort(metricsStateFromContext(ctx).getTarget())
+		m.client.metrics.recordStallDuration(ctx, stallTimeout, rpcBidiReadObject, "grpc", target)
+		if result.decoder != nil {
+			result.decoder.databufs.Free()
+		}
+		if session != nil {
 			session.Shutdown()
-			return nil, mrdSessionResult{err: ctx.Err()}
+			session = nil
+		}
+		result = mrdSessionResult{}
+	})
+	if err != nil {
+		result.err = err
+		if result.redirect == nil {
+			if redirectErr, ok := isRedirectError(err); ok {
+				result.redirect = redirectErr
+			}
 		}
 	}
+	return session, result
 }
 
 func (m *multiRangeDownloaderManager) handleAddCmd(ctx context.Context, cmd *mrdAddCmd) {
@@ -945,10 +959,20 @@ func (m *multiRangeDownloaderManager) handleAddStreamCmd(ctx context.Context, cm
 		return
 	}
 	m.streams[cmd.id] = cmd.stream
-	if cmd.spec != nil {
-		m.readSpec = cmd.spec
-	}
+	m.updateReadSpec(cmd.spec)
 	m.streamCreating = false
+}
+
+// updateReadSpec replaces m.readSpec with spec, if non-nil.
+func (m *multiRangeDownloaderManager) updateReadSpec(spec *storagepb.BidiReadObjectSpec) {
+	if spec == nil {
+		return
+	}
+	// Keep the pinned generation if spec was copied before it was pinned.
+	if spec.Generation == 0 && m.readSpec.GetGeneration() != 0 {
+		spec.Generation = m.readSpec.GetGeneration()
+	}
+	m.readSpec = spec
 }
 
 func (m *multiRangeDownloaderManager) handleReconnectStreamCmd(ctx context.Context, cmd *reconnectStreamCmd) {
@@ -983,9 +1007,7 @@ func (m *multiRangeDownloaderManager) handleReconnectStreamCmd(ctx context.Conte
 	}
 
 	stream.session = cmd.session
-	if cmd.spec != nil {
-		m.readSpec = cmd.spec
-	}
+	m.updateReadSpec(cmd.spec)
 
 	var rangesToResend []*storagepb.ReadRange
 	for _, req := range stream.pendingRanges {
@@ -1046,6 +1068,11 @@ func (m *multiRangeDownloaderManager) processSessionResult(result mrdSessionResu
 		} else {
 			m.readSpec.ReadHandle.Handle = handle
 		}
+	}
+	// Pin the generation so that reconnects and new streams read the same
+	// object version.
+	if m.readSpec.Generation == 0 {
+		m.readSpec.Generation = resp.GetMetadata().GetGeneration()
 	}
 	m.attrsOnce.Do(func() {
 		defer close(m.attrsReady)
@@ -1293,6 +1320,8 @@ func newBidiReadStreamSession(ctx context.Context, id int, respC chan<- mrdSessi
 	}
 
 	if err := s.stream.Send(initialReq); err != nil {
+		var databufs mem.BufferSlice
+		err = formatObjectErr(drainStreamSendEOF(s.stream, err, &databufs))
 		s.stream.CloseSend()
 		cancel()
 		return nil, err
@@ -1419,6 +1448,7 @@ func (s *bidiReadStreamSession) receiveLoop() {
 				databufs: databufs,
 			}
 			err = decoder.readFullObjectResponse()
+			recordBidiReadPayload(s.stream, decoder, err)
 			if err == nil && !s.params.disableMRDReadChecksum {
 				decoder.verifyChecksums()
 			}
@@ -1430,6 +1460,10 @@ func (s *bidiReadStreamSession) receiveLoop() {
 				return
 			}
 
+			// Format here so that every path that reads this error sees
+			// ErrObjectNotExist. The gRPC status is kept, so retry checks
+			// still work.
+			err = formatObjectErr(err)
 			redirectErr, isRedirect := isRedirectError(err)
 			result := mrdSessionResult{
 				err:     err,
@@ -1531,6 +1565,7 @@ func readerAttrsFromObject(o *ObjectAttrs) ReaderObjectAttrs {
 		Generation:      o.Generation,
 		Metageneration:  o.Metageneration,
 		CRC32C:          o.CRC32C,
+		Unfinalized:     o.Finalized.IsZero(),
 	}
 }
 
@@ -1556,5 +1591,52 @@ func (q *requestQueue) Front() *rangeRequest {
 func (q *requestQueue) RemoveFront() {
 	if f := q.l.Front(); f != nil {
 		q.l.Remove(f)
+	}
+}
+
+// --- callbackTracker ---
+
+// callbackTracker counts in-flight user callbacks. Unlike sync.WaitGroup, add
+// may be called concurrently with wait, even when the count is zero. The zero
+// value is ready to use.
+type callbackTracker struct {
+	mu   sync.Mutex
+	n    int
+	idle chan struct{} // Closed when n returns to zero; nil while n == 0.
+}
+
+// add records the start of one callback.
+func (t *callbackTracker) add() {
+	t.mu.Lock()
+	if t.n == 0 {
+		t.idle = make(chan struct{})
+	}
+	t.n++
+	t.mu.Unlock()
+}
+
+// done records the completion of one callback.
+func (t *callbackTracker) done() {
+	t.mu.Lock()
+	t.n--
+	if t.n < 0 {
+		t.mu.Unlock()
+		panic("storage: callbackTracker counter negative")
+	}
+	if t.n == 0 {
+		close(t.idle)
+		t.idle = nil
+	}
+	t.mu.Unlock()
+}
+
+// wait blocks until the number of in-flight callbacks next drops to zero.
+// Calling it from inside a callback deadlocks.
+func (t *callbackTracker) wait() {
+	t.mu.Lock()
+	ch := t.idle
+	t.mu.Unlock()
+	if ch != nil {
+		<-ch
 	}
 }

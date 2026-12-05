@@ -56,6 +56,16 @@
         }
       ]
     },
+    "agentregistryendpoint": {
+      "component": "agentregistryendpoint",
+      "extra-files": [
+        {
+          "jsonpath": "$.clientLibrary.version",
+          "path": "examples/apiv1/snippet_metadata.google.cloud.agentregistryendpoint.v1.json",
+          "type": "json"
+        }
+      ]
+    },
     "ai": {
       "component": "ai",
       "extra-files": [
@@ -376,36 +386,6 @@
         }
       ]
     },
-    "beyondcorp": {
-      "component": "beyondcorp",
-      "extra-files": [
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/appconnections/apiv1/snippet_metadata.google.cloud.beyondcorp.appconnections.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/appconnectors/apiv1/snippet_metadata.google.cloud.beyondcorp.appconnectors.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/appgateways/apiv1/snippet_metadata.google.cloud.beyondcorp.appgateways.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/clientconnectorservices/apiv1/snippet_metadata.google.cloud.beyondcorp.clientconnectorservices.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/clientgateways/apiv1/snippet_metadata.google.cloud.beyondcorp.clientgateways.v1.json",
-          "type": "json"
-        }
-      ]
-    },
     "biglake": {
       "component": "biglake",
       "extra-files": [
@@ -518,16 +498,6 @@
         {
           "jsonpath": "$.clientLibrary.version",
           "path": "examples/apiv1/snippet_metadata.google.chat.v1.json",
-          "type": "json"
-        }
-      ]
-    },
-    "chronicle": {
-      "component": "chronicle",
-      "extra-files": [
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/apiv1/snippet_metadata.google.cloud.chronicle.v1.json",
           "type": "json"
         }
       ]
@@ -879,6 +849,16 @@
         {
           "jsonpath": "$.clientLibrary.version",
           "path": "examples/apiv1/snippet_metadata.google.cloud.deploy.v1.json",
+          "type": "json"
+        }
+      ]
+    },
+    "designcenter": {
+      "component": "designcenter",
+      "extra-files": [
+        {
+          "jsonpath": "$.clientLibrary.version",
+          "path": "examples/apiv1/snippet_metadata.google.cloud.designcenter.v1.json",
           "type": "json"
         }
       ]
@@ -1967,6 +1947,11 @@
       "extra-files": [
         {
           "jsonpath": "$.clientLibrary.version",
+          "path": "examples/saasservicemgmt/apiv1/snippet_metadata.google.cloud.saasplatform.saasservicemgmt.v1.json",
+          "type": "json"
+        },
+        {
+          "jsonpath": "$.clientLibrary.version",
           "path": "examples/saasservicemgmt/apiv1beta1/snippet_metadata.google.cloud.saasplatform.saasservicemgmt.v1beta1.json",
           "type": "json"
         }
@@ -2287,6 +2272,11 @@
         },
         {
           "jsonpath": "$.clientLibrary.version",
+          "path": "examples/merchant/reviews/apiv1/snippet_metadata.google.shopping.merchant.reviews.v1.json",
+          "type": "json"
+        },
+        {
+          "jsonpath": "$.clientLibrary.version",
           "path": "examples/merchant/reviews/apiv1beta/snippet_metadata.google.shopping.merchant.reviews.v1beta.json",
           "type": "json"
         }
@@ -2448,6 +2438,16 @@
         {
           "jsonpath": "$.clientLibrary.version",
           "path": "examples/apiv3/snippet_metadata.google.cloud.translation.v3.json",
+          "type": "json"
+        }
+      ]
+    },
+    "universalledger": {
+      "component": "universalledger",
+      "extra-files": [
+        {
+          "jsonpath": "$.clientLibrary.version",
+          "path": "examples/apiv1/snippet_metadata.google.cloud.universalledger.v1.json",
           "type": "json"
         }
       ]

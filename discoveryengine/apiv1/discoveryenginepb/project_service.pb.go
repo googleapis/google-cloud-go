@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -38,6 +38,60 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Which experience the caller is provisioning.
+type ProvisionProjectRequest_ProvisionIntent int32
+
+const (
+	// Unspecified.
+	ProvisionProjectRequest_PROVISION_INTENT_UNSPECIFIED ProvisionProjectRequest_ProvisionIntent = 0
+	// The caller is provisioning for the new Gemini Enterprise experience.
+	ProvisionProjectRequest_PROVISION_INTENT_SOBI ProvisionProjectRequest_ProvisionIntent = 1
+	// The caller is provisioning for the classic Gemini Enterprise
+	// experience.
+	ProvisionProjectRequest_PROVISION_INTENT_LEGACY ProvisionProjectRequest_ProvisionIntent = 2
+)
+
+// Enum value maps for ProvisionProjectRequest_ProvisionIntent.
+var (
+	ProvisionProjectRequest_ProvisionIntent_name = map[int32]string{
+		0: "PROVISION_INTENT_UNSPECIFIED",
+		1: "PROVISION_INTENT_SOBI",
+		2: "PROVISION_INTENT_LEGACY",
+	}
+	ProvisionProjectRequest_ProvisionIntent_value = map[string]int32{
+		"PROVISION_INTENT_UNSPECIFIED": 0,
+		"PROVISION_INTENT_SOBI":        1,
+		"PROVISION_INTENT_LEGACY":      2,
+	}
+)
+
+func (x ProvisionProjectRequest_ProvisionIntent) Enum() *ProvisionProjectRequest_ProvisionIntent {
+	p := new(ProvisionProjectRequest_ProvisionIntent)
+	*p = x
+	return p
+}
+
+func (x ProvisionProjectRequest_ProvisionIntent) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ProvisionProjectRequest_ProvisionIntent) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_discoveryengine_v1_project_service_proto_enumTypes[0].Descriptor()
+}
+
+func (ProvisionProjectRequest_ProvisionIntent) Type() protoreflect.EnumType {
+	return &file_google_cloud_discoveryengine_v1_project_service_proto_enumTypes[0]
+}
+
+func (x ProvisionProjectRequest_ProvisionIntent) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ProvisionProjectRequest_ProvisionIntent.Descriptor instead.
+func (ProvisionProjectRequest_ProvisionIntent) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_discoveryengine_v1_project_service_proto_rawDescGZIP(), []int{0, 0}
+}
+
 // Request for
 // [ProjectService.ProvisionProject][google.cloud.discoveryengine.v1.ProjectService.ProvisionProject]
 // method.
@@ -57,8 +111,30 @@ type ProvisionProjectRequest struct {
 	//
 	// Acceptable version is `2022-11-23`, and this may change over time.
 	DataUseTermsVersion string `protobuf:"bytes,3,opt,name=data_use_terms_version,json=dataUseTermsVersion,proto3" json:"data_use_terms_version,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Optional. Parameters for Agentspace.
+	SaasParams *ProvisionProjectRequest_SaasParams `protobuf:"bytes,4,opt,name=saas_params,json=saasParams,proto3" json:"saas_params,omitempty"`
+	// Optional. The caller states whether the provisioning is for the new or the
+	// classic Gemini Enterprise experience.
+	ProvisionIntent ProvisionProjectRequest_ProvisionIntent `protobuf:"varint,5,opt,name=provision_intent,json=provisionIntent,proto3,enum=google.cloud.discoveryengine.v1.ProvisionProjectRequest_ProvisionIntent" json:"provision_intent,omitempty"`
+	// Optional. The identity provider for this location. When provided, the
+	// location's [AclConfig][google.cloud.discoveryengine.v1.AclConfig] is
+	// set from it as part of provisioning.
+	IdpConfig *IdpConfig `protobuf:"bytes,6,opt,name=idp_config,json=idpConfig,proto3" json:"idp_config,omitempty"`
+	// Optional. Runs only the common project-level pre-provisioning steps
+	// (service agents, agent identity pools, project-scoped extension bindings,
+	// App Hub registry, Sobi agent default identity, and Sobi default Model Armor
+	// template) without reading or writing the Customer, Collection, or UserStore
+	// tables, CapabilityConfig, tenant project, default engine, or trial licenses
+	// when `true`.
+	//
+	// Assumes no customer exists yet. Customer-level or non-SOBI fields
+	// (`accept_data_use_terms`, `data_use_terms_version`, `saas_params`,
+	// `idp_config`, and `PROVISION_INTENT_LEGACY`) are rejected with
+	// `INVALID_ARGUMENT`, and the returned completed `Operation` has an empty
+	// response.
+	PreProvisionMode bool `protobuf:"varint,8,opt,name=pre_provision_mode,json=preProvisionMode,proto3" json:"pre_provision_mode,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ProvisionProjectRequest) Reset() {
@@ -112,6 +188,34 @@ func (x *ProvisionProjectRequest) GetDataUseTermsVersion() string {
 	return ""
 }
 
+func (x *ProvisionProjectRequest) GetSaasParams() *ProvisionProjectRequest_SaasParams {
+	if x != nil {
+		return x.SaasParams
+	}
+	return nil
+}
+
+func (x *ProvisionProjectRequest) GetProvisionIntent() ProvisionProjectRequest_ProvisionIntent {
+	if x != nil {
+		return x.ProvisionIntent
+	}
+	return ProvisionProjectRequest_PROVISION_INTENT_UNSPECIFIED
+}
+
+func (x *ProvisionProjectRequest) GetIdpConfig() *IdpConfig {
+	if x != nil {
+		return x.IdpConfig
+	}
+	return nil
+}
+
+func (x *ProvisionProjectRequest) GetPreProvisionMode() bool {
+	if x != nil {
+		return x.PreProvisionMode
+	}
+	return false
+}
+
 // Metadata associated with a project provision operation.
 type ProvisionProjectMetadata struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -149,20 +253,92 @@ func (*ProvisionProjectMetadata) Descriptor() ([]byte, []int) {
 	return file_google_cloud_discoveryengine_v1_project_service_proto_rawDescGZIP(), []int{1}
 }
 
+// Parameters for Agentspace.
+type ProvisionProjectRequest_SaasParams struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Set to `true` to specify that caller has read and would like to
+	// give consent to the [Terms for Agent Space quality of service].
+	AcceptBizQos bool `protobuf:"varint,1,opt,name=accept_biz_qos,json=acceptBizQos,proto3" json:"accept_biz_qos,omitempty"`
+	// Optional. Indicates if the current request is for Biz edition (= true) or
+	// not
+	// (= false).
+	IsBiz         bool `protobuf:"varint,2,opt,name=is_biz,json=isBiz,proto3" json:"is_biz,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProvisionProjectRequest_SaasParams) Reset() {
+	*x = ProvisionProjectRequest_SaasParams{}
+	mi := &file_google_cloud_discoveryengine_v1_project_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProvisionProjectRequest_SaasParams) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProvisionProjectRequest_SaasParams) ProtoMessage() {}
+
+func (x *ProvisionProjectRequest_SaasParams) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_discoveryengine_v1_project_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProvisionProjectRequest_SaasParams.ProtoReflect.Descriptor instead.
+func (*ProvisionProjectRequest_SaasParams) Descriptor() ([]byte, []int) {
+	return file_google_cloud_discoveryengine_v1_project_service_proto_rawDescGZIP(), []int{0, 0}
+}
+
+func (x *ProvisionProjectRequest_SaasParams) GetAcceptBizQos() bool {
+	if x != nil {
+		return x.AcceptBizQos
+	}
+	return false
+}
+
+func (x *ProvisionProjectRequest_SaasParams) GetIsBiz() bool {
+	if x != nil {
+		return x.IsBiz
+	}
+	return false
+}
+
 var File_google_cloud_discoveryengine_v1_project_service_proto protoreflect.FileDescriptor
 
 const file_google_cloud_discoveryengine_v1_project_service_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/discoveryengine/v1/project_service.proto\x12\x1fgoogle.cloud.discoveryengine.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/discoveryengine/v1/project.proto\x1a#google/longrunning/operations.proto\"\xd2\x01\n" +
+	"5google/cloud/discoveryengine/v1/project_service.proto\x12\x1fgoogle.cloud.discoveryengine.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a,google/cloud/discoveryengine/v1/common.proto\x1a-google/cloud/discoveryengine/v1/project.proto\x1a#google/longrunning/operations.proto\"\x82\x06\n" +
 	"\x17ProvisionProjectRequest\x12C\n" +
 	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&discoveryengine.googleapis.com/ProjectR\x04name\x127\n" +
 	"\x15accept_data_use_terms\x18\x02 \x01(\bB\x04\xe2A\x01\x02R\x12acceptDataUseTerms\x129\n" +
-	"\x16data_use_terms_version\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x13dataUseTermsVersion\"\x1a\n" +
-	"\x18ProvisionProjectMetadata2\xec\x02\n" +
-	"\x0eProjectService\x12\x85\x02\n" +
-	"\x10ProvisionProject\x128.google.cloud.discoveryengine.v1.ProvisionProjectRequest\x1a\x1d.google.longrunning.Operation\"\x97\x01\xcaAc\n" +
-	"'google.cloud.discoveryengine.v1.Project\x128google.cloud.discoveryengine.v1.ProvisionProjectMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=projects/*}:provision\x1aR\xcaA\x1ediscoveryengine.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\x86\x02\n" +
+	"\x16data_use_terms_version\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x13dataUseTermsVersion\x12j\n" +
+	"\vsaas_params\x18\x04 \x01(\v2C.google.cloud.discoveryengine.v1.ProvisionProjectRequest.SaasParamsB\x04\xe2A\x01\x01R\n" +
+	"saasParams\x12y\n" +
+	"\x10provision_intent\x18\x05 \x01(\x0e2H.google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntentB\x04\xe2A\x01\x01R\x0fprovisionIntent\x12O\n" +
+	"\n" +
+	"idp_config\x18\x06 \x01(\v2*.google.cloud.discoveryengine.v1.IdpConfigB\x04\xe2A\x01\x01R\tidpConfig\x122\n" +
+	"\x12pre_provision_mode\x18\b \x01(\bB\x04\xe2A\x01\x01R\x10preProvisionMode\x1aU\n" +
+	"\n" +
+	"SaasParams\x12*\n" +
+	"\x0eaccept_biz_qos\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\facceptBizQos\x12\x1b\n" +
+	"\x06is_biz\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x05isBiz\"k\n" +
+	"\x0fProvisionIntent\x12 \n" +
+	"\x1cPROVISION_INTENT_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15PROVISION_INTENT_SOBI\x10\x01\x12\x1b\n" +
+	"\x17PROVISION_INTENT_LEGACY\x10\x02\"\x1a\n" +
+	"\x18ProvisionProjectMetadata2\x9c\x04\n" +
+	"\x0eProjectService\x12\xb7\x02\n" +
+	"\x10ProvisionProject\x128.google.cloud.discoveryengine.v1.ProvisionProjectRequest\x1a\x1d.google.longrunning.Operation\"\xc9\x01\xcaAc\n" +
+	"'google.cloud.discoveryengine.v1.Project\x128google.cloud.discoveryengine.v1.ProvisionProjectMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02V:\x01*Z0:\x01*\"+/v1/{name=projects/*/locations/*}:provision\"\x1f/v1/{name=projects/*}:provision\x1a\xcf\x01\xcaA\x1ediscoveryengine.googleapis.com\xd2A\xaa\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/discoveryengine.readwrite,https://www.googleapis.com/auth/discoveryengine.serving.readwriteB\x86\x02\n" +
 	"#com.google.cloud.discoveryengine.v1B\x13ProjectServiceProtoP\x01ZMcloud.google.com/go/discoveryengine/apiv1/discoveryenginepb;discoveryenginepb\xa2\x02\x0fDISCOVERYENGINE\xaa\x02\x1fGoogle.Cloud.DiscoveryEngine.V1\xca\x02\x1fGoogle\\Cloud\\DiscoveryEngine\\V1\xea\x02\"Google::Cloud::DiscoveryEngine::V1b\x06proto3"
 
 var (
@@ -177,20 +353,27 @@ func file_google_cloud_discoveryengine_v1_project_service_proto_rawDescGZIP() []
 	return file_google_cloud_discoveryengine_v1_project_service_proto_rawDescData
 }
 
-var file_google_cloud_discoveryengine_v1_project_service_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_google_cloud_discoveryengine_v1_project_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_google_cloud_discoveryengine_v1_project_service_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_google_cloud_discoveryengine_v1_project_service_proto_goTypes = []any{
-	(*ProvisionProjectRequest)(nil),  // 0: google.cloud.discoveryengine.v1.ProvisionProjectRequest
-	(*ProvisionProjectMetadata)(nil), // 1: google.cloud.discoveryengine.v1.ProvisionProjectMetadata
-	(*longrunningpb.Operation)(nil),  // 2: google.longrunning.Operation
+	(ProvisionProjectRequest_ProvisionIntent)(0), // 0: google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent
+	(*ProvisionProjectRequest)(nil),              // 1: google.cloud.discoveryengine.v1.ProvisionProjectRequest
+	(*ProvisionProjectMetadata)(nil),             // 2: google.cloud.discoveryengine.v1.ProvisionProjectMetadata
+	(*ProvisionProjectRequest_SaasParams)(nil),   // 3: google.cloud.discoveryengine.v1.ProvisionProjectRequest.SaasParams
+	(*IdpConfig)(nil),                            // 4: google.cloud.discoveryengine.v1.IdpConfig
+	(*longrunningpb.Operation)(nil),              // 5: google.longrunning.Operation
 }
 var file_google_cloud_discoveryengine_v1_project_service_proto_depIdxs = []int32{
-	0, // 0: google.cloud.discoveryengine.v1.ProjectService.ProvisionProject:input_type -> google.cloud.discoveryengine.v1.ProvisionProjectRequest
-	2, // 1: google.cloud.discoveryengine.v1.ProjectService.ProvisionProject:output_type -> google.longrunning.Operation
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	3, // 0: google.cloud.discoveryengine.v1.ProvisionProjectRequest.saas_params:type_name -> google.cloud.discoveryengine.v1.ProvisionProjectRequest.SaasParams
+	0, // 1: google.cloud.discoveryengine.v1.ProvisionProjectRequest.provision_intent:type_name -> google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent
+	4, // 2: google.cloud.discoveryengine.v1.ProvisionProjectRequest.idp_config:type_name -> google.cloud.discoveryengine.v1.IdpConfig
+	1, // 3: google.cloud.discoveryengine.v1.ProjectService.ProvisionProject:input_type -> google.cloud.discoveryengine.v1.ProvisionProjectRequest
+	5, // 4: google.cloud.discoveryengine.v1.ProjectService.ProvisionProject:output_type -> google.longrunning.Operation
+	4, // [4:5] is the sub-list for method output_type
+	3, // [3:4] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_discoveryengine_v1_project_service_proto_init() }
@@ -198,19 +381,21 @@ func file_google_cloud_discoveryengine_v1_project_service_proto_init() {
 	if File_google_cloud_discoveryengine_v1_project_service_proto != nil {
 		return
 	}
+	file_google_cloud_discoveryengine_v1_common_proto_init()
 	file_google_cloud_discoveryengine_v1_project_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_discoveryengine_v1_project_service_proto_rawDesc), len(file_google_cloud_discoveryengine_v1_project_service_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   2,
+			NumEnums:      1,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_google_cloud_discoveryengine_v1_project_service_proto_goTypes,
 		DependencyIndexes: file_google_cloud_discoveryengine_v1_project_service_proto_depIdxs,
+		EnumInfos:         file_google_cloud_discoveryengine_v1_project_service_proto_enumTypes,
 		MessageInfos:      file_google_cloud_discoveryengine_v1_project_service_proto_msgTypes,
 	}.Build()
 	File_google_cloud_discoveryengine_v1_project_service_proto = out.File

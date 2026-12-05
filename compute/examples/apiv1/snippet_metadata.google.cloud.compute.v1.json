@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/compute/apiv1",
-    "version": "1.74.0"
+    "version": "1.76.0"
   },
   "snippets": [
     {
@@ -33137,6 +33137,52 @@
           "fullName": "google.cloud.compute.v1.RegionSslPoliciesClient",
           "shortName": "RegionSslPoliciesClient"
         },
+        "fullName": "google.cloud.compute.v1.RegionSslPoliciesClient.GetIamPolicy",
+        "method": {
+          "fullName": "google.cloud.compute.v1.RegionSslPolicies.GetIamPolicy",
+          "service": {
+            "fullName": "google.cloud.compute.v1.RegionSslPolicies",
+            "shortName": "RegionSslPolicies"
+          },
+          "shortName": "GetIamPolicy"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "computepb.GetIamPolicyRegionSslPolicyRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*computepb.Policy",
+        "shortName": "GetIamPolicy"
+      },
+      "description": "GetIamPolicy gets the access control policy for a resource. May be empty if no such\npolicy or resource exists.",
+      "file": "RegionSslPoliciesClient/GetIamPolicy/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "compute_v1_generated_RegionSslPolicies_GetIamPolicy_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "compute GetIamPolicy Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.compute.v1.RegionSslPoliciesClient",
+          "shortName": "RegionSslPoliciesClient"
+        },
         "fullName": "google.cloud.compute.v1.RegionSslPoliciesClient.Insert",
         "method": {
           "fullName": "google.cloud.compute.v1.RegionSslPolicies.Insert",
@@ -33314,6 +33360,98 @@
         }
       ],
       "title": "compute Patch Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.compute.v1.RegionSslPoliciesClient",
+          "shortName": "RegionSslPoliciesClient"
+        },
+        "fullName": "google.cloud.compute.v1.RegionSslPoliciesClient.SetIamPolicy",
+        "method": {
+          "fullName": "google.cloud.compute.v1.RegionSslPolicies.SetIamPolicy",
+          "service": {
+            "fullName": "google.cloud.compute.v1.RegionSslPolicies",
+            "shortName": "RegionSslPolicies"
+          },
+          "shortName": "SetIamPolicy"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "computepb.SetIamPolicyRegionSslPolicyRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*computepb.Policy",
+        "shortName": "SetIamPolicy"
+      },
+      "description": "SetIamPolicy sets the access control policy on the specified resource.\nReplaces any existing policy.",
+      "file": "RegionSslPoliciesClient/SetIamPolicy/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "compute_v1_generated_RegionSslPolicies_SetIamPolicy_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "compute SetIamPolicy Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.compute.v1.RegionSslPoliciesClient",
+          "shortName": "RegionSslPoliciesClient"
+        },
+        "fullName": "google.cloud.compute.v1.RegionSslPoliciesClient.TestIamPermissions",
+        "method": {
+          "fullName": "google.cloud.compute.v1.RegionSslPolicies.TestIamPermissions",
+          "service": {
+            "fullName": "google.cloud.compute.v1.RegionSslPolicies",
+            "shortName": "RegionSslPolicies"
+          },
+          "shortName": "TestIamPermissions"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "computepb.TestIamPermissionsRegionSslPolicyRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*computepb.TestPermissionsResponse",
+        "shortName": "TestIamPermissions"
+      },
+      "description": "TestIamPermissions returns permissions that a caller has on the specified resource.",
+      "file": "RegionSslPoliciesClient/TestIamPermissions/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "compute_v1_generated_RegionSslPolicies_TestIamPermissions_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "compute TestIamPermissions Sample"
     },
     {
       "clientMethod": {
@@ -39991,6 +40129,52 @@
           "fullName": "google.cloud.compute.v1.SslPoliciesClient",
           "shortName": "SslPoliciesClient"
         },
+        "fullName": "google.cloud.compute.v1.SslPoliciesClient.GetIamPolicy",
+        "method": {
+          "fullName": "google.cloud.compute.v1.SslPolicies.GetIamPolicy",
+          "service": {
+            "fullName": "google.cloud.compute.v1.SslPolicies",
+            "shortName": "SslPolicies"
+          },
+          "shortName": "GetIamPolicy"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "computepb.GetIamPolicySslPolicyRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*computepb.Policy",
+        "shortName": "GetIamPolicy"
+      },
+      "description": "GetIamPolicy gets the access control policy for a resource. May be empty if no such\npolicy or resource exists.",
+      "file": "SslPoliciesClient/GetIamPolicy/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "compute_v1_generated_SslPolicies_GetIamPolicy_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "compute GetIamPolicy Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.compute.v1.SslPoliciesClient",
+          "shortName": "SslPoliciesClient"
+        },
         "fullName": "google.cloud.compute.v1.SslPoliciesClient.Insert",
         "method": {
           "fullName": "google.cloud.compute.v1.SslPolicies.Insert",
@@ -40168,6 +40352,98 @@
         }
       ],
       "title": "compute Patch Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.compute.v1.SslPoliciesClient",
+          "shortName": "SslPoliciesClient"
+        },
+        "fullName": "google.cloud.compute.v1.SslPoliciesClient.SetIamPolicy",
+        "method": {
+          "fullName": "google.cloud.compute.v1.SslPolicies.SetIamPolicy",
+          "service": {
+            "fullName": "google.cloud.compute.v1.SslPolicies",
+            "shortName": "SslPolicies"
+          },
+          "shortName": "SetIamPolicy"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "computepb.SetIamPolicySslPolicyRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*computepb.Policy",
+        "shortName": "SetIamPolicy"
+      },
+      "description": "SetIamPolicy sets the access control policy on the specified resource.\nReplaces any existing policy.",
+      "file": "SslPoliciesClient/SetIamPolicy/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "compute_v1_generated_SslPolicies_SetIamPolicy_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "compute SetIamPolicy Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.compute.v1.SslPoliciesClient",
+          "shortName": "SslPoliciesClient"
+        },
+        "fullName": "google.cloud.compute.v1.SslPoliciesClient.TestIamPermissions",
+        "method": {
+          "fullName": "google.cloud.compute.v1.SslPolicies.TestIamPermissions",
+          "service": {
+            "fullName": "google.cloud.compute.v1.SslPolicies",
+            "shortName": "SslPolicies"
+          },
+          "shortName": "TestIamPermissions"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "computepb.TestIamPermissionsSslPolicyRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*computepb.TestPermissionsResponse",
+        "shortName": "TestIamPermissions"
+      },
+      "description": "TestIamPermissions returns permissions that a caller has on the specified resource.",
+      "file": "SslPoliciesClient/TestIamPermissions/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "compute_v1_generated_SslPolicies_TestIamPermissions_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "compute TestIamPermissions Sample"
     },
     {
       "clientMethod": {

@@ -384,52 +384,63 @@ type CloudVmCluster struct {
 	// Identifier. The name of the VM Cluster resource with the format:
 	// projects/{project}/locations/{region}/cloudVmClusters/{cloud_vm_cluster}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The name of the Exadata Infrastructure resource on which VM
-	// cluster resource is created, in the following format:
+	// Required. Immutable. The name of the Exadata Infrastructure resource on
+	// which VM cluster resource is created, in the following format:
 	// projects/{project}/locations/{region}/cloudExadataInfrastuctures/{cloud_extradata_infrastructure}
 	ExadataInfrastructure string `protobuf:"bytes,2,opt,name=exadata_infrastructure,json=exadataInfrastructure,proto3" json:"exadata_infrastructure,omitempty"`
-	// Optional. User friendly name for this resource.
+	// Optional. Immutable. User friendly name for this resource.
 	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// Optional. Various properties of the VM Cluster.
+	// Optional. Immutable. Various properties of the VM Cluster.
 	Properties *CloudVmClusterProperties `protobuf:"bytes,6,opt,name=properties,proto3" json:"properties,omitempty"`
 	// Optional. Labels or tags associated with the VM Cluster.
 	Labels map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. The date and time that the VM cluster was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// Optional. Network settings. CIDR to use for cluster IP allocation.
+	// Optional. Immutable. Network settings. CIDR to use for cluster IP
+	// allocation.
 	Cidr string `protobuf:"bytes,9,opt,name=cidr,proto3" json:"cidr,omitempty"`
-	// Optional. CIDR range of the backup subnet.
+	// Optional. Immutable. CIDR range of the backup subnet.
 	BackupSubnetCidr string `protobuf:"bytes,10,opt,name=backup_subnet_cidr,json=backupSubnetCidr,proto3" json:"backup_subnet_cidr,omitempty"`
-	// Optional. The name of the VPC network.
+	// Optional. Immutable. The name of the VPC network.
 	// Format: projects/{project}/global/networks/{network}
 	Network string `protobuf:"bytes,11,opt,name=network,proto3" json:"network,omitempty"`
 	// Output only. The GCP Oracle zone where Oracle CloudVmCluster is hosted.
 	// This will be the same as the gcp_oracle_zone of the
 	// CloudExadataInfrastructure. Example: us-east4-b-r2.
 	GcpOracleZone string `protobuf:"bytes,12,opt,name=gcp_oracle_zone,json=gcpOracleZone,proto3" json:"gcp_oracle_zone,omitempty"`
-	// Optional. The name of the OdbNetwork associated with the VM Cluster.
-	// Format:
+	// Optional. Immutable. The name of the OdbNetwork associated with the VM
+	// Cluster. Format:
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network}
 	// It is optional but if specified, this should match the parent ODBNetwork of
 	// the odb_subnet and backup_odb_subnet.
 	OdbNetwork string `protobuf:"bytes,13,opt,name=odb_network,json=odbNetwork,proto3" json:"odb_network,omitempty"`
-	// Optional. The name of the OdbSubnet associated with the VM Cluster for
-	// IP allocation. Format:
+	// Optional. Immutable. The name of the OdbSubnet associated with the VM
+	// Cluster for IP allocation. Format:
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}
 	OdbSubnet string `protobuf:"bytes,14,opt,name=odb_subnet,json=odbSubnet,proto3" json:"odb_subnet,omitempty"`
-	// Optional. The name of the backup OdbSubnet associated with the VM Cluster.
-	// Format:
+	// Optional. Immutable. The name of the backup OdbSubnet associated with the
+	// VM Cluster. Format:
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}
 	BackupOdbSubnet string `protobuf:"bytes,15,opt,name=backup_odb_subnet,json=backupOdbSubnet,proto3" json:"backup_odb_subnet,omitempty"`
+	// Optional. Immutable. The name of the OdbDnsZone for using custom domain
+	// name for the VM Cluster. Format:
+	// projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}
+	OdbDnsZone string `protobuf:"bytes,18,opt,name=odb_dns_zone,json=odbDnsZone,proto3" json:"odb_dns_zone,omitempty"`
 	// Output only. The identity connector details which will allow OCI to
 	// securely access the resources in the customer project.
 	IdentityConnector *IdentityConnector `protobuf:"bytes,16,opt,name=identity_connector,json=identityConnector,proto3" json:"identity_connector,omitempty"`
-	// Optional. The name of ExascaleDbStorageVault associated with the VM
-	// Cluster. Format:
+	// Optional. Immutable. The name of ExascaleDbStorageVault associated with the
+	// VM Cluster. Format:
 	// projects/{project}/locations/{location}/exascaleDbStorageVaults/{exascale_db_storage_vault}
 	ExascaleDbStorageVault string `protobuf:"bytes,17,opt,name=exascale_db_storage_vault,json=exascaleDbStorageVault,proto3" json:"exascale_db_storage_vault,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Optional. Input only. Immutable. If set to true, disables the automatic
+	// provisioning of the Workload Identity Connector during creation. If set to
+	// false or omitted, the Workload Identity Connector will be automatically
+	// provisioned by default. Note: Provisioning the Workload Identity Connector
+	// is a prerequisite for enabling Google Cloud CMEK.
+	IdentityConnectorDisabled bool `protobuf:"varint,19,opt,name=identity_connector_disabled,json=identityConnectorDisabled,proto3" json:"identity_connector_disabled,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *CloudVmCluster) Reset() {
@@ -553,6 +564,13 @@ func (x *CloudVmCluster) GetBackupOdbSubnet() string {
 	return ""
 }
 
+func (x *CloudVmCluster) GetOdbDnsZone() string {
+	if x != nil {
+		return x.OdbDnsZone
+	}
+	return ""
+}
+
 func (x *CloudVmCluster) GetIdentityConnector() *IdentityConnector {
 	if x != nil {
 		return x.IdentityConnector
@@ -565,6 +583,13 @@ func (x *CloudVmCluster) GetExascaleDbStorageVault() string {
 		return x.ExascaleDbStorageVault
 	}
 	return ""
+}
+
+func (x *CloudVmCluster) GetIdentityConnectorDisabled() bool {
+	if x != nil {
+		return x.IdentityConnectorDisabled
+	}
+	return false
 }
 
 // Various properties and settings associated with Exadata VM cluster.
@@ -1004,36 +1029,39 @@ var File_google_cloud_oracledatabase_v1_vm_cluster_proto protoreflect.FileDescri
 
 const file_google_cloud_oracledatabase_v1_vm_cluster_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/oracledatabase/v1/vm_cluster.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\"\xcb\n" +
-	"\n" +
+	"/google/cloud/oracledatabase/v1/vm_cluster.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/oracledatabase/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\"\xf3\v\n" +
 	"\x0eCloudVmCluster\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12x\n" +
-	"\x16exadata_infrastructure\x18\x02 \x01(\tBA\xe2A\x01\x02\xfaA:\n" +
-	"8oracledatabase.googleapis.com/CloudExadataInfrastructureR\x15exadataInfrastructure\x12'\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12^\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12y\n" +
+	"\x16exadata_infrastructure\x18\x02 \x01(\tBB\xe2A\x02\x02\x05\xfaA:\n" +
+	"8oracledatabase.googleapis.com/CloudExadataInfrastructureR\x15exadataInfrastructure\x12(\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\x05\xe2A\x02\x01\x05R\vdisplayName\x12_\n" +
 	"\n" +
-	"properties\x18\x06 \x01(\v28.google.cloud.oracledatabase.v1.CloudVmClusterPropertiesB\x04\xe2A\x01\x01R\n" +
+	"properties\x18\x06 \x01(\v28.google.cloud.oracledatabase.v1.CloudVmClusterPropertiesB\x05\xe2A\x02\x01\x05R\n" +
 	"properties\x12X\n" +
 	"\x06labels\x18\a \x03(\v2:.google.cloud.oracledatabase.v1.CloudVmCluster.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12A\n" +
 	"\vcreate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
-	"createTime\x12\x18\n" +
-	"\x04cidr\x18\t \x01(\tB\x04\xe2A\x01\x01R\x04cidr\x122\n" +
+	"createTime\x12\x19\n" +
+	"\x04cidr\x18\t \x01(\tB\x05\xe2A\x02\x01\x05R\x04cidr\x123\n" +
 	"\x12backup_subnet_cidr\x18\n" +
-	" \x01(\tB\x04\xe2A\x01\x01R\x10backupSubnetCidr\x12A\n" +
-	"\anetwork\x18\v \x01(\tB'\xe2A\x01\x01\xfaA \n" +
+	" \x01(\tB\x05\xe2A\x02\x01\x05R\x10backupSubnetCidr\x12B\n" +
+	"\anetwork\x18\v \x01(\tB(\xe2A\x02\x01\x05\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12,\n" +
-	"\x0fgcp_oracle_zone\x18\f \x01(\tB\x04\xe2A\x01\x03R\rgcpOracleZone\x12R\n" +
-	"\vodb_network\x18\r \x01(\tB1\xe2A\x01\x01\xfaA*\n" +
+	"\x0fgcp_oracle_zone\x18\f \x01(\tB\x04\xe2A\x01\x03R\rgcpOracleZone\x12S\n" +
+	"\vodb_network\x18\r \x01(\tB2\xe2A\x02\x01\x05\xfaA*\n" +
 	"(oracledatabase.googleapis.com/OdbNetworkR\n" +
-	"odbNetwork\x12O\n" +
+	"odbNetwork\x12P\n" +
 	"\n" +
-	"odb_subnet\x18\x0e \x01(\tB0\xe2A\x01\x01\xfaA)\n" +
-	"'oracledatabase.googleapis.com/OdbSubnetR\todbSubnet\x12\\\n" +
-	"\x11backup_odb_subnet\x18\x0f \x01(\tB0\xe2A\x01\x01\xfaA)\n" +
-	"'oracledatabase.googleapis.com/OdbSubnetR\x0fbackupOdbSubnet\x12f\n" +
-	"\x12identity_connector\x18\x10 \x01(\v21.google.cloud.oracledatabase.v1.IdentityConnectorB\x04\xe2A\x01\x03R\x11identityConnector\x12x\n" +
-	"\x19exascale_db_storage_vault\x18\x11 \x01(\tB=\xe2A\x01\x01\xfaA6\n" +
-	"4oracledatabase.googleapis.com/ExascaleDbStorageVaultR\x16exascaleDbStorageVault\x1a9\n" +
+	"odb_subnet\x18\x0e \x01(\tB1\xe2A\x02\x01\x05\xfaA)\n" +
+	"'oracledatabase.googleapis.com/OdbSubnetR\todbSubnet\x12]\n" +
+	"\x11backup_odb_subnet\x18\x0f \x01(\tB1\xe2A\x02\x01\x05\xfaA)\n" +
+	"'oracledatabase.googleapis.com/OdbSubnetR\x0fbackupOdbSubnet\x12T\n" +
+	"\fodb_dns_zone\x18\x12 \x01(\tB2\xe2A\x02\x01\x05\xfaA*\n" +
+	"(oracledatabase.googleapis.com/OdbDnsZoneR\n" +
+	"odbDnsZone\x12f\n" +
+	"\x12identity_connector\x18\x10 \x01(\v21.google.cloud.oracledatabase.v1.IdentityConnectorB\x04\xe2A\x01\x03R\x11identityConnector\x12y\n" +
+	"\x19exascale_db_storage_vault\x18\x11 \x01(\tB>\xe2A\x02\x01\x05\xfaA6\n" +
+	"4oracledatabase.googleapis.com/ExascaleDbStorageVaultR\x16exascaleDbStorageVault\x12F\n" +
+	"\x1bidentity_connector_disabled\x18\x13 \x01(\bB\x06\xe2A\x03\x01\x04\x05R\x19identityConnectorDisabled\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x9f\x01\xeaA\x9b\x01\n" +

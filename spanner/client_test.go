@@ -42,11 +42,15 @@ import (
 	"github.com/GoogleCloudPlatform/grpc-gcp-go/grpcgcp/multiendpoint"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/googleapis/gax-go/v2"
+	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/google"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/encoding/gzip"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
@@ -70,11 +74,36 @@ func setupMockedTestServerWithConfig(t *testing.T, config ClientConfig) (server 
 	return setupMockedTestServerWithConfigAndClientOptions(t, config, []option.ClientOption{})
 }
 
+func authenticatedMockedServerOptions(t *testing.T, server *MockedSpannerInMemTestServer) []option.ClientOption {
+	t.Helper()
+	// The mock server uses insecure transport credentials, which conflict with
+	// the DirectPath credentials bundle when tests run on GCE.
+	t.Setenv("GOOGLE_CLOUD_DISABLE_DIRECT_PATH", "true")
+	creds := &google.Credentials{
+		ProjectID:   "[PROJECT]",
+		TokenSource: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"}),
+	}
+	return []option.ClientOption{
+		option.WithEndpoint(server.ServerAddress),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+		option.WithCredentials(creds),
+	}
+}
+
+func setupAuthenticatedMockedTestServerWithConfig(t *testing.T, config ClientConfig) (server *MockedSpannerInMemTestServer, client *Client, teardown func()) {
+	t.Helper()
+	return setupMockedTestServerWithConfigAndAuth(t, config, []option.ClientOption{}, nil, true)
+}
+
 func setupMockedTestServerWithConfigAndClientOptions(t *testing.T, config ClientConfig, clientOptions []option.ClientOption) (server *MockedSpannerInMemTestServer, client *Client, teardown func()) {
 	return setupMockedTestServerWithConfigAndGCPMultiendpointPool(t, config, clientOptions, nil)
 }
 
 func setupMockedTestServerWithConfigAndGCPMultiendpointPool(t *testing.T, config ClientConfig, clientOptions []option.ClientOption, poolCfg *grpc_gcp.ChannelPoolConfig) (server *MockedSpannerInMemTestServer, client *Client, teardown func()) {
+	return setupMockedTestServerWithConfigAndAuth(t, config, clientOptions, poolCfg, false)
+}
+
+func setupMockedTestServerWithConfigAndAuth(t *testing.T, config ClientConfig, clientOptions []option.ClientOption, poolCfg *grpc_gcp.ChannelPoolConfig, authenticated bool) (server *MockedSpannerInMemTestServer, client *Client, teardown func()) {
 	grpcHeaderChecker := &itestutil.HeadersEnforcer{
 		OnFailure: t.Fatalf,
 		Checkers: []*itestutil.HeaderChecker{
@@ -124,6 +153,9 @@ func setupMockedTestServerWithConfigAndGCPMultiendpointPool(t *testing.T, config
 	}
 	clientOptions = append(clientOptions, grpcHeaderChecker.CallOptions()...)
 	server, opts, serverTeardown := NewMockedSpannerInMemTestServer(t)
+	if authenticated {
+		opts = authenticatedMockedServerOptions(t, server)
+	}
 	opts = append(opts, clientOptions...)
 	ctx := context.Background()
 	formattedDatabase := fmt.Sprintf("projects/%s/instances/%s/databases/%s", "[PROJECT]", "[INSTANCE]", "[DATABASE]")
@@ -318,9 +350,12 @@ func TestValidDatabaseName(t *testing.T) {
 }
 
 func TestClientConfigValidation(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
-		name   string
-		config ClientConfig
+		name        string
+		config      ClientConfig
+		wantErrPart string
 	}{
 		{
 			name: "invalid config - options set on CLOUD type",
@@ -328,24 +363,207 @@ func TestClientConfigValidation(t *testing.T) {
 				Type:         CLOUD,
 				UsePlainText: true,
 			},
+			wantErrPart: "can only be set when Type is OMNI",
 		},
 		{
 			name: "invalid config - options set on unspecified type",
 			config: ClientConfig{
 				CaCertificateFile: "ca.pem",
 			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "invalid config - username set on CLOUD type",
+			config: ClientConfig{
+				Type:     CLOUD,
+				Username: "admin",
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "invalid config - password set on unspecified type",
+			config: ClientConfig{
+				Password: []byte("secret"),
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+		{
+			name: "invalid config - OMNI plaintext with username and password",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Username:     "admin",
+				Password:     []byte("secret"),
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "invalid config - OMNI plaintext with username only",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Username:     "admin",
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "invalid config - OMNI plaintext with password only",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Password:     []byte("secret"),
+			},
+			wantErrPart: "cannot use plain text with Username and Password authentication",
+		},
+		{
+			name: "invalid config - OMNI TLS with username only",
+			config: ClientConfig{
+				Type:     OMNI,
+				Username: "admin",
+			},
+			wantErrPart: "both Username and Password must be specified for Omni authentication",
+		},
+		{
+			name: "invalid config - OMNI TLS with password only",
+			config: ClientConfig{
+				Type:     OMNI,
+				Password: []byte("secret"),
+			},
+			wantErrPart: "both Username and Password must be specified for Omni authentication",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			_, err := NewClientWithConfig(context.Background(), "projects/p/instances/i/databases/d", tt.config)
 			if err == nil {
 				t.Fatalf("NewClientWithConfig() expected error, got nil")
 			}
-			if ErrCode(err) != codes.InvalidArgument || !strings.Contains(err.Error(), "can only be set when Type is OMNI") {
-				t.Errorf("NewClientWithConfig() unexpected error: %v", err)
+			if w, g := codes.InvalidArgument, ErrCode(err); w != g {
+				t.Errorf("NewClientWithConfig() error code mismatch (err: %v):\n Want: %v\n  Got: %v", err, w, g)
 			}
+			if !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Errorf("NewClientWithConfig() error message mismatch:\n Want: containing %q\n  Got: %v", tt.wantErrPart, err)
+			}
+		})
+	}
+}
+
+func TestClientConfigValidation_MultiEndpoint(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		config      ClientConfig
+		wantErrPart string
+	}{
+		{
+			name: "OMNI type rejected",
+			config: ClientConfig{
+				Type: OMNI,
+			},
+			wantErrPart: "NewMultiEndpointClientWithConfig is not supported for Type OMNI",
+		},
+		{
+			name: "OMNI type with credentials rejected",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Username:     "admin",
+				Password:     []byte("secret"),
+			},
+			wantErrPart: "NewMultiEndpointClientWithConfig is not supported for Type OMNI",
+		},
+		{
+			name: "non-OMNI with Omni credentials rejected",
+			config: ClientConfig{
+				Type:     CLOUD,
+				Username: "admin",
+				Password: []byte("secret"),
+			},
+			wantErrPart: "can only be set when Type is OMNI",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Empty GCPMultiEndpointOptions fails in createGCPMultiEndpoint if reached,
+			// so receiving InvalidArgument matching wantErrPart proves validation runs
+			// before creating or dialing multi-endpoint channels.
+			client, gme, err := NewMultiEndpointClientWithConfig(
+				context.Background(),
+				"projects/p/instances/i/databases/d",
+				tt.config,
+				&grpcgcp.GCPMultiEndpointOptions{},
+			)
+			if err == nil {
+				if client != nil {
+					client.Close()
+				}
+				t.Fatal("NewMultiEndpointClientWithConfig() expected error, got nil")
+			}
+			if w, g := codes.InvalidArgument, ErrCode(err); w != g {
+				t.Errorf("NewMultiEndpointClientWithConfig() error code mismatch (err: %v):\n Want: %v\n  Got: %v", err, w, g)
+			}
+			if !strings.Contains(err.Error(), tt.wantErrPart) {
+				t.Errorf("NewMultiEndpointClientWithConfig() error message mismatch:\n Want: containing %q\n  Got: %v", tt.wantErrPart, err)
+			}
+			if gme != nil {
+				t.Errorf("NewMultiEndpointClientWithConfig() gme mismatch:\n Want: <nil>\n  Got: %v", gme)
+			}
+		})
+	}
+}
+
+func TestClientConfigValidation_ValidOmni(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		config ClientConfig
+	}{
+		{
+			name: "OMNI TLS with username and password",
+			config: ClientConfig{
+				Type:     OMNI,
+				Username: "admin",
+				Password: []byte("secret"),
+			},
+		},
+		{
+			name: "OMNI plaintext with empty password slice and no username",
+			config: ClientConfig{
+				Type:         OMNI,
+				UsePlainText: true,
+				Password:     []byte{},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx, cancel := context.WithCancel(context.Background())
+			t.Cleanup(cancel)
+
+			client, err := NewClientWithConfig(
+				ctx,
+				"projects/p/instances/i/databases/d",
+				tt.config,
+				option.WithEndpoint("passthrough:///omni-unit-test"),
+				option.WithGRPCDialOption(grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
+					return nil, errors.New("unit test: network disabled")
+				})),
+			)
+			if err != nil {
+				t.Fatalf("NewClientWithConfig() unexpected error: %v", err)
+			}
+			client.Close()
 		})
 	}
 }

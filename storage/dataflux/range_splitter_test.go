@@ -15,6 +15,8 @@
 package dataflux
 
 import (
+	"fmt"
+	"sync"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -343,4 +345,39 @@ func TestCharPosition(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestSplitRangeConcurrent(t *testing.T) {
+	t.Parallel()
+
+	rs, err := newRangeSplitter("ab")
+	if err != nil {
+		t.Fatalf("newRangeSplitter: %v", err)
+	}
+
+	var wg sync.WaitGroup
+	for i := 0; i < 16; i++ {
+		i := i
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			start := fmt.Sprintf("a%c0", 'a'+rune(i%26))
+			end := fmt.Sprintf("z%c9", 'a'+rune((i+13)%26))
+			splits, err := rs.splitRange(start, end, 2)
+			if err != nil {
+				t.Errorf("rs.splitRange(%q, %q, 2): %v", start, end, err)
+				return
+			}
+			if len(splits) != 2 {
+				t.Errorf("rs.splitRange(%q, %q, 2) returned %d splits, want 2", start, end, len(splits))
+				return
+			}
+			for _, sp := range splits {
+				if sp <= start || sp >= end {
+					t.Errorf("rs.splitRange(%q, %q, 2) returned split point %q outside (%q, %q)", start, end, sp, start, end)
+				}
+			}
+		}()
+	}
+	wg.Wait()
 }

@@ -27,7 +27,6 @@ import (
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -83,11 +82,18 @@ type ReaderObjectAttrs struct {
 	//
 	// To prevent decompression on reads, use [ObjectHandle.ReadCompressed].
 	Decompressed bool
+
+	// Unfinalized is true if the object was unfinalized when the Reader was
+	// opened. For unfinalized objects, [ReaderObjectAttrs.Size] may be out of
+	// date and [Reader.Remain] returns -1.
+	Unfinalized bool
 }
 
 // NewReader creates a new Reader to read the contents of the
 // object.
 // ErrObjectNotExist will be returned if the object is not found.
+// If no generation is set, retried reads keep using the generation from the
+// first response, and fail with ErrObjectNotExist if it is replaced or deleted.
 //
 // The caller must call Close on the returned Reader when done reading.
 //
@@ -97,7 +103,7 @@ type ReaderObjectAttrs struct {
 // operations, which all use JSON. JSON will become the default in a future
 // release.
 func (o *ObjectHandle) NewReader(ctx context.Context, opts ...ReaderOption) (*Reader, error) {
-	return o.NewRangeReader(ctx, 0, -1, opts...)
+	return o.NewRangeReader(withAPIMethod(ctx, "Object.NewReader"), 0, -1, opts...)
 }
 
 // NewRangeReader reads part of an object, reading at most length bytes
@@ -105,6 +111,9 @@ func (o *ObjectHandle) NewReader(ctx context.Context, opts ...ReaderOption) (*Re
 // until the end. If offset is negative, the object is read abs(offset) bytes
 // from the end, and length must also be negative to indicate all remaining
 // bytes will be read.
+//
+// If no generation is set, retried reads keep using the generation from the
+// first response, and fail with ErrObjectNotExist if it is replaced or deleted.
 //
 // If the object's metadata property "Content-Encoding" is set to "gzip" or satisfies
 // decompressive transcoding per https://cloud.google.com/storage/docs/transcoding
@@ -119,14 +128,18 @@ func (o *ObjectHandle) NewReader(ctx context.Context, opts ...ReaderOption) (*Re
 // release.
 func (o *ObjectHandle) NewRangeReader(ctx context.Context, offset, length int64, opts ...ReaderOption) (r *Reader, err error) {
 	// This span covers the life of the reader. It is closed via the context
-	// in Reader.Close.
+	// in Reader.Close, or here if the reader cannot be created.
 	readMode := "range"
 	if offset == 0 && length < 0 {
 		readMode = "full"
 	}
 	ctx, _ = startSpanWithObject(ctx, o.c, o.bucket, o.object, "Object.Reader",
 		trace.WithAttributes(attribute.String("gcp.storage.read.mode", readMode)))
-	defer func() { endSpan(ctx, err) }()
+	defer func() {
+		if err != nil {
+			endSpan(ctx, err)
+		}
+	}()
 
 	if err := o.validate(); err != nil {
 		return nil, err
@@ -159,8 +172,7 @@ func (o *ObjectHandle) NewRangeReader(ctx context.Context, offset, length int64,
 
 	r, err = o.c.tc.NewRangeReader(ctx, params, storageOpts...)
 
-	// Pass the context so that the span can be closed in Reader.Close, or close the
-	// span now if there is an error.
+	// Pass the context so that the span can be closed in Reader.Close.
 	if err == nil {
 		r.ctx = ctx
 	}
@@ -267,6 +279,13 @@ func WithDisableReaderChecksum() ReaderOption {
 //
 // This uses the gRPC-specific bi-directional read API. The option
 // [WithGRPCBidiReads] must be selected in order to use this API.
+//
+// If no generation is set, all reads use the generation from the first
+// response. If that generation is replaced or deleted, reads fail with
+// ErrObjectNotExist.
+//
+// Preconditions set via [ObjectHandle.If] are sent on every stream the
+// downloader opens, including reconnects and additional connections.
 func (o *ObjectHandle) NewMultiRangeDownloader(ctx context.Context, opts ...MRDOption) (mrd *MultiRangeDownloader, err error) {
 	// This span covers the life of the MRD. It is closed via the context
 	// in MultiRangeDownloader.Close.
@@ -387,12 +406,11 @@ type Reader struct {
 	seen, size int64
 	checkCRC   bool // Did we check the CRC? This is now only used by tests.
 
-	reader      io.ReadCloser
-	ctx         context.Context
-	mu          sync.Mutex
-	err         error // Persistent error encountered during Read or WriteTo.
-	handle      *ReadHandle
-	unfinalized bool
+	reader io.ReadCloser
+	ctx    context.Context
+	mu     sync.Mutex
+	err    error // Persistent error encountered during Read, WriteTo, or Close.
+	handle *ReadHandle
 
 	bucket string
 	object string
@@ -402,24 +420,21 @@ type Reader struct {
 
 // Close closes the Reader. It must be called when done reading.
 func (r *Reader) Close() error {
-	if !r.unfinalized && !r.Attrs.Decompressed {
+	if !r.Attrs.Unfinalized && !r.Attrs.Decompressed {
 		if rem := atomic.LoadInt64(&r.remain); rem < 0 {
 			log.Printf("storage: received %d more bytes than requested from GCS for bucket %q, object %q", -rem, r.bucket, r.object)
 		}
 	}
 	err := r.reader.Close()
 	r.mu.Lock()
-	if r.err != nil {
-		err = r.err
+	if r.err == nil && err != nil {
+		r.err = err
 	}
+	err = r.err
 	r.mu.Unlock()
 
 	if r.metricsState != nil {
-		if r.metricsState.metrics != nil {
-			if total := atomic.SwapInt64(&r.bytesRead, 0); total > 0 {
-				r.metricsState.metrics.responseBodySize.Record(r.ctx, total, metric.WithAttributes(attribute.String("rpc.system.name", r.metricsState.getSystemName()), attribute.String("rpc.method", "ReadObject"), attribute.String("server.address", stripPort(r.metricsState.getTarget()))))
-			}
-		}
+		r.metricsState.recordResponseBodySize(r.ctx, "ReadObject", atomic.LoadInt64(&r.bytesRead), err)
 		if r.metricsState.record != nil {
 			r.metricsState.record(err)
 		}
@@ -447,7 +462,7 @@ func (r *Reader) WriteTo(w io.Writer) (int64, error) {
 // recordRead updates remaining byte counts and metrics after a read operation,
 // and saves any persistent error encountered during Read or WriteTo.
 func (r *Reader) recordRead(n int64, err error) {
-	if !r.unfinalized && !r.Attrs.Decompressed {
+	if !r.Attrs.Unfinalized && !r.Attrs.Decompressed {
 		atomic.AddInt64(&r.remain, -n)
 	}
 	if n > 0 {
@@ -471,9 +486,9 @@ func (r *Reader) Size() int64 {
 }
 
 // Remain returns the number of bytes left to read, or -1 if unknown.
-// Unfinalized objects will return -1.
+// Returns -1 when [ReaderObjectAttrs.Unfinalized] or [ReaderObjectAttrs.Decompressed] is true.
 func (r *Reader) Remain() int64 {
-	if r.unfinalized || r.Attrs.Decompressed {
+	if r.Attrs.Unfinalized || r.Attrs.Decompressed {
 		return -1
 	}
 	rem := atomic.LoadInt64(&r.remain)
@@ -583,27 +598,28 @@ func (mrd *MultiRangeDownloader) Add(output io.Writer, offset, length int64, cal
 //
 // If the downloader is in a permanent error state, this will return an error.
 //
+// Close waits for in-flight callbacks to finish.
+//
 // This must not be called from the callback sent into Add command otherwise
 // it could lead to a deadlock.
 func (mrd *MultiRangeDownloader) Close() error {
 	err := mrd.impl.close(nil)
-	if state := metricsStateFromContext(mrd.impl.getSpanCtx()); state != nil {
-		if state.metrics != nil {
-			if total := mrd.impl.getBytesRead(); total > 0 {
-				state.metrics.responseBodySize.Record(mrd.impl.getSpanCtx(), total, metric.WithAttributes(attribute.String("rpc.system.name", state.getSystemName()), attribute.String("rpc.method", "ReadObject"), attribute.String("server.address", stripPort(state.getTarget()))))
-			}
-		}
+	spanCtx := mrd.impl.getSpanCtx()
+	if state := metricsStateFromContext(spanCtx); state != nil {
+		state.recordResponseBodySize(spanCtx, "ReadObject", mrd.impl.getBytesRead(), err)
 		if state.record != nil {
 			state.record(err)
 		}
 	}
-	endSpan(mrd.impl.getSpanCtx(), err)
+	endSpan(spanCtx, err)
 	return err
 }
 
 // Wait for all the responses to process on the stream.
-// Adding new ranges after this has been called will cause an error.
-// Wait will wait for all callbacks to finish.
+// Wait also waits for in-flight callbacks to finish.
+//
+// Wait must not be called from a callback passed to Add, otherwise it will
+// deadlock.
 func (mrd *MultiRangeDownloader) Wait() {
 	mrd.impl.wait()
 }

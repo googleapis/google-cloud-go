@@ -26,6 +26,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
@@ -614,6 +615,147 @@ nextTest:
 			t.Errorf("test %d: partialResultSetDecoder.done() = %v", i, got)
 		}
 	}
+}
+
+type testSliceReceiver struct {
+	prs []*sppb.PartialResultSet
+}
+
+func (r *testSliceReceiver) Recv() (*sppb.PartialResultSet, error) {
+	if len(r.prs) == 0 {
+		return nil, io.EOF
+	}
+	p := r.prs[0]
+	r.prs = r.prs[1:]
+	return p, nil
+}
+
+func (r *testSliceReceiver) Context() context.Context {
+	return context.Background()
+}
+
+func TestPartialResultSetDecoder_MissingRowType(t *testing.T) {
+	t.Run("metadata without RowType and empty values", func(t *testing.T) {
+		p := &partialResultSetDecoder{}
+		prs := &sppb.PartialResultSet{
+			Metadata: &sppb.ResultSetMetadata{
+				Transaction: &sppb.Transaction{
+					Id:            transactionID{1, 2, 3},
+					ReadTimestamp: timestampProto(trxTs),
+				},
+			},
+		}
+		rows, md, err := p.add(prs)
+		if err != nil {
+			t.Fatalf("p.add() unexpected error: %v", err)
+		}
+		if len(rows) != 0 {
+			t.Fatalf("p.add() returned %d rows, want 0", len(rows))
+		}
+		if md != prs.Metadata {
+			t.Fatalf("p.add() metadata = %v, want %v", md, prs.Metadata)
+		}
+		if !testEqual(p.ts, trxTs) {
+			t.Fatalf("p.ts = %v, want %v", p.ts, trxTs)
+		}
+		if !p.done() {
+			t.Fatalf("p.done() = false, want true")
+		}
+	})
+
+	for _, tc := range []struct {
+		name string
+		prs  *sppb.PartialResultSet
+	}{
+		{
+			name: "metadata with nil RowType and non-empty values",
+			prs: &sppb.PartialResultSet{
+				Metadata: &sppb.ResultSetMetadata{},
+				Values: []*proto3.Value{
+					{Kind: &proto3.Value_StringValue{StringValue: "foo"}},
+				},
+			},
+		},
+		{
+			name: "nil metadata and non-empty values",
+			prs: &sppb.PartialResultSet{
+				Values: []*proto3.Value{
+					{Kind: &proto3.Value_StringValue{StringValue: "foo"}},
+				},
+			},
+		},
+		{
+			name: "metadata with empty RowType.Fields and non-empty values",
+			prs: &sppb.PartialResultSet{
+				Metadata: &sppb.ResultSetMetadata{
+					RowType: &sppb.StructType{},
+				},
+				Values: []*proto3.Value{
+					{Kind: &proto3.Value_StringValue{StringValue: "foo"}},
+				},
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &partialResultSetDecoder{}
+			rows, md, err := p.add(tc.prs)
+			if g, w := ErrCode(err), codes.Internal; g != w {
+				t.Fatalf("p.add() error code = %v, want %v (err = %v)", g, w, err)
+			}
+			if len(rows) != 0 {
+				t.Fatalf("p.add() returned %d rows, want 0", len(rows))
+			}
+			if md != tc.prs.Metadata {
+				t.Fatalf("p.add() metadata = %v, want %v", md, tc.prs.Metadata)
+			}
+			if !p.done() {
+				t.Fatalf("p.done() = false, want true")
+			}
+		})
+	}
+
+	t.Run("RowIterator sticky error and metadata preservation on missing RowType", func(t *testing.T) {
+		wantMeta := &sppb.ResultSetMetadata{
+			Transaction: &sppb.Transaction{
+				Id:            transactionID{1, 2, 3},
+				ReadTimestamp: timestampProto(trxTs),
+			},
+		}
+		recv := &testSliceReceiver{
+			prs: []*sppb.PartialResultSet{
+				{Metadata: wantMeta},
+				{Values: []*proto3.Value{{Kind: &proto3.Value_StringValue{StringValue: "foo"}}}},
+			},
+		}
+		var gotTs time.Time
+		iter := stream(
+			context.Background(),
+			nil,
+			&builtinMetricsTracerFactory{},
+			func(context.Context, []byte, ...gax.CallOption) (streamingReceiver, error) {
+				return recv, nil
+			},
+			func(ts time.Time) { gotTs = ts },
+			func(error) {},
+			&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
+		)
+		defer iter.Stop()
+
+		_, err1 := iter.Next()
+		if g, w := ErrCode(err1), codes.Internal; g != w {
+			t.Fatalf("first Next() error code = %v, want %v (err = %v)", g, w, err1)
+		}
+		if iter.Metadata != wantMeta {
+			t.Fatalf("iter.Metadata = %v, want %v", iter.Metadata, wantMeta)
+		}
+		if !testEqual(gotTs, trxTs) {
+			t.Fatalf("gotTs = %v, want %v", gotTs, trxTs)
+		}
+		_, err2 := iter.Next()
+		if err2 != err1 {
+			t.Fatalf("second Next() error = %v, want sticky %v", err2, err1)
+		}
+	})
 }
 
 const (
@@ -2589,3 +2731,259 @@ type errorReceiver struct {
 func (r *errorReceiver) Recv() (*sppb.PartialResultSet, error) { return nil, r.err }
 
 func (r *errorReceiver) Context() context.Context { return context.Background() }
+
+// drainTestStream is a streamingReceiver for testing background drainStream
+// behavior after receiving a PartialResultSet with Last=true.
+type drainTestStream struct {
+	ctx         context.Context
+	prs         []*sppb.PartialResultSet
+	afterLast   func(ctx context.Context) (*sppb.PartialResultSet, error)
+	drainExited chan struct{}
+	drainErr    error
+	recvCount   atomic.Int32
+}
+
+func (s *drainTestStream) Context() context.Context { return s.ctx }
+
+func (s *drainTestStream) Recv() (*sppb.PartialResultSet, error) {
+	n := int(s.recvCount.Add(1))
+	if n <= len(s.prs) {
+		return s.prs[n-1], nil
+	}
+	if n == len(s.prs)+1 {
+		prs, err := s.afterLast(s.ctx)
+		// Record drainErr strictly before closing drainExited so test reads
+		// observe it via channel-close happens-before synchronization.
+		s.drainErr = err
+		close(s.drainExited)
+		return prs, err
+	}
+	<-s.ctx.Done()
+	return nil, s.ctx.Err()
+}
+
+func newDrainTestIterator(parentCtx context.Context, s *drainTestStream) *RowIterator {
+	return stream(
+		parentCtx,
+		nil,
+		nil,
+		func(ctx context.Context, _ []byte, _ ...gax.CallOption) (streamingReceiver, error) {
+			s.ctx = ctx
+			return s, nil
+		},
+		nil,
+		func(error) {},
+		&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
+	)
+}
+
+func singleRowLastPRS() *sppb.PartialResultSet {
+	return &sppb.PartialResultSet{
+		Metadata:    kvMeta,
+		Values:      []*structpb.Value{structpb.NewStringValue(keyStr(0)), structpb.NewStringValue(valStr(0))},
+		ResumeToken: EncodeResumeToken(1),
+		Last:        true,
+	}
+}
+
+func TestRowIteratorDrainTimeoutCancelsStalledStream(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		parentCtx, parentCancel := context.WithCancel(context.Background())
+		defer parentCancel()
+
+		s := &drainTestStream{
+			prs: []*sppb.PartialResultSet{singleRowLastPRS()},
+			afterLast: func(ctx context.Context) (*sppb.PartialResultSet, error) {
+				<-ctx.Done()
+				return nil, ctx.Err()
+			},
+			drainExited: make(chan struct{}),
+		}
+		iter := newDrainTestIterator(parentCtx, s)
+
+		if _, err := iter.Next(); err != nil {
+			t.Fatalf("first Next() failed: %v", err)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("second Next() = %v, want iterator.Done", err)
+		}
+		iter.Stop()
+
+		// Just before drainStreamTimeout, the drain must still be waiting for trailers.
+		time.Sleep(drainStreamTimeout - time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+		select {
+		case <-s.drainExited:
+			t.Fatal("background drainStream exited before drainStreamTimeout")
+		default:
+		}
+		if err := s.ctx.Err(); err != nil {
+			t.Fatalf("stream context canceled before drainStreamTimeout: %v", err)
+		}
+
+		// Once drainStreamTimeout elapses, the timer cancels the stream context.
+		time.Sleep(time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+		synctest.Wait()
+		select {
+		case <-s.drainExited:
+		default:
+			t.Fatal("background drainStream did not exit after drainStreamTimeout")
+		}
+		if cause := context.Cause(s.ctx); !errors.Is(cause, errStreamStoppedByReader) {
+			t.Errorf("stream context cause = %v, want %v", cause, errStreamStoppedByReader)
+		}
+		if !errors.Is(s.drainErr, context.Canceled) {
+			t.Errorf("drain Recv() error = %v, want %v", s.drainErr, context.Canceled)
+		}
+		if err := parentCtx.Err(); err != nil {
+			t.Errorf("parent context error = %v, want nil", err)
+		}
+	})
+}
+
+func TestRowIteratorDrain(t *testing.T) {
+	t.Parallel()
+
+	twoRowLast := func() *sppb.PartialResultSet {
+		return &sppb.PartialResultSet{
+			Metadata: kvMeta,
+			Values: []*structpb.Value{
+				structpb.NewStringValue(keyStr(0)), structpb.NewStringValue(valStr(0)),
+				structpb.NewStringValue(keyStr(1)), structpb.NewStringValue(valStr(1)),
+			},
+			ResumeToken: EncodeResumeToken(2),
+			Last:        true,
+		}
+	}
+	blockUntilCanceled := func(ctx context.Context) (*sppb.PartialResultSet, error) {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+
+	tests := []struct {
+		name              string
+		prs               func() *sppb.PartialResultSet
+		afterLast         func(ctx context.Context) (*sppb.PartialResultSet, error)
+		stopAfterFirstRow bool
+		advance           func(t *testing.T, s *drainTestStream, parentCancel context.CancelFunc)
+		wantDrainErr      error
+		wantRecvCount     int32
+		wantCause         error
+	}{
+		{
+			name: "receives EOF before timeout",
+			afterLast: func(context.Context) (*sppb.PartialResultSet, error) {
+				return nil, io.EOF
+			},
+			wantDrainErr: io.EOF,
+			wantCause:    errStreamStoppedByReader,
+		},
+		{
+			name:      "unblocks on parent cancel",
+			afterLast: blockUntilCanceled,
+			advance: func(t *testing.T, s *drainTestStream, parentCancel context.CancelFunc) {
+				synctest.Wait()
+				select {
+				case <-s.drainExited:
+					t.Fatal("background drainStream exited before parent cancel")
+				default:
+				}
+				parentCancel()
+				synctest.Wait()
+			},
+			wantDrainErr: context.Canceled,
+		},
+		{
+			name:              "unblocks on early Stop",
+			prs:               twoRowLast,
+			afterLast:         blockUntilCanceled,
+			stopAfterFirstRow: true,
+			wantDrainErr:      context.Canceled,
+			wantCause:         errStreamStoppedByReader,
+		},
+		{
+			name: "stops after extra message",
+			afterLast: func(context.Context) (*sppb.PartialResultSet, error) {
+				return &sppb.PartialResultSet{}, nil
+			},
+			wantRecvCount: 2,
+			wantCause:     errStreamStoppedByReader,
+		},
+		{
+			name: "receives delayed EOF before timeout",
+			afterLast: func(ctx context.Context) (*sppb.PartialResultSet, error) {
+				select {
+				case <-ctx.Done():
+					return nil, ctx.Err()
+				case <-time.After(drainStreamTimeout - time.Millisecond):
+					return nil, io.EOF
+				}
+			},
+			advance: func(_ *testing.T, _ *drainTestStream, _ context.CancelFunc) {
+				time.Sleep(drainStreamTimeout - time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
+				synctest.Wait()
+			},
+			wantDrainErr: io.EOF,
+			wantCause:    errStreamStoppedByReader,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			synctest.Test(t, func(t *testing.T) {
+				parentCtx, parentCancel := context.WithCancel(context.Background())
+				defer parentCancel()
+
+				prs := singleRowLastPRS()
+				if tc.prs != nil {
+					prs = tc.prs()
+				}
+				s := &drainTestStream{
+					prs:         []*sppb.PartialResultSet{prs},
+					afterLast:   tc.afterLast,
+					drainExited: make(chan struct{}),
+				}
+				iter := newDrainTestIterator(parentCtx, s)
+
+				if _, err := iter.Next(); err != nil {
+					t.Fatalf("first Next() failed: %v", err)
+				}
+				if !tc.stopAfterFirstRow {
+					if _, err := iter.Next(); err != iterator.Done {
+						t.Fatalf("second Next() = %v, want iterator.Done", err)
+					}
+				}
+				iter.Stop()
+
+				if tc.advance != nil {
+					tc.advance(t, s, parentCancel)
+				} else {
+					synctest.Wait()
+				}
+
+				select {
+				case <-s.drainExited:
+				default:
+					t.Fatal("background drainStream did not exit")
+				}
+				if !errors.Is(s.drainErr, tc.wantDrainErr) {
+					t.Errorf("drain Recv() error = %v, want %v", s.drainErr, tc.wantDrainErr)
+				}
+				if tc.wantRecvCount > 0 {
+					if got := s.recvCount.Load(); got != tc.wantRecvCount {
+						t.Errorf("Recv() count = %d, want %d", got, tc.wantRecvCount)
+					}
+				}
+				if tc.wantCause != nil {
+					if cause := context.Cause(s.ctx); !errors.Is(cause, tc.wantCause) {
+						t.Errorf("stream context cause = %v, want %v", cause, tc.wantCause)
+					}
+				}
+			})
+		})
+	}
+}

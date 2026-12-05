@@ -28,6 +28,7 @@ import (
 
 	btpb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	metrics "cloud.google.com/go/bigtable/internal/metrics"
+	"cloud.google.com/go/bigtable/internal/session"
 	"cloud.google.com/go/internal/trace"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/apierror"
@@ -49,7 +50,10 @@ const (
 	cookiePrefix = "x-goog-cbt-cookie-"
 )
 
-var errNegativeRowLimit = errors.New("bigtable: row limit cannot be negative")
+var (
+	errNegativeRowLimit      = errors.New("bigtable: row limit cannot be negative")
+	errMaterializedViewWrite = fmt.Errorf("bigtable: materialized view: %w", session.ErrWriteNotSupported)
+)
 
 var crc32cTable = crc32.MakeTable(crc32.Castagnoli)
 
@@ -267,6 +271,7 @@ func (t *Table) readRows(ctx context.Context, arg RowSet, f func(Row) bool, opts
 		} else {
 			cr = newChunkReader()
 		}
+		cr.lastKey = prevRowKey
 
 		// Ignore error since header is only being used to record builtin metrics
 		// Failure to record metrics should not fail the operation
@@ -336,8 +341,12 @@ func (t *Table) readRows(ctx context.Context, arg RowSet, f func(Row) bool, opts
 				}
 			}
 
-			if res.LastScannedRowKey != nil {
-				prevRowKey = string(res.LastScannedRowKey)
+			if len(res.LastScannedRowKey) > 0 {
+				if err := cr.ProcessLastScannedRowKey(res.LastScannedRowKey); err != nil {
+					// No need to prepare for a retry, this is an unretryable error.
+					return err
+				}
+				prevRowKey = cr.lastKey
 			}
 
 			// Handle any incoming RequestStats. This should happen at most once.
@@ -445,6 +454,16 @@ func (r RowList) retainRowsAfter(lastRowKey string) RowSet {
 }
 
 func (r RowList) retainRowsBefore(lastRowKey string) RowSet {
+	// Mirror the sentinel guard in RowRange.retainRowsBefore and
+	// RowRangeList.retainRowsBefore: an empty lastRowKey means no row has
+	// been received yet (e.g. a reversed scan whose first attempt errored
+	// before any chunk arrived). Without this guard the loop below filters
+	// every key out -- no key is lexicographically less than "" -- and the
+	// retry closure's `!arg.valid()` short-circuit then returns success
+	// with zero rows, silently losing the entire result set.
+	if lastRowKey == "" {
+		return r
+	}
 	var retryKeys RowList
 	for _, key := range r {
 		if key < lastRowKey {
@@ -788,16 +807,19 @@ type FullReadStats struct {
 // REQUEST_STATS_FULL. That is the only stats view currently supported.
 func makeFullReadStats(reqStats *btpb.RequestStats) FullReadStats {
 	statsView := reqStats.GetFullReadStatsView()
-	readStats := statsView.ReadIterationStats
-	latencyStats := statsView.RequestLatencyStats
+	readStats := statsView.GetReadIterationStats()
+	latencyStats := statsView.GetRequestLatencyStats()
 	return FullReadStats{
 		ReadIterationStats: ReadIterationStats{
-			CellsReturnedCount: readStats.CellsReturnedCount,
-			CellsSeenCount:     readStats.CellsSeenCount,
-			RowsReturnedCount:  readStats.RowsReturnedCount,
-			RowsSeenCount:      readStats.RowsSeenCount},
+			CellsReturnedCount: readStats.GetCellsReturnedCount(),
+			CellsSeenCount:     readStats.GetCellsSeenCount(),
+			RowsReturnedCount:  readStats.GetRowsReturnedCount(),
+			RowsSeenCount:      readStats.GetRowsSeenCount(),
+		},
 		RequestLatencyStats: RequestLatencyStats{
-			FrontendServerLatency: latencyStats.FrontendServerLatency.AsDuration()}}
+			FrontendServerLatency: latencyStats.GetFrontendServerLatency().AsDuration(),
+		},
+	}
 }
 
 // FullReadStatsFunc describes a callback that receives a FullReadStats for evaluation.
@@ -874,13 +896,17 @@ func (rs reverseScan) set(settings *readSettings) {
 }
 
 // mutationsAreRetryable returns true if all mutations are idempotent
-// and therefore retryable. A mutation is idempotent iff all cell timestamps
-// have an explicit timestamp set and do not rely on the timestamp being set on the server.
+// and therefore safe to retry. A mutation set is idempotent iff:
+//   - every SetCell carries an explicit timestamp (not ServerTime), and
+//   - no AddToCell or MergeToCell operations are present (replaying
+//     aggregate mutations changes the result).
 func mutationsAreRetryable(muts []*btpb.Mutation) bool {
 	serverTime := int64(ServerTime)
 	for _, mut := range muts {
-		setCell := mut.GetSetCell()
-		if setCell != nil && setCell.TimestampMicros == serverTime {
+		if setCell := mut.GetSetCell(); setCell != nil && setCell.TimestampMicros == serverTime {
+			return false
+		}
+		if mut.GetAddToCell() != nil || mut.GetMergeToCell() != nil {
 			return false
 		}
 	}
@@ -908,6 +934,9 @@ func (t *Table) Apply(ctx context.Context, row string, m *Mutation, opts ...Appl
 // tableImpl.Apply (which bypasses the divertible gate) and by the
 // gate in Table.Apply when no divertible shim is wired.
 func (t *Table) applyClassic(ctx context.Context, row string, m *Mutation, opts ...ApplyOption) (err error) {
+	if t.materializedView != "" {
+		return errMaterializedViewWrite
+	}
 	ctx = mergeOutgoingMetadata(ctx, t.md)
 	ctx = trace.StartSpan(ctx, "cloud.google.com/go/bigtable/Apply")
 	defer func() { trace.EndSpan(ctx, err) }()
@@ -968,13 +997,13 @@ func (t *Table) apply(ctx context.Context, row string, m *Mutation, opts ...Appl
 		req.AuthorizedViewName = t.c.fullAuthorizedViewName(t.table, t.authorizedView)
 	}
 	if m.mtrue != nil {
-		if m.mtrue.cond != nil {
+		if m.mtrue.isConditional {
 			return errors.New("bigtable: conditional mutations cannot be nested")
 		}
 		req.TrueMutations = m.mtrue.ops
 	}
 	if m.mfalse != nil {
-		if m.mfalse.cond != nil {
+		if m.mfalse.isConditional {
 			return errors.New("bigtable: conditional mutations cannot be nested")
 		}
 		req.FalseMutations = m.mfalse.ops
@@ -1160,11 +1189,12 @@ func (ts Timestamp) TruncateToMilliseconds() Timestamp {
 func gaxInvokeWithRecorder(ctx context.Context, method string,
 	f func(ctx context.Context, headerMD, trailerMD *metadata.MD, _ gax.CallSettings) error, opts ...gax.CallOption) error {
 	mt := metrics.FromContext(ctx)
-	attemptHeaderMD := metadata.New(nil)
-	attempTrailerMD := metadata.New(nil)
 	mt.SetMethod(method)
 
 	callWrapper := func(ctx context.Context, callSettings gax.CallSettings) error {
+		attemptHeaderMD := metadata.New(nil)
+		attemptTrailerMD := metadata.New(nil)
+
 		// Inject cookie and attempt information from prior attempts.
 		md := metadata.New(nil)
 		for k, v := range mt.Cookies() {
@@ -1178,10 +1208,10 @@ func gaxInvokeWithRecorder(ctx context.Context, method string,
 		// Per-attempt metric setup (RecordAttemptStart, blockingLatencyTracker)
 		// is owned by StatsHandler.TagRPC. f's headerMD / trailerMD are still
 		// needed for routing-cookie extraction below.
-		err := f(newCtx, &attemptHeaderMD, &attempTrailerMD, callSettings)
+		err := f(newCtx, &attemptHeaderMD, &attemptTrailerMD, callSettings)
 
 		mt.ExtractCookiesFromMD(attemptHeaderMD, cookiePrefix)
-		mt.ExtractCookiesFromMD(attempTrailerMD, cookiePrefix)
+		mt.ExtractCookiesFromMD(attemptTrailerMD, cookiePrefix)
 		return err
 	}
 

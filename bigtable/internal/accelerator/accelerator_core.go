@@ -16,20 +16,27 @@
 // translates Bigtable V2 RPCs into proto-native session vRPCs handled by
 // internal/session.
 //
-// Channel is scoped to one (project, instance, appProfile). It owns a
-// session.Client and a session.TableCache, and dispatches each RPC by
-// resolving a per-resource session.TableAPI through the cache. Handles are kept
-// warm for reuse and evicted on idle TTL, so a long-lived daemon reclaims idle
-// resources' session pools instead of accumulating one per resource forever.
-// Close tears down the cache (releasing cached handles' pools) and then the
-// session.Client.
+// Channel is scoped to a GCP project (and optionally a pinned instance and
+// appProfile). It owns one or more session.Client instances (keyed by
+// (instance, appProfile)) and a session.TableCache, and dispatches each RPC by
+// resolving a per-resource session.TableAPI through the cache. Table handles
+// are kept warm for reuse and evicted on idle TTL, so a long-lived daemon
+// reclaims idle resources' session pools instead of accumulating one per
+// resource forever. Close tears down the cache (releasing cached handles'
+// pools) and then all session.Client instances.
 package accelerator
 
 import (
 	"bytes"
 	"context"
+	"errors"
+	"fmt"
 	"io"
+	"net"
+	"net/url"
+	"reflect"
 	"strings"
+	"sync"
 
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"cloud.google.com/go/bigtable/internal"
@@ -39,6 +46,7 @@ import (
 	"cloud.google.com/go/bigtable/internal/session"
 	btransport "cloud.google.com/go/bigtable/internal/transport"
 	"google.golang.org/api/option"
+	"google.golang.org/api/option/internaloption"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	gmetadata "google.golang.org/grpc/metadata"
@@ -88,6 +96,23 @@ var newSessionClient = func(
 	project, instance, appProfile, clientName string,
 	opts ...option.ClientOption,
 ) (session.Client, error) {
+	// Verify credentials universe domain fail-closed before constructing any
+	// metrics exporters, so in-process NewChannel callers on TPC VMs or with
+	// TPC credentials cannot start background GDU monitoring exporters.
+	creds, err := internaloption.AuthCreds(ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	if creds != nil {
+		ud, err := creds.UniverseDomain(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("accelerator: failed to resolve credentials universe domain: %w", err)
+		}
+		if ud != metrics.DefaultUniverseDomain {
+			return nil, fmt.Errorf("accelerator: not supported for non-default universe domain %q", ud)
+		}
+	}
+
 	// Phase 1 keeps built-in client-side metrics on: a nil MetricsProvider is
 	// what metrics.NewFactory treats as the default Cloud Monitoring exporter.
 	var metricsProvider metrics.MetricsProvider
@@ -102,7 +127,10 @@ var newSessionClient = func(
 	// this instance exists only to read .Enabled, so shut it down immediately.
 	// The accelerator has no separate classic data path that would use a second
 	// factory, and leaving it running would double-export session's metrics.
-	factory, err := metrics.NewFactory(ctx, project, instance, appProfile, clientName, metricsProvider, opts...)
+	// The daemon's metrics exporters always use Application Default
+	// Credentials: caller credentials are scoped to Bigtable data only.
+	exporterOpts := metrics.WithoutCredentialOptions(opts...)
+	factory, err := metrics.NewFactory(ctx, project, instance, appProfile, clientName, metricsProvider, exporterOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -121,32 +149,61 @@ var newSessionClient = func(
 		EnableDirectAccess: true,
 	})
 
-	return session.NewClient(ctx, project, instance, appProfile, clientName, metricsProvider, featureFlags, opts...)
+	return session.NewClient(ctx, project, instance, appProfile, clientName, metricsProvider, featureFlags, exporterOpts, opts...)
+}
+
+// clientKey identifies a distinct (instance, appProfile) session.Client within
+// a project-scoped Channel.
+type clientKey struct {
+	instance   string
+	appProfile string
+}
+
+// clientLoadState coordinates single-flight lazy client creation per clientKey.
+type clientLoadState struct {
+	ready chan struct{}
 }
 
 // Channel is an in-process grpc.ClientConnInterface backed by
-// internal/session. It owns a session.Client and opens a per-resource
-// session.TableAPI on it for each RPC. One channel per
-// (project, instance, appProfile).
+// internal/session. It is scoped to a GCP project (and optionally a pinned
+// instance/appProfile). When instance is omitted at construction, Channel
+// lazily creates and caches one session.Client per (instance, appProfile)
+// observed in incoming RPC requests.
 //
-// scopePrefix is "projects/<project>/instances/<instance>/", precomputed once
-// at construction. The dispatch path validates that an incoming V2 resource
-// name targets this daemon's scope against it, then strips it to the leaf ID
-// session.Client expects (see resourcename.go). It is the only retained form of
-// the (project, instance) the channel is scoped to.
+// scopePrefix is "projects/<project>/instances/<instance>/" when instance is
+// pinned, or "projects/<project>/instances/" when project-scoped, precomputed
+// once at construction. The dispatch path validates that an incoming V2
+// resource name targets this daemon's scope against it, then strips it to the
+// instance ID and leaf ID(s) session.Client expects (see resourcename.go).
 //
 // sessionTables caches per-resource session.TableAPI handles keyed by the
-// fully-qualified V2 resource name, so repeated RPCs to the same resource share
-// one warm handle and idle resources' pools are reclaimed by its TTL sweeper.
+// fully-qualified V2 resource name and effective app profile, so repeated RPCs
+// to the same resource share one warm handle and idle resources' pools are
+// reclaimed by its TTL sweeper.
 type Channel struct {
-	sc            session.Client
+	ctx        context.Context
+	project    string
+	instance   string
+	appProfile string
+	clientName string
+	opts       []option.ClientOption
+
 	scopePrefix   string
 	sessionTables *session.TableCache
+
+	mu        sync.RWMutex
+	clients   map[clientKey]session.Client
+	diverters map[clientKey]*btransport.Diverter
+	loading   map[clientKey]*clientLoadState
+	closed    bool
+	closedCh  chan struct{}
 }
 
-// NewChannel constructs an Channel scoped to
-// (project, instance, appProfile). It dials the underlying session.Client,
-// which the Channel owns and closes via Close (below).
+// NewChannel constructs a Channel scoped to project (and optionally instance
+// and appProfile when non-empty). When instance is provided at construction,
+// the underlying session.Client is dialed eagerly; when instance is empty,
+// session.Client instances are dialed lazily per (instance, appProfile) on
+// incoming RPCs and closed via Close (below).
 //
 // clientName is stamped as the client_name attribute on exported client-side
 // metrics. The daemon passes its composed user agent here (see ComposeUserAgent),
@@ -158,12 +215,19 @@ func NewChannel(
 	project, instance, appProfile, clientName string,
 	opts ...option.ClientOption,
 ) (*Channel, error) {
+	if ud := metrics.ResolvedUniverseDomain(opts...); ud != metrics.DefaultUniverseDomain {
+		return nil, fmt.Errorf("accelerator: not supported for non-default universe domain %q", ud)
+	}
+	if ep := resolvedEndpointOverride(opts...); ep != "" && !isAllowedAcceleratorEndpoint(ep) {
+		return nil, fmt.Errorf("accelerator: not supported for non-GDU endpoint %q", ep)
+	}
+
 	// session.NewClient forwards opts straight to gtransport.Dial
 	// without supplying a default endpoint, so without these the dial target
 	// is empty ("received empty target in Build()"). Establish the standard
 	// Bigtable data-plane endpoint, scope, and user agent first, then let the
 	// caller's opts override. Mirrors bigtable.NewClient's use of
-	// btopt.DefaultClientOptions.
+	// btopt.DefaultClientOptions, EnableNewAuthLibrary, and EnableJwtWithScope.
 	defaultOpts, err := btopt.DefaultClientOptions(prodAddr, mtlsProdAddr, DataScope, userAgent)
 	if err != nil {
 		return nil, err
@@ -174,63 +238,287 @@ func NewChannel(
 	// ReadRows responses the client it stands in for accepts.
 	defaultOpts = append(defaultOpts, btopt.MessageSizeOptions()...)
 	opts = append(defaultOpts, opts...)
+	opts = append(opts, internaloption.EnableNewAuthLibrary(), internaloption.EnableJwtWithScope())
 
-	sc, err := newSessionClient(ctx, project, instance, appProfile, clientName, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &Channel{
-		sc:            sc,
+	ch := &Channel{
+		ctx:           ctx,
+		project:       project,
+		instance:      instance,
+		appProfile:    appProfile,
+		clientName:    clientName,
+		opts:          opts,
 		scopePrefix:   scopePrefixFor(project, instance),
 		sessionTables: session.NewTableCache(session.DefaultTableCacheTTL, session.DefaultTableCacheSweepInterval, nil /* time.Now */),
-	}, nil
+		clients:       make(map[clientKey]session.Client),
+		diverters:     make(map[clientKey]*btransport.Diverter),
+		loading:       make(map[clientKey]*clientLoadState),
+		closedCh:      make(chan struct{}),
+	}
+	if instance != "" {
+		sc, err := newSessionClient(ctx, project, instance, appProfile, clientName, opts...)
+		if err != nil {
+			ch.sessionTables.Close()
+			return nil, err
+		}
+		key := clientKey{instance: instance, appProfile: appProfile}
+		d := btransport.NewDiverter()
+		sc.AddSessionDiversionListener(d.ApplySessionClientConfiguration)
+		ch.clients[key] = sc
+		ch.diverters[key] = d
+	}
+	return ch, nil
+}
+
+// getOrCreateSessionClient returns the session.Client for (instanceID, appProfile),
+// dialing and caching a new one if needed using per-key single-flight
+// coordination so warm clients return immediately without waiting on cold dials.
+func (c *Channel) getOrCreateSessionClient(ctx context.Context, instanceID, appProfile string) (session.Client, error) {
+	sc, _, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
+	return sc, err
+}
+
+func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, instanceID, appProfile string) (session.Client, *btransport.Diverter, error) {
+	key := clientKey{instance: instanceID, appProfile: appProfile}
+	c.mu.RLock()
+	if c.closed {
+		c.mu.RUnlock()
+		return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+	}
+	if sc, ok := c.clients[key]; ok {
+		d := c.diverters[key]
+		c.mu.RUnlock()
+		return sc, d, nil
+	}
+	c.mu.RUnlock()
+
+	for {
+		c.mu.Lock()
+		if c.closed {
+			c.mu.Unlock()
+			return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+		}
+		if sc, ok := c.clients[key]; ok {
+			d := c.diverters[key]
+			c.mu.Unlock()
+			return sc, d, nil
+		}
+		if c.loading == nil {
+			c.loading = make(map[clientKey]*clientLoadState)
+		}
+		if ls, ok := c.loading[key]; ok {
+			closedCh := c.closedCh
+			c.mu.Unlock()
+			select {
+			case <-ls.ready:
+				continue
+			case <-ctx.Done():
+				return nil, nil, status.FromContextError(ctx.Err()).Err()
+			case <-closedCh:
+				return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+			}
+		}
+		ls := &clientLoadState{ready: make(chan struct{})}
+		c.loading[key] = ls
+		c.mu.Unlock()
+
+		var (
+			sc  session.Client
+			d   *btransport.Diverter
+			err error
+		)
+		func() {
+			defer func() {
+				c.mu.Lock()
+				delete(c.loading, key)
+				c.mu.Unlock()
+				close(ls.ready)
+			}()
+
+			ctx := c.ctx
+			if ctx == nil {
+				ctx = context.Background()
+			}
+			sc, err = newSessionClient(ctx, c.project, instanceID, appProfile, c.clientName, c.opts...)
+			if err != nil {
+				return
+			}
+			d = btransport.NewDiverter()
+			sc.AddSessionDiversionListener(d.ApplySessionClientConfiguration)
+
+			c.mu.Lock()
+			if c.closed {
+				c.mu.Unlock()
+				_ = sc.Close()
+				sc = nil
+				d = nil
+				err = status.Error(codes.Unavailable, "accelerator: channel is closed")
+				return
+			}
+			if c.clients == nil && c.diverters == nil {
+				c.clients = make(map[clientKey]session.Client)
+				c.diverters = make(map[clientKey]*btransport.Diverter)
+			} else if (c.clients == nil) != (c.diverters == nil) {
+				c.mu.Unlock()
+				_ = sc.Close()
+				sc = nil
+				d = nil
+				err = status.Error(codes.Internal, "accelerator: inconsistent clients and diverters map state")
+				return
+			}
+			c.clients[key] = sc
+			c.diverters[key] = d
+			c.mu.Unlock()
+		}()
+		return sc, d, err
+	}
+}
+
+// useSessionForMethod reports whether the next RPC for (instanceID, reqAppProfile, methodScope)
+// should be routed to the session data path according to its server-driven
+// per-scope SessionLoad ratio. Returns (true, nil) when c is nil or instanceID
+// is empty (letting downstream resource validation surface any malformed name
+// error). Context cancellation/deadline and closed-channel errors are returned
+// directly so FallbackChannel does not fall through to a cold classic dial.
+// Other diverter/dial errors record a debug tag and return (false, nil) so
+// FallbackChannel routes the traffic to classic.
+func (c *Channel) useSessionForMethod(ctx context.Context, instanceID, reqAppProfile, methodScope string) (bool, error) {
+	if c == nil || instanceID == "" {
+		return true, nil
+	}
+	appProfile, err := c.resolveAppProfile(reqAppProfile)
+	if err != nil {
+		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
+		return false, nil
+	}
+	_, d, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
+	if err != nil {
+		if ctx.Err() != nil || c.isClosed() {
+			return false, err
+		}
+		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
+		return false, nil
+	}
+	if d == nil {
+		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
+		return false, nil
+	}
+	return d.UseSessionForMethod(methodScope), nil
+}
+
+func (c *Channel) isClosed() bool {
+	c.mu.RLock()
+	closed := c.closed
+	c.mu.RUnlock()
+	return closed
+}
+
+// resolveAppProfile returns the effective app profile for an RPC, checking
+// against the channel's pinned app profile if one was configured at startup.
+func (c *Channel) resolveAppProfile(reqAppProfile string) (string, error) {
+	if c.appProfile != "" {
+		if reqAppProfile != "" && reqAppProfile != c.appProfile {
+			return "", status.Errorf(codes.InvalidArgument,
+				"accelerator: request app_profile_id %q does not match this daemon's app profile (%s)",
+				reqAppProfile, c.appProfile)
+		}
+		return c.appProfile, nil
+	}
+	return reqAppProfile, nil
+}
+
+// validateResource validates the resource name, project/instance scope, leaf
+// format, and app profile, returning the resolved (instanceID, appProfile).
+// Called by FallbackChannel before useSessionForMethod so invalid or
+// out-of-scope requests fail fast without dialing a session.Client pool.
+func (c *Channel) validateResource(res adapters.Resource) (string, string, error) {
+	appProfile, err := c.resolveAppProfile(res.AppProfile)
+	if err != nil {
+		return "", "", err
+	}
+	var instanceID string
+	switch res.Kind {
+	case adapters.ResourceTable:
+		instanceID, _, err = c.parseTableName(res.Name)
+	case adapters.ResourceAuthorizedView:
+		instanceID, _, _, err = c.parseAuthorizedViewName(res.Name)
+	case adapters.ResourceMaterializedView:
+		instanceID, _, err = c.parseMaterializedViewName(res.Name)
+	default:
+		return "", "", status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
+	}
+	if err != nil {
+		return "", "", err
+	}
+	return instanceID, appProfile, nil
 }
 
 // openHandle resolves an extracted resource to a per-resource, cached
 // session.TableAPI based on its kind. The adapter already determined the kind
 // from the populated V2 name field; here the full name is validated against
-// this daemon's scope and reduced to the leaf ID(s) session.Client expects,
-// which re-prefixes them with its own project/instance. A name targeting a
-// different project/instance is rejected rather than silently served from this
-// daemon's scope.
+// this daemon's scope and reduced to the instance ID and leaf ID(s)
+// session.Client expects, which re-prefixes them with its own project/instance.
+// A name targeting a different project (or a different instance when pinned) is
+// rejected rather than silently served from this daemon's scope.
 //
 // Validation runs before the cache lookup, so an out-of-scope name is rejected
 // without ever creating or caching a handle. In-scope names resolve through the
-// TableCache keyed by the full V2 name, so repeated RPCs to the same resource
-// share one warm handle; the cache's sweeper evicts idle handles (releasing
-// their pools) on TTL.
-func (c *Channel) openHandle(res adapters.Resource) (session.TableAPI, error) {
-	var open func() session.TableAPI
+// TableCache keyed by the full V2 name and effective app profile, so repeated
+// RPCs to the same resource share one warm handle; the cache's sweeper evicts
+// idle handles (releasing their pools) on TTL.
+func (c *Channel) openHandle(ctx context.Context, res adapters.Resource) (session.TableAPI, error) {
+	appProfile, err := c.resolveAppProfile(res.AppProfile)
+	if err != nil {
+		return nil, err
+	}
+
+	var (
+		instanceID string
+		openWith   func(session.Client) session.TableAPI
+	)
 	switch res.Kind {
 	case adapters.ResourceTable:
-		tableID, err := c.parseTableName(res.Name)
+		var tableID string
+		instanceID, tableID, err = c.parseTableName(res.Name)
 		if err != nil {
 			return nil, err
 		}
-		open = func() session.TableAPI { return c.sc.OpenTable(tableID) }
+		openWith = func(sc session.Client) session.TableAPI { return sc.OpenTable(tableID) }
 	case adapters.ResourceAuthorizedView:
-		tableID, viewID, err := c.parseAuthorizedViewName(res.Name)
+		var tableID, viewID string
+		instanceID, tableID, viewID, err = c.parseAuthorizedViewName(res.Name)
 		if err != nil {
 			return nil, err
 		}
-		open = func() session.TableAPI { return c.sc.OpenAuthorizedView(tableID, viewID) }
+		openWith = func(sc session.Client) session.TableAPI { return sc.OpenAuthorizedView(tableID, viewID) }
 	case adapters.ResourceMaterializedView:
-		viewID, err := c.parseMaterializedViewName(res.Name)
+		var viewID string
+		instanceID, viewID, err = c.parseMaterializedViewName(res.Name)
 		if err != nil {
 			return nil, err
 		}
-		open = func() session.TableAPI { return c.sc.OpenMaterializedView(viewID) }
+		openWith = func(sc session.Client) session.TableAPI { return sc.OpenMaterializedView(viewID) }
 	default:
 		// Kind is set by the adapter from the populated V2 name field, so an
 		// unrecognized kind is an internal invariant violation, not bad input.
 		return nil, status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
 	}
 
-	// Key on the full V2 name (the identity Cloud Bigtable uses on the wire),
-	// so table / authorized-view / materialized-view keys never collide. A nil
-	// handle means the cache has been Closed (Channel.Close), so the channel is
-	// no longer usable.
-	tbl := c.sessionTables.GetOrOpen(res.Name, open)
+	sc, err := c.getOrCreateSessionClient(ctx, instanceID, appProfile)
+	if err != nil {
+		return nil, err
+	}
+
+	// Key on the full V2 name plus effective app profile, so table /
+	// authorized-view / materialized-view keys and distinct app profiles never
+	// collide. A nil handle means the cache has been Closed (Channel.Close), so
+	// the channel is no longer usable.
+	cacheKey := res.Name
+	if appProfile != "" {
+		cacheKey = res.Name + "\x00" + appProfile
+	}
+	tbl := c.sessionTables.GetOrOpen(cacheKey, func() session.TableAPI {
+		return openWith(sc)
+	})
 	if tbl == nil {
 		return nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
 	}
@@ -273,7 +561,7 @@ func (c *Channel) mutateRowImpl(ctx context.Context, args, reply interface{}) er
 	// Resolve a cached handle for the resource, routed to a table or authorized
 	// view by the resource kind; repeated calls to the same resource reuse one
 	// warm handle from the TableCache.
-	tbl, err := c.openHandle(resource)
+	tbl, err := c.openHandle(ctx, resource)
 	if err != nil {
 		return err
 	}
@@ -313,14 +601,41 @@ func (c *Channel) NewStream(ctx context.Context, _ *grpc.StreamDesc, method stri
 
 // Close releases resources held by the channel. It closes the per-resource
 // TableCache first — stopping its sweeper and Close()ing every cached handle so
-// each releases its session pools — then tears down the session.Client that
-// owns those pools.
+// each releases its session pools — then tears down all session.Client
+// instances that own those pools.
 func (c *Channel) Close() error {
-	if c.sc == nil {
+	if c == nil {
 		return nil
 	}
-	c.sessionTables.Close()
-	return c.sc.Close()
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return nil
+	}
+	c.closed = true
+	if c.closedCh != nil {
+		close(c.closedCh)
+	}
+	clients := make([]session.Client, 0, len(c.clients))
+	for _, sc := range c.clients {
+		if sc != nil {
+			clients = append(clients, sc)
+		}
+	}
+	c.clients = nil
+	c.diverters = nil
+	c.mu.Unlock()
+
+	if c.sessionTables != nil {
+		c.sessionTables.Close()
+	}
+	var errs []error
+	for _, sc := range clients {
+		if err := sc.Close(); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // readRowsClientStream implements grpc.ClientStream for the V2 ReadRows RPC,
@@ -407,7 +722,7 @@ func (s *readRowsClientStream) RecvMsg(m any) error {
 
 	// Routed to a table, authorized view, or materialized view by the
 	// resource kind the adapter extracted.
-	tbl, err := s.c.openHandle(resource)
+	tbl, err := s.c.openHandle(s.ctx, resource)
 	if err != nil {
 		return s.terminate(err)
 	}
@@ -483,8 +798,8 @@ func validateSingleRowReadRequest(req *v2pb.ReadRowsRequest) error {
 }
 
 // validateSingleRowRange accepts only a closed-closed range whose start and
-// end bounds are byte-equal — the only range shape that pins to exactly one
-// row.
+// end bounds are non-empty and byte-equal — the only range shape that pins to
+// exactly one row (empty bounds denote an unbounded Bigtable scan).
 func validateSingleRowRange(r *v2pb.RowRange) error {
 	if r == nil {
 		return status.Error(codes.Unimplemented, "accelerator: nil RowRange")
@@ -497,8 +812,106 @@ func validateSingleRowRange(r *v2pb.RowRange) error {
 	if !ok {
 		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange must use end_key_closed")
 	}
+	if len(start.StartKeyClosed) == 0 {
+		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange bounds must be non-empty")
+	}
 	if !bytes.Equal(start.StartKeyClosed, end.EndKeyClosed) {
 		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange must have equal start and end bounds")
 	}
 	return nil
+}
+
+var endpointOptionType = reflect.TypeOf(option.WithEndpoint(""))
+
+// resolvedEndpointOverride returns the last option.WithEndpoint value in opts,
+// matching google.golang.org/api precedence (where a trailing empty value
+// clears any prior override).
+func resolvedEndpointOverride(opts ...option.ClientOption) string {
+	var ep string
+	for _, opt := range opts {
+		if opt != nil && reflect.TypeOf(opt) == endpointOptionType {
+			ep = reflect.ValueOf(opt).String()
+		}
+	}
+	return ep
+}
+
+// isAllowedAcceleratorEndpoint reports whether ep targets a Google Default
+// Universe (*.googleapis.com) or local loopback endpoint. Accelerator does not
+// support TPC; rejecting non-GDU endpoint overrides prevents --data-endpoint /
+// option.WithEndpoint from bypassing universe-domain checks when
+// WithUniverseDomain and GOOGLE_CLOUD_UNIVERSE_DOMAIN are unset.
+func isAllowedAcceleratorEndpoint(ep string) bool {
+	if ep == "" {
+		return true
+	}
+	if strings.TrimSpace(ep) != ep {
+		return false
+	}
+
+	lowerEp := strings.ToLower(ep)
+	var host string
+	switch {
+	case strings.HasPrefix(lowerEp, "https://") || strings.HasPrefix(lowerEp, "http://"):
+		u, err := url.Parse(ep)
+		if err != nil || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
+			return false
+		}
+		host = u.Hostname()
+	case strings.HasPrefix(lowerEp, "dns:///"):
+		var ok bool
+		host, ok = extractEndpointHost(ep[len("dns:///"):])
+		if !ok {
+			return false
+		}
+	case strings.HasPrefix(lowerEp, "passthrough:///"):
+		var ok bool
+		host, ok = extractEndpointHost(ep[len("passthrough:///"):])
+		if !ok {
+			return false
+		}
+	case strings.Contains(ep, "://"):
+		return false
+	default:
+		var ok bool
+		host, ok = extractEndpointHost(ep)
+		if !ok {
+			return false
+		}
+	}
+
+	h := strings.TrimSuffix(strings.ToLower(host), ".")
+	if h == "" || strings.HasPrefix(h, ".") || strings.Contains(h, "..") || strings.ContainsAny(h, "\\ \t") {
+		return false
+	}
+	if h == "localhost" {
+		return true
+	}
+	if ip := net.ParseIP(h); ip != nil {
+		return ip.IsLoopback()
+	}
+	return h == metrics.DefaultUniverseDomain || strings.HasSuffix(h, "."+metrics.DefaultUniverseDomain)
+}
+
+func extractEndpointHost(addr string) (string, bool) {
+	if addr == "" || strings.ContainsAny(addr, "/?#@") {
+		return "", false
+	}
+	if h, port, err := net.SplitHostPort(addr); err == nil {
+		if h == "" || port == "" {
+			return "", false
+		}
+		return h, true
+	}
+	if strings.HasPrefix(addr, "[") && strings.HasSuffix(addr, "]") {
+		h := addr[1 : len(addr)-1]
+		if net.ParseIP(h) == nil {
+			return "", false
+		}
+		return h, true
+	}
+	if strings.ContainsAny(addr, ":[]") {
+		return "", false
+	}
+	return addr, true
 }

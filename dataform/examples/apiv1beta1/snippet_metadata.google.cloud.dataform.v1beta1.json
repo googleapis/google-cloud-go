@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/dataform/apiv1beta1",
-    "version": "1.8.0"
+    "version": "1.10.0"
   },
   "snippets": [
     {
@@ -337,6 +337,52 @@
           "fullName": "google.cloud.dataform.v1beta1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.dataform.v1beta1.Client.CreateCompilationResultLongRunning",
+        "method": {
+          "fullName": "google.cloud.dataform.v1beta1.Dataform.CreateCompilationResultLongRunning",
+          "service": {
+            "fullName": "google.cloud.dataform.v1beta1.Dataform",
+            "shortName": "Dataform"
+          },
+          "shortName": "CreateCompilationResultLongRunning"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataformpb.CreateCompilationResultRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateCompilationResultLongRunningOperation",
+        "shortName": "CreateCompilationResultLongRunning"
+      },
+      "description": "CreateCompilationResultLongRunning creates a new CompilationResult in a given project and location\nasynchronously.",
+      "file": "Client/CreateCompilationResultLongRunning/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataform_v1beta1_generated_Dataform_CreateCompilationResultLongRunning_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataform CreateCompilationResultLongRunning Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataform.v1beta1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.dataform.v1beta1.Client.CreateFolder",
         "method": {
           "fullName": "google.cloud.dataform.v1beta1.Dataform.CreateFolder",
@@ -652,6 +698,52 @@
         }
       ],
       "title": "dataform CreateWorkspace Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataform.v1beta1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.dataform.v1beta1.Client.CreateWorkspaceLongRunning",
+        "method": {
+          "fullName": "google.cloud.dataform.v1beta1.Dataform.CreateWorkspaceLongRunning",
+          "service": {
+            "fullName": "google.cloud.dataform.v1beta1.Dataform",
+            "shortName": "Dataform"
+          },
+          "shortName": "CreateWorkspaceLongRunning"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataformpb.CreateWorkspaceRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateWorkspaceLongRunningOperation",
+        "shortName": "CreateWorkspaceLongRunning"
+      },
+      "description": "CreateWorkspaceLongRunning creates a new Workspace in a given Repository asynchronously.",
+      "file": "Client/CreateWorkspaceLongRunning/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataform_v1beta1_generated_Dataform_CreateWorkspaceLongRunning_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataform CreateWorkspaceLongRunning Sample"
     },
     {
       "clientMethod": {
@@ -1518,6 +1610,52 @@
         }
       ],
       "title": "dataform FetchWorkspaceBranches Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataform.v1beta1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.dataform.v1beta1.Client.FetchWorkspaceHistory",
+        "method": {
+          "fullName": "google.cloud.dataform.v1beta1.Dataform.FetchWorkspaceHistory",
+          "service": {
+            "fullName": "google.cloud.dataform.v1beta1.Dataform",
+            "shortName": "Dataform"
+          },
+          "shortName": "FetchWorkspaceHistory"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataformpb.FetchWorkspaceHistoryRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CommitLogEntryIterator",
+        "shortName": "FetchWorkspaceHistory"
+      },
+      "description": "FetchWorkspaceHistory fetches a Workspace's history of commits.",
+      "file": "Client/FetchWorkspaceHistory/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataform_v1beta1_generated_Dataform_FetchWorkspaceHistory_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataform FetchWorkspaceHistory Sample"
     },
     {
       "clientMethod": {

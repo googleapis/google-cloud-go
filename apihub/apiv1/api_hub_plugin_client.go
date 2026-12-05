@@ -47,26 +47,27 @@ var newApiHubPluginClientHook clientHook
 
 // ApiHubPluginCallOptions contains the retry settings for each method of ApiHubPluginClient.
 type ApiHubPluginCallOptions struct {
-	GetPlugin                   []gax.CallOption
-	EnablePlugin                []gax.CallOption
-	DisablePlugin               []gax.CallOption
-	CreatePlugin                []gax.CallOption
-	ListPlugins                 []gax.CallOption
-	DeletePlugin                []gax.CallOption
-	CreatePluginInstance        []gax.CallOption
-	ExecutePluginInstanceAction []gax.CallOption
-	GetPluginInstance           []gax.CallOption
-	ListPluginInstances         []gax.CallOption
-	EnablePluginInstanceAction  []gax.CallOption
-	DisablePluginInstanceAction []gax.CallOption
-	UpdatePluginInstance        []gax.CallOption
-	DeletePluginInstance        []gax.CallOption
-	GetLocation                 []gax.CallOption
-	ListLocations               []gax.CallOption
-	CancelOperation             []gax.CallOption
-	DeleteOperation             []gax.CallOption
-	GetOperation                []gax.CallOption
-	ListOperations              []gax.CallOption
+	GetPlugin                      []gax.CallOption
+	EnablePlugin                   []gax.CallOption
+	DisablePlugin                  []gax.CallOption
+	CreatePlugin                   []gax.CallOption
+	ListPlugins                    []gax.CallOption
+	DeletePlugin                   []gax.CallOption
+	CreatePluginInstance           []gax.CallOption
+	ExecutePluginInstanceAction    []gax.CallOption
+	GetPluginInstance              []gax.CallOption
+	ListPluginInstances            []gax.CallOption
+	EnablePluginInstanceAction     []gax.CallOption
+	DisablePluginInstanceAction    []gax.CallOption
+	UpdatePluginInstance           []gax.CallOption
+	DeletePluginInstance           []gax.CallOption
+	ManagePluginInstanceSourceData []gax.CallOption
+	GetLocation                    []gax.CallOption
+	ListLocations                  []gax.CallOption
+	CancelOperation                []gax.CallOption
+	DeleteOperation                []gax.CallOption
+	GetOperation                   []gax.CallOption
+	ListOperations                 []gax.CallOption
 }
 
 func defaultApiHubPluginRESTCallOptions() *ApiHubPluginCallOptions {
@@ -99,12 +100,15 @@ func defaultApiHubPluginRESTCallOptions() *ApiHubPluginCallOptions {
 		DisablePluginInstanceAction: []gax.CallOption{},
 		UpdatePluginInstance:        []gax.CallOption{},
 		DeletePluginInstance:        []gax.CallOption{},
-		GetLocation:                 []gax.CallOption{},
-		ListLocations:               []gax.CallOption{},
-		CancelOperation:             []gax.CallOption{},
-		DeleteOperation:             []gax.CallOption{},
-		GetOperation:                []gax.CallOption{},
-		ListOperations:              []gax.CallOption{},
+		ManagePluginInstanceSourceData: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		GetLocation:     []gax.CallOption{},
+		ListLocations:   []gax.CallOption{},
+		CancelOperation: []gax.CallOption{},
+		DeleteOperation: []gax.CallOption{},
+		GetOperation:    []gax.CallOption{},
+		ListOperations:  []gax.CallOption{},
 	}
 }
 
@@ -133,6 +137,7 @@ type internalApiHubPluginClient interface {
 	UpdatePluginInstance(context.Context, *apihubpb.UpdatePluginInstanceRequest, ...gax.CallOption) (*apihubpb.PluginInstance, error)
 	DeletePluginInstance(context.Context, *apihubpb.DeletePluginInstanceRequest, ...gax.CallOption) (*DeletePluginInstanceOperation, error)
 	DeletePluginInstanceOperation(name string) *DeletePluginInstanceOperation
+	ManagePluginInstanceSourceData(context.Context, *apihubpb.ManagePluginInstanceSourceDataRequest, ...gax.CallOption) (*apihubpb.ManagePluginInstanceSourceDataResponse, error)
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
 	CancelOperation(context.Context, *longrunningpb.CancelOperationRequest, ...gax.CallOption) error
@@ -310,12 +315,32 @@ func (c *ApiHubPluginClient) DeletePluginInstanceOperation(name string) *DeleteP
 	return c.internalClient.DeletePluginInstanceOperation(name)
 }
 
+// ManagePluginInstanceSourceData manages data for a given plugin instance.
+func (c *ApiHubPluginClient) ManagePluginInstanceSourceData(ctx context.Context, req *apihubpb.ManagePluginInstanceSourceDataRequest, opts ...gax.CallOption) (*apihubpb.ManagePluginInstanceSourceDataResponse, error) {
+	return c.internalClient.ManagePluginInstanceSourceData(ctx, req, opts...)
+}
+
 // GetLocation gets information about a location.
 func (c *ApiHubPluginClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	return c.internalClient.GetLocation(ctx, req, opts...)
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *ApiHubPluginClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	return c.internalClient.ListLocations(ctx, req, opts...)
 }
@@ -417,6 +442,7 @@ func NewApiHubPluginRESTClient(ctx context.Context, opts ...option.ClientOption)
 		callOpts.DisablePluginInstanceAction = append(callOpts.DisablePluginInstanceAction, gax.WithClientMetrics(metrics))
 		callOpts.UpdatePluginInstance = append(callOpts.UpdatePluginInstance, gax.WithClientMetrics(metrics))
 		callOpts.DeletePluginInstance = append(callOpts.DeletePluginInstance, gax.WithClientMetrics(metrics))
+		callOpts.ManagePluginInstanceSourceData = append(callOpts.ManagePluginInstanceSourceData, gax.WithClientMetrics(metrics))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
@@ -449,6 +475,7 @@ func NewApiHubPluginRESTClient(ctx context.Context, opts ...option.ClientOption)
 		callOpts.DisablePluginInstanceAction = append(callOpts.DisablePluginInstanceAction, gax.WithClientTracing(tracing))
 		callOpts.UpdatePluginInstance = append(callOpts.UpdatePluginInstance, gax.WithClientTracing(tracing))
 		callOpts.DeletePluginInstance = append(callOpts.DeletePluginInstance, gax.WithClientTracing(tracing))
+		callOpts.ManagePluginInstanceSourceData = append(callOpts.ManagePluginInstanceSourceData, gax.WithClientTracing(tracing))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
@@ -482,6 +509,7 @@ func NewApiHubPluginRESTClient(ctx context.Context, opts ...option.ClientOption)
 		callOpts.DisablePluginInstanceAction = append(callOpts.DisablePluginInstanceAction, gax.WithClientLogging(logging))
 		callOpts.UpdatePluginInstance = append(callOpts.UpdatePluginInstance, gax.WithClientLogging(logging))
 		callOpts.DeletePluginInstance = append(callOpts.DeletePluginInstance, gax.WithClientLogging(logging))
+		callOpts.ManagePluginInstanceSourceData = append(callOpts.ManagePluginInstanceSourceData, gax.WithClientLogging(logging))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
@@ -1550,6 +1578,71 @@ func (c *apiHubPluginRESTClient) DeletePluginInstance(ctx context.Context, req *
 	}, nil
 }
 
+// ManagePluginInstanceSourceData manages data for a given plugin instance.
+func (c *apiHubPluginRESTClient) ManagePluginInstanceSourceData(ctx context.Context, req *apihubpb.ManagePluginInstanceSourceDataRequest, opts ...gax.CallOption) (*apihubpb.ManagePluginInstanceSourceDataResponse, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:manageSourceData", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/ManagePluginInstanceSourceData")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/plugins/*/instances/*}:manageSourceData")
+	}
+	opts = append((*c.CallOptions).ManagePluginInstanceSourceData[0:len((*c.CallOptions).ManagePluginInstanceSourceData):len((*c.CallOptions).ManagePluginInstanceSourceData)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &apihubpb.ManagePluginInstanceSourceDataResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ManagePluginInstanceSourceData")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
 // GetLocation gets information about a location.
 func (c *apiHubPluginRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -1610,6 +1703,21 @@ func (c *apiHubPluginRESTClient) GetLocation(ctx context.Context, req *locationp
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *apiHubPluginRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)

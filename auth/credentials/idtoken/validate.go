@@ -23,6 +23,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math/big"
@@ -47,6 +48,9 @@ var (
 	defaultValidator = &Validator{client: newCachingClient(internal.DefaultClient(), internallog.New(nil))}
 	// now aliases time.Now for testing.
 	now = time.Now
+
+	errNullJWTHeader  = errors.New("idtoken: JWT header must be a JSON object")
+	errNullJWTPayload = errors.New("idtoken: JWT payload must be a JSON object")
 )
 
 // certResponse represents a list jwks. It is the format returned from known
@@ -237,6 +241,9 @@ func (v *Validator) validateES256(ctx context.Context, keyID string, hashedConte
 		X:     new(big.Int).SetBytes(dx),
 		Y:     new(big.Int).SetBytes(dy),
 	}
+	if len(sig) != es256KeySize*2 {
+		return fmt.Errorf("idtoken: invalid ES256 signature length: got %d bytes, want %d", len(sig), es256KeySize*2)
+	}
 	r := big.NewInt(0).SetBytes(sig[:es256KeySize])
 	s := big.NewInt(0).SetBytes(sig[es256KeySize:])
 	if valid := ecdsa.Verify(pk, hashedContent, r, s); !valid {
@@ -279,6 +286,9 @@ func parseToken(idToken string) (*jwt.Header, *Payload, []byte, error) {
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("idtoken: unable to unmarshal JWT header: %v", err)
 	}
+	if header == nil {
+		return nil, nil, nil, errNullJWTHeader
+	}
 
 	// Payload
 	dp, err := decode(segments[1])
@@ -288,6 +298,9 @@ func parseToken(idToken string) (*jwt.Header, *Payload, []byte, error) {
 	var payload *Payload
 	if err := json.Unmarshal(dp, &payload); err != nil {
 		return nil, nil, nil, fmt.Errorf("idtoken: unable to unmarshal JWT payload: %v", err)
+	}
+	if payload == nil {
+		return nil, nil, nil, errNullJWTPayload
 	}
 	if err := json.Unmarshal(dp, &payload.Claims); err != nil {
 		return nil, nil, nil, fmt.Errorf("idtoken: unable to unmarshal JWT payload claims: %v", err)

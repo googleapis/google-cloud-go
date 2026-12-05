@@ -41,6 +41,60 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Represents the current state of the Secret.
+type Secret_State int32
+
+const (
+	// Not specified.
+	Secret_STATE_UNSPECIFIED Secret_State = 0
+	// Secret is in active state, usage is allowed.
+	Secret_STATE_ACTIVE Secret_State = 1
+	// Secret is being restored from a backup. Operations on the secret and its
+	// versions are restricted.
+	Secret_STATE_RESTORING Secret_State = 2
+)
+
+// Enum value maps for Secret_State.
+var (
+	Secret_State_name = map[int32]string{
+		0: "STATE_UNSPECIFIED",
+		1: "STATE_ACTIVE",
+		2: "STATE_RESTORING",
+	}
+	Secret_State_value = map[string]int32{
+		"STATE_UNSPECIFIED": 0,
+		"STATE_ACTIVE":      1,
+		"STATE_RESTORING":   2,
+	}
+)
+
+func (x Secret_State) Enum() *Secret_State {
+	p := new(Secret_State)
+	*p = x
+	return p
+}
+
+func (x Secret_State) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Secret_State) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_secretmanager_v1_resources_proto_enumTypes[0].Descriptor()
+}
+
+func (Secret_State) Type() protoreflect.EnumType {
+	return &file_google_cloud_secretmanager_v1_resources_proto_enumTypes[0]
+}
+
+func (x Secret_State) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Secret_State.Descriptor instead.
+func (Secret_State) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_secretmanager_v1_resources_proto_rawDescGZIP(), []int{0, 0}
+}
+
 // This defines the various values of the type of secret can be.
 type Secret_SecretType int32
 
@@ -93,11 +147,11 @@ func (x Secret_SecretType) String() string {
 }
 
 func (Secret_SecretType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_secretmanager_v1_resources_proto_enumTypes[0].Descriptor()
+	return file_google_cloud_secretmanager_v1_resources_proto_enumTypes[1].Descriptor()
 }
 
 func (Secret_SecretType) Type() protoreflect.EnumType {
-	return &file_google_cloud_secretmanager_v1_resources_proto_enumTypes[0]
+	return &file_google_cloud_secretmanager_v1_resources_proto_enumTypes[1]
 }
 
 func (x Secret_SecretType) Number() protoreflect.EnumNumber {
@@ -106,7 +160,7 @@ func (x Secret_SecretType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Secret_SecretType.Descriptor instead.
 func (Secret_SecretType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_secretmanager_v1_resources_proto_rawDescGZIP(), []int{0, 0}
+	return file_google_cloud_secretmanager_v1_resources_proto_rawDescGZIP(), []int{0, 1}
 }
 
 // The state of a
@@ -159,11 +213,11 @@ func (x SecretVersion_State) String() string {
 }
 
 func (SecretVersion_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_secretmanager_v1_resources_proto_enumTypes[1].Descriptor()
+	return file_google_cloud_secretmanager_v1_resources_proto_enumTypes[2].Descriptor()
 }
 
 func (SecretVersion_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_secretmanager_v1_resources_proto_enumTypes[1]
+	return &file_google_cloud_secretmanager_v1_resources_proto_enumTypes[2]
 }
 
 func (x SecretVersion_State) Number() protoreflect.EnumNumber {
@@ -212,11 +266,11 @@ func (x Rotation_ManagedRotationStatus_State) String() string {
 }
 
 func (Rotation_ManagedRotationStatus_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_secretmanager_v1_resources_proto_enumTypes[2].Descriptor()
+	return file_google_cloud_secretmanager_v1_resources_proto_enumTypes[3].Descriptor()
 }
 
 func (Rotation_ManagedRotationStatus_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_secretmanager_v1_resources_proto_enumTypes[2]
+	return &file_google_cloud_secretmanager_v1_resources_proto_enumTypes[3]
 }
 
 func (x Rotation_ManagedRotationStatus_State) Number() protoreflect.EnumNumber {
@@ -347,7 +401,9 @@ type Secret struct {
 	// Output only. Defines the policy member for the secret.
 	// This will be used to check if the caller has the permission to perform
 	// certain operations on the typed secret.
-	PolicyMember  *iampb.ResourcePolicyMember `protobuf:"bytes,18,opt,name=policy_member,json=policyMember,proto3" json:"policy_member,omitempty"`
+	PolicyMember *iampb.ResourcePolicyMember `protobuf:"bytes,18,opt,name=policy_member,json=policyMember,proto3" json:"policy_member,omitempty"`
+	// Output only. The current state of the Secret.
+	State         Secret_State `protobuf:"varint,19,opt,name=state,proto3,enum=google.cloud.secretmanager.v1.Secret_State" json:"state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -503,6 +559,13 @@ func (x *Secret) GetPolicyMember() *iampb.ResourcePolicyMember {
 		return x.PolicyMember
 	}
 	return nil
+}
+
+func (x *Secret) GetState() Secret_State {
+	if x != nil {
+		return x.State
+	}
+	return Secret_STATE_UNSPECIFIED
 }
 
 type isSecret_Expiration interface {
@@ -1178,6 +1241,72 @@ func (x *SecretPayload) GetDataCrc32C() int64 {
 	return 0
 }
 
+// These are the credentials required for Cloud SQL DB for Single user
+// Managed Rotation.
+type CloudSqlSingleUserCredentials struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Instance ID of the Cloud SQL instance.
+	InstanceId string `protobuf:"bytes,1,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	// Required. Username of the Cloud SQL instance.
+	Username string `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	// Optional. Password of the Cloud SQL instance. If this is not provided,
+	// a random password will be generated.
+	Password      string `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudSqlSingleUserCredentials) Reset() {
+	*x = CloudSqlSingleUserCredentials{}
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudSqlSingleUserCredentials) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudSqlSingleUserCredentials) ProtoMessage() {}
+
+func (x *CloudSqlSingleUserCredentials) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudSqlSingleUserCredentials.ProtoReflect.Descriptor instead.
+func (*CloudSqlSingleUserCredentials) Descriptor() ([]byte, []int) {
+	return file_google_cloud_secretmanager_v1_resources_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CloudSqlSingleUserCredentials) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
+}
+
+func (x *CloudSqlSingleUserCredentials) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *CloudSqlSingleUserCredentials) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
 // A replication policy that replicates the
 // [Secret][google.cloud.secretmanager.v1.Secret] payload without any
 // restrictions.
@@ -1199,7 +1328,7 @@ type Replication_Automatic struct {
 
 func (x *Replication_Automatic) Reset() {
 	*x = Replication_Automatic{}
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[13]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1211,7 +1340,7 @@ func (x *Replication_Automatic) String() string {
 func (*Replication_Automatic) ProtoMessage() {}
 
 func (x *Replication_Automatic) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[13]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1251,7 +1380,7 @@ type Replication_UserManaged struct {
 
 func (x *Replication_UserManaged) Reset() {
 	*x = Replication_UserManaged{}
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[14]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1263,7 +1392,7 @@ func (x *Replication_UserManaged) String() string {
 func (*Replication_UserManaged) ProtoMessage() {}
 
 func (x *Replication_UserManaged) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[14]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1309,7 +1438,7 @@ type Replication_UserManaged_Replica struct {
 
 func (x *Replication_UserManaged_Replica) Reset() {
 	*x = Replication_UserManaged_Replica{}
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[15]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1321,7 +1450,7 @@ func (x *Replication_UserManaged_Replica) String() string {
 func (*Replication_UserManaged_Replica) ProtoMessage() {}
 
 func (x *Replication_UserManaged_Replica) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[15]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1369,7 +1498,7 @@ type ReplicationStatus_AutomaticStatus struct {
 
 func (x *ReplicationStatus_AutomaticStatus) Reset() {
 	*x = ReplicationStatus_AutomaticStatus{}
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[16]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1381,7 +1510,7 @@ func (x *ReplicationStatus_AutomaticStatus) String() string {
 func (*ReplicationStatus_AutomaticStatus) ProtoMessage() {}
 
 func (x *ReplicationStatus_AutomaticStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[16]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1421,7 +1550,7 @@ type ReplicationStatus_UserManagedStatus struct {
 
 func (x *ReplicationStatus_UserManagedStatus) Reset() {
 	*x = ReplicationStatus_UserManagedStatus{}
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[17]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1433,7 +1562,7 @@ func (x *ReplicationStatus_UserManagedStatus) String() string {
 func (*ReplicationStatus_UserManagedStatus) ProtoMessage() {}
 
 func (x *ReplicationStatus_UserManagedStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[17]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1473,7 +1602,7 @@ type ReplicationStatus_UserManagedStatus_ReplicaStatus struct {
 
 func (x *ReplicationStatus_UserManagedStatus_ReplicaStatus) Reset() {
 	*x = ReplicationStatus_UserManagedStatus_ReplicaStatus{}
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[18]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1485,7 +1614,7 @@ func (x *ReplicationStatus_UserManagedStatus_ReplicaStatus) String() string {
 func (*ReplicationStatus_UserManagedStatus_ReplicaStatus) ProtoMessage() {}
 
 func (x *ReplicationStatus_UserManagedStatus_ReplicaStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[18]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1534,7 +1663,7 @@ type Rotation_ManagedRotationStatus struct {
 
 func (x *Rotation_ManagedRotationStatus) Reset() {
 	*x = Rotation_ManagedRotationStatus{}
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[19]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1546,7 +1675,7 @@ func (x *Rotation_ManagedRotationStatus) String() string {
 func (*Rotation_ManagedRotationStatus) ProtoMessage() {}
 
 func (x *Rotation_ManagedRotationStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[19]
+	mi := &file_google_cloud_secretmanager_v1_resources_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1580,7 +1709,7 @@ var File_google_cloud_secretmanager_v1_resources_proto protoreflect.FileDescript
 
 const file_google_cloud_secretmanager_v1_resources_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/secretmanager/v1/resources.proto\x12\x1dgoogle.cloud.secretmanager.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/iam/v1/resource_policy_member.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xeb\r\n" +
+	"-google/cloud/secretmanager/v1/resources.proto\x12\x1dgoogle.cloud.secretmanager.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/iam/v1/resource_policy_member.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xfb\x0e\n" +
 	"\x06Secret\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12S\n" +
 	"\vreplication\x18\x02 \x01(\v2*.google.cloud.secretmanager.v1.ReplicationB\x05\xe2A\x02\x05\x01R\vreplication\x12A\n" +
@@ -1600,7 +1729,8 @@ const file_google_cloud_secretmanager_v1_resources_proto_rawDesc = "" +
 	"\x04tags\x18\x10 \x03(\v2/.google.cloud.secretmanager.v1.Secret.TagsEntryB\x06\xe2A\x03\x04\x05\x01R\x04tags\x12X\n" +
 	"\vsecret_type\x18\x11 \x01(\x0e20.google.cloud.secretmanager.v1.Secret.SecretTypeB\x05\xe2A\x02\x05\x01R\n" +
 	"secretType\x12N\n" +
-	"\rpolicy_member\x18\x12 \x01(\v2#.google.iam.v1.ResourcePolicyMemberB\x04\xe2A\x01\x03R\fpolicyMember\x1a9\n" +
+	"\rpolicy_member\x18\x12 \x01(\v2#.google.iam.v1.ResourcePolicyMemberB\x04\xe2A\x01\x03R\fpolicyMember\x12G\n" +
+	"\x05state\x18\x13 \x01(\x0e2+.google.cloud.secretmanager.v1.Secret.StateB\x04\xe2A\x01\x03R\x05state\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aA\n" +
@@ -1612,7 +1742,11 @@ const file_google_cloud_secretmanager_v1_resources_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8d\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"E\n" +
+	"\x05State\x12\x15\n" +
+	"\x11STATE_UNSPECIFIED\x10\x00\x12\x10\n" +
+	"\fSTATE_ACTIVE\x10\x01\x12\x13\n" +
+	"\x0fSTATE_RESTORING\x10\x02\"\x8d\x01\n" +
 	"\n" +
 	"SecretType\x12\x1b\n" +
 	"\x17SECRET_TYPE_UNSPECIFIED\x10\x00\x12\x1c\n" +
@@ -1688,7 +1822,12 @@ const file_google_cloud_secretmanager_v1_resources_proto_rawDesc = "" +
 	"\x04data\x18\x01 \x01(\fR\x04data\x12*\n" +
 	"\vdata_crc32c\x18\x02 \x01(\x03B\x04\xe2A\x01\x01H\x00R\n" +
 	"dataCrc32c\x88\x01\x01B\x0e\n" +
-	"\f_data_crc32cB\xe7\x01\n" +
+	"\f_data_crc32c\"\x8a\x01\n" +
+	"\x1dCloudSqlSingleUserCredentials\x12%\n" +
+	"\vinstance_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"instanceId\x12 \n" +
+	"\busername\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\busername\x12 \n" +
+	"\bpassword\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\bpasswordB\xe7\x01\n" +
 	"!com.google.cloud.secretmanager.v1B\x0eResourcesProtoP\x01ZGcloud.google.com/go/secretmanager/apiv1/secretmanagerpb;secretmanagerpb\xa2\x02\x03GSM\xaa\x02\x1dGoogle.Cloud.SecretManager.V1\xca\x02\x1dGoogle\\Cloud\\SecretManager\\V1\xea\x02 Google::Cloud::SecretManager::V1b\x06proto3"
 
 var (
@@ -1703,78 +1842,81 @@ func file_google_cloud_secretmanager_v1_resources_proto_rawDescGZIP() []byte {
 	return file_google_cloud_secretmanager_v1_resources_proto_rawDescData
 }
 
-var file_google_cloud_secretmanager_v1_resources_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_google_cloud_secretmanager_v1_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_google_cloud_secretmanager_v1_resources_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_google_cloud_secretmanager_v1_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_google_cloud_secretmanager_v1_resources_proto_goTypes = []any{
-	(Secret_SecretType)(0),                    // 0: google.cloud.secretmanager.v1.Secret.SecretType
-	(SecretVersion_State)(0),                  // 1: google.cloud.secretmanager.v1.SecretVersion.State
-	(Rotation_ManagedRotationStatus_State)(0), // 2: google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus.State
-	(*Secret)(nil),                            // 3: google.cloud.secretmanager.v1.Secret
-	(*SecretVersion)(nil),                     // 4: google.cloud.secretmanager.v1.SecretVersion
-	(*Replication)(nil),                       // 5: google.cloud.secretmanager.v1.Replication
-	(*CustomerManagedEncryption)(nil),         // 6: google.cloud.secretmanager.v1.CustomerManagedEncryption
-	(*ReplicationStatus)(nil),                 // 7: google.cloud.secretmanager.v1.ReplicationStatus
-	(*CustomerManagedEncryptionStatus)(nil),   // 8: google.cloud.secretmanager.v1.CustomerManagedEncryptionStatus
-	(*Topic)(nil),                             // 9: google.cloud.secretmanager.v1.Topic
-	(*Rotation)(nil),                          // 10: google.cloud.secretmanager.v1.Rotation
-	(*SecretPayload)(nil),                     // 11: google.cloud.secretmanager.v1.SecretPayload
-	nil,                                       // 12: google.cloud.secretmanager.v1.Secret.LabelsEntry
-	nil,                                       // 13: google.cloud.secretmanager.v1.Secret.VersionAliasesEntry
-	nil,                                       // 14: google.cloud.secretmanager.v1.Secret.AnnotationsEntry
-	nil,                                       // 15: google.cloud.secretmanager.v1.Secret.TagsEntry
-	(*Replication_Automatic)(nil),             // 16: google.cloud.secretmanager.v1.Replication.Automatic
-	(*Replication_UserManaged)(nil),           // 17: google.cloud.secretmanager.v1.Replication.UserManaged
-	(*Replication_UserManaged_Replica)(nil),   // 18: google.cloud.secretmanager.v1.Replication.UserManaged.Replica
-	(*ReplicationStatus_AutomaticStatus)(nil),                 // 19: google.cloud.secretmanager.v1.ReplicationStatus.AutomaticStatus
-	(*ReplicationStatus_UserManagedStatus)(nil),               // 20: google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus
-	(*ReplicationStatus_UserManagedStatus_ReplicaStatus)(nil), // 21: google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus.ReplicaStatus
-	(*Rotation_ManagedRotationStatus)(nil),                    // 22: google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus
-	(*timestamppb.Timestamp)(nil),                             // 23: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),                               // 24: google.protobuf.Duration
-	(*iampb.ResourcePolicyMember)(nil),                        // 25: google.iam.v1.ResourcePolicyMember
-	(*status.Status)(nil),                                     // 26: google.rpc.Status
+	(Secret_State)(0),                         // 0: google.cloud.secretmanager.v1.Secret.State
+	(Secret_SecretType)(0),                    // 1: google.cloud.secretmanager.v1.Secret.SecretType
+	(SecretVersion_State)(0),                  // 2: google.cloud.secretmanager.v1.SecretVersion.State
+	(Rotation_ManagedRotationStatus_State)(0), // 3: google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus.State
+	(*Secret)(nil),                            // 4: google.cloud.secretmanager.v1.Secret
+	(*SecretVersion)(nil),                     // 5: google.cloud.secretmanager.v1.SecretVersion
+	(*Replication)(nil),                       // 6: google.cloud.secretmanager.v1.Replication
+	(*CustomerManagedEncryption)(nil),         // 7: google.cloud.secretmanager.v1.CustomerManagedEncryption
+	(*ReplicationStatus)(nil),                 // 8: google.cloud.secretmanager.v1.ReplicationStatus
+	(*CustomerManagedEncryptionStatus)(nil),   // 9: google.cloud.secretmanager.v1.CustomerManagedEncryptionStatus
+	(*Topic)(nil),                             // 10: google.cloud.secretmanager.v1.Topic
+	(*Rotation)(nil),                          // 11: google.cloud.secretmanager.v1.Rotation
+	(*SecretPayload)(nil),                     // 12: google.cloud.secretmanager.v1.SecretPayload
+	(*CloudSqlSingleUserCredentials)(nil),     // 13: google.cloud.secretmanager.v1.CloudSqlSingleUserCredentials
+	nil,                                       // 14: google.cloud.secretmanager.v1.Secret.LabelsEntry
+	nil,                                       // 15: google.cloud.secretmanager.v1.Secret.VersionAliasesEntry
+	nil,                                       // 16: google.cloud.secretmanager.v1.Secret.AnnotationsEntry
+	nil,                                       // 17: google.cloud.secretmanager.v1.Secret.TagsEntry
+	(*Replication_Automatic)(nil),             // 18: google.cloud.secretmanager.v1.Replication.Automatic
+	(*Replication_UserManaged)(nil),           // 19: google.cloud.secretmanager.v1.Replication.UserManaged
+	(*Replication_UserManaged_Replica)(nil),   // 20: google.cloud.secretmanager.v1.Replication.UserManaged.Replica
+	(*ReplicationStatus_AutomaticStatus)(nil),                 // 21: google.cloud.secretmanager.v1.ReplicationStatus.AutomaticStatus
+	(*ReplicationStatus_UserManagedStatus)(nil),               // 22: google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus
+	(*ReplicationStatus_UserManagedStatus_ReplicaStatus)(nil), // 23: google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus.ReplicaStatus
+	(*Rotation_ManagedRotationStatus)(nil),                    // 24: google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus
+	(*timestamppb.Timestamp)(nil),                             // 25: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                               // 26: google.protobuf.Duration
+	(*iampb.ResourcePolicyMember)(nil),                        // 27: google.iam.v1.ResourcePolicyMember
+	(*status.Status)(nil),                                     // 28: google.rpc.Status
 }
 var file_google_cloud_secretmanager_v1_resources_proto_depIdxs = []int32{
-	5,  // 0: google.cloud.secretmanager.v1.Secret.replication:type_name -> google.cloud.secretmanager.v1.Replication
-	23, // 1: google.cloud.secretmanager.v1.Secret.create_time:type_name -> google.protobuf.Timestamp
-	12, // 2: google.cloud.secretmanager.v1.Secret.labels:type_name -> google.cloud.secretmanager.v1.Secret.LabelsEntry
-	9,  // 3: google.cloud.secretmanager.v1.Secret.topics:type_name -> google.cloud.secretmanager.v1.Topic
-	23, // 4: google.cloud.secretmanager.v1.Secret.expire_time:type_name -> google.protobuf.Timestamp
-	24, // 5: google.cloud.secretmanager.v1.Secret.ttl:type_name -> google.protobuf.Duration
-	10, // 6: google.cloud.secretmanager.v1.Secret.rotation:type_name -> google.cloud.secretmanager.v1.Rotation
-	13, // 7: google.cloud.secretmanager.v1.Secret.version_aliases:type_name -> google.cloud.secretmanager.v1.Secret.VersionAliasesEntry
-	14, // 8: google.cloud.secretmanager.v1.Secret.annotations:type_name -> google.cloud.secretmanager.v1.Secret.AnnotationsEntry
-	24, // 9: google.cloud.secretmanager.v1.Secret.version_destroy_ttl:type_name -> google.protobuf.Duration
-	6,  // 10: google.cloud.secretmanager.v1.Secret.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryption
-	15, // 11: google.cloud.secretmanager.v1.Secret.tags:type_name -> google.cloud.secretmanager.v1.Secret.TagsEntry
-	0,  // 12: google.cloud.secretmanager.v1.Secret.secret_type:type_name -> google.cloud.secretmanager.v1.Secret.SecretType
-	25, // 13: google.cloud.secretmanager.v1.Secret.policy_member:type_name -> google.iam.v1.ResourcePolicyMember
-	23, // 14: google.cloud.secretmanager.v1.SecretVersion.create_time:type_name -> google.protobuf.Timestamp
-	23, // 15: google.cloud.secretmanager.v1.SecretVersion.destroy_time:type_name -> google.protobuf.Timestamp
-	1,  // 16: google.cloud.secretmanager.v1.SecretVersion.state:type_name -> google.cloud.secretmanager.v1.SecretVersion.State
-	7,  // 17: google.cloud.secretmanager.v1.SecretVersion.replication_status:type_name -> google.cloud.secretmanager.v1.ReplicationStatus
-	23, // 18: google.cloud.secretmanager.v1.SecretVersion.scheduled_destroy_time:type_name -> google.protobuf.Timestamp
-	8,  // 19: google.cloud.secretmanager.v1.SecretVersion.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryptionStatus
-	16, // 20: google.cloud.secretmanager.v1.Replication.automatic:type_name -> google.cloud.secretmanager.v1.Replication.Automatic
-	17, // 21: google.cloud.secretmanager.v1.Replication.user_managed:type_name -> google.cloud.secretmanager.v1.Replication.UserManaged
-	19, // 22: google.cloud.secretmanager.v1.ReplicationStatus.automatic:type_name -> google.cloud.secretmanager.v1.ReplicationStatus.AutomaticStatus
-	20, // 23: google.cloud.secretmanager.v1.ReplicationStatus.user_managed:type_name -> google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus
-	23, // 24: google.cloud.secretmanager.v1.Rotation.next_rotation_time:type_name -> google.protobuf.Timestamp
-	24, // 25: google.cloud.secretmanager.v1.Rotation.rotation_period:type_name -> google.protobuf.Duration
-	22, // 26: google.cloud.secretmanager.v1.Rotation.managed_rotation_status:type_name -> google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus
-	6,  // 27: google.cloud.secretmanager.v1.Replication.Automatic.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryption
-	18, // 28: google.cloud.secretmanager.v1.Replication.UserManaged.replicas:type_name -> google.cloud.secretmanager.v1.Replication.UserManaged.Replica
-	6,  // 29: google.cloud.secretmanager.v1.Replication.UserManaged.Replica.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryption
-	8,  // 30: google.cloud.secretmanager.v1.ReplicationStatus.AutomaticStatus.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryptionStatus
-	21, // 31: google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus.replicas:type_name -> google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus.ReplicaStatus
-	8,  // 32: google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus.ReplicaStatus.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryptionStatus
-	2,  // 33: google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus.state:type_name -> google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus.State
-	26, // 34: google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus.error:type_name -> google.rpc.Status
-	35, // [35:35] is the sub-list for method output_type
-	35, // [35:35] is the sub-list for method input_type
-	35, // [35:35] is the sub-list for extension type_name
-	35, // [35:35] is the sub-list for extension extendee
-	0,  // [0:35] is the sub-list for field type_name
+	6,  // 0: google.cloud.secretmanager.v1.Secret.replication:type_name -> google.cloud.secretmanager.v1.Replication
+	25, // 1: google.cloud.secretmanager.v1.Secret.create_time:type_name -> google.protobuf.Timestamp
+	14, // 2: google.cloud.secretmanager.v1.Secret.labels:type_name -> google.cloud.secretmanager.v1.Secret.LabelsEntry
+	10, // 3: google.cloud.secretmanager.v1.Secret.topics:type_name -> google.cloud.secretmanager.v1.Topic
+	25, // 4: google.cloud.secretmanager.v1.Secret.expire_time:type_name -> google.protobuf.Timestamp
+	26, // 5: google.cloud.secretmanager.v1.Secret.ttl:type_name -> google.protobuf.Duration
+	11, // 6: google.cloud.secretmanager.v1.Secret.rotation:type_name -> google.cloud.secretmanager.v1.Rotation
+	15, // 7: google.cloud.secretmanager.v1.Secret.version_aliases:type_name -> google.cloud.secretmanager.v1.Secret.VersionAliasesEntry
+	16, // 8: google.cloud.secretmanager.v1.Secret.annotations:type_name -> google.cloud.secretmanager.v1.Secret.AnnotationsEntry
+	26, // 9: google.cloud.secretmanager.v1.Secret.version_destroy_ttl:type_name -> google.protobuf.Duration
+	7,  // 10: google.cloud.secretmanager.v1.Secret.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryption
+	17, // 11: google.cloud.secretmanager.v1.Secret.tags:type_name -> google.cloud.secretmanager.v1.Secret.TagsEntry
+	1,  // 12: google.cloud.secretmanager.v1.Secret.secret_type:type_name -> google.cloud.secretmanager.v1.Secret.SecretType
+	27, // 13: google.cloud.secretmanager.v1.Secret.policy_member:type_name -> google.iam.v1.ResourcePolicyMember
+	0,  // 14: google.cloud.secretmanager.v1.Secret.state:type_name -> google.cloud.secretmanager.v1.Secret.State
+	25, // 15: google.cloud.secretmanager.v1.SecretVersion.create_time:type_name -> google.protobuf.Timestamp
+	25, // 16: google.cloud.secretmanager.v1.SecretVersion.destroy_time:type_name -> google.protobuf.Timestamp
+	2,  // 17: google.cloud.secretmanager.v1.SecretVersion.state:type_name -> google.cloud.secretmanager.v1.SecretVersion.State
+	8,  // 18: google.cloud.secretmanager.v1.SecretVersion.replication_status:type_name -> google.cloud.secretmanager.v1.ReplicationStatus
+	25, // 19: google.cloud.secretmanager.v1.SecretVersion.scheduled_destroy_time:type_name -> google.protobuf.Timestamp
+	9,  // 20: google.cloud.secretmanager.v1.SecretVersion.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryptionStatus
+	18, // 21: google.cloud.secretmanager.v1.Replication.automatic:type_name -> google.cloud.secretmanager.v1.Replication.Automatic
+	19, // 22: google.cloud.secretmanager.v1.Replication.user_managed:type_name -> google.cloud.secretmanager.v1.Replication.UserManaged
+	21, // 23: google.cloud.secretmanager.v1.ReplicationStatus.automatic:type_name -> google.cloud.secretmanager.v1.ReplicationStatus.AutomaticStatus
+	22, // 24: google.cloud.secretmanager.v1.ReplicationStatus.user_managed:type_name -> google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus
+	25, // 25: google.cloud.secretmanager.v1.Rotation.next_rotation_time:type_name -> google.protobuf.Timestamp
+	26, // 26: google.cloud.secretmanager.v1.Rotation.rotation_period:type_name -> google.protobuf.Duration
+	24, // 27: google.cloud.secretmanager.v1.Rotation.managed_rotation_status:type_name -> google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus
+	7,  // 28: google.cloud.secretmanager.v1.Replication.Automatic.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryption
+	20, // 29: google.cloud.secretmanager.v1.Replication.UserManaged.replicas:type_name -> google.cloud.secretmanager.v1.Replication.UserManaged.Replica
+	7,  // 30: google.cloud.secretmanager.v1.Replication.UserManaged.Replica.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryption
+	9,  // 31: google.cloud.secretmanager.v1.ReplicationStatus.AutomaticStatus.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryptionStatus
+	23, // 32: google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus.replicas:type_name -> google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus.ReplicaStatus
+	9,  // 33: google.cloud.secretmanager.v1.ReplicationStatus.UserManagedStatus.ReplicaStatus.customer_managed_encryption:type_name -> google.cloud.secretmanager.v1.CustomerManagedEncryptionStatus
+	3,  // 34: google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus.state:type_name -> google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus.State
+	28, // 35: google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus.error:type_name -> google.rpc.Status
+	36, // [36:36] is the sub-list for method output_type
+	36, // [36:36] is the sub-list for method input_type
+	36, // [36:36] is the sub-list for extension type_name
+	36, // [36:36] is the sub-list for extension extendee
+	0,  // [0:36] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_secretmanager_v1_resources_proto_init() }
@@ -1800,8 +1942,8 @@ func file_google_cloud_secretmanager_v1_resources_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_secretmanager_v1_resources_proto_rawDesc), len(file_google_cloud_secretmanager_v1_resources_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   20,
+			NumEnums:      4,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

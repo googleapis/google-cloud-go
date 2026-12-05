@@ -38,13 +38,20 @@ const (
 	OracleDatabase_ListCloudExadataInfrastructures_FullMethodName             = "/google.cloud.oracledatabase.v1.OracleDatabase/ListCloudExadataInfrastructures"
 	OracleDatabase_GetCloudExadataInfrastructure_FullMethodName               = "/google.cloud.oracledatabase.v1.OracleDatabase/GetCloudExadataInfrastructure"
 	OracleDatabase_CreateCloudExadataInfrastructure_FullMethodName            = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateCloudExadataInfrastructure"
+	OracleDatabase_UpdateCloudExadataInfrastructure_FullMethodName            = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateCloudExadataInfrastructure"
 	OracleDatabase_DeleteCloudExadataInfrastructure_FullMethodName            = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteCloudExadataInfrastructure"
 	OracleDatabase_ConfigureExascaleCloudExadataInfrastructure_FullMethodName = "/google.cloud.oracledatabase.v1.OracleDatabase/ConfigureExascaleCloudExadataInfrastructure"
 	OracleDatabase_ListCloudVmClusters_FullMethodName                         = "/google.cloud.oracledatabase.v1.OracleDatabase/ListCloudVmClusters"
 	OracleDatabase_GetCloudVmCluster_FullMethodName                           = "/google.cloud.oracledatabase.v1.OracleDatabase/GetCloudVmCluster"
 	OracleDatabase_CreateCloudVmCluster_FullMethodName                        = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateCloudVmCluster"
+	OracleDatabase_UpdateCloudVmCluster_FullMethodName                        = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateCloudVmCluster"
 	OracleDatabase_DeleteCloudVmCluster_FullMethodName                        = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteCloudVmCluster"
+	OracleDatabase_EnableCloudVmClusterIdentityConnector_FullMethodName       = "/google.cloud.oracledatabase.v1.OracleDatabase/EnableCloudVmClusterIdentityConnector"
+	OracleDatabase_DisableCloudVmClusterIdentityConnector_FullMethodName      = "/google.cloud.oracledatabase.v1.OracleDatabase/DisableCloudVmClusterIdentityConnector"
+	OracleDatabase_EnableExadbVmClusterIdentityConnector_FullMethodName       = "/google.cloud.oracledatabase.v1.OracleDatabase/EnableExadbVmClusterIdentityConnector"
+	OracleDatabase_DisableExadbVmClusterIdentityConnector_FullMethodName      = "/google.cloud.oracledatabase.v1.OracleDatabase/DisableExadbVmClusterIdentityConnector"
 	OracleDatabase_ListEntitlements_FullMethodName                            = "/google.cloud.oracledatabase.v1.OracleDatabase/ListEntitlements"
+	OracleDatabase_ListFlexComponents_FullMethodName                          = "/google.cloud.oracledatabase.v1.OracleDatabase/ListFlexComponents"
 	OracleDatabase_ListDbServers_FullMethodName                               = "/google.cloud.oracledatabase.v1.OracleDatabase/ListDbServers"
 	OracleDatabase_ListDbNodes_FullMethodName                                 = "/google.cloud.oracledatabase.v1.OracleDatabase/ListDbNodes"
 	OracleDatabase_ListGiVersions_FullMethodName                              = "/google.cloud.oracledatabase.v1.OracleDatabase/ListGiVersions"
@@ -70,11 +77,18 @@ const (
 	OracleDatabase_ListOdbNetworks_FullMethodName                             = "/google.cloud.oracledatabase.v1.OracleDatabase/ListOdbNetworks"
 	OracleDatabase_GetOdbNetwork_FullMethodName                               = "/google.cloud.oracledatabase.v1.OracleDatabase/GetOdbNetwork"
 	OracleDatabase_CreateOdbNetwork_FullMethodName                            = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateOdbNetwork"
+	OracleDatabase_UpdateOdbNetwork_FullMethodName                            = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbNetwork"
 	OracleDatabase_DeleteOdbNetwork_FullMethodName                            = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteOdbNetwork"
 	OracleDatabase_ListOdbSubnets_FullMethodName                              = "/google.cloud.oracledatabase.v1.OracleDatabase/ListOdbSubnets"
 	OracleDatabase_GetOdbSubnet_FullMethodName                                = "/google.cloud.oracledatabase.v1.OracleDatabase/GetOdbSubnet"
 	OracleDatabase_CreateOdbSubnet_FullMethodName                             = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateOdbSubnet"
+	OracleDatabase_UpdateOdbSubnet_FullMethodName                             = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbSubnet"
 	OracleDatabase_DeleteOdbSubnet_FullMethodName                             = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteOdbSubnet"
+	OracleDatabase_ListOdbDnsZones_FullMethodName                             = "/google.cloud.oracledatabase.v1.OracleDatabase/ListOdbDnsZones"
+	OracleDatabase_GetOdbDnsZone_FullMethodName                               = "/google.cloud.oracledatabase.v1.OracleDatabase/GetOdbDnsZone"
+	OracleDatabase_CreateOdbDnsZone_FullMethodName                            = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateOdbDnsZone"
+	OracleDatabase_UpdateOdbDnsZone_FullMethodName                            = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbDnsZone"
+	OracleDatabase_DeleteOdbDnsZone_FullMethodName                            = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteOdbDnsZone"
 	OracleDatabase_ListExadbVmClusters_FullMethodName                         = "/google.cloud.oracledatabase.v1.OracleDatabase/ListExadbVmClusters"
 	OracleDatabase_GetExadbVmCluster_FullMethodName                           = "/google.cloud.oracledatabase.v1.OracleDatabase/GetExadbVmCluster"
 	OracleDatabase_CreateExadbVmCluster_FullMethodName                        = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateExadbVmCluster"
@@ -84,8 +98,10 @@ const (
 	OracleDatabase_ListExascaleDbStorageVaults_FullMethodName                 = "/google.cloud.oracledatabase.v1.OracleDatabase/ListExascaleDbStorageVaults"
 	OracleDatabase_GetExascaleDbStorageVault_FullMethodName                   = "/google.cloud.oracledatabase.v1.OracleDatabase/GetExascaleDbStorageVault"
 	OracleDatabase_CreateExascaleDbStorageVault_FullMethodName                = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateExascaleDbStorageVault"
+	OracleDatabase_UpdateExascaleDbStorageVault_FullMethodName                = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateExascaleDbStorageVault"
 	OracleDatabase_DeleteExascaleDbStorageVault_FullMethodName                = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteExascaleDbStorageVault"
 	OracleDatabase_ListDbSystemInitialStorageSizes_FullMethodName             = "/google.cloud.oracledatabase.v1.OracleDatabase/ListDbSystemInitialStorageSizes"
+	OracleDatabase_ListDbSystemComputePerformances_FullMethodName             = "/google.cloud.oracledatabase.v1.OracleDatabase/ListDbSystemComputePerformances"
 	OracleDatabase_ListDatabases_FullMethodName                               = "/google.cloud.oracledatabase.v1.OracleDatabase/ListDatabases"
 	OracleDatabase_GetDatabase_FullMethodName                                 = "/google.cloud.oracledatabase.v1.OracleDatabase/GetDatabase"
 	OracleDatabase_ListPluggableDatabases_FullMethodName                      = "/google.cloud.oracledatabase.v1.OracleDatabase/ListPluggableDatabases"
@@ -93,16 +109,19 @@ const (
 	OracleDatabase_ListDbSystems_FullMethodName                               = "/google.cloud.oracledatabase.v1.OracleDatabase/ListDbSystems"
 	OracleDatabase_GetDbSystem_FullMethodName                                 = "/google.cloud.oracledatabase.v1.OracleDatabase/GetDbSystem"
 	OracleDatabase_CreateDbSystem_FullMethodName                              = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateDbSystem"
+	OracleDatabase_UpdateDbSystem_FullMethodName                              = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateDbSystem"
 	OracleDatabase_DeleteDbSystem_FullMethodName                              = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteDbSystem"
 	OracleDatabase_ListGoldengateDeployments_FullMethodName                   = "/google.cloud.oracledatabase.v1.OracleDatabase/ListGoldengateDeployments"
 	OracleDatabase_GetGoldengateDeployment_FullMethodName                     = "/google.cloud.oracledatabase.v1.OracleDatabase/GetGoldengateDeployment"
 	OracleDatabase_CreateGoldengateDeployment_FullMethodName                  = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateGoldengateDeployment"
+	OracleDatabase_UpdateGoldengateDeployment_FullMethodName                  = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateDeployment"
 	OracleDatabase_DeleteGoldengateDeployment_FullMethodName                  = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteGoldengateDeployment"
 	OracleDatabase_StopGoldengateDeployment_FullMethodName                    = "/google.cloud.oracledatabase.v1.OracleDatabase/StopGoldengateDeployment"
 	OracleDatabase_StartGoldengateDeployment_FullMethodName                   = "/google.cloud.oracledatabase.v1.OracleDatabase/StartGoldengateDeployment"
 	OracleDatabase_ListGoldengateConnections_FullMethodName                   = "/google.cloud.oracledatabase.v1.OracleDatabase/ListGoldengateConnections"
 	OracleDatabase_GetGoldengateConnection_FullMethodName                     = "/google.cloud.oracledatabase.v1.OracleDatabase/GetGoldengateConnection"
 	OracleDatabase_CreateGoldengateConnection_FullMethodName                  = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateGoldengateConnection"
+	OracleDatabase_UpdateGoldengateConnection_FullMethodName                  = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateConnection"
 	OracleDatabase_DeleteGoldengateConnection_FullMethodName                  = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteGoldengateConnection"
 	OracleDatabase_ListGoldengateDeploymentVersions_FullMethodName            = "/google.cloud.oracledatabase.v1.OracleDatabase/ListGoldengateDeploymentVersions"
 	OracleDatabase_ListGoldengateDeploymentTypes_FullMethodName               = "/google.cloud.oracledatabase.v1.OracleDatabase/ListGoldengateDeploymentTypes"
@@ -113,8 +132,16 @@ const (
 	OracleDatabase_ListGoldengateConnectionAssignments_FullMethodName         = "/google.cloud.oracledatabase.v1.OracleDatabase/ListGoldengateConnectionAssignments"
 	OracleDatabase_GetGoldengateConnectionAssignment_FullMethodName           = "/google.cloud.oracledatabase.v1.OracleDatabase/GetGoldengateConnectionAssignment"
 	OracleDatabase_CreateGoldengateConnectionAssignment_FullMethodName        = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateGoldengateConnectionAssignment"
+	OracleDatabase_UpdateGoldengateConnectionAssignment_FullMethodName        = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateConnectionAssignment"
 	OracleDatabase_DeleteGoldengateConnectionAssignment_FullMethodName        = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteGoldengateConnectionAssignment"
 	OracleDatabase_TestGoldengateConnectionAssignment_FullMethodName          = "/google.cloud.oracledatabase.v1.OracleDatabase/TestGoldengateConnectionAssignment"
+	OracleDatabase_ListDatabaseConnections_FullMethodName                     = "/google.cloud.oracledatabase.v1.OracleDatabase/ListDatabaseConnections"
+	OracleDatabase_GetDatabaseConnection_FullMethodName                       = "/google.cloud.oracledatabase.v1.OracleDatabase/GetDatabaseConnection"
+	OracleDatabase_CreateDatabaseConnection_FullMethodName                    = "/google.cloud.oracledatabase.v1.OracleDatabase/CreateDatabaseConnection"
+	OracleDatabase_UpdateDatabaseConnection_FullMethodName                    = "/google.cloud.oracledatabase.v1.OracleDatabase/UpdateDatabaseConnection"
+	OracleDatabase_DeleteDatabaseConnection_FullMethodName                    = "/google.cloud.oracledatabase.v1.OracleDatabase/DeleteDatabaseConnection"
+	OracleDatabase_TestDatabaseConnection_FullMethodName                      = "/google.cloud.oracledatabase.v1.OracleDatabase/TestDatabaseConnection"
+	OracleDatabase_ExecuteSql_FullMethodName                                  = "/google.cloud.oracledatabase.v1.OracleDatabase/ExecuteSql"
 )
 
 // OracleDatabaseClient is the client API for OracleDatabase service.
@@ -127,6 +154,8 @@ type OracleDatabaseClient interface {
 	GetCloudExadataInfrastructure(ctx context.Context, in *GetCloudExadataInfrastructureRequest, opts ...grpc.CallOption) (*CloudExadataInfrastructure, error)
 	// Creates a new Exadata Infrastructure in a given project and location.
 	CreateCloudExadataInfrastructure(ctx context.Context, in *CreateCloudExadataInfrastructureRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the parameters of a single Exadata Infrastructure.
+	UpdateCloudExadataInfrastructure(ctx context.Context, in *UpdateCloudExadataInfrastructureRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single Exadata Infrastructure.
 	DeleteCloudExadataInfrastructure(ctx context.Context, in *DeleteCloudExadataInfrastructureRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Configures Exascale for a single Exadata Infrastructure.
@@ -137,10 +166,22 @@ type OracleDatabaseClient interface {
 	GetCloudVmCluster(ctx context.Context, in *GetCloudVmClusterRequest, opts ...grpc.CallOption) (*CloudVmCluster, error)
 	// Creates a new VM Cluster in a given project and location.
 	CreateCloudVmCluster(ctx context.Context, in *CreateCloudVmClusterRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the parameters of a single Vm Cluster.
+	UpdateCloudVmCluster(ctx context.Context, in *UpdateCloudVmClusterRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single VM Cluster.
 	DeleteCloudVmCluster(ctx context.Context, in *DeleteCloudVmClusterRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Enables the Workload Identity Connector for a Cloud VM Cluster.
+	EnableCloudVmClusterIdentityConnector(ctx context.Context, in *EnableCloudVmClusterIdentityConnectorRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Disables the Workload Identity Connector for a Cloud VM Cluster.
+	DisableCloudVmClusterIdentityConnector(ctx context.Context, in *DisableCloudVmClusterIdentityConnectorRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Enables the Workload Identity Connector for an Exadb VM Cluster.
+	EnableExadbVmClusterIdentityConnector(ctx context.Context, in *EnableExadbVmClusterIdentityConnectorRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Disables the Workload Identity Connector for an Exadb VM Cluster.
+	DisableExadbVmClusterIdentityConnector(ctx context.Context, in *DisableExadbVmClusterIdentityConnectorRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Lists the entitlements in a given project.
 	ListEntitlements(ctx context.Context, in *ListEntitlementsRequest, opts ...grpc.CallOption) (*ListEntitlementsResponse, error)
+	// Lists Flex Components in a given project and location.
+	ListFlexComponents(ctx context.Context, in *ListFlexComponentsRequest, opts ...grpc.CallOption) (*ListFlexComponentsResponse, error)
 	// Lists the database servers of an Exadata Infrastructure instance.
 	ListDbServers(ctx context.Context, in *ListDbServersRequest, opts ...grpc.CallOption) (*ListDbServersResponse, error)
 	// Lists the database nodes of a VM Cluster.
@@ -196,6 +237,9 @@ type OracleDatabaseClient interface {
 	GetOdbNetwork(ctx context.Context, in *GetOdbNetworkRequest, opts ...grpc.CallOption) (*OdbNetwork, error)
 	// Creates a new ODB Network in a given project and location.
 	CreateOdbNetwork(ctx context.Context, in *CreateOdbNetworkRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the `labels` and `service_connectivity_config` of a single
+	// OdbNetwork.
+	UpdateOdbNetwork(ctx context.Context, in *UpdateOdbNetworkRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single ODB Network.
 	DeleteOdbNetwork(ctx context.Context, in *DeleteOdbNetworkRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Lists all the ODB Subnets in a given ODB Network.
@@ -204,8 +248,20 @@ type OracleDatabaseClient interface {
 	GetOdbSubnet(ctx context.Context, in *GetOdbSubnetRequest, opts ...grpc.CallOption) (*OdbSubnet, error)
 	// Creates a new ODB Subnet in a given ODB Network.
 	CreateOdbSubnet(ctx context.Context, in *CreateOdbSubnetRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single ODB Subnet.
+	UpdateOdbSubnet(ctx context.Context, in *UpdateOdbSubnetRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single ODB Subnet.
 	DeleteOdbSubnet(ctx context.Context, in *DeleteOdbSubnetRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Lists all the ODB DNS Zones in a given ODB Network.
+	ListOdbDnsZones(ctx context.Context, in *ListOdbDnsZonesRequest, opts ...grpc.CallOption) (*ListOdbDnsZonesResponse, error)
+	// Gets details of a single ODB DNS Zone.
+	GetOdbDnsZone(ctx context.Context, in *GetOdbDnsZoneRequest, opts ...grpc.CallOption) (*OdbDnsZone, error)
+	// Creates a new ODB DNS Zone in a given ODB Network.
+	CreateOdbDnsZone(ctx context.Context, in *CreateOdbDnsZoneRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single ODB DNS Zone.
+	UpdateOdbDnsZone(ctx context.Context, in *UpdateOdbDnsZoneRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Deletes a single ODB DNS Zone.
+	DeleteOdbDnsZone(ctx context.Context, in *DeleteOdbDnsZoneRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Lists all the Exadb (Exascale) VM Clusters for the given project and
 	// location.
 	ListExadbVmClusters(ctx context.Context, in *ListExadbVmClustersRequest, opts ...grpc.CallOption) (*ListExadbVmClustersResponse, error)
@@ -227,11 +283,16 @@ type OracleDatabaseClient interface {
 	GetExascaleDbStorageVault(ctx context.Context, in *GetExascaleDbStorageVaultRequest, opts ...grpc.CallOption) (*ExascaleDbStorageVault, error)
 	// Creates a new ExascaleDB Storage Vault resource.
 	CreateExascaleDbStorageVault(ctx context.Context, in *CreateExascaleDbStorageVaultRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single ExascaleDbStorageVault.
+	UpdateExascaleDbStorageVault(ctx context.Context, in *UpdateExascaleDbStorageVaultRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single ExascaleDB Storage Vault.
 	DeleteExascaleDbStorageVault(ctx context.Context, in *DeleteExascaleDbStorageVaultRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Lists all the DbSystemInitialStorageSizes for the given project and
 	// location.
 	ListDbSystemInitialStorageSizes(ctx context.Context, in *ListDbSystemInitialStorageSizesRequest, opts ...grpc.CallOption) (*ListDbSystemInitialStorageSizesResponse, error)
+	// Lists all the DbSystemComputePerformances for the given project and
+	// location.
+	ListDbSystemComputePerformances(ctx context.Context, in *ListDbSystemComputePerformancesRequest, opts ...grpc.CallOption) (*ListDbSystemComputePerformancesResponse, error)
 	// Lists all the Databases for the given project, location and DbSystem.
 	ListDatabases(ctx context.Context, in *ListDatabasesRequest, opts ...grpc.CallOption) (*ListDatabasesResponse, error)
 	// Gets details of a single Database.
@@ -247,6 +308,8 @@ type OracleDatabaseClient interface {
 	GetDbSystem(ctx context.Context, in *GetDbSystemRequest, opts ...grpc.CallOption) (*DbSystem, error)
 	// Creates a new DbSystem in a given project and location.
 	CreateDbSystem(ctx context.Context, in *CreateDbSystemRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single DbSystem.
+	UpdateDbSystem(ctx context.Context, in *UpdateDbSystemRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single DbSystem.
 	DeleteDbSystem(ctx context.Context, in *DeleteDbSystemRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Lists all the GoldengateDeployments for the given project and location.
@@ -255,6 +318,8 @@ type OracleDatabaseClient interface {
 	GetGoldengateDeployment(ctx context.Context, in *GetGoldengateDeploymentRequest, opts ...grpc.CallOption) (*GoldengateDeployment, error)
 	// Creates a new GoldengateDeployment in a given project and location.
 	CreateGoldengateDeployment(ctx context.Context, in *CreateGoldengateDeploymentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single GoldengateDeployment.
+	UpdateGoldengateDeployment(ctx context.Context, in *UpdateGoldengateDeploymentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single GoldengateDeployment.
 	DeleteGoldengateDeployment(ctx context.Context, in *DeleteGoldengateDeploymentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Stops a single GoldengateDeployment.
@@ -267,6 +332,8 @@ type OracleDatabaseClient interface {
 	GetGoldengateConnection(ctx context.Context, in *GetGoldengateConnectionRequest, opts ...grpc.CallOption) (*GoldengateConnection, error)
 	// Creates a new GoldengateConnection in a given project and location.
 	CreateGoldengateConnection(ctx context.Context, in *CreateGoldengateConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single GoldengateConnection.
+	UpdateGoldengateConnection(ctx context.Context, in *UpdateGoldengateConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single GoldengateConnection.
 	DeleteGoldengateConnection(ctx context.Context, in *DeleteGoldengateConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Lists GoldengateDeploymentVersions in a given project and location.
@@ -288,10 +355,26 @@ type OracleDatabaseClient interface {
 	// Creates a new GoldengateConnectionAssignment in a given project and
 	// location.
 	CreateGoldengateConnectionAssignment(ctx context.Context, in *CreateGoldengateConnectionAssignmentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single GoldengateConnectionAssignment.
+	UpdateGoldengateConnectionAssignment(ctx context.Context, in *UpdateGoldengateConnectionAssignmentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single GoldengateConnectionAssignment.
 	DeleteGoldengateConnectionAssignment(ctx context.Context, in *DeleteGoldengateConnectionAssignmentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Tests a single GoldengateConnectionAssignment.
 	TestGoldengateConnectionAssignment(ctx context.Context, in *TestGoldengateConnectionAssignmentRequest, opts ...grpc.CallOption) (*TestGoldengateConnectionAssignmentResponse, error)
+	// Lists DatabaseConnections in a given project and location.
+	ListDatabaseConnections(ctx context.Context, in *ListDatabaseConnectionsRequest, opts ...grpc.CallOption) (*ListDatabaseConnectionsResponse, error)
+	// Gets details of a single DatabaseConnection.
+	GetDatabaseConnection(ctx context.Context, in *GetDatabaseConnectionRequest, opts ...grpc.CallOption) (*DatabaseConnection, error)
+	// Creates a new DatabaseConnection in a given project and location.
+	CreateDatabaseConnection(ctx context.Context, in *CreateDatabaseConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates the parameters of a single DatabaseConnection.
+	UpdateDatabaseConnection(ctx context.Context, in *UpdateDatabaseConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Deletes a single DatabaseConnection.
+	DeleteDatabaseConnection(ctx context.Context, in *DeleteDatabaseConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Tests connectivity of a DatabaseConnection.
+	TestDatabaseConnection(ctx context.Context, in *TestDatabaseConnectionRequest, opts ...grpc.CallOption) (*TestDatabaseConnectionResponse, error)
+	// Executes a SQL statement on a DatabaseConnection.
+	ExecuteSql(ctx context.Context, in *ExecuteSqlRequest, opts ...grpc.CallOption) (*ExecuteSqlResponse, error)
 }
 
 type oracleDatabaseClient struct {
@@ -323,6 +406,15 @@ func (c *oracleDatabaseClient) GetCloudExadataInfrastructure(ctx context.Context
 func (c *oracleDatabaseClient) CreateCloudExadataInfrastructure(ctx context.Context, in *CreateCloudExadataInfrastructureRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_CreateCloudExadataInfrastructure_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) UpdateCloudExadataInfrastructure(ctx context.Context, in *UpdateCloudExadataInfrastructureRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateCloudExadataInfrastructure_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -374,6 +466,15 @@ func (c *oracleDatabaseClient) CreateCloudVmCluster(ctx context.Context, in *Cre
 	return out, nil
 }
 
+func (c *oracleDatabaseClient) UpdateCloudVmCluster(ctx context.Context, in *UpdateCloudVmClusterRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateCloudVmCluster_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *oracleDatabaseClient) DeleteCloudVmCluster(ctx context.Context, in *DeleteCloudVmClusterRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_DeleteCloudVmCluster_FullMethodName, in, out, opts...)
@@ -383,9 +484,54 @@ func (c *oracleDatabaseClient) DeleteCloudVmCluster(ctx context.Context, in *Del
 	return out, nil
 }
 
+func (c *oracleDatabaseClient) EnableCloudVmClusterIdentityConnector(ctx context.Context, in *EnableCloudVmClusterIdentityConnectorRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_EnableCloudVmClusterIdentityConnector_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) DisableCloudVmClusterIdentityConnector(ctx context.Context, in *DisableCloudVmClusterIdentityConnectorRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_DisableCloudVmClusterIdentityConnector_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) EnableExadbVmClusterIdentityConnector(ctx context.Context, in *EnableExadbVmClusterIdentityConnectorRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_EnableExadbVmClusterIdentityConnector_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) DisableExadbVmClusterIdentityConnector(ctx context.Context, in *DisableExadbVmClusterIdentityConnectorRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_DisableExadbVmClusterIdentityConnector_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *oracleDatabaseClient) ListEntitlements(ctx context.Context, in *ListEntitlementsRequest, opts ...grpc.CallOption) (*ListEntitlementsResponse, error) {
 	out := new(ListEntitlementsResponse)
 	err := c.cc.Invoke(ctx, OracleDatabase_ListEntitlements_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) ListFlexComponents(ctx context.Context, in *ListFlexComponentsRequest, opts ...grpc.CallOption) (*ListFlexComponentsResponse, error) {
+	out := new(ListFlexComponentsResponse)
+	err := c.cc.Invoke(ctx, OracleDatabase_ListFlexComponents_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -617,6 +763,15 @@ func (c *oracleDatabaseClient) CreateOdbNetwork(ctx context.Context, in *CreateO
 	return out, nil
 }
 
+func (c *oracleDatabaseClient) UpdateOdbNetwork(ctx context.Context, in *UpdateOdbNetworkRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateOdbNetwork_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *oracleDatabaseClient) DeleteOdbNetwork(ctx context.Context, in *DeleteOdbNetworkRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_DeleteOdbNetwork_FullMethodName, in, out, opts...)
@@ -653,9 +808,63 @@ func (c *oracleDatabaseClient) CreateOdbSubnet(ctx context.Context, in *CreateOd
 	return out, nil
 }
 
+func (c *oracleDatabaseClient) UpdateOdbSubnet(ctx context.Context, in *UpdateOdbSubnetRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateOdbSubnet_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *oracleDatabaseClient) DeleteOdbSubnet(ctx context.Context, in *DeleteOdbSubnetRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_DeleteOdbSubnet_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) ListOdbDnsZones(ctx context.Context, in *ListOdbDnsZonesRequest, opts ...grpc.CallOption) (*ListOdbDnsZonesResponse, error) {
+	out := new(ListOdbDnsZonesResponse)
+	err := c.cc.Invoke(ctx, OracleDatabase_ListOdbDnsZones_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) GetOdbDnsZone(ctx context.Context, in *GetOdbDnsZoneRequest, opts ...grpc.CallOption) (*OdbDnsZone, error) {
+	out := new(OdbDnsZone)
+	err := c.cc.Invoke(ctx, OracleDatabase_GetOdbDnsZone_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) CreateOdbDnsZone(ctx context.Context, in *CreateOdbDnsZoneRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_CreateOdbDnsZone_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) UpdateOdbDnsZone(ctx context.Context, in *UpdateOdbDnsZoneRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateOdbDnsZone_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) DeleteOdbDnsZone(ctx context.Context, in *DeleteOdbDnsZoneRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_DeleteOdbDnsZone_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -743,6 +952,15 @@ func (c *oracleDatabaseClient) CreateExascaleDbStorageVault(ctx context.Context,
 	return out, nil
 }
 
+func (c *oracleDatabaseClient) UpdateExascaleDbStorageVault(ctx context.Context, in *UpdateExascaleDbStorageVaultRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateExascaleDbStorageVault_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *oracleDatabaseClient) DeleteExascaleDbStorageVault(ctx context.Context, in *DeleteExascaleDbStorageVaultRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_DeleteExascaleDbStorageVault_FullMethodName, in, out, opts...)
@@ -755,6 +973,15 @@ func (c *oracleDatabaseClient) DeleteExascaleDbStorageVault(ctx context.Context,
 func (c *oracleDatabaseClient) ListDbSystemInitialStorageSizes(ctx context.Context, in *ListDbSystemInitialStorageSizesRequest, opts ...grpc.CallOption) (*ListDbSystemInitialStorageSizesResponse, error) {
 	out := new(ListDbSystemInitialStorageSizesResponse)
 	err := c.cc.Invoke(ctx, OracleDatabase_ListDbSystemInitialStorageSizes_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) ListDbSystemComputePerformances(ctx context.Context, in *ListDbSystemComputePerformancesRequest, opts ...grpc.CallOption) (*ListDbSystemComputePerformancesResponse, error) {
+	out := new(ListDbSystemComputePerformancesResponse)
+	err := c.cc.Invoke(ctx, OracleDatabase_ListDbSystemComputePerformances_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -824,6 +1051,15 @@ func (c *oracleDatabaseClient) CreateDbSystem(ctx context.Context, in *CreateDbS
 	return out, nil
 }
 
+func (c *oracleDatabaseClient) UpdateDbSystem(ctx context.Context, in *UpdateDbSystemRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateDbSystem_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *oracleDatabaseClient) DeleteDbSystem(ctx context.Context, in *DeleteDbSystemRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_DeleteDbSystem_FullMethodName, in, out, opts...)
@@ -854,6 +1090,15 @@ func (c *oracleDatabaseClient) GetGoldengateDeployment(ctx context.Context, in *
 func (c *oracleDatabaseClient) CreateGoldengateDeployment(ctx context.Context, in *CreateGoldengateDeploymentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_CreateGoldengateDeployment_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) UpdateGoldengateDeployment(ctx context.Context, in *UpdateGoldengateDeploymentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateGoldengateDeployment_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -908,6 +1153,15 @@ func (c *oracleDatabaseClient) GetGoldengateConnection(ctx context.Context, in *
 func (c *oracleDatabaseClient) CreateGoldengateConnection(ctx context.Context, in *CreateGoldengateConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_CreateGoldengateConnection_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) UpdateGoldengateConnection(ctx context.Context, in *UpdateGoldengateConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateGoldengateConnection_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1004,6 +1258,15 @@ func (c *oracleDatabaseClient) CreateGoldengateConnectionAssignment(ctx context.
 	return out, nil
 }
 
+func (c *oracleDatabaseClient) UpdateGoldengateConnectionAssignment(ctx context.Context, in *UpdateGoldengateConnectionAssignmentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateGoldengateConnectionAssignment_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *oracleDatabaseClient) DeleteGoldengateConnectionAssignment(ctx context.Context, in *DeleteGoldengateConnectionAssignmentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, OracleDatabase_DeleteGoldengateConnectionAssignment_FullMethodName, in, out, opts...)
@@ -1022,6 +1285,69 @@ func (c *oracleDatabaseClient) TestGoldengateConnectionAssignment(ctx context.Co
 	return out, nil
 }
 
+func (c *oracleDatabaseClient) ListDatabaseConnections(ctx context.Context, in *ListDatabaseConnectionsRequest, opts ...grpc.CallOption) (*ListDatabaseConnectionsResponse, error) {
+	out := new(ListDatabaseConnectionsResponse)
+	err := c.cc.Invoke(ctx, OracleDatabase_ListDatabaseConnections_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) GetDatabaseConnection(ctx context.Context, in *GetDatabaseConnectionRequest, opts ...grpc.CallOption) (*DatabaseConnection, error) {
+	out := new(DatabaseConnection)
+	err := c.cc.Invoke(ctx, OracleDatabase_GetDatabaseConnection_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) CreateDatabaseConnection(ctx context.Context, in *CreateDatabaseConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_CreateDatabaseConnection_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) UpdateDatabaseConnection(ctx context.Context, in *UpdateDatabaseConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_UpdateDatabaseConnection_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) DeleteDatabaseConnection(ctx context.Context, in *DeleteDatabaseConnectionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, OracleDatabase_DeleteDatabaseConnection_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) TestDatabaseConnection(ctx context.Context, in *TestDatabaseConnectionRequest, opts ...grpc.CallOption) (*TestDatabaseConnectionResponse, error) {
+	out := new(TestDatabaseConnectionResponse)
+	err := c.cc.Invoke(ctx, OracleDatabase_TestDatabaseConnection_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *oracleDatabaseClient) ExecuteSql(ctx context.Context, in *ExecuteSqlRequest, opts ...grpc.CallOption) (*ExecuteSqlResponse, error) {
+	out := new(ExecuteSqlResponse)
+	err := c.cc.Invoke(ctx, OracleDatabase_ExecuteSql_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OracleDatabaseServer is the server API for OracleDatabase service.
 // All implementations should embed UnimplementedOracleDatabaseServer
 // for forward compatibility
@@ -1032,6 +1358,8 @@ type OracleDatabaseServer interface {
 	GetCloudExadataInfrastructure(context.Context, *GetCloudExadataInfrastructureRequest) (*CloudExadataInfrastructure, error)
 	// Creates a new Exadata Infrastructure in a given project and location.
 	CreateCloudExadataInfrastructure(context.Context, *CreateCloudExadataInfrastructureRequest) (*longrunningpb.Operation, error)
+	// Updates the parameters of a single Exadata Infrastructure.
+	UpdateCloudExadataInfrastructure(context.Context, *UpdateCloudExadataInfrastructureRequest) (*longrunningpb.Operation, error)
 	// Deletes a single Exadata Infrastructure.
 	DeleteCloudExadataInfrastructure(context.Context, *DeleteCloudExadataInfrastructureRequest) (*longrunningpb.Operation, error)
 	// Configures Exascale for a single Exadata Infrastructure.
@@ -1042,10 +1370,22 @@ type OracleDatabaseServer interface {
 	GetCloudVmCluster(context.Context, *GetCloudVmClusterRequest) (*CloudVmCluster, error)
 	// Creates a new VM Cluster in a given project and location.
 	CreateCloudVmCluster(context.Context, *CreateCloudVmClusterRequest) (*longrunningpb.Operation, error)
+	// Updates the parameters of a single Vm Cluster.
+	UpdateCloudVmCluster(context.Context, *UpdateCloudVmClusterRequest) (*longrunningpb.Operation, error)
 	// Deletes a single VM Cluster.
 	DeleteCloudVmCluster(context.Context, *DeleteCloudVmClusterRequest) (*longrunningpb.Operation, error)
+	// Enables the Workload Identity Connector for a Cloud VM Cluster.
+	EnableCloudVmClusterIdentityConnector(context.Context, *EnableCloudVmClusterIdentityConnectorRequest) (*longrunningpb.Operation, error)
+	// Disables the Workload Identity Connector for a Cloud VM Cluster.
+	DisableCloudVmClusterIdentityConnector(context.Context, *DisableCloudVmClusterIdentityConnectorRequest) (*longrunningpb.Operation, error)
+	// Enables the Workload Identity Connector for an Exadb VM Cluster.
+	EnableExadbVmClusterIdentityConnector(context.Context, *EnableExadbVmClusterIdentityConnectorRequest) (*longrunningpb.Operation, error)
+	// Disables the Workload Identity Connector for an Exadb VM Cluster.
+	DisableExadbVmClusterIdentityConnector(context.Context, *DisableExadbVmClusterIdentityConnectorRequest) (*longrunningpb.Operation, error)
 	// Lists the entitlements in a given project.
 	ListEntitlements(context.Context, *ListEntitlementsRequest) (*ListEntitlementsResponse, error)
+	// Lists Flex Components in a given project and location.
+	ListFlexComponents(context.Context, *ListFlexComponentsRequest) (*ListFlexComponentsResponse, error)
 	// Lists the database servers of an Exadata Infrastructure instance.
 	ListDbServers(context.Context, *ListDbServersRequest) (*ListDbServersResponse, error)
 	// Lists the database nodes of a VM Cluster.
@@ -1101,6 +1441,9 @@ type OracleDatabaseServer interface {
 	GetOdbNetwork(context.Context, *GetOdbNetworkRequest) (*OdbNetwork, error)
 	// Creates a new ODB Network in a given project and location.
 	CreateOdbNetwork(context.Context, *CreateOdbNetworkRequest) (*longrunningpb.Operation, error)
+	// Updates the `labels` and `service_connectivity_config` of a single
+	// OdbNetwork.
+	UpdateOdbNetwork(context.Context, *UpdateOdbNetworkRequest) (*longrunningpb.Operation, error)
 	// Deletes a single ODB Network.
 	DeleteOdbNetwork(context.Context, *DeleteOdbNetworkRequest) (*longrunningpb.Operation, error)
 	// Lists all the ODB Subnets in a given ODB Network.
@@ -1109,8 +1452,20 @@ type OracleDatabaseServer interface {
 	GetOdbSubnet(context.Context, *GetOdbSubnetRequest) (*OdbSubnet, error)
 	// Creates a new ODB Subnet in a given ODB Network.
 	CreateOdbSubnet(context.Context, *CreateOdbSubnetRequest) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single ODB Subnet.
+	UpdateOdbSubnet(context.Context, *UpdateOdbSubnetRequest) (*longrunningpb.Operation, error)
 	// Deletes a single ODB Subnet.
 	DeleteOdbSubnet(context.Context, *DeleteOdbSubnetRequest) (*longrunningpb.Operation, error)
+	// Lists all the ODB DNS Zones in a given ODB Network.
+	ListOdbDnsZones(context.Context, *ListOdbDnsZonesRequest) (*ListOdbDnsZonesResponse, error)
+	// Gets details of a single ODB DNS Zone.
+	GetOdbDnsZone(context.Context, *GetOdbDnsZoneRequest) (*OdbDnsZone, error)
+	// Creates a new ODB DNS Zone in a given ODB Network.
+	CreateOdbDnsZone(context.Context, *CreateOdbDnsZoneRequest) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single ODB DNS Zone.
+	UpdateOdbDnsZone(context.Context, *UpdateOdbDnsZoneRequest) (*longrunningpb.Operation, error)
+	// Deletes a single ODB DNS Zone.
+	DeleteOdbDnsZone(context.Context, *DeleteOdbDnsZoneRequest) (*longrunningpb.Operation, error)
 	// Lists all the Exadb (Exascale) VM Clusters for the given project and
 	// location.
 	ListExadbVmClusters(context.Context, *ListExadbVmClustersRequest) (*ListExadbVmClustersResponse, error)
@@ -1132,11 +1487,16 @@ type OracleDatabaseServer interface {
 	GetExascaleDbStorageVault(context.Context, *GetExascaleDbStorageVaultRequest) (*ExascaleDbStorageVault, error)
 	// Creates a new ExascaleDB Storage Vault resource.
 	CreateExascaleDbStorageVault(context.Context, *CreateExascaleDbStorageVaultRequest) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single ExascaleDbStorageVault.
+	UpdateExascaleDbStorageVault(context.Context, *UpdateExascaleDbStorageVaultRequest) (*longrunningpb.Operation, error)
 	// Deletes a single ExascaleDB Storage Vault.
 	DeleteExascaleDbStorageVault(context.Context, *DeleteExascaleDbStorageVaultRequest) (*longrunningpb.Operation, error)
 	// Lists all the DbSystemInitialStorageSizes for the given project and
 	// location.
 	ListDbSystemInitialStorageSizes(context.Context, *ListDbSystemInitialStorageSizesRequest) (*ListDbSystemInitialStorageSizesResponse, error)
+	// Lists all the DbSystemComputePerformances for the given project and
+	// location.
+	ListDbSystemComputePerformances(context.Context, *ListDbSystemComputePerformancesRequest) (*ListDbSystemComputePerformancesResponse, error)
 	// Lists all the Databases for the given project, location and DbSystem.
 	ListDatabases(context.Context, *ListDatabasesRequest) (*ListDatabasesResponse, error)
 	// Gets details of a single Database.
@@ -1152,6 +1512,8 @@ type OracleDatabaseServer interface {
 	GetDbSystem(context.Context, *GetDbSystemRequest) (*DbSystem, error)
 	// Creates a new DbSystem in a given project and location.
 	CreateDbSystem(context.Context, *CreateDbSystemRequest) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single DbSystem.
+	UpdateDbSystem(context.Context, *UpdateDbSystemRequest) (*longrunningpb.Operation, error)
 	// Deletes a single DbSystem.
 	DeleteDbSystem(context.Context, *DeleteDbSystemRequest) (*longrunningpb.Operation, error)
 	// Lists all the GoldengateDeployments for the given project and location.
@@ -1160,6 +1522,8 @@ type OracleDatabaseServer interface {
 	GetGoldengateDeployment(context.Context, *GetGoldengateDeploymentRequest) (*GoldengateDeployment, error)
 	// Creates a new GoldengateDeployment in a given project and location.
 	CreateGoldengateDeployment(context.Context, *CreateGoldengateDeploymentRequest) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single GoldengateDeployment.
+	UpdateGoldengateDeployment(context.Context, *UpdateGoldengateDeploymentRequest) (*longrunningpb.Operation, error)
 	// Deletes a single GoldengateDeployment.
 	DeleteGoldengateDeployment(context.Context, *DeleteGoldengateDeploymentRequest) (*longrunningpb.Operation, error)
 	// Stops a single GoldengateDeployment.
@@ -1172,6 +1536,8 @@ type OracleDatabaseServer interface {
 	GetGoldengateConnection(context.Context, *GetGoldengateConnectionRequest) (*GoldengateConnection, error)
 	// Creates a new GoldengateConnection in a given project and location.
 	CreateGoldengateConnection(context.Context, *CreateGoldengateConnectionRequest) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single GoldengateConnection.
+	UpdateGoldengateConnection(context.Context, *UpdateGoldengateConnectionRequest) (*longrunningpb.Operation, error)
 	// Deletes a single GoldengateConnection.
 	DeleteGoldengateConnection(context.Context, *DeleteGoldengateConnectionRequest) (*longrunningpb.Operation, error)
 	// Lists GoldengateDeploymentVersions in a given project and location.
@@ -1193,10 +1559,26 @@ type OracleDatabaseServer interface {
 	// Creates a new GoldengateConnectionAssignment in a given project and
 	// location.
 	CreateGoldengateConnectionAssignment(context.Context, *CreateGoldengateConnectionAssignmentRequest) (*longrunningpb.Operation, error)
+	// Updates the `labels` of a single GoldengateConnectionAssignment.
+	UpdateGoldengateConnectionAssignment(context.Context, *UpdateGoldengateConnectionAssignmentRequest) (*longrunningpb.Operation, error)
 	// Deletes a single GoldengateConnectionAssignment.
 	DeleteGoldengateConnectionAssignment(context.Context, *DeleteGoldengateConnectionAssignmentRequest) (*longrunningpb.Operation, error)
 	// Tests a single GoldengateConnectionAssignment.
 	TestGoldengateConnectionAssignment(context.Context, *TestGoldengateConnectionAssignmentRequest) (*TestGoldengateConnectionAssignmentResponse, error)
+	// Lists DatabaseConnections in a given project and location.
+	ListDatabaseConnections(context.Context, *ListDatabaseConnectionsRequest) (*ListDatabaseConnectionsResponse, error)
+	// Gets details of a single DatabaseConnection.
+	GetDatabaseConnection(context.Context, *GetDatabaseConnectionRequest) (*DatabaseConnection, error)
+	// Creates a new DatabaseConnection in a given project and location.
+	CreateDatabaseConnection(context.Context, *CreateDatabaseConnectionRequest) (*longrunningpb.Operation, error)
+	// Updates the parameters of a single DatabaseConnection.
+	UpdateDatabaseConnection(context.Context, *UpdateDatabaseConnectionRequest) (*longrunningpb.Operation, error)
+	// Deletes a single DatabaseConnection.
+	DeleteDatabaseConnection(context.Context, *DeleteDatabaseConnectionRequest) (*longrunningpb.Operation, error)
+	// Tests connectivity of a DatabaseConnection.
+	TestDatabaseConnection(context.Context, *TestDatabaseConnectionRequest) (*TestDatabaseConnectionResponse, error)
+	// Executes a SQL statement on a DatabaseConnection.
+	ExecuteSql(context.Context, *ExecuteSqlRequest) (*ExecuteSqlResponse, error)
 }
 
 // UnimplementedOracleDatabaseServer should be embedded to have forward compatible implementations.
@@ -1211,6 +1593,9 @@ func (UnimplementedOracleDatabaseServer) GetCloudExadataInfrastructure(context.C
 }
 func (UnimplementedOracleDatabaseServer) CreateCloudExadataInfrastructure(context.Context, *CreateCloudExadataInfrastructureRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateCloudExadataInfrastructure not implemented")
+}
+func (UnimplementedOracleDatabaseServer) UpdateCloudExadataInfrastructure(context.Context, *UpdateCloudExadataInfrastructureRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateCloudExadataInfrastructure not implemented")
 }
 func (UnimplementedOracleDatabaseServer) DeleteCloudExadataInfrastructure(context.Context, *DeleteCloudExadataInfrastructureRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteCloudExadataInfrastructure not implemented")
@@ -1227,11 +1612,29 @@ func (UnimplementedOracleDatabaseServer) GetCloudVmCluster(context.Context, *Get
 func (UnimplementedOracleDatabaseServer) CreateCloudVmCluster(context.Context, *CreateCloudVmClusterRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateCloudVmCluster not implemented")
 }
+func (UnimplementedOracleDatabaseServer) UpdateCloudVmCluster(context.Context, *UpdateCloudVmClusterRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateCloudVmCluster not implemented")
+}
 func (UnimplementedOracleDatabaseServer) DeleteCloudVmCluster(context.Context, *DeleteCloudVmClusterRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteCloudVmCluster not implemented")
 }
+func (UnimplementedOracleDatabaseServer) EnableCloudVmClusterIdentityConnector(context.Context, *EnableCloudVmClusterIdentityConnectorRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EnableCloudVmClusterIdentityConnector not implemented")
+}
+func (UnimplementedOracleDatabaseServer) DisableCloudVmClusterIdentityConnector(context.Context, *DisableCloudVmClusterIdentityConnectorRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DisableCloudVmClusterIdentityConnector not implemented")
+}
+func (UnimplementedOracleDatabaseServer) EnableExadbVmClusterIdentityConnector(context.Context, *EnableExadbVmClusterIdentityConnectorRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EnableExadbVmClusterIdentityConnector not implemented")
+}
+func (UnimplementedOracleDatabaseServer) DisableExadbVmClusterIdentityConnector(context.Context, *DisableExadbVmClusterIdentityConnectorRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DisableExadbVmClusterIdentityConnector not implemented")
+}
 func (UnimplementedOracleDatabaseServer) ListEntitlements(context.Context, *ListEntitlementsRequest) (*ListEntitlementsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListEntitlements not implemented")
+}
+func (UnimplementedOracleDatabaseServer) ListFlexComponents(context.Context, *ListFlexComponentsRequest) (*ListFlexComponentsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListFlexComponents not implemented")
 }
 func (UnimplementedOracleDatabaseServer) ListDbServers(context.Context, *ListDbServersRequest) (*ListDbServersResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListDbServers not implemented")
@@ -1308,6 +1711,9 @@ func (UnimplementedOracleDatabaseServer) GetOdbNetwork(context.Context, *GetOdbN
 func (UnimplementedOracleDatabaseServer) CreateOdbNetwork(context.Context, *CreateOdbNetworkRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateOdbNetwork not implemented")
 }
+func (UnimplementedOracleDatabaseServer) UpdateOdbNetwork(context.Context, *UpdateOdbNetworkRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateOdbNetwork not implemented")
+}
 func (UnimplementedOracleDatabaseServer) DeleteOdbNetwork(context.Context, *DeleteOdbNetworkRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteOdbNetwork not implemented")
 }
@@ -1320,8 +1726,26 @@ func (UnimplementedOracleDatabaseServer) GetOdbSubnet(context.Context, *GetOdbSu
 func (UnimplementedOracleDatabaseServer) CreateOdbSubnet(context.Context, *CreateOdbSubnetRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateOdbSubnet not implemented")
 }
+func (UnimplementedOracleDatabaseServer) UpdateOdbSubnet(context.Context, *UpdateOdbSubnetRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateOdbSubnet not implemented")
+}
 func (UnimplementedOracleDatabaseServer) DeleteOdbSubnet(context.Context, *DeleteOdbSubnetRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteOdbSubnet not implemented")
+}
+func (UnimplementedOracleDatabaseServer) ListOdbDnsZones(context.Context, *ListOdbDnsZonesRequest) (*ListOdbDnsZonesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListOdbDnsZones not implemented")
+}
+func (UnimplementedOracleDatabaseServer) GetOdbDnsZone(context.Context, *GetOdbDnsZoneRequest) (*OdbDnsZone, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetOdbDnsZone not implemented")
+}
+func (UnimplementedOracleDatabaseServer) CreateOdbDnsZone(context.Context, *CreateOdbDnsZoneRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateOdbDnsZone not implemented")
+}
+func (UnimplementedOracleDatabaseServer) UpdateOdbDnsZone(context.Context, *UpdateOdbDnsZoneRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateOdbDnsZone not implemented")
+}
+func (UnimplementedOracleDatabaseServer) DeleteOdbDnsZone(context.Context, *DeleteOdbDnsZoneRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteOdbDnsZone not implemented")
 }
 func (UnimplementedOracleDatabaseServer) ListExadbVmClusters(context.Context, *ListExadbVmClustersRequest) (*ListExadbVmClustersResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListExadbVmClusters not implemented")
@@ -1350,11 +1774,17 @@ func (UnimplementedOracleDatabaseServer) GetExascaleDbStorageVault(context.Conte
 func (UnimplementedOracleDatabaseServer) CreateExascaleDbStorageVault(context.Context, *CreateExascaleDbStorageVaultRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateExascaleDbStorageVault not implemented")
 }
+func (UnimplementedOracleDatabaseServer) UpdateExascaleDbStorageVault(context.Context, *UpdateExascaleDbStorageVaultRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateExascaleDbStorageVault not implemented")
+}
 func (UnimplementedOracleDatabaseServer) DeleteExascaleDbStorageVault(context.Context, *DeleteExascaleDbStorageVaultRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteExascaleDbStorageVault not implemented")
 }
 func (UnimplementedOracleDatabaseServer) ListDbSystemInitialStorageSizes(context.Context, *ListDbSystemInitialStorageSizesRequest) (*ListDbSystemInitialStorageSizesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListDbSystemInitialStorageSizes not implemented")
+}
+func (UnimplementedOracleDatabaseServer) ListDbSystemComputePerformances(context.Context, *ListDbSystemComputePerformancesRequest) (*ListDbSystemComputePerformancesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListDbSystemComputePerformances not implemented")
 }
 func (UnimplementedOracleDatabaseServer) ListDatabases(context.Context, *ListDatabasesRequest) (*ListDatabasesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListDatabases not implemented")
@@ -1377,6 +1807,9 @@ func (UnimplementedOracleDatabaseServer) GetDbSystem(context.Context, *GetDbSyst
 func (UnimplementedOracleDatabaseServer) CreateDbSystem(context.Context, *CreateDbSystemRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateDbSystem not implemented")
 }
+func (UnimplementedOracleDatabaseServer) UpdateDbSystem(context.Context, *UpdateDbSystemRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateDbSystem not implemented")
+}
 func (UnimplementedOracleDatabaseServer) DeleteDbSystem(context.Context, *DeleteDbSystemRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteDbSystem not implemented")
 }
@@ -1388,6 +1821,9 @@ func (UnimplementedOracleDatabaseServer) GetGoldengateDeployment(context.Context
 }
 func (UnimplementedOracleDatabaseServer) CreateGoldengateDeployment(context.Context, *CreateGoldengateDeploymentRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateGoldengateDeployment not implemented")
+}
+func (UnimplementedOracleDatabaseServer) UpdateGoldengateDeployment(context.Context, *UpdateGoldengateDeploymentRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateGoldengateDeployment not implemented")
 }
 func (UnimplementedOracleDatabaseServer) DeleteGoldengateDeployment(context.Context, *DeleteGoldengateDeploymentRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteGoldengateDeployment not implemented")
@@ -1406,6 +1842,9 @@ func (UnimplementedOracleDatabaseServer) GetGoldengateConnection(context.Context
 }
 func (UnimplementedOracleDatabaseServer) CreateGoldengateConnection(context.Context, *CreateGoldengateConnectionRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateGoldengateConnection not implemented")
+}
+func (UnimplementedOracleDatabaseServer) UpdateGoldengateConnection(context.Context, *UpdateGoldengateConnectionRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateGoldengateConnection not implemented")
 }
 func (UnimplementedOracleDatabaseServer) DeleteGoldengateConnection(context.Context, *DeleteGoldengateConnectionRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteGoldengateConnection not implemented")
@@ -1437,11 +1876,35 @@ func (UnimplementedOracleDatabaseServer) GetGoldengateConnectionAssignment(conte
 func (UnimplementedOracleDatabaseServer) CreateGoldengateConnectionAssignment(context.Context, *CreateGoldengateConnectionAssignmentRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateGoldengateConnectionAssignment not implemented")
 }
+func (UnimplementedOracleDatabaseServer) UpdateGoldengateConnectionAssignment(context.Context, *UpdateGoldengateConnectionAssignmentRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateGoldengateConnectionAssignment not implemented")
+}
 func (UnimplementedOracleDatabaseServer) DeleteGoldengateConnectionAssignment(context.Context, *DeleteGoldengateConnectionAssignmentRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteGoldengateConnectionAssignment not implemented")
 }
 func (UnimplementedOracleDatabaseServer) TestGoldengateConnectionAssignment(context.Context, *TestGoldengateConnectionAssignmentRequest) (*TestGoldengateConnectionAssignmentResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method TestGoldengateConnectionAssignment not implemented")
+}
+func (UnimplementedOracleDatabaseServer) ListDatabaseConnections(context.Context, *ListDatabaseConnectionsRequest) (*ListDatabaseConnectionsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListDatabaseConnections not implemented")
+}
+func (UnimplementedOracleDatabaseServer) GetDatabaseConnection(context.Context, *GetDatabaseConnectionRequest) (*DatabaseConnection, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetDatabaseConnection not implemented")
+}
+func (UnimplementedOracleDatabaseServer) CreateDatabaseConnection(context.Context, *CreateDatabaseConnectionRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateDatabaseConnection not implemented")
+}
+func (UnimplementedOracleDatabaseServer) UpdateDatabaseConnection(context.Context, *UpdateDatabaseConnectionRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateDatabaseConnection not implemented")
+}
+func (UnimplementedOracleDatabaseServer) DeleteDatabaseConnection(context.Context, *DeleteDatabaseConnectionRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteDatabaseConnection not implemented")
+}
+func (UnimplementedOracleDatabaseServer) TestDatabaseConnection(context.Context, *TestDatabaseConnectionRequest) (*TestDatabaseConnectionResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TestDatabaseConnection not implemented")
+}
+func (UnimplementedOracleDatabaseServer) ExecuteSql(context.Context, *ExecuteSqlRequest) (*ExecuteSqlResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ExecuteSql not implemented")
 }
 
 // UnsafeOracleDatabaseServer may be embedded to opt out of forward compatibility for this service.
@@ -1505,6 +1968,24 @@ func _OracleDatabase_CreateCloudExadataInfrastructure_Handler(srv interface{}, c
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OracleDatabaseServer).CreateCloudExadataInfrastructure(ctx, req.(*CreateCloudExadataInfrastructureRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_UpdateCloudExadataInfrastructure_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateCloudExadataInfrastructureRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateCloudExadataInfrastructure(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateCloudExadataInfrastructure_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateCloudExadataInfrastructure(ctx, req.(*UpdateCloudExadataInfrastructureRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1599,6 +2080,24 @@ func _OracleDatabase_CreateCloudVmCluster_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OracleDatabase_UpdateCloudVmCluster_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateCloudVmClusterRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateCloudVmCluster(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateCloudVmCluster_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateCloudVmCluster(ctx, req.(*UpdateCloudVmClusterRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OracleDatabase_DeleteCloudVmCluster_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteCloudVmClusterRequest)
 	if err := dec(in); err != nil {
@@ -1617,6 +2116,78 @@ func _OracleDatabase_DeleteCloudVmCluster_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OracleDatabase_EnableCloudVmClusterIdentityConnector_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EnableCloudVmClusterIdentityConnectorRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).EnableCloudVmClusterIdentityConnector(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_EnableCloudVmClusterIdentityConnector_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).EnableCloudVmClusterIdentityConnector(ctx, req.(*EnableCloudVmClusterIdentityConnectorRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_DisableCloudVmClusterIdentityConnector_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DisableCloudVmClusterIdentityConnectorRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).DisableCloudVmClusterIdentityConnector(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_DisableCloudVmClusterIdentityConnector_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).DisableCloudVmClusterIdentityConnector(ctx, req.(*DisableCloudVmClusterIdentityConnectorRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_EnableExadbVmClusterIdentityConnector_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EnableExadbVmClusterIdentityConnectorRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).EnableExadbVmClusterIdentityConnector(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_EnableExadbVmClusterIdentityConnector_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).EnableExadbVmClusterIdentityConnector(ctx, req.(*EnableExadbVmClusterIdentityConnectorRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_DisableExadbVmClusterIdentityConnector_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DisableExadbVmClusterIdentityConnectorRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).DisableExadbVmClusterIdentityConnector(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_DisableExadbVmClusterIdentityConnector_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).DisableExadbVmClusterIdentityConnector(ctx, req.(*DisableExadbVmClusterIdentityConnectorRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OracleDatabase_ListEntitlements_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListEntitlementsRequest)
 	if err := dec(in); err != nil {
@@ -1631,6 +2202,24 @@ func _OracleDatabase_ListEntitlements_Handler(srv interface{}, ctx context.Conte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OracleDatabaseServer).ListEntitlements(ctx, req.(*ListEntitlementsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_ListFlexComponents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListFlexComponentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).ListFlexComponents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_ListFlexComponents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).ListFlexComponents(ctx, req.(*ListFlexComponentsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2085,6 +2674,24 @@ func _OracleDatabase_CreateOdbNetwork_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OracleDatabase_UpdateOdbNetwork_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateOdbNetworkRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateOdbNetwork(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateOdbNetwork_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateOdbNetwork(ctx, req.(*UpdateOdbNetworkRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OracleDatabase_DeleteOdbNetwork_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteOdbNetworkRequest)
 	if err := dec(in); err != nil {
@@ -2157,6 +2764,24 @@ func _OracleDatabase_CreateOdbSubnet_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OracleDatabase_UpdateOdbSubnet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateOdbSubnetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateOdbSubnet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateOdbSubnet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateOdbSubnet(ctx, req.(*UpdateOdbSubnetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OracleDatabase_DeleteOdbSubnet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteOdbSubnetRequest)
 	if err := dec(in); err != nil {
@@ -2171,6 +2796,96 @@ func _OracleDatabase_DeleteOdbSubnet_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OracleDatabaseServer).DeleteOdbSubnet(ctx, req.(*DeleteOdbSubnetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_ListOdbDnsZones_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOdbDnsZonesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).ListOdbDnsZones(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_ListOdbDnsZones_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).ListOdbDnsZones(ctx, req.(*ListOdbDnsZonesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_GetOdbDnsZone_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOdbDnsZoneRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).GetOdbDnsZone(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_GetOdbDnsZone_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).GetOdbDnsZone(ctx, req.(*GetOdbDnsZoneRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_CreateOdbDnsZone_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateOdbDnsZoneRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).CreateOdbDnsZone(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_CreateOdbDnsZone_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).CreateOdbDnsZone(ctx, req.(*CreateOdbDnsZoneRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_UpdateOdbDnsZone_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateOdbDnsZoneRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateOdbDnsZone(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateOdbDnsZone_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateOdbDnsZone(ctx, req.(*UpdateOdbDnsZoneRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_DeleteOdbDnsZone_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteOdbDnsZoneRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).DeleteOdbDnsZone(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_DeleteOdbDnsZone_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).DeleteOdbDnsZone(ctx, req.(*DeleteOdbDnsZoneRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2337,6 +3052,24 @@ func _OracleDatabase_CreateExascaleDbStorageVault_Handler(srv interface{}, ctx c
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OracleDatabase_UpdateExascaleDbStorageVault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateExascaleDbStorageVaultRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateExascaleDbStorageVault(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateExascaleDbStorageVault_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateExascaleDbStorageVault(ctx, req.(*UpdateExascaleDbStorageVaultRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OracleDatabase_DeleteExascaleDbStorageVault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteExascaleDbStorageVaultRequest)
 	if err := dec(in); err != nil {
@@ -2369,6 +3102,24 @@ func _OracleDatabase_ListDbSystemInitialStorageSizes_Handler(srv interface{}, ct
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OracleDatabaseServer).ListDbSystemInitialStorageSizes(ctx, req.(*ListDbSystemInitialStorageSizesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_ListDbSystemComputePerformances_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDbSystemComputePerformancesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).ListDbSystemComputePerformances(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_ListDbSystemComputePerformances_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).ListDbSystemComputePerformances(ctx, req.(*ListDbSystemComputePerformancesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2499,6 +3250,24 @@ func _OracleDatabase_CreateDbSystem_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OracleDatabase_UpdateDbSystem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateDbSystemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateDbSystem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateDbSystem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateDbSystem(ctx, req.(*UpdateDbSystemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OracleDatabase_DeleteDbSystem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteDbSystemRequest)
 	if err := dec(in); err != nil {
@@ -2567,6 +3336,24 @@ func _OracleDatabase_CreateGoldengateDeployment_Handler(srv interface{}, ctx con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OracleDatabaseServer).CreateGoldengateDeployment(ctx, req.(*CreateGoldengateDeploymentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_UpdateGoldengateDeployment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGoldengateDeploymentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateGoldengateDeployment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateGoldengateDeployment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateGoldengateDeployment(ctx, req.(*UpdateGoldengateDeploymentRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2675,6 +3462,24 @@ func _OracleDatabase_CreateGoldengateConnection_Handler(srv interface{}, ctx con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OracleDatabaseServer).CreateGoldengateConnection(ctx, req.(*CreateGoldengateConnectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_UpdateGoldengateConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGoldengateConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateGoldengateConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateGoldengateConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateGoldengateConnection(ctx, req.(*UpdateGoldengateConnectionRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2859,6 +3664,24 @@ func _OracleDatabase_CreateGoldengateConnectionAssignment_Handler(srv interface{
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OracleDatabase_UpdateGoldengateConnectionAssignment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGoldengateConnectionAssignmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateGoldengateConnectionAssignment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateGoldengateConnectionAssignment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateGoldengateConnectionAssignment(ctx, req.(*UpdateGoldengateConnectionAssignmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OracleDatabase_DeleteGoldengateConnectionAssignment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteGoldengateConnectionAssignmentRequest)
 	if err := dec(in); err != nil {
@@ -2895,6 +3718,132 @@ func _OracleDatabase_TestGoldengateConnectionAssignment_Handler(srv interface{},
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OracleDatabase_ListDatabaseConnections_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDatabaseConnectionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).ListDatabaseConnections(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_ListDatabaseConnections_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).ListDatabaseConnections(ctx, req.(*ListDatabaseConnectionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_GetDatabaseConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDatabaseConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).GetDatabaseConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_GetDatabaseConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).GetDatabaseConnection(ctx, req.(*GetDatabaseConnectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_CreateDatabaseConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateDatabaseConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).CreateDatabaseConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_CreateDatabaseConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).CreateDatabaseConnection(ctx, req.(*CreateDatabaseConnectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_UpdateDatabaseConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateDatabaseConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).UpdateDatabaseConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_UpdateDatabaseConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).UpdateDatabaseConnection(ctx, req.(*UpdateDatabaseConnectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_DeleteDatabaseConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteDatabaseConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).DeleteDatabaseConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_DeleteDatabaseConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).DeleteDatabaseConnection(ctx, req.(*DeleteDatabaseConnectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_TestDatabaseConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TestDatabaseConnectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).TestDatabaseConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_TestDatabaseConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).TestDatabaseConnection(ctx, req.(*TestDatabaseConnectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OracleDatabase_ExecuteSql_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExecuteSqlRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OracleDatabaseServer).ExecuteSql(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OracleDatabase_ExecuteSql_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OracleDatabaseServer).ExecuteSql(ctx, req.(*ExecuteSqlRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OracleDatabase_ServiceDesc is the grpc.ServiceDesc for OracleDatabase service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2913,6 +3862,10 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateCloudExadataInfrastructure",
 			Handler:    _OracleDatabase_CreateCloudExadataInfrastructure_Handler,
+		},
+		{
+			MethodName: "UpdateCloudExadataInfrastructure",
+			Handler:    _OracleDatabase_UpdateCloudExadataInfrastructure_Handler,
 		},
 		{
 			MethodName: "DeleteCloudExadataInfrastructure",
@@ -2935,12 +3888,36 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _OracleDatabase_CreateCloudVmCluster_Handler,
 		},
 		{
+			MethodName: "UpdateCloudVmCluster",
+			Handler:    _OracleDatabase_UpdateCloudVmCluster_Handler,
+		},
+		{
 			MethodName: "DeleteCloudVmCluster",
 			Handler:    _OracleDatabase_DeleteCloudVmCluster_Handler,
 		},
 		{
+			MethodName: "EnableCloudVmClusterIdentityConnector",
+			Handler:    _OracleDatabase_EnableCloudVmClusterIdentityConnector_Handler,
+		},
+		{
+			MethodName: "DisableCloudVmClusterIdentityConnector",
+			Handler:    _OracleDatabase_DisableCloudVmClusterIdentityConnector_Handler,
+		},
+		{
+			MethodName: "EnableExadbVmClusterIdentityConnector",
+			Handler:    _OracleDatabase_EnableExadbVmClusterIdentityConnector_Handler,
+		},
+		{
+			MethodName: "DisableExadbVmClusterIdentityConnector",
+			Handler:    _OracleDatabase_DisableExadbVmClusterIdentityConnector_Handler,
+		},
+		{
 			MethodName: "ListEntitlements",
 			Handler:    _OracleDatabase_ListEntitlements_Handler,
+		},
+		{
+			MethodName: "ListFlexComponents",
+			Handler:    _OracleDatabase_ListFlexComponents_Handler,
 		},
 		{
 			MethodName: "ListDbServers",
@@ -3043,6 +4020,10 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _OracleDatabase_CreateOdbNetwork_Handler,
 		},
 		{
+			MethodName: "UpdateOdbNetwork",
+			Handler:    _OracleDatabase_UpdateOdbNetwork_Handler,
+		},
+		{
 			MethodName: "DeleteOdbNetwork",
 			Handler:    _OracleDatabase_DeleteOdbNetwork_Handler,
 		},
@@ -3059,8 +4040,32 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _OracleDatabase_CreateOdbSubnet_Handler,
 		},
 		{
+			MethodName: "UpdateOdbSubnet",
+			Handler:    _OracleDatabase_UpdateOdbSubnet_Handler,
+		},
+		{
 			MethodName: "DeleteOdbSubnet",
 			Handler:    _OracleDatabase_DeleteOdbSubnet_Handler,
+		},
+		{
+			MethodName: "ListOdbDnsZones",
+			Handler:    _OracleDatabase_ListOdbDnsZones_Handler,
+		},
+		{
+			MethodName: "GetOdbDnsZone",
+			Handler:    _OracleDatabase_GetOdbDnsZone_Handler,
+		},
+		{
+			MethodName: "CreateOdbDnsZone",
+			Handler:    _OracleDatabase_CreateOdbDnsZone_Handler,
+		},
+		{
+			MethodName: "UpdateOdbDnsZone",
+			Handler:    _OracleDatabase_UpdateOdbDnsZone_Handler,
+		},
+		{
+			MethodName: "DeleteOdbDnsZone",
+			Handler:    _OracleDatabase_DeleteOdbDnsZone_Handler,
 		},
 		{
 			MethodName: "ListExadbVmClusters",
@@ -3099,12 +4104,20 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _OracleDatabase_CreateExascaleDbStorageVault_Handler,
 		},
 		{
+			MethodName: "UpdateExascaleDbStorageVault",
+			Handler:    _OracleDatabase_UpdateExascaleDbStorageVault_Handler,
+		},
+		{
 			MethodName: "DeleteExascaleDbStorageVault",
 			Handler:    _OracleDatabase_DeleteExascaleDbStorageVault_Handler,
 		},
 		{
 			MethodName: "ListDbSystemInitialStorageSizes",
 			Handler:    _OracleDatabase_ListDbSystemInitialStorageSizes_Handler,
+		},
+		{
+			MethodName: "ListDbSystemComputePerformances",
+			Handler:    _OracleDatabase_ListDbSystemComputePerformances_Handler,
 		},
 		{
 			MethodName: "ListDatabases",
@@ -3135,6 +4148,10 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _OracleDatabase_CreateDbSystem_Handler,
 		},
 		{
+			MethodName: "UpdateDbSystem",
+			Handler:    _OracleDatabase_UpdateDbSystem_Handler,
+		},
+		{
 			MethodName: "DeleteDbSystem",
 			Handler:    _OracleDatabase_DeleteDbSystem_Handler,
 		},
@@ -3149,6 +4166,10 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateGoldengateDeployment",
 			Handler:    _OracleDatabase_CreateGoldengateDeployment_Handler,
+		},
+		{
+			MethodName: "UpdateGoldengateDeployment",
+			Handler:    _OracleDatabase_UpdateGoldengateDeployment_Handler,
 		},
 		{
 			MethodName: "DeleteGoldengateDeployment",
@@ -3173,6 +4194,10 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateGoldengateConnection",
 			Handler:    _OracleDatabase_CreateGoldengateConnection_Handler,
+		},
+		{
+			MethodName: "UpdateGoldengateConnection",
+			Handler:    _OracleDatabase_UpdateGoldengateConnection_Handler,
 		},
 		{
 			MethodName: "DeleteGoldengateConnection",
@@ -3215,12 +4240,44 @@ var OracleDatabase_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _OracleDatabase_CreateGoldengateConnectionAssignment_Handler,
 		},
 		{
+			MethodName: "UpdateGoldengateConnectionAssignment",
+			Handler:    _OracleDatabase_UpdateGoldengateConnectionAssignment_Handler,
+		},
+		{
 			MethodName: "DeleteGoldengateConnectionAssignment",
 			Handler:    _OracleDatabase_DeleteGoldengateConnectionAssignment_Handler,
 		},
 		{
 			MethodName: "TestGoldengateConnectionAssignment",
 			Handler:    _OracleDatabase_TestGoldengateConnectionAssignment_Handler,
+		},
+		{
+			MethodName: "ListDatabaseConnections",
+			Handler:    _OracleDatabase_ListDatabaseConnections_Handler,
+		},
+		{
+			MethodName: "GetDatabaseConnection",
+			Handler:    _OracleDatabase_GetDatabaseConnection_Handler,
+		},
+		{
+			MethodName: "CreateDatabaseConnection",
+			Handler:    _OracleDatabase_CreateDatabaseConnection_Handler,
+		},
+		{
+			MethodName: "UpdateDatabaseConnection",
+			Handler:    _OracleDatabase_UpdateDatabaseConnection_Handler,
+		},
+		{
+			MethodName: "DeleteDatabaseConnection",
+			Handler:    _OracleDatabase_DeleteDatabaseConnection_Handler,
+		},
+		{
+			MethodName: "TestDatabaseConnection",
+			Handler:    _OracleDatabase_TestDatabaseConnection_Handler,
+		},
+		{
+			MethodName: "ExecuteSql",
+			Handler:    _OracleDatabase_ExecuteSql_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

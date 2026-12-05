@@ -40,6 +40,11 @@
                 "CreateCompilationResult"
               ]
             },
+            "CreateCompilationResultLongRunning": {
+              "methods": [
+                "CreateCompilationResultLongRunning"
+              ]
+            },
             "CreateFolder": {
               "methods": [
                 "CreateFolder"
@@ -73,6 +78,11 @@
             "CreateWorkspace": {
               "methods": [
                 "CreateWorkspace"
+              ]
+            },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "CreateWorkspaceLongRunning"
               ]
             },
             "DeleteFolder": {
@@ -440,6 +450,11 @@
                 "CreateCompilationResult"
               ]
             },
+            "CreateCompilationResultLongRunning": {
+              "methods": [
+                "CreateCompilationResultLongRunning"
+              ]
+            },
             "CreateFolder": {
               "methods": [
                 "CreateFolder"
@@ -473,6 +488,11 @@
             "CreateWorkspace": {
               "methods": [
                 "CreateWorkspace"
+              ]
+            },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "CreateWorkspaceLongRunning"
               ]
             },
             "DeleteFolder": {

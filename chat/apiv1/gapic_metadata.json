@@ -215,6 +215,11 @@
                 "PositionSection"
               ]
             },
+            "ReplaceMessageCards": {
+              "methods": [
+                "ReplaceMessageCards"
+              ]
+            },
             "SearchMessages": {
               "methods": [
                 "SearchMessages"
@@ -263,6 +268,11 @@
             "UpdateSpaceReadState": {
               "methods": [
                 "UpdateSpaceReadState"
+              ]
+            },
+            "UpdateThreadReadState": {
+              "methods": [
+                "UpdateThreadReadState"
               ]
             },
             "UploadAttachment": {
@@ -480,6 +490,11 @@
                 "PositionSection"
               ]
             },
+            "ReplaceMessageCards": {
+              "methods": [
+                "ReplaceMessageCards"
+              ]
+            },
             "SearchMessages": {
               "methods": [
                 "SearchMessages"
@@ -528,6 +543,11 @@
             "UpdateSpaceReadState": {
               "methods": [
                 "UpdateSpaceReadState"
+              ]
+            },
+            "UpdateThreadReadState": {
+              "methods": [
+                "UpdateThreadReadState"
               ]
             },
             "UploadAttachment": {

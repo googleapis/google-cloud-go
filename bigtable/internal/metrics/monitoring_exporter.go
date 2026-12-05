@@ -19,21 +19,29 @@ limitations under the License.
 package internal
 
 import (
+	"bytes"
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math"
 	"reflect"
+	"sort"
+	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/sdk/metric"
 	otelmetricdata "go.opentelemetry.io/otel/sdk/metric/metricdata"
+	"go.opentelemetry.io/otel/sdk/resource"
+	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	"google.golang.org/genproto/googleapis/api/distribution"
 	googlemetricpb "google.golang.org/genproto/googleapis/api/metric"
 	monitoredrespb "google.golang.org/genproto/googleapis/api/monitoredres"
+	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	monitoring "cloud.google.com/go/monitoring/apiv3/v2"
@@ -41,7 +49,8 @@ import (
 )
 
 const (
-	bigtableResourceType = "bigtable_client_raw"
+	bigtableResourceType                = "bigtable_client_raw"
+	platformMappingMonitoredResourceKey = "gcp.resource_type"
 
 	// The number of timeserieses to send to GCM in a single request. This
 	// is a hard limit in the GCM API, so we never want to exceed 200.
@@ -57,7 +66,11 @@ var (
 		MetricLabelKeyZone:     true,
 	}
 
-	errShutdown = fmt.Errorf("exporter is shutdown")
+	errShutdown       = fmt.Errorf("exporter is shutdown")
+	errBlankProjectID = errors.New("google cloud monitoring project ID is empty")
+
+	nilTraceID trace.TraceID
+	nilSpanID  trace.SpanID
 )
 
 type errUnexpectedAggregationKind struct {
@@ -70,12 +83,22 @@ func (e errUnexpectedAggregationKind) Error() string {
 
 // monitoringExporter is the implementation of OpenTelemetry metric exporter for
 // Google Cloud Monitoring.
-// Default exporter for built-in metrics
+// Default exporter for built-in and internal client metrics.
 type monitoringExporter struct {
 	shutdown     chan struct{}
 	client       *monitoring.MetricClient
 	shutdownOnce sync.Once
 	projectID    string
+
+	// Optional configuration for OTel resource-mapped service metrics (e.g.
+	// bigtable_client in otel.go). When zero-valued, the exporter operates in
+	// built-in bigtable_client_raw mode.
+	metricTypeFormatter     func(otelmetricdata.Metrics) string
+	monitoredResourceType   string
+	monitoredResourceLabels map[string]struct{}
+	allScopes               bool
+	includeDescription      bool
+	includeExemplars        bool
 }
 
 func newMonitoringExporter(ctx context.Context, project string, opts ...option.ClientOption) (*monitoringExporter, error) {
@@ -87,6 +110,45 @@ func newMonitoringExporter(ctx context.Context, project string, opts ...option.C
 		client:    client,
 		shutdown:  make(chan struct{}),
 		projectID: project,
+	}, nil
+}
+
+// newResourceMonitoringExporter returns a Cloud Monitoring exporter that
+// publishes service time series mapped from the OTel Resource using the
+// provided monitored resource type, allowed resource labels, and metric type
+// formatter.
+func newResourceMonitoringExporter(
+	ctx context.Context,
+	project string,
+	formatter func(otelmetricdata.Metrics) string,
+	mrType string,
+	mrLabels []string,
+	opts ...option.ClientOption,
+) (*monitoringExporter, error) {
+	if strings.TrimSpace(project) == "" {
+		return nil, errBlankProjectID
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	client, err := monitoring.NewMetricClient(ctx, opts...)
+	if err != nil {
+		return nil, err
+	}
+	labelSet := make(map[string]struct{}, len(mrLabels))
+	for _, l := range mrLabels {
+		labelSet[l] = struct{}{}
+	}
+	return &monitoringExporter{
+		client:                  client,
+		shutdown:                make(chan struct{}),
+		projectID:               project,
+		metricTypeFormatter:     formatter,
+		monitoredResourceType:   mrType,
+		monitoredResourceLabels: labelSet,
+		allScopes:               true,
+		includeDescription:      true,
+		includeExemplars:        true,
 	}, nil
 }
 
@@ -143,39 +205,34 @@ func (me *monitoringExporter) exportTimeSeries(ctx context.Context, rm *otelmetr
 
 	name := fmt.Sprintf("projects/%s", me.projectID)
 
-	var wg sync.WaitGroup
-	errs := make(chan error, len(tss)/sendBatchSize+1)
+	var (
+		wg        sync.WaitGroup
+		mu        sync.Mutex
+		allErrors []error
+	)
 	if err != nil {
-		errs <- err
-	}
-
-	for i := 0; i < len(tss); i += sendBatchSize {
-		j := i + sendBatchSize
-		if j > len(tss) {
-			j = len(tss)
-		}
-
-		wg.Add(1)
-		go func(i, j int) {
-			defer wg.Done()
-			req := &monitoringpb.CreateTimeSeriesRequest{
-				Name:       name,
-				TimeSeries: tss[i:j],
-			}
-			if err := me.client.CreateServiceTimeSeries(ctx, req); err != nil {
-				errs <- err
-			}
-		}(i, j)
-	}
-
-	wg.Wait()
-	close(errs)
-
-	var allErrors []error
-	for err := range errs {
 		allErrors = append(allErrors, err)
 	}
 
+	for i := 0; i < len(tss); i += sendBatchSize {
+		j := min(i+sendBatchSize, len(tss))
+
+		wg.Add(1)
+		go func(batch []*monitoringpb.TimeSeries) {
+			defer wg.Done()
+			req := &monitoringpb.CreateTimeSeriesRequest{
+				Name:       name,
+				TimeSeries: batch,
+			}
+			if err := me.client.CreateServiceTimeSeries(ctx, req); err != nil {
+				mu.Lock()
+				allErrors = append(allErrors, err)
+				mu.Unlock()
+			}
+		}(tss[i:j])
+	}
+
+	wg.Wait()
 	return errors.Join(allErrors...)
 }
 
@@ -209,18 +266,72 @@ func (me *monitoringExporter) recordToMetricAndMonitoredResourcePbs(metrics otel
 	}, mr
 }
 
+func (me *monitoringExporter) resourceToMonitoredResourcePb(res *resource.Resource) *monitoredrespb.MonitoredResource {
+	mr := &monitoredrespb.MonitoredResource{
+		Type:   me.monitoredResourceType,
+		Labels: make(map[string]string, len(me.monitoredResourceLabels)),
+	}
+	if res == nil {
+		return mr
+	}
+	resSet := res.Set()
+	if mrType, ok := resSet.Value(platformMappingMonitoredResourceKey); ok && mrType.AsString() != me.monitoredResourceType {
+		return mr
+	}
+	for expectedLabel := range me.monitoredResourceLabels {
+		if value, found := resSet.Value(attribute.Key(expectedLabel)); found {
+			mr.Labels[expectedLabel] = sanitizeUTF8(value.AsString())
+		}
+	}
+	return mr
+}
+
+func (me *monitoringExporter) metricType(metrics otelmetricdata.Metrics) string {
+	if me.metricTypeFormatter != nil {
+		return me.metricTypeFormatter(metrics)
+	}
+	return fmt.Sprintf("%v%s", BuiltInMetricsMeterName, metrics.Name)
+}
+
+func (me *monitoringExporter) recordToMetricPb(metrics otelmetricdata.Metrics, attributes attribute.Set) *googlemetricpb.Metric {
+	labels := make(map[string]string, attributes.Len())
+	iter := attributes.Iter()
+	for iter.Next() {
+		kv := iter.Attribute()
+		labels[normalizeLabelKey(string(kv.Key))] = sanitizeUTF8(kv.Value.String())
+	}
+	return &googlemetricpb.Metric{
+		Type:   me.metricType(metrics),
+		Labels: labels,
+	}
+}
+
+func (me *monitoringExporter) pointMetricAndResource(metrics otelmetricdata.Metrics, attributes attribute.Set, resMR *monitoredrespb.MonitoredResource) (*googlemetricpb.Metric, *monitoredrespb.MonitoredResource) {
+	if resMR != nil {
+		return me.recordToMetricPb(metrics, attributes), resMR
+	}
+	return me.recordToMetricAndMonitoredResourcePbs(metrics, attributes)
+}
+
 func (me *monitoringExporter) recordsToTimeSeriesPbs(rm *otelmetricdata.ResourceMetrics) ([]*monitoringpb.TimeSeries, error) {
+	if rm == nil {
+		return nil, nil
+	}
+	var resMR *monitoredrespb.MonitoredResource
+	if me.monitoredResourceType != "" {
+		resMR = me.resourceToMonitoredResourcePb(rm.Resource)
+	}
 	var (
 		tss  []*monitoringpb.TimeSeries
 		errs []error
 	)
 	for _, scope := range rm.ScopeMetrics {
-		if scope.Scope.Name != BuiltInMetricsMeterName {
+		if !me.allScopes && scope.Scope.Name != BuiltInMetricsMeterName {
 			// Filter out metric data for instruments that are not part of the bigtable builtin metrics
 			continue
 		}
 		for _, metrics := range scope.Metrics {
-			ts, err := me.recordToTimeSeriesPb(metrics)
+			ts, err := me.recordToTimeSeriesPb(metrics, resMR)
 			errs = append(errs, err)
 			tss = append(tss, ts...)
 		}
@@ -231,43 +342,85 @@ func (me *monitoringExporter) recordsToTimeSeriesPbs(rm *otelmetricdata.Resource
 
 // recordToTimeSeriesPb converts record to TimeSeries proto type with common resource.
 // ref. https://cloud.google.com/monitoring/api/ref_v3/rest/v3/TimeSeries
-func (me *monitoringExporter) recordToTimeSeriesPb(m otelmetricdata.Metrics) ([]*monitoringpb.TimeSeries, error) {
-	var tss []*monitoringpb.TimeSeries
-	var errs []error
+func (me *monitoringExporter) recordToTimeSeriesPb(m otelmetricdata.Metrics, resMR *monitoredrespb.MonitoredResource) ([]*monitoringpb.TimeSeries, error) {
 	if m.Data == nil {
 		return nil, nil
 	}
 	switch a := m.Data.(type) {
+	case otelmetricdata.Gauge[int64]:
+		return dataPointsToTimeSeries(me, a.DataPoints, m, resMR, googlemetricpb.MetricDescriptor_GAUGE)
+	case otelmetricdata.Gauge[float64]:
+		return dataPointsToTimeSeries(me, a.DataPoints, m, resMR, googlemetricpb.MetricDescriptor_GAUGE)
+	case otelmetricdata.Histogram[int64]:
+		return histogramPointsToTimeSeries(me, a.DataPoints, m, resMR)
 	case otelmetricdata.Histogram[float64]:
-		for _, point := range a.DataPoints {
-			metric, mr := me.recordToMetricAndMonitoredResourcePbs(m, point.Attributes)
-			ts, err := histogramToTimeSeries(point, m, mr)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			ts.Metric = metric
-			tss = append(tss, ts)
-		}
+		return histogramPointsToTimeSeries(me, a.DataPoints, m, resMR)
 	case otelmetricdata.Sum[int64]:
 		kind := googlemetricpb.MetricDescriptor_CUMULATIVE
 		if !a.IsMonotonic {
 			kind = googlemetricpb.MetricDescriptor_GAUGE
 		}
-		for _, point := range a.DataPoints {
-			metric, mr := me.recordToMetricAndMonitoredResourcePbs(m, point.Attributes)
-			var ts *monitoringpb.TimeSeries
-			var err error
-			ts, err = sumToTimeSeries[int64](point, m, mr, kind)
-			if err != nil {
-				errs = append(errs, err)
-				continue
-			}
-			ts.Metric = metric
-			tss = append(tss, ts)
+		return dataPointsToTimeSeries(me, a.DataPoints, m, resMR, kind)
+	case otelmetricdata.Sum[float64]:
+		kind := googlemetricpb.MetricDescriptor_CUMULATIVE
+		if !a.IsMonotonic {
+			kind = googlemetricpb.MetricDescriptor_GAUGE
 		}
+		return dataPointsToTimeSeries(me, a.DataPoints, m, resMR, kind)
 	default:
-		errs = append(errs, errUnexpectedAggregationKind{kind: reflect.TypeOf(m.Data).String()})
+		return nil, errUnexpectedAggregationKind{kind: reflect.TypeOf(m.Data).String()}
+	}
+}
+
+func dataPointsToTimeSeries[N int64 | float64](
+	me *monitoringExporter,
+	points []otelmetricdata.DataPoint[N],
+	m otelmetricdata.Metrics,
+	resMR *monitoredrespb.MonitoredResource,
+	kind googlemetricpb.MetricDescriptor_MetricKind,
+) ([]*monitoringpb.TimeSeries, error) {
+	tss := make([]*monitoringpb.TimeSeries, 0, len(points))
+	var errs []error
+	for _, point := range points {
+		metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
+		ts, err := sumToTimeSeries(point, m, mr, kind)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if me.includeDescription {
+			ts.Description = m.Description
+		}
+		ts.Metric = metric
+		tss = append(tss, ts)
+	}
+	return tss, errors.Join(errs...)
+}
+
+func histogramPointsToTimeSeries[N int64 | float64](
+	me *monitoringExporter,
+	points []otelmetricdata.HistogramDataPoint[N],
+	m otelmetricdata.Metrics,
+	resMR *monitoredrespb.MonitoredResource,
+) ([]*monitoringpb.TimeSeries, error) {
+	projectID := ""
+	if me.includeExemplars {
+		projectID = me.projectID
+	}
+	tss := make([]*monitoringpb.TimeSeries, 0, len(points))
+	var errs []error
+	for _, point := range points {
+		metric, mr := me.pointMetricAndResource(m, point.Attributes, resMR)
+		ts, err := histogramToTimeSeries(point, m, mr, projectID)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if me.includeDescription {
+			ts.Description = m.Description
+		}
+		ts.Metric = metric
+		tss = append(tss, ts)
 	}
 	return tss, errors.Join(errs...)
 }
@@ -290,12 +443,12 @@ func sumToTimeSeries[N int64 | float64](point otelmetricdata.DataPoint[N], metri
 	}, nil
 }
 
-func histogramToTimeSeries[N int64 | float64](point otelmetricdata.HistogramDataPoint[N], metrics otelmetricdata.Metrics, mr *monitoredrespb.MonitoredResource) (*monitoringpb.TimeSeries, error) {
+func histogramToTimeSeries[N int64 | float64](point otelmetricdata.HistogramDataPoint[N], metrics otelmetricdata.Metrics, mr *monitoredrespb.MonitoredResource, exemplarProjectID string) (*monitoringpb.TimeSeries, error) {
 	interval, err := toTimeIntervalPb(point.StartTime, point.Time, googlemetricpb.MetricDescriptor_CUMULATIVE)
 	if err != nil {
 		return nil, err
 	}
-	distributionValue := histToDistribution(point)
+	distributionValue := histToDistribution(point, exemplarProjectID)
 	return &monitoringpb.TimeSeries{
 		Resource:   mr,
 		Unit:       string(metrics.Unit),
@@ -342,7 +495,7 @@ func toTimeIntervalPb(start, end time.Time, kind googlemetricpb.MetricDescriptor
 	}, nil
 }
 
-func histToDistribution[N int64 | float64](hist otelmetricdata.HistogramDataPoint[N]) *distribution.Distribution {
+func histToDistribution[N int64 | float64](hist otelmetricdata.HistogramDataPoint[N], exemplarProjectID string) *distribution.Distribution {
 	counts := make([]int64, len(hist.BucketCounts))
 	for i, v := range hist.BucketCounts {
 		counts[i] = int64(v)
@@ -351,7 +504,7 @@ func histToDistribution[N int64 | float64](hist otelmetricdata.HistogramDataPoin
 	if !math.IsNaN(float64(hist.Sum)) && hist.Count > 0 { // Avoid divide-by-zero
 		mean = float64(hist.Sum) / float64(hist.Count)
 	}
-	return &distribution.Distribution{
+	dist := &distribution.Distribution{
 		Count:        int64(hist.Count),
 		Mean:         mean,
 		BucketCounts: counts,
@@ -363,6 +516,67 @@ func histToDistribution[N int64 | float64](hist otelmetricdata.HistogramDataPoin
 			},
 		},
 	}
+	if exemplarProjectID != "" {
+		dist.Exemplars = toDistributionExemplars(hist.Exemplars, exemplarProjectID)
+	}
+	return dist
+}
+
+func toDistributionExemplars[N int64 | float64](in []otelmetricdata.Exemplar[N], projectID string) []*distribution.Distribution_Exemplar {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]*distribution.Distribution_Exemplar, 0, len(in))
+	for _, e := range in {
+		var attachments []*anypb.Any
+		if len(e.TraceID) == 16 && len(e.SpanID) == 8 &&
+			!bytes.Equal(e.TraceID, nilTraceID[:]) && !bytes.Equal(e.SpanID, nilSpanID[:]) {
+			sctx, err := anypb.New(&monitoringpb.SpanContext{
+				SpanName: fmt.Sprintf("projects/%s/traces/%s/spans/%s", projectID, hex.EncodeToString(e.TraceID), hex.EncodeToString(e.SpanID)),
+			})
+			if err == nil {
+				attachments = append(attachments, sctx)
+			}
+		}
+		if len(e.FilteredAttributes) > 0 {
+			labels := make(map[string]string, len(e.FilteredAttributes))
+			for _, attr := range e.FilteredAttributes {
+				labels[normalizeLabelKey(string(attr.Key))] = sanitizeUTF8(attr.Value.String())
+			}
+			if dropped, err := anypb.New(&monitoringpb.DroppedLabels{Label: labels}); err == nil {
+				attachments = append(attachments, dropped)
+			}
+		}
+		out = append(out, &distribution.Distribution_Exemplar{
+			Value:       float64(e.Value),
+			Timestamp:   timestamppb.New(e.Time),
+			Attachments: attachments,
+		})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].Value < out[j].Value
+	})
+	return out
+}
+
+func normalizeLabelKey(s string) string {
+	if s == "" {
+		return s
+	}
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return r
+		}
+		return '_'
+	}, s)
+	if s[0] >= '0' && s[0] <= '9' {
+		return "key_" + s
+	}
+	return s
+}
+
+func sanitizeUTF8(s string) string {
+	return strings.ToValidUTF8(s, "\ufffd")
 }
 
 func numberDataPointToValue[N int64 | float64](
