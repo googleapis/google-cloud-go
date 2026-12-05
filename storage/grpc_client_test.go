@@ -1289,6 +1289,7 @@ var rangeDrainTestCases = []rangeDrainTestCase{
 	{name: "completed partial range read", offset: 20, length: 10, readBytes: 10, wantDrained: true},
 	{name: "open-ended range from offset", offset: 20, length: -1, readBytes: 80, wantDrained: true},
 	{name: "negative-offset suffix range", offset: -15, length: -1, readBytes: 15, wantDrained: true},
+	{name: "negative-offset larger than object size", offset: -150, length: -1, readBytes: 100, wantDrained: true},
 	{name: "range length past object end", offset: 80, length: 50, readBytes: 20, wantDrained: true},
 	{name: "incomplete partial range read", offset: 20, length: 10, readBytes: 4, wantDrained: false},
 }
@@ -1311,6 +1312,14 @@ func TestGRPCReaderCloseDrainOnCompletion(t *testing.T) {
 					readBytes:    30,
 					reportedSize: 10,
 					wantDrained:  true,
+				},
+				rangeDrainTestCase{
+					name:        "multi-chunk completed open-ended read",
+					offset:      0,
+					length:      -1,
+					readBytes:   100,
+					chunkSize:   25,
+					wantDrained: true,
 				},
 				rangeDrainTestCase{
 					name:        "multi-chunk incomplete open-ended read",
@@ -1338,6 +1347,9 @@ func TestGRPCReaderCloseDrainOnCompletion(t *testing.T) {
 					if err != nil {
 						t.Fatalf("NewRangeReader: %v", err)
 					}
+					if _, err := io.ReadFull(r, make([]byte, tc.readBytes)); err != nil {
+						t.Fatalf("io.ReadFull: %v", err)
+					}
 					gr := r.reader.(*gRPCReader)
 					fakeStream := &fakeBidiReadObjectClient{ClientStream: gr.stream}
 					gr.stream = fakeStream
@@ -1348,9 +1360,6 @@ func TestGRPCReaderCloseDrainOnCompletion(t *testing.T) {
 						origCancel()
 					}
 
-					if _, err := io.ReadFull(r, make([]byte, tc.readBytes)); err != nil {
-						t.Fatalf("io.ReadFull: %v", err)
-					}
 					if err := r.Close(); err != nil {
 						t.Fatalf("r.Close: %v", err)
 					}
@@ -1399,10 +1408,13 @@ func TestGRPCReadObjectReaderCloseDrainOnCompletion(t *testing.T) {
 			}
 			wantStart := tc.offset
 			if wantStart < 0 {
-				wantStart = int64(len(data)) + wantStart
+				wantStart = max(int64(len(data))+wantStart, 0)
 			}
 			if r.Attrs.StartOffset != wantStart {
 				t.Errorf("got StartOffset = %d, want %d", r.Attrs.StartOffset, wantStart)
+			}
+			if _, err := io.ReadFull(r, make([]byte, tc.readBytes)); err != nil {
+				t.Fatalf("io.ReadFull: %v", err)
 			}
 			gr := r.reader.(*gRPCReadObjectReader)
 			fakeStream := &fakeReadObjectClient{ClientStream: gr.stream}
@@ -1414,9 +1426,6 @@ func TestGRPCReadObjectReaderCloseDrainOnCompletion(t *testing.T) {
 				origCancel()
 			}
 
-			if _, err := io.ReadFull(r, make([]byte, tc.readBytes)); err != nil {
-				t.Fatalf("io.ReadFull: %v", err)
-			}
 			if err := r.Close(); err != nil {
 				t.Fatalf("r.Close: %v", err)
 			}

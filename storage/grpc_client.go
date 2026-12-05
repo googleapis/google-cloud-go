@@ -1551,8 +1551,9 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 	negativeOffset := params.offset < 0
 	if !finalized && negativeOffset {
 		// Fix the offset and length of a negative-offset read at time of first
-		// response to ensure data integrity.
-		params.offset = obj.Size + params.offset
+		// response to ensure data integrity. Clamp to 0 when |offset| > size so
+		// params.offset does not remain negative and double-add size below.
+		params.offset = max(obj.Size+params.offset, 0)
 		params.length = obj.Size - params.offset
 	}
 
