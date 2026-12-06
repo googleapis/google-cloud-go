@@ -447,6 +447,32 @@ func (c *disabledDirectAccessChecker) LastProbeConfig() *bigtablepb.ClientConfig
 	return nil
 }
 
+// noOpDirectAccessChecker forces standard CloudPath dialing without recording
+// any direct_access/compatible metric. Unlike disabledDirectAccessChecker
+// (which emits reason=manually_disabled for primary pools where DirectAccess
+// was turned off), this is intended for secondary CloudPath fallback pools
+// whose owning client already emitted direct_access/compatible=1 on its
+// primary DirectAccess pool.
+type noOpDirectAccessChecker struct{}
+
+// NewNoOpDirectAccessChecker returns a DirectAccessChecker that always selects
+// the standard (CloudPath) dialer without probing or emitting metrics.
+func NewNoOpDirectAccessChecker() DirectAccessChecker {
+	return noOpDirectAccessChecker{}
+}
+
+func (noOpDirectAccessChecker) CheckCompatibility(context.Context) (*BigtableConn, bool) {
+	return nil, false
+}
+
+func (noOpDirectAccessChecker) Dialer() func() (*BigtableConn, error) {
+	return nil
+}
+
+func (noOpDirectAccessChecker) LastProbeConfig() *bigtablepb.ClientConfiguration {
+	return nil
+}
+
 // checkIPPlumbing verifies whether the IPs assigned by the metadata server are
 // actually plumbed onto a local network interface.
 //
