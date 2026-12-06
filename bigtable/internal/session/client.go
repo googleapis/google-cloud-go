@@ -319,13 +319,13 @@ type sessionClient struct {
 	managedChannelPool btransport.ManagedChannelPool
 
 	// scaleMonitor sizes the shared channel pool from live session count
-	// instead of RPC load. Populated when Config.DisableSessionAwareChannelPool
-	// is false (default). Nil on the test-only newSessionClientFromParts
-	// path and when the opt-out flag falls back to DynamicScaleMonitor.
-	// Close() stops it before managed.Close so no scale tick races
-	// against pool teardown.
-	scaleMonitor      *btransport.SessionAwareScaleMonitor
-	scaleMonitorUnreg func()
+	// instead of RPC load. Populated on the test-only newSessionClientFromParts
+	// path via registerScaleMonitor when DisableSessionAwareChannelPool is
+	// false; production NewClient delegates scaling and config fan-out to
+	// ManagedSessionChannelPool / FallbackChannelPool via channelConfigUnreg.
+	scaleMonitor       *btransport.SessionAwareScaleMonitor
+	scaleMonitorUnreg  func()
+	channelConfigUnreg func()
 
 	// enableDebug mirrors Config.EnableDebug. When false, pools this
 	// client mints short-circuit every allocating debug recorder and
@@ -355,6 +355,11 @@ type sessionClient struct {
 // newMetricsFactory is a package-level seam so unit tests can observe
 // Factory lifecycle (context binding and Shutdown on init failure).
 var newMetricsFactory = metrics.NewFactory
+
+// newDirectAccessChecker is a package-level seam so unit tests can exercise
+// the DirectAccess -> FallbackChannelPool wiring against in-process gRPC
+// servers without real ALTS credentials.
+var newDirectAccessChecker = btransport.NewSessionClientDirectAccessChecker
 
 // NewClient constructs a standalone session.Client. It owns the
 // underlying channel pool, gRPC stub, metrics factory, and background
@@ -433,8 +438,9 @@ func NewClient(
 	// polls) instead of PingAndWarm, matching the actual on-wire RPC
 	// mix a session pool serves.
 	poolSize := defaultSessionChannelPoolSize
+	baseOpts := append([]option.ClientOption(nil), opts...)
 	dial := func() (*btransport.BigtableConn, error) {
-		grpcConn, dialErr := gtransport.Dial(backgroundCtx, opts...)
+		grpcConn, dialErr := gtransport.Dial(backgroundCtx, baseOpts...)
 		if dialErr != nil {
 			return nil, dialErr
 		}
@@ -447,7 +453,7 @@ func NewClient(
 	// individual option (in particular AllowNonDefaultServiceAccount,
 	// without which the dial silently falls back to CFE+TLS under the
 	// newer cloud.google.com/go/auth ADC path).
-	daDialOpts := append(append([]option.ClientOption{}, opts...), btopt.DirectAccessOptions()...)
+	daDialOpts := append(append([]option.ClientOption{}, baseOpts...), btopt.DirectAccessOptions()...)
 	daDial := func() (*btransport.BigtableConn, error) {
 		grpcConn, dialErr := gtransport.Dial(backgroundCtx, daDialOpts...)
 		if dialErr != nil {
@@ -459,7 +465,7 @@ func NewClient(
 	// See b/588877681.
 	var directAccessChecker btransport.DirectAccessChecker
 	if featureFlagsProto.GetDirectAccessRequested() {
-		directAccessChecker = btransport.NewSessionClientDirectAccessChecker(
+		directAccessChecker = newDirectAccessChecker(
 			daDial, fullInstance, appProfile, configMD,
 			factory.OtelMeterProvider, nil,
 		)
@@ -474,7 +480,7 @@ func NewClient(
 			return nil, fmt.Errorf("session.NewClient: invalid DynamicChannelPoolConfig: %w", err)
 		}
 	}
-	pool, err := btransport.NewBigtableChannelPool(
+	primaryPool, err := btransport.NewBigtableChannelPool(
 		backgroundCtx,
 		poolSize,
 		btopt.BigtableLoadBalancingStrategy(),
@@ -490,25 +496,84 @@ func NewClient(
 		return nil, fmt.Errorf("session.NewClient: NewBigtableChannelPool: %w", err)
 	}
 	if stopPropagation != nil && !stopPropagation() {
-		_ = pool.Close()
+		_ = primaryPool.Close()
 		cleanupOnErr()
 		return nil, fmt.Errorf("session.NewClient: %w", ctx.Err())
 	}
-	// Only construct and start DynamicScaleMonitor when session-aware channel
-	// pool sizing is explicitly disabled — avoids spawning and immediately
-	// tearing down a throwaway DSM goroutine on the default path.
-	var dsm *btransport.DynamicScaleMonitor
-	if disableSessionAware {
-		dsm = btransport.NewDynamicScaleMonitor(btopt.DefaultDynamicChannelPoolConfig(), pool)
-		dsm.Start(backgroundCtx)
-	}
+
 	// ConnectionRecycler is intentionally not started on the session channel
 	// pool: server-driven GOAWAYs already rotate sessions and
-	// SessionAwareScaleMonitor manages channel pool sizing.
-	managed := btransport.NewManagedChannelPool(pool, dsm, nil)
-	stub := btpb.NewBigtableClient(pool)
+	// SessionAwareScaleMonitor (or DynamicScaleMonitor when disabled) manages
+	// channel pool sizing inside ManagedSessionChannelPool.
+	managedPrimary := btransport.NewManagedSessionChannelPool(primaryPool, disableSessionAware)
 
-	sc := newSessionClientFromParts(pool, stub, factory, Config{
+	// fallbackMinServerCount tracks the latest server-supplied min_server_count
+	// so a lazily dialed CloudPath fallback pool opens at the configured floor.
+	var fallbackMinServerCount atomic.Int32
+	fallbackMinServerCount.Store(2)
+
+	var (
+		connPool gtransport.ConnPool = managedPrimary
+		fbPool   *btransport.FallbackChannelPool
+	)
+	if primaryPool.IsDirectAccess() {
+		defaultErrRate, defaultInterval := btransport.DefaultFallbackParams()
+		fallbackListener := btransport.NewChannelFallbackMetricListener(factory.OtelMeterProvider, nil)
+		fallbackFactory := func(fbCtx context.Context) (gtransport.ConnPool, error) {
+			initSize := int(fallbackMinServerCount.Load())
+			if initSize <= 0 {
+				initSize = 2
+			}
+			if disableSessionAware {
+				initSize = poolSize
+			}
+			fbDial := func() (*btransport.BigtableConn, error) {
+				grpcConn, dialErr := gtransport.Dial(fbCtx, baseOpts...)
+				if dialErr != nil {
+					return nil, dialErr
+				}
+				return btransport.NewBigtableConn(grpcConn), nil
+			}
+			secPool, secErr := btransport.NewBigtableChannelPool(
+				fbCtx,
+				initSize,
+				btopt.BigtableLoadBalancingStrategy(),
+				fbDial,
+				time.Now(),
+				btransport.WithMetricsReporterConfig(btopt.DefaultMetricsReporterConfig()),
+				btransport.WithMeterProvider(factory.OtelMeterProvider),
+				btransport.WithChannelPrimer(btransport.NoOpChannelPrimer{}),
+				btransport.WithDirectAccessChecker(btransport.NewNoOpDirectAccessChecker()),
+				btransport.WithSuppressStartupMetrics(),
+			)
+			if secErr != nil {
+				return nil, secErr
+			}
+			return btransport.NewManagedSessionChannelPool(secPool, disableSessionAware), nil
+		}
+		fbPool, err = btransport.NewFallbackChannelPool(
+			btransport.FallbackChannelPoolConfig{
+				Enabled:         true,
+				ErrorRate:       defaultErrRate,
+				CheckInterval:   defaultInterval,
+				PrimaryName:     metrics.TransportTypeName(btpb.PeerInfo_TRANSPORT_TYPE_SESSION_DIRECT_ACCESS),
+				FallbackName:    metrics.TransportTypeName(btpb.PeerInfo_TRANSPORT_TYPE_SESSION_CLOUD_PATH),
+				Primary:         managedPrimary,
+				FallbackFactory: fallbackFactory,
+			},
+			fallbackListener,
+		)
+		if err != nil {
+			_ = managedPrimary.Close()
+			cleanupOnErr()
+			return nil, fmt.Errorf("session.NewClient: NewFallbackChannelPool: %w", err)
+		}
+		connPool = fbPool
+	}
+
+	stub := btpb.NewBigtableClient(connPool)
+
+	sc := newSessionClientFromParts(connPool, stub, factory, Config{
 		Project:                        project,
 		Instance:                       instance,
 		AppProfile:                     appProfile,
@@ -525,11 +590,19 @@ func NewClient(
 		// EnableClientDebug into this Config field directly.
 	})
 	sc.backgroundCancel = cancel
-	sc.managedChannelPool = managed
-	// SessionAwareScaleMonitor is only meaningful once sc.configManager
-	// exists — newSessionClientFromParts constructs it inline. Register
-	// after that call so the config listener has something to hook.
-	sc.registerScaleMonitor(pool)
+	if updater, ok := connPool.(btransport.ChannelPoolConfigUpdater); ok && sc.configManager != nil {
+		sc.channelConfigUnreg = sc.configManager.AddChannelPoolConfigListener(func(cfg *btpb.SessionClientConfiguration_ChannelPoolConfiguration) {
+			if minServers := cfg.GetMinServerCount(); minServers > 0 {
+				fallbackMinServerCount.Store(minServers)
+			}
+			updater.UpdateConfig(cfg)
+		})
+	}
+	if fbPool != nil {
+		fbPool.Start(backgroundCtx)
+	} else {
+		managedPrimary.Start(backgroundCtx)
+	}
 	return sc, nil
 }
 
@@ -675,13 +748,18 @@ func (sc *sessionClient) Close() error {
 	cancel := sc.backgroundCancel
 	sam := sc.scaleMonitor
 	samUnreg := sc.scaleMonitorUnreg
+	chanCfgUnreg := sc.channelConfigUnreg
 	sc.scaleMonitor = nil
 	sc.scaleMonitorUnreg = nil
+	sc.channelConfigUnreg = nil
 	sc.sessionPoolsMu.Unlock()
 
-	// Stop the scale monitor BEFORE mgr.Close and managed.Close so a
-	// mid-tick reconcile cannot call addConnections/removeConnections
-	// into a channel pool that is about to be torn down.
+	// Detach channel-pool config listeners and stop the scale monitor BEFORE
+	// mgr.Close and channel-pool Close so no mid-tick reconcile or config
+	// callback races against pool teardown.
+	if chanCfgUnreg != nil {
+		chanCfgUnreg()
+	}
 	if samUnreg != nil {
 		samUnreg()
 	}
@@ -1033,16 +1111,25 @@ func (sc *sessionClient) orderedPoolEntries() []poolEntry {
 	return entries
 }
 
-// ChannelPool returns the *btransport.BigtableChannelPool the
-// sessionClient was constructed with, if any. Used by channelz to
-// surface session-pool channel stats without leaking the interface
-// through the public Client API.
+// ChannelPool returns the currently active *btransport.BigtableChannelPool
+// owned by the sessionClient, unwrapping ManagedSessionChannelPool and
+// FallbackChannelPool when present. Used by channelz to surface session-pool
+// channel stats without leaking the interface through the public Client API.
 func (sc *sessionClient) ChannelPool() *btransport.BigtableChannelPool {
-	if sc.channelPool == nil {
+	return unwrapBigtableChannelPool(sc.channelPool)
+}
+
+func unwrapBigtableChannelPool(p any) *btransport.BigtableChannelPool {
+	switch v := p.(type) {
+	case *btransport.BigtableChannelPool:
+		return v
+	case *btransport.ManagedSessionChannelPool:
+		return v.ChannelPool()
+	case *btransport.FallbackChannelPool:
+		return unwrapBigtableChannelPool(v.ActivePool())
+	default:
 		return nil
 	}
-	bp, _ := sc.channelPool.(*btransport.BigtableChannelPool)
-	return bp
 }
 
 // registerScaleMonitor wires SessionAwareScaleMonitor to the shared
