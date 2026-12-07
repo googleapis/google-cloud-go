@@ -94,6 +94,7 @@ func newGRPCBackedPool(t *testing.T, handler openTableStreamHandler) *SessionPoo
 func spawnOneCreateSession(p *SessionPoolImpl) {
 	p.mu.Lock()
 	p.pendingStarts++
+	p.syncStartingCountLocked()
 	p.spawns.Add(1)
 	p.mu.Unlock()
 	go func() {

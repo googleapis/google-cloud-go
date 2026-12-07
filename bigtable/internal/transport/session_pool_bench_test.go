@@ -51,14 +51,11 @@ func newBenchPool(b *testing.B, singleSessionAfes, multiSessionAfes, sessionsPer
 		stream := newFakeStream()
 		sh := newSessionHandle(nil, time.Now())
 		s := NewSession("bench-s", stream, SessionHooks{
-			OnStart:  p.onStart,
-			OnActive: func(_ *Session) { p.onActive(sh) },
-			OnSlotDrained: func() {
-				p.sl.ReleaseToPool(sh)
-				p.signalFree()
-			},
-			OnClosing: func(_ *Session) { p.onClosing(sh) },
-			OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+			OnStart:       p.onStart,
+			OnActive:      func(_ *Session) { p.onActive(sh) },
+			OnSlotDrained: func() { p.releaseOrHandoff(sh) },
+			OnClosing:     func(_ *Session) { p.onClosing(sh) },
+			OnClose:       func(_ *Session, err error) { p.onClose(sh, err) },
 		}, SessionTypeTable)
 		s.peerInfo.Store(&spb.PeerInfo{ApplicationFrontendId: int64(afeID)})
 		s.state.Store(int32(StateReady))
@@ -123,8 +120,7 @@ func BenchmarkCheckoutSession(b *testing.B) {
 				b.Fatalf("CheckoutSession failed: %v", err)
 			}
 			sh.DecOutstanding()
-			p.sl.ReleaseToPool(sh)
-			p.signalFree()
+			p.releaseOrHandoff(sh)
 
 			if d > 0 {
 				idx := bits.Len64(uint64(d)) - 1
@@ -181,8 +177,7 @@ func BenchmarkCheckoutSession(b *testing.B) {
 					}
 					if held != nil {
 						held.DecOutstanding()
-						p.sl.ReleaseToPool(held)
-						p.signalFree()
+						p.releaseOrHandoff(held)
 					}
 					held = sh
 
@@ -197,8 +192,7 @@ func BenchmarkCheckoutSession(b *testing.B) {
 				}
 				if held != nil {
 					held.DecOutstanding()
-					p.sl.ReleaseToPool(held)
-					p.signalFree()
+					p.releaseOrHandoff(held)
 				}
 
 				histMu.Lock()

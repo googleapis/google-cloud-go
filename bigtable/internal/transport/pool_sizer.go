@@ -42,11 +42,12 @@ type StatsFetcher func() *PoolStats
 // tracking, no scale-down cooldown, no historical state.
 //
 // The client only ever GROWS the pool proactively: growth fires when
-// CheckoutSession misses. Shrinkage is passive — sessions die when the
-// server closes them (GoAway, maxAge, error) and the pool's OnClose
-// decides whether to replace based on the sizer's current delta. When
-// the pool is overprovisioned the sizer returns delta < 0, OnClose
-// declines the replacement, and the pool shrinks by exactly one.
+// CheckoutSession sees idle headroom dip below target (proactive fast-path
+// scale-up) or when a caller has to park on an empty queue. Shrinkage is
+// passive — sessions die when the server closes them (GoAway, maxAge, error)
+// and the pool's OnClose decides whether to replace based on the sizer's
+// current delta. When the pool is overprovisioned the sizer returns delta < 0,
+// OnClose declines the replacement, and the pool shrinks by exactly one.
 // Convergence rate is bounded by server-driven session churn.
 //
 // This design cannot oscillate: the client never proactively kills a
@@ -56,16 +57,15 @@ type StatsFetcher func() *PoolStats
 type PoolSizer struct {
 	mu      sync.Mutex
 	fetcher StatsFetcher
-	// minSessions / maxSessions are the authoritative pool-size bounds.
-	// Stored as atomics so hot-path readers (CheckoutSession gate,
-	// onClosing replace-check, createSession cap) can Load without
-	// taking s.mu — pool.go used to duplicate these into its own
-	// atomics; that duplication is now gone.
+	// minSessions / maxSessions / headroomPctBits are the authoritative
+	// pool-size bounds and headroom ratio. Stored as atomics so hot-path
+	// readers (CheckoutSession proactive headroom check, onClosing
+	// replace-check, createSession cap) can Load without taking s.mu.
 	minSessions     atomic.Int32
 	maxSessions     atomic.Int32
-	headroomPct     float64 // Idle headroom as a fraction of sessions in use (e.g., 0.10 = 10%)
-	newSessionQLen  int     // server-driven per-session pending queue length; divides PendingCount
-	minIdleSessions int     // floor on the idle cushion so headroom never collapses to 0
+	headroomPctBits atomic.Uint64 // math.Float64bits of idle headroom fraction (e.g., 0.50 = 50%)
+	newSessionQLen  int           // server-driven per-session pending queue length; divides PendingCount
+	minIdleSessions int           // floor on the idle cushion when MinSessions <= 0
 }
 
 // defaultMinIdleSessions is the only knob without a matching field on
@@ -95,12 +95,12 @@ func NewPoolSizer(fetcher StatsFetcher, minSessions, maxSessions int, headroomPc
 	}
 	s := &PoolSizer{
 		fetcher:         fetcher,
-		headroomPct:     headroomPct,
 		newSessionQLen:  int(defaultPoolConfig().GetNewSessionQueueLength()),
 		minIdleSessions: defaultMinIdleSessions,
 	}
 	s.minSessions.Store(int32(minSessions))
 	s.maxSessions.Store(int32(maxSessions))
+	s.headroomPctBits.Store(math.Float64bits(headroomPct))
 	return s
 }
 
@@ -150,13 +150,42 @@ func (s *PoolSizer) UpdateConfig(config *spb.SessionClientConfiguration_SessionP
 	// still works but operators would see a confusing decision trace.
 	// Fall back to the same default the constructor uses.
 	if hp := float64(config.Headroom); hp > 0 {
-		s.headroomPct = hp
+		s.headroomPctBits.Store(math.Float64bits(hp))
 	} else {
-		s.headroomPct = float64(defaultPoolConfig().GetHeadroom())
+		s.headroomPctBits.Store(math.Float64bits(float64(defaultPoolConfig().GetHeadroom())))
 	}
 	if nsql := int(config.GetNewSessionQueueLength()); nsql > 0 {
 		s.newSessionQLen = nsql
 	}
+}
+
+// NeedsProactiveScaleUp is a lock-free fast-path predicate mirroring Decide's
+// scale-up branch when PendingCount == 0. Callers pass the current ready,
+// idle, and starting session counts; it returns true when desired capacity
+// exceeds eventual capacity (ready + starting), signaling that Tick should be
+// kicked proactively before idle sessions drop to zero.
+func (s *PoolSizer) NeedsProactiveScaleUp(ready, idle, starting int) bool {
+	if starting < 0 {
+		starting = 0
+	}
+	maxSess := int(s.maxSessions.Load())
+	if ready+starting >= maxSess {
+		return false
+	}
+	inUse := ready - idle
+	if inUse < 0 {
+		inUse = 0
+	}
+	minIdle := int(s.minSessions.Load())
+	if minIdle < s.minIdleSessions {
+		minIdle = s.minIdleSessions
+	}
+	headroom := math.Float64frombits(s.headroomPctBits.Load())
+	wantIdle := int(math.Ceil(float64(inUse) * headroom))
+	if wantIdle < minIdle {
+		wantIdle = minIdle
+	}
+	return idle+starting < wantIdle
 }
 
 // ScaleDecision is the full trace from one Decide() evaluation. Every
@@ -227,12 +256,18 @@ func (s *PoolSizer) Decide() ScaleDecision {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	headroom := math.Float64frombits(s.headroomPctBits.Load())
+	minSessions := int(s.minSessions.Load())
+	minIdle := minSessions
+	if minIdle < s.minIdleSessions {
+		minIdle = s.minIdleSessions
+	}
 	d := ScaleDecision{
-		MinSessions:     int(s.minSessions.Load()),
+		MinSessions:     minSessions,
 		MaxSessions:     int(s.maxSessions.Load()),
-		HeadroomPct:     s.headroomPct,
+		HeadroomPct:     headroom,
 		NewSessionQLen:  s.newSessionQLen,
-		MinIdleSessions: s.minIdleSessions,
+		MinIdleSessions: minIdle,
 	}
 
 	if stats == nil {
@@ -256,13 +291,14 @@ func (s *PoolSizer) Decide() ScaleDecision {
 	d.EffectivePending = (stats.PendingCount + divisor - 1) / divisor
 	d.SessionsInUse = stats.InUseCount + d.EffectivePending
 
-	// Idle headroom as a fraction of in-use, floored so a brief in-use
-	// dip can't collapse the cushion to zero. Kept as math.Ceil on a
-	// float multiply — HeadroomPct is a fraction (e.g. 0.10), not a
+	// Idle headroom as a fraction of in-use, floored at MinIdleSessions
+	// (= max(MinSessions, defaultMinIdleSessions)) so MinSessionCount acts
+	// as the minimum idle cushion on top of active demand. Kept as math.Ceil
+	// on a float multiply — HeadroomPct is a fraction (e.g. 0.50), not a
 	// discrete count, so the integer-ceil trick doesn't apply cleanly.
-	d.IdleHeadroom = int(math.Ceil(float64(d.SessionsInUse) * s.headroomPct))
-	if d.IdleHeadroom < s.minIdleSessions {
-		d.IdleHeadroom = s.minIdleSessions
+	d.IdleHeadroom = int(math.Ceil(float64(d.SessionsInUse) * headroom))
+	if d.IdleHeadroom < minIdle {
+		d.IdleHeadroom = minIdle
 	}
 	d.DesiredRaw = d.SessionsInUse + d.IdleHeadroom
 	d.DesiredCapacity = clamp(d.DesiredRaw, d.MinSessions, d.MaxSessions)
