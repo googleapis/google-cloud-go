@@ -69,13 +69,34 @@ func (s *Session) Start(ctx context.Context, req *spb.OpenSessionRequest) error 
 	// is safe.
 	s.hooks.onStart(ctx)
 
-	// Track readLoop + heartbeatLoop so WaitGoroutines can block until
-	// their callback chains (notifyClosed → recordClose, etc.) have
-	// unwound. Owners (SessionPoolImpl.Close) call WaitGoroutines during
-	// teardown so no session-owned goroutine outlives the pool.
-	s.loops.Add(2)
-	go func() { defer s.loops.Done(); s.readLoop(ctx) }()
-	go func() { defer s.loops.Done(); s.heartbeatLoop(ctx) }()
+	// Track session-owned goroutines (readLoop, plus heartbeatLoop when
+	// not supervised by an external pool watchdog) so WaitGoroutines and
+	// any external owner WaitGroup block until their callback chains
+	// (notifyClosed -> recordClose, etc.) have fully unwound.
+	numLoops := 1
+	if !s.externalWatchdog {
+		numLoops = 2
+	}
+	s.loops.Add(numLoops)
+	if s.externalLoopsWG != nil {
+		s.externalLoopsWG.Add(numLoops)
+	}
+	go func() {
+		if s.externalLoopsWG != nil {
+			defer s.externalLoopsWG.Done()
+		}
+		defer s.loops.Done()
+		s.readLoop(ctx)
+	}()
+	if !s.externalWatchdog {
+		go func() {
+			if s.externalLoopsWG != nil {
+				defer s.externalLoopsWG.Done()
+			}
+			defer s.loops.Done()
+			s.heartbeatLoop(ctx)
+		}()
+	}
 	return nil
 }
 
@@ -148,6 +169,14 @@ func (s *Session) notifyClosed(streamErr error) {
 	s.closeOnce.Do(func() {
 		if s.cancelStream != nil {
 			s.cancelStream()
+		}
+		// Wake a standalone heartbeatLoop immediately so WaitGoroutines does
+		// not wait out a long negotiated KeepAlive timer on ForceClose.
+		if s.heartbeatWake != nil {
+			select {
+			case s.heartbeatWake <- struct{}{}:
+			default:
+			}
 		}
 		s.notifyClosing()
 		s.tracer.recordClose(
@@ -258,20 +287,26 @@ func (s *Session) readLoop(ctx context.Context) {
 	}()
 
 	// Supervisor: if ctx is cancelled, mark the session closed so callers
-	// observe state immediately. Unblocking Recv() requires the underlying
-	// stream's context to be cancelled by the caller.
-	readLoopDone := make(chan struct{})
-	go func() {
-		select {
-		case <-ctx.Done():
+	// observe state immediately without holding a dedicated idle goroutine
+	// per session. When stopCancelWatch returns false, ctx already fired
+	// the callback asynchronously; waiting on cancelDone guarantees
+	// ForceClose completes before readLoop returns (and before WaitGoroutines
+	// or SessionPoolImpl.Close unblocks).
+	if ctx.Done() != nil {
+		cancelDone := make(chan struct{})
+		stopCancelWatch := context.AfterFunc(ctx, func() {
+			defer close(cancelDone)
 			s.ForceClose(&spb.CloseSessionRequest{
 				Reason:      spb.CloseSessionRequest_CLOSE_SESSION_REASON_USER,
 				Description: "client context cancelled",
 			})
-		case <-readLoopDone:
-		}
-	}()
-	defer close(readLoopDone)
+		})
+		defer func() {
+			if !stopCancelWatch() {
+				<-cancelDone
+			}
+		}()
+	}
 
 	for {
 		resp, err := s.stream.Recv()
@@ -502,13 +537,77 @@ func (s *Session) handleClose(err error) {
 	s.notifyClosed(err)
 }
 
+// checkHeartbeat evaluates the session's heartbeat deadline against now.
+// Shared by standalone Session.heartbeatLoop and the pool-level heartbeat
+// watchdog so both enforce identical semantics.
+//
+// Fast path (0 mutex locks): returns (0, false) if already closed, or
+// (remaining, false) if the atomic deadline has not yet elapsed.
+//
+// Slow path (deadline elapsed): checks whether a vRPC is actually in flight.
+// Idle sessions (activeVRPC() == nil) legitimately receive no heartbeats and
+// return (interval, false). If a vRPC is in flight, re-reads the atomic
+// deadline and verifies activeVRPC() == rpc to guard against an idle-to-active
+// transition (Invoke updates nextHeartbeatDeadlineNano before claimSlot) or a
+// draining vRPC causing a false-positive ForceClose.
+func (s *Session) checkHeartbeat(now time.Time) (nextCheck time.Duration, missed bool) {
+	if s.State() == StateClosed {
+		return 0, false
+	}
+	nowNano := now.UnixNano()
+	deadlineNano := s.nextHeartbeatDeadlineNano.Load()
+	if nowNano < deadlineNano {
+		return time.Duration(deadlineNano - nowNano), false
+	}
+
+	interval := time.Duration(s.heartbeatIntervalNano.Load())
+	rpc := s.activeVRPC()
+	if rpc == nil {
+		// Idle session: no heartbeats are expected. Re-check after
+		// one interval so a freshly-started VRPC is picked up.
+		return interval, false
+	}
+	deadlineNano = s.nextHeartbeatDeadlineNano.Load()
+	if s.activeVRPC() != rpc {
+		// The vRPC observed above already drained (or was replaced)
+		// while we sampled the deadline; re-evaluate on the next tick.
+		return interval, false
+	}
+	remaining := time.Duration(deadlineNano - nowNano)
+	if remaining > 0 {
+		// Deadline was pushed out concurrently (e.g. Invoke refreshed it
+		// before claimSlot or a frame arrived); re-arm for remaining.
+		return remaining, false
+	}
+
+	// Deadline elapsed with a vRPC in flight — half-dead stream (no
+	// frames arriving while we have in-flight work). Log before
+	// ForceClose so we have a definitive marker even if downstream
+	// cancel races.
+	lastFrameAge := interval - remaining
+	recordDebugTag(tagSessionHeartbeatMissed)
+	s.debugf("heartbeat MISSED — forcing close last_frame_age=%v interval=%v",
+		lastFrameAge, interval)
+	s.recordEvent(SessionEventHBMissed, "last_frame_age=%v interval=%v",
+		lastFrameAge, interval)
+	s.ForceClose(&spb.CloseSessionRequest{
+		Reason:      spb.CloseSessionRequest_CLOSE_SESSION_REASON_MISSED_HEARTBEAT,
+		Description: "client terminated session due to missed server heartbeats",
+	})
+	return 0, true
+}
+
 // heartbeatLoop watches the session's heartbeat deadline using a single Timer
-// that re-arms itself when a frame extends the deadline. The watchdog is
-// only enforced while at least one VRPC is in flight: the server emits
-// Heartbeats during long-running VRPCs, so an idle session legitimately
-// receives no heartbeats and must not be torn down.
+// that re-arms itself lazily when it wakes and observes an extended deadline.
+// Used for standalone sessions; pooled sessions pass
+// WithSessionExternalWatchdog and are supervised by SessionPoolImpl's single
+// pool-level watchdog goroutine instead.
 func (s *Session) heartbeatLoop(ctx context.Context) {
-	timer := time.NewTimer(time.Until(time.Unix(0, s.nextHeartbeatDeadlineNano.Load())))
+	initialWait := time.Until(time.Unix(0, s.nextHeartbeatDeadlineNano.Load()))
+	if initialWait < 0 {
+		initialWait = 0
+	}
+	timer := time.NewTimer(initialWait)
 	defer timer.Stop()
 
 	for {
@@ -518,9 +617,8 @@ func (s *Session) heartbeatLoop(ctx context.Context) {
 		case <-timer.C:
 			// Timer fired: fall through to re-evaluate.
 		case <-s.heartbeatWake:
-			// Atomic deadline moved (interval change, initial-grace
-			// collapse on first server frame, etc). Drain the pending
-			// Timer so the Reset below is safe per time.Timer docs.
+			// Negotiated interval changed (handleSessionParameters) or session
+			// closed. Drain the pending Timer so the Reset below is safe.
 			if !timer.Stop() {
 				select {
 				case <-timer.C:
@@ -529,55 +627,11 @@ func (s *Session) heartbeatLoop(ctx context.Context) {
 			}
 		}
 
-		if s.State() == StateClosed {
+		nextCheck, missed := s.checkHeartbeat(time.Now())
+		if missed || nextCheck <= 0 {
 			return
 		}
-		interval := time.Duration(s.heartbeatIntervalNano.Load())
-		rpc := s.activeVRPC()
-		if rpc == nil {
-			// Idle session: no heartbeats are expected. Re-check after
-			// one interval so a freshly-started VRPC is picked up.
-			timer.Reset(interval)
-			continue
-		}
-		remaining := time.Until(time.Unix(0, s.nextHeartbeatDeadlineNano.Load()))
-		if s.activeVRPC() != rpc {
-			// The vRPC observed above already drained (or was replaced)
-			// while we sampled the deadline; re-evaluate on the next tick.
-			timer.Reset(interval)
-			continue
-		}
-		// last-frame age = interval - remaining (deadline is set to
-		// now+interval on every inbound/outbound frame via
-		// resetHeartbeatDeadline).
-		lastFrameAge := interval - remaining
-
-		if remaining > 0 {
-			// Deadline was pushed out while we were sleeping; re-arm.
-			// Only record when last_frame_age has crossed one interval —
-			// otherwise every healthy session would spam the UI ring
-			// buffer and drown out close/missed events.
-			if lastFrameAge >= interval {
-				s.recordEvent("hb-alive", "last_frame_age=%v remaining=%v interval=%v",
-					lastFrameAge, remaining, interval)
-			}
-			timer.Reset(remaining)
-			continue
-		}
-		// Deadline elapsed with a vRPC in flight — half-dead stream (no
-		// frames arriving while we have in-flight work). Log before
-		// ForceClose so we have a definitive marker even if downstream
-		// cancel races.
-		recordDebugTag(tagSessionHeartbeatMissed)
-		s.debugf("heartbeat MISSED — forcing close last_frame_age=%v interval=%v",
-			lastFrameAge, interval)
-		s.recordEvent("hb-missed", "last_frame_age=%v interval=%v",
-			lastFrameAge, interval)
-		s.ForceClose(&spb.CloseSessionRequest{
-			Reason:      spb.CloseSessionRequest_CLOSE_SESSION_REASON_MISSED_HEARTBEAT,
-			Description: "client terminated session due to missed server heartbeats",
-		})
-		return
+		timer.Reset(nextCheck)
 	}
 }
 

@@ -15,6 +15,7 @@
 package internal
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"runtime"
@@ -24,6 +25,9 @@ import (
 	"time"
 
 	spb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 // --- close-reason ledger ---------------------------------------------------
@@ -438,11 +442,8 @@ func TestOnStart_NoOp(t *testing.T) {
 
 // --- maintenance-loop lifetime ---------------------------------------------
 
-// countMaintenanceLoops reports how many startMaintenanceLoop goroutines are
-// currently alive process-wide. Matching on the frame name rather than a raw
-// runtime.NumGoroutine delta keeps the assertion immune to unrelated
-// goroutines (readLoops, OTel exporters) that other tests leave running.
-func countMaintenanceLoops() int {
+// countGoroutinesMatching reports how many live goroutine stacks contain substr.
+func countGoroutinesMatching(substr string) int {
 	buf := make([]byte, 1<<20)
 	for {
 		n := runtime.Stack(buf, true)
@@ -452,7 +453,15 @@ func countMaintenanceLoops() int {
 		}
 		buf = make([]byte, 2*len(buf))
 	}
-	return strings.Count(string(buf), "(*SessionPoolImpl).startMaintenanceLoop.func")
+	return strings.Count(string(buf), substr)
+}
+
+// countMaintenanceLoops reports how many startMaintenanceLoop goroutines are
+// currently alive process-wide. Matching on the frame name rather than a raw
+// runtime.NumGoroutine delta keeps the assertion immune to unrelated
+// goroutines (readLoops, OTel exporters) that other tests leave running.
+func countMaintenanceLoops() int {
+	return countGoroutinesMatching("(*SessionPoolImpl).startMaintenanceLoop.func")
 }
 
 // awaitMaintenanceLoops polls countMaintenanceLoops until it reaches want,
@@ -629,5 +638,271 @@ func TestPoolStart_AfterClose_LoopsExitImmediately(t *testing.T) {
 	p.Start()
 	if got := awaitMaintenanceLoops(t, baseline); got != baseline {
 		t.Errorf("Start after Close launched maintenance loops: %d goroutines, want %d", got, baseline)
+	}
+	if got := countGoroutinesMatching("(*SessionPoolImpl).startHeartbeatWatchdogLoop.func"); got != 0 {
+		t.Errorf("Start after Close launched %d heartbeat watchdog goroutines, want 0", got)
+	}
+}
+
+// TestPool_LiveSessionsGoroutineBudget verifies that pooled sessions use only
+// 1 session-owned goroutine (readLoop) — no parked createSession worker, no
+// per-session cancel-supervisor goroutine, and no per-session heartbeatLoop —
+// plus 1 shared pool-level heartbeat watchdog, and that Close() synchronously
+// joins every session goroutine and the pool watchdog before returning.
+func TestPool_LiveSessionsGoroutineBudget(t *testing.T) {
+	const numSessions = 50
+
+	factory := func(ctx context.Context) (Stream, error) {
+		fs := newFakeStream().bindCtx(ctx)
+		fs.recv <- recvOp{resp: &spb.SessionResponse{
+			Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+		}}
+		return fs, nil
+	}
+
+	baselineMaint := countMaintenanceLoops()
+	baselineReadLoops := countGoroutinesMatching("(*Session).readLoop")
+	baselineHeartbeatLoops := countGoroutinesMatching("(*Session).heartbeatLoop")
+	baselineCreateSessions := countGoroutinesMatching("(*SessionPoolImpl).createSession")
+	baselineWatchdogs := countGoroutinesMatching("(*SessionPoolImpl).startHeartbeatWatchdogLoop.func")
+	baselineTotal := runtime.NumGoroutine()
+
+	p := NewSessionPoolImpl(
+		uint64(42),
+		"goroutine-budget-pool",
+		factory,
+		&spb.OpenSessionRequest{ProtocolVersion: 1},
+		nil,
+		SessionTypeTable, false,
+	)
+	p.budget.UpdateConfig(numSessions*2, 10*time.Millisecond)
+	p.sizer.UpdateConfig(&spb.SessionClientConfiguration_SessionPoolConfiguration{
+		MinSessionCount: numSessions,
+		MaxSessionCount: numSessions,
+	})
+
+	p.Start()
+	waitFor(t, 5*time.Second, func() bool {
+		return p.sl.ReadyCount() == numSessions
+	}, fmt.Sprintf("%d ready sessions", numSessions))
+	waitFor(t, 5*time.Second, func() bool {
+		return countGoroutinesMatching("(*SessionPoolImpl).createSession") == baselineCreateSessions
+	}, "createSession workers exit immediately after Start")
+
+	gotReadLoops := countGoroutinesMatching("(*Session).readLoop") - baselineReadLoops
+	gotHeartbeatLoops := countGoroutinesMatching("(*Session).heartbeatLoop") - baselineHeartbeatLoops
+	gotWatchdogs := countGoroutinesMatching("(*SessionPoolImpl).startHeartbeatWatchdogLoop.func") - baselineWatchdogs
+	deltaTotal := runtime.NumGoroutine() - baselineTotal
+	t.Logf("50 live pooled sessions: total goroutine delta=%d (readLoops=%d, heartbeatLoops=%d, poolWatchdogs=%d)",
+		deltaTotal, gotReadLoops, gotHeartbeatLoops, gotWatchdogs)
+
+	if gotReadLoops != numSessions {
+		t.Errorf("live readLoop goroutines = %d, want %d", gotReadLoops, numSessions)
+	}
+	if gotHeartbeatLoops != 0 {
+		t.Errorf("live per-session heartbeatLoop goroutines = %d, want 0 (pooled sessions use pool watchdog)", gotHeartbeatLoops)
+	}
+	if gotWatchdogs != 1 {
+		t.Errorf("live pool heartbeat watchdog goroutines = %d, want 1", gotWatchdogs)
+	}
+	// Expected: 50 readLoops + 3 maintenance loops + 1 pool watchdog = 54.
+	// Before this change: 4*50 + 3 = 203. Allow small slack for runtime noise.
+	if deltaTotal > numSessions+15 {
+		t.Errorf("total goroutine delta for %d live sessions = %d, want <= %d (expected ~%d)",
+			numSessions, deltaTotal, numSessions+15, numSessions+4)
+	}
+
+	if err := p.Close(); err != nil {
+		t.Fatalf("Close returned err = %v", err)
+	}
+
+	// Close Phase 5/6 must have synchronously joined every readLoop and the
+	// pool heartbeat watchdog before returning — no polling needed here.
+	if got := countGoroutinesMatching("(*Session).readLoop"); got != baselineReadLoops {
+		t.Errorf("after Close, readLoop goroutines = %d, want %d (leak)", got, baselineReadLoops)
+	}
+	if got := countGoroutinesMatching("(*SessionPoolImpl).startHeartbeatWatchdogLoop.func"); got != baselineWatchdogs {
+		t.Errorf("after Close, heartbeat watchdog goroutines = %d, want %d (leak)", got, baselineWatchdogs)
+	}
+	if got := awaitMaintenanceLoops(t, baselineMaint); got != baselineMaint {
+		t.Errorf("after Close, maintenance loops = %d, want %d", got, baselineMaint)
+	}
+}
+
+// TestPool_HeartbeatWatchdog_ForceClosesStalledVRPCWithFastKeepAlive proves
+// the pool-level heartbeat watchdog reacts to fast server-negotiated KeepAlive
+// values via SessionParametersResponse and force-closes a session whose
+// in-flight vRPC stalls without heartbeats.
+func TestPool_HeartbeatWatchdog_ForceClosesStalledVRPCWithFastKeepAlive(t *testing.T) {
+	factory := func(ctx context.Context) (Stream, error) {
+		fs := newFakeStream().bindCtx(ctx)
+		fs.recv <- recvOp{resp: &spb.SessionResponse{
+			Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+		}}
+		fs.recv <- recvOp{resp: &spb.SessionResponse{
+			Payload: &spb.SessionResponse_SessionParameters{
+				SessionParameters: &spb.SessionParametersResponse{
+					KeepAlive: durationpb.New(20 * time.Millisecond),
+				},
+			},
+		}}
+		return fs, nil
+	}
+
+	p := NewSessionPoolImpl(
+		uint64(43),
+		"watchdog-missed-hb-pool",
+		factory,
+		&spb.OpenSessionRequest{ProtocolVersion: 1},
+		nil,
+		SessionTypeTable, true,
+	)
+	p.sizer.UpdateConfig(&spb.SessionClientConfiguration_SessionPoolConfiguration{
+		MinSessionCount: 1,
+		MaxSessionCount: 1,
+	})
+	t.Cleanup(func() { _ = p.Close() })
+
+	p.Start()
+	waitFor(t, 2*time.Second, func() bool { return p.sl.ReadyCount() == 1 }, "session ready")
+
+	// Start a vRPC that receives no reply and no heartbeats. Caller ctx is
+	// much longer (2s) than the negotiated 20ms KeepAlive.
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	start := time.Now()
+	_, err := p.Invoke(ctx, newRoundTripDesc(), "stalled-req")
+	elapsed := time.Since(start)
+
+	if err == nil {
+		t.Fatal("Invoke succeeded on stalled stream, want ErrUnavailableHeartBeatMissed")
+	}
+	if !errors.Is(err, ErrUnavailableHeartBeatMissed) {
+		t.Errorf("Invoke err = %v, want errors.Is(_, ErrUnavailableHeartBeatMissed)", err)
+	}
+	if code := status.Code(err); code != codes.Unavailable {
+		t.Errorf("status.Code(err) = %v, want Unavailable", code)
+	}
+	if elapsed > 500*time.Millisecond {
+		t.Errorf("watchdog detection took %v for 20ms KeepAlive, want <= 500ms", elapsed)
+	}
+	waitFor(t, time.Second, func() bool {
+		return p.snapshotCloseReasons()["MissedHeartbeat"] >= 1
+	}, "MissedHeartbeat close reason recorded")
+}
+
+// TestPool_HeartbeatWatchdog_IdleSessionsNotClosed verifies that idle pooled
+// sessions (no active vRPC) are never falsely force-closed by the pool-level
+// heartbeat watchdog even well past their negotiated KeepAlive interval.
+func TestPool_HeartbeatWatchdog_IdleSessionsNotClosed(t *testing.T) {
+	const numSessions = 5
+	factory := func(ctx context.Context) (Stream, error) {
+		fs := newFakeStream().bindCtx(ctx)
+		fs.recv <- recvOp{resp: &spb.SessionResponse{
+			Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+		}}
+		fs.recv <- recvOp{resp: &spb.SessionResponse{
+			Payload: &spb.SessionResponse_SessionParameters{
+				SessionParameters: &spb.SessionParametersResponse{
+					KeepAlive: durationpb.New(20 * time.Millisecond),
+				},
+			},
+		}}
+		return fs, nil
+	}
+
+	p := NewSessionPoolImpl(
+		uint64(44),
+		"watchdog-idle-pool",
+		factory,
+		&spb.OpenSessionRequest{ProtocolVersion: 1},
+		nil,
+		SessionTypeTable, true,
+	)
+	p.sizer.UpdateConfig(&spb.SessionClientConfiguration_SessionPoolConfiguration{
+		MinSessionCount: numSessions,
+		MaxSessionCount: numSessions,
+	})
+	t.Cleanup(func() { _ = p.Close() })
+
+	p.Start()
+	waitFor(t, 2*time.Second, func() bool { return p.sl.ReadyCount() == numSessions }, "idle sessions ready")
+
+	// Sleep well past multiple 20ms KeepAlive intervals with no vRPCs.
+	time.Sleep(150 * time.Millisecond)
+
+	if got := p.sl.ReadyCount(); got != numSessions {
+		t.Errorf("ReadyCount after idle wait = %d, want %d (idle sessions must not be closed)", got, numSessions)
+	}
+	if got := p.m.sessionsClosed.Load(); got != 0 {
+		t.Errorf("sessionsClosed after idle wait = %d, want 0", got)
+	}
+}
+
+// TestPoolClose_LateOnActiveTrackedOnSessionLoops exercises the race where
+// OpenSessionResponse delivers onActive concurrently with Pool.Close setting
+// p.closed=true. Tracking the async ForceClose on p.sessionLoops (instead of
+// p.spawns) must remain race-free under -race and join cleanly before Close
+// returns.
+func TestPoolClose_LateOnActiveTrackedOnSessionLoops(t *testing.T) {
+	const numSessions = 16
+	baselineReadLoops := countGoroutinesMatching("(*Session).readLoop")
+
+	var (
+		mu      sync.Mutex
+		streams []*fakeStream
+	)
+	factory := func(ctx context.Context) (Stream, error) {
+		fs := newFakeStream().bindCtx(ctx)
+		mu.Lock()
+		streams = append(streams, fs)
+		mu.Unlock()
+		return fs, nil
+	}
+
+	p := NewSessionPoolImpl(
+		uint64(45),
+		"late-onactive-pool",
+		factory,
+		&spb.OpenSessionRequest{ProtocolVersion: 1},
+		nil,
+		SessionTypeTable, false,
+	)
+	p.budget.UpdateConfig(numSessions*2, 10*time.Millisecond)
+	p.sizer.UpdateConfig(&spb.SessionClientConfiguration_SessionPoolConfiguration{
+		MinSessionCount: numSessions,
+		MaxSessionCount: numSessions,
+	})
+
+	p.Tick(p.poolCtx)
+	waitFor(t, 2*time.Second, func() bool {
+		p.mu.Lock()
+		n := len(p.startingSessions)
+		p.mu.Unlock()
+		return n == numSessions
+	}, "all sessions in startingSessions")
+
+	// Race OpenSessionResponse delivery (triggering onActive) against Close.
+	var sendWG sync.WaitGroup
+	mu.Lock()
+	snap := append([]*fakeStream(nil), streams...)
+	mu.Unlock()
+	sendWG.Add(1)
+	go func() {
+		defer sendWG.Done()
+		for _, fs := range snap {
+			fs.recv <- recvOp{resp: &spb.SessionResponse{
+				Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+			}}
+		}
+	}()
+
+	if err := p.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	sendWG.Wait()
+
+	if got := countGoroutinesMatching("(*Session).readLoop"); got != baselineReadLoops {
+		t.Errorf("after Close, readLoop goroutines = %d, want %d (leak)", got, baselineReadLoops)
 	}
 }

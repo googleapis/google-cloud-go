@@ -856,3 +856,174 @@ func TestClaimSlot_RejectsNonReadySession(t *testing.T) {
 		t.Fatal("claimSlot succeeded in StateClosing, want false")
 	}
 }
+
+func TestResetHeartbeatDeadline_DoesNotWakeHeartbeatLoop(t *testing.T) {
+	s, stream := makeActive(t, SessionHooks{})
+	if s.heartbeatWake == nil {
+		t.Fatal("standalone session heartbeatWake = nil, want cap-1 channel")
+	}
+
+	// Drain any pre-existing signal (should be empty).
+	select {
+	case <-s.heartbeatWake:
+		t.Fatal("unexpected initial signal on heartbeatWake")
+	default:
+	}
+
+	// Direct deadline reset must not wake heartbeatLoop.
+	s.resetHeartbeatDeadline()
+	if got := len(s.heartbeatWake); got != 0 {
+		t.Fatalf("len(heartbeatWake) after resetHeartbeatDeadline = %d, want 0", got)
+	}
+
+	// Full Invoke roundtrip (pre-claimSlot reset, post-Send reset, and
+	// handleSessionResponse reset) must produce 0 wakeups.
+	stream.sendFn = func(req *spb.SessionRequest) error {
+		if vrpc := req.GetVirtualRpc(); vrpc != nil {
+			go s.handleSessionResponse(&spb.SessionResponse{
+				Payload: &spb.SessionResponse_VirtualRpc{
+					VirtualRpc: &spb.VirtualRpcResponse{
+						RpcId:   vrpc.RpcId,
+						Payload: []byte("ok"),
+					},
+				},
+			})
+		}
+		return nil
+	}
+	if _, err := s.Invoke(context.Background(), newRoundTripDesc(), "req"); err != nil {
+		t.Fatalf("Invoke: %v", err)
+	}
+	if got := len(s.heartbeatWake); got != 0 {
+		t.Fatalf("len(heartbeatWake) after Invoke roundtrip = %d, want 0", got)
+	}
+
+	// handleSessionParameters changes the interval itself and MUST wake.
+	s.handleSessionParameters(&spb.SessionParametersResponse{
+		KeepAlive: durationpb.New(50 * time.Millisecond),
+	})
+	if got := len(s.heartbeatWake); got != 1 {
+		t.Fatalf("len(heartbeatWake) after handleSessionParameters = %d, want 1", got)
+	}
+}
+
+func TestCheckHeartbeat_FastPathIdleAndMissed(t *testing.T) {
+	now := time.Now()
+
+	// 1. Future deadline: fast path returns remaining without closing.
+	s, _ := makeActive(t, SessionHooks{})
+	s.heartbeatIntervalNano.Store(int64(100 * time.Millisecond))
+	s.nextHeartbeatDeadlineNano.Store(now.Add(40 * time.Millisecond).UnixNano())
+	rpc := &vrpcImpl{id: 1, resultChan: make(chan vrpcResult, 1)}
+	s.setSlotForTest(rpc)
+
+	next, missed := s.checkHeartbeat(now)
+	if missed {
+		t.Fatal("checkHeartbeat reported missed with future deadline")
+	}
+	if next != 40*time.Millisecond {
+		t.Errorf("nextCheck = %v, want 40ms", next)
+	}
+	if s.State() != StateReady {
+		t.Errorf("state = %v, want StateReady", s.State())
+	}
+
+	// 2. Idle session with expired deadline: returns interval, stays Ready.
+	s.setSlotForTest(nil)
+	s.nextHeartbeatDeadlineNano.Store(now.Add(-time.Second).UnixNano())
+	next, missed = s.checkHeartbeat(now)
+	if missed {
+		t.Fatal("checkHeartbeat reported missed on idle session")
+	}
+	if next != 100*time.Millisecond {
+		t.Errorf("idle nextCheck = %v, want 100ms", next)
+	}
+	if s.State() != StateReady {
+		t.Errorf("idle state = %v, want StateReady", s.State())
+	}
+
+	// 3. In-flight vRPC with expired deadline: force-closes and cancels RPC.
+	s.setSlotForTest(rpc)
+	next, missed = s.checkHeartbeat(now)
+	if !missed || next != 0 {
+		t.Fatalf("checkHeartbeat(expired, in-flight) = (%v, %v), want (0, true)", next, missed)
+	}
+	if s.State() != StateClosed {
+		t.Errorf("state = %v, want StateClosed", s.State())
+	}
+	select {
+	case res := <-rpc.resultChan:
+		if !errors.Is(res.err, ErrUnavailableHeartBeatMissed) {
+			t.Errorf("cancelled cause = %v, want ErrUnavailableHeartBeatMissed", res.err)
+		}
+	default:
+		t.Error("in-flight RPC was not cancelled on missed heartbeat")
+	}
+
+	// 4. Already-closed session: immediate (0, false).
+	next, missed = s.checkHeartbeat(now)
+	if missed || next != 0 {
+		t.Errorf("checkHeartbeat(closed) = (%v, %v), want (0, false)", next, missed)
+	}
+}
+
+func TestReadLoop_AfterFuncCancelAndExternalLoopsWG(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	stream := newFakeStream().bindCtx(ctx)
+
+	var extWG sync.WaitGroup
+	var onCloseDone atomic.Bool
+	extWake := make(chan struct{}, 1)
+
+	s := NewSession("afterfunc-cancel", stream, SessionHooks{
+		OnClose: func(_ *Session, _ error) {
+			// Small sleep ensures WaitGoroutines / extWG genuinely waits
+			// for the AfterFunc ForceClose callback to complete.
+			time.Sleep(15 * time.Millisecond)
+			onCloseDone.Store(true)
+		},
+	}, SessionTypeTable,
+		WithSessionStreamCancel(cancel),
+		WithSessionLoopsWG(&extWG),
+		WithSessionExternalWatchdog(),
+		WithSessionHeartbeatWake(extWake),
+	)
+
+	if s.heartbeatWake != nil {
+		t.Fatal("external-watchdog session allocated per-session heartbeatWake channel")
+	}
+	if err := s.Start(ctx, &spb.OpenSessionRequest{}); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
+	}}
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady }, "StateReady")
+
+	// SessionParameters must notify the external watchdog channel.
+	stream.recv <- recvOp{resp: &spb.SessionResponse{
+		Payload: &spb.SessionResponse_SessionParameters{
+			SessionParameters: &spb.SessionParametersResponse{
+				KeepAlive: durationpb.New(40 * time.Millisecond),
+			},
+		},
+	}}
+	select {
+	case <-extWake:
+	case <-time.After(time.Second):
+		t.Fatal("handleSessionParameters did not signal externalHeartbeatWake")
+	}
+
+	// Cancelling ctx triggers context.AfterFunc -> ForceClose and unblocks Recv.
+	// WaitGoroutines + extWG.Wait must not return before OnClose completes.
+	cancel()
+	extWG.Wait()
+	s.WaitGoroutines()
+
+	if !onCloseDone.Load() {
+		t.Fatal("WaitGoroutines / externalLoopsWG returned before AfterFunc ForceClose OnClose finished")
+	}
+	if s.State() != StateClosed {
+		t.Errorf("state = %v, want StateClosed", s.State())
+	}
+}

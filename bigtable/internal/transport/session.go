@@ -193,11 +193,21 @@ type Session struct {
 	heartbeatIntervalNano     atomic.Int64
 	nextHeartbeatDeadlineNano atomic.Int64
 
-	// heartbeatWake nudges the heartbeat loop to re-evaluate its Timer
-	// after the atomic deadline moves. Cap-1 non-blocking channel so a
-	// burst of resets coalesces into a single wake and hot-path frame
-	// handling stays allocation-free.
+	// heartbeatWake nudges the standalone heartbeatLoop to re-evaluate its
+	// Timer after handleSessionParameters changes the negotiated interval or
+	// on terminal close. Nil when externalWatchdog is true (pooled sessions
+	// allocate no per-session channel or timer).
 	heartbeatWake chan struct{}
+
+	// externalWatchdog disables the per-session heartbeatLoop goroutine and
+	// heartbeatWake channel; an external supervisor (SessionPoolImpl's
+	// pool-level watchdog) invokes checkHeartbeat instead.
+	externalWatchdog bool
+
+	// externalHeartbeatWake is an optional cap-1 channel owned by an external
+	// watchdog, signalled non-blockingly when handleSessionParameters updates
+	// the negotiated interval.
+	externalHeartbeatWake chan<- struct{}
 
 	// quiescent closes when the in-flight vRPC drains after StateClosing,
 	// or when ForceClose runs.
@@ -216,12 +226,18 @@ type Session struct {
 	// ...) continues to compile once vRPC / lifecycle land.
 	sessionDebug
 
-	// loops tracks readLoop + heartbeatLoop so a supervising owner
-	// (SessionPoolImpl.Close) can wait for them to fully unwind — through
-	// their notifyClosing / notifyClosed callback chains — before it
-	// returns. Prevents readLoop's recordClose from racing package-level
-	// metric var writes across test boundaries.
+	// loops tracks session-owned goroutines (readLoop, plus heartbeatLoop
+	// when !externalWatchdog) so WaitGoroutines can wait for them to fully
+	// unwind — through their notifyClosing / notifyClosed callback chains.
+	// Prevents readLoop's recordClose from racing package-level metric var
+	// writes across test boundaries.
 	loops sync.WaitGroup
+
+	// externalLoopsWG, when non-nil (via WithSessionLoopsWG), is incremented
+	// and decremented in lockstep with loops so an owning pool can join all
+	// session goroutines in Close without keeping createSession workers
+	// parked on WaitGoroutines for the session's lifetime.
+	externalLoopsWG *sync.WaitGroup
 
 	// closeErr preserves the raw Recv error handed to handleClose. The
 	// pool surfaces this on consecutive-failure breaker trips so operators
@@ -243,6 +259,29 @@ type SessionOption func(*Session)
 // release stream resources and unblock Recv().
 func WithSessionStreamCancel(cancel context.CancelFunc) SessionOption {
 	return func(s *Session) { s.cancelStream = cancel }
+}
+
+// WithSessionLoopsWG registers an external WaitGroup incremented alongside
+// Session.loops when Start spawns session goroutines and decremented as each
+// exits. Lets SessionPoolImpl join all session loops during Close without
+// parking createSession workers on WaitGoroutines.
+func WithSessionLoopsWG(wg *sync.WaitGroup) SessionOption {
+	return func(s *Session) { s.externalLoopsWG = wg }
+}
+
+// WithSessionExternalWatchdog disables the per-session heartbeatLoop goroutine,
+// timer, and wake channel. Callers using this option must drive
+// Session.checkHeartbeat from an external watchdog (such as SessionPoolImpl's
+// pool-level heartbeat watchdog).
+func WithSessionExternalWatchdog() SessionOption {
+	return func(s *Session) { s.externalWatchdog = true }
+}
+
+// WithSessionHeartbeatWake registers an external cap-1 wake channel to notify
+// non-blockingly when handleSessionParameters updates the negotiated heartbeat
+// interval.
+func WithSessionHeartbeatWake(ch chan<- struct{}) SessionOption {
+	return func(s *Session) { s.externalHeartbeatWake = ch }
 }
 
 // WithSessionDebugEnabled toggles the session's debug-recorder gate.
@@ -267,12 +306,11 @@ func WithSessionDebugEnabled(enabled bool) SessionOption {
 // valid.
 func NewSession(logName string, stream Stream, hooks SessionHooks, sessionType SessionType, opts ...SessionOption) *Session {
 	s := &Session{
-		logName:       logName,
-		stream:        stream,
-		hooks:         hooks,
-		quiescent:     make(chan struct{}),
-		sessionType:   sessionType,
-		heartbeatWake: make(chan struct{}, 1),
+		logName:     logName,
+		stream:      stream,
+		hooks:       hooks,
+		quiescent:   make(chan struct{}),
+		sessionType: sessionType,
 	}
 	s.state.Store(int32(StateNew))
 	s.heartbeatIntervalNano.Store(int64(defaultHeartbeatInterval))
@@ -280,6 +318,9 @@ func NewSession(logName string, stream Stream, hooks SessionHooks, sessionType S
 	s.sessionDebug.init(newSessionTracer(sessionType))
 	for _, o := range opts {
 		o(s)
+	}
+	if !s.externalWatchdog {
+		s.heartbeatWake = make(chan struct{}, 1)
 	}
 	return s
 }
@@ -346,22 +387,30 @@ func (s *Session) Send(req *spb.SessionRequest) error {
 }
 
 // resetHeartbeatDeadline pushes out the watchdog to (now + heartbeatInterval).
-// One atomic load + one atomic store on the hot path, plus a non-blocking
-// wake to the heartbeat loop so its Timer picks up the new deadline
-// immediately (otherwise the initial bootstrap arm keeps the loop sleeping
-// past atomic shortenings — SESSION_SPEC.md #7).
+// One atomic load + one atomic store on the hot path. Extending a deadline
+// forward never requires waking the watchdog: when its timer eventually fires
+// at the previous deadline, checkHeartbeat observes the updated atomic deadline
+// and re-arms once per interval. Only handleSessionParameters (which may
+// shorten the interval itself) wakes the watchdog.
 func (s *Session) resetHeartbeatDeadline() {
 	s.nextHeartbeatDeadlineNano.Store(time.Now().Add(time.Duration(s.heartbeatIntervalNano.Load())).UnixNano())
-	s.wakeHeartbeatLoop()
 }
 
-// wakeHeartbeatLoop signals the heartbeat loop to re-evaluate its Timer.
-// Non-blocking send on a cap-1 channel: bursts coalesce into a single
-// pending wake, so hot-path frame handlers stay allocation-free and
-// contention-free even under high frame arrival rates.
+// wakeHeartbeatLoop signals the heartbeat watchdog (standalone heartbeatLoop
+// and/or external pool watchdog) to re-evaluate its timer after the negotiated
+// interval changes. Non-blocking sends on cap-1 channels coalesce bursts with
+// zero allocation.
 func (s *Session) wakeHeartbeatLoop() {
-	select {
-	case s.heartbeatWake <- struct{}{}:
-	default:
+	if s.externalHeartbeatWake != nil {
+		select {
+		case s.externalHeartbeatWake <- struct{}{}:
+		default:
+		}
+	}
+	if s.heartbeatWake != nil {
+		select {
+		case s.heartbeatWake <- struct{}{}:
+		default:
+		}
 	}
 }

@@ -45,6 +45,19 @@ const waitServerCloseGrace = 5 * time.Minute
 // per-iteration work is just a stateless walk of sl.AllHandles.
 const sweepStuckSessionsInterval = 30 * time.Second
 
+const (
+	// minHeartbeatWatchdogInterval floors the pool-level heartbeat watchdog
+	// timer so tightly expiring deadlines or short negotiated KeepAlive values
+	// do not spin while still detecting fast (e.g. 20ms) intervals promptly.
+	minHeartbeatWatchdogInterval = 10 * time.Millisecond
+
+	// maxHeartbeatWatchdogInterval caps the pool-level heartbeat watchdog
+	// sleep when the pool has no sessions or long negotiated KeepAlive
+	// intervals. onActive and handleSessionParameters wake the watchdog
+	// immediately via heartbeatWake when a shorter deadline arrives.
+	maxHeartbeatWatchdogInterval = 500 * time.Millisecond
+)
+
 // sampleActiveUptimes records each Ready session's current age into the
 // session.uptime histogram. Runs without the pool lock so tracer work
 // never blocks CheckoutSession / OnClose.
@@ -239,9 +252,12 @@ func (p *SessionPoolImpl) Close() error {
 		p.poolCancel()
 	}
 
-	// Phase 5: wait for every createSession worker (Tick-spawned). Their
-	// error paths touch package-level metric state, so without this wait
-	// they can outlive Close and race the next test's metrics init.
+	// Phase 5: wait for every pool-spawned worker (Tick-spawned createSession
+	// dialers, tickOnce runners, and the pool heartbeat watchdog). Their
+	// error/close paths touch package-level metric state, so without this wait
+	// they can outlive Close and race the next test's metrics init. Every
+	// createSession that called Session.Start has already incremented
+	// p.sessionLoops before returning, so Phase 6 cannot race Start's Add.
 	p.spawns.Wait()
 
 	// The maintenance loops cancelled in Phase 1 are deliberately NOT
@@ -252,10 +268,9 @@ func (p *SessionPoolImpl) Close() error {
 	// TableCache sweeper (sweepOnce closes evicted handles serially), so
 	// a wedged tick body would stall eviction for every table.
 
-	// Phase 6: wait for every Session's goroutines to unwind. Re-snapshot
-	// AFTER spawns.Wait to catch sessions that reached sl during the tail
-	// of Phase 5. Sessions still in startingSessions never entered sl and
-	// are already accounted for via Phase 5.
+	// Phase 6: wait for every session-owned goroutine (readLoop, plus any
+	// late onActive ForceClose spawned after p.closed) to fully unwind.
+	p.sessionLoops.Wait()
 	for _, sh := range p.sl.AllHandles() {
 		if sh != nil && sh.session != nil {
 			sh.session.WaitGoroutines()
@@ -293,14 +308,14 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 
 	if p.closed {
 		// Dispatch async so we release p.mu before the onClose chain
-		// re-acquires it. Race window: onActive can land ~30s after
-		// Close set p.closed=true. Track on p.spawns so Phase-5 catches
-		// this goroutine; safe to Add(1) after p.closed=true because
-		// createSession's own spawns entry for this session is still
-		// pending in WaitGoroutines — the counter stays > 0.
-		p.spawns.Add(1)
+		// re-acquires it. Race window: onActive can land after Close set
+		// p.closed=true. Track on p.sessionLoops so Phase 6 catches this
+		// goroutine; safe to Add(1) after p.closed=true because onActive
+		// runs inside readLoop, whose own p.sessionLoops entry stays held
+		// until readLoop returns (counter stays >= 1).
+		p.sessionLoops.Add(1)
 		go func() {
-			defer p.spawns.Done()
+			defer p.sessionLoops.Done()
 			sh.session.ForceClose(&spb.CloseSessionRequest{
 				Reason:      spb.CloseSessionRequest_CLOSE_SESSION_REASON_ERROR,
 				Description: "pool closed before session became active",
@@ -322,6 +337,10 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 	// PeerInfo is guaranteed populated: handleOpenSession parses it
 	// synchronously before firing onActive.
 	p.sl.OnSessionStarted(sh)
+
+	// Wake the pool heartbeat watchdog in case it was sleeping on an
+	// empty-pool max interval.
+	p.wakeHeartbeatWatchdog()
 
 	// New session is immediately idle — wake any parked waiter.
 	p.signalFree()
@@ -528,6 +547,7 @@ func (p *SessionPoolImpl) Start() {
 		p.startAfePruneLoop()
 		p.startSweepStuckSessionsLoop()
 		p.startSlowMetricsLoop()
+		p.startHeartbeatWatchdogLoop()
 	})
 }
 
@@ -654,4 +674,97 @@ func (p *SessionPoolImpl) sweepStuckSessionsOnce() {
 		}
 	}()
 	p.sweepStuckSessions()
+}
+
+// wakeHeartbeatWatchdog signals the pool-level heartbeat watchdog to
+// re-evaluate its timer immediately. Non-blocking send on a cap-1 channel.
+func (p *SessionPoolImpl) wakeHeartbeatWatchdog() {
+	select {
+	case p.heartbeatWake <- struct{}{}:
+	default:
+	}
+}
+
+// startHeartbeatWatchdogLoop launches one pool-level heartbeat watchdog
+// goroutine that supervises all live sessions in sl via Session.checkHeartbeat,
+// replacing per-session heartbeatLoop goroutines and time.Timers. Tracked on
+// p.spawns under p.mu (mirroring spawnTickOnce) so Close's Phase 1 cancels it
+// via maintCancel and Phase 5 waits for any in-flight sweep to exit cleanly.
+func (p *SessionPoolImpl) startHeartbeatWatchdogLoop() {
+	p.mu.Lock()
+	if p.closed {
+		p.mu.Unlock()
+		return
+	}
+	p.spawns.Add(1)
+	p.mu.Unlock()
+
+	go func() {
+		defer p.spawns.Done()
+		if p.maintCtx.Err() != nil {
+			return
+		}
+		scratch, nextWait := p.sweepHeartbeatsOnce(nil)
+		timer := time.NewTimer(nextWait)
+		defer timer.Stop()
+
+		for {
+			select {
+			case <-p.maintCtx.Done():
+				return
+			case <-timer.C:
+			case <-p.heartbeatWake:
+				if !timer.Stop() {
+					select {
+					case <-timer.C:
+					default:
+					}
+				}
+			}
+			scratch, nextWait = p.sweepHeartbeatsOnce(scratch)
+			timer.Reset(nextWait)
+		}
+	}()
+}
+
+// sweepHeartbeatsOnce runs one sweepHeartbeats pass with panic recovery.
+func (p *SessionPoolImpl) sweepHeartbeatsOnce(scratch []*SessionHandle) (handles []*SessionHandle, nextWait time.Duration) {
+	handles = scratch
+	nextWait = maxHeartbeatWatchdogInterval
+	defer func() {
+		if r := recover(); r != nil {
+			btopt.Debugf(nil, "POOL %s heartbeat watchdog panic recovered: %v\n%s", p.poolName, r, debug.Stack())
+			handles = nil
+			nextWait = maxHeartbeatWatchdogInterval
+		}
+	}()
+	return p.sweepHeartbeats(time.Now(), scratch)
+}
+
+// sweepHeartbeats evaluates every live session handle in sl against now via
+// Session.checkHeartbeat and returns the earliest upcoming check duration
+// clamped to [minHeartbeatWatchdogInterval, maxHeartbeatWatchdogInterval].
+// scratch is reused across sweeps to keep steady-state checks allocation-free.
+func (p *SessionPoolImpl) sweepHeartbeats(now time.Time, scratch []*SessionHandle) ([]*SessionHandle, time.Duration) {
+	handles := p.sl.AppendAllHandles(scratch[:0])
+	nextWait := maxHeartbeatWatchdogInterval
+	for _, sh := range handles {
+		if sh == nil || sh.session == nil {
+			continue
+		}
+		nextCheck, missed := sh.session.checkHeartbeat(now)
+		if missed || nextCheck <= 0 {
+			continue
+		}
+		if nextCheck < nextWait {
+			nextWait = nextCheck
+		}
+	}
+	// Clear pointer entries so closed handles are not retained by the
+	// scratch slice backing array between sweeps.
+	clear(handles)
+	if nextWait < minHeartbeatWatchdogInterval {
+		nextWait = minHeartbeatWatchdogInterval
+	}
+	return handles, nextWait
 }
