@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -25,6 +25,7 @@ import (
 	sync "sync"
 	unsafe "unsafe"
 
+	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -38,6 +39,59 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// The view type of API.
+type ApiViewType int32
+
+const (
+	// The default view type.
+	ApiViewType_API_VIEW_TYPE_UNSPECIFIED ApiViewType = 0
+	// The MCP server view in API hub.
+	ApiViewType_MCP_SERVER ApiViewType = 1
+	// The MCP tool view in API hub.
+	ApiViewType_MCP_TOOL ApiViewType = 2
+)
+
+// Enum value maps for ApiViewType.
+var (
+	ApiViewType_name = map[int32]string{
+		0: "API_VIEW_TYPE_UNSPECIFIED",
+		1: "MCP_SERVER",
+		2: "MCP_TOOL",
+	}
+	ApiViewType_value = map[string]int32{
+		"API_VIEW_TYPE_UNSPECIFIED": 0,
+		"MCP_SERVER":                1,
+		"MCP_TOOL":                  2,
+	}
+)
+
+func (x ApiViewType) Enum() *ApiViewType {
+	p := new(ApiViewType)
+	*p = x
+	return p
+}
+
+func (x ApiViewType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ApiViewType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_apihub_v1_apihub_service_proto_enumTypes[0].Descriptor()
+}
+
+func (ApiViewType) Type() protoreflect.EnumType {
+	return &file_google_cloud_apihub_v1_apihub_service_proto_enumTypes[0]
+}
+
+func (x ApiViewType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ApiViewType.Descriptor instead.
+func (ApiViewType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{0}
+}
 
 // The [CreateApi][google.cloud.apihub.v1.ApiHub.CreateApi] method's request.
 type CreateApiRequest struct {
@@ -358,6 +412,12 @@ type ListApisRequest struct {
 	// `name = \"projects/test-project-id/locations/test-location-id/apis/api-1\"`
 	// provided the parent is
 	// `projects/test-project-id/locations/test-location-id`.
+	//
+	// Another supported filter function is `plugins(source_metadata)`. This
+	// function filters for resources that are associated with a specific plugin.
+	// For example, `plugins(source_metadata) :
+	// "projects/test-project-id/locations/test-location-id/plugins/test-plugin-id"`
+	// will return resources sourced from the given plugin.
 	//
 	// Expressions are combined with either `AND` logic operator or `OR` logical
 	// operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -1495,6 +1555,113 @@ func (x *GetSpecContentsRequest) GetName() string {
 	return ""
 }
 
+// The
+// [FetchAdditionalSpecContent][google.cloud.apihub.v1.ApiHub.FetchAdditionalSpecContent]
+// method's request.
+type FetchAdditionalSpecContentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the spec whose contents need to be retrieved.
+	// Format:
+	// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. The type of the spec contents to be retrieved.
+	SpecContentType SpecContentType `protobuf:"varint,2,opt,name=spec_content_type,json=specContentType,proto3,enum=google.cloud.apihub.v1.SpecContentType" json:"spec_content_type,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *FetchAdditionalSpecContentRequest) Reset() {
+	*x = FetchAdditionalSpecContentRequest{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FetchAdditionalSpecContentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FetchAdditionalSpecContentRequest) ProtoMessage() {}
+
+func (x *FetchAdditionalSpecContentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FetchAdditionalSpecContentRequest.ProtoReflect.Descriptor instead.
+func (*FetchAdditionalSpecContentRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *FetchAdditionalSpecContentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *FetchAdditionalSpecContentRequest) GetSpecContentType() SpecContentType {
+	if x != nil {
+		return x.SpecContentType
+	}
+	return SpecContentType_SPEC_CONTENT_TYPE_UNSPECIFIED
+}
+
+// The
+// [FetchAdditionalSpecContent][google.cloud.apihub.v1.ApiHub.FetchAdditionalSpecContent]
+// method's response.
+type FetchAdditionalSpecContentResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The additional spec content.
+	AdditionalSpecContent *AdditionalSpecContent `protobuf:"bytes,1,opt,name=additional_spec_content,json=additionalSpecContent,proto3" json:"additional_spec_content,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *FetchAdditionalSpecContentResponse) Reset() {
+	*x = FetchAdditionalSpecContentResponse{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FetchAdditionalSpecContentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FetchAdditionalSpecContentResponse) ProtoMessage() {}
+
+func (x *FetchAdditionalSpecContentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FetchAdditionalSpecContentResponse.ProtoReflect.Descriptor instead.
+func (*FetchAdditionalSpecContentResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *FetchAdditionalSpecContentResponse) GetAdditionalSpecContent() *AdditionalSpecContent {
+	if x != nil {
+		return x.AdditionalSpecContent
+	}
+	return nil
+}
+
 // The [CreateApiOperation][google.cloud.apihub.v1.ApiHub.CreateApiOperation]
 // method's request.
 type CreateApiOperationRequest struct {
@@ -1514,7 +1681,7 @@ type CreateApiOperationRequest struct {
 	// This value should be 4-500 characters, overall resource name which
 	// will be of format
 	// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/operations/{operation}`,
-	// its length is limited to 700 characters, and valid characters are
+	// its length is limited to 1000 characters, and valid characters are
 	// /[a-z][A-Z][0-9]-_/.
 	ApiOperationId string `protobuf:"bytes,2,opt,name=api_operation_id,json=apiOperationId,proto3" json:"api_operation_id,omitempty"`
 	// Required. The operation resource to create.
@@ -1525,7 +1692,7 @@ type CreateApiOperationRequest struct {
 
 func (x *CreateApiOperationRequest) Reset() {
 	*x = CreateApiOperationRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[19]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1537,7 +1704,7 @@ func (x *CreateApiOperationRequest) String() string {
 func (*CreateApiOperationRequest) ProtoMessage() {}
 
 func (x *CreateApiOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[19]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1550,7 +1717,7 @@ func (x *CreateApiOperationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiOperationRequest.ProtoReflect.Descriptor instead.
 func (*CreateApiOperationRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{19}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CreateApiOperationRequest) GetParent() string {
@@ -1588,7 +1755,7 @@ type GetApiOperationRequest struct {
 
 func (x *GetApiOperationRequest) Reset() {
 	*x = GetApiOperationRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[20]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1600,7 +1767,7 @@ func (x *GetApiOperationRequest) String() string {
 func (*GetApiOperationRequest) ProtoMessage() {}
 
 func (x *GetApiOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[20]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1613,7 +1780,7 @@ func (x *GetApiOperationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetApiOperationRequest.ProtoReflect.Descriptor instead.
 func (*GetApiOperationRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{20}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetApiOperationRequest) GetName() string {
@@ -1642,7 +1809,7 @@ type UpdateApiOperationRequest struct {
 
 func (x *UpdateApiOperationRequest) Reset() {
 	*x = UpdateApiOperationRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[21]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1654,7 +1821,7 @@ func (x *UpdateApiOperationRequest) String() string {
 func (*UpdateApiOperationRequest) ProtoMessage() {}
 
 func (x *UpdateApiOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[21]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1667,7 +1834,7 @@ func (x *UpdateApiOperationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateApiOperationRequest.ProtoReflect.Descriptor instead.
 func (*UpdateApiOperationRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{21}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *UpdateApiOperationRequest) GetApiOperation() *ApiOperation {
@@ -1698,7 +1865,7 @@ type DeleteApiOperationRequest struct {
 
 func (x *DeleteApiOperationRequest) Reset() {
 	*x = DeleteApiOperationRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[22]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1710,7 +1877,7 @@ func (x *DeleteApiOperationRequest) String() string {
 func (*DeleteApiOperationRequest) ProtoMessage() {}
 
 func (x *DeleteApiOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[22]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1723,7 +1890,7 @@ func (x *DeleteApiOperationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteApiOperationRequest.ProtoReflect.Descriptor instead.
 func (*DeleteApiOperationRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{22}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *DeleteApiOperationRequest) GetName() string {
@@ -1828,7 +1995,7 @@ type ListApiOperationsRequest struct {
 
 func (x *ListApiOperationsRequest) Reset() {
 	*x = ListApiOperationsRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[23]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1840,7 +2007,7 @@ func (x *ListApiOperationsRequest) String() string {
 func (*ListApiOperationsRequest) ProtoMessage() {}
 
 func (x *ListApiOperationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[23]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1853,7 +2020,7 @@ func (x *ListApiOperationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiOperationsRequest.ProtoReflect.Descriptor instead.
 func (*ListApiOperationsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{23}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListApiOperationsRequest) GetParent() string {
@@ -1899,7 +2066,7 @@ type ListApiOperationsResponse struct {
 
 func (x *ListApiOperationsResponse) Reset() {
 	*x = ListApiOperationsResponse{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[24]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1911,7 +2078,7 @@ func (x *ListApiOperationsResponse) String() string {
 func (*ListApiOperationsResponse) ProtoMessage() {}
 
 func (x *ListApiOperationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[24]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1924,7 +2091,7 @@ func (x *ListApiOperationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiOperationsResponse.ProtoReflect.Descriptor instead.
 func (*ListApiOperationsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{24}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ListApiOperationsResponse) GetApiOperations() []*ApiOperation {
@@ -1955,7 +2122,7 @@ type GetDefinitionRequest struct {
 
 func (x *GetDefinitionRequest) Reset() {
 	*x = GetDefinitionRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[25]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1967,7 +2134,7 @@ func (x *GetDefinitionRequest) String() string {
 func (*GetDefinitionRequest) ProtoMessage() {}
 
 func (x *GetDefinitionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[25]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1980,7 +2147,7 @@ func (x *GetDefinitionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDefinitionRequest.ProtoReflect.Descriptor instead.
 func (*GetDefinitionRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{25}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetDefinitionRequest) GetName() string {
@@ -2016,7 +2183,7 @@ type CreateDeploymentRequest struct {
 
 func (x *CreateDeploymentRequest) Reset() {
 	*x = CreateDeploymentRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[26]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2028,7 +2195,7 @@ func (x *CreateDeploymentRequest) String() string {
 func (*CreateDeploymentRequest) ProtoMessage() {}
 
 func (x *CreateDeploymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[26]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2041,7 +2208,7 @@ func (x *CreateDeploymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDeploymentRequest.ProtoReflect.Descriptor instead.
 func (*CreateDeploymentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{26}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CreateDeploymentRequest) GetParent() string {
@@ -2078,7 +2245,7 @@ type GetDeploymentRequest struct {
 
 func (x *GetDeploymentRequest) Reset() {
 	*x = GetDeploymentRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[27]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2090,7 +2257,7 @@ func (x *GetDeploymentRequest) String() string {
 func (*GetDeploymentRequest) ProtoMessage() {}
 
 func (x *GetDeploymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[27]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2103,7 +2270,7 @@ func (x *GetDeploymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDeploymentRequest.ProtoReflect.Descriptor instead.
 func (*GetDeploymentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{27}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GetDeploymentRequest) GetName() string {
@@ -2131,7 +2298,7 @@ type UpdateDeploymentRequest struct {
 
 func (x *UpdateDeploymentRequest) Reset() {
 	*x = UpdateDeploymentRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[28]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2143,7 +2310,7 @@ func (x *UpdateDeploymentRequest) String() string {
 func (*UpdateDeploymentRequest) ProtoMessage() {}
 
 func (x *UpdateDeploymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[28]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2156,7 +2323,7 @@ func (x *UpdateDeploymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDeploymentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDeploymentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{28}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *UpdateDeploymentRequest) GetDeployment() *Deployment {
@@ -2186,7 +2353,7 @@ type DeleteDeploymentRequest struct {
 
 func (x *DeleteDeploymentRequest) Reset() {
 	*x = DeleteDeploymentRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[29]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2198,7 +2365,7 @@ func (x *DeleteDeploymentRequest) String() string {
 func (*DeleteDeploymentRequest) ProtoMessage() {}
 
 func (x *DeleteDeploymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[29]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2211,7 +2378,7 @@ func (x *DeleteDeploymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDeploymentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDeploymentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{29}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *DeleteDeploymentRequest) GetName() string {
@@ -2346,7 +2513,7 @@ type ListDeploymentsRequest struct {
 
 func (x *ListDeploymentsRequest) Reset() {
 	*x = ListDeploymentsRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[30]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2358,7 +2525,7 @@ func (x *ListDeploymentsRequest) String() string {
 func (*ListDeploymentsRequest) ProtoMessage() {}
 
 func (x *ListDeploymentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[30]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2371,7 +2538,7 @@ func (x *ListDeploymentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeploymentsRequest.ProtoReflect.Descriptor instead.
 func (*ListDeploymentsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{30}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ListDeploymentsRequest) GetParent() string {
@@ -2417,7 +2584,7 @@ type ListDeploymentsResponse struct {
 
 func (x *ListDeploymentsResponse) Reset() {
 	*x = ListDeploymentsResponse{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[31]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2429,7 +2596,7 @@ func (x *ListDeploymentsResponse) String() string {
 func (*ListDeploymentsResponse) ProtoMessage() {}
 
 func (x *ListDeploymentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[31]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2442,7 +2609,7 @@ func (x *ListDeploymentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeploymentsResponse.ProtoReflect.Descriptor instead.
 func (*ListDeploymentsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{31}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListDeploymentsResponse) GetDeployments() []*Deployment {
@@ -2485,7 +2652,7 @@ type CreateAttributeRequest struct {
 
 func (x *CreateAttributeRequest) Reset() {
 	*x = CreateAttributeRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[32]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2497,7 +2664,7 @@ func (x *CreateAttributeRequest) String() string {
 func (*CreateAttributeRequest) ProtoMessage() {}
 
 func (x *CreateAttributeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[32]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2510,7 +2677,7 @@ func (x *CreateAttributeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAttributeRequest.ProtoReflect.Descriptor instead.
 func (*CreateAttributeRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{32}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CreateAttributeRequest) GetParent() string {
@@ -2548,7 +2715,7 @@ type GetAttributeRequest struct {
 
 func (x *GetAttributeRequest) Reset() {
 	*x = GetAttributeRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[33]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2560,7 +2727,7 @@ func (x *GetAttributeRequest) String() string {
 func (*GetAttributeRequest) ProtoMessage() {}
 
 func (x *GetAttributeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[33]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2573,7 +2740,7 @@ func (x *GetAttributeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAttributeRequest.ProtoReflect.Descriptor instead.
 func (*GetAttributeRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{33}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GetAttributeRequest) GetName() string {
@@ -2601,7 +2768,7 @@ type UpdateAttributeRequest struct {
 
 func (x *UpdateAttributeRequest) Reset() {
 	*x = UpdateAttributeRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[34]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2613,7 +2780,7 @@ func (x *UpdateAttributeRequest) String() string {
 func (*UpdateAttributeRequest) ProtoMessage() {}
 
 func (x *UpdateAttributeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[34]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2626,7 +2793,7 @@ func (x *UpdateAttributeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAttributeRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAttributeRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{34}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *UpdateAttributeRequest) GetAttribute() *Attribute {
@@ -2657,7 +2824,7 @@ type DeleteAttributeRequest struct {
 
 func (x *DeleteAttributeRequest) Reset() {
 	*x = DeleteAttributeRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[35]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2669,7 +2836,7 @@ func (x *DeleteAttributeRequest) String() string {
 func (*DeleteAttributeRequest) ProtoMessage() {}
 
 func (x *DeleteAttributeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[35]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2682,7 +2849,7 @@ func (x *DeleteAttributeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAttributeRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAttributeRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{35}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *DeleteAttributeRequest) GetName() string {
@@ -2760,7 +2927,7 @@ type ListAttributesRequest struct {
 
 func (x *ListAttributesRequest) Reset() {
 	*x = ListAttributesRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[36]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2772,7 +2939,7 @@ func (x *ListAttributesRequest) String() string {
 func (*ListAttributesRequest) ProtoMessage() {}
 
 func (x *ListAttributesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[36]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2785,7 +2952,7 @@ func (x *ListAttributesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAttributesRequest.ProtoReflect.Descriptor instead.
 func (*ListAttributesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{36}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ListAttributesRequest) GetParent() string {
@@ -2831,7 +2998,7 @@ type ListAttributesResponse struct {
 
 func (x *ListAttributesResponse) Reset() {
 	*x = ListAttributesResponse{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[37]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2843,7 +3010,7 @@ func (x *ListAttributesResponse) String() string {
 func (*ListAttributesResponse) ProtoMessage() {}
 
 func (x *ListAttributesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[37]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2856,7 +3023,7 @@ func (x *ListAttributesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAttributesResponse.ProtoReflect.Descriptor instead.
 func (*ListAttributesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{37}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListAttributesResponse) GetAttributes() []*Attribute {
@@ -2926,7 +3093,7 @@ type SearchResourcesRequest struct {
 
 func (x *SearchResourcesRequest) Reset() {
 	*x = SearchResourcesRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[38]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2938,7 +3105,7 @@ func (x *SearchResourcesRequest) String() string {
 func (*SearchResourcesRequest) ProtoMessage() {}
 
 func (x *SearchResourcesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[38]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2951,7 +3118,7 @@ func (x *SearchResourcesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResourcesRequest.ProtoReflect.Descriptor instead.
 func (*SearchResourcesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{38}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *SearchResourcesRequest) GetLocation() string {
@@ -3008,7 +3175,7 @@ type ApiHubResource struct {
 
 func (x *ApiHubResource) Reset() {
 	*x = ApiHubResource{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[39]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3020,7 +3187,7 @@ func (x *ApiHubResource) String() string {
 func (*ApiHubResource) ProtoMessage() {}
 
 func (x *ApiHubResource) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[39]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3033,7 +3200,7 @@ func (x *ApiHubResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiHubResource.ProtoReflect.Descriptor instead.
 func (*ApiHubResource) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{39}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ApiHubResource) GetResource() isApiHubResource_Resource {
@@ -3164,7 +3331,7 @@ type SearchResult struct {
 
 func (x *SearchResult) Reset() {
 	*x = SearchResult{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[40]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3176,7 +3343,7 @@ func (x *SearchResult) String() string {
 func (*SearchResult) ProtoMessage() {}
 
 func (x *SearchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[40]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3189,7 +3356,7 @@ func (x *SearchResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResult.ProtoReflect.Descriptor instead.
 func (*SearchResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{40}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *SearchResult) GetResource() *ApiHubResource {
@@ -3217,7 +3384,7 @@ type SearchResourcesResponse struct {
 
 func (x *SearchResourcesResponse) Reset() {
 	*x = SearchResourcesResponse{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[41]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3229,7 +3396,7 @@ func (x *SearchResourcesResponse) String() string {
 func (*SearchResourcesResponse) ProtoMessage() {}
 
 func (x *SearchResourcesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[41]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3242,7 +3409,7 @@ func (x *SearchResourcesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResourcesResponse.ProtoReflect.Descriptor instead.
 func (*SearchResourcesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{41}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *SearchResourcesResponse) GetSearchResults() []*SearchResult {
@@ -3284,7 +3451,7 @@ type CreateDependencyRequest struct {
 
 func (x *CreateDependencyRequest) Reset() {
 	*x = CreateDependencyRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[42]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3296,7 +3463,7 @@ func (x *CreateDependencyRequest) String() string {
 func (*CreateDependencyRequest) ProtoMessage() {}
 
 func (x *CreateDependencyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[42]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3309,7 +3476,7 @@ func (x *CreateDependencyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDependencyRequest.ProtoReflect.Descriptor instead.
 func (*CreateDependencyRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{42}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *CreateDependencyRequest) GetParent() string {
@@ -3346,7 +3513,7 @@ type GetDependencyRequest struct {
 
 func (x *GetDependencyRequest) Reset() {
 	*x = GetDependencyRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[43]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3358,7 +3525,7 @@ func (x *GetDependencyRequest) String() string {
 func (*GetDependencyRequest) ProtoMessage() {}
 
 func (x *GetDependencyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[43]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3371,7 +3538,7 @@ func (x *GetDependencyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDependencyRequest.ProtoReflect.Descriptor instead.
 func (*GetDependencyRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{43}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *GetDependencyRequest) GetName() string {
@@ -3399,7 +3566,7 @@ type UpdateDependencyRequest struct {
 
 func (x *UpdateDependencyRequest) Reset() {
 	*x = UpdateDependencyRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[44]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3411,7 +3578,7 @@ func (x *UpdateDependencyRequest) String() string {
 func (*UpdateDependencyRequest) ProtoMessage() {}
 
 func (x *UpdateDependencyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[44]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3424,7 +3591,7 @@ func (x *UpdateDependencyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDependencyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDependencyRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{44}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *UpdateDependencyRequest) GetDependency() *Dependency {
@@ -3455,7 +3622,7 @@ type DeleteDependencyRequest struct {
 
 func (x *DeleteDependencyRequest) Reset() {
 	*x = DeleteDependencyRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[45]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3467,7 +3634,7 @@ func (x *DeleteDependencyRequest) String() string {
 func (*DeleteDependencyRequest) ProtoMessage() {}
 
 func (x *DeleteDependencyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[45]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3480,7 +3647,7 @@ func (x *DeleteDependencyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDependencyRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDependencyRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{45}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *DeleteDependencyRequest) GetName() string {
@@ -3550,7 +3717,7 @@ type ListDependenciesRequest struct {
 
 func (x *ListDependenciesRequest) Reset() {
 	*x = ListDependenciesRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[46]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3562,7 +3729,7 @@ func (x *ListDependenciesRequest) String() string {
 func (*ListDependenciesRequest) ProtoMessage() {}
 
 func (x *ListDependenciesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[46]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3575,7 +3742,7 @@ func (x *ListDependenciesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDependenciesRequest.ProtoReflect.Descriptor instead.
 func (*ListDependenciesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{46}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ListDependenciesRequest) GetParent() string {
@@ -3622,7 +3789,7 @@ type ListDependenciesResponse struct {
 
 func (x *ListDependenciesResponse) Reset() {
 	*x = ListDependenciesResponse{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[47]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3634,7 +3801,7 @@ func (x *ListDependenciesResponse) String() string {
 func (*ListDependenciesResponse) ProtoMessage() {}
 
 func (x *ListDependenciesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[47]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3647,7 +3814,7 @@ func (x *ListDependenciesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDependenciesResponse.ProtoReflect.Descriptor instead.
 func (*ListDependenciesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{47}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ListDependenciesResponse) GetDependencies() []*Dependency {
@@ -3691,7 +3858,7 @@ type CreateExternalApiRequest struct {
 
 func (x *CreateExternalApiRequest) Reset() {
 	*x = CreateExternalApiRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[48]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3703,7 +3870,7 @@ func (x *CreateExternalApiRequest) String() string {
 func (*CreateExternalApiRequest) ProtoMessage() {}
 
 func (x *CreateExternalApiRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[48]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3716,7 +3883,7 @@ func (x *CreateExternalApiRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateExternalApiRequest.ProtoReflect.Descriptor instead.
 func (*CreateExternalApiRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{48}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *CreateExternalApiRequest) GetParent() string {
@@ -3754,7 +3921,7 @@ type GetExternalApiRequest struct {
 
 func (x *GetExternalApiRequest) Reset() {
 	*x = GetExternalApiRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[49]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3766,7 +3933,7 @@ func (x *GetExternalApiRequest) String() string {
 func (*GetExternalApiRequest) ProtoMessage() {}
 
 func (x *GetExternalApiRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[49]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3779,7 +3946,7 @@ func (x *GetExternalApiRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExternalApiRequest.ProtoReflect.Descriptor instead.
 func (*GetExternalApiRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{49}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *GetExternalApiRequest) GetName() string {
@@ -3807,7 +3974,7 @@ type UpdateExternalApiRequest struct {
 
 func (x *UpdateExternalApiRequest) Reset() {
 	*x = UpdateExternalApiRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[50]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3819,7 +3986,7 @@ func (x *UpdateExternalApiRequest) String() string {
 func (*UpdateExternalApiRequest) ProtoMessage() {}
 
 func (x *UpdateExternalApiRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[50]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3832,7 +3999,7 @@ func (x *UpdateExternalApiRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateExternalApiRequest.ProtoReflect.Descriptor instead.
 func (*UpdateExternalApiRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{50}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *UpdateExternalApiRequest) GetExternalApi() *ExternalApi {
@@ -3863,7 +4030,7 @@ type DeleteExternalApiRequest struct {
 
 func (x *DeleteExternalApiRequest) Reset() {
 	*x = DeleteExternalApiRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[51]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3875,7 +4042,7 @@ func (x *DeleteExternalApiRequest) String() string {
 func (*DeleteExternalApiRequest) ProtoMessage() {}
 
 func (x *DeleteExternalApiRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[51]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3888,7 +4055,7 @@ func (x *DeleteExternalApiRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteExternalApiRequest.ProtoReflect.Descriptor instead.
 func (*DeleteExternalApiRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{51}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *DeleteExternalApiRequest) GetName() string {
@@ -3922,7 +4089,7 @@ type ListExternalApisRequest struct {
 
 func (x *ListExternalApisRequest) Reset() {
 	*x = ListExternalApisRequest{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[52]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3934,7 +4101,7 @@ func (x *ListExternalApisRequest) String() string {
 func (*ListExternalApisRequest) ProtoMessage() {}
 
 func (x *ListExternalApisRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[52]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3947,7 +4114,7 @@ func (x *ListExternalApisRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListExternalApisRequest.ProtoReflect.Descriptor instead.
 func (*ListExternalApisRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{52}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ListExternalApisRequest) GetParent() string {
@@ -3986,7 +4153,7 @@ type ListExternalApisResponse struct {
 
 func (x *ListExternalApisResponse) Reset() {
 	*x = ListExternalApisResponse{}
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[53]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3998,7 +4165,7 @@ func (x *ListExternalApisResponse) String() string {
 func (*ListExternalApisResponse) ProtoMessage() {}
 
 func (x *ListExternalApisResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[53]
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4011,7 +4178,7 @@ func (x *ListExternalApisResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListExternalApisResponse.ProtoReflect.Descriptor instead.
 func (*ListExternalApisResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{53}
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ListExternalApisResponse) GetExternalApis() []*ExternalApi {
@@ -4028,11 +4195,1059 @@ func (x *ListExternalApisResponse) GetNextPageToken() string {
 	return ""
 }
 
+// The
+// [RetrieveApiViews][google.cloud.apihub.v1.ApiHub.RetrieveApiViews]
+// method's request.
+type RetrieveApiViewsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The parent resource name.
+	// Format: `projects/{project}/locations/{location}`.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. The filter expression.
+	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Optional. The maximum number of results to return. Default to 100.
+	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token, received from a previous `RetrieveApiViews`
+	// call. Provide this to retrieve the subsequent page.
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Required. The view type to return.
+	View          ApiViewType `protobuf:"varint,5,opt,name=view,proto3,enum=google.cloud.apihub.v1.ApiViewType" json:"view,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RetrieveApiViewsRequest) Reset() {
+	*x = RetrieveApiViewsRequest{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RetrieveApiViewsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RetrieveApiViewsRequest) ProtoMessage() {}
+
+func (x *RetrieveApiViewsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RetrieveApiViewsRequest.ProtoReflect.Descriptor instead.
+func (*RetrieveApiViewsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *RetrieveApiViewsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *RetrieveApiViewsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *RetrieveApiViewsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *RetrieveApiViewsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *RetrieveApiViewsRequest) GetView() ApiViewType {
+	if x != nil {
+		return x.View
+	}
+	return ApiViewType_API_VIEW_TYPE_UNSPECIFIED
+}
+
+// The view of an API.
+type ApiView struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// API view.
+	//
+	// Types that are valid to be assigned to View:
+	//
+	//	*ApiView_McpServerView
+	//	*ApiView_McpToolView
+	View          isApiView_View `protobuf_oneof:"view"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApiView) Reset() {
+	*x = ApiView{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApiView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApiView) ProtoMessage() {}
+
+func (x *ApiView) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApiView.ProtoReflect.Descriptor instead.
+func (*ApiView) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *ApiView) GetView() isApiView_View {
+	if x != nil {
+		return x.View
+	}
+	return nil
+}
+
+func (x *ApiView) GetMcpServerView() *FlattenedApiVersionDeploymentView {
+	if x != nil {
+		if x, ok := x.View.(*ApiView_McpServerView); ok {
+			return x.McpServerView
+		}
+	}
+	return nil
+}
+
+func (x *ApiView) GetMcpToolView() *FlattenedApiVersionOperationDeploymentView {
+	if x != nil {
+		if x, ok := x.View.(*ApiView_McpToolView); ok {
+			return x.McpToolView
+		}
+	}
+	return nil
+}
+
+type isApiView_View interface {
+	isApiView_View()
+}
+
+type ApiView_McpServerView struct {
+	// MCP server view.
+	McpServerView *FlattenedApiVersionDeploymentView `protobuf:"bytes,1,opt,name=mcp_server_view,json=mcpServerView,proto3,oneof"`
+}
+
+type ApiView_McpToolView struct {
+	// MCP tools view.
+	McpToolView *FlattenedApiVersionOperationDeploymentView `protobuf:"bytes,2,opt,name=mcp_tool_view,json=mcpToolView,proto3,oneof"`
+}
+
+func (*ApiView_McpServerView) isApiView_View() {}
+
+func (*ApiView_McpToolView) isApiView_View() {}
+
+// A flattened view of an API, its version and one of the linked deployments.
+type FlattenedApiVersionDeploymentView struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The API.
+	Api *Api `protobuf:"bytes,1,opt,name=api,proto3" json:"api,omitempty"`
+	// Optional. The version.
+	Version *Version `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	// Optional. The deployment.
+	Deployment    *Deployment `protobuf:"bytes,3,opt,name=deployment,proto3" json:"deployment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FlattenedApiVersionDeploymentView) Reset() {
+	*x = FlattenedApiVersionDeploymentView{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FlattenedApiVersionDeploymentView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FlattenedApiVersionDeploymentView) ProtoMessage() {}
+
+func (x *FlattenedApiVersionDeploymentView) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FlattenedApiVersionDeploymentView.ProtoReflect.Descriptor instead.
+func (*FlattenedApiVersionDeploymentView) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *FlattenedApiVersionDeploymentView) GetApi() *Api {
+	if x != nil {
+		return x.Api
+	}
+	return nil
+}
+
+func (x *FlattenedApiVersionDeploymentView) GetVersion() *Version {
+	if x != nil {
+		return x.Version
+	}
+	return nil
+}
+
+func (x *FlattenedApiVersionDeploymentView) GetDeployment() *Deployment {
+	if x != nil {
+		return x.Deployment
+	}
+	return nil
+}
+
+// A flattened view of an API, its version, one of its operations and one of the
+// linked deployments. If there are no deployments linked to the operation then
+// the result will be empty.
+type FlattenedApiVersionOperationDeploymentView struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The API.
+	Api *Api `protobuf:"bytes,1,opt,name=api,proto3" json:"api,omitempty"`
+	// Optional. The version.
+	Version *Version `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	// Optional. The API operation.
+	ApiOperation *ApiOperation `protobuf:"bytes,3,opt,name=api_operation,json=apiOperation,proto3" json:"api_operation,omitempty"`
+	// Optional. The deployment.
+	Deployment    *Deployment `protobuf:"bytes,4,opt,name=deployment,proto3" json:"deployment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FlattenedApiVersionOperationDeploymentView) Reset() {
+	*x = FlattenedApiVersionOperationDeploymentView{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FlattenedApiVersionOperationDeploymentView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FlattenedApiVersionOperationDeploymentView) ProtoMessage() {}
+
+func (x *FlattenedApiVersionOperationDeploymentView) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FlattenedApiVersionOperationDeploymentView.ProtoReflect.Descriptor instead.
+func (*FlattenedApiVersionOperationDeploymentView) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *FlattenedApiVersionOperationDeploymentView) GetApi() *Api {
+	if x != nil {
+		return x.Api
+	}
+	return nil
+}
+
+func (x *FlattenedApiVersionOperationDeploymentView) GetVersion() *Version {
+	if x != nil {
+		return x.Version
+	}
+	return nil
+}
+
+func (x *FlattenedApiVersionOperationDeploymentView) GetApiOperation() *ApiOperation {
+	if x != nil {
+		return x.ApiOperation
+	}
+	return nil
+}
+
+func (x *FlattenedApiVersionOperationDeploymentView) GetDeployment() *Deployment {
+	if x != nil {
+		return x.Deployment
+	}
+	return nil
+}
+
+// The
+// [RetrieveApiViews][google.cloud.apihub.v1.ApiHub.RetrieveApiViews]
+// method's response.
+type RetrieveApiViewsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. The list of API views.
+	ApiViews []*ApiView `protobuf:"bytes,1,rep,name=api_views,json=apiViews,proto3" json:"api_views,omitempty"`
+	// Next page token.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RetrieveApiViewsResponse) Reset() {
+	*x = RetrieveApiViewsResponse{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RetrieveApiViewsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RetrieveApiViewsResponse) ProtoMessage() {}
+
+func (x *RetrieveApiViewsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RetrieveApiViewsResponse.ProtoReflect.Descriptor instead.
+func (*RetrieveApiViewsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *RetrieveApiViewsResponse) GetApiViews() []*ApiView {
+	if x != nil {
+		return x.ApiViews
+	}
+	return nil
+}
+
+func (x *RetrieveApiViewsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Request message for
+// [ApiHub.ConfigureAndDeployServer][google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer].
+type ConfigureAndDeployServerRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Protocol-specific server configuration.
+	//
+	// Types that are valid to be assigned to ServerConfig:
+	//
+	//	*ConfigureAndDeployServerRequest_McpServerConfig
+	ServerConfig isConfigureAndDeployServerRequest_ServerConfig `protobuf_oneof:"server_config"`
+	// Required. Format: `projects/{project}/locations/{location}`
+	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigureAndDeployServerRequest) Reset() {
+	*x = ConfigureAndDeployServerRequest{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigureAndDeployServerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigureAndDeployServerRequest) ProtoMessage() {}
+
+func (x *ConfigureAndDeployServerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigureAndDeployServerRequest.ProtoReflect.Descriptor instead.
+func (*ConfigureAndDeployServerRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *ConfigureAndDeployServerRequest) GetServerConfig() isConfigureAndDeployServerRequest_ServerConfig {
+	if x != nil {
+		return x.ServerConfig
+	}
+	return nil
+}
+
+func (x *ConfigureAndDeployServerRequest) GetMcpServerConfig() *McpServerConfig {
+	if x != nil {
+		if x, ok := x.ServerConfig.(*ConfigureAndDeployServerRequest_McpServerConfig); ok {
+			return x.McpServerConfig
+		}
+	}
+	return nil
+}
+
+func (x *ConfigureAndDeployServerRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+type isConfigureAndDeployServerRequest_ServerConfig interface {
+	isConfigureAndDeployServerRequest_ServerConfig()
+}
+
+type ConfigureAndDeployServerRequest_McpServerConfig struct {
+	// MCP (Model Context Protocol) server configuration.
+	McpServerConfig *McpServerConfig `protobuf:"bytes,2,opt,name=mcp_server_config,json=mcpServerConfig,proto3,oneof"`
+}
+
+func (*ConfigureAndDeployServerRequest_McpServerConfig) isConfigureAndDeployServerRequest_ServerConfig() {
+}
+
+// MCP-specific server configuration.
+type McpServerConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The target runtime where the MCP server will be deployed.
+	// Currently only Apigee X is supported.
+	//
+	// Types that are valid to be assigned to Target:
+	//
+	//	*McpServerConfig_ApigeeXTargetDetails
+	Target isMcpServerConfig_Target `protobuf_oneof:"target"`
+	// Required. The tools to expose on the MCP server.
+	Tools         []*McpServerConfig_McpToolConfig `protobuf:"bytes,1,rep,name=tools,proto3" json:"tools,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *McpServerConfig) Reset() {
+	*x = McpServerConfig{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *McpServerConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*McpServerConfig) ProtoMessage() {}
+
+func (x *McpServerConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use McpServerConfig.ProtoReflect.Descriptor instead.
+func (*McpServerConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *McpServerConfig) GetTarget() isMcpServerConfig_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *McpServerConfig) GetApigeeXTargetDetails() *ApigeeXTargetDetails {
+	if x != nil {
+		if x, ok := x.Target.(*McpServerConfig_ApigeeXTargetDetails); ok {
+			return x.ApigeeXTargetDetails
+		}
+	}
+	return nil
+}
+
+func (x *McpServerConfig) GetTools() []*McpServerConfig_McpToolConfig {
+	if x != nil {
+		return x.Tools
+	}
+	return nil
+}
+
+type isMcpServerConfig_Target interface {
+	isMcpServerConfig_Target()
+}
+
+type McpServerConfig_ApigeeXTargetDetails struct {
+	// Optional. The target Apigee X configuration.
+	ApigeeXTargetDetails *ApigeeXTargetDetails `protobuf:"bytes,2,opt,name=apigee_x_target_details,json=apigeeXTargetDetails,proto3,oneof"`
+}
+
+func (*McpServerConfig_ApigeeXTargetDetails) isMcpServerConfig_Target() {}
+
+// The target configuration for Apigee X.
+// Note: If this API is called while an earlier deployment is still in
+// progress, the earlier deployment will be aborted and a new deployment will
+// be triggered.
+type ApigeeXTargetDetails struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The specific Apigee environment where the server will be
+	// deployed.
+	Environment string `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	// Required. This name identifies the proxy resource in Apigee. It typically
+	// follows a standard alphanumeric format (e.g., "mcp-discovery-server").
+	Proxy string `protobuf:"bytes,3,opt,name=proxy,proto3" json:"proxy,omitempty"`
+	// Required. The runtime project that hosts the Apigee X organization. This
+	// must be one of the runtime projects attached to the API Hub host project.
+	TargetProject string `protobuf:"bytes,4,opt,name=target_project,json=targetProject,proto3" json:"target_project,omitempty"`
+	// Optional. Metadata for the proxy configuration in Apigee X.
+	Metadata *ApigeeXTargetDetails_MetaData `protobuf:"bytes,5,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Output only. The revision number of the Apigee proxy that was deployed.
+	DeployedRevision string `protobuf:"bytes,6,opt,name=deployed_revision,json=deployedRevision,proto3" json:"deployed_revision,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ApigeeXTargetDetails) Reset() {
+	*x = ApigeeXTargetDetails{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApigeeXTargetDetails) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApigeeXTargetDetails) ProtoMessage() {}
+
+func (x *ApigeeXTargetDetails) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApigeeXTargetDetails.ProtoReflect.Descriptor instead.
+func (*ApigeeXTargetDetails) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *ApigeeXTargetDetails) GetEnvironment() string {
+	if x != nil {
+		return x.Environment
+	}
+	return ""
+}
+
+func (x *ApigeeXTargetDetails) GetProxy() string {
+	if x != nil {
+		return x.Proxy
+	}
+	return ""
+}
+
+func (x *ApigeeXTargetDetails) GetTargetProject() string {
+	if x != nil {
+		return x.TargetProject
+	}
+	return ""
+}
+
+func (x *ApigeeXTargetDetails) GetMetadata() *ApigeeXTargetDetails_MetaData {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *ApigeeXTargetDetails) GetDeployedRevision() string {
+	if x != nil {
+		return x.DeployedRevision
+	}
+	return ""
+}
+
+// API hub Operation config.
+type OperationConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The operation identifier.
+	//
+	// Types that are valid to be assigned to Identifier:
+	//
+	//	*OperationConfig_Operation
+	//	*OperationConfig_HttpOperation
+	Identifier    isOperationConfig_Identifier `protobuf_oneof:"identifier"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OperationConfig) Reset() {
+	*x = OperationConfig{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OperationConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OperationConfig) ProtoMessage() {}
+
+func (x *OperationConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OperationConfig.ProtoReflect.Descriptor instead.
+func (*OperationConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *OperationConfig) GetIdentifier() isOperationConfig_Identifier {
+	if x != nil {
+		return x.Identifier
+	}
+	return nil
+}
+
+func (x *OperationConfig) GetOperation() string {
+	if x != nil {
+		if x, ok := x.Identifier.(*OperationConfig_Operation); ok {
+			return x.Operation
+		}
+	}
+	return ""
+}
+
+func (x *OperationConfig) GetHttpOperation() *OperationConfig_HttpOperationConfig {
+	if x != nil {
+		if x, ok := x.Identifier.(*OperationConfig_HttpOperation); ok {
+			return x.HttpOperation
+		}
+	}
+	return nil
+}
+
+type isOperationConfig_Identifier interface {
+	isOperationConfig_Identifier()
+}
+
+type OperationConfig_Operation struct {
+	// Full API Hub operation resource name:
+	// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/operations/{operation}`
+	Operation string `protobuf:"bytes,1,opt,name=operation,proto3,oneof"`
+}
+
+type OperationConfig_HttpOperation struct {
+	// The HTTP operation config.
+	HttpOperation *OperationConfig_HttpOperationConfig `protobuf:"bytes,2,opt,name=http_operation,json=httpOperation,proto3,oneof"`
+}
+
+func (*OperationConfig_Operation) isOperationConfig_Identifier() {}
+
+func (*OperationConfig_HttpOperation) isOperationConfig_Identifier() {}
+
+// Response message for
+// [ApiHub.ConfigureAndDeployServer][google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer].
+type ConfigureAndDeployServerResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The result of the server configuration and deployment.
+	//
+	// Types that are valid to be assigned to ServerDetails:
+	//
+	//	*ConfigureAndDeployServerResponse_McpServerDetails
+	ServerDetails isConfigureAndDeployServerResponse_ServerDetails `protobuf_oneof:"server_details"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigureAndDeployServerResponse) Reset() {
+	*x = ConfigureAndDeployServerResponse{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigureAndDeployServerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigureAndDeployServerResponse) ProtoMessage() {}
+
+func (x *ConfigureAndDeployServerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigureAndDeployServerResponse.ProtoReflect.Descriptor instead.
+func (*ConfigureAndDeployServerResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *ConfigureAndDeployServerResponse) GetServerDetails() isConfigureAndDeployServerResponse_ServerDetails {
+	if x != nil {
+		return x.ServerDetails
+	}
+	return nil
+}
+
+func (x *ConfigureAndDeployServerResponse) GetMcpServerDetails() *McpServerDetails {
+	if x != nil {
+		if x, ok := x.ServerDetails.(*ConfigureAndDeployServerResponse_McpServerDetails); ok {
+			return x.McpServerDetails
+		}
+	}
+	return nil
+}
+
+type isConfigureAndDeployServerResponse_ServerDetails interface {
+	isConfigureAndDeployServerResponse_ServerDetails()
+}
+
+type ConfigureAndDeployServerResponse_McpServerDetails struct {
+	// MCP server result.
+	McpServerDetails *McpServerDetails `protobuf:"bytes,1,opt,name=mcp_server_details,json=mcpServerDetails,proto3,oneof"`
+}
+
+func (*ConfigureAndDeployServerResponse_McpServerDetails) isConfigureAndDeployServerResponse_ServerDetails() {
+}
+
+// Result of the
+// [ApiHub.ConfigureAndDeployServer][google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer]
+// method for MCP servers.
+type McpServerDetails struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Runtime-deployment details.
+	//
+	// Types that are valid to be assigned to Details:
+	//
+	//	*McpServerDetails_ApigeeXDetails
+	Details       isMcpServerDetails_Details `protobuf_oneof:"details"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *McpServerDetails) Reset() {
+	*x = McpServerDetails{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *McpServerDetails) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*McpServerDetails) ProtoMessage() {}
+
+func (x *McpServerDetails) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use McpServerDetails.ProtoReflect.Descriptor instead.
+func (*McpServerDetails) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *McpServerDetails) GetDetails() isMcpServerDetails_Details {
+	if x != nil {
+		return x.Details
+	}
+	return nil
+}
+
+func (x *McpServerDetails) GetApigeeXDetails() *ApigeeXTargetDetails {
+	if x != nil {
+		if x, ok := x.Details.(*McpServerDetails_ApigeeXDetails); ok {
+			return x.ApigeeXDetails
+		}
+	}
+	return nil
+}
+
+type isMcpServerDetails_Details interface {
+	isMcpServerDetails_Details()
+}
+
+type McpServerDetails_ApigeeXDetails struct {
+	// Details of the Apigee X deployment.
+	ApigeeXDetails *ApigeeXTargetDetails `protobuf:"bytes,1,opt,name=apigee_x_details,json=apigeeXDetails,proto3,oneof"`
+}
+
+func (*McpServerDetails_ApigeeXDetails) isMcpServerDetails_Details() {}
+
+// A tool exposed by the MCP server. Each tool wraps exactly one API
+// Hub operation under a caller-supplied identifier.
+type McpServerConfig_McpToolConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Caller-supplied identifier for the tool; each tool must have a
+	// unique identifier. This will be by used by agents to invoke the tool.
+	// Tool ID must be unique across all tools in the given MCP server
+	// configuration.
+	ToolId string `protobuf:"bytes,1,opt,name=tool_id,json=toolId,proto3" json:"tool_id,omitempty"`
+	// Required. Description of what the tool does and how it is used.
+	// Description serves as key reference for the agent to know about the tool
+	// capabilities.
+	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	// Required. The API Hub operation this tool exposes. Each tool
+	// wraps exactly one operation; callers that want to expose multiple
+	// operations should declare multiple tools.
+	Operation     *OperationConfig `protobuf:"bytes,3,opt,name=operation,proto3" json:"operation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *McpServerConfig_McpToolConfig) Reset() {
+	*x = McpServerConfig_McpToolConfig{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *McpServerConfig_McpToolConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*McpServerConfig_McpToolConfig) ProtoMessage() {}
+
+func (x *McpServerConfig_McpToolConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use McpServerConfig_McpToolConfig.ProtoReflect.Descriptor instead.
+func (*McpServerConfig_McpToolConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{62, 0}
+}
+
+func (x *McpServerConfig_McpToolConfig) GetToolId() string {
+	if x != nil {
+		return x.ToolId
+	}
+	return ""
+}
+
+func (x *McpServerConfig_McpToolConfig) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *McpServerConfig_McpToolConfig) GetOperation() *OperationConfig {
+	if x != nil {
+		return x.Operation
+	}
+	return nil
+}
+
+// Metadata for the server configuration in Apigee X.
+type ApigeeXTargetDetails_MetaData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Display name for the server. For apigee target, this will be
+	// used as revision display name.
+	DisplayName string `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Optional. Description for the server. For apigee target, this will be
+	// used as revision description.
+	Description   string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApigeeXTargetDetails_MetaData) Reset() {
+	*x = ApigeeXTargetDetails_MetaData{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApigeeXTargetDetails_MetaData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApigeeXTargetDetails_MetaData) ProtoMessage() {}
+
+func (x *ApigeeXTargetDetails_MetaData) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApigeeXTargetDetails_MetaData.ProtoReflect.Descriptor instead.
+func (*ApigeeXTargetDetails_MetaData) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{63, 0}
+}
+
+func (x *ApigeeXTargetDetails_MetaData) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *ApigeeXTargetDetails_MetaData) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+// Identifies a single API Hub operation by spec resource name + HTTP
+// path + HTTP method.
+type OperationConfig_HttpOperationConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Spec resource name:
+	// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}`
+	Spec string `protobuf:"bytes,1,opt,name=spec,proto3" json:"spec,omitempty"`
+	// Required. HTTP path of the operation within the referenced spec.
+	// Match is exact (no template substitution): the path here must
+	// appear verbatim on an APIOperationRevision belonging to the spec.
+	Path string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	// Required. HTTP method of the operation within the referenced spec.
+	// (GET / PUT / POST / DELETE / OPTIONS / HEAD / PATCH / TRACE).
+	Method        HttpOperation_Method `protobuf:"varint,3,opt,name=method,proto3,enum=google.cloud.apihub.v1.HttpOperation_Method" json:"method,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OperationConfig_HttpOperationConfig) Reset() {
+	*x = OperationConfig_HttpOperationConfig{}
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OperationConfig_HttpOperationConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OperationConfig_HttpOperationConfig) ProtoMessage() {}
+
+func (x *OperationConfig_HttpOperationConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OperationConfig_HttpOperationConfig.ProtoReflect.Descriptor instead.
+func (*OperationConfig_HttpOperationConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP(), []int{64, 0}
+}
+
+func (x *OperationConfig_HttpOperationConfig) GetSpec() string {
+	if x != nil {
+		return x.Spec
+	}
+	return ""
+}
+
+func (x *OperationConfig_HttpOperationConfig) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *OperationConfig_HttpOperationConfig) GetMethod() HttpOperation_Method {
+	if x != nil {
+		return x.Method
+	}
+	return HttpOperation_METHOD_UNSPECIFIED
+}
+
 var File_google_cloud_apihub_v1_apihub_service_proto protoreflect.FileDescriptor
 
 const file_google_cloud_apihub_v1_apihub_service_proto_rawDesc = "" +
 	"\n" +
-	"+google/cloud/apihub/v1/apihub_service.proto\x12\x16google.cloud.apihub.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/apihub/v1/common_fields.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xa0\x01\n" +
+	"+google/cloud/apihub/v1/apihub_service.proto\x12\x16google.cloud.apihub.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/apihub/v1/common_fields.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xa0\x01\n" +
 	"\x10CreateApiRequest\x12:\n" +
 	"\x06parent\x18\x01 \x01(\tB\"\xe2A\x01\x02\xfaA\x1b\x12\x19apihub.googleapis.com/ApiR\x06parent\x12\x1b\n" +
 	"\x06api_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x05apiId\x123\n" +
@@ -4109,7 +5324,13 @@ const file_google_cloud_apihub_v1_apihub_service_proto_rawDesc = "" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Q\n" +
 	"\x16GetSpecContentsRequest\x127\n" +
 	"\x04name\x18\x01 \x01(\tB#\xe2A\x01\x02\xfaA\x1c\n" +
-	"\x1aapihub.googleapis.com/SpecR\x04name\"\xe1\x01\n" +
+	"\x1aapihub.googleapis.com/SpecR\x04name\"\xb7\x01\n" +
+	"!FetchAdditionalSpecContentRequest\x127\n" +
+	"\x04name\x18\x01 \x01(\tB#\xe2A\x01\x02\xfaA\x1c\n" +
+	"\x1aapihub.googleapis.com/SpecR\x04name\x12Y\n" +
+	"\x11spec_content_type\x18\x02 \x01(\x0e2'.google.cloud.apihub.v1.SpecContentTypeB\x04\xe2A\x01\x01R\x0fspecContentType\"\x8b\x01\n" +
+	"\"FetchAdditionalSpecContentResponse\x12e\n" +
+	"\x17additional_spec_content\x18\x01 \x01(\v2-.google.cloud.apihub.v1.AdditionalSpecContentR\x15additionalSpecContent\"\xe1\x01\n" +
 	"\x19CreateApiOperationRequest\x12C\n" +
 	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"apihub.googleapis.com/ApiOperationR\x06parent\x12.\n" +
 	"\x10api_operation_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0eapiOperationId\x12O\n" +
@@ -4262,7 +5483,79 @@ const file_google_cloud_apihub_v1_apihub_service_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x8c\x01\n" +
 	"\x18ListExternalApisResponse\x12H\n" +
 	"\rexternal_apis\x18\x01 \x03(\v2#.google.cloud.apihub.v1.ExternalApiR\fexternalApis\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xd26\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x82\x02\n" +
+	"\x17RetrieveApiViewsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12=\n" +
+	"\x04view\x18\x05 \x01(\x0e2#.google.cloud.apihub.v1.ApiViewTypeB\x04\xe2A\x01\x02R\x04view\"\xe0\x01\n" +
+	"\aApiView\x12c\n" +
+	"\x0fmcp_server_view\x18\x01 \x01(\v29.google.cloud.apihub.v1.FlattenedApiVersionDeploymentViewH\x00R\rmcpServerView\x12h\n" +
+	"\rmcp_tool_view\x18\x02 \x01(\v2B.google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentViewH\x00R\vmcpToolViewB\x06\n" +
+	"\x04view\"\xe3\x01\n" +
+	"!FlattenedApiVersionDeploymentView\x123\n" +
+	"\x03api\x18\x01 \x01(\v2\x1b.google.cloud.apihub.v1.ApiB\x04\xe2A\x01\x01R\x03api\x12?\n" +
+	"\aversion\x18\x02 \x01(\v2\x1f.google.cloud.apihub.v1.VersionB\x04\xe2A\x01\x01R\aversion\x12H\n" +
+	"\n" +
+	"deployment\x18\x03 \x01(\v2\".google.cloud.apihub.v1.DeploymentB\x04\xe2A\x01\x01R\n" +
+	"deployment\"\xbd\x02\n" +
+	"*FlattenedApiVersionOperationDeploymentView\x123\n" +
+	"\x03api\x18\x01 \x01(\v2\x1b.google.cloud.apihub.v1.ApiB\x04\xe2A\x01\x01R\x03api\x12?\n" +
+	"\aversion\x18\x02 \x01(\v2\x1f.google.cloud.apihub.v1.VersionB\x04\xe2A\x01\x01R\aversion\x12O\n" +
+	"\rapi_operation\x18\x03 \x01(\v2$.google.cloud.apihub.v1.ApiOperationB\x04\xe2A\x01\x01R\fapiOperation\x12H\n" +
+	"\n" +
+	"deployment\x18\x04 \x01(\v2\".google.cloud.apihub.v1.DeploymentB\x04\xe2A\x01\x01R\n" +
+	"deployment\"\x86\x01\n" +
+	"\x18RetrieveApiViewsResponse\x12B\n" +
+	"\tapi_views\x18\x01 \x03(\v2\x1f.google.cloud.apihub.v1.ApiViewB\x04\xe2A\x01\x03R\bapiViews\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcd\x01\n" +
+	"\x1fConfigureAndDeployServerRequest\x12U\n" +
+	"\x11mcp_server_config\x18\x02 \x01(\v2'.google.cloud.apihub.v1.McpServerConfigH\x00R\x0fmcpServerConfig\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parentB\x0f\n" +
+	"\rserver_config\"\x81\x03\n" +
+	"\x0fMcpServerConfig\x12k\n" +
+	"\x17apigee_x_target_details\x18\x02 \x01(\v2,.google.cloud.apihub.v1.ApigeeXTargetDetailsB\x04\xe2A\x01\x01H\x00R\x14apigeeXTargetDetails\x12Q\n" +
+	"\x05tools\x18\x01 \x03(\v25.google.cloud.apihub.v1.McpServerConfig.McpToolConfigB\x04\xe2A\x01\x02R\x05tools\x1a\xa3\x01\n" +
+	"\rMcpToolConfig\x12\x1d\n" +
+	"\atool_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06toolId\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdescription\x12K\n" +
+	"\toperation\x18\x03 \x01(\v2'.google.cloud.apihub.v1.OperationConfigB\x04\xe2A\x01\x02R\toperationB\b\n" +
+	"\x06target\"\xf0\x02\n" +
+	"\x14ApigeeXTargetDetails\x12&\n" +
+	"\venvironment\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\venvironment\x12\x1a\n" +
+	"\x05proxy\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x05proxy\x12+\n" +
+	"\x0etarget_project\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\rtargetProject\x12W\n" +
+	"\bmetadata\x18\x05 \x01(\v25.google.cloud.apihub.v1.ApigeeXTargetDetails.MetaDataB\x04\xe2A\x01\x01R\bmetadata\x121\n" +
+	"\x11deployed_revision\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\x10deployedRevision\x1a[\n" +
+	"\bMetaData\x12'\n" +
+	"\fdisplay_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdescription\"\x85\x03\n" +
+	"\x0fOperationConfig\x12G\n" +
+	"\toperation\x18\x01 \x01(\tB'\xfaA$\n" +
+	"\"apihub.googleapis.com/ApiOperationH\x00R\toperation\x12d\n" +
+	"\x0ehttp_operation\x18\x02 \x01(\v2;.google.cloud.apihub.v1.OperationConfig.HttpOperationConfigH\x00R\rhttpOperation\x1a\xb4\x01\n" +
+	"\x13HttpOperationConfig\x127\n" +
+	"\x04spec\x18\x01 \x01(\tB#\xe2A\x01\x02\xfaA\x1c\n" +
+	"\x1aapihub.googleapis.com/SpecR\x04spec\x12\x18\n" +
+	"\x04path\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x04path\x12J\n" +
+	"\x06method\x18\x03 \x01(\x0e2,.google.cloud.apihub.v1.HttpOperation.MethodB\x04\xe2A\x01\x02R\x06methodB\f\n" +
+	"\n" +
+	"identifier\"\x8e\x01\n" +
+	" ConfigureAndDeployServerResponse\x12X\n" +
+	"\x12mcp_server_details\x18\x01 \x01(\v2(.google.cloud.apihub.v1.McpServerDetailsH\x00R\x10mcpServerDetailsB\x10\n" +
+	"\x0eserver_details\"w\n" +
+	"\x10McpServerDetails\x12X\n" +
+	"\x10apigee_x_details\x18\x01 \x01(\v2,.google.cloud.apihub.v1.ApigeeXTargetDetailsH\x00R\x0eapigeeXDetailsB\t\n" +
+	"\adetails*J\n" +
+	"\vApiViewType\x12\x1d\n" +
+	"\x19API_VIEW_TYPE_UNSPECIFIED\x10\x00\x12\x0e\n" +
+	"\n" +
+	"MCP_SERVER\x10\x01\x12\f\n" +
+	"\bMCP_TOOL\x10\x022\xa2=\n" +
 	"\x06ApiHub\x12\x9d\x01\n" +
 	"\tCreateApi\x12(.google.cloud.apihub.v1.CreateApiRequest\x1a\x1b.google.cloud.apihub.v1.Api\"I\xdaA\x11parent,api,api_id\x82\xd3\xe4\x93\x02/:\x03api\"(/v1/{parent=projects/*/locations/*}/apis\x12\x85\x01\n" +
 	"\x06GetApi\x12%.google.cloud.apihub.v1.GetApiRequest\x1a\x1b.google.cloud.apihub.v1.Api\"7\xdaA\x04name\x82\xd3\xe4\x93\x02*\x12(/v1/{name=projects/*/locations/*/apis/*}\x12\x98\x01\n" +
@@ -4278,7 +5571,8 @@ const file_google_cloud_apihub_v1_apihub_service_proto_rawDesc = "" +
 	"\n" +
 	"CreateSpec\x12).google.cloud.apihub.v1.CreateSpecRequest\x1a\x1c.google.cloud.apihub.v1.Spec\"_\xdaA\x13parent,spec,spec_id\x82\xd3\xe4\x93\x02C:\x04spec\";/v1/{parent=projects/*/locations/*/apis/*/versions/*}/specs\x12\x9b\x01\n" +
 	"\aGetSpec\x12&.google.cloud.apihub.v1.GetSpecRequest\x1a\x1c.google.cloud.apihub.v1.Spec\"J\xdaA\x04name\x82\xd3\xe4\x93\x02=\x12;/v1/{name=projects/*/locations/*/apis/*/versions/*/specs/*}\x12\xbc\x01\n" +
-	"\x0fGetSpecContents\x12..google.cloud.apihub.v1.GetSpecContentsRequest\x1a$.google.cloud.apihub.v1.SpecContents\"S\xdaA\x04name\x82\xd3\xe4\x93\x02F\x12D/v1/{name=projects/*/locations/*/apis/*/versions/*/specs/*}:contents\x12\xae\x01\n" +
+	"\x0fGetSpecContents\x12..google.cloud.apihub.v1.GetSpecContentsRequest\x1a$.google.cloud.apihub.v1.SpecContents\"S\xdaA\x04name\x82\xd3\xe4\x93\x02F\x12D/v1/{name=projects/*/locations/*/apis/*/versions/*/specs/*}:contents\x12\x8c\x02\n" +
+	"\x1aFetchAdditionalSpecContent\x129.google.cloud.apihub.v1.FetchAdditionalSpecContentRequest\x1a:.google.cloud.apihub.v1.FetchAdditionalSpecContentResponse\"w\xdaA\x16name,spec_content_type\x82\xd3\xe4\x93\x02X\x12V/v1/{name=projects/*/locations/*/apis/*/versions/*/specs/*}:fetchAdditionalSpecContent\x12\xae\x01\n" +
 	"\tListSpecs\x12(.google.cloud.apihub.v1.ListSpecsRequest\x1a).google.cloud.apihub.v1.ListSpecsResponse\"L\xdaA\x06parent\x82\xd3\xe4\x93\x02=\x12;/v1/{parent=projects/*/locations/*/apis/*/versions/*}/specs\x12\xb8\x01\n" +
 	"\n" +
 	"UpdateSpec\x12).google.cloud.apihub.v1.UpdateSpecRequest\x1a\x1c.google.cloud.apihub.v1.Spec\"a\xdaA\x10spec,update_mask\x82\xd3\xe4\x93\x02H:\x04spec2@/v1/{spec.name=projects/*/locations/*/apis/*/versions/*/specs/*}\x12\x9b\x01\n" +
@@ -4307,7 +5601,10 @@ const file_google_cloud_apihub_v1_apihub_service_proto_rawDesc = "" +
 	"\x0eGetExternalApi\x12-.google.cloud.apihub.v1.GetExternalApiRequest\x1a#.google.cloud.apihub.v1.ExternalApi\"?\xdaA\x04name\x82\xd3\xe4\x93\x022\x120/v1/{name=projects/*/locations/*/externalApis/*}\x12\xda\x01\n" +
 	"\x11UpdateExternalApi\x120.google.cloud.apihub.v1.UpdateExternalApiRequest\x1a#.google.cloud.apihub.v1.ExternalApi\"n\xdaA\x18external_api,update_mask\x82\xd3\xe4\x93\x02M:\fexternal_api2=/v1/{external_api.name=projects/*/locations/*/externalApis/*}\x12\x9e\x01\n" +
 	"\x11DeleteExternalApi\x120.google.cloud.apihub.v1.DeleteExternalApiRequest\x1a\x16.google.protobuf.Empty\"?\xdaA\x04name\x82\xd3\xe4\x93\x022*0/v1/{name=projects/*/locations/*/externalApis/*}\x12\xb8\x01\n" +
-	"\x10ListExternalApis\x12/.google.cloud.apihub.v1.ListExternalApisRequest\x1a0.google.cloud.apihub.v1.ListExternalApisResponse\"A\xdaA\x06parent\x82\xd3\xe4\x93\x022\x120/v1/{parent=projects/*/locations/*}/externalApis\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platform2\x84\b\n" +
+	"\x10ListExternalApis\x12/.google.cloud.apihub.v1.ListExternalApisRequest\x1a0.google.cloud.apihub.v1.ListExternalApisResponse\"A\xdaA\x06parent\x82\xd3\xe4\x93\x022\x120/v1/{parent=projects/*/locations/*}/externalApis\x12\xc1\x01\n" +
+	"\x10RetrieveApiViews\x12/.google.cloud.apihub.v1.RetrieveApiViewsRequest\x1a0.google.cloud.apihub.v1.RetrieveApiViewsResponse\"J\xdaA\vparent,view\x82\xd3\xe4\x93\x026\x124/v1/{parent=projects/*/locations/*}:retrieveApiViews\x12\x97\x02\n" +
+	"\x18ConfigureAndDeployServer\x127.google.cloud.apihub.v1.ConfigureAndDeployServerRequest\x1a\x1d.google.longrunning.Operation\"\xa2\x01\xcaA5\n" +
+	" ConfigureAndDeployServerResponse\x12\x11OperationMetadata\xdaA\x18parent,mcp_server_config\x82\xd3\xe4\x93\x02I:\x01*\"D/v1/{parent=projects/*/locations/*}/servers:configureAndDeployServer\x1a\xab\x01\xcaA\x15apihub.googleapis.com\xd2A\x8f\x01https://www.googleapis.com/auth/apihub.readonly,https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platform2\xe7\b\n" +
 	"\x12ApiHubDependencies\x12\xcf\x01\n" +
 	"\x10CreateDependency\x12/.google.cloud.apihub.v1.CreateDependencyRequest\x1a\".google.cloud.apihub.v1.Dependency\"f\xdaA\x1fparent,dependency,dependency_id\x82\xd3\xe4\x93\x02>:\n" +
 	"dependency\"0/v1/{parent=projects/*/locations/*}/dependencies\x12\xa2\x01\n" +
@@ -4315,7 +5612,7 @@ const file_google_cloud_apihub_v1_apihub_service_proto_rawDesc = "" +
 	"\x10UpdateDependency\x12/.google.cloud.apihub.v1.UpdateDependencyRequest\x1a\".google.cloud.apihub.v1.Dependency\"h\xdaA\x16dependency,update_mask\x82\xd3\xe4\x93\x02I:\n" +
 	"dependency2;/v1/{dependency.name=projects/*/locations/*/dependencies/*}\x12\x9c\x01\n" +
 	"\x10DeleteDependency\x12/.google.cloud.apihub.v1.DeleteDependencyRequest\x1a\x16.google.protobuf.Empty\"?\xdaA\x04name\x82\xd3\xe4\x93\x022*0/v1/{name=projects/*/locations/*/dependencies/*}\x12\xb8\x01\n" +
-	"\x10ListDependencies\x12/.google.cloud.apihub.v1.ListDependenciesRequest\x1a0.google.cloud.apihub.v1.ListDependenciesResponse\"A\xdaA\x06parent\x82\xd3\xe4\x93\x022\x120/v1/{parent=projects/*/locations/*}/dependencies\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xb4\x01\n" +
+	"\x10ListDependencies\x12/.google.cloud.apihub.v1.ListDependenciesRequest\x1a0.google.cloud.apihub.v1.ListDependenciesResponse\"A\xdaA\x06parent\x82\xd3\xe4\x93\x022\x120/v1/{parent=projects/*/locations/*}/dependencies\x1a\xab\x01\xcaA\x15apihub.googleapis.com\xd2A\x8f\x01https://www.googleapis.com/auth/apihub.readonly,https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platformB\xb4\x01\n" +
 	"\x1acom.google.cloud.apihub.v1B\x12ApiHubServiceProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
 
 var (
@@ -4330,207 +5627,257 @@ func file_google_cloud_apihub_v1_apihub_service_proto_rawDescGZIP() []byte {
 	return file_google_cloud_apihub_v1_apihub_service_proto_rawDescData
 }
 
-var file_google_cloud_apihub_v1_apihub_service_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
+var file_google_cloud_apihub_v1_apihub_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_google_cloud_apihub_v1_apihub_service_proto_msgTypes = make([]protoimpl.MessageInfo, 70)
 var file_google_cloud_apihub_v1_apihub_service_proto_goTypes = []any{
-	(*CreateApiRequest)(nil),          // 0: google.cloud.apihub.v1.CreateApiRequest
-	(*GetApiRequest)(nil),             // 1: google.cloud.apihub.v1.GetApiRequest
-	(*UpdateApiRequest)(nil),          // 2: google.cloud.apihub.v1.UpdateApiRequest
-	(*DeleteApiRequest)(nil),          // 3: google.cloud.apihub.v1.DeleteApiRequest
-	(*ListApisRequest)(nil),           // 4: google.cloud.apihub.v1.ListApisRequest
-	(*ListApisResponse)(nil),          // 5: google.cloud.apihub.v1.ListApisResponse
-	(*CreateVersionRequest)(nil),      // 6: google.cloud.apihub.v1.CreateVersionRequest
-	(*GetVersionRequest)(nil),         // 7: google.cloud.apihub.v1.GetVersionRequest
-	(*UpdateVersionRequest)(nil),      // 8: google.cloud.apihub.v1.UpdateVersionRequest
-	(*DeleteVersionRequest)(nil),      // 9: google.cloud.apihub.v1.DeleteVersionRequest
-	(*ListVersionsRequest)(nil),       // 10: google.cloud.apihub.v1.ListVersionsRequest
-	(*ListVersionsResponse)(nil),      // 11: google.cloud.apihub.v1.ListVersionsResponse
-	(*CreateSpecRequest)(nil),         // 12: google.cloud.apihub.v1.CreateSpecRequest
-	(*GetSpecRequest)(nil),            // 13: google.cloud.apihub.v1.GetSpecRequest
-	(*UpdateSpecRequest)(nil),         // 14: google.cloud.apihub.v1.UpdateSpecRequest
-	(*DeleteSpecRequest)(nil),         // 15: google.cloud.apihub.v1.DeleteSpecRequest
-	(*ListSpecsRequest)(nil),          // 16: google.cloud.apihub.v1.ListSpecsRequest
-	(*ListSpecsResponse)(nil),         // 17: google.cloud.apihub.v1.ListSpecsResponse
-	(*GetSpecContentsRequest)(nil),    // 18: google.cloud.apihub.v1.GetSpecContentsRequest
-	(*CreateApiOperationRequest)(nil), // 19: google.cloud.apihub.v1.CreateApiOperationRequest
-	(*GetApiOperationRequest)(nil),    // 20: google.cloud.apihub.v1.GetApiOperationRequest
-	(*UpdateApiOperationRequest)(nil), // 21: google.cloud.apihub.v1.UpdateApiOperationRequest
-	(*DeleteApiOperationRequest)(nil), // 22: google.cloud.apihub.v1.DeleteApiOperationRequest
-	(*ListApiOperationsRequest)(nil),  // 23: google.cloud.apihub.v1.ListApiOperationsRequest
-	(*ListApiOperationsResponse)(nil), // 24: google.cloud.apihub.v1.ListApiOperationsResponse
-	(*GetDefinitionRequest)(nil),      // 25: google.cloud.apihub.v1.GetDefinitionRequest
-	(*CreateDeploymentRequest)(nil),   // 26: google.cloud.apihub.v1.CreateDeploymentRequest
-	(*GetDeploymentRequest)(nil),      // 27: google.cloud.apihub.v1.GetDeploymentRequest
-	(*UpdateDeploymentRequest)(nil),   // 28: google.cloud.apihub.v1.UpdateDeploymentRequest
-	(*DeleteDeploymentRequest)(nil),   // 29: google.cloud.apihub.v1.DeleteDeploymentRequest
-	(*ListDeploymentsRequest)(nil),    // 30: google.cloud.apihub.v1.ListDeploymentsRequest
-	(*ListDeploymentsResponse)(nil),   // 31: google.cloud.apihub.v1.ListDeploymentsResponse
-	(*CreateAttributeRequest)(nil),    // 32: google.cloud.apihub.v1.CreateAttributeRequest
-	(*GetAttributeRequest)(nil),       // 33: google.cloud.apihub.v1.GetAttributeRequest
-	(*UpdateAttributeRequest)(nil),    // 34: google.cloud.apihub.v1.UpdateAttributeRequest
-	(*DeleteAttributeRequest)(nil),    // 35: google.cloud.apihub.v1.DeleteAttributeRequest
-	(*ListAttributesRequest)(nil),     // 36: google.cloud.apihub.v1.ListAttributesRequest
-	(*ListAttributesResponse)(nil),    // 37: google.cloud.apihub.v1.ListAttributesResponse
-	(*SearchResourcesRequest)(nil),    // 38: google.cloud.apihub.v1.SearchResourcesRequest
-	(*ApiHubResource)(nil),            // 39: google.cloud.apihub.v1.ApiHubResource
-	(*SearchResult)(nil),              // 40: google.cloud.apihub.v1.SearchResult
-	(*SearchResourcesResponse)(nil),   // 41: google.cloud.apihub.v1.SearchResourcesResponse
-	(*CreateDependencyRequest)(nil),   // 42: google.cloud.apihub.v1.CreateDependencyRequest
-	(*GetDependencyRequest)(nil),      // 43: google.cloud.apihub.v1.GetDependencyRequest
-	(*UpdateDependencyRequest)(nil),   // 44: google.cloud.apihub.v1.UpdateDependencyRequest
-	(*DeleteDependencyRequest)(nil),   // 45: google.cloud.apihub.v1.DeleteDependencyRequest
-	(*ListDependenciesRequest)(nil),   // 46: google.cloud.apihub.v1.ListDependenciesRequest
-	(*ListDependenciesResponse)(nil),  // 47: google.cloud.apihub.v1.ListDependenciesResponse
-	(*CreateExternalApiRequest)(nil),  // 48: google.cloud.apihub.v1.CreateExternalApiRequest
-	(*GetExternalApiRequest)(nil),     // 49: google.cloud.apihub.v1.GetExternalApiRequest
-	(*UpdateExternalApiRequest)(nil),  // 50: google.cloud.apihub.v1.UpdateExternalApiRequest
-	(*DeleteExternalApiRequest)(nil),  // 51: google.cloud.apihub.v1.DeleteExternalApiRequest
-	(*ListExternalApisRequest)(nil),   // 52: google.cloud.apihub.v1.ListExternalApisRequest
-	(*ListExternalApisResponse)(nil),  // 53: google.cloud.apihub.v1.ListExternalApisResponse
-	(*Api)(nil),                       // 54: google.cloud.apihub.v1.Api
-	(*fieldmaskpb.FieldMask)(nil),     // 55: google.protobuf.FieldMask
-	(*Version)(nil),                   // 56: google.cloud.apihub.v1.Version
-	(*Spec)(nil),                      // 57: google.cloud.apihub.v1.Spec
-	(*ApiOperation)(nil),              // 58: google.cloud.apihub.v1.ApiOperation
-	(*Deployment)(nil),                // 59: google.cloud.apihub.v1.Deployment
-	(*Attribute)(nil),                 // 60: google.cloud.apihub.v1.Attribute
-	(*Definition)(nil),                // 61: google.cloud.apihub.v1.Definition
-	(*Dependency)(nil),                // 62: google.cloud.apihub.v1.Dependency
-	(*ExternalApi)(nil),               // 63: google.cloud.apihub.v1.ExternalApi
-	(*emptypb.Empty)(nil),             // 64: google.protobuf.Empty
-	(*SpecContents)(nil),              // 65: google.cloud.apihub.v1.SpecContents
+	(ApiViewType)(0),                                   // 0: google.cloud.apihub.v1.ApiViewType
+	(*CreateApiRequest)(nil),                           // 1: google.cloud.apihub.v1.CreateApiRequest
+	(*GetApiRequest)(nil),                              // 2: google.cloud.apihub.v1.GetApiRequest
+	(*UpdateApiRequest)(nil),                           // 3: google.cloud.apihub.v1.UpdateApiRequest
+	(*DeleteApiRequest)(nil),                           // 4: google.cloud.apihub.v1.DeleteApiRequest
+	(*ListApisRequest)(nil),                            // 5: google.cloud.apihub.v1.ListApisRequest
+	(*ListApisResponse)(nil),                           // 6: google.cloud.apihub.v1.ListApisResponse
+	(*CreateVersionRequest)(nil),                       // 7: google.cloud.apihub.v1.CreateVersionRequest
+	(*GetVersionRequest)(nil),                          // 8: google.cloud.apihub.v1.GetVersionRequest
+	(*UpdateVersionRequest)(nil),                       // 9: google.cloud.apihub.v1.UpdateVersionRequest
+	(*DeleteVersionRequest)(nil),                       // 10: google.cloud.apihub.v1.DeleteVersionRequest
+	(*ListVersionsRequest)(nil),                        // 11: google.cloud.apihub.v1.ListVersionsRequest
+	(*ListVersionsResponse)(nil),                       // 12: google.cloud.apihub.v1.ListVersionsResponse
+	(*CreateSpecRequest)(nil),                          // 13: google.cloud.apihub.v1.CreateSpecRequest
+	(*GetSpecRequest)(nil),                             // 14: google.cloud.apihub.v1.GetSpecRequest
+	(*UpdateSpecRequest)(nil),                          // 15: google.cloud.apihub.v1.UpdateSpecRequest
+	(*DeleteSpecRequest)(nil),                          // 16: google.cloud.apihub.v1.DeleteSpecRequest
+	(*ListSpecsRequest)(nil),                           // 17: google.cloud.apihub.v1.ListSpecsRequest
+	(*ListSpecsResponse)(nil),                          // 18: google.cloud.apihub.v1.ListSpecsResponse
+	(*GetSpecContentsRequest)(nil),                     // 19: google.cloud.apihub.v1.GetSpecContentsRequest
+	(*FetchAdditionalSpecContentRequest)(nil),          // 20: google.cloud.apihub.v1.FetchAdditionalSpecContentRequest
+	(*FetchAdditionalSpecContentResponse)(nil),         // 21: google.cloud.apihub.v1.FetchAdditionalSpecContentResponse
+	(*CreateApiOperationRequest)(nil),                  // 22: google.cloud.apihub.v1.CreateApiOperationRequest
+	(*GetApiOperationRequest)(nil),                     // 23: google.cloud.apihub.v1.GetApiOperationRequest
+	(*UpdateApiOperationRequest)(nil),                  // 24: google.cloud.apihub.v1.UpdateApiOperationRequest
+	(*DeleteApiOperationRequest)(nil),                  // 25: google.cloud.apihub.v1.DeleteApiOperationRequest
+	(*ListApiOperationsRequest)(nil),                   // 26: google.cloud.apihub.v1.ListApiOperationsRequest
+	(*ListApiOperationsResponse)(nil),                  // 27: google.cloud.apihub.v1.ListApiOperationsResponse
+	(*GetDefinitionRequest)(nil),                       // 28: google.cloud.apihub.v1.GetDefinitionRequest
+	(*CreateDeploymentRequest)(nil),                    // 29: google.cloud.apihub.v1.CreateDeploymentRequest
+	(*GetDeploymentRequest)(nil),                       // 30: google.cloud.apihub.v1.GetDeploymentRequest
+	(*UpdateDeploymentRequest)(nil),                    // 31: google.cloud.apihub.v1.UpdateDeploymentRequest
+	(*DeleteDeploymentRequest)(nil),                    // 32: google.cloud.apihub.v1.DeleteDeploymentRequest
+	(*ListDeploymentsRequest)(nil),                     // 33: google.cloud.apihub.v1.ListDeploymentsRequest
+	(*ListDeploymentsResponse)(nil),                    // 34: google.cloud.apihub.v1.ListDeploymentsResponse
+	(*CreateAttributeRequest)(nil),                     // 35: google.cloud.apihub.v1.CreateAttributeRequest
+	(*GetAttributeRequest)(nil),                        // 36: google.cloud.apihub.v1.GetAttributeRequest
+	(*UpdateAttributeRequest)(nil),                     // 37: google.cloud.apihub.v1.UpdateAttributeRequest
+	(*DeleteAttributeRequest)(nil),                     // 38: google.cloud.apihub.v1.DeleteAttributeRequest
+	(*ListAttributesRequest)(nil),                      // 39: google.cloud.apihub.v1.ListAttributesRequest
+	(*ListAttributesResponse)(nil),                     // 40: google.cloud.apihub.v1.ListAttributesResponse
+	(*SearchResourcesRequest)(nil),                     // 41: google.cloud.apihub.v1.SearchResourcesRequest
+	(*ApiHubResource)(nil),                             // 42: google.cloud.apihub.v1.ApiHubResource
+	(*SearchResult)(nil),                               // 43: google.cloud.apihub.v1.SearchResult
+	(*SearchResourcesResponse)(nil),                    // 44: google.cloud.apihub.v1.SearchResourcesResponse
+	(*CreateDependencyRequest)(nil),                    // 45: google.cloud.apihub.v1.CreateDependencyRequest
+	(*GetDependencyRequest)(nil),                       // 46: google.cloud.apihub.v1.GetDependencyRequest
+	(*UpdateDependencyRequest)(nil),                    // 47: google.cloud.apihub.v1.UpdateDependencyRequest
+	(*DeleteDependencyRequest)(nil),                    // 48: google.cloud.apihub.v1.DeleteDependencyRequest
+	(*ListDependenciesRequest)(nil),                    // 49: google.cloud.apihub.v1.ListDependenciesRequest
+	(*ListDependenciesResponse)(nil),                   // 50: google.cloud.apihub.v1.ListDependenciesResponse
+	(*CreateExternalApiRequest)(nil),                   // 51: google.cloud.apihub.v1.CreateExternalApiRequest
+	(*GetExternalApiRequest)(nil),                      // 52: google.cloud.apihub.v1.GetExternalApiRequest
+	(*UpdateExternalApiRequest)(nil),                   // 53: google.cloud.apihub.v1.UpdateExternalApiRequest
+	(*DeleteExternalApiRequest)(nil),                   // 54: google.cloud.apihub.v1.DeleteExternalApiRequest
+	(*ListExternalApisRequest)(nil),                    // 55: google.cloud.apihub.v1.ListExternalApisRequest
+	(*ListExternalApisResponse)(nil),                   // 56: google.cloud.apihub.v1.ListExternalApisResponse
+	(*RetrieveApiViewsRequest)(nil),                    // 57: google.cloud.apihub.v1.RetrieveApiViewsRequest
+	(*ApiView)(nil),                                    // 58: google.cloud.apihub.v1.ApiView
+	(*FlattenedApiVersionDeploymentView)(nil),          // 59: google.cloud.apihub.v1.FlattenedApiVersionDeploymentView
+	(*FlattenedApiVersionOperationDeploymentView)(nil), // 60: google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView
+	(*RetrieveApiViewsResponse)(nil),                   // 61: google.cloud.apihub.v1.RetrieveApiViewsResponse
+	(*ConfigureAndDeployServerRequest)(nil),            // 62: google.cloud.apihub.v1.ConfigureAndDeployServerRequest
+	(*McpServerConfig)(nil),                            // 63: google.cloud.apihub.v1.McpServerConfig
+	(*ApigeeXTargetDetails)(nil),                       // 64: google.cloud.apihub.v1.ApigeeXTargetDetails
+	(*OperationConfig)(nil),                            // 65: google.cloud.apihub.v1.OperationConfig
+	(*ConfigureAndDeployServerResponse)(nil),           // 66: google.cloud.apihub.v1.ConfigureAndDeployServerResponse
+	(*McpServerDetails)(nil),                           // 67: google.cloud.apihub.v1.McpServerDetails
+	(*McpServerConfig_McpToolConfig)(nil),              // 68: google.cloud.apihub.v1.McpServerConfig.McpToolConfig
+	(*ApigeeXTargetDetails_MetaData)(nil),              // 69: google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData
+	(*OperationConfig_HttpOperationConfig)(nil),        // 70: google.cloud.apihub.v1.OperationConfig.HttpOperationConfig
+	(*Api)(nil),                     // 71: google.cloud.apihub.v1.Api
+	(*fieldmaskpb.FieldMask)(nil),   // 72: google.protobuf.FieldMask
+	(*Version)(nil),                 // 73: google.cloud.apihub.v1.Version
+	(*Spec)(nil),                    // 74: google.cloud.apihub.v1.Spec
+	(SpecContentType)(0),            // 75: google.cloud.apihub.v1.SpecContentType
+	(*AdditionalSpecContent)(nil),   // 76: google.cloud.apihub.v1.AdditionalSpecContent
+	(*ApiOperation)(nil),            // 77: google.cloud.apihub.v1.ApiOperation
+	(*Deployment)(nil),              // 78: google.cloud.apihub.v1.Deployment
+	(*Attribute)(nil),               // 79: google.cloud.apihub.v1.Attribute
+	(*Definition)(nil),              // 80: google.cloud.apihub.v1.Definition
+	(*Dependency)(nil),              // 81: google.cloud.apihub.v1.Dependency
+	(*ExternalApi)(nil),             // 82: google.cloud.apihub.v1.ExternalApi
+	(HttpOperation_Method)(0),       // 83: google.cloud.apihub.v1.HttpOperation.Method
+	(*emptypb.Empty)(nil),           // 84: google.protobuf.Empty
+	(*SpecContents)(nil),            // 85: google.cloud.apihub.v1.SpecContents
+	(*longrunningpb.Operation)(nil), // 86: google.longrunning.Operation
 }
 var file_google_cloud_apihub_v1_apihub_service_proto_depIdxs = []int32{
-	54, // 0: google.cloud.apihub.v1.CreateApiRequest.api:type_name -> google.cloud.apihub.v1.Api
-	54, // 1: google.cloud.apihub.v1.UpdateApiRequest.api:type_name -> google.cloud.apihub.v1.Api
-	55, // 2: google.cloud.apihub.v1.UpdateApiRequest.update_mask:type_name -> google.protobuf.FieldMask
-	54, // 3: google.cloud.apihub.v1.ListApisResponse.apis:type_name -> google.cloud.apihub.v1.Api
-	56, // 4: google.cloud.apihub.v1.CreateVersionRequest.version:type_name -> google.cloud.apihub.v1.Version
-	56, // 5: google.cloud.apihub.v1.UpdateVersionRequest.version:type_name -> google.cloud.apihub.v1.Version
-	55, // 6: google.cloud.apihub.v1.UpdateVersionRequest.update_mask:type_name -> google.protobuf.FieldMask
-	56, // 7: google.cloud.apihub.v1.ListVersionsResponse.versions:type_name -> google.cloud.apihub.v1.Version
-	57, // 8: google.cloud.apihub.v1.CreateSpecRequest.spec:type_name -> google.cloud.apihub.v1.Spec
-	57, // 9: google.cloud.apihub.v1.UpdateSpecRequest.spec:type_name -> google.cloud.apihub.v1.Spec
-	55, // 10: google.cloud.apihub.v1.UpdateSpecRequest.update_mask:type_name -> google.protobuf.FieldMask
-	57, // 11: google.cloud.apihub.v1.ListSpecsResponse.specs:type_name -> google.cloud.apihub.v1.Spec
-	58, // 12: google.cloud.apihub.v1.CreateApiOperationRequest.api_operation:type_name -> google.cloud.apihub.v1.ApiOperation
-	58, // 13: google.cloud.apihub.v1.UpdateApiOperationRequest.api_operation:type_name -> google.cloud.apihub.v1.ApiOperation
-	55, // 14: google.cloud.apihub.v1.UpdateApiOperationRequest.update_mask:type_name -> google.protobuf.FieldMask
-	58, // 15: google.cloud.apihub.v1.ListApiOperationsResponse.api_operations:type_name -> google.cloud.apihub.v1.ApiOperation
-	59, // 16: google.cloud.apihub.v1.CreateDeploymentRequest.deployment:type_name -> google.cloud.apihub.v1.Deployment
-	59, // 17: google.cloud.apihub.v1.UpdateDeploymentRequest.deployment:type_name -> google.cloud.apihub.v1.Deployment
-	55, // 18: google.cloud.apihub.v1.UpdateDeploymentRequest.update_mask:type_name -> google.protobuf.FieldMask
-	59, // 19: google.cloud.apihub.v1.ListDeploymentsResponse.deployments:type_name -> google.cloud.apihub.v1.Deployment
-	60, // 20: google.cloud.apihub.v1.CreateAttributeRequest.attribute:type_name -> google.cloud.apihub.v1.Attribute
-	60, // 21: google.cloud.apihub.v1.UpdateAttributeRequest.attribute:type_name -> google.cloud.apihub.v1.Attribute
-	55, // 22: google.cloud.apihub.v1.UpdateAttributeRequest.update_mask:type_name -> google.protobuf.FieldMask
-	60, // 23: google.cloud.apihub.v1.ListAttributesResponse.attributes:type_name -> google.cloud.apihub.v1.Attribute
-	54, // 24: google.cloud.apihub.v1.ApiHubResource.api:type_name -> google.cloud.apihub.v1.Api
-	58, // 25: google.cloud.apihub.v1.ApiHubResource.operation:type_name -> google.cloud.apihub.v1.ApiOperation
-	59, // 26: google.cloud.apihub.v1.ApiHubResource.deployment:type_name -> google.cloud.apihub.v1.Deployment
-	57, // 27: google.cloud.apihub.v1.ApiHubResource.spec:type_name -> google.cloud.apihub.v1.Spec
-	61, // 28: google.cloud.apihub.v1.ApiHubResource.definition:type_name -> google.cloud.apihub.v1.Definition
-	56, // 29: google.cloud.apihub.v1.ApiHubResource.version:type_name -> google.cloud.apihub.v1.Version
-	39, // 30: google.cloud.apihub.v1.SearchResult.resource:type_name -> google.cloud.apihub.v1.ApiHubResource
-	40, // 31: google.cloud.apihub.v1.SearchResourcesResponse.search_results:type_name -> google.cloud.apihub.v1.SearchResult
-	62, // 32: google.cloud.apihub.v1.CreateDependencyRequest.dependency:type_name -> google.cloud.apihub.v1.Dependency
-	62, // 33: google.cloud.apihub.v1.UpdateDependencyRequest.dependency:type_name -> google.cloud.apihub.v1.Dependency
-	55, // 34: google.cloud.apihub.v1.UpdateDependencyRequest.update_mask:type_name -> google.protobuf.FieldMask
-	62, // 35: google.cloud.apihub.v1.ListDependenciesResponse.dependencies:type_name -> google.cloud.apihub.v1.Dependency
-	63, // 36: google.cloud.apihub.v1.CreateExternalApiRequest.external_api:type_name -> google.cloud.apihub.v1.ExternalApi
-	63, // 37: google.cloud.apihub.v1.UpdateExternalApiRequest.external_api:type_name -> google.cloud.apihub.v1.ExternalApi
-	55, // 38: google.cloud.apihub.v1.UpdateExternalApiRequest.update_mask:type_name -> google.protobuf.FieldMask
-	63, // 39: google.cloud.apihub.v1.ListExternalApisResponse.external_apis:type_name -> google.cloud.apihub.v1.ExternalApi
-	0,  // 40: google.cloud.apihub.v1.ApiHub.CreateApi:input_type -> google.cloud.apihub.v1.CreateApiRequest
-	1,  // 41: google.cloud.apihub.v1.ApiHub.GetApi:input_type -> google.cloud.apihub.v1.GetApiRequest
-	4,  // 42: google.cloud.apihub.v1.ApiHub.ListApis:input_type -> google.cloud.apihub.v1.ListApisRequest
-	2,  // 43: google.cloud.apihub.v1.ApiHub.UpdateApi:input_type -> google.cloud.apihub.v1.UpdateApiRequest
-	3,  // 44: google.cloud.apihub.v1.ApiHub.DeleteApi:input_type -> google.cloud.apihub.v1.DeleteApiRequest
-	6,  // 45: google.cloud.apihub.v1.ApiHub.CreateVersion:input_type -> google.cloud.apihub.v1.CreateVersionRequest
-	7,  // 46: google.cloud.apihub.v1.ApiHub.GetVersion:input_type -> google.cloud.apihub.v1.GetVersionRequest
-	10, // 47: google.cloud.apihub.v1.ApiHub.ListVersions:input_type -> google.cloud.apihub.v1.ListVersionsRequest
-	8,  // 48: google.cloud.apihub.v1.ApiHub.UpdateVersion:input_type -> google.cloud.apihub.v1.UpdateVersionRequest
-	9,  // 49: google.cloud.apihub.v1.ApiHub.DeleteVersion:input_type -> google.cloud.apihub.v1.DeleteVersionRequest
-	12, // 50: google.cloud.apihub.v1.ApiHub.CreateSpec:input_type -> google.cloud.apihub.v1.CreateSpecRequest
-	13, // 51: google.cloud.apihub.v1.ApiHub.GetSpec:input_type -> google.cloud.apihub.v1.GetSpecRequest
-	18, // 52: google.cloud.apihub.v1.ApiHub.GetSpecContents:input_type -> google.cloud.apihub.v1.GetSpecContentsRequest
-	16, // 53: google.cloud.apihub.v1.ApiHub.ListSpecs:input_type -> google.cloud.apihub.v1.ListSpecsRequest
-	14, // 54: google.cloud.apihub.v1.ApiHub.UpdateSpec:input_type -> google.cloud.apihub.v1.UpdateSpecRequest
-	15, // 55: google.cloud.apihub.v1.ApiHub.DeleteSpec:input_type -> google.cloud.apihub.v1.DeleteSpecRequest
-	19, // 56: google.cloud.apihub.v1.ApiHub.CreateApiOperation:input_type -> google.cloud.apihub.v1.CreateApiOperationRequest
-	20, // 57: google.cloud.apihub.v1.ApiHub.GetApiOperation:input_type -> google.cloud.apihub.v1.GetApiOperationRequest
-	23, // 58: google.cloud.apihub.v1.ApiHub.ListApiOperations:input_type -> google.cloud.apihub.v1.ListApiOperationsRequest
-	21, // 59: google.cloud.apihub.v1.ApiHub.UpdateApiOperation:input_type -> google.cloud.apihub.v1.UpdateApiOperationRequest
-	22, // 60: google.cloud.apihub.v1.ApiHub.DeleteApiOperation:input_type -> google.cloud.apihub.v1.DeleteApiOperationRequest
-	25, // 61: google.cloud.apihub.v1.ApiHub.GetDefinition:input_type -> google.cloud.apihub.v1.GetDefinitionRequest
-	26, // 62: google.cloud.apihub.v1.ApiHub.CreateDeployment:input_type -> google.cloud.apihub.v1.CreateDeploymentRequest
-	27, // 63: google.cloud.apihub.v1.ApiHub.GetDeployment:input_type -> google.cloud.apihub.v1.GetDeploymentRequest
-	30, // 64: google.cloud.apihub.v1.ApiHub.ListDeployments:input_type -> google.cloud.apihub.v1.ListDeploymentsRequest
-	28, // 65: google.cloud.apihub.v1.ApiHub.UpdateDeployment:input_type -> google.cloud.apihub.v1.UpdateDeploymentRequest
-	29, // 66: google.cloud.apihub.v1.ApiHub.DeleteDeployment:input_type -> google.cloud.apihub.v1.DeleteDeploymentRequest
-	32, // 67: google.cloud.apihub.v1.ApiHub.CreateAttribute:input_type -> google.cloud.apihub.v1.CreateAttributeRequest
-	33, // 68: google.cloud.apihub.v1.ApiHub.GetAttribute:input_type -> google.cloud.apihub.v1.GetAttributeRequest
-	34, // 69: google.cloud.apihub.v1.ApiHub.UpdateAttribute:input_type -> google.cloud.apihub.v1.UpdateAttributeRequest
-	35, // 70: google.cloud.apihub.v1.ApiHub.DeleteAttribute:input_type -> google.cloud.apihub.v1.DeleteAttributeRequest
-	36, // 71: google.cloud.apihub.v1.ApiHub.ListAttributes:input_type -> google.cloud.apihub.v1.ListAttributesRequest
-	38, // 72: google.cloud.apihub.v1.ApiHub.SearchResources:input_type -> google.cloud.apihub.v1.SearchResourcesRequest
-	48, // 73: google.cloud.apihub.v1.ApiHub.CreateExternalApi:input_type -> google.cloud.apihub.v1.CreateExternalApiRequest
-	49, // 74: google.cloud.apihub.v1.ApiHub.GetExternalApi:input_type -> google.cloud.apihub.v1.GetExternalApiRequest
-	50, // 75: google.cloud.apihub.v1.ApiHub.UpdateExternalApi:input_type -> google.cloud.apihub.v1.UpdateExternalApiRequest
-	51, // 76: google.cloud.apihub.v1.ApiHub.DeleteExternalApi:input_type -> google.cloud.apihub.v1.DeleteExternalApiRequest
-	52, // 77: google.cloud.apihub.v1.ApiHub.ListExternalApis:input_type -> google.cloud.apihub.v1.ListExternalApisRequest
-	42, // 78: google.cloud.apihub.v1.ApiHubDependencies.CreateDependency:input_type -> google.cloud.apihub.v1.CreateDependencyRequest
-	43, // 79: google.cloud.apihub.v1.ApiHubDependencies.GetDependency:input_type -> google.cloud.apihub.v1.GetDependencyRequest
-	44, // 80: google.cloud.apihub.v1.ApiHubDependencies.UpdateDependency:input_type -> google.cloud.apihub.v1.UpdateDependencyRequest
-	45, // 81: google.cloud.apihub.v1.ApiHubDependencies.DeleteDependency:input_type -> google.cloud.apihub.v1.DeleteDependencyRequest
-	46, // 82: google.cloud.apihub.v1.ApiHubDependencies.ListDependencies:input_type -> google.cloud.apihub.v1.ListDependenciesRequest
-	54, // 83: google.cloud.apihub.v1.ApiHub.CreateApi:output_type -> google.cloud.apihub.v1.Api
-	54, // 84: google.cloud.apihub.v1.ApiHub.GetApi:output_type -> google.cloud.apihub.v1.Api
-	5,  // 85: google.cloud.apihub.v1.ApiHub.ListApis:output_type -> google.cloud.apihub.v1.ListApisResponse
-	54, // 86: google.cloud.apihub.v1.ApiHub.UpdateApi:output_type -> google.cloud.apihub.v1.Api
-	64, // 87: google.cloud.apihub.v1.ApiHub.DeleteApi:output_type -> google.protobuf.Empty
-	56, // 88: google.cloud.apihub.v1.ApiHub.CreateVersion:output_type -> google.cloud.apihub.v1.Version
-	56, // 89: google.cloud.apihub.v1.ApiHub.GetVersion:output_type -> google.cloud.apihub.v1.Version
-	11, // 90: google.cloud.apihub.v1.ApiHub.ListVersions:output_type -> google.cloud.apihub.v1.ListVersionsResponse
-	56, // 91: google.cloud.apihub.v1.ApiHub.UpdateVersion:output_type -> google.cloud.apihub.v1.Version
-	64, // 92: google.cloud.apihub.v1.ApiHub.DeleteVersion:output_type -> google.protobuf.Empty
-	57, // 93: google.cloud.apihub.v1.ApiHub.CreateSpec:output_type -> google.cloud.apihub.v1.Spec
-	57, // 94: google.cloud.apihub.v1.ApiHub.GetSpec:output_type -> google.cloud.apihub.v1.Spec
-	65, // 95: google.cloud.apihub.v1.ApiHub.GetSpecContents:output_type -> google.cloud.apihub.v1.SpecContents
-	17, // 96: google.cloud.apihub.v1.ApiHub.ListSpecs:output_type -> google.cloud.apihub.v1.ListSpecsResponse
-	57, // 97: google.cloud.apihub.v1.ApiHub.UpdateSpec:output_type -> google.cloud.apihub.v1.Spec
-	64, // 98: google.cloud.apihub.v1.ApiHub.DeleteSpec:output_type -> google.protobuf.Empty
-	58, // 99: google.cloud.apihub.v1.ApiHub.CreateApiOperation:output_type -> google.cloud.apihub.v1.ApiOperation
-	58, // 100: google.cloud.apihub.v1.ApiHub.GetApiOperation:output_type -> google.cloud.apihub.v1.ApiOperation
-	24, // 101: google.cloud.apihub.v1.ApiHub.ListApiOperations:output_type -> google.cloud.apihub.v1.ListApiOperationsResponse
-	58, // 102: google.cloud.apihub.v1.ApiHub.UpdateApiOperation:output_type -> google.cloud.apihub.v1.ApiOperation
-	64, // 103: google.cloud.apihub.v1.ApiHub.DeleteApiOperation:output_type -> google.protobuf.Empty
-	61, // 104: google.cloud.apihub.v1.ApiHub.GetDefinition:output_type -> google.cloud.apihub.v1.Definition
-	59, // 105: google.cloud.apihub.v1.ApiHub.CreateDeployment:output_type -> google.cloud.apihub.v1.Deployment
-	59, // 106: google.cloud.apihub.v1.ApiHub.GetDeployment:output_type -> google.cloud.apihub.v1.Deployment
-	31, // 107: google.cloud.apihub.v1.ApiHub.ListDeployments:output_type -> google.cloud.apihub.v1.ListDeploymentsResponse
-	59, // 108: google.cloud.apihub.v1.ApiHub.UpdateDeployment:output_type -> google.cloud.apihub.v1.Deployment
-	64, // 109: google.cloud.apihub.v1.ApiHub.DeleteDeployment:output_type -> google.protobuf.Empty
-	60, // 110: google.cloud.apihub.v1.ApiHub.CreateAttribute:output_type -> google.cloud.apihub.v1.Attribute
-	60, // 111: google.cloud.apihub.v1.ApiHub.GetAttribute:output_type -> google.cloud.apihub.v1.Attribute
-	60, // 112: google.cloud.apihub.v1.ApiHub.UpdateAttribute:output_type -> google.cloud.apihub.v1.Attribute
-	64, // 113: google.cloud.apihub.v1.ApiHub.DeleteAttribute:output_type -> google.protobuf.Empty
-	37, // 114: google.cloud.apihub.v1.ApiHub.ListAttributes:output_type -> google.cloud.apihub.v1.ListAttributesResponse
-	41, // 115: google.cloud.apihub.v1.ApiHub.SearchResources:output_type -> google.cloud.apihub.v1.SearchResourcesResponse
-	63, // 116: google.cloud.apihub.v1.ApiHub.CreateExternalApi:output_type -> google.cloud.apihub.v1.ExternalApi
-	63, // 117: google.cloud.apihub.v1.ApiHub.GetExternalApi:output_type -> google.cloud.apihub.v1.ExternalApi
-	63, // 118: google.cloud.apihub.v1.ApiHub.UpdateExternalApi:output_type -> google.cloud.apihub.v1.ExternalApi
-	64, // 119: google.cloud.apihub.v1.ApiHub.DeleteExternalApi:output_type -> google.protobuf.Empty
-	53, // 120: google.cloud.apihub.v1.ApiHub.ListExternalApis:output_type -> google.cloud.apihub.v1.ListExternalApisResponse
-	62, // 121: google.cloud.apihub.v1.ApiHubDependencies.CreateDependency:output_type -> google.cloud.apihub.v1.Dependency
-	62, // 122: google.cloud.apihub.v1.ApiHubDependencies.GetDependency:output_type -> google.cloud.apihub.v1.Dependency
-	62, // 123: google.cloud.apihub.v1.ApiHubDependencies.UpdateDependency:output_type -> google.cloud.apihub.v1.Dependency
-	64, // 124: google.cloud.apihub.v1.ApiHubDependencies.DeleteDependency:output_type -> google.protobuf.Empty
-	47, // 125: google.cloud.apihub.v1.ApiHubDependencies.ListDependencies:output_type -> google.cloud.apihub.v1.ListDependenciesResponse
-	83, // [83:126] is the sub-list for method output_type
-	40, // [40:83] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	71,  // 0: google.cloud.apihub.v1.CreateApiRequest.api:type_name -> google.cloud.apihub.v1.Api
+	71,  // 1: google.cloud.apihub.v1.UpdateApiRequest.api:type_name -> google.cloud.apihub.v1.Api
+	72,  // 2: google.cloud.apihub.v1.UpdateApiRequest.update_mask:type_name -> google.protobuf.FieldMask
+	71,  // 3: google.cloud.apihub.v1.ListApisResponse.apis:type_name -> google.cloud.apihub.v1.Api
+	73,  // 4: google.cloud.apihub.v1.CreateVersionRequest.version:type_name -> google.cloud.apihub.v1.Version
+	73,  // 5: google.cloud.apihub.v1.UpdateVersionRequest.version:type_name -> google.cloud.apihub.v1.Version
+	72,  // 6: google.cloud.apihub.v1.UpdateVersionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	73,  // 7: google.cloud.apihub.v1.ListVersionsResponse.versions:type_name -> google.cloud.apihub.v1.Version
+	74,  // 8: google.cloud.apihub.v1.CreateSpecRequest.spec:type_name -> google.cloud.apihub.v1.Spec
+	74,  // 9: google.cloud.apihub.v1.UpdateSpecRequest.spec:type_name -> google.cloud.apihub.v1.Spec
+	72,  // 10: google.cloud.apihub.v1.UpdateSpecRequest.update_mask:type_name -> google.protobuf.FieldMask
+	74,  // 11: google.cloud.apihub.v1.ListSpecsResponse.specs:type_name -> google.cloud.apihub.v1.Spec
+	75,  // 12: google.cloud.apihub.v1.FetchAdditionalSpecContentRequest.spec_content_type:type_name -> google.cloud.apihub.v1.SpecContentType
+	76,  // 13: google.cloud.apihub.v1.FetchAdditionalSpecContentResponse.additional_spec_content:type_name -> google.cloud.apihub.v1.AdditionalSpecContent
+	77,  // 14: google.cloud.apihub.v1.CreateApiOperationRequest.api_operation:type_name -> google.cloud.apihub.v1.ApiOperation
+	77,  // 15: google.cloud.apihub.v1.UpdateApiOperationRequest.api_operation:type_name -> google.cloud.apihub.v1.ApiOperation
+	72,  // 16: google.cloud.apihub.v1.UpdateApiOperationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	77,  // 17: google.cloud.apihub.v1.ListApiOperationsResponse.api_operations:type_name -> google.cloud.apihub.v1.ApiOperation
+	78,  // 18: google.cloud.apihub.v1.CreateDeploymentRequest.deployment:type_name -> google.cloud.apihub.v1.Deployment
+	78,  // 19: google.cloud.apihub.v1.UpdateDeploymentRequest.deployment:type_name -> google.cloud.apihub.v1.Deployment
+	72,  // 20: google.cloud.apihub.v1.UpdateDeploymentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	78,  // 21: google.cloud.apihub.v1.ListDeploymentsResponse.deployments:type_name -> google.cloud.apihub.v1.Deployment
+	79,  // 22: google.cloud.apihub.v1.CreateAttributeRequest.attribute:type_name -> google.cloud.apihub.v1.Attribute
+	79,  // 23: google.cloud.apihub.v1.UpdateAttributeRequest.attribute:type_name -> google.cloud.apihub.v1.Attribute
+	72,  // 24: google.cloud.apihub.v1.UpdateAttributeRequest.update_mask:type_name -> google.protobuf.FieldMask
+	79,  // 25: google.cloud.apihub.v1.ListAttributesResponse.attributes:type_name -> google.cloud.apihub.v1.Attribute
+	71,  // 26: google.cloud.apihub.v1.ApiHubResource.api:type_name -> google.cloud.apihub.v1.Api
+	77,  // 27: google.cloud.apihub.v1.ApiHubResource.operation:type_name -> google.cloud.apihub.v1.ApiOperation
+	78,  // 28: google.cloud.apihub.v1.ApiHubResource.deployment:type_name -> google.cloud.apihub.v1.Deployment
+	74,  // 29: google.cloud.apihub.v1.ApiHubResource.spec:type_name -> google.cloud.apihub.v1.Spec
+	80,  // 30: google.cloud.apihub.v1.ApiHubResource.definition:type_name -> google.cloud.apihub.v1.Definition
+	73,  // 31: google.cloud.apihub.v1.ApiHubResource.version:type_name -> google.cloud.apihub.v1.Version
+	42,  // 32: google.cloud.apihub.v1.SearchResult.resource:type_name -> google.cloud.apihub.v1.ApiHubResource
+	43,  // 33: google.cloud.apihub.v1.SearchResourcesResponse.search_results:type_name -> google.cloud.apihub.v1.SearchResult
+	81,  // 34: google.cloud.apihub.v1.CreateDependencyRequest.dependency:type_name -> google.cloud.apihub.v1.Dependency
+	81,  // 35: google.cloud.apihub.v1.UpdateDependencyRequest.dependency:type_name -> google.cloud.apihub.v1.Dependency
+	72,  // 36: google.cloud.apihub.v1.UpdateDependencyRequest.update_mask:type_name -> google.protobuf.FieldMask
+	81,  // 37: google.cloud.apihub.v1.ListDependenciesResponse.dependencies:type_name -> google.cloud.apihub.v1.Dependency
+	82,  // 38: google.cloud.apihub.v1.CreateExternalApiRequest.external_api:type_name -> google.cloud.apihub.v1.ExternalApi
+	82,  // 39: google.cloud.apihub.v1.UpdateExternalApiRequest.external_api:type_name -> google.cloud.apihub.v1.ExternalApi
+	72,  // 40: google.cloud.apihub.v1.UpdateExternalApiRequest.update_mask:type_name -> google.protobuf.FieldMask
+	82,  // 41: google.cloud.apihub.v1.ListExternalApisResponse.external_apis:type_name -> google.cloud.apihub.v1.ExternalApi
+	0,   // 42: google.cloud.apihub.v1.RetrieveApiViewsRequest.view:type_name -> google.cloud.apihub.v1.ApiViewType
+	59,  // 43: google.cloud.apihub.v1.ApiView.mcp_server_view:type_name -> google.cloud.apihub.v1.FlattenedApiVersionDeploymentView
+	60,  // 44: google.cloud.apihub.v1.ApiView.mcp_tool_view:type_name -> google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView
+	71,  // 45: google.cloud.apihub.v1.FlattenedApiVersionDeploymentView.api:type_name -> google.cloud.apihub.v1.Api
+	73,  // 46: google.cloud.apihub.v1.FlattenedApiVersionDeploymentView.version:type_name -> google.cloud.apihub.v1.Version
+	78,  // 47: google.cloud.apihub.v1.FlattenedApiVersionDeploymentView.deployment:type_name -> google.cloud.apihub.v1.Deployment
+	71,  // 48: google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView.api:type_name -> google.cloud.apihub.v1.Api
+	73,  // 49: google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView.version:type_name -> google.cloud.apihub.v1.Version
+	77,  // 50: google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView.api_operation:type_name -> google.cloud.apihub.v1.ApiOperation
+	78,  // 51: google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView.deployment:type_name -> google.cloud.apihub.v1.Deployment
+	58,  // 52: google.cloud.apihub.v1.RetrieveApiViewsResponse.api_views:type_name -> google.cloud.apihub.v1.ApiView
+	63,  // 53: google.cloud.apihub.v1.ConfigureAndDeployServerRequest.mcp_server_config:type_name -> google.cloud.apihub.v1.McpServerConfig
+	64,  // 54: google.cloud.apihub.v1.McpServerConfig.apigee_x_target_details:type_name -> google.cloud.apihub.v1.ApigeeXTargetDetails
+	68,  // 55: google.cloud.apihub.v1.McpServerConfig.tools:type_name -> google.cloud.apihub.v1.McpServerConfig.McpToolConfig
+	69,  // 56: google.cloud.apihub.v1.ApigeeXTargetDetails.metadata:type_name -> google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData
+	70,  // 57: google.cloud.apihub.v1.OperationConfig.http_operation:type_name -> google.cloud.apihub.v1.OperationConfig.HttpOperationConfig
+	67,  // 58: google.cloud.apihub.v1.ConfigureAndDeployServerResponse.mcp_server_details:type_name -> google.cloud.apihub.v1.McpServerDetails
+	64,  // 59: google.cloud.apihub.v1.McpServerDetails.apigee_x_details:type_name -> google.cloud.apihub.v1.ApigeeXTargetDetails
+	65,  // 60: google.cloud.apihub.v1.McpServerConfig.McpToolConfig.operation:type_name -> google.cloud.apihub.v1.OperationConfig
+	83,  // 61: google.cloud.apihub.v1.OperationConfig.HttpOperationConfig.method:type_name -> google.cloud.apihub.v1.HttpOperation.Method
+	1,   // 62: google.cloud.apihub.v1.ApiHub.CreateApi:input_type -> google.cloud.apihub.v1.CreateApiRequest
+	2,   // 63: google.cloud.apihub.v1.ApiHub.GetApi:input_type -> google.cloud.apihub.v1.GetApiRequest
+	5,   // 64: google.cloud.apihub.v1.ApiHub.ListApis:input_type -> google.cloud.apihub.v1.ListApisRequest
+	3,   // 65: google.cloud.apihub.v1.ApiHub.UpdateApi:input_type -> google.cloud.apihub.v1.UpdateApiRequest
+	4,   // 66: google.cloud.apihub.v1.ApiHub.DeleteApi:input_type -> google.cloud.apihub.v1.DeleteApiRequest
+	7,   // 67: google.cloud.apihub.v1.ApiHub.CreateVersion:input_type -> google.cloud.apihub.v1.CreateVersionRequest
+	8,   // 68: google.cloud.apihub.v1.ApiHub.GetVersion:input_type -> google.cloud.apihub.v1.GetVersionRequest
+	11,  // 69: google.cloud.apihub.v1.ApiHub.ListVersions:input_type -> google.cloud.apihub.v1.ListVersionsRequest
+	9,   // 70: google.cloud.apihub.v1.ApiHub.UpdateVersion:input_type -> google.cloud.apihub.v1.UpdateVersionRequest
+	10,  // 71: google.cloud.apihub.v1.ApiHub.DeleteVersion:input_type -> google.cloud.apihub.v1.DeleteVersionRequest
+	13,  // 72: google.cloud.apihub.v1.ApiHub.CreateSpec:input_type -> google.cloud.apihub.v1.CreateSpecRequest
+	14,  // 73: google.cloud.apihub.v1.ApiHub.GetSpec:input_type -> google.cloud.apihub.v1.GetSpecRequest
+	19,  // 74: google.cloud.apihub.v1.ApiHub.GetSpecContents:input_type -> google.cloud.apihub.v1.GetSpecContentsRequest
+	20,  // 75: google.cloud.apihub.v1.ApiHub.FetchAdditionalSpecContent:input_type -> google.cloud.apihub.v1.FetchAdditionalSpecContentRequest
+	17,  // 76: google.cloud.apihub.v1.ApiHub.ListSpecs:input_type -> google.cloud.apihub.v1.ListSpecsRequest
+	15,  // 77: google.cloud.apihub.v1.ApiHub.UpdateSpec:input_type -> google.cloud.apihub.v1.UpdateSpecRequest
+	16,  // 78: google.cloud.apihub.v1.ApiHub.DeleteSpec:input_type -> google.cloud.apihub.v1.DeleteSpecRequest
+	22,  // 79: google.cloud.apihub.v1.ApiHub.CreateApiOperation:input_type -> google.cloud.apihub.v1.CreateApiOperationRequest
+	23,  // 80: google.cloud.apihub.v1.ApiHub.GetApiOperation:input_type -> google.cloud.apihub.v1.GetApiOperationRequest
+	26,  // 81: google.cloud.apihub.v1.ApiHub.ListApiOperations:input_type -> google.cloud.apihub.v1.ListApiOperationsRequest
+	24,  // 82: google.cloud.apihub.v1.ApiHub.UpdateApiOperation:input_type -> google.cloud.apihub.v1.UpdateApiOperationRequest
+	25,  // 83: google.cloud.apihub.v1.ApiHub.DeleteApiOperation:input_type -> google.cloud.apihub.v1.DeleteApiOperationRequest
+	28,  // 84: google.cloud.apihub.v1.ApiHub.GetDefinition:input_type -> google.cloud.apihub.v1.GetDefinitionRequest
+	29,  // 85: google.cloud.apihub.v1.ApiHub.CreateDeployment:input_type -> google.cloud.apihub.v1.CreateDeploymentRequest
+	30,  // 86: google.cloud.apihub.v1.ApiHub.GetDeployment:input_type -> google.cloud.apihub.v1.GetDeploymentRequest
+	33,  // 87: google.cloud.apihub.v1.ApiHub.ListDeployments:input_type -> google.cloud.apihub.v1.ListDeploymentsRequest
+	31,  // 88: google.cloud.apihub.v1.ApiHub.UpdateDeployment:input_type -> google.cloud.apihub.v1.UpdateDeploymentRequest
+	32,  // 89: google.cloud.apihub.v1.ApiHub.DeleteDeployment:input_type -> google.cloud.apihub.v1.DeleteDeploymentRequest
+	35,  // 90: google.cloud.apihub.v1.ApiHub.CreateAttribute:input_type -> google.cloud.apihub.v1.CreateAttributeRequest
+	36,  // 91: google.cloud.apihub.v1.ApiHub.GetAttribute:input_type -> google.cloud.apihub.v1.GetAttributeRequest
+	37,  // 92: google.cloud.apihub.v1.ApiHub.UpdateAttribute:input_type -> google.cloud.apihub.v1.UpdateAttributeRequest
+	38,  // 93: google.cloud.apihub.v1.ApiHub.DeleteAttribute:input_type -> google.cloud.apihub.v1.DeleteAttributeRequest
+	39,  // 94: google.cloud.apihub.v1.ApiHub.ListAttributes:input_type -> google.cloud.apihub.v1.ListAttributesRequest
+	41,  // 95: google.cloud.apihub.v1.ApiHub.SearchResources:input_type -> google.cloud.apihub.v1.SearchResourcesRequest
+	51,  // 96: google.cloud.apihub.v1.ApiHub.CreateExternalApi:input_type -> google.cloud.apihub.v1.CreateExternalApiRequest
+	52,  // 97: google.cloud.apihub.v1.ApiHub.GetExternalApi:input_type -> google.cloud.apihub.v1.GetExternalApiRequest
+	53,  // 98: google.cloud.apihub.v1.ApiHub.UpdateExternalApi:input_type -> google.cloud.apihub.v1.UpdateExternalApiRequest
+	54,  // 99: google.cloud.apihub.v1.ApiHub.DeleteExternalApi:input_type -> google.cloud.apihub.v1.DeleteExternalApiRequest
+	55,  // 100: google.cloud.apihub.v1.ApiHub.ListExternalApis:input_type -> google.cloud.apihub.v1.ListExternalApisRequest
+	57,  // 101: google.cloud.apihub.v1.ApiHub.RetrieveApiViews:input_type -> google.cloud.apihub.v1.RetrieveApiViewsRequest
+	62,  // 102: google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer:input_type -> google.cloud.apihub.v1.ConfigureAndDeployServerRequest
+	45,  // 103: google.cloud.apihub.v1.ApiHubDependencies.CreateDependency:input_type -> google.cloud.apihub.v1.CreateDependencyRequest
+	46,  // 104: google.cloud.apihub.v1.ApiHubDependencies.GetDependency:input_type -> google.cloud.apihub.v1.GetDependencyRequest
+	47,  // 105: google.cloud.apihub.v1.ApiHubDependencies.UpdateDependency:input_type -> google.cloud.apihub.v1.UpdateDependencyRequest
+	48,  // 106: google.cloud.apihub.v1.ApiHubDependencies.DeleteDependency:input_type -> google.cloud.apihub.v1.DeleteDependencyRequest
+	49,  // 107: google.cloud.apihub.v1.ApiHubDependencies.ListDependencies:input_type -> google.cloud.apihub.v1.ListDependenciesRequest
+	71,  // 108: google.cloud.apihub.v1.ApiHub.CreateApi:output_type -> google.cloud.apihub.v1.Api
+	71,  // 109: google.cloud.apihub.v1.ApiHub.GetApi:output_type -> google.cloud.apihub.v1.Api
+	6,   // 110: google.cloud.apihub.v1.ApiHub.ListApis:output_type -> google.cloud.apihub.v1.ListApisResponse
+	71,  // 111: google.cloud.apihub.v1.ApiHub.UpdateApi:output_type -> google.cloud.apihub.v1.Api
+	84,  // 112: google.cloud.apihub.v1.ApiHub.DeleteApi:output_type -> google.protobuf.Empty
+	73,  // 113: google.cloud.apihub.v1.ApiHub.CreateVersion:output_type -> google.cloud.apihub.v1.Version
+	73,  // 114: google.cloud.apihub.v1.ApiHub.GetVersion:output_type -> google.cloud.apihub.v1.Version
+	12,  // 115: google.cloud.apihub.v1.ApiHub.ListVersions:output_type -> google.cloud.apihub.v1.ListVersionsResponse
+	73,  // 116: google.cloud.apihub.v1.ApiHub.UpdateVersion:output_type -> google.cloud.apihub.v1.Version
+	84,  // 117: google.cloud.apihub.v1.ApiHub.DeleteVersion:output_type -> google.protobuf.Empty
+	74,  // 118: google.cloud.apihub.v1.ApiHub.CreateSpec:output_type -> google.cloud.apihub.v1.Spec
+	74,  // 119: google.cloud.apihub.v1.ApiHub.GetSpec:output_type -> google.cloud.apihub.v1.Spec
+	85,  // 120: google.cloud.apihub.v1.ApiHub.GetSpecContents:output_type -> google.cloud.apihub.v1.SpecContents
+	21,  // 121: google.cloud.apihub.v1.ApiHub.FetchAdditionalSpecContent:output_type -> google.cloud.apihub.v1.FetchAdditionalSpecContentResponse
+	18,  // 122: google.cloud.apihub.v1.ApiHub.ListSpecs:output_type -> google.cloud.apihub.v1.ListSpecsResponse
+	74,  // 123: google.cloud.apihub.v1.ApiHub.UpdateSpec:output_type -> google.cloud.apihub.v1.Spec
+	84,  // 124: google.cloud.apihub.v1.ApiHub.DeleteSpec:output_type -> google.protobuf.Empty
+	77,  // 125: google.cloud.apihub.v1.ApiHub.CreateApiOperation:output_type -> google.cloud.apihub.v1.ApiOperation
+	77,  // 126: google.cloud.apihub.v1.ApiHub.GetApiOperation:output_type -> google.cloud.apihub.v1.ApiOperation
+	27,  // 127: google.cloud.apihub.v1.ApiHub.ListApiOperations:output_type -> google.cloud.apihub.v1.ListApiOperationsResponse
+	77,  // 128: google.cloud.apihub.v1.ApiHub.UpdateApiOperation:output_type -> google.cloud.apihub.v1.ApiOperation
+	84,  // 129: google.cloud.apihub.v1.ApiHub.DeleteApiOperation:output_type -> google.protobuf.Empty
+	80,  // 130: google.cloud.apihub.v1.ApiHub.GetDefinition:output_type -> google.cloud.apihub.v1.Definition
+	78,  // 131: google.cloud.apihub.v1.ApiHub.CreateDeployment:output_type -> google.cloud.apihub.v1.Deployment
+	78,  // 132: google.cloud.apihub.v1.ApiHub.GetDeployment:output_type -> google.cloud.apihub.v1.Deployment
+	34,  // 133: google.cloud.apihub.v1.ApiHub.ListDeployments:output_type -> google.cloud.apihub.v1.ListDeploymentsResponse
+	78,  // 134: google.cloud.apihub.v1.ApiHub.UpdateDeployment:output_type -> google.cloud.apihub.v1.Deployment
+	84,  // 135: google.cloud.apihub.v1.ApiHub.DeleteDeployment:output_type -> google.protobuf.Empty
+	79,  // 136: google.cloud.apihub.v1.ApiHub.CreateAttribute:output_type -> google.cloud.apihub.v1.Attribute
+	79,  // 137: google.cloud.apihub.v1.ApiHub.GetAttribute:output_type -> google.cloud.apihub.v1.Attribute
+	79,  // 138: google.cloud.apihub.v1.ApiHub.UpdateAttribute:output_type -> google.cloud.apihub.v1.Attribute
+	84,  // 139: google.cloud.apihub.v1.ApiHub.DeleteAttribute:output_type -> google.protobuf.Empty
+	40,  // 140: google.cloud.apihub.v1.ApiHub.ListAttributes:output_type -> google.cloud.apihub.v1.ListAttributesResponse
+	44,  // 141: google.cloud.apihub.v1.ApiHub.SearchResources:output_type -> google.cloud.apihub.v1.SearchResourcesResponse
+	82,  // 142: google.cloud.apihub.v1.ApiHub.CreateExternalApi:output_type -> google.cloud.apihub.v1.ExternalApi
+	82,  // 143: google.cloud.apihub.v1.ApiHub.GetExternalApi:output_type -> google.cloud.apihub.v1.ExternalApi
+	82,  // 144: google.cloud.apihub.v1.ApiHub.UpdateExternalApi:output_type -> google.cloud.apihub.v1.ExternalApi
+	84,  // 145: google.cloud.apihub.v1.ApiHub.DeleteExternalApi:output_type -> google.protobuf.Empty
+	56,  // 146: google.cloud.apihub.v1.ApiHub.ListExternalApis:output_type -> google.cloud.apihub.v1.ListExternalApisResponse
+	61,  // 147: google.cloud.apihub.v1.ApiHub.RetrieveApiViews:output_type -> google.cloud.apihub.v1.RetrieveApiViewsResponse
+	86,  // 148: google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer:output_type -> google.longrunning.Operation
+	81,  // 149: google.cloud.apihub.v1.ApiHubDependencies.CreateDependency:output_type -> google.cloud.apihub.v1.Dependency
+	81,  // 150: google.cloud.apihub.v1.ApiHubDependencies.GetDependency:output_type -> google.cloud.apihub.v1.Dependency
+	81,  // 151: google.cloud.apihub.v1.ApiHubDependencies.UpdateDependency:output_type -> google.cloud.apihub.v1.Dependency
+	84,  // 152: google.cloud.apihub.v1.ApiHubDependencies.DeleteDependency:output_type -> google.protobuf.Empty
+	50,  // 153: google.cloud.apihub.v1.ApiHubDependencies.ListDependencies:output_type -> google.cloud.apihub.v1.ListDependenciesResponse
+	108, // [108:154] is the sub-list for method output_type
+	62,  // [62:108] is the sub-list for method input_type
+	62,  // [62:62] is the sub-list for extension type_name
+	62,  // [62:62] is the sub-list for extension extendee
+	0,   // [0:62] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_apihub_v1_apihub_service_proto_init() }
@@ -4539,7 +5886,7 @@ func file_google_cloud_apihub_v1_apihub_service_proto_init() {
 		return
 	}
 	file_google_cloud_apihub_v1_common_fields_proto_init()
-	file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[39].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[41].OneofWrappers = []any{
 		(*ApiHubResource_Api)(nil),
 		(*ApiHubResource_Operation)(nil),
 		(*ApiHubResource_Deployment)(nil),
@@ -4547,18 +5894,39 @@ func file_google_cloud_apihub_v1_apihub_service_proto_init() {
 		(*ApiHubResource_Definition)(nil),
 		(*ApiHubResource_Version)(nil),
 	}
+	file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[57].OneofWrappers = []any{
+		(*ApiView_McpServerView)(nil),
+		(*ApiView_McpToolView)(nil),
+	}
+	file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[61].OneofWrappers = []any{
+		(*ConfigureAndDeployServerRequest_McpServerConfig)(nil),
+	}
+	file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[62].OneofWrappers = []any{
+		(*McpServerConfig_ApigeeXTargetDetails)(nil),
+	}
+	file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[64].OneofWrappers = []any{
+		(*OperationConfig_Operation)(nil),
+		(*OperationConfig_HttpOperation)(nil),
+	}
+	file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[65].OneofWrappers = []any{
+		(*ConfigureAndDeployServerResponse_McpServerDetails)(nil),
+	}
+	file_google_cloud_apihub_v1_apihub_service_proto_msgTypes[66].OneofWrappers = []any{
+		(*McpServerDetails_ApigeeXDetails)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_apihub_v1_apihub_service_proto_rawDesc), len(file_google_cloud_apihub_v1_apihub_service_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   54,
+			NumEnums:      1,
+			NumMessages:   70,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
 		GoTypes:           file_google_cloud_apihub_v1_apihub_service_proto_goTypes,
 		DependencyIndexes: file_google_cloud_apihub_v1_apihub_service_proto_depIdxs,
+		EnumInfos:         file_google_cloud_apihub_v1_apihub_service_proto_enumTypes,
 		MessageInfos:      file_google_cloud_apihub_v1_apihub_service_proto_msgTypes,
 	}.Build()
 	File_google_cloud_apihub_v1_apihub_service_proto = out.File

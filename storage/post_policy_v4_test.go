@@ -15,7 +15,9 @@
 package storage
 
 import (
+	"encoding/base64"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -67,5 +69,57 @@ func TestPostPolicyV4OptionsClone(t *testing.T) {
 	if diff := cmp.Diff(opts, optsClone, cmp.Comparer(signBytesComp),
 		cmp.AllowUnexported(PostPolicyV4Options{})); diff != "" {
 		t.Errorf("clone does not match (original: -, cloned: +):\n%s", diff)
+	}
+}
+
+func TestConditionContentLengthRange_ZeroRangeIncluded(t *testing.T) {
+	t.Parallel()
+
+	policy, err := GenerateSignedPostPolicyV4("my-bucket", "my-object", &PostPolicyV4Options{
+		GoogleAccessID: "xxx@clientid",
+		SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+		Expires:        time.Now().Add(time.Hour),
+		Conditions:     []PostPolicyV4Condition{ConditionContentLengthRange(0, 0)},
+	})
+	if err != nil {
+		t.Fatalf("GenerateSignedPostPolicyV4: %v", err)
+	}
+	rawPolicy, err := base64.StdEncoding.DecodeString(policy.Fields["policy"])
+	if err != nil {
+		t.Fatalf("DecodeString: %v", err)
+	}
+	if !strings.Contains(string(rawPolicy), `["content-length-range",0,0]`) {
+		t.Errorf("policy = %s, want condition [\"content-length-range\",0,0]", string(rawPolicy))
+	}
+}
+
+func TestGenerateSignedPostPolicyV4_RejectsInvalidBucket(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		bucket  string
+		wantErr string
+	}{
+		{name: "empty", bucket: "", wantErr: "bucket must be non-empty"},
+		{name: "slash", bucket: "other-bucket/prefix", wantErr: "must not contain '/'"},
+		{name: "dot", bucket: ".", wantErr: `bucket name "." is not valid`},
+		{name: "dotdot", bucket: "..", wantErr: `bucket name ".." is not valid`},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := GenerateSignedPostPolicyV4(tc.bucket, "my-object", &PostPolicyV4Options{
+				GoogleAccessID: "xxx@clientid",
+				SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+				Expires:        time.Now().Add(time.Hour),
+			})
+			if err == nil {
+				t.Fatalf("GenerateSignedPostPolicyV4(%q) = nil, want error", tc.bucket)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("GenerateSignedPostPolicyV4(%q) err = %q, want substring %q", tc.bucket, err.Error(), tc.wantErr)
+			}
+		})
 	}
 }

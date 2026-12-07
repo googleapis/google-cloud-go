@@ -142,7 +142,7 @@ type internalInterconnectAttachmentGroupsClient interface {
 //
 // The InterconnectAttachmentGroups API.
 //
-// This client uses InterconnectAttachmentGroups version 2026-09-01.
+// This client uses InterconnectAttachmentGroups version 2026-11-01.
 type InterconnectAttachmentGroupsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalInterconnectAttachmentGroupsClient
@@ -375,7 +375,7 @@ func (c *interconnectAttachmentGroupsRESTClient) setGoogleClientInfo(keyval ...s
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

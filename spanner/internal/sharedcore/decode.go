@@ -18,6 +18,7 @@ package sharedcore
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"math"
 	"sync"
@@ -392,7 +393,7 @@ func packFloat(v *proto3.Value, kind ValueKind, code sppb.TypeCode, dstIdx int, 
 		}
 		f, ok := parseFloatSpecial(kv.StringValue)
 		if !ok {
-			return fmt.Errorf("unexpected string value %q for Spanner type %v", kv.StringValue, code)
+			return fmt.Errorf("unexpected string value for Spanner type %v", code)
 		}
 		(*cells)[dstIdx] = PackedCell{Kind: int32(kind), NumBits: math.Float64bits(f)}
 		return nil
@@ -616,7 +617,7 @@ func decodeFloat(v *proto3.Value, kind ValueKind, code sppb.TypeCode) (SpannerVa
 		}
 		f, ok := parseFloatSpecial(kv.StringValue)
 		if !ok {
-			return SpannerValue{}, fmt.Errorf("unexpected string value %q for Spanner type %v", kv.StringValue, code)
+			return SpannerValue{}, fmt.Errorf("unexpected string value for Spanner type %v", code)
 		}
 		return SpannerValue{Kind: kind, Float64Val: f}, nil
 	default:
@@ -740,7 +741,7 @@ func parseRFC3339NanoFast(s string) (int64, int32, error) {
 	}
 	parsed, err := time.Parse(time.RFC3339Nano, s)
 	if err != nil {
-		return 0, 0, fmt.Errorf("invalid RFC3339Nano timestamp %q: %w", s, err)
+		return 0, 0, errors.New("invalid RFC3339Nano timestamp")
 	}
 	return parsed.Unix(), int32(parsed.Nanosecond()), nil
 }

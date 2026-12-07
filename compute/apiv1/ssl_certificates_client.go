@@ -114,7 +114,7 @@ type internalSslCertificatesClient interface {
 //
 // The SslCertificates API.
 //
-// This client uses SslCertificates version 2026-09-01.
+// This client uses SslCertificates version 2026-11-01.
 type SslCertificatesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalSslCertificatesClient
@@ -313,7 +313,7 @@ func (c *sslCertificatesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

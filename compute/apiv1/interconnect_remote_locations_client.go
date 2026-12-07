@@ -88,7 +88,7 @@ type internalInterconnectRemoteLocationsClient interface {
 //
 // The InterconnectRemoteLocations API.
 //
-// This client uses InterconnectRemoteLocations version 2026-09-01.
+// This client uses InterconnectRemoteLocations version 2026-11-01.
 type InterconnectRemoteLocationsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalInterconnectRemoteLocationsClient
@@ -246,7 +246,7 @@ func (c *interconnectRemoteLocationsRESTClient) setGoogleClientInfo(keyval ...st
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

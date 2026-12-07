@@ -36,13 +36,15 @@ func (s *Session) activeVRPC() *vrpcImpl {
 	return rpc
 }
 
-// claimSlot assigns rpc to the empty slot. Returns false if the slot still
-// holds a prior vRPC — concurrent claims are rejected as UNCOMMITTED at
-// the call site.
+// claimSlot assigns rpc to the empty slot while verifying the session is
+// still StateReady under slotMu. Returns false if the session has left
+// StateReady (e.g. concurrent Close / GoAway / ForceClose) or if the slot
+// still holds a prior vRPC — concurrent claims are rejected as UNCOMMITTED
+// at the call site.
 func (s *Session) claimSlot(rpc *vrpcImpl) bool {
 	s.slotMu.Lock()
 	defer s.slotMu.Unlock()
-	if s.activeRPC != nil {
+	if State(s.state.Load()) != StateReady || s.activeRPC != nil {
 		return false
 	}
 	s.activeRPC = rpc
@@ -107,7 +109,11 @@ func (s *Session) Invoke(ctx context.Context, desc VRpcDescriptor, req interface
 			unavailable(ErrSessionNotActive, "session is not active (state: %v)", st))
 	}
 
-	reqBytes, err := desc.Encode(req)
+	env, err := s.sessionType.Envelope()
+	if err != nil {
+		return result, tagErr(StateUncommitted, fmt.Errorf("encode vRPC request: %w", err))
+	}
+	reqBytes, err := desc.Encode(env, req)
 	if err != nil {
 		return result, tagErr(StateUncommitted, fmt.Errorf("encode vRPC request: %w", err))
 	}
@@ -149,21 +155,13 @@ func (s *Session) Invoke(ctx context.Context, desc VRpcDescriptor, req interface
 	// (SentAt - attemptStart) without double-counting encode/setup overhead.
 	result.SentAt = time.Now()
 	if sendErr := s.Send(sessionReq); sendErr != nil {
-		// Synchronous Send failed: no server response is ever coming,
-		// so this call must free the slot itself. Other paths don't need
-		// this branch — sendMessage there is async and failures come
-		// back through the response observer — but Go's Send is
-		// synchronous, so an early drain is on the Invoke path.
-		s.drainSlot(rpc)
-		// Drain is the sole "session became free" signal. Fire the pool
-		// wake here as well — ReleaseToPool's inExpectedCount guard
-		// (session_list.go) drops the re-enqueue when OnSessionClosing
-		// already dropped this handle in the teardown that the Send
-		// failure typically kicks off, so an unguarded emit here is safe
-		// against the concurrent-teardown race gemini flagged.
-		s.hooks.onSlotDrained()
-		if State(s.state.Load()) == StateClosing {
-			s.signalQuiescent()
+		// Synchronous Send failed: free the slot if readLoop / teardown
+		// has not already drained it, and fire onSlotDrained at most once.
+		if _, _, ok := s.drainSlot(rpc); ok {
+			s.hooks.onSlotDrained()
+			if State(s.state.Load()) == StateClosing {
+				s.signalQuiescent()
+			}
 		}
 		return result, tagErr(StateTransportFailure, fmt.Errorf("send vRPC request: %w", sendErr))
 	}
@@ -172,7 +170,7 @@ func (s *Session) Invoke(ctx context.Context, desc VRpcDescriptor, req interface
 	// window (SESSION_SPEC.md #7).
 	s.resetHeartbeatDeadline()
 
-	err = s.awaitInvokeResult(ctx, rpc, desc, &result)
+	err = s.awaitInvokeResult(ctx, rpc, env, desc, &result)
 	return result, err
 }
 
@@ -240,12 +238,12 @@ func buildInvokeRequest(ctx context.Context, rpcID int64, reqBytes []byte, attem
 // dropped. Otherwise mark the slot as cancelled — activeRPC stays set
 // so a concurrent Invoke fails claimSlot with Uncommitted rather than
 // racing to id-mismatch the abandoned response.
-func (s *Session) awaitInvokeResult(ctx context.Context, rpc *vrpcImpl, desc VRpcDescriptor, result *InvokeResult) error {
+func (s *Session) awaitInvokeResult(ctx context.Context, rpc *vrpcImpl, env ResourceEnvelope, desc VRpcDescriptor, result *InvokeResult) error {
 	select {
 	case <-ctx.Done():
 		select {
 		case res := <-rpc.resultChan:
-			return s.processResult(desc, result, res)
+			return s.processResult(env, desc, result, res)
 		default:
 		}
 		cancelErr := tagErr(StateTransportFailure, ctx.Err())
@@ -253,7 +251,7 @@ func (s *Session) awaitInvokeResult(ctx context.Context, rpc *vrpcImpl, desc VRp
 		s.recordCtxDone(ctx, rpc, desc.Method(), result.SentAt, stillActive)
 		return cancelErr
 	case res := <-rpc.resultChan:
-		return s.processResult(desc, result, res)
+		return s.processResult(env, desc, result, res)
 	}
 }
 
@@ -265,7 +263,7 @@ func (s *Session) awaitInvokeResult(ctx context.Context, rpc *vrpcImpl, desc VRp
 // The res.resp.RpcId == rpc.id check that used to live here is gone:
 // under slotMu, handleVRPCResponse gates the id match BEFORE drainSlot,
 // so deliver can only ever put a matching-id response into resultChan.
-func (s *Session) processResult(desc VRpcDescriptor, result *InvokeResult, res vrpcResult) error {
+func (s *Session) processResult(env ResourceEnvelope, desc VRpcDescriptor, result *InvokeResult, res vrpcResult) error {
 	wire := time.Since(result.SentAt)
 	ci := res.ClusterInfo()
 	result.ClusterInfo = ci
@@ -278,7 +276,7 @@ func (s *Session) processResult(desc VRpcDescriptor, result *InvokeResult, res v
 	if res.errResp != nil {
 		return tagErr(StateServerResult, errorResponseToErr(res.errResp))
 	}
-	respMsg, decodeErr := desc.Decode(res.resp.Payload)
+	respMsg, decodeErr := desc.Decode(env, res.resp.Payload)
 	if decodeErr != nil {
 		// StateServerResult per SESSION_SPEC #9: the server sent a
 		// response, so the request likely COMMITTED even if we can't

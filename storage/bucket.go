@@ -139,6 +139,7 @@ func (b *BucketHandle) Object(name string) *ObjectHandle {
 			c:           b.c,
 			bucket:      b.name,
 			object:      name,
+			isObject:    true,
 			userProject: b.userProject,
 			retry:       retry,
 		},
@@ -330,18 +331,32 @@ func (b *BucketHandle) defaultSignBytesFunc(email string) func([]byte) ([]byte, 
 	return func(in []byte) ([]byte, error) {
 		ctx := context.Background()
 
-		opts := []option.ClientOption{option.WithHTTPClient(b.c.hc)}
+		var opts []option.ClientOption
+		if b.c.hc != nil {
+			opts = append(opts, option.WithHTTPClient(b.c.hc))
+		} else if b.c.creds != nil {
+			credsCopy := *b.c.creds
+			opts = append(opts, option.WithAuthCredentials(&credsCopy))
+		}
 
-		if b.c.creds != nil {
-			universeDomain, err := b.c.creds.UniverseDomain(ctx)
+		universeDomain := b.c.universeDomain
+		if universeDomain == "" {
+			universeDomain = defaultUniverseDomainFromEnv()
+		}
+		if b.c.creds != nil && !b.c.customHTTPClient {
+			credUniverseDomain, err := b.c.creds.UniverseDomain(ctx)
 			if err != nil {
 				return nil, err
 			}
-			opts = append(opts, option.WithUniverseDomain(universeDomain))
+			if credUniverseDomain != "" && credUniverseDomain != universeDomain {
+				return nil, fmt.Errorf("storage: configured universe domain %q does not match credentials universe domain %q", universeDomain, credUniverseDomain)
+			}
 		}
+		opts = append(opts, option.WithUniverseDomain(universeDomain))
 
-		// It's ok to recreate this service per call since we pass in the http client,
-		// circumventing the cost of recreating the auth/transport layer
+		// Recreate the iamcredentials service per call. HTTP clients reuse b.c.hc
+		// to avoid recreating the transport layer; gRPC clients (where b.c.hc is nil)
+		// pass a copy of b.c.creds.
 		svc, err := iamcredentials.NewService(ctx, opts...)
 		if err != nil {
 			return nil, fmt.Errorf("unable to create iamcredentials client: %w", err)
@@ -2435,6 +2450,7 @@ func ownerEntityFromProto(p *storagepb.Owner) string {
 // Note: The returned iterator is not safe for concurrent operations without explicit synchronization.
 func (b *BucketHandle) Objects(ctx context.Context, q *Query) *ObjectIterator {
 	o := makeStorageOpts(true, b.retry, b.userProject)
+	ctx = contextWithListObjectsCache(ctx, b.c.bucketMetadataCache)
 	return b.c.tc.ListObjects(ctx, b.name, q, o...)
 }
 

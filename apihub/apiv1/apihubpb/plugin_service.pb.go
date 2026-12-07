@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -114,6 +114,10 @@ const (
 	GatewayType_API_DISCOVERY GatewayType = 6
 	// The gateway type for any other types of gateways.
 	GatewayType_OTHERS GatewayType = 7
+	// The gateway type is AWS API Gateway.
+	GatewayType_AWS_API_GATEWAY GatewayType = 8
+	// The gateway type is Azure API Management.
+	GatewayType_AZURE_API_MANAGEMENT GatewayType = 9
 )
 
 // Enum value maps for GatewayType.
@@ -127,6 +131,8 @@ var (
 		5: "CLOUD_ENDPOINTS",
 		6: "API_DISCOVERY",
 		7: "OTHERS",
+		8: "AWS_API_GATEWAY",
+		9: "AZURE_API_MANAGEMENT",
 	}
 	GatewayType_value = map[string]int32{
 		"GATEWAY_TYPE_UNSPECIFIED":  0,
@@ -137,6 +143,8 @@ var (
 		"CLOUD_ENDPOINTS":           5,
 		"API_DISCOVERY":             6,
 		"OTHERS":                    7,
+		"AWS_API_GATEWAY":           8,
+		"AZURE_API_MANAGEMENT":      9,
 	}
 )
 
@@ -610,7 +618,7 @@ func (x ExecutionStatus_CurrentExecutionState) Number() protoreflect.EnumNumber 
 
 // Deprecated: Use ExecutionStatus_CurrentExecutionState.Descriptor instead.
 func (ExecutionStatus_CurrentExecutionState) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{8, 0}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{9, 0}
 }
 
 // Enum for the result of the last execution of the plugin instance.
@@ -663,7 +671,121 @@ func (x ExecutionStatus_LastExecution_Result) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExecutionStatus_LastExecution_Result.Descriptor instead.
 func (ExecutionStatus_LastExecution_Result) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{8, 0, 0}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{9, 0, 0}
+}
+
+// Type of data to be managed.
+type ManagePluginInstanceSourceDataRequest_DataType int32
+
+const (
+	// Default unspecified type.
+	ManagePluginInstanceSourceDataRequest_DATA_TYPE_UNSPECIFIED ManagePluginInstanceSourceDataRequest_DataType = 0
+	// Proxy deployment manifest.
+	ManagePluginInstanceSourceDataRequest_PROXY_DEPLOYMENT_MANIFEST ManagePluginInstanceSourceDataRequest_DataType = 1
+	// Environment manifest.
+	ManagePluginInstanceSourceDataRequest_ENVIRONMENT_MANIFEST ManagePluginInstanceSourceDataRequest_DataType = 2
+	// Proxy bundle.
+	ManagePluginInstanceSourceDataRequest_PROXY_BUNDLE ManagePluginInstanceSourceDataRequest_DataType = 3
+	// Shared flow bundle.
+	ManagePluginInstanceSourceDataRequest_SHARED_FLOW_BUNDLE ManagePluginInstanceSourceDataRequest_DataType = 4
+)
+
+// Enum value maps for ManagePluginInstanceSourceDataRequest_DataType.
+var (
+	ManagePluginInstanceSourceDataRequest_DataType_name = map[int32]string{
+		0: "DATA_TYPE_UNSPECIFIED",
+		1: "PROXY_DEPLOYMENT_MANIFEST",
+		2: "ENVIRONMENT_MANIFEST",
+		3: "PROXY_BUNDLE",
+		4: "SHARED_FLOW_BUNDLE",
+	}
+	ManagePluginInstanceSourceDataRequest_DataType_value = map[string]int32{
+		"DATA_TYPE_UNSPECIFIED":     0,
+		"PROXY_DEPLOYMENT_MANIFEST": 1,
+		"ENVIRONMENT_MANIFEST":      2,
+		"PROXY_BUNDLE":              3,
+		"SHARED_FLOW_BUNDLE":        4,
+	}
+)
+
+func (x ManagePluginInstanceSourceDataRequest_DataType) Enum() *ManagePluginInstanceSourceDataRequest_DataType {
+	p := new(ManagePluginInstanceSourceDataRequest_DataType)
+	*p = x
+	return p
+}
+
+func (x ManagePluginInstanceSourceDataRequest_DataType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ManagePluginInstanceSourceDataRequest_DataType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_apihub_v1_plugin_service_proto_enumTypes[10].Descriptor()
+}
+
+func (ManagePluginInstanceSourceDataRequest_DataType) Type() protoreflect.EnumType {
+	return &file_google_cloud_apihub_v1_plugin_service_proto_enumTypes[10]
+}
+
+func (x ManagePluginInstanceSourceDataRequest_DataType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ManagePluginInstanceSourceDataRequest_DataType.Descriptor instead.
+func (ManagePluginInstanceSourceDataRequest_DataType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{27, 0}
+}
+
+// Action to be performed.
+type ManagePluginInstanceSourceDataRequest_Action int32
+
+const (
+	// Default unspecified action.
+	ManagePluginInstanceSourceDataRequest_ACTION_UNSPECIFIED ManagePluginInstanceSourceDataRequest_Action = 0
+	// Upload or upsert data.
+	ManagePluginInstanceSourceDataRequest_UPLOAD ManagePluginInstanceSourceDataRequest_Action = 1
+	// Delete data.
+	ManagePluginInstanceSourceDataRequest_DELETE ManagePluginInstanceSourceDataRequest_Action = 2
+)
+
+// Enum value maps for ManagePluginInstanceSourceDataRequest_Action.
+var (
+	ManagePluginInstanceSourceDataRequest_Action_name = map[int32]string{
+		0: "ACTION_UNSPECIFIED",
+		1: "UPLOAD",
+		2: "DELETE",
+	}
+	ManagePluginInstanceSourceDataRequest_Action_value = map[string]int32{
+		"ACTION_UNSPECIFIED": 0,
+		"UPLOAD":             1,
+		"DELETE":             2,
+	}
+)
+
+func (x ManagePluginInstanceSourceDataRequest_Action) Enum() *ManagePluginInstanceSourceDataRequest_Action {
+	p := new(ManagePluginInstanceSourceDataRequest_Action)
+	*p = x
+	return p
+}
+
+func (x ManagePluginInstanceSourceDataRequest_Action) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ManagePluginInstanceSourceDataRequest_Action) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_apihub_v1_plugin_service_proto_enumTypes[11].Descriptor()
+}
+
+func (ManagePluginInstanceSourceDataRequest_Action) Type() protoreflect.EnumType {
+	return &file_google_cloud_apihub_v1_plugin_service_proto_enumTypes[11]
+}
+
+func (x ManagePluginInstanceSourceDataRequest_Action) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ManagePluginInstanceSourceDataRequest_Action.Descriptor instead.
+func (ManagePluginInstanceSourceDataRequest_Action) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{27, 1}
 }
 
 // A plugin resource in the API Hub.
@@ -672,7 +794,7 @@ type Plugin struct {
 	// Identifier. The name of the plugin.
 	// Format: `projects/{project}/locations/{location}/plugins/{plugin}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The display name of the plugin. Max length is 50 characters
+	// Required. The display name of the plugin. Max length is 500 characters
 	// (Unicode code points).
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Optional. The type of the API.
@@ -685,7 +807,7 @@ type Plugin struct {
 	// attribute.
 	// Note this field is not required for plugins developed via plugin framework.
 	Type *AttributeValues `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"`
-	// Optional. The plugin description. Max length is 2000 characters (Unicode
+	// Optional. The plugin description. Max length is 500000 characters (Unicode
 	// code points).
 	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	// Output only. Represents the state of the plugin.
@@ -1105,11 +1227,11 @@ type PluginInstanceAction struct {
 	// UTC will be used.
 	ScheduleTimeZone string `protobuf:"bytes,7,opt,name=schedule_time_zone,json=scheduleTimeZone,proto3" json:"schedule_time_zone,omitempty"`
 	// Optional. The service account used to publish data. Note, the service
-	// account will only be accepted for non GCP plugins like OPDK.
+	// account will only be accepted for non-Google Cloud plugins like OPDK.
 	ServiceAccount string `protobuf:"bytes,8,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Output only. The configuration of resources created for a given plugin
-	// instance action. Note these will be returned only in case of Non-GCP
-	// plugins like OPDK.
+	// instance action. Note these will be returned only in case of non-Google
+	// Cloud plugins like OPDK.
 	ResourceConfig *PluginInstanceAction_ResourceConfig `protobuf:"bytes,9,opt,name=resource_config,json=resourceConfig,proto3" json:"resource_config,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -1231,7 +1353,7 @@ type PluginInstance struct {
 	// Format:
 	// `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The display name for this plugin instance. Max length is 255
+	// Required. The display name for this plugin instance. Max length is 500
 	// characters.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Optional. The authentication information for this plugin instance.
@@ -1258,12 +1380,16 @@ type PluginInstance struct {
 	// updated.
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// Optional. The source project id of the plugin instance. This will be the id
-	// of runtime project in case of gcp based plugins and org id in case of non
-	// gcp based plugins. This field will be a required field for Google provided
-	// on-ramp plugins.
+	// of runtime project in case of Google Cloud based plugins and org id in case
+	// of non-Google Cloud based plugins. This field will be a required field for
+	// Google provided on-ramp plugins.
 	SourceProjectId string `protobuf:"bytes,11,opt,name=source_project_id,json=sourceProjectId,proto3" json:"source_project_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Optional. The source environment's config present in the gateway instance
+	// linked to the plugin instance. The key is the `source_environment` name
+	// from the SourceEnvironment message.
+	SourceEnvironmentsConfig map[string]*SourceEnvironment `protobuf:"bytes,12,rep,name=source_environments_config,json=sourceEnvironmentsConfig,proto3" json:"source_environments_config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *PluginInstance) Reset() {
@@ -1366,6 +1492,89 @@ func (x *PluginInstance) GetSourceProjectId() string {
 	return ""
 }
 
+func (x *PluginInstance) GetSourceEnvironmentsConfig() map[string]*SourceEnvironment {
+	if x != nil {
+		return x.SourceEnvironmentsConfig
+	}
+	return nil
+}
+
+// Message representing the source environment details.
+type SourceEnvironment struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the environment at the source. This should map to
+	// [Deployment][google.cloud.apihub.v1.SourceEnvironment.source_environment].
+	SourceEnvironment string `protobuf:"bytes,1,opt,name=source_environment,json=sourceEnvironment,proto3" json:"source_environment,omitempty"`
+	// The location where additional information about source environments can be
+	// found. The location should be relative path of the environment manifest
+	// with respect to a plugin instance.
+	SourceEnvironmentUri string `protobuf:"bytes,3,opt,name=source_environment_uri,json=sourceEnvironmentUri,proto3" json:"source_environment_uri,omitempty"`
+	// Optional. The time at which the environment was created at the source.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Optional. The time at which the environment was last updated at the source.
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SourceEnvironment) Reset() {
+	*x = SourceEnvironment{}
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SourceEnvironment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SourceEnvironment) ProtoMessage() {}
+
+func (x *SourceEnvironment) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SourceEnvironment.ProtoReflect.Descriptor instead.
+func (*SourceEnvironment) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SourceEnvironment) GetSourceEnvironment() string {
+	if x != nil {
+		return x.SourceEnvironment
+	}
+	return ""
+}
+
+func (x *SourceEnvironment) GetSourceEnvironmentUri() string {
+	if x != nil {
+		return x.SourceEnvironmentUri
+	}
+	return ""
+}
+
+func (x *SourceEnvironment) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *SourceEnvironment) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
 // The curation information for this plugin instance.
 type CurationConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1383,7 +1592,7 @@ type CurationConfig struct {
 
 func (x *CurationConfig) Reset() {
 	*x = CurationConfig{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[7]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1395,7 +1604,7 @@ func (x *CurationConfig) String() string {
 func (*CurationConfig) ProtoMessage() {}
 
 func (x *CurationConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[7]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1408,7 +1617,7 @@ func (x *CurationConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurationConfig.ProtoReflect.Descriptor instead.
 func (*CurationConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CurationConfig) GetCurationConfig() isCurationConfig_CurationConfig {
@@ -1458,7 +1667,7 @@ type ExecutionStatus struct {
 
 func (x *ExecutionStatus) Reset() {
 	*x = ExecutionStatus{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[8]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1470,7 +1679,7 @@ func (x *ExecutionStatus) String() string {
 func (*ExecutionStatus) ProtoMessage() {}
 
 func (x *ExecutionStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[8]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1483,7 +1692,7 @@ func (x *ExecutionStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecutionStatus.ProtoReflect.Descriptor instead.
 func (*ExecutionStatus) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{8}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ExecutionStatus) GetCurrentExecutionState() ExecutionStatus_CurrentExecutionState {
@@ -1529,7 +1738,7 @@ type CreatePluginRequest struct {
 
 func (x *CreatePluginRequest) Reset() {
 	*x = CreatePluginRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[9]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1541,7 +1750,7 @@ func (x *CreatePluginRequest) String() string {
 func (*CreatePluginRequest) ProtoMessage() {}
 
 func (x *CreatePluginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[9]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1554,7 +1763,7 @@ func (x *CreatePluginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePluginRequest.ProtoReflect.Descriptor instead.
 func (*CreatePluginRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreatePluginRequest) GetParent() string {
@@ -1590,7 +1799,7 @@ type DeletePluginRequest struct {
 
 func (x *DeletePluginRequest) Reset() {
 	*x = DeletePluginRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[10]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1602,7 +1811,7 @@ func (x *DeletePluginRequest) String() string {
 func (*DeletePluginRequest) ProtoMessage() {}
 
 func (x *DeletePluginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[10]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1615,7 +1824,7 @@ func (x *DeletePluginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePluginRequest.ProtoReflect.Descriptor instead.
 func (*DeletePluginRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{10}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DeletePluginRequest) GetName() string {
@@ -1673,7 +1882,7 @@ type ListPluginsRequest struct {
 
 func (x *ListPluginsRequest) Reset() {
 	*x = ListPluginsRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[11]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1685,7 +1894,7 @@ func (x *ListPluginsRequest) String() string {
 func (*ListPluginsRequest) ProtoMessage() {}
 
 func (x *ListPluginsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[11]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1698,7 +1907,7 @@ func (x *ListPluginsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPluginsRequest.ProtoReflect.Descriptor instead.
 func (*ListPluginsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{11}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListPluginsRequest) GetParent() string {
@@ -1744,7 +1953,7 @@ type ListPluginsResponse struct {
 
 func (x *ListPluginsResponse) Reset() {
 	*x = ListPluginsResponse{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[12]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1756,7 +1965,7 @@ func (x *ListPluginsResponse) String() string {
 func (*ListPluginsResponse) ProtoMessage() {}
 
 func (x *ListPluginsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[12]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1769,7 +1978,7 @@ func (x *ListPluginsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPluginsResponse.ProtoReflect.Descriptor instead.
 func (*ListPluginsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListPluginsResponse) GetPlugins() []*Plugin {
@@ -1814,7 +2023,7 @@ type CreatePluginInstanceRequest struct {
 
 func (x *CreatePluginInstanceRequest) Reset() {
 	*x = CreatePluginInstanceRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[13]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1826,7 +2035,7 @@ func (x *CreatePluginInstanceRequest) String() string {
 func (*CreatePluginInstanceRequest) ProtoMessage() {}
 
 func (x *CreatePluginInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[13]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1839,7 +2048,7 @@ func (x *CreatePluginInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePluginInstanceRequest.ProtoReflect.Descriptor instead.
 func (*CreatePluginInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CreatePluginInstanceRequest) GetParent() string {
@@ -1880,7 +2089,7 @@ type ExecutePluginInstanceActionRequest struct {
 
 func (x *ExecutePluginInstanceActionRequest) Reset() {
 	*x = ExecutePluginInstanceActionRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[14]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1892,7 +2101,7 @@ func (x *ExecutePluginInstanceActionRequest) String() string {
 func (*ExecutePluginInstanceActionRequest) ProtoMessage() {}
 
 func (x *ExecutePluginInstanceActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[14]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1905,7 +2114,7 @@ func (x *ExecutePluginInstanceActionRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ExecutePluginInstanceActionRequest.ProtoReflect.Descriptor instead.
 func (*ExecutePluginInstanceActionRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ExecutePluginInstanceActionRequest) GetName() string {
@@ -1933,7 +2142,7 @@ type ActionExecutionDetail struct {
 
 func (x *ActionExecutionDetail) Reset() {
 	*x = ActionExecutionDetail{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[15]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1945,7 +2154,7 @@ func (x *ActionExecutionDetail) String() string {
 func (*ActionExecutionDetail) ProtoMessage() {}
 
 func (x *ActionExecutionDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[15]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1958,7 +2167,7 @@ func (x *ActionExecutionDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActionExecutionDetail.ProtoReflect.Descriptor instead.
 func (*ActionExecutionDetail) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ActionExecutionDetail) GetActionId() string {
@@ -1979,7 +2188,7 @@ type ExecutePluginInstanceActionResponse struct {
 
 func (x *ExecutePluginInstanceActionResponse) Reset() {
 	*x = ExecutePluginInstanceActionResponse{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[16]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1991,7 +2200,7 @@ func (x *ExecutePluginInstanceActionResponse) String() string {
 func (*ExecutePluginInstanceActionResponse) ProtoMessage() {}
 
 func (x *ExecutePluginInstanceActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[16]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2004,7 +2213,7 @@ func (x *ExecutePluginInstanceActionResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ExecutePluginInstanceActionResponse.ProtoReflect.Descriptor instead.
 func (*ExecutePluginInstanceActionResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{17}
 }
 
 // The
@@ -2022,7 +2231,7 @@ type GetPluginInstanceRequest struct {
 
 func (x *GetPluginInstanceRequest) Reset() {
 	*x = GetPluginInstanceRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[17]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2034,7 +2243,7 @@ func (x *GetPluginInstanceRequest) String() string {
 func (*GetPluginInstanceRequest) ProtoMessage() {}
 
 func (x *GetPluginInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[17]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2047,7 +2256,7 @@ func (x *GetPluginInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPluginInstanceRequest.ProtoReflect.Descriptor instead.
 func (*GetPluginInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetPluginInstanceRequest) GetName() string {
@@ -2078,6 +2287,8 @@ type ListPluginInstancesRequest struct {
 	//
 	//   - `state` - The state of the Plugin Instance. Allowed
 	//     comparison operators: `=`.
+	//   - `source_project_id` - The source project id of the Plugin Instance.
+	//     Allowed comparison operators: `=`.
 	//
 	// A filter function is also supported in the filter string. The filter
 	// function is `id(name)`. The `id(name)` function returns the id of the
@@ -2115,7 +2326,7 @@ type ListPluginInstancesRequest struct {
 
 func (x *ListPluginInstancesRequest) Reset() {
 	*x = ListPluginInstancesRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[18]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2127,7 +2338,7 @@ func (x *ListPluginInstancesRequest) String() string {
 func (*ListPluginInstancesRequest) ProtoMessage() {}
 
 func (x *ListPluginInstancesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[18]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2140,7 +2351,7 @@ func (x *ListPluginInstancesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPluginInstancesRequest.ProtoReflect.Descriptor instead.
 func (*ListPluginInstancesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{18}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListPluginInstancesRequest) GetParent() string {
@@ -2187,7 +2398,7 @@ type ListPluginInstancesResponse struct {
 
 func (x *ListPluginInstancesResponse) Reset() {
 	*x = ListPluginInstancesResponse{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[19]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2199,7 +2410,7 @@ func (x *ListPluginInstancesResponse) String() string {
 func (*ListPluginInstancesResponse) ProtoMessage() {}
 
 func (x *ListPluginInstancesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[19]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2212,7 +2423,7 @@ func (x *ListPluginInstancesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPluginInstancesResponse.ProtoReflect.Descriptor instead.
 func (*ListPluginInstancesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{19}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListPluginInstancesResponse) GetPluginInstances() []*PluginInstance {
@@ -2246,7 +2457,7 @@ type EnablePluginInstanceActionRequest struct {
 
 func (x *EnablePluginInstanceActionRequest) Reset() {
 	*x = EnablePluginInstanceActionRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[20]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2258,7 +2469,7 @@ func (x *EnablePluginInstanceActionRequest) String() string {
 func (*EnablePluginInstanceActionRequest) ProtoMessage() {}
 
 func (x *EnablePluginInstanceActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[20]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2271,7 +2482,7 @@ func (x *EnablePluginInstanceActionRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use EnablePluginInstanceActionRequest.ProtoReflect.Descriptor instead.
 func (*EnablePluginInstanceActionRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{20}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *EnablePluginInstanceActionRequest) GetName() string {
@@ -2299,7 +2510,7 @@ type EnablePluginInstanceActionResponse struct {
 
 func (x *EnablePluginInstanceActionResponse) Reset() {
 	*x = EnablePluginInstanceActionResponse{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[21]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2311,7 +2522,7 @@ func (x *EnablePluginInstanceActionResponse) String() string {
 func (*EnablePluginInstanceActionResponse) ProtoMessage() {}
 
 func (x *EnablePluginInstanceActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[21]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2324,7 +2535,7 @@ func (x *EnablePluginInstanceActionResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use EnablePluginInstanceActionResponse.ProtoReflect.Descriptor instead.
 func (*EnablePluginInstanceActionResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{21}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{22}
 }
 
 // The
@@ -2344,7 +2555,7 @@ type DisablePluginInstanceActionRequest struct {
 
 func (x *DisablePluginInstanceActionRequest) Reset() {
 	*x = DisablePluginInstanceActionRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[22]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2356,7 +2567,7 @@ func (x *DisablePluginInstanceActionRequest) String() string {
 func (*DisablePluginInstanceActionRequest) ProtoMessage() {}
 
 func (x *DisablePluginInstanceActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[22]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2369,7 +2580,7 @@ func (x *DisablePluginInstanceActionRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use DisablePluginInstanceActionRequest.ProtoReflect.Descriptor instead.
 func (*DisablePluginInstanceActionRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{22}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DisablePluginInstanceActionRequest) GetName() string {
@@ -2397,7 +2608,7 @@ type DisablePluginInstanceActionResponse struct {
 
 func (x *DisablePluginInstanceActionResponse) Reset() {
 	*x = DisablePluginInstanceActionResponse{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[23]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2409,7 +2620,7 @@ func (x *DisablePluginInstanceActionResponse) String() string {
 func (*DisablePluginInstanceActionResponse) ProtoMessage() {}
 
 func (x *DisablePluginInstanceActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[23]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2422,7 +2633,7 @@ func (x *DisablePluginInstanceActionResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use DisablePluginInstanceActionResponse.ProtoReflect.Descriptor instead.
 func (*DisablePluginInstanceActionResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{23}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{24}
 }
 
 // The
@@ -2440,7 +2651,7 @@ type UpdatePluginInstanceRequest struct {
 
 func (x *UpdatePluginInstanceRequest) Reset() {
 	*x = UpdatePluginInstanceRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[24]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2452,7 +2663,7 @@ func (x *UpdatePluginInstanceRequest) String() string {
 func (*UpdatePluginInstanceRequest) ProtoMessage() {}
 
 func (x *UpdatePluginInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[24]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2465,7 +2676,7 @@ func (x *UpdatePluginInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePluginInstanceRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePluginInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{24}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *UpdatePluginInstanceRequest) GetPluginInstance() *PluginInstance {
@@ -2497,7 +2708,7 @@ type DeletePluginInstanceRequest struct {
 
 func (x *DeletePluginInstanceRequest) Reset() {
 	*x = DeletePluginInstanceRequest{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[25]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2509,7 +2720,7 @@ func (x *DeletePluginInstanceRequest) String() string {
 func (*DeletePluginInstanceRequest) ProtoMessage() {}
 
 func (x *DeletePluginInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[25]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2522,7 +2733,7 @@ func (x *DeletePluginInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePluginInstanceRequest.ProtoReflect.Descriptor instead.
 func (*DeletePluginInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{25}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *DeletePluginInstanceRequest) GetName() string {
@@ -2530,6 +2741,131 @@ func (x *DeletePluginInstanceRequest) GetName() string {
 		return x.Name
 	}
 	return ""
+}
+
+// The
+// [ManagePluginInstanceSourceData][google.cloud.apihub.v1.ApiHubPlugin.ManagePluginInstanceSourceData]
+// method's request.
+type ManagePluginInstanceSourceDataRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the plugin instance for which data needs to be
+	// managed. Format:
+	// `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Type of data to be managed.
+	DataType ManagePluginInstanceSourceDataRequest_DataType `protobuf:"varint,2,opt,name=data_type,json=dataType,proto3,enum=google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest_DataType" json:"data_type,omitempty"`
+	// Required. Action to be performed.
+	Action ManagePluginInstanceSourceDataRequest_Action `protobuf:"varint,3,opt,name=action,proto3,enum=google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest_Action" json:"action,omitempty"`
+	// Required. Relative path of data being managed for a given plugin instance.
+	RelativePath string `protobuf:"bytes,4,opt,name=relative_path,json=relativePath,proto3" json:"relative_path,omitempty"`
+	// Required. Data to be managed.
+	Data          []byte `protobuf:"bytes,5,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ManagePluginInstanceSourceDataRequest) Reset() {
+	*x = ManagePluginInstanceSourceDataRequest{}
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ManagePluginInstanceSourceDataRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ManagePluginInstanceSourceDataRequest) ProtoMessage() {}
+
+func (x *ManagePluginInstanceSourceDataRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ManagePluginInstanceSourceDataRequest.ProtoReflect.Descriptor instead.
+func (*ManagePluginInstanceSourceDataRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *ManagePluginInstanceSourceDataRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ManagePluginInstanceSourceDataRequest) GetDataType() ManagePluginInstanceSourceDataRequest_DataType {
+	if x != nil {
+		return x.DataType
+	}
+	return ManagePluginInstanceSourceDataRequest_DATA_TYPE_UNSPECIFIED
+}
+
+func (x *ManagePluginInstanceSourceDataRequest) GetAction() ManagePluginInstanceSourceDataRequest_Action {
+	if x != nil {
+		return x.Action
+	}
+	return ManagePluginInstanceSourceDataRequest_ACTION_UNSPECIFIED
+}
+
+func (x *ManagePluginInstanceSourceDataRequest) GetRelativePath() string {
+	if x != nil {
+		return x.RelativePath
+	}
+	return ""
+}
+
+func (x *ManagePluginInstanceSourceDataRequest) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// The
+// [ManagePluginInstanceSourceData][google.cloud.apihub.v1.ApiHubPlugin.ManagePluginInstanceSourceData]
+// method's response.
+type ManagePluginInstanceSourceDataResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ManagePluginInstanceSourceDataResponse) Reset() {
+	*x = ManagePluginInstanceSourceDataResponse{}
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ManagePluginInstanceSourceDataResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ManagePluginInstanceSourceDataResponse) ProtoMessage() {}
+
+func (x *ManagePluginInstanceSourceDataResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ManagePluginInstanceSourceDataResponse.ProtoReflect.Descriptor instead.
+func (*ManagePluginInstanceSourceDataResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{28}
 }
 
 // The information related to the service implemented by the plugin
@@ -2546,7 +2882,7 @@ type Plugin_HostingService struct {
 
 func (x *Plugin_HostingService) Reset() {
 	*x = Plugin_HostingService{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[26]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2558,7 +2894,7 @@ func (x *Plugin_HostingService) String() string {
 func (*Plugin_HostingService) ProtoMessage() {}
 
 func (x *Plugin_HostingService) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[26]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2595,7 +2931,7 @@ type Plugin_ConfigTemplate struct {
 
 func (x *Plugin_ConfigTemplate) Reset() {
 	*x = Plugin_ConfigTemplate{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[27]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2607,7 +2943,7 @@ func (x *Plugin_ConfigTemplate) String() string {
 func (*Plugin_ConfigTemplate) ProtoMessage() {}
 
 func (x *Plugin_ConfigTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[27]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2661,7 +2997,7 @@ type Plugin_ConfigTemplate_AuthConfigTemplate struct {
 
 func (x *Plugin_ConfigTemplate_AuthConfigTemplate) Reset() {
 	*x = Plugin_ConfigTemplate_AuthConfigTemplate{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[28]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2673,7 +3009,7 @@ func (x *Plugin_ConfigTemplate_AuthConfigTemplate) String() string {
 func (*Plugin_ConfigTemplate_AuthConfigTemplate) ProtoMessage() {}
 
 func (x *Plugin_ConfigTemplate_AuthConfigTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[28]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2717,7 +3053,7 @@ type PluginInstanceAction_ResourceConfig struct {
 
 func (x *PluginInstanceAction_ResourceConfig) Reset() {
 	*x = PluginInstanceAction_ResourceConfig{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[29]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2729,7 +3065,7 @@ func (x *PluginInstanceAction_ResourceConfig) String() string {
 func (*PluginInstanceAction_ResourceConfig) ProtoMessage() {}
 
 func (x *PluginInstanceAction_ResourceConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[29]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2772,7 +3108,7 @@ type CurationConfig_CustomCuration struct {
 
 func (x *CurationConfig_CustomCuration) Reset() {
 	*x = CurationConfig_CustomCuration{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[31]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2784,7 +3120,7 @@ func (x *CurationConfig_CustomCuration) String() string {
 func (*CurationConfig_CustomCuration) ProtoMessage() {}
 
 func (x *CurationConfig_CustomCuration) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[31]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2797,7 +3133,7 @@ func (x *CurationConfig_CustomCuration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurationConfig_CustomCuration.ProtoReflect.Descriptor instead.
 func (*CurationConfig_CustomCuration) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{7, 0}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{8, 0}
 }
 
 func (x *CurationConfig_CustomCuration) GetCuration() string {
@@ -2818,14 +3154,18 @@ type ExecutionStatus_LastExecution struct {
 	// Output only. The last execution start time of the plugin instance.
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
 	// Output only. The last execution end time of the plugin instance.
-	EndTime       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	EndTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
+	// Output only. The result metadata of the last execution of the plugin
+	// instance. This will be a string representation of a JSON object and will
+	// be available on successful execution.
+	ResultMetadata string `protobuf:"bytes,5,opt,name=result_metadata,json=resultMetadata,proto3" json:"result_metadata,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ExecutionStatus_LastExecution) Reset() {
 	*x = ExecutionStatus_LastExecution{}
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[32]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2837,7 +3177,7 @@ func (x *ExecutionStatus_LastExecution) String() string {
 func (*ExecutionStatus_LastExecution) ProtoMessage() {}
 
 func (x *ExecutionStatus_LastExecution) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[32]
+	mi := &file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2850,7 +3190,7 @@ func (x *ExecutionStatus_LastExecution) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecutionStatus_LastExecution.ProtoReflect.Descriptor instead.
 func (*ExecutionStatus_LastExecution) Descriptor() ([]byte, []int) {
-	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{8, 0}
+	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP(), []int{9, 0}
 }
 
 func (x *ExecutionStatus_LastExecution) GetResult() ExecutionStatus_LastExecution_Result {
@@ -2879,6 +3219,13 @@ func (x *ExecutionStatus_LastExecution) GetEndTime() *timestamppb.Timestamp {
 		return x.EndTime
 	}
 	return nil
+}
+
+func (x *ExecutionStatus_LastExecution) GetResultMetadata() string {
+	if x != nil {
+		return x.ResultMetadata
+	}
+	return ""
 }
 
 var File_google_cloud_apihub_v1_plugin_service_proto protoreflect.FileDescriptor
@@ -2961,7 +3308,8 @@ const file_google_cloud_apihub_v1_plugin_service_proto_rawDesc = "" +
 	"\bENABLING\x10\x03\x12\r\n" +
 	"\tDISABLING\x10\x04\x12\t\n" +
 	"\x05ERROR\x10\x05B\x0f\n" +
-	"\raction_status\"\x88\b\n" +
+	"\raction_status\"\x8b\n" +
+	"\n" +
 	"\x0ePluginInstance\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12I\n" +
@@ -2976,10 +3324,14 @@ const file_google_cloud_apihub_v1_plugin_service_proto_rawDesc = "" +
 	"\vupdate_time\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x120\n" +
-	"\x11source_project_id\x18\v \x01(\tB\x04\xe2A\x01\x01R\x0fsourceProjectId\x1ak\n" +
+	"\x11source_project_id\x18\v \x01(\tB\x04\xe2A\x01\x01R\x0fsourceProjectId\x12\x88\x01\n" +
+	"\x1asource_environments_config\x18\f \x03(\v2D.google.cloud.apihub.v1.PluginInstance.SourceEnvironmentsConfigEntryB\x04\xe2A\x01\x01R\x18sourceEnvironmentsConfig\x1ak\n" +
 	"\x15AdditionalConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12<\n" +
-	"\x05value\x18\x02 \x01(\v2&.google.cloud.apihub.v1.ConfigVariableR\x05value:\x028\x01\"r\n" +
+	"\x05value\x18\x02 \x01(\v2&.google.cloud.apihub.v1.ConfigVariableR\x05value:\x028\x01\x1av\n" +
+	"\x1dSourceEnvironmentsConfigEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12?\n" +
+	"\x05value\x18\x02 \x01(\v2).google.cloud.apihub.v1.SourceEnvironmentR\x05value:\x028\x01\"r\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bCREATING\x10\x01\x12\n" +
@@ -2990,22 +3342,30 @@ const file_google_cloud_apihub_v1_plugin_service_proto_rawDesc = "" +
 	"\n" +
 	"\x06FAILED\x10\x05\x12\f\n" +
 	"\bDELETING\x10\x06:\x9a\x01\xeaA\x96\x01\n" +
-	"$apihub.googleapis.com/PluginInstance\x12Mprojects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}*\x0fpluginInstances2\x0epluginInstance\"\x90\x02\n" +
+	"$apihub.googleapis.com/PluginInstance\x12Mprojects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}*\x0fpluginInstances2\x0epluginInstance\"\x84\x02\n" +
+	"\x11SourceEnvironment\x123\n" +
+	"\x12source_environment\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x11sourceEnvironment\x124\n" +
+	"\x16source_environment_uri\x18\x03 \x01(\tR\x14sourceEnvironmentUri\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\n" +
+	"updateTime\"\x90\x02\n" +
 	"\x0eCurationConfig\x12f\n" +
 	"\x0fcustom_curation\x18\x02 \x01(\v25.google.cloud.apihub.v1.CurationConfig.CustomCurationB\x04\xe2A\x01\x01H\x00R\x0ecustomCuration\x12O\n" +
 	"\rcuration_type\x18\x01 \x01(\x0e2$.google.cloud.apihub.v1.CurationTypeB\x04\xe2A\x01\x02R\fcurationType\x1a2\n" +
 	"\x0eCustomCuration\x12 \n" +
 	"\bcuration\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bcurationB\x11\n" +
-	"\x0fcuration_config\"\xa6\x05\n" +
+	"\x0fcuration_config\"\xd5\x05\n" +
 	"\x0fExecutionStatus\x12{\n" +
 	"\x17current_execution_state\x18\x01 \x01(\x0e2=.google.cloud.apihub.v1.ExecutionStatus.CurrentExecutionStateB\x04\xe2A\x01\x03R\x15currentExecutionState\x12b\n" +
-	"\x0elast_execution\x18\x02 \x01(\v25.google.cloud.apihub.v1.ExecutionStatus.LastExecutionB\x04\xe2A\x01\x03R\rlastExecution\x1a\xd1\x02\n" +
+	"\x0elast_execution\x18\x02 \x01(\v25.google.cloud.apihub.v1.ExecutionStatus.LastExecutionB\x04\xe2A\x01\x03R\rlastExecution\x1a\x80\x03\n" +
 	"\rLastExecution\x12Z\n" +
 	"\x06result\x18\x01 \x01(\x0e2<.google.cloud.apihub.v1.ExecutionStatus.LastExecution.ResultB\x04\xe2A\x01\x03R\x06result\x12)\n" +
 	"\rerror_message\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\ferrorMessage\x12?\n" +
 	"\n" +
 	"start_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
-	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\";\n" +
+	"\bend_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12-\n" +
+	"\x0fresult_metadata\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x0eresultMetadata\";\n" +
 	"\x06Result\x12\x16\n" +
 	"\x12RESULT_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tSUCCEEDED\x10\x01\x12\n" +
@@ -3071,12 +3431,32 @@ const file_google_cloud_apihub_v1_plugin_service_proto_rawDesc = "" +
 	"updateMask\"`\n" +
 	"\x1bDeletePluginInstanceRequest\x12A\n" +
 	"\x04name\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
-	"$apihub.googleapis.com/PluginInstanceR\x04name*S\n" +
+	"$apihub.googleapis.com/PluginInstanceR\x04name\"\xc3\x04\n" +
+	"%ManagePluginInstanceSourceDataRequest\x12A\n" +
+	"\x04name\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
+	"$apihub.googleapis.com/PluginInstanceR\x04name\x12i\n" +
+	"\tdata_type\x18\x02 \x01(\x0e2F.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.DataTypeB\x04\xe2A\x01\x02R\bdataType\x12b\n" +
+	"\x06action\x18\x03 \x01(\x0e2D.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.ActionB\x04\xe2A\x01\x02R\x06action\x12)\n" +
+	"\rrelative_path\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\frelativePath\x12\x18\n" +
+	"\x04data\x18\x05 \x01(\fB\x04\xe2A\x01\x02R\x04data\"\x88\x01\n" +
+	"\bDataType\x12\x19\n" +
+	"\x15DATA_TYPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19PROXY_DEPLOYMENT_MANIFEST\x10\x01\x12\x18\n" +
+	"\x14ENVIRONMENT_MANIFEST\x10\x02\x12\x10\n" +
+	"\fPROXY_BUNDLE\x10\x03\x12\x16\n" +
+	"\x12SHARED_FLOW_BUNDLE\x10\x04\"8\n" +
+	"\x06Action\x12\x16\n" +
+	"\x12ACTION_UNSPECIFIED\x10\x00\x12\n" +
+	"\n" +
+	"\x06UPLOAD\x10\x01\x12\n" +
+	"\n" +
+	"\x06DELETE\x10\x02\"(\n" +
+	"&ManagePluginInstanceSourceDataResponse*S\n" +
 	"\n" +
 	"ActionType\x12\x1b\n" +
 	"\x17ACTION_TYPE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSYNC_METADATA\x10\x01\x12\x15\n" +
-	"\x11SYNC_RUNTIME_DATA\x10\x02*\xcc\x01\n" +
+	"\x11SYNC_RUNTIME_DATA\x10\x02*\xfb\x01\n" +
 	"\vGatewayType\x12\x1c\n" +
 	"\x18GATEWAY_TYPE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13APIGEE_X_AND_HYBRID\x10\x01\x12\x1c\n" +
@@ -3086,11 +3466,13 @@ const file_google_cloud_apihub_v1_plugin_service_proto_rawDesc = "" +
 	"\x0fCLOUD_ENDPOINTS\x10\x05\x12\x11\n" +
 	"\rAPI_DISCOVERY\x10\x06\x12\n" +
 	"\n" +
-	"\x06OTHERS\x10\a*z\n" +
+	"\x06OTHERS\x10\a\x12\x13\n" +
+	"\x0fAWS_API_GATEWAY\x10\b\x12\x18\n" +
+	"\x14AZURE_API_MANAGEMENT\x10\t*z\n" +
 	"\fCurationType\x12\x1d\n" +
 	"\x19CURATION_TYPE_UNSPECIFIED\x10\x00\x12%\n" +
 	"!DEFAULT_CURATION_FOR_API_METADATA\x10\x01\x12$\n" +
-	" CUSTOM_CURATION_FOR_API_METADATA\x10\x022\x9f\x18\n" +
+	" CUSTOM_CURATION_FOR_API_METADATA\x10\x022\xa4\x1b\n" +
 	"\fApiHubPlugin\x12\x91\x01\n" +
 	"\tGetPlugin\x12(.google.cloud.apihub.v1.GetPluginRequest\x1a\x1e.google.cloud.apihub.v1.Plugin\":\xdaA\x04name\x82\xd3\xe4\x93\x02-\x12+/v1/{name=projects/*/locations/*/plugins/*}\x12\xa1\x01\n" +
 	"\fEnablePlugin\x12+.google.cloud.apihub.v1.EnablePluginRequest\x1a\x1e.google.cloud.apihub.v1.Plugin\"D\xdaA\x04name\x82\xd3\xe4\x93\x027:\x01*\"2/v1/{name=projects/*/locations/*/plugins/*}:enable\x12\xa4\x01\n" +
@@ -3111,7 +3493,8 @@ const file_google_cloud_apihub_v1_plugin_service_proto_rawDesc = "" +
 	"#DisablePluginInstanceActionResponse\x12\x11OperationMetadata\xdaA\x0ename,action_id\x82\xd3\xe4\x93\x02J:\x01*\"E/v1/{name=projects/*/locations/*/plugins/*/instances/*}:disableAction\x12\xf3\x01\n" +
 	"\x14UpdatePluginInstance\x123.google.cloud.apihub.v1.UpdatePluginInstanceRequest\x1a&.google.cloud.apihub.v1.PluginInstance\"~\xdaA\x1bplugin_instance,update_mask\x82\xd3\xe4\x93\x02Z:\x0fplugin_instance2G/v1/{plugin_instance.name=projects/*/locations/*/plugins/*/instances/*}\x12\xdf\x01\n" +
 	"\x14DeletePluginInstance\x123.google.cloud.apihub.v1.DeletePluginInstanceRequest\x1a\x1d.google.longrunning.Operation\"s\xcaA*\n" +
-	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x029*7/v1/{name=projects/*/locations/*/plugins/*/instances/*}\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xb4\x01\n" +
+	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x029*7/v1/{name=projects/*/locations/*/plugins/*/instances/*}\x12\x9f\x02\n" +
+	"\x1eManagePluginInstanceSourceData\x12=.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest\x1a>.google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse\"~\xdaA(name,data_type,action,relative_path,data\x82\xd3\xe4\x93\x02M:\x01*\"H/v1/{name=projects/*/locations/*/plugins/*/instances/*}:manageSourceData\x1a\xab\x01\xcaA\x15apihub.googleapis.com\xd2A\x8f\x01https://www.googleapis.com/auth/apihub.readonly,https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platformB\xb4\x01\n" +
 	"\x1acom.google.cloud.apihub.v1B\x12PluginServiceProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
 
 var (
@@ -3126,140 +3509,154 @@ func file_google_cloud_apihub_v1_plugin_service_proto_rawDescGZIP() []byte {
 	return file_google_cloud_apihub_v1_plugin_service_proto_rawDescData
 }
 
-var file_google_cloud_apihub_v1_plugin_service_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_google_cloud_apihub_v1_plugin_service_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_google_cloud_apihub_v1_plugin_service_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
+var file_google_cloud_apihub_v1_plugin_service_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_google_cloud_apihub_v1_plugin_service_proto_goTypes = []any{
-	(ActionType)(0),                                  // 0: google.cloud.apihub.v1.ActionType
-	(GatewayType)(0),                                 // 1: google.cloud.apihub.v1.GatewayType
-	(CurationType)(0),                                // 2: google.cloud.apihub.v1.CurationType
-	(Plugin_State)(0),                                // 3: google.cloud.apihub.v1.Plugin.State
-	(Plugin_OwnershipType)(0),                        // 4: google.cloud.apihub.v1.Plugin.OwnershipType
-	(PluginActionConfig_TriggerMode)(0),              // 5: google.cloud.apihub.v1.PluginActionConfig.TriggerMode
-	(PluginInstanceAction_State)(0),                  // 6: google.cloud.apihub.v1.PluginInstanceAction.State
-	(PluginInstance_State)(0),                        // 7: google.cloud.apihub.v1.PluginInstance.State
-	(ExecutionStatus_CurrentExecutionState)(0),       // 8: google.cloud.apihub.v1.ExecutionStatus.CurrentExecutionState
-	(ExecutionStatus_LastExecution_Result)(0),        // 9: google.cloud.apihub.v1.ExecutionStatus.LastExecution.Result
-	(*Plugin)(nil),                                   // 10: google.cloud.apihub.v1.Plugin
-	(*PluginActionConfig)(nil),                       // 11: google.cloud.apihub.v1.PluginActionConfig
-	(*GetPluginRequest)(nil),                         // 12: google.cloud.apihub.v1.GetPluginRequest
-	(*EnablePluginRequest)(nil),                      // 13: google.cloud.apihub.v1.EnablePluginRequest
-	(*DisablePluginRequest)(nil),                     // 14: google.cloud.apihub.v1.DisablePluginRequest
-	(*PluginInstanceAction)(nil),                     // 15: google.cloud.apihub.v1.PluginInstanceAction
-	(*PluginInstance)(nil),                           // 16: google.cloud.apihub.v1.PluginInstance
-	(*CurationConfig)(nil),                           // 17: google.cloud.apihub.v1.CurationConfig
-	(*ExecutionStatus)(nil),                          // 18: google.cloud.apihub.v1.ExecutionStatus
-	(*CreatePluginRequest)(nil),                      // 19: google.cloud.apihub.v1.CreatePluginRequest
-	(*DeletePluginRequest)(nil),                      // 20: google.cloud.apihub.v1.DeletePluginRequest
-	(*ListPluginsRequest)(nil),                       // 21: google.cloud.apihub.v1.ListPluginsRequest
-	(*ListPluginsResponse)(nil),                      // 22: google.cloud.apihub.v1.ListPluginsResponse
-	(*CreatePluginInstanceRequest)(nil),              // 23: google.cloud.apihub.v1.CreatePluginInstanceRequest
-	(*ExecutePluginInstanceActionRequest)(nil),       // 24: google.cloud.apihub.v1.ExecutePluginInstanceActionRequest
-	(*ActionExecutionDetail)(nil),                    // 25: google.cloud.apihub.v1.ActionExecutionDetail
-	(*ExecutePluginInstanceActionResponse)(nil),      // 26: google.cloud.apihub.v1.ExecutePluginInstanceActionResponse
-	(*GetPluginInstanceRequest)(nil),                 // 27: google.cloud.apihub.v1.GetPluginInstanceRequest
-	(*ListPluginInstancesRequest)(nil),               // 28: google.cloud.apihub.v1.ListPluginInstancesRequest
-	(*ListPluginInstancesResponse)(nil),              // 29: google.cloud.apihub.v1.ListPluginInstancesResponse
-	(*EnablePluginInstanceActionRequest)(nil),        // 30: google.cloud.apihub.v1.EnablePluginInstanceActionRequest
-	(*EnablePluginInstanceActionResponse)(nil),       // 31: google.cloud.apihub.v1.EnablePluginInstanceActionResponse
-	(*DisablePluginInstanceActionRequest)(nil),       // 32: google.cloud.apihub.v1.DisablePluginInstanceActionRequest
-	(*DisablePluginInstanceActionResponse)(nil),      // 33: google.cloud.apihub.v1.DisablePluginInstanceActionResponse
-	(*UpdatePluginInstanceRequest)(nil),              // 34: google.cloud.apihub.v1.UpdatePluginInstanceRequest
-	(*DeletePluginInstanceRequest)(nil),              // 35: google.cloud.apihub.v1.DeletePluginInstanceRequest
-	(*Plugin_HostingService)(nil),                    // 36: google.cloud.apihub.v1.Plugin.HostingService
-	(*Plugin_ConfigTemplate)(nil),                    // 37: google.cloud.apihub.v1.Plugin.ConfigTemplate
-	(*Plugin_ConfigTemplate_AuthConfigTemplate)(nil), // 38: google.cloud.apihub.v1.Plugin.ConfigTemplate.AuthConfigTemplate
-	(*PluginInstanceAction_ResourceConfig)(nil),      // 39: google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig
-	nil,                                   // 40: google.cloud.apihub.v1.PluginInstance.AdditionalConfigEntry
-	(*CurationConfig_CustomCuration)(nil), // 41: google.cloud.apihub.v1.CurationConfig.CustomCuration
-	(*ExecutionStatus_LastExecution)(nil), // 42: google.cloud.apihub.v1.ExecutionStatus.LastExecution
-	(*AttributeValues)(nil),               // 43: google.cloud.apihub.v1.AttributeValues
-	(*Documentation)(nil),                 // 44: google.cloud.apihub.v1.Documentation
-	(PluginCategory)(0),                   // 45: google.cloud.apihub.v1.PluginCategory
-	(*timestamppb.Timestamp)(nil),         // 46: google.protobuf.Timestamp
-	(*AuthConfig)(nil),                    // 47: google.cloud.apihub.v1.AuthConfig
-	(*fieldmaskpb.FieldMask)(nil),         // 48: google.protobuf.FieldMask
-	(*ConfigVariableTemplate)(nil),        // 49: google.cloud.apihub.v1.ConfigVariableTemplate
-	(AuthType)(0),                         // 50: google.cloud.apihub.v1.AuthType
-	(*GoogleServiceAccountConfig)(nil),    // 51: google.cloud.apihub.v1.GoogleServiceAccountConfig
-	(*ConfigVariable)(nil),                // 52: google.cloud.apihub.v1.ConfigVariable
-	(*longrunningpb.Operation)(nil),       // 53: google.longrunning.Operation
+	(ActionType)(0),                                     // 0: google.cloud.apihub.v1.ActionType
+	(GatewayType)(0),                                    // 1: google.cloud.apihub.v1.GatewayType
+	(CurationType)(0),                                   // 2: google.cloud.apihub.v1.CurationType
+	(Plugin_State)(0),                                   // 3: google.cloud.apihub.v1.Plugin.State
+	(Plugin_OwnershipType)(0),                           // 4: google.cloud.apihub.v1.Plugin.OwnershipType
+	(PluginActionConfig_TriggerMode)(0),                 // 5: google.cloud.apihub.v1.PluginActionConfig.TriggerMode
+	(PluginInstanceAction_State)(0),                     // 6: google.cloud.apihub.v1.PluginInstanceAction.State
+	(PluginInstance_State)(0),                           // 7: google.cloud.apihub.v1.PluginInstance.State
+	(ExecutionStatus_CurrentExecutionState)(0),          // 8: google.cloud.apihub.v1.ExecutionStatus.CurrentExecutionState
+	(ExecutionStatus_LastExecution_Result)(0),           // 9: google.cloud.apihub.v1.ExecutionStatus.LastExecution.Result
+	(ManagePluginInstanceSourceDataRequest_DataType)(0), // 10: google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.DataType
+	(ManagePluginInstanceSourceDataRequest_Action)(0),   // 11: google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.Action
+	(*Plugin)(nil),                                      // 12: google.cloud.apihub.v1.Plugin
+	(*PluginActionConfig)(nil),                          // 13: google.cloud.apihub.v1.PluginActionConfig
+	(*GetPluginRequest)(nil),                            // 14: google.cloud.apihub.v1.GetPluginRequest
+	(*EnablePluginRequest)(nil),                         // 15: google.cloud.apihub.v1.EnablePluginRequest
+	(*DisablePluginRequest)(nil),                        // 16: google.cloud.apihub.v1.DisablePluginRequest
+	(*PluginInstanceAction)(nil),                        // 17: google.cloud.apihub.v1.PluginInstanceAction
+	(*PluginInstance)(nil),                              // 18: google.cloud.apihub.v1.PluginInstance
+	(*SourceEnvironment)(nil),                           // 19: google.cloud.apihub.v1.SourceEnvironment
+	(*CurationConfig)(nil),                              // 20: google.cloud.apihub.v1.CurationConfig
+	(*ExecutionStatus)(nil),                             // 21: google.cloud.apihub.v1.ExecutionStatus
+	(*CreatePluginRequest)(nil),                         // 22: google.cloud.apihub.v1.CreatePluginRequest
+	(*DeletePluginRequest)(nil),                         // 23: google.cloud.apihub.v1.DeletePluginRequest
+	(*ListPluginsRequest)(nil),                          // 24: google.cloud.apihub.v1.ListPluginsRequest
+	(*ListPluginsResponse)(nil),                         // 25: google.cloud.apihub.v1.ListPluginsResponse
+	(*CreatePluginInstanceRequest)(nil),                 // 26: google.cloud.apihub.v1.CreatePluginInstanceRequest
+	(*ExecutePluginInstanceActionRequest)(nil),          // 27: google.cloud.apihub.v1.ExecutePluginInstanceActionRequest
+	(*ActionExecutionDetail)(nil),                       // 28: google.cloud.apihub.v1.ActionExecutionDetail
+	(*ExecutePluginInstanceActionResponse)(nil),         // 29: google.cloud.apihub.v1.ExecutePluginInstanceActionResponse
+	(*GetPluginInstanceRequest)(nil),                    // 30: google.cloud.apihub.v1.GetPluginInstanceRequest
+	(*ListPluginInstancesRequest)(nil),                  // 31: google.cloud.apihub.v1.ListPluginInstancesRequest
+	(*ListPluginInstancesResponse)(nil),                 // 32: google.cloud.apihub.v1.ListPluginInstancesResponse
+	(*EnablePluginInstanceActionRequest)(nil),           // 33: google.cloud.apihub.v1.EnablePluginInstanceActionRequest
+	(*EnablePluginInstanceActionResponse)(nil),          // 34: google.cloud.apihub.v1.EnablePluginInstanceActionResponse
+	(*DisablePluginInstanceActionRequest)(nil),          // 35: google.cloud.apihub.v1.DisablePluginInstanceActionRequest
+	(*DisablePluginInstanceActionResponse)(nil),         // 36: google.cloud.apihub.v1.DisablePluginInstanceActionResponse
+	(*UpdatePluginInstanceRequest)(nil),                 // 37: google.cloud.apihub.v1.UpdatePluginInstanceRequest
+	(*DeletePluginInstanceRequest)(nil),                 // 38: google.cloud.apihub.v1.DeletePluginInstanceRequest
+	(*ManagePluginInstanceSourceDataRequest)(nil),       // 39: google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest
+	(*ManagePluginInstanceSourceDataResponse)(nil),      // 40: google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse
+	(*Plugin_HostingService)(nil),                       // 41: google.cloud.apihub.v1.Plugin.HostingService
+	(*Plugin_ConfigTemplate)(nil),                       // 42: google.cloud.apihub.v1.Plugin.ConfigTemplate
+	(*Plugin_ConfigTemplate_AuthConfigTemplate)(nil),    // 43: google.cloud.apihub.v1.Plugin.ConfigTemplate.AuthConfigTemplate
+	(*PluginInstanceAction_ResourceConfig)(nil),         // 44: google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig
+	nil,                                   // 45: google.cloud.apihub.v1.PluginInstance.AdditionalConfigEntry
+	nil,                                   // 46: google.cloud.apihub.v1.PluginInstance.SourceEnvironmentsConfigEntry
+	(*CurationConfig_CustomCuration)(nil), // 47: google.cloud.apihub.v1.CurationConfig.CustomCuration
+	(*ExecutionStatus_LastExecution)(nil), // 48: google.cloud.apihub.v1.ExecutionStatus.LastExecution
+	(*AttributeValues)(nil),               // 49: google.cloud.apihub.v1.AttributeValues
+	(*Documentation)(nil),                 // 50: google.cloud.apihub.v1.Documentation
+	(PluginCategory)(0),                   // 51: google.cloud.apihub.v1.PluginCategory
+	(*timestamppb.Timestamp)(nil),         // 52: google.protobuf.Timestamp
+	(*AuthConfig)(nil),                    // 53: google.cloud.apihub.v1.AuthConfig
+	(*fieldmaskpb.FieldMask)(nil),         // 54: google.protobuf.FieldMask
+	(*ConfigVariableTemplate)(nil),        // 55: google.cloud.apihub.v1.ConfigVariableTemplate
+	(AuthType)(0),                         // 56: google.cloud.apihub.v1.AuthType
+	(*GoogleServiceAccountConfig)(nil),    // 57: google.cloud.apihub.v1.GoogleServiceAccountConfig
+	(*ConfigVariable)(nil),                // 58: google.cloud.apihub.v1.ConfigVariable
+	(*longrunningpb.Operation)(nil),       // 59: google.longrunning.Operation
 }
 var file_google_cloud_apihub_v1_plugin_service_proto_depIdxs = []int32{
-	43, // 0: google.cloud.apihub.v1.Plugin.type:type_name -> google.cloud.apihub.v1.AttributeValues
+	49, // 0: google.cloud.apihub.v1.Plugin.type:type_name -> google.cloud.apihub.v1.AttributeValues
 	3,  // 1: google.cloud.apihub.v1.Plugin.state:type_name -> google.cloud.apihub.v1.Plugin.State
 	4,  // 2: google.cloud.apihub.v1.Plugin.ownership_type:type_name -> google.cloud.apihub.v1.Plugin.OwnershipType
-	36, // 3: google.cloud.apihub.v1.Plugin.hosting_service:type_name -> google.cloud.apihub.v1.Plugin.HostingService
-	11, // 4: google.cloud.apihub.v1.Plugin.actions_config:type_name -> google.cloud.apihub.v1.PluginActionConfig
-	44, // 5: google.cloud.apihub.v1.Plugin.documentation:type_name -> google.cloud.apihub.v1.Documentation
-	45, // 6: google.cloud.apihub.v1.Plugin.plugin_category:type_name -> google.cloud.apihub.v1.PluginCategory
-	37, // 7: google.cloud.apihub.v1.Plugin.config_template:type_name -> google.cloud.apihub.v1.Plugin.ConfigTemplate
-	46, // 8: google.cloud.apihub.v1.Plugin.create_time:type_name -> google.protobuf.Timestamp
-	46, // 9: google.cloud.apihub.v1.Plugin.update_time:type_name -> google.protobuf.Timestamp
+	41, // 3: google.cloud.apihub.v1.Plugin.hosting_service:type_name -> google.cloud.apihub.v1.Plugin.HostingService
+	13, // 4: google.cloud.apihub.v1.Plugin.actions_config:type_name -> google.cloud.apihub.v1.PluginActionConfig
+	50, // 5: google.cloud.apihub.v1.Plugin.documentation:type_name -> google.cloud.apihub.v1.Documentation
+	51, // 6: google.cloud.apihub.v1.Plugin.plugin_category:type_name -> google.cloud.apihub.v1.PluginCategory
+	42, // 7: google.cloud.apihub.v1.Plugin.config_template:type_name -> google.cloud.apihub.v1.Plugin.ConfigTemplate
+	52, // 8: google.cloud.apihub.v1.Plugin.create_time:type_name -> google.protobuf.Timestamp
+	52, // 9: google.cloud.apihub.v1.Plugin.update_time:type_name -> google.protobuf.Timestamp
 	1,  // 10: google.cloud.apihub.v1.Plugin.gateway_type:type_name -> google.cloud.apihub.v1.GatewayType
 	5,  // 11: google.cloud.apihub.v1.PluginActionConfig.trigger_mode:type_name -> google.cloud.apihub.v1.PluginActionConfig.TriggerMode
-	18, // 12: google.cloud.apihub.v1.PluginInstanceAction.hub_instance_action:type_name -> google.cloud.apihub.v1.ExecutionStatus
+	21, // 12: google.cloud.apihub.v1.PluginInstanceAction.hub_instance_action:type_name -> google.cloud.apihub.v1.ExecutionStatus
 	6,  // 13: google.cloud.apihub.v1.PluginInstanceAction.state:type_name -> google.cloud.apihub.v1.PluginInstanceAction.State
-	17, // 14: google.cloud.apihub.v1.PluginInstanceAction.curation_config:type_name -> google.cloud.apihub.v1.CurationConfig
-	39, // 15: google.cloud.apihub.v1.PluginInstanceAction.resource_config:type_name -> google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig
-	47, // 16: google.cloud.apihub.v1.PluginInstance.auth_config:type_name -> google.cloud.apihub.v1.AuthConfig
-	40, // 17: google.cloud.apihub.v1.PluginInstance.additional_config:type_name -> google.cloud.apihub.v1.PluginInstance.AdditionalConfigEntry
+	20, // 14: google.cloud.apihub.v1.PluginInstanceAction.curation_config:type_name -> google.cloud.apihub.v1.CurationConfig
+	44, // 15: google.cloud.apihub.v1.PluginInstanceAction.resource_config:type_name -> google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig
+	53, // 16: google.cloud.apihub.v1.PluginInstance.auth_config:type_name -> google.cloud.apihub.v1.AuthConfig
+	45, // 17: google.cloud.apihub.v1.PluginInstance.additional_config:type_name -> google.cloud.apihub.v1.PluginInstance.AdditionalConfigEntry
 	7,  // 18: google.cloud.apihub.v1.PluginInstance.state:type_name -> google.cloud.apihub.v1.PluginInstance.State
-	15, // 19: google.cloud.apihub.v1.PluginInstance.actions:type_name -> google.cloud.apihub.v1.PluginInstanceAction
-	46, // 20: google.cloud.apihub.v1.PluginInstance.create_time:type_name -> google.protobuf.Timestamp
-	46, // 21: google.cloud.apihub.v1.PluginInstance.update_time:type_name -> google.protobuf.Timestamp
-	41, // 22: google.cloud.apihub.v1.CurationConfig.custom_curation:type_name -> google.cloud.apihub.v1.CurationConfig.CustomCuration
-	2,  // 23: google.cloud.apihub.v1.CurationConfig.curation_type:type_name -> google.cloud.apihub.v1.CurationType
-	8,  // 24: google.cloud.apihub.v1.ExecutionStatus.current_execution_state:type_name -> google.cloud.apihub.v1.ExecutionStatus.CurrentExecutionState
-	42, // 25: google.cloud.apihub.v1.ExecutionStatus.last_execution:type_name -> google.cloud.apihub.v1.ExecutionStatus.LastExecution
-	10, // 26: google.cloud.apihub.v1.CreatePluginRequest.plugin:type_name -> google.cloud.apihub.v1.Plugin
-	10, // 27: google.cloud.apihub.v1.ListPluginsResponse.plugins:type_name -> google.cloud.apihub.v1.Plugin
-	16, // 28: google.cloud.apihub.v1.CreatePluginInstanceRequest.plugin_instance:type_name -> google.cloud.apihub.v1.PluginInstance
-	25, // 29: google.cloud.apihub.v1.ExecutePluginInstanceActionRequest.action_execution_detail:type_name -> google.cloud.apihub.v1.ActionExecutionDetail
-	16, // 30: google.cloud.apihub.v1.ListPluginInstancesResponse.plugin_instances:type_name -> google.cloud.apihub.v1.PluginInstance
-	16, // 31: google.cloud.apihub.v1.UpdatePluginInstanceRequest.plugin_instance:type_name -> google.cloud.apihub.v1.PluginInstance
-	48, // 32: google.cloud.apihub.v1.UpdatePluginInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	38, // 33: google.cloud.apihub.v1.Plugin.ConfigTemplate.auth_config_template:type_name -> google.cloud.apihub.v1.Plugin.ConfigTemplate.AuthConfigTemplate
-	49, // 34: google.cloud.apihub.v1.Plugin.ConfigTemplate.additional_config_template:type_name -> google.cloud.apihub.v1.ConfigVariableTemplate
-	50, // 35: google.cloud.apihub.v1.Plugin.ConfigTemplate.AuthConfigTemplate.supported_auth_types:type_name -> google.cloud.apihub.v1.AuthType
-	51, // 36: google.cloud.apihub.v1.Plugin.ConfigTemplate.AuthConfigTemplate.service_account:type_name -> google.cloud.apihub.v1.GoogleServiceAccountConfig
-	0,  // 37: google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig.action_type:type_name -> google.cloud.apihub.v1.ActionType
-	52, // 38: google.cloud.apihub.v1.PluginInstance.AdditionalConfigEntry.value:type_name -> google.cloud.apihub.v1.ConfigVariable
-	9,  // 39: google.cloud.apihub.v1.ExecutionStatus.LastExecution.result:type_name -> google.cloud.apihub.v1.ExecutionStatus.LastExecution.Result
-	46, // 40: google.cloud.apihub.v1.ExecutionStatus.LastExecution.start_time:type_name -> google.protobuf.Timestamp
-	46, // 41: google.cloud.apihub.v1.ExecutionStatus.LastExecution.end_time:type_name -> google.protobuf.Timestamp
-	12, // 42: google.cloud.apihub.v1.ApiHubPlugin.GetPlugin:input_type -> google.cloud.apihub.v1.GetPluginRequest
-	13, // 43: google.cloud.apihub.v1.ApiHubPlugin.EnablePlugin:input_type -> google.cloud.apihub.v1.EnablePluginRequest
-	14, // 44: google.cloud.apihub.v1.ApiHubPlugin.DisablePlugin:input_type -> google.cloud.apihub.v1.DisablePluginRequest
-	19, // 45: google.cloud.apihub.v1.ApiHubPlugin.CreatePlugin:input_type -> google.cloud.apihub.v1.CreatePluginRequest
-	21, // 46: google.cloud.apihub.v1.ApiHubPlugin.ListPlugins:input_type -> google.cloud.apihub.v1.ListPluginsRequest
-	20, // 47: google.cloud.apihub.v1.ApiHubPlugin.DeletePlugin:input_type -> google.cloud.apihub.v1.DeletePluginRequest
-	23, // 48: google.cloud.apihub.v1.ApiHubPlugin.CreatePluginInstance:input_type -> google.cloud.apihub.v1.CreatePluginInstanceRequest
-	24, // 49: google.cloud.apihub.v1.ApiHubPlugin.ExecutePluginInstanceAction:input_type -> google.cloud.apihub.v1.ExecutePluginInstanceActionRequest
-	27, // 50: google.cloud.apihub.v1.ApiHubPlugin.GetPluginInstance:input_type -> google.cloud.apihub.v1.GetPluginInstanceRequest
-	28, // 51: google.cloud.apihub.v1.ApiHubPlugin.ListPluginInstances:input_type -> google.cloud.apihub.v1.ListPluginInstancesRequest
-	30, // 52: google.cloud.apihub.v1.ApiHubPlugin.EnablePluginInstanceAction:input_type -> google.cloud.apihub.v1.EnablePluginInstanceActionRequest
-	32, // 53: google.cloud.apihub.v1.ApiHubPlugin.DisablePluginInstanceAction:input_type -> google.cloud.apihub.v1.DisablePluginInstanceActionRequest
-	34, // 54: google.cloud.apihub.v1.ApiHubPlugin.UpdatePluginInstance:input_type -> google.cloud.apihub.v1.UpdatePluginInstanceRequest
-	35, // 55: google.cloud.apihub.v1.ApiHubPlugin.DeletePluginInstance:input_type -> google.cloud.apihub.v1.DeletePluginInstanceRequest
-	10, // 56: google.cloud.apihub.v1.ApiHubPlugin.GetPlugin:output_type -> google.cloud.apihub.v1.Plugin
-	10, // 57: google.cloud.apihub.v1.ApiHubPlugin.EnablePlugin:output_type -> google.cloud.apihub.v1.Plugin
-	10, // 58: google.cloud.apihub.v1.ApiHubPlugin.DisablePlugin:output_type -> google.cloud.apihub.v1.Plugin
-	10, // 59: google.cloud.apihub.v1.ApiHubPlugin.CreatePlugin:output_type -> google.cloud.apihub.v1.Plugin
-	22, // 60: google.cloud.apihub.v1.ApiHubPlugin.ListPlugins:output_type -> google.cloud.apihub.v1.ListPluginsResponse
-	53, // 61: google.cloud.apihub.v1.ApiHubPlugin.DeletePlugin:output_type -> google.longrunning.Operation
-	53, // 62: google.cloud.apihub.v1.ApiHubPlugin.CreatePluginInstance:output_type -> google.longrunning.Operation
-	53, // 63: google.cloud.apihub.v1.ApiHubPlugin.ExecutePluginInstanceAction:output_type -> google.longrunning.Operation
-	16, // 64: google.cloud.apihub.v1.ApiHubPlugin.GetPluginInstance:output_type -> google.cloud.apihub.v1.PluginInstance
-	29, // 65: google.cloud.apihub.v1.ApiHubPlugin.ListPluginInstances:output_type -> google.cloud.apihub.v1.ListPluginInstancesResponse
-	53, // 66: google.cloud.apihub.v1.ApiHubPlugin.EnablePluginInstanceAction:output_type -> google.longrunning.Operation
-	53, // 67: google.cloud.apihub.v1.ApiHubPlugin.DisablePluginInstanceAction:output_type -> google.longrunning.Operation
-	16, // 68: google.cloud.apihub.v1.ApiHubPlugin.UpdatePluginInstance:output_type -> google.cloud.apihub.v1.PluginInstance
-	53, // 69: google.cloud.apihub.v1.ApiHubPlugin.DeletePluginInstance:output_type -> google.longrunning.Operation
-	56, // [56:70] is the sub-list for method output_type
-	42, // [42:56] is the sub-list for method input_type
-	42, // [42:42] is the sub-list for extension type_name
-	42, // [42:42] is the sub-list for extension extendee
-	0,  // [0:42] is the sub-list for field type_name
+	17, // 19: google.cloud.apihub.v1.PluginInstance.actions:type_name -> google.cloud.apihub.v1.PluginInstanceAction
+	52, // 20: google.cloud.apihub.v1.PluginInstance.create_time:type_name -> google.protobuf.Timestamp
+	52, // 21: google.cloud.apihub.v1.PluginInstance.update_time:type_name -> google.protobuf.Timestamp
+	46, // 22: google.cloud.apihub.v1.PluginInstance.source_environments_config:type_name -> google.cloud.apihub.v1.PluginInstance.SourceEnvironmentsConfigEntry
+	52, // 23: google.cloud.apihub.v1.SourceEnvironment.create_time:type_name -> google.protobuf.Timestamp
+	52, // 24: google.cloud.apihub.v1.SourceEnvironment.update_time:type_name -> google.protobuf.Timestamp
+	47, // 25: google.cloud.apihub.v1.CurationConfig.custom_curation:type_name -> google.cloud.apihub.v1.CurationConfig.CustomCuration
+	2,  // 26: google.cloud.apihub.v1.CurationConfig.curation_type:type_name -> google.cloud.apihub.v1.CurationType
+	8,  // 27: google.cloud.apihub.v1.ExecutionStatus.current_execution_state:type_name -> google.cloud.apihub.v1.ExecutionStatus.CurrentExecutionState
+	48, // 28: google.cloud.apihub.v1.ExecutionStatus.last_execution:type_name -> google.cloud.apihub.v1.ExecutionStatus.LastExecution
+	12, // 29: google.cloud.apihub.v1.CreatePluginRequest.plugin:type_name -> google.cloud.apihub.v1.Plugin
+	12, // 30: google.cloud.apihub.v1.ListPluginsResponse.plugins:type_name -> google.cloud.apihub.v1.Plugin
+	18, // 31: google.cloud.apihub.v1.CreatePluginInstanceRequest.plugin_instance:type_name -> google.cloud.apihub.v1.PluginInstance
+	28, // 32: google.cloud.apihub.v1.ExecutePluginInstanceActionRequest.action_execution_detail:type_name -> google.cloud.apihub.v1.ActionExecutionDetail
+	18, // 33: google.cloud.apihub.v1.ListPluginInstancesResponse.plugin_instances:type_name -> google.cloud.apihub.v1.PluginInstance
+	18, // 34: google.cloud.apihub.v1.UpdatePluginInstanceRequest.plugin_instance:type_name -> google.cloud.apihub.v1.PluginInstance
+	54, // 35: google.cloud.apihub.v1.UpdatePluginInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	10, // 36: google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.data_type:type_name -> google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.DataType
+	11, // 37: google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.action:type_name -> google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.Action
+	43, // 38: google.cloud.apihub.v1.Plugin.ConfigTemplate.auth_config_template:type_name -> google.cloud.apihub.v1.Plugin.ConfigTemplate.AuthConfigTemplate
+	55, // 39: google.cloud.apihub.v1.Plugin.ConfigTemplate.additional_config_template:type_name -> google.cloud.apihub.v1.ConfigVariableTemplate
+	56, // 40: google.cloud.apihub.v1.Plugin.ConfigTemplate.AuthConfigTemplate.supported_auth_types:type_name -> google.cloud.apihub.v1.AuthType
+	57, // 41: google.cloud.apihub.v1.Plugin.ConfigTemplate.AuthConfigTemplate.service_account:type_name -> google.cloud.apihub.v1.GoogleServiceAccountConfig
+	0,  // 42: google.cloud.apihub.v1.PluginInstanceAction.ResourceConfig.action_type:type_name -> google.cloud.apihub.v1.ActionType
+	58, // 43: google.cloud.apihub.v1.PluginInstance.AdditionalConfigEntry.value:type_name -> google.cloud.apihub.v1.ConfigVariable
+	19, // 44: google.cloud.apihub.v1.PluginInstance.SourceEnvironmentsConfigEntry.value:type_name -> google.cloud.apihub.v1.SourceEnvironment
+	9,  // 45: google.cloud.apihub.v1.ExecutionStatus.LastExecution.result:type_name -> google.cloud.apihub.v1.ExecutionStatus.LastExecution.Result
+	52, // 46: google.cloud.apihub.v1.ExecutionStatus.LastExecution.start_time:type_name -> google.protobuf.Timestamp
+	52, // 47: google.cloud.apihub.v1.ExecutionStatus.LastExecution.end_time:type_name -> google.protobuf.Timestamp
+	14, // 48: google.cloud.apihub.v1.ApiHubPlugin.GetPlugin:input_type -> google.cloud.apihub.v1.GetPluginRequest
+	15, // 49: google.cloud.apihub.v1.ApiHubPlugin.EnablePlugin:input_type -> google.cloud.apihub.v1.EnablePluginRequest
+	16, // 50: google.cloud.apihub.v1.ApiHubPlugin.DisablePlugin:input_type -> google.cloud.apihub.v1.DisablePluginRequest
+	22, // 51: google.cloud.apihub.v1.ApiHubPlugin.CreatePlugin:input_type -> google.cloud.apihub.v1.CreatePluginRequest
+	24, // 52: google.cloud.apihub.v1.ApiHubPlugin.ListPlugins:input_type -> google.cloud.apihub.v1.ListPluginsRequest
+	23, // 53: google.cloud.apihub.v1.ApiHubPlugin.DeletePlugin:input_type -> google.cloud.apihub.v1.DeletePluginRequest
+	26, // 54: google.cloud.apihub.v1.ApiHubPlugin.CreatePluginInstance:input_type -> google.cloud.apihub.v1.CreatePluginInstanceRequest
+	27, // 55: google.cloud.apihub.v1.ApiHubPlugin.ExecutePluginInstanceAction:input_type -> google.cloud.apihub.v1.ExecutePluginInstanceActionRequest
+	30, // 56: google.cloud.apihub.v1.ApiHubPlugin.GetPluginInstance:input_type -> google.cloud.apihub.v1.GetPluginInstanceRequest
+	31, // 57: google.cloud.apihub.v1.ApiHubPlugin.ListPluginInstances:input_type -> google.cloud.apihub.v1.ListPluginInstancesRequest
+	33, // 58: google.cloud.apihub.v1.ApiHubPlugin.EnablePluginInstanceAction:input_type -> google.cloud.apihub.v1.EnablePluginInstanceActionRequest
+	35, // 59: google.cloud.apihub.v1.ApiHubPlugin.DisablePluginInstanceAction:input_type -> google.cloud.apihub.v1.DisablePluginInstanceActionRequest
+	37, // 60: google.cloud.apihub.v1.ApiHubPlugin.UpdatePluginInstance:input_type -> google.cloud.apihub.v1.UpdatePluginInstanceRequest
+	38, // 61: google.cloud.apihub.v1.ApiHubPlugin.DeletePluginInstance:input_type -> google.cloud.apihub.v1.DeletePluginInstanceRequest
+	39, // 62: google.cloud.apihub.v1.ApiHubPlugin.ManagePluginInstanceSourceData:input_type -> google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest
+	12, // 63: google.cloud.apihub.v1.ApiHubPlugin.GetPlugin:output_type -> google.cloud.apihub.v1.Plugin
+	12, // 64: google.cloud.apihub.v1.ApiHubPlugin.EnablePlugin:output_type -> google.cloud.apihub.v1.Plugin
+	12, // 65: google.cloud.apihub.v1.ApiHubPlugin.DisablePlugin:output_type -> google.cloud.apihub.v1.Plugin
+	12, // 66: google.cloud.apihub.v1.ApiHubPlugin.CreatePlugin:output_type -> google.cloud.apihub.v1.Plugin
+	25, // 67: google.cloud.apihub.v1.ApiHubPlugin.ListPlugins:output_type -> google.cloud.apihub.v1.ListPluginsResponse
+	59, // 68: google.cloud.apihub.v1.ApiHubPlugin.DeletePlugin:output_type -> google.longrunning.Operation
+	59, // 69: google.cloud.apihub.v1.ApiHubPlugin.CreatePluginInstance:output_type -> google.longrunning.Operation
+	59, // 70: google.cloud.apihub.v1.ApiHubPlugin.ExecutePluginInstanceAction:output_type -> google.longrunning.Operation
+	18, // 71: google.cloud.apihub.v1.ApiHubPlugin.GetPluginInstance:output_type -> google.cloud.apihub.v1.PluginInstance
+	32, // 72: google.cloud.apihub.v1.ApiHubPlugin.ListPluginInstances:output_type -> google.cloud.apihub.v1.ListPluginInstancesResponse
+	59, // 73: google.cloud.apihub.v1.ApiHubPlugin.EnablePluginInstanceAction:output_type -> google.longrunning.Operation
+	59, // 74: google.cloud.apihub.v1.ApiHubPlugin.DisablePluginInstanceAction:output_type -> google.longrunning.Operation
+	18, // 75: google.cloud.apihub.v1.ApiHubPlugin.UpdatePluginInstance:output_type -> google.cloud.apihub.v1.PluginInstance
+	59, // 76: google.cloud.apihub.v1.ApiHubPlugin.DeletePluginInstance:output_type -> google.longrunning.Operation
+	40, // 77: google.cloud.apihub.v1.ApiHubPlugin.ManagePluginInstanceSourceData:output_type -> google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse
+	63, // [63:78] is the sub-list for method output_type
+	48, // [48:63] is the sub-list for method input_type
+	48, // [48:48] is the sub-list for extension type_name
+	48, // [48:48] is the sub-list for extension extendee
+	0,  // [0:48] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_apihub_v1_plugin_service_proto_init() }
@@ -3271,7 +3668,7 @@ func file_google_cloud_apihub_v1_plugin_service_proto_init() {
 	file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[5].OneofWrappers = []any{
 		(*PluginInstanceAction_HubInstanceAction)(nil),
 	}
-	file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[7].OneofWrappers = []any{
+	file_google_cloud_apihub_v1_plugin_service_proto_msgTypes[8].OneofWrappers = []any{
 		(*CurationConfig_CustomCuration_)(nil),
 	}
 	type x struct{}
@@ -3279,8 +3676,8 @@ func file_google_cloud_apihub_v1_plugin_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_apihub_v1_plugin_service_proto_rawDesc), len(file_google_cloud_apihub_v1_plugin_service_proto_rawDesc)),
-			NumEnums:      10,
-			NumMessages:   33,
+			NumEnums:      12,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

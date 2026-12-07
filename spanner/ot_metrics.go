@@ -65,6 +65,9 @@ func createOpenTelemetryConfig(ctx context.Context, mp metric.MeterProvider, log
 			trace.WithAttributes(
 				attribute.String("db.name", database),
 				attribute.String("instance.name", instance),
+				// TODO: Skip detectClientLocation when OpenTelemetry tracing is
+				// disabled, and share a single detected location across built-in
+				// metrics and tracing when both are enabled.
 				attribute.String("cloud.region", detectClientLocation(ctx)),
 				attribute.String("gcp.client.version", internal.Version),
 				attribute.String("gcp.client.repo", gcpClientRepo),
