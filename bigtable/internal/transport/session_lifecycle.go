@@ -218,7 +218,7 @@ func (s *Session) Close(ctx context.Context, req *spb.CloseSessionRequest) error
 	// Advance to WaitServerClose BEFORE sending CloseSessionRequest so a
 	// fast server EOF arriving immediately in readLoop -> handleClose
 	// captures prevStateAtClose == StateWaitServerClose rather than
-	// StateClosing (which would falsely increment consecutiveFailures).
+	// StateClosing.
 	if _, ok := s.transitionTo(StateWaitServerClose, isState(StateClosing)); !ok {
 		return nil
 	}
