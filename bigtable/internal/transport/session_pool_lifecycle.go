@@ -274,10 +274,18 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 	if !sh.activated.CompareAndSwap(false, true) {
 		return
 	}
+	if !p.onActiveLocked(sh) {
+		return
+	}
+	p.releaseOrHandoffWithHint(sh, true)
+}
+
+func (p *SessionPoolImpl) onActiveLocked(sh *SessionHandle) bool {
 	// Keep work here allocation-only / atomic-only. Anything blocking
 	// would deadlock the read loop and heartbeat scheduler that contend
 	// for p.mu. (SessionHooks: "hooks must not block.")
 	p.mu.Lock()
+	defer p.mu.Unlock()
 
 	// The delete is the single-fire gate shared with onClose's starting
 	// branch: both paths delete sh from startingSessions under p.mu, so
@@ -299,7 +307,6 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 		// createSession's own spawns entry for this session is still
 		// pending in WaitGoroutines — the counter stays > 0.
 		p.spawns.Add(1)
-		p.mu.Unlock()
 		go func() {
 			defer p.spawns.Done()
 			sh.session.ForceClose(&spb.CloseSessionRequest{
@@ -307,7 +314,7 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 				Description: "pool closed before session became active",
 			})
 		}()
-		return
+		return false
 	}
 
 	p.m.sessionsOpened.Add(1)
@@ -323,15 +330,9 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 	// PeerInfo is guaranteed populated: handleOpenSession parses it
 	// synchronously before firing onActive. Register directly in InFlight
 	// while still holding p.mu (preserving atomic starting→ready visibility
-	// for Stats() and Close()), then release p.mu before handing off to any
-	// parked waiter or releasing to the idle queue.
-	registered := p.sl.OnSessionStartedInFlight(sh)
-	p.mu.Unlock()
-
-	if !registered {
-		return
-	}
-	p.releaseOrHandoffWithHint(sh, true)
+	// for Stats() and Close()), then release p.mu via defer before handing
+	// off to any parked waiter or releasing to the idle queue.
+	return p.sl.OnSessionStartedInFlight(sh)
 }
 
 // onClosing fires on the FIRST transition out of Ready (handleGoAway,

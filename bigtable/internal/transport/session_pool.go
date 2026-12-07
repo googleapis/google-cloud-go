@@ -398,7 +398,7 @@ func (p *SessionPoolImpl) maybeProactiveScaleUp() {
 	}
 	now := time.Now().UnixNano()
 	last := p.lastProactiveTickNano.Load()
-	if now-last < int64(proactiveTickCooldown) {
+	if now > last && now-last < int64(proactiveTickCooldown) {
 		return
 	}
 	if p.lastProactiveTickNano.CompareAndSwap(last, now) {
@@ -477,9 +477,6 @@ func (p *SessionPoolImpl) releaseOrHandoff(sh *SessionHandle) {
 }
 
 func (p *SessionPoolImpl) releaseOrHandoffWithHint(sh *SessionHandle, alwaysCheckWaiters bool) {
-	if sh == nil || sh.session == nil {
-		return
-	}
 	if sh.session.State() != StateReady || !sh.inExpectedCount.Load() {
 		return
 	}
