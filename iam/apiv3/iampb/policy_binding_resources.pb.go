@@ -377,22 +377,20 @@ type PolicyBinding_Target_PrincipalSet struct {
 	// Examples:
 	//
 	// * For bindings parented by an organization:
-	//   - Organization:
+	//     * Organization:
 	//     `//cloudresourcemanager.googleapis.com/organizations/ORGANIZATION_ID`
-	//   - Workforce Identity:
+	//     * Workforce Identity:
 	//     `//iam.googleapis.com/locations/global/workforcePools/WORKFORCE_POOL_ID`
-	//   - Workspace Identity:
+	//     * Workspace Identity:
 	//     `//iam.googleapis.com/locations/global/workspace/WORKSPACE_ID`
-	//
 	// * For bindings parented by a folder:
-	//   - Folder:
-	//     `//cloudresourcemanager.googleapis.com/folders/FOLDER_ID`
-	//
+	//     * Folder:
+	//       `//cloudresourcemanager.googleapis.com/folders/FOLDER_ID`
 	// * For bindings parented by a project:
-	//   - Project:
-	//   - `//cloudresourcemanager.googleapis.com/projects/PROJECT_NUMBER`
-	//   - `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
-	//   - Workload Identity Pool:
+	//     * Project:
+	//         * `//cloudresourcemanager.googleapis.com/projects/PROJECT_NUMBER`
+	//         * `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
+	//     * Workload Identity Pool:
 	//     `//iam.googleapis.com/projects/PROJECT_NUMBER/locations/LOCATION/workloadIdentityPools/WORKLOAD_POOL_ID`
 	PrincipalSet string `protobuf:"bytes,1,opt,name=principal_set,json=principalSet,proto3,oneof"`
 }
@@ -407,8 +405,8 @@ type PolicyBinding_Target_Resource struct {
 	// `//cloudresourcemanager.googleapis.com/organizations/ORGANIZATION_ID`
 	// * Folder: `//cloudresourcemanager.googleapis.com/folders/FOLDER_ID`
 	// * Project:
-	//   - `//cloudresourcemanager.googleapis.com/projects/PROJECT_NUMBER`
-	//   - `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
+	//     * `//cloudresourcemanager.googleapis.com/projects/PROJECT_NUMBER`
+	//     * `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3,oneof"`
 }
 

@@ -5426,6 +5426,7 @@ type QueryMetricsRequest struct {
 	// metrics. Must specify a window of the conversation create time to compute
 	// the metrics. The returned metrics will be from the range [DATE(starting
 	// create time), DATE(ending create time)).
+	//
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The time granularity of each data point in the time series.
 	// Defaults to NONE if this field is unspecified.
@@ -8042,14 +8043,11 @@ type IngestConversationsRequest_GcsSource struct {
 	// Optional. The Cloud Storage path to the conversation metadata. Note that:
 	// [1] Metadata files are expected to be in JSON format.
 	// [2] Metadata and source files (transcripts or audio) must be in
-	//
-	//	separate buckets.
-	//
+	//     separate buckets.
 	// [3] A source file and its corresponding metadata file must share the same
 	// name to
-	//
-	//	be properly ingested, E.g. `gs://bucket/audio/conversation1.mp3` and
-	//	`gs://bucket/metadata/conversation1.json`.
+	//     be properly ingested, E.g. `gs://bucket/audio/conversation1.mp3` and
+	//     `gs://bucket/metadata/conversation1.json`.
 	MetadataBucketUri *string `protobuf:"bytes,3,opt,name=metadata_bucket_uri,json=metadataBucketUri,proto3,oneof" json:"metadata_bucket_uri,omitempty"`
 	// Optional. Custom keys to extract as conversation labels from metadata
 	// files in `metadata_bucket_uri`. Keys not included in this field will be
@@ -9431,8 +9429,7 @@ type BulkDownloadFeedbackLabelsRequest_GcsDestination struct {
 	// bucket if the output needs to be split across multiple files, otherwise
 	// it will be used as is. The file extension will be appended to the file
 	// name based on the format selected.
-	//
-	//	E.g. `gs://bucket_name/object_uri_prefix`
+	//  E.g. `gs://bucket_name/object_uri_prefix`
 	ObjectUri string `protobuf:"bytes,2,opt,name=object_uri,json=objectUri,proto3" json:"object_uri,omitempty"`
 	// Optional. Add whitespace to the JSON file. Makes easier to read, but
 	// increases file size. Only applicable for JSON format.

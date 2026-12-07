@@ -257,7 +257,7 @@ type LookupRequest struct {
 	ProjectId string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// The ID of the database against which to make the request.
 	//
-	// '(default)' is not allowed; please use empty string ” to refer the default
+	// '(default)' is not allowed; please use empty string '' to refer the default
 	// database.
 	DatabaseId string `protobuf:"bytes,9,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
 	// The options for this lookup request.
@@ -450,7 +450,7 @@ type RunQueryRequest struct {
 	ProjectId string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// The ID of the database against which to make the request.
 	//
-	// '(default)' is not allowed; please use empty string ” to refer the default
+	// '(default)' is not allowed; please use empty string '' to refer the default
 	// database.
 	DatabaseId string `protobuf:"bytes,9,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
 	// Entities are partitioned into subsets, identified by a partition ID.
@@ -700,7 +700,7 @@ type RunAggregationQueryRequest struct {
 	ProjectId string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// The ID of the database against which to make the request.
 	//
-	// '(default)' is not allowed; please use empty string ” to refer the default
+	// '(default)' is not allowed; please use empty string '' to refer the default
 	// database.
 	DatabaseId string `protobuf:"bytes,9,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
 	// Entities are partitioned into subsets, identified by a partition ID.
@@ -931,7 +931,7 @@ type BeginTransactionRequest struct {
 	ProjectId string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// The ID of the database against which to make the request.
 	//
-	// '(default)' is not allowed; please use empty string ” to refer the default
+	// '(default)' is not allowed; please use empty string '' to refer the default
 	// database.
 	DatabaseId string `protobuf:"bytes,9,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
 	// Options for a new transaction.
@@ -1054,7 +1054,7 @@ type RollbackRequest struct {
 	ProjectId string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// The ID of the database against which to make the request.
 	//
-	// '(default)' is not allowed; please use empty string ” to refer the default
+	// '(default)' is not allowed; please use empty string '' to refer the default
 	// database.
 	DatabaseId string `protobuf:"bytes,9,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
 	// Required. The transaction identifier, returned by a call to
@@ -1170,7 +1170,7 @@ type CommitRequest struct {
 	ProjectId string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// The ID of the database against which to make the request.
 	//
-	// '(default)' is not allowed; please use empty string ” to refer the default
+	// '(default)' is not allowed; please use empty string '' to refer the default
 	// database.
 	DatabaseId string `protobuf:"bytes,9,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
 	// The type of commit to perform. Defaults to `TRANSACTIONAL`.
@@ -1389,7 +1389,7 @@ type AllocateIdsRequest struct {
 	ProjectId string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// The ID of the database against which to make the request.
 	//
-	// '(default)' is not allowed; please use empty string ” to refer the default
+	// '(default)' is not allowed; please use empty string '' to refer the default
 	// database.
 	DatabaseId string `protobuf:"bytes,9,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
 	// Required. A list of keys with incomplete key paths for which to allocate
@@ -1515,7 +1515,7 @@ type ReserveIdsRequest struct {
 	ProjectId string `protobuf:"bytes,8,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// The ID of the database against which to make the request.
 	//
-	// '(default)' is not allowed; please use empty string ” to refer the default
+	// '(default)' is not allowed; please use empty string '' to refer the default
 	// database.
 	DatabaseId string `protobuf:"bytes,9,opt,name=database_id,json=databaseId,proto3" json:"database_id,omitempty"`
 	// Required. A list of keys with complete key paths whose numeric IDs should
@@ -1629,11 +1629,11 @@ type Mutation struct {
 	// The mutation operation.
 	//
 	// For `insert`, `update`, and `upsert`:
-	//   - The entity's key must not be reserved/read-only.
-	//   - No property in the entity may have a reserved name,
-	//     not even a property in an entity in a value.
-	//   - No value in the entity may have meaning 18,
-	//     not even a value in an entity in another value.
+	// - The entity's key must not be reserved/read-only.
+	// - No property in the entity may have a reserved name,
+	//   not even a property in an entity in a value.
+	// - No value in the entity may have meaning 18,
+	//   not even a value in an entity in another value.
 	//
 	// Types that are valid to be assigned to Operation:
 	//

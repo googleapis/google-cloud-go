@@ -805,11 +805,11 @@ type InstanceConfig struct {
 	// And they can be used as arguments to policy management rules (e.g. route,
 	// firewall, load balancing, etc.).
 	//
-	//   - Label keys must be between 1 and 63 characters long and must conform to
-	//     the following regular expression: `[a-z][a-z0-9_-]{0,62}`.
-	//   - Label values must be between 0 and 63 characters long and must conform
-	//     to the regular expression `[a-z0-9_-]{0,63}`.
-	//   - No more than 64 labels can be associated with a given resource.
+	//  * Label keys must be between 1 and 63 characters long and must conform to
+	//    the following regular expression: `[a-z][a-z0-9_-]{0,62}`.
+	//  * Label values must be between 0 and 63 characters long and must conform
+	//    to the regular expression `[a-z0-9_-]{0,63}`.
+	//  * No more than 64 labels can be associated with a given resource.
 	//
 	// See https://goo.gl/xmQnxf for more information on and examples of labels.
 	//
@@ -1208,6 +1208,7 @@ type Instance struct {
 	// This might be zero in API responses for instances that are not yet in the
 	// `READY` state.
 	//
+	//
 	// For more information, see
 	// [Compute capacity, nodes, and processing
 	// units](https://cloud.google.com/spanner/docs/compute-capacity).
@@ -1224,6 +1225,7 @@ type Instance struct {
 	//
 	// This might be zero in API responses for instances that are not yet in the
 	// `READY` state.
+	//
 	//
 	// For more information, see
 	// [Compute capacity, nodes and processing
@@ -1251,11 +1253,11 @@ type Instance struct {
 	// And they can be used as arguments to policy management rules (e.g. route,
 	// firewall, load balancing, etc.).
 	//
-	//   - Label keys must be between 1 and 63 characters long and must conform to
-	//     the following regular expression: `[a-z][a-z0-9_-]{0,62}`.
-	//   - Label values must be between 0 and 63 characters long and must conform
-	//     to the regular expression `[a-z0-9_-]{0,63}`.
-	//   - No more than 64 labels can be associated with a given resource.
+	//  * Label keys must be between 1 and 63 characters long and must conform to
+	//    the following regular expression: `[a-z][a-z0-9_-]{0,62}`.
+	//  * Label values must be between 0 and 63 characters long and must conform
+	//    to the regular expression `[a-z0-9_-]{0,63}`.
+	//  * No more than 64 labels can be associated with a given resource.
 	//
 	// See https://goo.gl/xmQnxf for more information on and examples of labels.
 	//
@@ -1863,19 +1865,19 @@ type ListInstanceConfigOperationsRequest struct {
 	//
 	// The following fields in the Operation are eligible for filtering:
 	//
-	//   - `name` - The name of the long-running operation
-	//   - `done` - False if the operation is in progress, else true.
-	//   - `metadata.@type` - the type of metadata. For example, the type string
-	//     for
-	//     [CreateInstanceConfigMetadata][google.spanner.admin.instance.v1.CreateInstanceConfigMetadata]
-	//     is
-	//     `type.googleapis.com/google.spanner.admin.instance.v1.CreateInstanceConfigMetadata`.
-	//   - `metadata.<field_name>` - any field in metadata.value.
-	//     `metadata.@type` must be specified first, if filtering on metadata
-	//     fields.
-	//   - `error` - Error associated with the long-running operation.
-	//   - `response.@type` - the type of response.
-	//   - `response.<field_name>` - any field in response.value.
+	//   * `name` - The name of the long-running operation
+	//   * `done` - False if the operation is in progress, else true.
+	//   * `metadata.@type` - the type of metadata. For example, the type string
+	//      for
+	//      [CreateInstanceConfigMetadata][google.spanner.admin.instance.v1.CreateInstanceConfigMetadata]
+	//      is
+	//      `type.googleapis.com/google.spanner.admin.instance.v1.CreateInstanceConfigMetadata`.
+	//   * `metadata.<field_name>` - any field in metadata.value.
+	//      `metadata.@type` must be specified first, if filtering on metadata
+	//      fields.
+	//   * `error` - Error associated with the long-running operation.
+	//   * `response.@type` - the type of response.
+	//   * `response.<field_name>` - any field in response.value.
 	//
 	// You can combine multiple expressions by enclosing each expression in
 	// parentheses. By default, expressions are combined with AND logic. However,
@@ -1883,18 +1885,18 @@ type ListInstanceConfigOperationsRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `done:true` - The operation is complete.
-	//   - `(metadata.@type=` \
+	//   * `done:true` - The operation is complete.
+	//   * `(metadata.@type=` \
 	//     `type.googleapis.com/google.spanner.admin.instance.v1.CreateInstanceConfigMetadata)
 	//     AND` \
 	//     `(metadata.instance_config.name:custom-config) AND` \
 	//     `(metadata.progress.start_time < \"2021-03-28T14:50:00Z\") AND` \
 	//     `(error:*)` - Return operations where:
-	//   - The operation's metadata type is
+	//     * The operation's metadata type is
 	//     [CreateInstanceConfigMetadata][google.spanner.admin.instance.v1.CreateInstanceConfigMetadata].
-	//   - The instance configuration name contains "custom-config".
-	//   - The operation started before 2021-03-28T14:50:00Z.
-	//   - The operation resulted in an error.
+	//     * The instance configuration name contains "custom-config".
+	//     * The operation started before 2021-03-28T14:50:00Z.
+	//     * The operation resulted in an error.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Number of operations to be returned in the response. If 0 or
 	// less, defaults to the server's maximum allowed page size.
@@ -2176,22 +2178,22 @@ type ListInstancesRequest struct {
 	// An expression for filtering the results of the request. Filter rules are
 	// case insensitive. The fields eligible for filtering are:
 	//
-	//   - `name`
-	//   - `display_name`
-	//   - `labels.key` where key is the name of a label
+	//   * `name`
+	//   * `display_name`
+	//   * `labels.key` where key is the name of a label
 	//
 	// Some examples of using filters are:
 	//
-	//   - `name:*` --> The instance has a name.
-	//   - `name:Howl` --> The instance's name contains the string "howl".
-	//   - `name:HOWL` --> Equivalent to above.
-	//   - `NAME:howl` --> Equivalent to above.
-	//   - `labels.env:*` --> The instance has the label "env".
-	//   - `labels.env:dev` --> The instance has the label "env" and the value of
-	//     the label contains the string "dev".
-	//   - `name:howl labels.env:dev` --> The instance's name contains "howl" and
-	//     it has the label "env" with its value
-	//     containing "dev".
+	//   * `name:*` --> The instance has a name.
+	//   * `name:Howl` --> The instance's name contains the string "howl".
+	//   * `name:HOWL` --> Equivalent to above.
+	//   * `NAME:howl` --> Equivalent to above.
+	//   * `labels.env:*` --> The instance has the label "env".
+	//   * `labels.env:dev` --> The instance has the label "env" and the value of
+	//                        the label contains the string "dev".
+	//   * `name:howl labels.env:dev` --> The instance's name contains "howl" and
+	//                                  it has the label "env" with its value
+	//                                  containing "dev".
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Deadline used while retrieving metadata for instances.
 	// Instances whose metadata cannot be retrieved within this deadline will be
@@ -3630,19 +3632,19 @@ type ListInstancePartitionOperationsRequest struct {
 	//
 	// The following fields in the Operation are eligible for filtering:
 	//
-	//   - `name` - The name of the long-running operation
-	//   - `done` - False if the operation is in progress, else true.
-	//   - `metadata.@type` - the type of metadata. For example, the type string
-	//     for
-	//     [CreateInstancePartitionMetadata][google.spanner.admin.instance.v1.CreateInstancePartitionMetadata]
-	//     is
-	//     `type.googleapis.com/google.spanner.admin.instance.v1.CreateInstancePartitionMetadata`.
-	//   - `metadata.<field_name>` - any field in metadata.value.
-	//     `metadata.@type` must be specified first, if filtering on metadata
-	//     fields.
-	//   - `error` - Error associated with the long-running operation.
-	//   - `response.@type` - the type of response.
-	//   - `response.<field_name>` - any field in response.value.
+	//   * `name` - The name of the long-running operation
+	//   * `done` - False if the operation is in progress, else true.
+	//   * `metadata.@type` - the type of metadata. For example, the type string
+	//      for
+	//      [CreateInstancePartitionMetadata][google.spanner.admin.instance.v1.CreateInstancePartitionMetadata]
+	//      is
+	//      `type.googleapis.com/google.spanner.admin.instance.v1.CreateInstancePartitionMetadata`.
+	//   * `metadata.<field_name>` - any field in metadata.value.
+	//      `metadata.@type` must be specified first, if filtering on metadata
+	//      fields.
+	//   * `error` - Error associated with the long-running operation.
+	//   * `response.@type` - the type of response.
+	//   * `response.<field_name>` - any field in response.value.
 	//
 	// You can combine multiple expressions by enclosing each expression in
 	// parentheses. By default, expressions are combined with AND logic. However,
@@ -3650,18 +3652,18 @@ type ListInstancePartitionOperationsRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `done:true` - The operation is complete.
-	//   - `(metadata.@type=` \
+	//   * `done:true` - The operation is complete.
+	//   * `(metadata.@type=` \
 	//     `type.googleapis.com/google.spanner.admin.instance.v1.CreateInstancePartitionMetadata)
 	//     AND` \
 	//     `(metadata.instance_partition.name:custom-instance-partition) AND` \
 	//     `(metadata.start_time < \"2021-03-28T14:50:00Z\") AND` \
 	//     `(error:*)` - Return operations where:
-	//   - The operation's metadata type is
+	//     * The operation's metadata type is
 	//     [CreateInstancePartitionMetadata][google.spanner.admin.instance.v1.CreateInstancePartitionMetadata].
-	//   - The instance partition name contains "custom-instance-partition".
-	//   - The operation started before 2021-03-28T14:50:00Z.
-	//   - The operation resulted in an error.
+	//     * The instance partition name contains "custom-instance-partition".
+	//     * The operation started before 2021-03-28T14:50:00Z.
+	//     * The operation resulted in an error.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Number of operations to be returned in the response. If 0 or
 	// less, defaults to the server's maximum allowed page size.

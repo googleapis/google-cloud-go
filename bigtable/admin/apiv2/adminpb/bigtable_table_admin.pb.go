@@ -333,15 +333,15 @@ type CreateTableRequest struct {
 	//
 	// Example:
 	//
-	//   - Row keys := `["a", "apple", "custom", "customer_1", "customer_2",`
-	//     `"other", "zz"]`
-	//   - initial_split_keys := `["apple", "customer_1", "customer_2", "other"]`
-	//   - Key assignment:
-	//   - Tablet 1 `[, apple)                => {"a"}.`
-	//   - Tablet 2 `[apple, customer_1)      => {"apple", "custom"}.`
-	//   - Tablet 3 `[customer_1, customer_2) => {"customer_1"}.`
-	//   - Tablet 4 `[customer_2, other)      => {"customer_2"}.`
-	//   - Tablet 5 `[other, )                => {"other", "zz"}.`
+	// * Row keys := `["a", "apple", "custom", "customer_1", "customer_2",`
+	//                `"other", "zz"]`
+	// * initial_split_keys := `["apple", "customer_1", "customer_2", "other"]`
+	// * Key assignment:
+	//     - Tablet 1 `[, apple)                => {"a"}.`
+	//     - Tablet 2 `[apple, customer_1)      => {"apple", "custom"}.`
+	//     - Tablet 3 `[customer_1, customer_2) => {"customer_1"}.`
+	//     - Tablet 4 `[customer_2, other)      => {"customer_2"}.`
+	//     - Tablet 5 `[other, )                => {"other", "zz"}.`
 	InitialSplits []*CreateTableRequest_Split `protobuf:"bytes,4,rep,name=initial_splits,json=initialSplits,proto3" json:"initial_splits,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2127,7 +2127,7 @@ type UpdateBackupRequest struct {
 	// as specified by `update_mask` are required. Other fields are ignored.
 	// Update is only supported for the following fields:
 	//
-	//   - `backup.expire_time`.
+	//  * `backup.expire_time`.
 	Backup *Backup `protobuf:"bytes,1,opt,name=backup,proto3" json:"backup,omitempty"`
 	// Required. A mask specifying which fields (e.g. `expire_time`) in the
 	// Backup resource should be updated. This mask is relative to the Backup
@@ -2313,16 +2313,16 @@ type ListBackupsRequest struct {
 	//
 	// Some examples of using filters are:
 	//
-	//   - `name:"exact"` --> The backup's name is the string "exact".
-	//   - `name:howl` --> The backup's name contains the string "howl".
-	//   - `source_table:prod`
-	//     --> The source_table's name contains the string "prod".
-	//   - `state:CREATING` --> The backup is pending creation.
-	//   - `state:READY` --> The backup is fully created and ready for use.
-	//   - `(name:howl) AND (start_time < \"2018-03-28T14:50:00Z\")`
-	//     --> The backup name contains the string "howl" and start_time
-	//     of the backup is before 2018-03-28T14:50:00Z.
-	//   - `size_bytes > 10000000000` --> The backup's size is greater than 10GB
+	// * `name:"exact"` --> The backup's name is the string "exact".
+	// * `name:howl` --> The backup's name contains the string "howl".
+	// * `source_table:prod`
+	//        --> The source_table's name contains the string "prod".
+	// * `state:CREATING` --> The backup is pending creation.
+	// * `state:READY` --> The backup is fully created and ready for use.
+	// * `(name:howl) AND (start_time < \"2018-03-28T14:50:00Z\")`
+	//        --> The backup name contains the string "howl" and start_time
+	//            of the backup is before 2018-03-28T14:50:00Z.
+	// * `size_bytes > 10000000000` --> The backup's size is greater than 10GB
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// An expression for specifying the sort order of the results of the request.
 	// The string value should specify one or more fields in

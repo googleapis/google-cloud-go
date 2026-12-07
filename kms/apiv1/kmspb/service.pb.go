@@ -1097,13 +1097,13 @@ type GetImportJobRequest struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Specifies the [WrappingPublicKey][] format.
 	// If not specified:
-	//   - For RSA-based import methods, the wrapping key will be returned in PEM
-	//     format
-	//   - For pure ML-KEM-based import methods, the wrapping key will be returned
-	//     in the raw bytes format specified in FIPS-203
-	//   - For X-Wing-based import methods, the wrapping key will be returned in
-	//     the raw bytes format specified in
-	//     https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem.
+	//   * For RSA-based import methods, the wrapping key will be returned in PEM
+	//   format
+	//   * For pure ML-KEM-based import methods, the wrapping key will be returned
+	//   in the raw bytes format specified in FIPS-203
+	//   * For X-Wing-based import methods, the wrapping key will be returned in
+	//   the raw bytes format specified in
+	//   https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem.
 	PublicKeyFormat PublicKey_PublicKeyFormat `protobuf:"varint,2,opt,name=public_key_format,json=publicKeyFormat,proto3,enum=google.cloud.kms.v1.PublicKey_PublicKeyFormat" json:"public_key_format,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -1587,16 +1587,14 @@ type ImportCryptoKeyVersionRequest struct {
 	//
 	// this field must contain the concatenation of:
 	// <ol>
-	//
-	//	<li>An ephemeral AES-256 wrapping key wrapped with the
-	//	    [public_key][google.cloud.kms.v1.ImportJob.public_key] using
-	//	    RSAES-OAEP with SHA-1/SHA-256, MGF1 with SHA-1/SHA-256, and an empty
-	//	    label.
-	//	</li>
-	//	<li>The formatted key to be imported, wrapped with the ephemeral AES-256
-	//	    key using AES-KWP (RFC 5649).
-	//	</li>
-	//
+	//   <li>An ephemeral AES-256 wrapping key wrapped with the
+	//       [public_key][google.cloud.kms.v1.ImportJob.public_key] using
+	//       RSAES-OAEP with SHA-1/SHA-256, MGF1 with SHA-1/SHA-256, and an empty
+	//       label.
+	//   </li>
+	//   <li>The formatted key to be imported, wrapped with the ephemeral AES-256
+	//       key using AES-KWP (RFC 5649).
+	//   </li>
 	// </ol>
 	//
 	// This format is the same as the format produced by PKCS#11 mechanism

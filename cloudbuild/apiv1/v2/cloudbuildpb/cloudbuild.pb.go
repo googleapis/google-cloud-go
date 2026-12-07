@@ -3144,6 +3144,7 @@ type Build struct {
 	// IAM service account whose credentials will be used at build runtime.
 	// Must be of the format `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}`.
 	// ACCOUNT can be email address or uniqueId of the service account.
+	//
 	ServiceAccount string `protobuf:"bytes,42,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Secrets and secret environment variables.
 	AvailableSecrets *Secrets `protobuf:"bytes,47,opt,name=available_secrets,json=availableSecrets,proto3" json:"available_secrets,omitempty"`

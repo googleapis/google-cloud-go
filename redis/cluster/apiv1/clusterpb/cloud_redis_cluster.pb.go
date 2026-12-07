@@ -1343,9 +1343,7 @@ func (EncryptionInfo_KmsKeyState) EnumDescriptor() ([]byte, []int) {
 type CreateClusterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the cluster location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The logical name of the Redis cluster in the customer project
@@ -1427,9 +1425,7 @@ func (x *CreateClusterRequest) GetRequestId() string {
 type CreateAclPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the cluster location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a Google Cloud region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The logical name of the ACL policy in the customer project
@@ -1512,9 +1508,7 @@ func (x *CreateAclPolicyRequest) GetRequestId() string {
 type ListClustersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the cluster location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return.
@@ -1662,9 +1656,7 @@ func (x *ListClustersResponse) GetUnreachable() []string {
 type ListAclPoliciesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the ACL policy location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a Google Cloud region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of items to return.
@@ -1943,8 +1935,8 @@ type UpdateClusterRequest struct {
 	// this field. The elements of the repeated paths field may only include these
 	// fields from [Cluster][google.cloud.redis.cluster.v1.Cluster]:
 	//
-	//   - `size_gb`
-	//   - `replica_count`
+	//  *   `size_gb`
+	//  *   `replica_count`
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Required. Update description.
 	// Only fields specified in update_mask are updated.
@@ -2015,7 +2007,7 @@ type UpdateAclPolicyRequest struct {
 	// in this field. The elements of the repeated paths field may only include
 	// these fields from `AclPolicy`:
 	//
-	//   - `rules`
+	//  *   `rules`
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Optional. Idempotent request UUID.
 	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
@@ -2078,9 +2070,7 @@ func (x *UpdateAclPolicyRequest) GetRequestId() string {
 type GetClusterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis cluster resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2128,9 +2118,7 @@ func (x *GetClusterRequest) GetName() string {
 type GetAclPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis ACL policy resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/aclPolicies/{acl_policy_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/aclPolicies/{acl_policy_id}`
 	// where `location_id` refers to a Google Cloud region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2178,9 +2166,7 @@ func (x *GetAclPolicyRequest) GetName() string {
 type GetAclPolicyRevisionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis ACL policy revision resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/aclPolicies/{acl_policy_id}/revisions/{revision_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/aclPolicies/{acl_policy_id}/revisions/{revision_id}`
 	// where `location_id` refers to a Google Cloud region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2228,9 +2214,7 @@ func (x *GetAclPolicyRevisionRequest) GetName() string {
 type DeleteClusterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis cluster resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Idempotent request UUID.
@@ -2287,9 +2271,7 @@ func (x *DeleteClusterRequest) GetRequestId() string {
 type DeleteAclPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis ACL policy resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/aclPolicies/{acl_policy_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/aclPolicies/{acl_policy_id}`
 	// where `location_id` refers to a Google Cloud region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Idempotent request UUID.
@@ -2357,9 +2339,7 @@ func (x *DeleteAclPolicyRequest) GetEtag() string {
 type GetClusterCertificateAuthorityRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis cluster certificate authority resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/clusters/{cluster_id}/certificateAuthority`
-	//
+	//     `projects/{project_id}/locations/{location_id}/clusters/{cluster_id}/certificateAuthority`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2408,9 +2388,7 @@ type ListBackupCollectionsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the backupCollection location using the
 	// form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of items to return.
@@ -2557,9 +2535,7 @@ func (x *ListBackupCollectionsResponse) GetUnreachable() []string {
 type GetBackupCollectionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis backupCollection resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/backupCollections/{backup_collection_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/backupCollections/{backup_collection_id}`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2927,9 +2903,7 @@ func (*ExportBackupRequest_GcsBucket) isExportBackupRequest_Destination() {}
 type BackupClusterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis cluster resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
-	//
+	//  `projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. TTL for the backup to expire. Value range is 1 day to 100 years.
@@ -3655,8 +3629,7 @@ type Cluster struct {
 	ImportSources isCluster_ImportSources `protobuf_oneof:"import_sources"`
 	// Required. Identifier. Unique name of the resource in this scope including
 	// project and location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
+	//     `projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The timestamp associated with the cluster creation request.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -5772,8 +5745,7 @@ type SharedRegionalCertificateAuthority struct {
 	ServerCa isSharedRegionalCertificateAuthority_ServerCa `protobuf_oneof:"server_ca"`
 	// Identifier. Unique name of the resource in this scope including project and
 	// location using the form:
-	//
-	//	`projects/{project}/locations/{location}/sharedRegionalCertificateAuthority`
+	//     `projects/{project}/locations/{location}/sharedRegionalCertificateAuthority`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5849,9 +5821,7 @@ func (*SharedRegionalCertificateAuthority_ManagedServerCa) isSharedRegionalCerti
 type GetSharedRegionalCertificateAuthorityRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Regional certificate authority resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/sharedRegionalCertificateAuthority`
-	//
+	//     `projects/{project_id}/locations/{location_id}/sharedRegionalCertificateAuthority`
 	// where `location_id` refers to a Google Cloud region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -6143,8 +6113,7 @@ type CertificateAuthority struct {
 	ServerCa isCertificateAuthority_ServerCa `protobuf_oneof:"server_ca"`
 	// Identifier. Unique name of the resource in this scope including project,
 	// location and cluster using the form:
-	//
-	//	`projects/{project}/locations/{location}/clusters/{cluster}/certificateAuthority`
+	//     `projects/{project}/locations/{location}/clusters/{cluster}/certificateAuthority`
 	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -6359,9 +6328,7 @@ func (x *ZoneDistributionConfig) GetActiveZones() []string {
 type RescheduleClusterMaintenanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis Cluster instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/clusters/{cluster_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. If reschedule type is SPECIFIC_TIME, must set up schedule_time as

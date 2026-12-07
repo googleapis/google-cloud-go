@@ -143,6 +143,7 @@ type CurrencyValue struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The number of minor units of the currency.
 	//
+	//
 	// This smallest valid denomination is referred to as "minor units" and is
 	// specified in [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html).
 	// As an example, for USD, the value will be the number of cents and for GBP

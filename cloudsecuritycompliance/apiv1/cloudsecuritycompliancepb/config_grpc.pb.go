@@ -82,10 +82,10 @@ type ConfigClient interface {
 	// Deletes a custom framework, including all its major and
 	// minor revisions. Consider the following:
 	//
-	//   - You can't delete built-in frameworks. You can only delete frameworks
-	//     with type `CUSTOM`.
-	//   - You can't delete frameworks that are deployed to a resource.
-	//   - You can't restore a deleted framework. This action is permanent.
+	// - You can't delete built-in frameworks. You can only delete frameworks
+	//   with type `CUSTOM`.
+	// - You can't delete frameworks that are deployed to a resource.
+	// - You can't restore a deleted framework. This action is permanent.
 	DeleteFramework(ctx context.Context, in *DeleteFrameworkRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Lists the cloud controls (both built-in and custom) that are available
 	// in a given parent resource. The latest major version of each cloud control
@@ -121,11 +121,11 @@ type ConfigClient interface {
 	// Deletes a custom cloud control, including all its
 	// major and minor revisions. Consider the following:
 	//
-	//   - You can't delete built-in cloud controls. You can only delete cloud
-	//     controls with type `CUSTOM`.
-	//   - You can't delete cloud controls if any of the versions are referenced
-	//     by a framework.
-	//   - You can't restore a deleted cloud control. This action is permanent.
+	// - You can't delete built-in cloud controls. You can only delete cloud
+	//   controls with type `CUSTOM`.
+	// - You can't delete cloud controls if any of the versions are referenced
+	//   by a framework.
+	// - You can't restore a deleted cloud control. This action is permanent.
 	DeleteCloudControl(ctx context.Context, in *DeleteCloudControlRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
@@ -262,10 +262,10 @@ type ConfigServer interface {
 	// Deletes a custom framework, including all its major and
 	// minor revisions. Consider the following:
 	//
-	//   - You can't delete built-in frameworks. You can only delete frameworks
-	//     with type `CUSTOM`.
-	//   - You can't delete frameworks that are deployed to a resource.
-	//   - You can't restore a deleted framework. This action is permanent.
+	// - You can't delete built-in frameworks. You can only delete frameworks
+	//   with type `CUSTOM`.
+	// - You can't delete frameworks that are deployed to a resource.
+	// - You can't restore a deleted framework. This action is permanent.
 	DeleteFramework(context.Context, *DeleteFrameworkRequest) (*emptypb.Empty, error)
 	// Lists the cloud controls (both built-in and custom) that are available
 	// in a given parent resource. The latest major version of each cloud control
@@ -301,11 +301,11 @@ type ConfigServer interface {
 	// Deletes a custom cloud control, including all its
 	// major and minor revisions. Consider the following:
 	//
-	//   - You can't delete built-in cloud controls. You can only delete cloud
-	//     controls with type `CUSTOM`.
-	//   - You can't delete cloud controls if any of the versions are referenced
-	//     by a framework.
-	//   - You can't restore a deleted cloud control. This action is permanent.
+	// - You can't delete built-in cloud controls. You can only delete cloud
+	//   controls with type `CUSTOM`.
+	// - You can't delete cloud controls if any of the versions are referenced
+	//   by a framework.
+	// - You can't restore a deleted cloud control. This action is permanent.
 	DeleteCloudControl(context.Context, *DeleteCloudControlRequest) (*emptypb.Empty, error)
 }
 

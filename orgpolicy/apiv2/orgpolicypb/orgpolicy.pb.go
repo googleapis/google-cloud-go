@@ -1214,11 +1214,10 @@ type PolicySpec_PolicyRule struct {
 	// Passes parameter values when policy enforcement is enabled. Ensure that
 	// parameter value types match those defined in the constraint definition.
 	// For example:
-	//
-	//	{
-	//	  "allowedLocations" : ["us-east1", "us-west1"],
-	//	  "allowAll" : true
-	//	}
+	// {
+	//   "allowedLocations" : ["us-east1", "us-west1"],
+	//   "allowAll" : true
+	// }
 	Parameters    *structpb.Struct `protobuf:"bytes,6,opt,name=parameters,proto3" json:"parameters,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

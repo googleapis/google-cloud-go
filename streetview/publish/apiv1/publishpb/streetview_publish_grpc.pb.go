@@ -252,14 +252,14 @@ type StreetViewPublishServiceClient interface {
 	//
 	// This method returns the following three types of responses:
 	//
-	//   - `Operation.done` = false, if the processing of
-	//     [PhotoSequence][google.streetview.publish.v1.PhotoSequence] is not
-	//     finished yet.
-	//   - `Operation.done` = true and `Operation.error` is populated, if there was
-	//     an error in processing.
-	//   - `Operation.done` = true and `Operation.response` is poulated, which
-	//     contains a [PhotoSequence][google.streetview.publish.v1.PhotoSequence]
-	//     message.
+	// * `Operation.done` = false, if the processing of
+	//   [PhotoSequence][google.streetview.publish.v1.PhotoSequence] is not
+	//   finished yet.
+	// * `Operation.done` = true and `Operation.error` is populated, if there was
+	//   an error in processing.
+	// * `Operation.done` = true and `Operation.response` is poulated, which
+	//   contains a [PhotoSequence][google.streetview.publish.v1.PhotoSequence]
+	//   message.
 	//
 	// This method returns the following error codes:
 	//
@@ -620,14 +620,14 @@ type StreetViewPublishServiceServer interface {
 	//
 	// This method returns the following three types of responses:
 	//
-	//   - `Operation.done` = false, if the processing of
-	//     [PhotoSequence][google.streetview.publish.v1.PhotoSequence] is not
-	//     finished yet.
-	//   - `Operation.done` = true and `Operation.error` is populated, if there was
-	//     an error in processing.
-	//   - `Operation.done` = true and `Operation.response` is poulated, which
-	//     contains a [PhotoSequence][google.streetview.publish.v1.PhotoSequence]
-	//     message.
+	// * `Operation.done` = false, if the processing of
+	//   [PhotoSequence][google.streetview.publish.v1.PhotoSequence] is not
+	//   finished yet.
+	// * `Operation.done` = true and `Operation.error` is populated, if there was
+	//   an error in processing.
+	// * `Operation.done` = true and `Operation.response` is poulated, which
+	//   contains a [PhotoSequence][google.streetview.publish.v1.PhotoSequence]
+	//   message.
 	//
 	// This method returns the following error codes:
 	//

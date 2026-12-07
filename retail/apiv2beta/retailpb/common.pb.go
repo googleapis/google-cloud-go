@@ -1557,18 +1557,18 @@ type LocalInventory struct {
 	// This field needs to pass all below criteria, otherwise an INVALID_ARGUMENT
 	// error is returned:
 	//
-	//   - At most 30 attributes are allowed.
-	//   - The key must be a UTF-8 encoded string with a length limit of 32
-	//     characters.
-	//   - The key must match the pattern: `[a-zA-Z0-9][a-zA-Z0-9_]*`. For example,
-	//     key0LikeThis or KEY_1_LIKE_THIS.
-	//   - The attribute values must be of the same type (text or number).
-	//   - Only 1 value is allowed for each attribute.
-	//   - For text values, the length limit is 256 UTF-8 characters.
-	//   - The attribute does not support search. The `searchable` field should be
-	//     unset or set to false.
-	//   - The max summed total bytes of custom attribute keys and values per
-	//     product is 5MiB.
+	// * At most 30 attributes are allowed.
+	// * The key must be a UTF-8 encoded string with a length limit of 32
+	//   characters.
+	// * The key must match the pattern: `[a-zA-Z0-9][a-zA-Z0-9_]*`. For example,
+	//   key0LikeThis or KEY_1_LIKE_THIS.
+	// * The attribute values must be of the same type (text or number).
+	// * Only 1 value is allowed for each attribute.
+	// * For text values, the length limit is 256 UTF-8 characters.
+	// * The attribute does not support search. The `searchable` field should be
+	//   unset or set to false.
+	// * The max summed total bytes of custom attribute keys and values per
+	//   product is 5MiB.
 	Attributes map[string]*CustomAttribute `protobuf:"bytes,3,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Supported fulfillment types. Valid fulfillment type values
 	// include commonly used types (such as pickup in store and same day
@@ -1951,11 +1951,10 @@ type Rule_BoostAction struct {
 	//
 	// * To boost products with product ID "product_1" or "product_2", and
 	// color
-	//
-	//	"Red" or "Blue":<br>
-	//	*(id: ANY("product_1", "product_2"))<br>*
-	//	*AND<br>*
-	//	*(colorFamilies: ANY("Red", "Blue"))<br>*
+	//   "Red" or "Blue":<br>
+	//   *(id: ANY("product_1", "product_2"))<br>*
+	//   *AND<br>*
+	//   *(colorFamilies: ANY("Red", "Blue"))<br>*
 	ProductsFilter string `protobuf:"bytes,2,opt,name=products_filter,json=productsFilter,proto3" json:"products_filter,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -2030,16 +2029,13 @@ type Rule_FilterAction struct {
 	// * Filter syntax is identical to
 	// [SearchRequest.filter][google.cloud.retail.v2beta.SearchRequest.filter].
 	// For more
-	//
-	//	information, see [Filter](/retail/docs/filter-and-order#filter).
-	//
+	//   information, see [Filter](/retail/docs/filter-and-order#filter).
 	// * To filter products with product ID "product_1" or "product_2", and
 	// color
-	//
-	//	"Red" or "Blue":<br>
-	//	*(id: ANY("product_1", "product_2"))<br>*
-	//	*AND<br>*
-	//	*(colorFamilies: ANY("Red", "Blue"))<br>*
+	//   "Red" or "Blue":<br>
+	//   *(id: ANY("product_1", "product_2"))<br>*
+	//   *AND<br>*
+	//   *(colorFamilies: ANY("Red", "Blue"))<br>*
 	Filter        string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

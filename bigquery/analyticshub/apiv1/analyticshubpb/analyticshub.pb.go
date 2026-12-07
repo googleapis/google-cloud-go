@@ -3642,8 +3642,8 @@ type ListSubscriptionsRequest struct {
 	// An expression for filtering the results of the request. Eligible
 	// fields for filtering are:
 	//
-	//   - `listing`
-	//   - `data_exchange`
+	//  + `listing`
+	//  + `data_exchange`
 	//
 	// Alternatively, a literal wrapped in double quotes may be provided.
 	// This will be checked for an exact match against both fields above.
@@ -3651,9 +3651,9 @@ type ListSubscriptionsRequest struct {
 	// In all cases, the full Data Exchange or Listing resource name must
 	// be provided. Some example of using filters:
 	//
-	//   - data_exchange="projects/myproject/locations/us/dataExchanges/123"
-	//   - listing="projects/123/locations/us/dataExchanges/456/listings/789"
-	//   - "projects/myproject/locations/us/dataExchanges/123"
+	//  + data_exchange="projects/myproject/locations/us/dataExchanges/123"
+	//  + listing="projects/123/locations/us/dataExchanges/456/listings/789"
+	//  + "projects/myproject/locations/us/dataExchanges/123"
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of results to return in a single response page.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`

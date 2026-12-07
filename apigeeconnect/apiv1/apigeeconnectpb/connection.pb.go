@@ -41,8 +41,7 @@ const (
 type ListConnectionsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Parent name of the form:
-	//
-	//	`projects/{project_number or project_id}/endpoints/{endpoint}`.
+	//     `projects/{project_number or project_id}/endpoints/{endpoint}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of connections to return. The service may return fewer
 	// than this value. If unspecified, at most 100 connections will be returned.

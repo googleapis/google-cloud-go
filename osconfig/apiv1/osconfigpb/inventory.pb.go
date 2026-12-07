@@ -901,9 +901,8 @@ type Inventory_SoftwarePackage_ZypperPackage struct {
 
 type Inventory_SoftwarePackage_GoogetPackage struct {
 	// Details of a Googet package.
-	//
-	//	For details about the googet package manager, see
-	//	https://github.com/google/googet.
+	//  For details about the googet package manager, see
+	//  https://github.com/google/googet.
 	GoogetPackage *Inventory_VersionedPackage `protobuf:"bytes,4,opt,name=googet_package,json=googetPackage,proto3,oneof"`
 }
 

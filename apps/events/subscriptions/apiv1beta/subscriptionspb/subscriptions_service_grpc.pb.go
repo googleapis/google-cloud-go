@@ -50,6 +50,7 @@ type SubscriptionsServiceClient interface {
 	// Creates a Google Workspace subscription. To learn how to use this
 	// method, see [Create a Google Workspace
 	// subscription](https://developers.google.com/workspace/events/guides/create-subscription).
+	//
 	CreateSubscription(ctx context.Context, in *CreateSubscriptionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a Google Workspace subscription.
 	// To learn how to use this method, see [Delete a Google Workspace
@@ -69,14 +70,12 @@ type SubscriptionsServiceClient interface {
 	UpdateSubscription(ctx context.Context, in *UpdateSubscriptionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Reactivates a suspended Google Workspace subscription.
 	//
-	//	This method resets your subscription's `State` field to `ACTIVE`. Before
-	//	you use this method, you must fix the error that suspended the
-	//	subscription. This method will ignore or reject any subscription that
-	//	isn't currently in a suspended state. To learn how to use this method, see
-	//
+	//  This method resets your subscription's `State` field to `ACTIVE`. Before
+	//  you use this method, you must fix the error that suspended the
+	//  subscription. This method will ignore or reject any subscription that
+	//  isn't currently in a suspended state. To learn how to use this method, see
 	// [Reactivate a Google Workspace
-	//
-	//	subscription](https://developers.google.com/workspace/events/guides/reactivate-subscription).
+	//  subscription](https://developers.google.com/workspace/events/guides/reactivate-subscription).
 	ReactivateSubscription(ctx context.Context, in *ReactivateSubscriptionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 }
 
@@ -149,6 +148,7 @@ type SubscriptionsServiceServer interface {
 	// Creates a Google Workspace subscription. To learn how to use this
 	// method, see [Create a Google Workspace
 	// subscription](https://developers.google.com/workspace/events/guides/create-subscription).
+	//
 	CreateSubscription(context.Context, *CreateSubscriptionRequest) (*longrunningpb.Operation, error)
 	// Deletes a Google Workspace subscription.
 	// To learn how to use this method, see [Delete a Google Workspace
@@ -168,14 +168,12 @@ type SubscriptionsServiceServer interface {
 	UpdateSubscription(context.Context, *UpdateSubscriptionRequest) (*longrunningpb.Operation, error)
 	// Reactivates a suspended Google Workspace subscription.
 	//
-	//	This method resets your subscription's `State` field to `ACTIVE`. Before
-	//	you use this method, you must fix the error that suspended the
-	//	subscription. This method will ignore or reject any subscription that
-	//	isn't currently in a suspended state. To learn how to use this method, see
-	//
+	//  This method resets your subscription's `State` field to `ACTIVE`. Before
+	//  you use this method, you must fix the error that suspended the
+	//  subscription. This method will ignore or reject any subscription that
+	//  isn't currently in a suspended state. To learn how to use this method, see
 	// [Reactivate a Google Workspace
-	//
-	//	subscription](https://developers.google.com/workspace/events/guides/reactivate-subscription).
+	//  subscription](https://developers.google.com/workspace/events/guides/reactivate-subscription).
 	ReactivateSubscription(context.Context, *ReactivateSubscriptionRequest) (*longrunningpb.Operation, error)
 }
 

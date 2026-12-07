@@ -723,12 +723,11 @@ type ImportEntityTypesRequest struct {
 	// Optional. The target entity type to import into.
 	// Format:
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/entity_types/<EntityTypeID>`.
-	//
-	//	If set, there should be only one entity type included in
-	//	[entity_types][google.cloud.dialogflow.cx.v3beta1.ImportEntityTypesRequest.entity_types],
-	//	of which the type should match the type of the target entity type. All
-	//	[entities][google.cloud.dialogflow.cx.v3beta1.EntityType.entities] in the
-	//	imported entity type will be added to the target entity type.
+	//  If set, there should be only one entity type included in
+	//  [entity_types][google.cloud.dialogflow.cx.v3beta1.ImportEntityTypesRequest.entity_types],
+	//  of which the type should match the type of the target entity type. All
+	//  [entities][google.cloud.dialogflow.cx.v3beta1.EntityType.entities] in the
+	//  imported entity type will be added to the target entity type.
 	TargetEntityType string `protobuf:"bytes,5,opt,name=target_entity_type,json=targetEntityType,proto3" json:"target_entity_type,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -1311,15 +1310,15 @@ type DeleteEntityTypeRequest struct {
 	// This field has no effect for entity type not being used.
 	// For entity types that are used by intents or pages:
 	//
-	//   - If `force` is set to false, an error will be returned with message
-	//     indicating the referencing resources.
-	//   - If `force` is set to true, Dialogflow will remove the entity type, as
-	//     well as any references to the entity type (i.e. Page
-	//     [parameter][google.cloud.dialogflow.cx.v3beta1.Form.Parameter] of the
-	//     entity type will be changed to
-	//     '@sys.any' and intent
-	//     [parameter][google.cloud.dialogflow.cx.v3beta1.Intent.Parameter] of the
-	//     entity type will be removed).
+	// *  If `force` is set to false, an error will be returned with message
+	//    indicating the referencing resources.
+	// *  If `force` is set to true, Dialogflow will remove the entity type, as
+	//    well as any references to the entity type (i.e. Page
+	//    [parameter][google.cloud.dialogflow.cx.v3beta1.Form.Parameter] of the
+	//    entity type will be changed to
+	//    '@sys.any' and intent
+	//    [parameter][google.cloud.dialogflow.cx.v3beta1.Intent.Parameter] of the
+	//    entity type will be removed).
 	Force         bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1382,7 +1381,7 @@ type EntityType_Entity struct {
 	//
 	// For `KIND_LIST` entity types:
 	//
-	//   - A string that can contain references to other entity types (with or
+	// *   A string that can contain references to other entity types (with or
 	//     without aliases).
 	Value string `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
 	// Required. A collection of value synonyms. For example, if the entity type

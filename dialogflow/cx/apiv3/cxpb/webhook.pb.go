@@ -781,13 +781,13 @@ type DeleteWebhookRequest struct {
 	// This field has no effect for webhook not being used.
 	// For webhooks that are used by pages/flows/transition route groups:
 	//
-	//   - If `force` is set to false, an error will be returned with message
-	//     indicating the referenced resources.
-	//   - If `force` is set to true, Dialogflow will remove the webhook, as well
-	//     as any references to the webhook (i.e.
-	//     [Webhook][google.cloud.dialogflow.cx.v3.Fulfillment.webhook] and
-	//     [tag][google.cloud.dialogflow.cx.v3.Fulfillment.tag]in fulfillments that
-	//     point to this webhook will be removed).
+	// *  If `force` is set to false, an error will be returned with message
+	//    indicating the referenced resources.
+	// *  If `force` is set to true, Dialogflow will remove the webhook, as well
+	//    as any references to the webhook (i.e.
+	//    [Webhook][google.cloud.dialogflow.cx.v3.Fulfillment.webhook] and
+	//    [tag][google.cloud.dialogflow.cx.v3.Fulfillment.tag]in fulfillments that
+	//    point to this webhook will be removed).
 	Force         bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1463,12 +1463,10 @@ type Webhook_GenericWebService struct {
 	// server certificates are signed with "subject alt name". For instance a
 	// certificate can be self-signed using the following command,
 	// ```
-	//
-	//	openssl x509 -req -days 200 -in example.com.csr \
-	//	  -signkey example.com.key \
-	//	  -out example.com.crt \
-	//	  -extfile <(printf "\nsubjectAltName='DNS:www.example.com'")
-	//
+	//    openssl x509 -req -days 200 -in example.com.csr \
+	//      -signkey example.com.key \
+	//      -out example.com.crt \
+	//      -extfile <(printf "\nsubjectAltName='DNS:www.example.com'")
 	// ```
 	AllowedCaCerts [][]byte `protobuf:"bytes,5,rep,name=allowed_ca_certs,json=allowedCaCerts,proto3" json:"allowed_ca_certs,omitempty"`
 	// Optional. The OAuth configuration of the webhook. If specified,
@@ -2016,8 +2014,7 @@ func (x *WebhookRequest_IntentInfo) GetConfidence() float32 {
 type WebhookRequest_SentimentAnalysisResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Sentiment score between -1.0 (negative sentiment) and 1.0 (positive
-	//
-	//	sentiment).
+	//  sentiment).
 	Score float32 `protobuf:"fixed32,1,opt,name=score,proto3" json:"score,omitempty"`
 	// A non-negative number in the [0, +inf) range, which represents the
 	// absolute magnitude of sentiment, regardless of score (positive or

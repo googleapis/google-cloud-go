@@ -154,9 +154,8 @@ type PubSubSubscription struct {
 	MessageTransforms []*MessageTransform `protobuf:"bytes,25,rep,name=message_transforms,json=messageTransforms,proto3" json:"message_transforms,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags          map[string]string `protobuf:"bytes,26,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1076,33 +1075,31 @@ type JavaScriptUDF struct {
 	// below signature:
 	//
 	// ```
+	//   /**
+	//   * Transforms a Pub/Sub message.
 	//
-	//	/**
-	//	* Transforms a Pub/Sub message.
+	//   * @return {(Object<string, (string | Object<string, string>)>|null)} - To
+	//   * filter a message, return `null`. To transform a message return a map
+	//   * with the following keys:
+	//   *   - (required) 'data' : {string}
+	//   *   - (optional) 'attributes' : {Object<string, string>}
+	//   * Returning empty `attributes` will remove all attributes from the
+	//   * message.
+	//   *
+	//   * @param  {(Object<string, (string | Object<string, string>)>} Pub/Sub
+	//   * message. Keys:
+	//   *   - (required) 'data' : {string}
+	//   *   - (required) 'attributes' : {Object<string, string>}
+	//   *
+	//   * @param  {Object<string, any>} metadata - Pub/Sub message metadata.
+	//   * Keys:
+	//   *   - (required) 'message_id'  : {string}
+	//   *   - (optional) 'publish_time': {string} YYYY-MM-DDTHH:MM:SSZ format
+	//   *   - (optional) 'ordering_key': {string}
+	//   */
 	//
-	//	* @return {(Object<string, (string | Object<string, string>)>|null)} - To
-	//	* filter a message, return `null`. To transform a message return a map
-	//	* with the following keys:
-	//	*   - (required) 'data' : {string}
-	//	*   - (optional) 'attributes' : {Object<string, string>}
-	//	* Returning empty `attributes` will remove all attributes from the
-	//	* message.
-	//	*
-	//	* @param  {(Object<string, (string | Object<string, string>)>} Pub/Sub
-	//	* message. Keys:
-	//	*   - (required) 'data' : {string}
-	//	*   - (required) 'attributes' : {Object<string, string>}
-	//	*
-	//	* @param  {Object<string, any>} metadata - Pub/Sub message metadata.
-	//	* Keys:
-	//	*   - (required) 'message_id'  : {string}
-	//	*   - (optional) 'publish_time': {string} YYYY-MM-DDTHH:MM:SSZ format
-	//	*   - (optional) 'ordering_key': {string}
-	//	*/
-	//
-	//	function <function_name>(message, metadata) {
-	//	}
-	//
+	//   function <function_name>(message, metadata) {
+	//   }
 	// ```
 	Code          string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	unknownFields protoimpl.UnknownFields

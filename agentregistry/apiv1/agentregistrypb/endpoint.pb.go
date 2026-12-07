@@ -61,9 +61,9 @@ type Endpoint struct {
 	//
 	// Valid values:
 	//
-	//   - `agentregistry.googleapis.com/system/RuntimeReference`:
-	//     {"uri": "//..."} - the URI of the underlying resource hosting the
-	//     Endpoint, for example, the GKE Deployment.
+	//  * `agentregistry.googleapis.com/system/RuntimeReference`:
+	//    {"uri": "//..."} - the URI of the underlying resource hosting the
+	//    Endpoint, for example, the GKE Deployment.
 	Attributes    map[string]*structpb.Struct `protobuf:"bytes,7,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

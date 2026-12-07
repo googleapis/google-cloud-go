@@ -57,9 +57,9 @@ type ReportErrorsServiceClient interface {
 	//
 	// * Customer-managed encryption keys (CMEK) are disabled on the log bucket.
 	// * The log bucket satisfies one of the following:
-	//   - The log bucket is stored in the same project where the logs
+	//     * The log bucket is stored in the same project where the logs
 	//     originated.
-	//   - The logs were routed to a project, and then that project stored those
+	//     * The logs were routed to a project, and then that project stored those
 	//     logs in a log bucket that it owns.
 	ReportErrorEvent(ctx context.Context, in *ReportErrorEventRequest, opts ...grpc.CallOption) (*ReportErrorEventResponse, error)
 }
@@ -101,9 +101,9 @@ type ReportErrorsServiceServer interface {
 	//
 	// * Customer-managed encryption keys (CMEK) are disabled on the log bucket.
 	// * The log bucket satisfies one of the following:
-	//   - The log bucket is stored in the same project where the logs
+	//     * The log bucket is stored in the same project where the logs
 	//     originated.
-	//   - The logs were routed to a project, and then that project stored those
+	//     * The logs were routed to a project, and then that project stored those
 	//     logs in a log bucket that it owns.
 	ReportErrorEvent(context.Context, *ReportErrorEventRequest) (*ReportErrorEventResponse, error)
 }

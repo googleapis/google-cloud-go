@@ -679,8 +679,7 @@ type Instance struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Unique name of the resource in this scope including project and
 	// location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	//
 	// Note: Redis instances are managed and addressed at regional level so
 	// location_id here refers to a GCP region; however, users may choose which
@@ -710,10 +709,10 @@ type Instance struct {
 	// If not provided, latest supported version will be used. Currently, the
 	// supported values are:
 	//
-	//   - `REDIS_3_2` for Redis 3.2 compatibility
-	//   - `REDIS_4_0` for Redis 4.0 compatibility (default)
-	//   - `REDIS_5_0` for Redis 5.0 compatibility
-	//   - `REDIS_6_X` for Redis 6.x compatibility
+	//  *   `REDIS_3_2` for Redis 3.2 compatibility
+	//  *   `REDIS_4_0` for Redis 4.0 compatibility (default)
+	//  *   `REDIS_5_0` for Redis 5.0 compatibility
+	//  *   `REDIS_6_X` for Redis 6.x compatibility
 	RedisVersion string `protobuf:"bytes,7,opt,name=redis_version,json=redisVersion,proto3" json:"redis_version,omitempty"`
 	// Optional. For DIRECT_PEERING mode, the CIDR range of internal addresses
 	// that are reserved for this instance. Range must
@@ -750,22 +749,22 @@ type Instance struct {
 	// http://redis.io/topics/config. Currently, the only supported parameters
 	// are:
 	//
-	//	Redis version 3.2 and newer:
+	//  Redis version 3.2 and newer:
 	//
-	//	*   maxmemory-policy
-	//	*   notify-keyspace-events
+	//  *   maxmemory-policy
+	//  *   notify-keyspace-events
 	//
-	//	Redis version 4.0 and newer:
+	//  Redis version 4.0 and newer:
 	//
-	//	*   activedefrag
-	//	*   lfu-decay-time
-	//	*   lfu-log-factor
-	//	*   maxmemory-gb
+	//  *   activedefrag
+	//  *   lfu-decay-time
+	//  *   lfu-log-factor
+	//  *   maxmemory-gb
 	//
-	//	Redis version 5.0 and newer:
+	//  Redis version 5.0 and newer:
 	//
-	//	*   stream-node-max-bytes
-	//	*   stream-node-max-entries
+	//  *   stream-node-max-bytes
+	//  *   stream-node-max-entries
 	RedisConfigs map[string]string `protobuf:"bytes,16,rep,name=redis_configs,json=redisConfigs,proto3" json:"redis_configs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Required. The service tier of the instance.
 	Tier Instance_Tier `protobuf:"varint,17,opt,name=tier,proto3,enum=google.cloud.redis.v1.Instance_Tier" json:"tier,omitempty"`
@@ -1197,9 +1196,7 @@ func (x *PersistenceConfig) GetRdbSnapshotStartTime() *timestamppb.Timestamp {
 type RescheduleMaintenanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. If reschedule type is SPECIFIC_TIME, must set up schedule_time as
@@ -1490,9 +1487,7 @@ func (x *MaintenanceSchedule) GetScheduleDeadlineTime() *timestamppb.Timestamp {
 type ListInstancesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the instance location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return.
@@ -1641,9 +1636,7 @@ func (x *ListInstancesResponse) GetUnreachable() []string {
 type GetInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1692,9 +1685,7 @@ func (x *GetInstanceRequest) GetName() string {
 type GetInstanceAuthStringRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1789,9 +1780,7 @@ func (x *InstanceAuthString) GetAuthString() string {
 type CreateInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the instance location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The logical name of the Redis instance in the customer project
@@ -1868,11 +1857,11 @@ type UpdateInstanceRequest struct {
 	// this field. The elements of the repeated paths field may only include these
 	// fields from [Instance][google.cloud.redis.v1.Instance]:
 	//
-	//   - `displayName`
-	//   - `labels`
-	//   - `memorySizeGb`
-	//   - `redisConfig`
-	//   - `replica_count`
+	//  *   `displayName`
+	//  *   `labels`
+	//  *   `memorySizeGb`
+	//  *   `redisConfig`
+	//  *   `replica_count`
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Required. Update description.
 	// Only fields specified in update_mask are updated.
@@ -1930,9 +1919,7 @@ func (x *UpdateInstanceRequest) GetInstance() *Instance {
 type UpgradeInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Specifies the target version of Redis software to upgrade to.
@@ -1990,9 +1977,7 @@ func (x *UpgradeInstanceRequest) GetRedisVersion() string {
 type DeleteInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2156,9 +2141,7 @@ func (*InputConfig_GcsSource) isInputConfig_Source() {}
 type ImportInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Specify data to be imported.
@@ -2332,9 +2315,7 @@ func (*OutputConfig_GcsDestination) isOutputConfig_Destination() {}
 type ExportInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Specify data to be exported.
@@ -2391,9 +2372,7 @@ func (x *ExportInstanceRequest) GetOutputConfig() *OutputConfig {
 type FailoverInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Redis instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Available data protection modes that the user can choose. If it's

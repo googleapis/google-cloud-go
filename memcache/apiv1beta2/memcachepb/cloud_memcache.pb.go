@@ -329,8 +329,7 @@ type Instance struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Unique name of the resource in this scope including project and
 	// location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	//
 	// Note: Memcached instances are managed and addressed at the regional level
 	// so `location_id` here refers to a Google Cloud region; however, users may
@@ -769,9 +768,7 @@ func (x *MaintenanceSchedule) GetScheduleDeadlineTime() *timestamppb.Timestamp {
 type ListInstancesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the instance location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return.
@@ -931,9 +928,7 @@ func (x *ListInstancesResponse) GetUnreachable() []string {
 type GetInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Memcached instance resource name in the format:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -981,9 +976,7 @@ func (x *GetInstanceRequest) GetName() string {
 type CreateInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the instance location using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a GCP region
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The logical name of the Memcached instance in the user
@@ -1059,7 +1052,7 @@ type UpdateInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Mask of fields to update.
 	//
-	//   - `displayName`
+	//  *  `displayName`
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Required. A Memcached [Instance] resource.
 	// Only fields specified in update_mask are updated.
@@ -1116,9 +1109,7 @@ func (x *UpdateInstanceRequest) GetResource() *Instance {
 type DeleteInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Memcached instance resource name in the format:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1166,9 +1157,7 @@ func (x *DeleteInstanceRequest) GetName() string {
 type RescheduleMaintenanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Memcache instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a GCP region.
 	Instance string `protobuf:"bytes,1,opt,name=instance,proto3" json:"instance,omitempty"`
 	// Required. If reschedule type is SPECIFIC_TIME, must set up schedule_time as well.

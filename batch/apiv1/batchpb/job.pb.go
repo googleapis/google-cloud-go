@@ -800,10 +800,10 @@ type AllocationPolicy struct {
 	// template configured in the Batch job.
 	//
 	// Includes the following fields:
-	//   - email: The service account's email address. If not set, the default
-	//     Compute Engine service account is used.
-	//   - scopes: Additional OAuth scopes to grant the service account, beyond the
-	//     default cloud-platform scope. (list of strings)
+	//  * email: The service account's email address. If not set, the default
+	//  Compute Engine service account is used.
+	//  * scopes: Additional OAuth scopes to grant the service account, beyond the
+	//  default cloud-platform scope. (list of strings)
 	ServiceAccount *ServiceAccount `protobuf:"bytes,9,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Custom labels to apply to the job and all the Compute Engine resources
 	// that both are created by this allocation policy and support labels.
@@ -1400,14 +1400,14 @@ type AllocationPolicy_LocationPolicy struct {
 	// The specified region or zones must be in the same region in
 	// which the job is created starting on the following dates:
 	//
-	//   - For projects that have successfully submitted before
-	//     July 31, 2026 at least one job that uses the
-	//     `allowedLocations[]` field with any region or zones
-	//     outside of the job's location, the changes are starting
-	//     on _June 30, 2027_.
+	// +  For projects that have successfully submitted before
+	//    July 31, 2026 at least one job that uses the
+	//    `allowedLocations[]` field with any region or zones
+	//    outside of the job's location, the changes are starting
+	//    on _June 30, 2027_.
 	//
-	//   - For all other projects, the changes are starting on
-	//     _July 31, 2026_.
+	// +  For all other projects, the changes are starting on
+	//    _July 31, 2026_.
 	//
 	// For example, for job `projects/123/locations/us-central1/jobs/jobid`,
 	// the specified region or zones must be in `us-central1`. Using a
@@ -1939,9 +1939,9 @@ type AllocationPolicy_InstancePolicyOrTemplate struct {
 	// Batch allows project-level SSH keys for a job's VMs only if all
 	// the following are true:
 	//
-	//   - This field is undefined or set to `false`.
-	//   - The job's VM instance template (if any) doesn't block project-level
-	//     SSH keys.
+	// + This field is undefined or set to `false`.
+	// + The job's VM instance template (if any) doesn't block project-level
+	//   SSH keys.
 	//
 	// Notably, you can override this behavior by manually updating a VM to
 	// block or allow project-level SSH keys. For more information about

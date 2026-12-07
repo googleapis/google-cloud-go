@@ -1409,9 +1409,9 @@ type ListStandardOffersRequest struct {
 	// See https://google.aip.dev/160 for more details.
 	// Supports filtering by:
 	//
-	//   - `effective_time`.
-	//     Example: `effective_time > "2012-04-21T11:30:00-04:00"`.
-	//   - `expire_time`. Example: `expire_time < "2026-05-06T00:00:00Z"`.
+	// * `effective_time`.
+	//   Example: `effective_time > "2012-04-21T11:30:00-04:00"`.
+	// * `expire_time`. Example: `expire_time < "2026-05-06T00:00:00Z"`.
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Ordering expression for sorting the results.
 	// See https://google.aip.dev/132#ordering for more details.

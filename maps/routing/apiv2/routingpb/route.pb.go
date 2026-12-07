@@ -259,8 +259,8 @@ type RouteTravelAdvisory struct {
 	//
 	// Example:
 	//
-	//	polyline: A ---- B ---- C ---- D ---- E ---- F ---- G
-	//	speed_reading_intervals: [A,C), [C,D), [D,G).
+	//     polyline: A ---- B ---- C ---- D ---- E ---- F ---- G
+	//     speed_reading_intervals: [A,C), [C,D), [D,G).
 	SpeedReadingIntervals []*SpeedReadingInterval `protobuf:"bytes,3,rep,name=speed_reading_intervals,json=speedReadingIntervals,proto3" json:"speed_reading_intervals,omitempty"`
 	// The predicted fuel consumption in microliters.
 	// This field is only populated when `FUEL_CONSUMPTION` is included in the
@@ -368,8 +368,8 @@ type RouteLegTravelAdvisory struct {
 	//
 	// Example:
 	//
-	//	polyline: A ---- B ---- C ---- D ---- E ---- F ---- G
-	//	speed_reading_intervals: [A,C), [C,D), [D,G).
+	//     polyline: A ---- B ---- C ---- D ---- E ---- F ---- G
+	//     speed_reading_intervals: [A,C), [C,D), [D,G).
 	SpeedReadingIntervals []*SpeedReadingInterval `protobuf:"bytes,2,rep,name=speed_reading_intervals,json=speedReadingIntervals,proto3" json:"speed_reading_intervals,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache

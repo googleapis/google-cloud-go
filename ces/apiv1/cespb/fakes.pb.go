@@ -43,15 +43,11 @@ type CodeBlock struct {
 	// Required. Python code which will be invoked in tool fake mode.
 	// Expected Python function signature -
 	// To catch all tool calls:
-	//
-	//	def fake_tool_call(tool: Tool, input: dict[str, Any],
-	//	  callback_context: CallbackContext) -> Optional[dict[str, Any]]:
-	//
+	//   def fake_tool_call(tool: Tool, input: dict[str, Any],
+	//     callback_context: CallbackContext) -> Optional[dict[str, Any]]:
 	// To catch a specific tool call:
-	//
-	//	def fake_{tool_id}(tool: Tool, input: dict[str, Any],
-	//	  callback_context: CallbackContext) -> Optional[dict[str, Any]]:
-	//
+	//   def fake_{tool_id}(tool: Tool, input: dict[str, Any],
+	//     callback_context: CallbackContext) -> Optional[dict[str, Any]]:
 	// If the function returns None, the real tool will be invoked instead.
 	PythonCode    string `protobuf:"bytes,1,opt,name=python_code,json=pythonCode,proto3" json:"python_code,omitempty"`
 	unknownFields protoimpl.UnknownFields

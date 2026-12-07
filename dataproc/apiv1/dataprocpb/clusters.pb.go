@@ -1185,13 +1185,13 @@ type ClusterConfig struct {
 	// a master or worker node, as shown below using `curl` (you can also use
 	// `wget`):
 	//
-	//	ROLE=$(curl -H Metadata-Flavor:Google
-	//	http://metadata/computeMetadata/v1/instance/attributes/dataproc-role)
-	//	if [[ "${ROLE}" == 'Master' ]]; then
-	//	  ... master specific actions ...
-	//	else
-	//	  ... worker specific actions ...
-	//	fi
+	//     ROLE=$(curl -H Metadata-Flavor:Google
+	//     http://metadata/computeMetadata/v1/instance/attributes/dataproc-role)
+	//     if [[ "${ROLE}" == 'Master' ]]; then
+	//       ... master specific actions ...
+	//     else
+	//       ... worker specific actions ...
+	//     fi
 	InitializationActions []*NodeInitializationAction `protobuf:"bytes,11,rep,name=initialization_actions,json=initializationActions,proto3" json:"initialization_actions,omitempty"`
 	// Optional. Encryption settings for the cluster.
 	EncryptionConfig *EncryptionConfig `protobuf:"bytes,15,opt,name=encryption_config,json=encryptionConfig,proto3" json:"encryption_config,omitempty"`
@@ -1221,12 +1221,12 @@ type ClusterConfig struct {
 	//
 	// In High Obtainability (HO) mode, flexible configs are the single source of
 	// truth for desired cluster configuration across node groups:
-	//   - For single-node clusters: `master_flexible_config` must be specified, and
-	//     no worker configs should be set.
-	//   - For multi-node (standard) clusters: both `master_flexible_config` and
-	//     [worker_flexible_config][google.cloud.dataproc.v1.ClusterConfig.worker_flexible_config]
-	//     must be specified. Mixing standard and flexible configs across node
-	//     groups is not allowed.
+	// * For single-node clusters: `master_flexible_config` must be specified, and
+	//   no worker configs should be set.
+	// * For multi-node (standard) clusters: both `master_flexible_config` and
+	//   [worker_flexible_config][google.cloud.dataproc.v1.ClusterConfig.worker_flexible_config]
+	//   must be specified. Mixing standard and flexible configs across node
+	//   groups is not allowed.
 	//
 	// Only one of
 	// [master_config][google.cloud.dataproc.v1.ClusterConfig.master_config] or
@@ -1774,14 +1774,14 @@ type EncryptionConfig struct {
 	// args](https://cloud.google.com/dataproc/docs/reference/rest/v1/SparkRJob)
 	// * [PySparkJob
 	// args](https://cloud.google.com/dataproc/docs/reference/rest/v1/PySparkJob)
-	//   - [SparkSqlJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/SparkSqlJob)
-	//     scriptVariables and queryList.queries
-	//   - [HiveJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/HiveJob)
-	//     scriptVariables and queryList.queries
-	//   - [PigJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/PigJob)
-	//     scriptVariables and queryList.queries
-	//   - [PrestoJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/PrestoJob)
-	//     scriptVariables and queryList.queries
+	// * [SparkSqlJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/SparkSqlJob)
+	//   scriptVariables and queryList.queries
+	// * [HiveJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/HiveJob)
+	//   scriptVariables and queryList.queries
+	// * [PigJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/PigJob)
+	//   scriptVariables and queryList.queries
+	// * [PrestoJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/PrestoJob)
+	//   scriptVariables and queryList.queries
 	KmsKey        string `protobuf:"bytes,2,opt,name=kms_key,json=kmsKey,proto3" json:"kms_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2389,12 +2389,12 @@ type InstanceGroupConfig struct {
 	// Example: Cluster creation request with `num_instances` = `5` and
 	// `min_num_instances` = `3`:
 	//
-	//   - If 4 VMs are created and 1 instance fails,
-	//     the failed VM is deleted. The cluster is
-	//     resized to 4 instances and placed in a `RUNNING` state.
-	//   - If 2 instances are created and 3 instances fail,
-	//     the cluster in placed in an `ERROR` state. The failed VMs
-	//     are not deleted.
+	// *  If 4 VMs are created and 1 instance fails,
+	//    the failed VM is deleted. The cluster is
+	//    resized to 4 instances and placed in a `RUNNING` state.
+	// *  If 2 instances are created and 3 instances fail,
+	//    the cluster in placed in an `ERROR` state. The failed VMs
+	//    are not deleted.
 	MinNumInstances int32 `protobuf:"varint,12,opt,name=min_num_instances,json=minNumInstances,proto3" json:"min_num_instances,omitempty"`
 	// Optional. Instance flexibility Policy allowing a mixture of VM shapes and
 	// provisioning models.
@@ -3223,12 +3223,12 @@ type NodeGroup struct {
 	NodeGroupConfig *InstanceGroupConfig `protobuf:"bytes,3,opt,name=node_group_config,json=nodeGroupConfig,proto3" json:"node_group_config,omitempty"`
 	// Optional. Node group labels.
 	//
-	//   - Label **keys** must consist of from 1 to 63 characters and conform to
-	//     [RFC 1035](https://www.ietf.org/rfc/rfc1035.txt).
-	//   - Label **values** can be empty. If specified, they must consist of from
-	//     1 to 63 characters and conform to [RFC 1035]
-	//     (https://www.ietf.org/rfc/rfc1035.txt).
-	//   - The node group must have no more than 32 labels.
+	// * Label **keys** must consist of from 1 to 63 characters and conform to
+	//   [RFC 1035](https://www.ietf.org/rfc/rfc1035.txt).
+	// * Label **values** can be empty. If specified, they must consist of from
+	//   1 to 63 characters and conform to [RFC 1035]
+	//   (https://www.ietf.org/rfc/rfc1035.txt).
+	// * The node group must have no more than 32 labels.
 	Labels        map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4338,53 +4338,51 @@ type UpdateClusterRequest struct {
 	// specified as `config.worker_config.num_instances`,
 	// and the `PATCH` request body would specify the new value, as follows:
 	//
-	//	{
-	//	  "config":{
-	//	    "workerConfig":{
-	//	      "numInstances":"5"
-	//	    }
-	//	  }
-	//	}
-	//
+	//     {
+	//       "config":{
+	//         "workerConfig":{
+	//           "numInstances":"5"
+	//         }
+	//       }
+	//     }
 	// Similarly, to change the number of preemptible workers in a cluster to 5,
 	// the `update_mask` parameter would be
 	// `config.secondary_worker_config.num_instances`, and the `PATCH` request
 	// body would be set as follows:
 	//
-	//	{
-	//	  "config":{
-	//	    "secondaryWorkerConfig":{
-	//	      "numInstances":"5"
-	//	    }
-	//	  }
-	//	}
-	//
+	//     {
+	//       "config":{
+	//         "secondaryWorkerConfig":{
+	//           "numInstances":"5"
+	//         }
+	//       }
+	//     }
 	// <strong>Note:</strong> Currently, only the following fields can be updated:
 	//
-	//	<table>
-	//	<tbody>
-	//	<tr>
-	//	<td><strong>Mask</strong></td>
-	//	<td><strong>Purpose</strong></td>
-	//	</tr>
-	//	<tr>
-	//	<td><strong><em>labels</em></strong></td>
-	//	<td>Update labels</td>
-	//	</tr>
-	//	<tr>
-	//	<td><strong><em>config.worker_config.num_instances</em></strong></td>
-	//	<td>Resize primary worker group</td>
-	//	</tr>
-	//	<tr>
-	//	<td><strong><em>config.secondary_worker_config.num_instances</em></strong></td>
-	//	<td>Resize secondary worker group</td>
-	//	</tr>
-	//	<tr>
-	//	<td>config.autoscaling_config.policy_uri</td><td>Use, stop using, or
-	//	change autoscaling policies</td>
-	//	</tr>
-	//	</tbody>
-	//	</table>
+	//  <table>
+	//  <tbody>
+	//  <tr>
+	//  <td><strong>Mask</strong></td>
+	//  <td><strong>Purpose</strong></td>
+	//  </tr>
+	//  <tr>
+	//  <td><strong><em>labels</em></strong></td>
+	//  <td>Update labels</td>
+	//  </tr>
+	//  <tr>
+	//  <td><strong><em>config.worker_config.num_instances</em></strong></td>
+	//  <td>Resize primary worker group</td>
+	//  </tr>
+	//  <tr>
+	//  <td><strong><em>config.secondary_worker_config.num_instances</em></strong></td>
+	//  <td>Resize secondary worker group</td>
+	//  </tr>
+	//  <tr>
+	//  <td>config.autoscaling_config.policy_uri</td><td>Use, stop using, or
+	//  change autoscaling policies</td>
+	//  </tr>
+	//  </tbody>
+	//  </table>
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,4,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Optional. A unique ID used to identify the request. If the server
 	// receives two
@@ -5443,13 +5441,13 @@ type DataprocMetricConfig_Metric struct {
 	//
 	// Notes:
 	//
-	//   - Only the specified overridden metrics are collected for the
-	//     metric source. For example, if one or more `spark:executive` metrics
-	//     are listed as metric overrides, other `SPARK` metrics are not
-	//     collected. The collection of the metrics for other enabled custom
-	//     metric sources is unaffected. For example, if both `SPARK` andd `YARN`
-	//     metric sources are enabled, and overrides are provided for Spark
-	//     metrics only, all YARN metrics are collected.
+	// * Only the specified overridden metrics are collected for the
+	//   metric source. For example, if one or more `spark:executive` metrics
+	//   are listed as metric overrides, other `SPARK` metrics are not
+	//   collected. The collection of the metrics for other enabled custom
+	//   metric sources is unaffected. For example, if both `SPARK` andd `YARN`
+	//   metric sources are enabled, and overrides are provided for Spark
+	//   metrics only, all YARN metrics are collected.
 	MetricOverrides []string `protobuf:"bytes,2,rep,name=metric_overrides,json=metricOverrides,proto3" json:"metric_overrides,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
