@@ -23,6 +23,7 @@ import (
 
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"cloud.google.com/go/bigtable/internal/accelerator/adapters"
+	"cloud.google.com/go/bigtable/internal/session"
 	btransport "cloud.google.com/go/bigtable/internal/transport"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
@@ -106,10 +107,28 @@ func (fc *FallbackChannel) isInstanceTripped(instanceID string) bool {
 func (fc *FallbackChannel) tripInstance(instanceID string) {
 	if fc.isPinnedInstance() || instanceID == "" {
 		fc.tripped.Store(true)
+		if instanceID != "" {
+			fc.trippedInstances.Store(instanceID, true)
+		}
+		if fc.session != nil {
+			_ = fc.session.Close()
+		}
+		return
 	}
-	if instanceID != "" {
-		fc.trippedInstances.Store(instanceID, true)
+	fc.trippedInstances.Store(instanceID, true)
+	if fc.session != nil {
+		_ = fc.session.closeInstance(instanceID)
 	}
+}
+
+// shouldFallbackAfterTrip reports whether err came from session teardown
+// triggered by a concurrent tripInstance call for instanceID (rather than
+// caller cancellation or an unrelated server error).
+func (fc *FallbackChannel) shouldFallbackAfterTrip(ctx context.Context, instanceID string, err error) bool {
+	if ctx.Err() != nil || !fc.isInstanceTripped(instanceID) {
+		return false
+	}
+	return errors.Is(err, session.ErrClientClosed) || status.Code(err) == codes.Unavailable
 }
 
 func extractInstanceFromMutateRowReq(req *v2pb.MutateRowRequest) string {
@@ -152,17 +171,21 @@ func (fc *FallbackChannel) Invoke(ctx context.Context, method string, args, repl
 	if !fc.isInstanceTripped(instanceID) {
 		useSession, err := fc.session.useSessionForMethod(ctx, instanceID, appProfile, btransport.ScopeMethodMutateRow)
 		if err != nil {
-			return err
+			if !fc.shouldFallbackAfterTrip(ctx, instanceID, err) {
+				return err
+			}
+			useSession = false
 		}
 		if useSession {
 			err := fc.session.Invoke(ctx, method, args, reply, opts...)
 			if err == nil {
 				return nil
 			}
-			if status.Code(err) != codes.Unimplemented {
+			if status.Code(err) == codes.Unimplemented {
+				fc.tripInstance(instanceID)
+			} else if !fc.shouldFallbackAfterTrip(ctx, instanceID, err) {
 				return err
 			}
-			fc.tripInstance(instanceID)
 		}
 	}
 
@@ -286,7 +309,10 @@ func (s *fallbackReadRowsStream) SendMsg(m any) error {
 		} else {
 			useSession, err := s.fc.session.useSessionForMethod(s.ctx, instanceID, appProfile, btransport.ScopeMethodReadRow)
 			if err != nil {
-				return err
+				if !s.fc.shouldFallbackAfterTrip(s.ctx, instanceID, err) {
+					return err
+				}
+				useSession = false
 			}
 			if !useSession {
 				s.inner = nil
@@ -333,6 +359,8 @@ func (s *fallbackReadRowsStream) RecvMsg(m any) error {
 			// Backend-originated Unimplemented: instance lacks session serving.
 			// Trip the sticky breaker for this instance and fall through to classic below.
 			s.fc.tripInstance(extractInstanceFromReadRowsReq(s.req))
+			s.inner = nil
+		case s.fc.shouldFallbackAfterTrip(s.ctx, extractInstanceFromReadRowsReq(s.req), err):
 			s.inner = nil
 		default:
 			return s.terminate(err)

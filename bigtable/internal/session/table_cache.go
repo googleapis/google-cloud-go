@@ -17,6 +17,7 @@ package session
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -493,6 +494,28 @@ func (c *TableCache) sweepOnce() {
 	var evicted []*TableHandle
 	for k, h := range c.entries {
 		if h.lastAccessNano.Load() < cutoff {
+			h.evicted.Store(true)
+			evicted = append(evicted, h)
+			delete(c.entries, k)
+		}
+	}
+	c.mu.Unlock()
+
+	for _, h := range evicted {
+		_ = h.Close()
+	}
+}
+
+// EvictPrefix removes and closes every cached handle whose key starts with
+// prefix. Handles are detached under mu and closed outside the lock.
+func (c *TableCache) EvictPrefix(prefix string) {
+	if c == nil || prefix == "" {
+		return
+	}
+	c.mu.Lock()
+	var evicted []*TableHandle
+	for k, h := range c.entries {
+		if strings.HasPrefix(k, prefix) {
 			h.evicted.Store(true)
 			evicted = append(evicted, h)
 			delete(c.entries, k)

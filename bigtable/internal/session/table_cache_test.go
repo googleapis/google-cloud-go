@@ -712,3 +712,29 @@ func TestTableCache_GetOrOpenSkipsAlreadyEvictedMapEntry(t *testing.T) {
 		t.Errorf("opens = %d, want 2", got)
 	}
 }
+
+func TestTableCache_EvictPrefix(t *testing.T) {
+	var nilCache *TableCache
+	nilCache.EvictPrefix("projects/p/instances/inst/")
+
+	clock := newFakeClock(time.Unix(1_700_000_000, 0))
+	c := newTestTableCache(t, 1*time.Hour, clock)
+
+	var c1, c2, cOther atomic.Int32
+	c.GetOrOpen("projects/p/instances/inst/tables/a", func() TableAPI { return &closeCountingTable{counter: &c1} })
+	c.GetOrOpen("projects/p/instances/inst/tables/b\x00ap1", func() TableAPI { return &closeCountingTable{counter: &c2} })
+	c.GetOrOpen("projects/p/instances/inst-2/tables/a", func() TableAPI { return &closeCountingTable{counter: &cOther} })
+
+	c.EvictPrefix("")
+	if c1.Load() != 0 || c2.Load() != 0 || cOther.Load() != 0 {
+		t.Fatalf("empty prefix evicted entries unexpectedly")
+	}
+
+	c.EvictPrefix("projects/p/instances/inst/")
+	if c1.Load() != 1 || c2.Load() != 1 {
+		t.Errorf("evicted closes = (%d, %d), want (1, 1)", c1.Load(), c2.Load())
+	}
+	if cOther.Load() != 0 {
+		t.Errorf("non-matching prefix inst-2 closed %d times, want 0", cOther.Load())
+	}
+}

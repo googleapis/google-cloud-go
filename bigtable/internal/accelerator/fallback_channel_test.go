@@ -17,6 +17,8 @@ package accelerator
 import (
 	"context"
 	"io"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"cloud.google.com/go/bigtable"
@@ -962,5 +964,248 @@ func TestFallbackChannel_CancelledOrClosedDoesNotFallThroughToClassic(t *testing
 	}
 	if tagAfter != tagBefore {
 		t.Errorf("TagAcceleratorSessionDiverterError incremented on cancel/close: before=%d after=%d", tagBefore, tagAfter)
+	}
+}
+
+func TestFallbackChannel_TripInstanceClosesSessionClient_Pinned(t *testing.T) {
+	var tableClosed atomic.Int32
+	sc := &mockSessionClient{
+		table: &mockSessionTableAPI{
+			mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
+				return nil, status.Error(codes.Unimplemented, "session not enabled")
+			},
+			closeFn: func() error {
+				tableClosed.Add(1)
+				return nil
+			},
+		},
+	}
+	ch := newTestChannel(t, sc)
+	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{testTableName: &mockTableAPI{}})
+	fc := newTestFallbackChannel(ch, cf)
+
+	req := &v2pb.MutateRowRequest{TableName: testTableName, RowKey: []byte("k")}
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke: %v", err)
+	}
+	if sc.closeCalled != 1 {
+		t.Errorf("session client closeCalled = %d, want 1", sc.closeCalled)
+	}
+	if tableClosed.Load() != 1 {
+		t.Errorf("table closeCalled = %d, want 1", tableClosed.Load())
+	}
+	// Closing FallbackChannel afterward must not double-close the session client.
+	if err := fc.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if sc.closeCalled != 1 {
+		t.Errorf("session client closeCalled after Close = %d, want 1", sc.closeCalled)
+	}
+}
+
+func TestFallbackChannel_TripInstanceClosesSessionClient_ProjectScoped(t *testing.T) {
+	orig := newSessionClient
+	var mu sync.Mutex
+	clients := make(map[string]*mockSessionClient)
+	tableCloses := make(map[string]*atomic.Int32)
+	newSessionClient = func(_ context.Context, _, instance, appProfile, _ string, _ ...option.ClientOption) (session.Client, error) {
+		key := instance + "/" + appProfile
+		cnt := &atomic.Int32{}
+		sc := &mockSessionClient{
+			table: &mockSessionTableAPI{
+				mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
+					if instance == "inst-legacy" && appProfile == "ap1" {
+						return nil, status.Error(codes.Unimplemented, "session not enabled")
+					}
+					return &v2pb.SessionMutateRowResponse{}, nil
+				},
+				closeFn: func() error {
+					cnt.Add(1)
+					return nil
+				},
+			},
+		}
+		mu.Lock()
+		clients[key] = sc
+		tableCloses[key] = cnt
+		mu.Unlock()
+		return sc, nil
+	}
+	t.Cleanup(func() { newSessionClient = orig })
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	defer ch.Close()
+
+	cf := &classicFallback{
+		project:     "p",
+		scopePrefix: scopePrefixFor("p", ""),
+		tables: map[string]bigtable.TableAPI{
+			"projects/p/instances/inst-legacy/tables/t\x00ap1": &mockTableAPI{},
+		},
+	}
+	fc := newTestFallbackChannel(ch, cf)
+
+	// Warm clients on inst-legacy/ap2, inst-legacy-2/ap1 (prefix boundary), and inst-session/ap1.
+	for _, r := range []struct{ inst, ap string }{
+		{"inst-legacy", "ap2"},
+		{"inst-legacy-2", "ap1"},
+		{"inst-session", "ap1"},
+	} {
+		req := &v2pb.MutateRowRequest{
+			TableName:    "projects/p/instances/" + r.inst + "/tables/t",
+			AppProfileId: r.ap,
+			RowKey:       []byte("k"),
+		}
+		if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != nil {
+			t.Fatalf("warm Invoke(%s/%s): %v", r.inst, r.ap, err)
+		}
+	}
+
+	// Trigger Unimplemented on inst-legacy/ap1: both ap1 and ap2 clients + tables must close.
+	tripReq := &v2pb.MutateRowRequest{
+		TableName:    "projects/p/instances/inst-legacy/tables/t",
+		AppProfileId: "ap1",
+		RowKey:       []byte("k"),
+	}
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, tripReq, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("trip Invoke: %v", err)
+	}
+
+	for _, key := range []string{"inst-legacy/ap1", "inst-legacy/ap2"} {
+		if clients[key].closeCalled != 1 {
+			t.Errorf("%s closeCalled = %d, want 1", key, clients[key].closeCalled)
+		}
+		if tableCloses[key].Load() != 1 {
+			t.Errorf("%s tableClose = %d, want 1", key, tableCloses[key].Load())
+		}
+	}
+	for _, key := range []string{"inst-legacy-2/ap1", "inst-session/ap1"} {
+		if clients[key].closeCalled != 0 {
+			t.Errorf("%s closeCalled = %d, want 0", key, clients[key].closeCalled)
+		}
+		if tableCloses[key].Load() != 0 {
+			t.Errorf("%s tableClose = %d, want 0", key, tableCloses[key].Load())
+		}
+	}
+
+	if err := fc.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	for _, key := range []string{"inst-legacy/ap1", "inst-legacy/ap2", "inst-legacy-2/ap1", "inst-session/ap1"} {
+		if clients[key].closeCalled != 1 {
+			t.Errorf("%s closeCalled after Close = %d, want 1", key, clients[key].closeCalled)
+		}
+	}
+}
+
+func TestFallbackChannel_TripInstanceClosesInFlightDial(t *testing.T) {
+	orig := newSessionClient
+	dialStarted := make(chan struct{})
+	releaseDial := make(chan struct{})
+	dialed := &mockSessionClient{table: &mockSessionTableAPI{}}
+	newSessionClient = func(_ context.Context, _, _, _, _ string, _ ...option.ClientOption) (session.Client, error) {
+		close(dialStarted)
+		<-releaseDial
+		return dialed, nil
+	}
+	t.Cleanup(func() { newSessionClient = orig })
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	defer ch.Close()
+
+	fc := newTestFallbackChannel(ch, &classicFallback{project: "p", scopePrefix: scopePrefixFor("p", "")})
+
+	var tagBefore int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			tagBefore = snap.Count
+		}
+	}
+
+	var useSession bool
+	var useErr error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		useSession, useErr = ch.useSessionForMethod(context.Background(), "inst-legacy", "", btransport.ScopeMethodMutateRow)
+	}()
+
+	<-dialStarted
+	fc.tripInstance("inst-legacy")
+	close(releaseDial)
+	<-done
+
+	if useErr != nil || useSession {
+		t.Errorf("useSessionForMethod = (%v, %v), want (false, nil)", useSession, useErr)
+	}
+	if dialed.closeCalled != 1 {
+		t.Errorf("in-flight dialed client closeCalled = %d, want 1", dialed.closeCalled)
+	}
+	var tagAfter int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			tagAfter = snap.Count
+		}
+	}
+	if tagAfter != tagBefore {
+		t.Errorf("TagAcceleratorSessionDiverterError incremented on trip: before=%d after=%d", tagBefore, tagAfter)
+	}
+}
+
+func TestFallbackChannel_ConcurrentTripFallsBackToClassic(t *testing.T) {
+	sc := &mockSessionClient{
+		table: &mockSessionTableAPI{
+			mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
+				return nil, session.ErrClientClosed
+			},
+		},
+	}
+	ch := newTestChannel(t, sc)
+	var classicCalls atomic.Int32
+	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{
+		testTableName: &mockTableAPI{
+			applyFn: func(_ context.Context, _ string, _ *bigtable.Mutation, _ ...bigtable.ApplyOption) error {
+				classicCalls.Add(1)
+				return nil
+			},
+		},
+	})
+	fc := newTestFallbackChannel(ch, cf)
+
+	// Without a trip, ErrClientClosed must propagate instead of falling back.
+	req := &v2pb.MutateRowRequest{TableName: testTableName, RowKey: []byte("k")}
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != session.ErrClientClosed {
+		t.Fatalf("untripped Invoke err = %v, want ErrClientClosed", err)
+	}
+	if classicCalls.Load() != 0 {
+		t.Fatalf("classicCalls = %d, want 0", classicCalls.Load())
+	}
+
+	// Simulate a racing ReadRows RecvMsg whose inner stream observes ErrClientClosed after trip.
+	fc.tripInstance(testInstance)
+	s := &fallbackReadRowsStream{
+		ctx: context.Background(),
+		fc:  fc,
+		inner: &mockClientStream{
+			recvFn: func(_ any) error { return session.ErrClientClosed },
+		},
+		req:  singleKeyReadReq("k"),
+		sent: true,
+	}
+	if err := s.RecvMsg(&v2pb.ReadRowsResponse{}); err != nil {
+		t.Fatalf("RecvMsg after concurrent trip: %v", err)
+	}
+
+	// Cancelled caller context must still return the error, not fall back.
+	cancelledCtx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if fc.shouldFallbackAfterTrip(cancelledCtx, testInstance, session.ErrClientClosed) {
+		t.Error("shouldFallbackAfterTrip returned true for cancelled context")
 	}
 }
