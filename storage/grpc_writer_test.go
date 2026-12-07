@@ -4260,7 +4260,7 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 				w := &gRPCWriter{
 					preRunCtx: t.Context(), settings: &settings{}, append: true,
 					chunkSize: 8, writeQuantum: 4, sendableUnits: 2,
-					chunkTransferTimeout: 20 * time.Millisecond,
+					chunkTransferTimeout: time.Minute,
 					streamSender:         &syncCloseAppendSender{errResult: tc.streamErr, hasHandle: tc.hasHandle},
 					writesChan:           make(chan gRPCWriterCommand, 1), donec: make(chan struct{}),
 				}
@@ -4330,6 +4330,7 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 		crossing := &gRPCWriterCommandWrite{p: []byte("cd"), done: make(chan struct{})}
 		w.writesChan <- small
 		w.writesChan <- crossing
+		close(w.writesChan)
 		done, err := w.waitWhileDormant()
 		if done || err != nil || string(w.buf) != "ab" || w.currentCommand != crossing {
 			t.Fatalf("waitWhileDormant() = (done=%v, err=%v, buf=%q, cmd=%v), want (false, nil, \"ab\", crossing)", done, err, w.buf, w.currentCommand)
@@ -4338,6 +4339,22 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 		case <-small.done:
 		default:
 			t.Errorf("small buffered write was not marked done while dormant")
+		}
+	})
+
+	t.Run("mid_flush_clean_eof_returns_sentinel", func(t *testing.T) {
+		w := &gRPCWriter{
+			preRunCtx: t.Context(), settings: &settings{}, append: true, flushSupported: true,
+			chunkSize: 8, writeQuantum: 4, sendableUnits: 2, buf: []byte("ab"),
+			streamSender: &funcSender{connectFn: func(_ context.Context, cs gRPCBufSenderChans) error {
+				<-cs.requests
+				return nil
+			}},
+			currentCommand: &gRPCWriterCommandFlush{done: make(chan int64, 1)},
+			writesChan:     make(chan gRPCWriterCommand, 1), donec: make(chan struct{}),
+		}
+		if err := w.writeLoop(t.Context()); !errors.Is(err, errUnexpectedNilWriteLoop) || w.dormant.Load() {
+			t.Errorf("writeLoop() = (%v, dormant=%v), want (%v, false)", err, w.dormant.Load(), errUnexpectedNilWriteLoop)
 		}
 	})
 
@@ -4615,6 +4632,21 @@ func TestGRPCWriter_AppendIdleEviction_Reopen(t *testing.T) {
 			}
 			if off, err := w.Flush(); err != nil || off != int64(len(tc.wantContent)) {
 				t.Fatalf("Writer.Flush() = (%d, %v), want (%d, nil)", off, err, len(tc.wantContent))
+			}
+			// Verify Flush itself opened the replacement stream before Close runs.
+			if tc.writeAfterEviction == "" {
+				ticker := time.NewTicker(time.Millisecond)
+				for srv.streams.Load() != tc.wantStreams {
+					select {
+					case <-ctx.Done():
+						ticker.Stop()
+						t.Fatalf("srv.streams.Load() = %d after Flush, want %d", srv.streams.Load(), tc.wantStreams)
+					case <-ticker.C:
+					}
+				}
+				ticker.Stop()
+			} else if got := srv.streams.Load(); got != tc.wantStreams {
+				t.Fatalf("srv.streams.Load() = %d after Flush, want %d", got, tc.wantStreams)
 			}
 			if err := w.Close(); err != nil {
 				t.Fatalf("Writer.Close() failed: %v", err)

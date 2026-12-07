@@ -676,6 +676,15 @@ func isIdleStreamEvictedError(err error) bool {
 	return !hasErrorInfo && strings.Contains(st.Message(), "Idle stream has been closed")
 }
 
+// streamFailureErr returns the sender's error, or errUnexpectedNilWriteLoop if
+// completions closed cleanly while an operation was still in progress.
+func (w *gRPCWriter) streamFailureErr() error {
+	if err := w.streamSender.err(); err != nil {
+		return err
+	}
+	return errUnexpectedNilWriteLoop
+}
+
 // handleIdleStreamEnd parks an idle, resumable appendable writer dormant on an
 // eligible stream close and remaps nil or idle-eviction errors to ctx.Err() if
 // ctx has already ended.
@@ -691,10 +700,7 @@ func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error 
 	if !w.append || attemptCtx.Err() != nil ||
 		w.currentCommand != nil || w.awaitingFirstAck || w.flushOutstanding() ||
 		!ok || !sender.hasWriteHandle() || !w.isDormantEligibleError(err) {
-		if err == nil {
-			return errUnexpectedNilWriteLoop
-		}
-		return err
+		return w.streamFailureErr()
 	}
 	if !errors.Is(err, bidiWriteObjectRedirectionError{}) {
 		sender.clearRoutingToken()
@@ -862,7 +868,7 @@ Loop:
 	sentOffset, ok := w.sendBufferToTarget(chcs, w.buf, w.bufBaseOffset, cap(w.buf),
 		w.handleCompletion)
 	if !ok {
-		return w.streamSender.err()
+		return w.streamFailureErr()
 	}
 	w.bufUnsentIdx = int(sentOffset - w.bufBaseOffset)
 	// We may have observed a completion that is after all of w.buf if we also
@@ -887,6 +893,7 @@ Loop:
 			if w.watchdog != nil && !w.flushOutstanding() {
 				w.watchdog.pause()
 			}
+			// Prioritize draining pending completions before reading writesChan.
 			select {
 			case c, ok := <-completions:
 				if !ok {
@@ -939,7 +946,7 @@ Loop:
 		}
 		finalOffset = req.offset + int64(len(req.buf))
 		if !chcs.deliverRequestUnlessCompleted(req, w.handleCompletion) {
-			return w.streamSender.err()
+			return w.streamFailureErr()
 		}
 		w.maxSentOffset = max(w.maxSentOffset, finalOffset)
 	} else {
@@ -1195,7 +1202,7 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 		sentOffset, ok := w.sendBufferToTarget(cs, sending, w.bufBaseOffset+int64(w.bufUnsentIdx), cap(sending),
 			w.handleCompletion)
 		if !ok {
-			return w.streamSender.err()
+			return w.streamFailureErr()
 		}
 		w.bufUnsentIdx = int(sentOffset - w.bufBaseOffset)
 		c.markDone()
@@ -1224,7 +1231,7 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 	sending := w.buf[w.bufUnsentIdx:]
 	if _, ok := w.sendBufferToTarget(cs, sending, w.bufBaseOffset+int64(w.bufUnsentIdx), cap(sending),
 		w.handleCompletion); !ok {
-		return w.streamSender.err()
+		return w.streamFailureErr()
 	}
 
 	// ...then send the prefix of c.p which could fill w.buf
@@ -1249,7 +1256,7 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 	sentOffset, ok := w.sendBufferToTarget(cs, cmdBuf, offset, firstFullBufFromCmd,
 		trimCommandBuf)
 	if !ok {
-		return w.streamSender.err()
+		return w.streamFailureErr()
 	}
 	cmdBuf = cmdBuf[int(sentOffset-offset):]
 	offset = sentOffset
@@ -1259,7 +1266,7 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 		sentOffset, ok = w.sendBufferToTarget(cs, cmdBuf, offset, cap(w.buf),
 			trimCommandBuf)
 		if !ok {
-			return w.streamSender.err()
+			return w.streamFailureErr()
 		}
 		cmdBuf = cmdBuf[int(sentOffset-offset):]
 		offset = sentOffset
@@ -1270,18 +1277,18 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 	sentOffset, ok = w.sendBufferToTarget(cs, cmdBuf, offset, cap(w.buf),
 		trimCommandBuf)
 	if !ok {
-		return w.streamSender.err()
+		return w.streamFailureErr()
 	}
 	// Finally, we need the sender to ack to let us know c.p can be released.
 	if !cs.deliverRequestUnlessCompleted(gRPCBidiWriteRequest{requestAck: true}, trimCommandBuf) {
-		return w.streamSender.err()
+		return w.streamFailureErr()
 	}
 	ackOutstanding := true
 	for ackOutstanding || w.awaitingFirstAck || (w.bufBaseOffset+int64(w.bufFlushedIdx)) < offset {
 		select {
 		case cmp, ok := <-cs.completions:
 			if !ok {
-				return w.streamSender.err()
+				return w.streamFailureErr()
 			}
 			trimCommandBuf(cmp)
 		case <-cs.requestAcks:
@@ -1303,13 +1310,13 @@ func (c *gRPCWriterCommandWrite) zeroCopyWrite(w *gRPCWriter, cs gRPCWriterComma
 	// sendBufferToTarget handles the quantum breakdown.
 	newOffset, ok := w.sendBufferToTarget(cs, c.p, w.bufBaseOffset, len(c.p), w.handleCompletion)
 	if !ok {
-		return w.streamSender.err()
+		return w.streamFailureErr()
 	}
 
 	// Request an ack from the sender goroutine to ensure the buffer has been
 	// dispatched to gRPC and is safe for the user to reuse.
 	if !cs.deliverRequestUnlessCompleted(gRPCBidiWriteRequest{requestAck: true}, w.handleCompletion) {
-		return w.streamSender.err()
+		return w.streamFailureErr()
 	}
 
 	ackOutstanding := true
@@ -1319,7 +1326,7 @@ func (c *gRPCWriterCommandWrite) zeroCopyWrite(w *gRPCWriter, cs gRPCWriterComma
 		select {
 		case completion, ok := <-cs.completions:
 			if !ok {
-				return w.streamSender.err()
+				return w.streamFailureErr()
 			}
 			w.handleCompletion(completion)
 		case <-cs.requestAcks:
@@ -1360,15 +1367,15 @@ func (c *gRPCWriterCommandFlush) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 		finishWrite: false,
 	}
 	if !cs.deliverRequestUnlessCompleted(req, w.handleCompletion) {
-		return w.streamSender.err()
+		return w.streamFailureErr()
 	}
 	w.maxSentOffset = max(w.maxSentOffset, req.offset+int64(len(req.buf)))
 	// Successful flushes will clear w.buf.
 	for w.awaitingFirstAck || (w.bufBaseOffset+int64(w.bufFlushedIdx)) < flushTarget {
 		c, ok := <-cs.completions
 		if !ok {
-			// Stream failure
-			return w.streamSender.err()
+			// Stream failure.
+			return w.streamFailureErr()
 		}
 		w.handleCompletion(c)
 	}
@@ -2031,6 +2038,9 @@ func (s *gRPCAppendBidiWriteBufferSender) canResumeSession() bool {
 	return s.firstMessage.GetAppendObjectSpec().GetWriteHandle() != nil || s.takeoverWriter
 }
 
+// hasWriteHandle reports whether AppendObjectSpec carries non-empty handle
+// bytes and a non-zero generation (stricter than canResumeSession, because GCS
+// rejects empty handles or generation 0 on resume).
 func (s *gRPCAppendBidiWriteBufferSender) hasWriteHandle() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
