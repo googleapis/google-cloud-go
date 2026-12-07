@@ -63,6 +63,9 @@ var errInvalidPersistedSize = errors.New("storage: server reported persisted siz
 // errWritesChanClosed is returned if the internal command channel closes unexpectedly.
 var errWritesChanClosed = errors.New("storage.Writer: unexpectedly closed w.writesChan")
 
+// errUnexpectedNilWriteLoop is returned when a write loop exits without an error or shutdown command.
+var errUnexpectedNilWriteLoop = errors.New("storage.Writer: unexpected nil error from write loop")
+
 // RPCs a gRPC read or write stall can occur in. They name the stage in
 // stallTimeoutError and the rpc.method attribute of the stall metric.
 const (
@@ -678,27 +681,35 @@ func isIdleStreamEvictedError(err error) bool {
 // ctx has already ended.
 func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error {
 	err := w.streamSender.err()
-	if w.append && ctx.Err() == nil && attemptCtx.Err() == nil &&
-		w.currentCommand == nil && !w.awaitingFirstAck && !w.flushOutstanding() {
-		if sender, ok := w.streamSender.(appendIdleReopenSender); ok && sender.hasWriteHandle() && w.isDormantEligibleError(err) {
-			if !errors.Is(err, bidiWriteObjectRedirectionError{}) {
-				sender.clearRoutingToken()
-			}
-			w.bufUnsentIdx = w.bufFlushedIdx
-			w.budget.reset()
-			w.dormant.Store(true)
-			return nil
+	if ctx.Err() != nil {
+		if err == nil || isIdleStreamEvictedError(err) {
+			return ctx.Err()
 		}
+		return err
 	}
-	if ctx.Err() != nil && (err == nil || isIdleStreamEvictedError(err)) {
-		return ctx.Err()
+	sender, ok := w.streamSender.(appendIdleReopenSender)
+	if !w.append || attemptCtx.Err() != nil ||
+		w.currentCommand != nil || w.awaitingFirstAck || w.flushOutstanding() ||
+		!ok || !sender.hasWriteHandle() || !w.isDormantEligibleError(err) {
+		if err == nil {
+			return errUnexpectedNilWriteLoop
+		}
+		return err
 	}
-	return err
+	if !errors.Is(err, bidiWriteObjectRedirectionError{}) {
+		sender.clearRoutingToken()
+	}
+	w.bufUnsentIdx = w.bufFlushedIdx
+	w.budget.reset()
+	w.dormant.Store(true)
+	return nil
 }
 
 // isDormantEligibleError reports whether an idle stream error should park the
-// writer dormant instead of letting run() enforce RetryNever, WithMaxAttempts,
-// or a custom retry predicate.
+// writer dormant. Clean EOF (nil), idle-eviction, and redirect errors always
+// return true; other errors fall through to ShouldRetry(err) only under default
+// retry settings (otherwise returning false so run() enforces RetryNever,
+// WithMaxAttempts, or a custom retry predicate).
 func (w *gRPCWriter) isDormantEligibleError(err error) bool {
 	if err == nil || isIdleStreamEvictedError(err) || errors.Is(err, bidiWriteObjectRedirectionError{}) {
 		return true
@@ -712,7 +723,7 @@ func (w *gRPCWriter) isDormantEligibleError(err error) bool {
 
 // waitWhileDormant parks an idle appendable writer outside run() until a
 // command needs a live stream, Close completes locally, or preRunCtx ends.
-func (w *gRPCWriter) waitWhileDormant() (bool, error) {
+func (w *gRPCWriter) waitWhileDormant() (done bool, err error) {
 	for {
 		select {
 		case <-w.preRunCtx.Done():
@@ -904,7 +915,7 @@ Loop:
 		return nil
 	}
 	if err == nil {
-		err = errors.New("storage.Writer: unexpected nil error from write loop")
+		err = errUnexpectedNilWriteLoop
 	}
 	var closeErr *gRPCWriterCommandClose
 	if !errors.As(err, &closeErr) {
@@ -2015,13 +2026,16 @@ type gRPCAppendBidiWriteBufferSender struct {
 
 func (s *gRPCAppendBidiWriteBufferSender) err() error { return s.streamErr }
 func (s *gRPCAppendBidiWriteBufferSender) canResumeSession() bool {
-	return s.hasWriteHandle() || s.takeoverWriter
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.firstMessage.GetAppendObjectSpec().GetWriteHandle() != nil || s.takeoverWriter
 }
 
 func (s *gRPCAppendBidiWriteBufferSender) hasWriteHandle() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.firstMessage.GetAppendObjectSpec().GetWriteHandle() != nil
+	aos := s.firstMessage.GetAppendObjectSpec()
+	return len(aos.GetWriteHandle().GetHandle()) > 0 && aos.GetGeneration() != 0
 }
 
 func (s *gRPCAppendBidiWriteBufferSender) clearRoutingToken() {
