@@ -19,7 +19,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -395,7 +394,8 @@ func withRetryAttempt(ctx context.Context, attempt int) context.Context {
 
 // attemptStatsHandler records gcp.client.retry.attempt_number, destination
 // attributes, and the payload offset and size on the transport's gRPC attempt
-// span, and Storage.UploadChunk spans for resumable BidiWriteObject streams.
+// span, and Storage.UploadChunk spans for resumable and appendable
+// BidiWriteObject streams.
 type attemptStatsHandler struct{}
 
 // payloadAttempt tracks the object bytes sent or received on one gRPC stream.
@@ -656,7 +656,7 @@ func isOneshotUpload(w *Writer) bool {
 }
 
 // withUploadChunkSize attaches the 256 KiB-aligned chunk size to ctx for
-// resumable uploads when dev tracing is enabled.
+// resumable and appendable uploads when dev tracing is enabled.
 func withUploadChunkSize(ctx context.Context, chunkSize int) context.Context {
 	if _, ok := recordingSpan(ctx); !ok || chunkSize <= 0 {
 		return ctx
@@ -665,7 +665,8 @@ func withUploadChunkSize(ctx context.Context, chunkSize int) context.Context {
 }
 
 // uploadChunkSpan is the Storage.UploadChunk span of one logical chunk of a
-// gRPC resumable upload, which may be sent across several messages.
+// gRPC resumable or appendable upload, which may be sent across several
+// messages.
 type uploadChunkSpan struct {
 	ctx       context.Context
 	span      trace.Span
@@ -687,29 +688,39 @@ type grpcUploadChunkTracker struct {
 
 	mu              sync.Mutex
 	spans           []uploadChunkSpan
-	lastEndOffset   int64
 	confirmedOffset int64
+	chunkOpen       bool // True when the previous data message did not flush its chunk.
 	ended           bool
 	endErr          error
 }
 
 func (ct *grpcUploadChunkTracker) onRequest(req *storagepb.BidiWriteObjectRequest) {
 	n := writeRequestDataLen(req)
-	if n == 0 {
+	flushed := req.GetFlush() || req.GetFinishWrite()
+	if n == 0 && !flushed {
 		return
 	}
-	offset := req.GetWriteOffset()
-	number := offset/ct.chunkSize + 1
-	flushed := req.GetFlush() || req.GetFinishWrite()
 
 	ct.mu.Lock()
 	defer ct.mu.Unlock()
-	if ct.ended && number <= (ct.lastEndOffset+ct.chunkSize-1)/ct.chunkSize {
+	if n == 0 {
+		// An empty Flush or FinishWrite closes the open chunk.
+		ct.chunkOpen = false
+		if m := len(ct.spans); m > 0 {
+			ct.spans[m-1].flushed = true
+			ct.finishConfirmedLocked()
+		}
 		return
 	}
-	if offset+n > ct.lastEndOffset {
-		ct.lastEndOffset = offset + n
+	wasOpen := ct.chunkOpen
+	ct.chunkOpen = !flushed
+	if ct.ended && wasOpen {
+		return
 	}
+	offset := req.GetWriteOffset()
+	// 1-based chunkSize window index; spans after a mid-chunk Flush or
+	// unaligned takeover can share a number (gcp.storage.payload.offset differs).
+	number := offset/ct.chunkSize + 1
 	if m := len(ct.spans); m > 0 && !ct.spans[m-1].flushed {
 		ct.spans[m-1].endOffset = offset + n
 		ct.spans[m-1].sizeBytes += n
@@ -728,11 +739,10 @@ func (ct *grpcUploadChunkTracker) onRequest(req *storagepb.BidiWriteObjectReques
 			flushed:   flushed,
 		})
 	}
+	ct.finishConfirmedLocked()
 	if ct.ended {
 		ct.finishAllLocked(ct.endErr)
-		return
 	}
-	ct.finishConfirmedLocked()
 }
 
 func (ct *grpcUploadChunkTracker) onResponse(resp *storagepb.BidiWriteObjectResponse) {
@@ -741,9 +751,9 @@ func (ct *grpcUploadChunkTracker) onResponse(resp *storagepb.BidiWriteObjectResp
 	case *storagepb.BidiWriteObjectResponse_PersistedSize:
 		flushOffset = ws.PersistedSize
 	case *storagepb.BidiWriteObjectResponse_Resource:
-		if ws.Resource != nil {
-			flushOffset = math.MaxInt64
-		}
+		// Unfinalized appendable responses report only bytes persisted so far
+		// while later chunks may still be in flight.
+		flushOffset = ws.Resource.GetSize()
 	default:
 		return
 	}

@@ -219,6 +219,10 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 	if params.append && params.appendGen >= 0 && params.setTakeoverOffset == nil {
 		return nil, errors.New("storage: no way to report offset for appendable takeover")
 	}
+	if params.append && params.chunkSize > 0 {
+		// Appendable uploads always use a session; attach before gatherFirstBuffer can set forceOneShot.
+		ctx = withUploadChunkSize(ctx, chunkSize)
+	}
 
 	w := &gRPCWriter{
 		preRunCtx: ctx,
