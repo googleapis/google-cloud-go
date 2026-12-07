@@ -713,18 +713,29 @@ func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error 
 
 // isDormantEligibleError reports whether an idle stream error should park the
 // writer dormant. Clean EOF (nil), idle-eviction, and redirect errors always
-// return true; other errors fall through to ShouldRetry(err) only under default
-// retry settings (otherwise returning false so run() enforces RetryNever,
-// WithMaxAttempts, or a custom retry predicate).
+// return true; other errors park when retries are enabled and runShouldRetry
+// accepts the error.
 func (w *gRPCWriter) isDormantEligibleError(err error) bool {
 	if err == nil || isIdleStreamEvictedError(err) || errors.Is(err, bidiWriteObjectRedirectionError{}) {
 		return true
 	}
-	if w.settings != nil && w.settings.retry != nil &&
-		(w.settings.retry.policy == RetryNever || w.settings.retry.shouldRetry != nil || w.settings.retry.maxAttempts != nil) {
+	var r *retryConfig
+	if w.settings != nil {
+		r = w.settings.retry
+	}
+	if r != nil && (r.policy == RetryNever || (r.maxAttempts != nil && *r.maxAttempts <= 1)) {
 		return false
 	}
-	return ShouldRetry(err)
+	var objName string
+	if w.attrs != nil {
+		objName = w.attrs.Name
+	}
+	return r.runShouldRetry(err, &RetryContext{
+		Attempt:   1,
+		Operation: "WriteObject",
+		Bucket:    w.bucket,
+		Object:    objName,
+	})
 }
 
 // waitWhileDormant parks an idle appendable writer outside run() until a
@@ -749,6 +760,14 @@ func (w *gRPCWriter) waitWhileDormant() (done bool, err error) {
 			case *gRPCWriterCommandClose:
 				if !w.finalizeOnClose && len(w.buf) == 0 && w.hasResource {
 					return true, nil
+				}
+			case *gRPCWriterCommandFlush:
+				if len(w.buf) == 0 && w.hasResource {
+					v.done <- w.bufBaseOffset
+					continue
+				}
+				if len(w.buf) == 0 {
+					v.waitForAck = true
 				}
 			case *gRPCWriterCommandWrite:
 				if len(v.p) == 0 {
@@ -1347,7 +1366,8 @@ func (c *gRPCWriterCommandWrite) markDone() {
 }
 
 type gRPCWriterCommandFlush struct {
-	done chan int64
+	done       chan int64
+	waitForAck bool
 }
 
 func (c *gRPCWriterCommandFlush) handle(w *gRPCWriter, cs gRPCWriterCommandHandleChans) error {
@@ -1370,14 +1390,16 @@ func (c *gRPCWriterCommandFlush) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 		return w.streamFailureErr()
 	}
 	w.maxSentOffset = max(w.maxSentOffset, req.offset+int64(len(req.buf)))
+	needAck := c.waitForAck
 	// Successful flushes will clear w.buf.
-	for w.awaitingFirstAck || (w.bufBaseOffset+int64(w.bufFlushedIdx)) < flushTarget {
+	for needAck || w.awaitingFirstAck || (w.bufBaseOffset+int64(w.bufFlushedIdx)) < flushTarget {
 		c, ok := <-cs.completions
 		if !ok {
 			// Stream failure.
 			return w.streamFailureErr()
 		}
 		w.handleCompletion(c)
+		needAck = false
 	}
 	// handleCompletion has cleared w.buf and updated w.bufUnsentIdx by now.
 	c.done <- flushTarget
@@ -2433,6 +2455,13 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 		}
 		if w.append && errors.Is(err, bidiWriteObjectRedirectionError{}) {
 			return true
+		}
+		// Retry if server-side idle eviction raced with an active call.
+		if w.append && isIdleStreamEvictedError(err) {
+			if sender, ok := w.streamSender.(appendIdleReopenSender); ok && sender.hasWriteHandle() {
+				sender.clearRoutingToken()
+				return true
+			}
 		}
 		if oldr.policy == RetryIdempotent && !w.settings.idempotent &&
 			!w.streamSender.canResumeSession() {
