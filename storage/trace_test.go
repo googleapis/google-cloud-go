@@ -2861,6 +2861,43 @@ func TestGRPCUploadChunkTrackerEndBeforeRequest(t *testing.T) {
 			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
 		}
 	})
+
+	t.Run("after_empty_flush", func(t *testing.T) {
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onRequest(req(0, partial, false))
+		ct.onRequest(&storagepb.BidiWriteObjectRequest{WriteOffset: partial, Flush: true})
+		ct.onResponse(&storagepb.BidiWriteObjectResponse{
+			WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: partial},
+		})
+		ct.onEnd(streamErr)
+		ct.onRequest(req(partial, chunk, true))
+		endSpan(ct.parentCtx, nil)
+
+		want := []uploadChunkSpanInfo{
+			{Number: 1, Offset: 0, SizeBytes: partial},
+			{Number: 1, Offset: partial, SizeBytes: chunk, Failed: true, ErrorType: "UNAVAILABLE"},
+		}
+		if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+		}
+	})
+
+	t.Run("confirmed_before_end", func(t *testing.T) {
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onResponse(&storagepb.BidiWriteObjectResponse{
+			WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: partial},
+		})
+		ct.onEnd(streamErr)
+		ct.onRequest(req(0, partial, true))
+		endSpan(ct.parentCtx, nil)
+
+		want := []uploadChunkSpanInfo{
+			{Number: 1, Offset: 0, SizeBytes: partial},
+		}
+		if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+		}
+	})
 }
 
 func newHTTPChunkTraceTestServer(t *testing.T, failOffset int64, failStatus int) *httptest.Server {

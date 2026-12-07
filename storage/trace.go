@@ -693,11 +693,10 @@ func (ct *grpcUploadChunkTracker) onRequest(req *storagepb.BidiWriteObjectReques
 			flushed:   flushed,
 		})
 	}
+	ct.finishConfirmedLocked()
 	if ct.ended {
 		ct.finishAllLocked(ct.endErr)
-		return
 	}
-	ct.finishConfirmedLocked()
 }
 
 func (ct *grpcUploadChunkTracker) onResponse(resp *storagepb.BidiWriteObjectResponse) {

@@ -204,6 +204,10 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 	if params.append && params.appendGen >= 0 && params.setTakeoverOffset == nil {
 		return nil, errors.New("storage: no way to report offset for appendable takeover")
 	}
+	if params.append && params.chunkSize > 0 {
+		// Appendable uploads always use a session; attach before gatherFirstBuffer can set forceOneShot.
+		ctx = withUploadChunkSize(ctx, chunkSize)
+	}
 
 	w := &gRPCWriter{
 		preRunCtx: ctx,
@@ -231,16 +235,15 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 		appendGen:             params.appendGen,
 		finalizeOnClose:       params.finalizeOnClose,
 
-		buf:               nil, // Allocated lazily on first buffered write.
-		chunkSize:         chunkSize,
-		chunkingRequested: params.chunkSize > 0,
-		writeQuantum:      writeQuantum,
-		lastSegmentStart:  lastSegmentStart,
-		sendableUnits:     sendableUnits,
-		bufUnsentIdx:      0,
-		bufFlushedIdx:     0,
-		bufBaseOffset:     0,
-		awaitingFirstAck:  true,
+		buf:              nil, // Allocated lazily on first buffered write.
+		chunkSize:        chunkSize,
+		writeQuantum:     writeQuantum,
+		lastSegmentStart: lastSegmentStart,
+		sendableUnits:    sendableUnits,
+		bufUnsentIdx:     0,
+		bufFlushedIdx:    0,
+		bufBaseOffset:    0,
+		awaitingFirstAck: true,
 
 		budget: chunkRetryBudget{
 			deadline: chunkRetryDeadline,
@@ -312,9 +315,8 @@ type gRPCWriter struct {
 	appendGen             int64
 	finalizeOnClose       bool
 
-	buf               []byte
-	chunkSize         int
-	chunkingRequested bool // True when caller set Writer.ChunkSize > 0.
+	buf       []byte
+	chunkSize int
 	// A writeQuantum is the largest quantity of data which can be sent to the
 	// service in a single message.
 	writeQuantum     int
@@ -447,11 +449,6 @@ func (w *gRPCWriter) flushOutstanding() bool {
 
 func (w *gRPCWriter) pickBufferSender() gRPCBidiWriteBufferSender {
 	if w.append {
-		// Appendable uploads always use a session; check chunkingRequested rather
-		// than w.forceOneShot, which gatherFirstBuffer also sets for small writes.
-		if w.chunkingRequested {
-			w.preRunCtx = withUploadChunkSize(w.preRunCtx, w.chunkSize)
-		}
 		// Appendable object semantics
 		if w.appendGen >= 0 {
 			return w.newGRPCAppendTakeoverWriteBufferSender()
