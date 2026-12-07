@@ -925,9 +925,24 @@ func TestFallbackChannelPool_ListenerCalledWithoutHoldingLocks(t *testing.T) {
 	listener := &recordingFallbackListener{}
 	pool := newTestFallbackPool(t, true, 0.5, primary, secondary, listener)
 
-	// Re-entering pool read/config methods inside OnFallback must not deadlock
-	// (mirrors Java PR #13195).
+	// Re-entering pool read/config methods or acquiring internal locks inside
+	// OnFallback must not deadlock (mirrors Java PR #13195).
 	listener.onCall = func(_, _ string, reason ChannelFallbackReason) {
+		if !pool.checkMu.TryLock() {
+			t.Errorf("checkMu held during OnFallback(%s)", reason)
+		} else {
+			pool.checkMu.Unlock()
+		}
+		if !pool.propagateMu.TryLock() {
+			t.Errorf("propagateMu held during OnFallback(%s)", reason)
+		} else {
+			pool.propagateMu.Unlock()
+		}
+		if !pool.mu.TryLock() {
+			t.Errorf("mu held during OnFallback(%s)", reason)
+		} else {
+			pool.mu.Unlock()
+		}
 		_ = pool.UsingFallback()
 		_ = pool.ActivePool()
 		_ = pool.FallbackPool()

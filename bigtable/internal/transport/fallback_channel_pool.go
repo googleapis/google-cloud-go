@@ -567,8 +567,18 @@ func (p *FallbackChannelPool) checkLoop(ctx context.Context) {
 // ratio meets or exceeds the configured threshold, it switches to the fallback
 // pool (lazily creating it if needed) and notifies the listener outside locks.
 func (p *FallbackChannelPool) checkRates() {
+	var (
+		switched bool
+		fromName string
+		toName   string
+	)
 	p.checkMu.Lock()
-	defer p.checkMu.Unlock()
+	defer func() {
+		p.checkMu.Unlock()
+		if switched {
+			p.listener.OnFallback(fromName, toName, ChannelFallbackReasonErrorRate)
+		}
+	}()
 
 	successes := p.successCount.Swap(0)
 	failures := p.failureCount.Swap(0)
@@ -629,11 +639,6 @@ func (p *FallbackChannelPool) checkRates() {
 		p.propagateLatestConfig(false)
 	}
 
-	var (
-		switched bool
-		fromName string
-		toName   string
-	)
 	p.mu.Lock()
 	if !p.closed && p.params.enabled && p.secondary != nil {
 		if p.usingFallback.CompareAndSwap(false, true) {
@@ -644,10 +649,6 @@ func (p *FallbackChannelPool) checkRates() {
 		}
 	}
 	p.mu.Unlock()
-
-	if switched {
-		p.listener.OnFallback(fromName, toName, ChannelFallbackReasonErrorRate)
-	}
 }
 
 // CheckRatesForTest runs a single error-rate check synchronously. Intended for
