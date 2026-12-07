@@ -299,10 +299,11 @@ func (k poolKey) displayName() string {
 // all three. backgroundCancel unwinds every per-pool goroutine parented
 // on the internally-created background ctx.
 type sessionClient struct {
-	cfg            Config
-	channelPool    ChannelPool
-	stub           btpb.BigtableClient
-	metricsFactory *metrics.Factory
+	cfg                Config
+	channelPool        ChannelPool
+	stub               btpb.BigtableClient
+	metricsFactory     *metrics.Factory
+	ownsMetricsFactory bool
 	// configManager runs the server-driven GetClientConfiguration poll
 	// loop for the lifetime of this Client. Production runtime state
 	// (not debug/test) — its output drives Diverter.ApplySessionClientConfiguration,
@@ -386,6 +387,36 @@ func NewClient(
 	exporterOpts []option.ClientOption,
 	opts ...option.ClientOption,
 ) (Client, error) {
+	return newClient(ctx, project, instance, appProfile, clientName, metricsProvider, nil, featureFlagsProto, exporterOpts, opts...)
+}
+
+// NewClientWithMetricsFactory constructs a session.Client that reuses an
+// existing *metrics.Factory owned by the caller (e.g. bigtable.Client).
+// Because the caller owns factory, this Client does not call factory.Shutdown
+// on Close() or initialization errors; callers must shut down factory after
+// Client.Close() completes.
+func NewClientWithMetricsFactory(
+	ctx context.Context,
+	project, instance, appProfile string,
+	factory *metrics.Factory,
+	featureFlagsProto *btpb.FeatureFlags,
+	opts ...option.ClientOption,
+) (Client, error) {
+	if factory == nil {
+		return nil, errors.New("session.NewClientWithMetricsFactory: metrics factory must not be nil")
+	}
+	return newClient(ctx, project, instance, appProfile, "", nil, factory, featureFlagsProto, nil, opts...)
+}
+
+func newClient(
+	ctx context.Context,
+	project, instance, appProfile, clientName string,
+	metricsProvider metrics.MetricsProvider,
+	sharedFactory *metrics.Factory,
+	featureFlagsProto *btpb.FeatureFlags,
+	exporterOpts []option.ClientOption,
+	opts ...option.ClientOption,
+) (Client, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
 			return nil, fmt.Errorf("session.NewClient: %w", err)
@@ -399,13 +430,18 @@ func NewClient(
 		defer stopPropagation()
 	}
 
-	factory, err := newMetricsFactory(backgroundCtx, project, instance, appProfile, clientName, metricsProvider, exporterOpts...)
-	if err != nil {
-		cancel()
-		return nil, fmt.Errorf("session.NewClient: metrics.NewFactory: %w", err)
+	factory := sharedFactory
+	ownsFactory := sharedFactory == nil
+	if ownsFactory {
+		var err error
+		factory, err = newMetricsFactory(backgroundCtx, project, instance, appProfile, clientName, metricsProvider, exporterOpts...)
+		if err != nil {
+			cancel()
+			return nil, fmt.Errorf("session.NewClient: metrics.NewFactory: %w", err)
+		}
 	}
 	cleanupOnErr := func() {
-		if factory.Shutdown != nil {
+		if ownsFactory && factory.Shutdown != nil {
 			factory.Shutdown()
 		}
 		cancel()
@@ -524,6 +560,7 @@ func NewClient(
 		// top-level bigtable.Client wiring lands, that PR can plumb
 		// EnableClientDebug into this Config field directly.
 	})
+	sc.ownsMetricsFactory = ownsFactory
 	sc.backgroundCancel = cancel
 	sc.managedChannelPool = managed
 	// SessionAwareScaleMonitor is only meaningful once sc.configManager
@@ -542,13 +579,14 @@ func newSessionClientFromParts(channelPool ChannelPool, stub btpb.BigtableClient
 		_ = btransport.InitializeSessionMetrics(metricsFactory.OtelMeterProvider)
 	}
 	sc := &sessionClient{
-		cfg:               cfg,
-		channelPool:       channelPool,
-		stub:              stub,
-		metricsFactory:    metricsFactory,
-		enableDebug:       cfg.EnableDebug,
-		featureFlagsProto: cfg.FeatureFlagsProto,
-		sessionPools:      make(map[uint64]*managedSessionPool),
+		cfg:                cfg,
+		channelPool:        channelPool,
+		stub:               stub,
+		metricsFactory:     metricsFactory,
+		ownsMetricsFactory: true,
+		enableDebug:        cfg.EnableDebug,
+		featureFlagsProto:  cfg.FeatureFlagsProto,
+		sessionPools:       make(map[uint64]*managedSessionPool),
 	}
 	// stub == nil only happens on the test-only newSessionClientFromParts
 	// path (unit tests wiring a fake ChannelPool without a real gRPC stub).
@@ -672,6 +710,7 @@ func (sc *sessionClient) Close() error {
 	chp := sc.channelPool
 	managed := sc.managedChannelPool
 	factory := sc.metricsFactory
+	ownsFactory := sc.ownsMetricsFactory
 	cancel := sc.backgroundCancel
 	sam := sc.scaleMonitor
 	samUnreg := sc.scaleMonitorUnreg
@@ -706,7 +745,7 @@ func (sc *sessionClient) Close() error {
 	} else if chp != nil {
 		err = chp.Close()
 	}
-	if factory != nil && factory.Shutdown != nil {
+	if ownsFactory && factory != nil && factory.Shutdown != nil {
 		factory.Shutdown()
 	}
 	if cancel != nil {

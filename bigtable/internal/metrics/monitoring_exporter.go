@@ -29,6 +29,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 
@@ -81,12 +82,39 @@ func (e errUnexpectedAggregationKind) Error() string {
 	return fmt.Sprintf("the metric kind is unexpected: %v", e.kind)
 }
 
+// sharedMonitoringClient refcounts a *monitoring.MetricClient shared across
+// multiple exporters in a single Factory so the underlying gRPC connection
+// stays open until the last exporter completes its final flush and shuts down.
+type sharedMonitoringClient struct {
+	client *monitoring.MetricClient
+	refs   atomic.Int32
+}
+
+func newSharedMonitoringClient(client *monitoring.MetricClient) *sharedMonitoringClient {
+	s := &sharedMonitoringClient{client: client}
+	s.refs.Store(1)
+	return s
+}
+
+func (s *sharedMonitoringClient) acquire() *sharedMonitoringClient {
+	s.refs.Add(1)
+	return s
+}
+
+func (s *sharedMonitoringClient) release() error {
+	if s.refs.Add(-1) == 0 {
+		return s.client.Close()
+	}
+	return nil
+}
+
 // monitoringExporter is the implementation of OpenTelemetry metric exporter for
 // Google Cloud Monitoring.
 // Default exporter for built-in and internal client metrics.
 type monitoringExporter struct {
 	shutdown     chan struct{}
 	client       *monitoring.MetricClient
+	sharedClient *sharedMonitoringClient
 	shutdownOnce sync.Once
 	projectID    string
 
@@ -106,11 +134,16 @@ func newMonitoringExporter(ctx context.Context, project string, opts ...option.C
 	if err != nil {
 		return nil, err
 	}
+	return newMonitoringExporterWithClient(project, newSharedMonitoringClient(client)), nil
+}
+
+func newMonitoringExporterWithClient(project string, sc *sharedMonitoringClient) *monitoringExporter {
 	return &monitoringExporter{
-		client:    client,
-		shutdown:  make(chan struct{}),
-		projectID: project,
-	}, nil
+		client:       sc.client,
+		sharedClient: sc,
+		shutdown:     make(chan struct{}),
+		projectID:    project,
+	}
 }
 
 // newResourceMonitoringExporter returns a Cloud Monitoring exporter that
@@ -135,12 +168,26 @@ func newResourceMonitoringExporter(
 	if err != nil {
 		return nil, err
 	}
+	return newResourceMonitoringExporterWithClient(project, formatter, mrType, mrLabels, newSharedMonitoringClient(client))
+}
+
+func newResourceMonitoringExporterWithClient(
+	project string,
+	formatter func(otelmetricdata.Metrics) string,
+	mrType string,
+	mrLabels []string,
+	sc *sharedMonitoringClient,
+) (*monitoringExporter, error) {
+	if strings.TrimSpace(project) == "" {
+		return nil, errBlankProjectID
+	}
 	labelSet := make(map[string]struct{}, len(mrLabels))
 	for _, l := range mrLabels {
 		labelSet[l] = struct{}{}
 	}
 	return &monitoringExporter{
-		client:                  client,
+		client:                  sc.client,
+		sharedClient:            sc,
 		shutdown:                make(chan struct{}),
 		projectID:               project,
 		metricTypeFormatter:     formatter,
@@ -169,7 +216,13 @@ func (me *monitoringExporter) Shutdown(ctx context.Context) error {
 	err := errShutdown
 	me.shutdownOnce.Do(func() {
 		close(me.shutdown)
-		err = errors.Join(ctx.Err(), me.client.Close())
+		var closeErr error
+		if me.sharedClient != nil {
+			closeErr = me.sharedClient.release()
+		} else if me.client != nil {
+			closeErr = me.client.Close()
+		}
+		err = errors.Join(ctx.Err(), closeErr)
 	})
 	return wrapMetricsError(err)
 }

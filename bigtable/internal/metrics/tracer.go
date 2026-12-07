@@ -127,26 +127,39 @@ const (
 	metricsTracerContextKey contextKey = "bigtable/metricsTracer"
 )
 
+var disabledTracer = &Tracer{BuiltInEnabled: false}
+
+// DisabledTracer returns a read-only disabled *Tracer sentinel.
+// Callers MUST NOT call ExtractCookiesFromMD on the returned tracer; it is
+// intended for paths (such as session vRPCs) that never use routing cookies.
+func DisabledTracer() *Tracer {
+	return disabledTracer
+}
+
 // NewContext returns a copy of ctx that carries mt so downstream
 // callers (retry loop, gRPC stats.Handler) can recover it via
-// FromContext.
+// FromContext or FromContextOrNil.
 func NewContext(ctx context.Context, mt *Tracer) context.Context {
 	return context.WithValue(ctx, metricsTracerContextKey, mt)
 }
 
+// FromContextOrNil returns the Tracer stashed on ctx by NewContext, or nil
+// when ctx carries none. Unlike FromContext, it never allocates a stub Tracer.
+func FromContextOrNil(ctx context.Context) *Tracer {
+	mt, _ := ctx.Value(metricsTracerContextKey).(*Tracer)
+	return mt
+}
+
 // FromContext returns the Tracer stashed on ctx by NewContext. If ctx
 // carries none (metrics disabled, or a test call bypassing the retry
-// loop) it returns a stub Tracer with BuiltInEnabled=false so callers
-// don't need to nil-check.
+// loop) it returns a fresh stub Tracer with BuiltInEnabled=false so callers
+// don't need to nil-check and can safely record routing cookies per operation.
 func FromContext(ctx context.Context) *Tracer {
-	if mt, ok := ctx.Value(metricsTracerContextKey).(*Tracer); ok {
+	if mt, ok := ctx.Value(metricsTracerContextKey).(*Tracer); ok && mt != nil {
 		return mt
 	}
 	return &Tracer{
 		BuiltInEnabled: false,
-		currOp: OpTracer{
-			cookies: make(map[string]string),
-		},
 	}
 }
 
@@ -233,6 +246,82 @@ var (
 	SharedStatsHandler = &StatsHandler{}
 )
 
+const maxAttrSetCacheEntries = 4096
+
+type metricAttrCacheKey struct {
+	metricName       string
+	method           string
+	tableID          string
+	clusterID        string
+	zoneID           string
+	status           string
+	isStreaming      bool
+	transportType    string
+	transportRegion  string
+	transportZone    string
+	transportSubZone string
+}
+
+// cachedMetricAttrOpt holds a pre-built attribute.Set and its pre-wrapped
+// variadic option slices so hot-path Record/Add calls do zero heap allocations.
+type cachedMetricAttrOpt struct {
+	attrSet    attribute.Set
+	recordOpts []metric.RecordOption
+	addOpts    []metric.AddOption
+}
+
+func newCachedMetricAttrOpt(attrSet attribute.Set) *cachedMetricAttrOpt {
+	opt := metric.WithAttributeSet(attrSet)
+	return &cachedMetricAttrOpt{
+		attrSet:    attrSet,
+		recordOpts: []metric.RecordOption{opt},
+		addOpts:    []metric.AddOption{opt},
+	}
+}
+
+// metricAttrCache is a bounded, append-only read-mostly cache mapping
+// (metricName, label values) tuples to pre-wrapped OTel MeasurementOptions.
+// Steady-state lookups hit the immutable atomic read map with zero locks,
+// zero atomic writes, and zero allocations. Once maxEntries is reached,
+// further misses bypass the cache so high-cardinality workloads cannot grow
+// memory without bound.
+type metricAttrCache struct {
+	read atomic.Pointer[map[metricAttrCacheKey]*cachedMetricAttrOpt]
+	full atomic.Bool
+
+	mu         sync.Mutex
+	dirty      map[metricAttrCacheKey]*cachedMetricAttrOpt
+	misses     int
+	maxEntries int
+}
+
+func (c *metricAttrCache) capLimit() int {
+	if c.maxEntries > 0 {
+		return c.maxEntries
+	}
+	return maxAttrSetCacheEntries
+}
+
+func (c *metricAttrCache) load(key metricAttrCacheKey) (*cachedMetricAttrOpt, bool) {
+	if m := c.read.Load(); m != nil {
+		entry, ok := (*m)[key]
+		return entry, ok
+	}
+	return nil, false
+}
+
+func (c *metricAttrCache) len() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.dirty != nil {
+		return len(c.dirty)
+	}
+	if m := c.read.Load(); m != nil {
+		return len(*m)
+	}
+	return 0
+}
+
 type metricInfo struct {
 	additionalAttrs    []string
 	recordedPerAttempt bool
@@ -257,6 +346,11 @@ type Tracer struct {
 	// attributes that are specific to a client instance and
 	// do not change across different operations on client
 	clientAttributes []attribute.KeyValue
+
+	// attrCache is shared with the owning Factory to reuse pre-built
+	// attribute sets across operations. May be nil for hand-constructed
+	// test tracers, in which case attributes are built directly.
+	attrCache *metricAttrCache
 
 	instrumentOperationLatencies      metric.Float64Histogram
 	instrumentServerLatencies         metric.Float64Histogram
@@ -433,20 +527,36 @@ func (a *AttemptTracer) StartTime() time.Time { return a.startTime }
 // metric for this operation. Callers pass the short method name
 // (e.g. "ReadRows"); the tracer prepends "Bigtable." for the wire.
 func (mt *Tracer) SetMethod(m string) {
-	mt.method = metricMethodPrefix + m
+	if !mt.BuiltInEnabled {
+		return
+	}
+	switch m {
+	case "ReadRow":
+		mt.method = metricMethodPrefix + "ReadRow"
+	case methodNameReadRows:
+		mt.method = metricMethodPrefix + methodNameReadRows
+	case "MutateRow":
+		mt.method = metricMethodPrefix + "MutateRow"
+	case "MutateRows":
+		mt.method = metricMethodPrefix + "MutateRows"
+	case "CheckAndMutateRow":
+		mt.method = metricMethodPrefix + "CheckAndMutateRow"
+	case "ReadModifyWriteRow":
+		mt.method = metricMethodPrefix + "ReadModifyWriteRow"
+	case "SampleRowKeys":
+		mt.method = metricMethodPrefix + "SampleRowKeys"
+	case "PingAndWarm":
+		mt.method = metricMethodPrefix + "PingAndWarm"
+	case "PrepareQuery":
+		mt.method = metricMethodPrefix + "PrepareQuery"
+	case "ExecuteQuery":
+		mt.method = metricMethodPrefix + "ExecuteQuery"
+	default:
+		mt.method = metricMethodPrefix + m
+	}
 }
 
-// toOtelMetricAttrs:
-// - converts metric attributes values captured throughout the operation / attempt
-// to OpenTelemetry attributes format,
-// - combines these with common client attributes and returns
-func (mt *Tracer) toOtelMetricAttrs(metricName string) (attribute.Set, error) {
-	// Get metric details
-	mDetails, found := MetricsDetails[metricName]
-	if !found {
-		return attribute.Set{}, fmt.Errorf("unable to create attributes list for unknown metric: %v", metricName)
-	}
-
+func (mt *Tracer) metricAttrKey(metricName string, mDetails metricInfo) metricAttrCacheKey {
 	clusterID := mt.currOp.currAttempt.clusterID
 	zoneID := mt.currOp.currAttempt.zoneID
 	status := mt.currOp.status
@@ -466,20 +576,47 @@ func (mt *Tracer) toOtelMetricAttrs(metricName string) (attribute.Set, error) {
 	zoneID = FallbackString(zoneID, defaultZone)
 	tableID := FallbackString(mt.tableName, defaultTable)
 
+	key := metricAttrCacheKey{
+		metricName: metricName,
+		method:     mt.method,
+		tableID:    tableID,
+		clusterID:  clusterID,
+		zoneID:     zoneID,
+	}
+	for _, attrKey := range mDetails.additionalAttrs {
+		switch attrKey {
+		case MetricLabelKeyStatus:
+			key.status = status
+		case MetricLabelKeyStreamingOperation:
+			key.isStreaming = mt.isStreaming
+		case MetricTransportType:
+			key.transportType = mt.currOp.currAttempt.transportType
+		case MetricTransportRegion:
+			key.transportRegion = mt.currOp.currAttempt.transportRegion
+		case MetricTransportSubZone:
+			key.transportSubZone = mt.currOp.currAttempt.transportSubZone
+		case MetricTransportZone:
+			key.transportZone = mt.currOp.currAttempt.transportZone
+		}
+	}
+	return key
+}
+
+func (mt *Tracer) buildOtelMetricAttrs(mDetails metricInfo, key metricAttrCacheKey) (attribute.Set, error) {
 	// 4 fixed attributes below (method / table / cluster / zone) plus the
 	// per-client attributes plus this metric's additional attributes.
 	attrKeyValues := make([]attribute.KeyValue, 0, 4+len(mt.clientAttributes)+len(mDetails.additionalAttrs))
-	// Create attribute key value pairs for attributes common to all metricss
+	// Create attribute key value pairs for attributes common to all metrics
 	attrKeyValues = append(attrKeyValues,
-		attribute.String(MetricLabelKeyMethod, mt.method),
+		attribute.String(MetricLabelKeyMethod, key.method),
 
 		// Add resource labels to otel metric labels.
 		// These will be used for creating the monitored resource but exporter
 		// will not add them to Google Cloud Monitoring metric labels
-		attribute.String(MetricLabelKeyTable, tableID),
+		attribute.String(MetricLabelKeyTable, key.tableID),
 
-		attribute.String(MetricLabelKeyCluster, clusterID),
-		attribute.String(MetricLabelKeyZone, zoneID),
+		attribute.String(MetricLabelKeyCluster, key.clusterID),
+		attribute.String(MetricLabelKeyZone, key.zoneID),
 	)
 	attrKeyValues = append(attrKeyValues, mt.clientAttributes...)
 
@@ -487,24 +624,137 @@ func (mt *Tracer) toOtelMetricAttrs(metricName string) (attribute.Set, error) {
 	for _, attrKey := range mDetails.additionalAttrs {
 		switch attrKey {
 		case MetricLabelKeyStatus:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricLabelKeyStatus, status))
+			attrKeyValues = append(attrKeyValues, attribute.String(MetricLabelKeyStatus, key.status))
 		case MetricLabelKeyStreamingOperation:
-			attrKeyValues = append(attrKeyValues, attribute.Bool(MetricLabelKeyStreamingOperation, mt.isStreaming))
+			attrKeyValues = append(attrKeyValues, attribute.Bool(MetricLabelKeyStreamingOperation, key.isStreaming))
 		case MetricTransportType:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportType, mt.currOp.currAttempt.transportType))
+			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportType, key.transportType))
 		case MetricTransportRegion:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportRegion, mt.currOp.currAttempt.transportRegion))
+			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportRegion, key.transportRegion))
 		case MetricTransportSubZone:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportSubZone, mt.currOp.currAttempt.transportSubZone))
+			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportSubZone, key.transportSubZone))
 		case MetricTransportZone:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportZone, mt.currOp.currAttempt.transportZone))
+			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportZone, key.transportZone))
 		default:
 			return attribute.Set{}, fmt.Errorf("unknown additional attribute: %v", attrKey)
 		}
 	}
 
-	attrSet := attribute.NewSet(attrKeyValues...)
-	return attrSet, nil
+	return attribute.NewSet(attrKeyValues...), nil
+}
+
+// toOtelMetricAttrs:
+// - converts metric attributes values captured throughout the operation / attempt
+// to OpenTelemetry attributes format,
+// - combines these with common client attributes and returns
+func (mt *Tracer) toOtelMetricAttrs(metricName string) (attribute.Set, error) {
+	mDetails, found := MetricsDetails[metricName]
+	if !found {
+		return attribute.Set{}, fmt.Errorf("unable to create attributes list for unknown metric: %v", metricName)
+	}
+	key := mt.metricAttrKey(metricName, mDetails)
+	return mt.buildOtelMetricAttrs(mDetails, key)
+}
+
+func (mt *Tracer) otelMetricAttrOpt(metricName string) (*cachedMetricAttrOpt, error) {
+	mDetails, found := MetricsDetails[metricName]
+	if !found {
+		return nil, fmt.Errorf("unable to create attributes list for unknown metric: %v", metricName)
+	}
+	key := mt.metricAttrKey(metricName, mDetails)
+	if mt.attrCache != nil {
+		if entry, ok := mt.attrCache.load(key); ok {
+			return entry, nil
+		}
+		return mt.otelMetricAttrOptSlow(mDetails, key)
+	}
+	attrSet, err := mt.buildOtelMetricAttrs(mDetails, key)
+	if err != nil {
+		return nil, err
+	}
+	return newCachedMetricAttrOpt(attrSet), nil
+}
+
+func (mt *Tracer) otelMetricAttrOptSlow(mDetails metricInfo, key metricAttrCacheKey) (*cachedMetricAttrOpt, error) {
+	c := mt.attrCache
+	if c.full.Load() {
+		attrSet, err := mt.buildOtelMetricAttrs(mDetails, key)
+		if err != nil {
+			return nil, err
+		}
+		return newCachedMetricAttrOpt(attrSet), nil
+	}
+
+	c.mu.Lock()
+	if m := c.read.Load(); m != nil {
+		if entry, ok := (*m)[key]; ok {
+			c.mu.Unlock()
+			return entry, nil
+		}
+	}
+	if c.full.Load() {
+		c.mu.Unlock()
+		attrSet, err := mt.buildOtelMetricAttrs(mDetails, key)
+		if err != nil {
+			return nil, err
+		}
+		return newCachedMetricAttrOpt(attrSet), nil
+	}
+	if entry, ok := c.dirty[key]; ok {
+		c.misses++
+		if c.misses >= len(c.dirty) {
+			promoted := c.dirty
+			c.read.Store(&promoted)
+			c.dirty = nil
+			c.misses = 0
+		}
+		c.mu.Unlock()
+		return entry, nil
+	}
+
+	attrSet, err := mt.buildOtelMetricAttrs(mDetails, key)
+	if err != nil {
+		c.mu.Unlock()
+		return nil, err
+	}
+	entry := newCachedMetricAttrOpt(attrSet)
+
+	if c.dirty == nil {
+		var base map[metricAttrCacheKey]*cachedMetricAttrOpt
+		if m := c.read.Load(); m != nil {
+			base = *m
+		}
+		c.dirty = make(map[metricAttrCacheKey]*cachedMetricAttrOpt, len(base)+1)
+		for k, v := range base {
+			c.dirty[k] = v
+		}
+	}
+	c.dirty[key] = entry
+	if len(c.dirty) >= c.capLimit() {
+		promoted := c.dirty
+		c.read.Store(&promoted)
+		c.dirty = nil
+		c.misses = 0
+		c.full.Store(true)
+	}
+	c.mu.Unlock()
+	return entry, nil
+}
+
+func (mt *Tracer) recordHistogram(inst metric.Float64Histogram, val float64, metricName string) {
+	if opt, err := mt.otelMetricAttrOpt(metricName); err == nil {
+		inst.Record(mt.ctx, val, opt.recordOpts...)
+		return
+	}
+	inst.Record(mt.ctx, val)
+}
+
+func (mt *Tracer) addCounter(inst metric.Int64Counter, val int64, metricName string) {
+	if opt, err := mt.otelMetricAttrOpt(metricName); err == nil {
+		inst.Add(mt.ctx, val, opt.addOpts...)
+		return
+	}
+	inst.Add(mt.ctx, val)
 }
 
 // RecordAttemptStart resets the per-attempt state on the tracer and
@@ -557,6 +807,27 @@ func (mt *Tracer) ingestMetadata(headerMD, trailerMD metadata.MD) {
 	defer mt.mu.Unlock()
 
 	a := &mt.currOp.currAttempt
+
+	if len(headerMD) == 0 && len(trailerMD) == 0 {
+		if !a.locationExtracted {
+			if a.clusterID == "" {
+				a.SetClusterID(defaultCluster)
+			}
+			if a.clusterID != defaultCluster {
+				mt.currOp.lastClusterID = a.clusterID
+			}
+			if a.zoneID == "" {
+				a.SetZoneID(defaultZone)
+			}
+			if a.zoneID != defaultZone {
+				mt.currOp.lastZoneID = a.zoneID
+			}
+		}
+		if a.serverLatency == 0 && a.serverLatencyErr == nil {
+			a.serverLatencyErr = errServerLatencyNotSet
+		}
+		return
+	}
 
 	if !a.locationExtracted {
 		// extractLocation returns (defaultCluster, defaultZone, err) when the
@@ -655,7 +926,7 @@ func (mt *Tracer) RecordAttemptCompletion(err error) {
 	defer mt.mu.Unlock()
 
 	// Set attempt status
-	statusCode, _ := ConvertToGrpcStatusErr(err)
+	statusCode := GrpcCodeOf(err)
 	mt.currOp.currAttempt.setStatus(statusCode.String())
 
 	// Calculate client blocking latency from the blockingLatencyTracker;
@@ -672,28 +943,23 @@ func (mt *Tracer) RecordAttemptCompletion(err error) {
 	elapsedTime := ConvertToMs(time.Since(mt.currOp.currAttempt.startTime))
 
 	// Record attempt_latencies
-	attemptLatAttrs, _ := mt.toOtelMetricAttrs(MetricNameAttemptLatencies)
-	mt.instrumentAttemptLatencies.Record(mt.ctx, elapsedTime, metric.WithAttributeSet(attemptLatAttrs))
+	mt.recordHistogram(mt.instrumentAttemptLatencies, elapsedTime, MetricNameAttemptLatencies)
 
 	// Record attempt_latencies2 — same value, but broken out by transport
 	// labels from the peer-info sideband metadata.
 	if mt.instrumentAttemptLatencies2 != nil {
-		attemptLat2Attrs, _ := mt.toOtelMetricAttrs(MetricNameAttemptLatencies2)
-		mt.instrumentAttemptLatencies2.Record(mt.ctx, elapsedTime, metric.WithAttributeSet(attemptLat2Attrs))
+		mt.recordHistogram(mt.instrumentAttemptLatencies2, elapsedTime, MetricNameAttemptLatencies2)
 	}
 
 	// Record client_blocking_latencies
-	clientBlockingLatAttrs, _ := mt.toOtelMetricAttrs(MetricNameClientBlockingLatencies)
-	mt.instrumentClientBlockingLatencies.Record(mt.ctx, mt.currOp.currAttempt.clientBlockingLatency, metric.WithAttributeSet(clientBlockingLatAttrs))
+	mt.recordHistogram(mt.instrumentClientBlockingLatencies, mt.currOp.currAttempt.clientBlockingLatency, MetricNameClientBlockingLatencies)
 
 	// Record server_latencies
-	serverLatAttrs, _ := mt.toOtelMetricAttrs(MetricNameServerLatencies)
 	if mt.currOp.currAttempt.serverLatencyErr == nil {
-		mt.instrumentServerLatencies.Record(mt.ctx, mt.currOp.currAttempt.serverLatency, metric.WithAttributeSet(serverLatAttrs))
+		mt.recordHistogram(mt.instrumentServerLatencies, mt.currOp.currAttempt.serverLatency, MetricNameServerLatencies)
 	}
 
 	// Record connectivity_error_count
-	connErrCountAttrs, _ := mt.toOtelMetricAttrs(MetricNameConnErrCount)
 	// Determine if connection error should be incremented.
 	// A true connectivity error occurs only when we receive NO
 	// server-side signals from ANY of the three sources:
@@ -713,9 +979,9 @@ func (mt *Tracer) RecordAttemptCompletion(err error) {
 	isLocationEmpty := mt.currOp.currAttempt.clusterID == defaultCluster
 	if !hasPeerInfo && isServerLatencyEffectivelyEmpty && isLocationEmpty {
 		// This is a connectivity error: the request likely never reached Google's network.
-		mt.instrumentConnErrCount.Add(mt.ctx, 1, metric.WithAttributeSet(connErrCountAttrs))
+		mt.addCounter(mt.instrumentConnErrCount, 1, MetricNameConnErrCount)
 	} else {
-		mt.instrumentConnErrCount.Add(mt.ctx, 0, metric.WithAttributeSet(connErrCountAttrs))
+		mt.addCounter(mt.instrumentConnErrCount, 0, MetricNameConnErrCount)
 	}
 }
 
@@ -734,27 +1000,23 @@ func (mt *Tracer) RecordOperationCompletion() {
 	elapsedTimeMs := ConvertToMs(time.Since(mt.currOp.startTime))
 
 	// Record operation_latencies
-	opLatAttrs, _ := mt.toOtelMetricAttrs(MetricNameOperationLatencies)
-	mt.instrumentOperationLatencies.Record(mt.ctx, elapsedTimeMs, metric.WithAttributeSet(opLatAttrs))
+	mt.recordHistogram(mt.instrumentOperationLatencies, elapsedTimeMs, MetricNameOperationLatencies)
 
-	// Record first_reponse_latencies
-	firstRespLatAttrs, _ := mt.toOtelMetricAttrs(MetricNameFirstRespLatencies)
+	// Record first_response_latencies
 	if mt.method == metricMethodPrefix+methodNameReadRows {
 		elapsedTimeMs = ConvertToMs(mt.currOp.firstRespTime.Sub(mt.currOp.startTime))
-		mt.instrumentFirstRespLatencies.Record(mt.ctx, elapsedTimeMs, metric.WithAttributeSet(firstRespLatAttrs))
+		mt.recordHistogram(mt.instrumentFirstRespLatencies, elapsedTimeMs, MetricNameFirstRespLatencies)
 	}
 
 	// Record retry_count
-	retryCntAttrs, _ := mt.toOtelMetricAttrs(MetricNameRetryCount)
 	if mt.currOp.attemptCount > 1 {
 		// Only record when retry count is greater than 0 so the retry
 		// graph will be less confusing
-		mt.instrumentRetryCount.Add(mt.ctx, mt.currOp.attemptCount-1, metric.WithAttributeSet(retryCntAttrs))
+		mt.addCounter(mt.instrumentRetryCount, mt.currOp.attemptCount-1, MetricNameRetryCount)
 	}
 
 	// Record application_latencies
-	appBlockingLatAttrs, _ := mt.toOtelMetricAttrs(MetricNameAppBlockingLatencies)
-	mt.instrumentAppBlockingLatencies.Record(mt.ctx, mt.currOp.appBlockingLatency, metric.WithAttributeSet(appBlockingLatAttrs))
+	mt.recordHistogram(mt.instrumentAppBlockingLatencies, mt.currOp.appBlockingLatency, MetricNameAppBlockingLatencies)
 }
 
 // SetCurrOpStatus stamps the operation-level status code that will be
@@ -791,7 +1053,10 @@ func (mt *Tracer) Cookies() map[string]string {
 // routing cookies persist across retries.
 func (mt *Tracer) ExtractCookiesFromMD(md metadata.MD, cookiePrefix string) {
 	for k, v := range md {
-		if strings.HasPrefix(k, cookiePrefix) {
+		if strings.HasPrefix(k, cookiePrefix) && len(v) > 0 {
+			if mt.currOp.cookies == nil {
+				mt.currOp.cookies = make(map[string]string)
+			}
 			mt.currOp.cookies[k] = v[len(v)-1]
 		}
 	}
@@ -871,8 +1136,8 @@ var _ stats.Handler = (*StatsHandler)(nil)
 // the client begins the RPC; drives RecordAttemptStart and installs
 // the per-attempt blocking-latency tracker onto ctx.
 func (h *StatsHandler) TagRPC(ctx context.Context, info *stats.RPCTagInfo) context.Context {
-	mt := FromContext(ctx)
-	if !mt.BuiltInEnabled {
+	mt := FromContextOrNil(ctx)
+	if mt == nil || !mt.BuiltInEnabled {
 		return ctx
 	}
 
@@ -900,14 +1165,14 @@ func (h *StatsHandler) TagRPC(ctx context.Context, info *stats.RPCTagInfo) conte
 // stats event (OutPayload, OutHeader, InHeader, InTrailer, End) and
 // funnels attempt boundaries + response metadata into the tracer.
 func (h *StatsHandler) HandleRPC(ctx context.Context, s stats.RPCStats) {
-	if tracker, ok := ctx.Value(statsContextKey).(*blockingLatencyTracker); ok {
-		if op, ok := s.(*stats.OutPayload); ok {
+	if op, ok := s.(*stats.OutPayload); ok {
+		if tracker, ok := ctx.Value(statsContextKey).(*blockingLatencyTracker); ok {
 			tracker.recordLatency(op.SentTime)
 		}
 	}
 
-	mt := FromContext(ctx)
-	if !mt.BuiltInEnabled {
+	mt := FromContextOrNil(ctx)
+	if mt == nil || !mt.BuiltInEnabled {
 		return
 	}
 	switch ev := s.(type) {

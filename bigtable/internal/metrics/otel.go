@@ -56,16 +56,41 @@ type bigtableClientMonitoredResource struct {
 	resource      *resource.Resource
 }
 
+var bigtableClientMRLabels = []string{
+	"project_id", "instance", "app_profile", "client_project", "cloud_platform", "host_id", "host_name", "client_name", "uuid", "region",
+}
+
 func (bmr *bigtableClientMonitoredResource) exporter(clientOpts ...option.ClientOption) (metric.Exporter, error) {
 	exporter, err := newResourceMonitoringExporter(
 		context.Background(),
 		bmr.project,
 		metricFormatter,
 		bigtableClientMonitoredResourceName,
-		[]string{"project_id", "instance", "app_profile", "client_project", "cloud_platform", "host_id", "host_name", "client_name", "uuid", "region"},
+		bigtableClientMRLabels,
 		clientOpts...,
 	)
 	if err != nil {
+		return nil, fmt.Errorf("bigtable: creating metrics exporter: %w", err)
+	}
+	return exporter, nil
+}
+
+func (bmr *bigtableClientMonitoredResource) exporterWithClient(sharedClient *sharedMonitoringClient, clientOpts ...option.ClientOption) (metric.Exporter, error) {
+	if sharedClient == nil {
+		return bmr.exporter(clientOpts...)
+	}
+	if strings.TrimSpace(bmr.project) == "" {
+		return nil, fmt.Errorf("bigtable: creating metrics exporter: %w", errBlankProjectID)
+	}
+	exporter, err := newResourceMonitoringExporterWithClient(
+		bmr.project,
+		metricFormatter,
+		bigtableClientMonitoredResourceName,
+		bigtableClientMRLabels,
+		sharedClient.acquire(),
+	)
+	if err != nil {
+		_ = sharedClient.release()
 		return nil, fmt.Errorf("bigtable: creating metrics exporter: %w", err)
 	}
 	return exporter, nil
@@ -172,6 +197,7 @@ type metricsConfig struct {
 	clientUID       string // uuid
 	interval        time.Duration
 	clientOpts      []option.ClientOption
+	sharedClient    *sharedMonitoringClient
 	manualReader    *metric.ManualReader // used by tests
 	disableExporter bool                 // used by tests disables exports
 	resourceOpts    []resource.Option    // used by tests
@@ -202,7 +228,7 @@ func newOtelMetricsContext(ctx context.Context, cfg metricsConfig) (*otelMetrics
 		meterOpts = append(meterOpts, metric.WithReader(cfg.manualReader))
 	}
 	if !cfg.disableExporter {
-		exporter, err := smr.exporter(cfg.clientOpts...)
+		exporter, err := smr.exporterWithClient(cfg.sharedClient, cfg.clientOpts...)
 		if err != nil {
 			return nil, err
 		}

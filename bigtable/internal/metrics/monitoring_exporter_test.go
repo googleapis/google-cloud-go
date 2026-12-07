@@ -595,3 +595,60 @@ func TestExportTimeSeries_NoDeadlockOnConversionAndBatchErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestSharedMonitoringClient_RefcountKeepsClientOpenUntilLastExporterShutsDown(t *testing.T) {
+	ctx := context.Background()
+	testServer, err := metricstest.NewServer()
+	requireNoError(t, err)
+	go testServer.Serve()
+	t.Cleanup(testServer.Shutdown)
+
+	clientOpts := []option.ClientOption{
+		option.WithEndpoint(testServer.Endpoint),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+	}
+	exp1, err := newMonitoringExporter(ctx, "test-project", clientOpts...)
+	requireNoError(t, err)
+
+	exp2, err := newResourceMonitoringExporterWithClient(
+		"test-project",
+		metricFormatter,
+		bigtableClientMonitoredResourceName,
+		bigtableClientMRLabels,
+		exp1.sharedClient.acquire(),
+	)
+	requireNoError(t, err)
+
+	// Shut down exporter 2 first (mirrors Factory.Shutdown closing OTel before built-in).
+	requireNoError(t, exp2.Shutdown(ctx))
+	// Exporter 2 must now reject exports.
+	assertErrorIs(t, exp2.Export(ctx, &metricdata.ResourceMetrics{}), errShutdown)
+
+	// Exporter 1 must STILL be able to flush using the shared MetricClient!
+	now := time.Now().Truncate(time.Millisecond)
+	err = exp1.Export(ctx, &metricdata.ResourceMetrics{
+		ScopeMetrics: []metricdata.ScopeMetrics{{
+			Scope: instrumentation.Scope{Name: BuiltInMetricsMeterName},
+			Metrics: []metricdata.Metrics{{
+				Name: "testing",
+				Data: metricdata.Sum[int64]{
+					IsMonotonic: true,
+					DataPoints: []metricdata.DataPoint[int64]{{
+						StartTime: now.Add(-time.Second),
+						Time:      now,
+						Value:     1,
+					}},
+				},
+			}},
+		}},
+	})
+	requireNoError(t, err)
+	if calls := testServer.CreateServiceTimeSeriesRequests(); len(calls) != 1 {
+		t.Errorf("CreateServiceTimeSeriesRequests() len = %d, want 1", len(calls))
+	}
+
+	// Shutting down the final exporter closes the underlying MetricClient cleanly.
+	requireNoError(t, exp1.Shutdown(ctx))
+	assertErrorIs(t, exp1.Shutdown(ctx), errShutdown)
+}

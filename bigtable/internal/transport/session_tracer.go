@@ -166,11 +166,31 @@ func InitializeSessionMetrics(meterProvider metric.MeterProvider) error {
 // session.durations (start → close), and session.uptime (start →
 // sample). `opened` fills the same role as Java's State enum for the
 // ready label.
+const maxTransportAttrCacheEntries = 64
+
+type transportAttrKey struct {
+	transportType string
+	afeLocation   string
+	method        string
+}
+
+// transportAttrCache caches pre-built []metric.RecordOption slices (each
+// wrapping an immutable metric.WithAttributeSet) keyed by
+// (transportType, afeLocation, method). Steady-state vRPC recording reads the
+// immutable snapshot via an atomic pointer load with zero locks and zero
+// allocations.
+type transportAttrCache struct {
+	snapshot atomic.Pointer[map[transportAttrKey][]metric.RecordOption]
+	mu       sync.Mutex
+}
+
 type sessionTracer struct {
 	startTime   time.Time
 	sessionType SessionType
 	poolName    string
 	opened      atomic.Bool
+
+	transportAttrOpts transportAttrCache
 }
 
 // newSessionTracer starts the "open" timer.
@@ -321,6 +341,52 @@ func msSince(t time.Time) float64 {
 	return float64(time.Since(t)) / float64(time.Millisecond)
 }
 
+func (t *sessionTracer) transportOverheadRecordOpts(transportType, afeLocation, method string) []metric.RecordOption {
+	key := transportAttrKey{
+		transportType: transportType,
+		afeLocation:   afeLocation,
+		method:        method,
+	}
+	if m := t.transportAttrOpts.snapshot.Load(); m != nil {
+		if opts, ok := (*m)[key]; ok {
+			return opts
+		}
+	}
+	return t.buildTransportOverheadRecordOpts(key)
+}
+
+func (t *sessionTracer) buildTransportOverheadRecordOpts(key transportAttrKey) []metric.RecordOption {
+	t.transportAttrOpts.mu.Lock()
+	defer t.transportAttrOpts.mu.Unlock()
+
+	var cur map[transportAttrKey][]metric.RecordOption
+	if m := t.transportAttrOpts.snapshot.Load(); m != nil {
+		cur = *m
+		if opts, ok := cur[key]; ok {
+			return opts
+		}
+	}
+
+	opts := []metric.RecordOption{
+		metric.WithAttributeSet(attribute.NewSet(
+			attribute.String("transport_type", key.transportType),
+			attribute.String("session_type", t.sessionType.String()),
+			attribute.String("afe_location", key.afeLocation),
+			attribute.String("session_name", t.poolName),
+			attribute.String("method", key.method),
+		)),
+	}
+	if len(cur) < maxTransportAttrCacheEntries {
+		next := make(map[transportAttrKey][]metric.RecordOption, len(cur)+1)
+		for k, v := range cur {
+			next[k] = v
+		}
+		next[key] = opts
+		t.transportAttrOpts.snapshot.Store(&next)
+	}
+	return opts
+}
+
 // recordTransportOverhead emits a per-vRPC (stream − backend) sample into
 // the transport_latencies histogram. Java's ClientTransportLatency defines
 // this metric as "e2e latencies minus node latencies" — the wire + AFE
@@ -332,11 +398,6 @@ func (t *sessionTracer) recordTransportOverhead(ctx context.Context, peerInfo *s
 		return
 	}
 	transportType, afeLocation := peerInfoLabels(peerInfo)
-	transportLatencies.Record(ctx, float64(overhead)/float64(time.Millisecond), metric.WithAttributes(
-		attribute.String("transport_type", transportType),
-		attribute.String("session_type", t.sessionType.String()),
-		attribute.String("afe_location", afeLocation),
-		attribute.String("session_name", t.poolName),
-		attribute.String("method", method),
-	))
+	opts := t.transportOverheadRecordOpts(transportType, afeLocation, method)
+	transportLatencies.Record(ctx, float64(overhead)/float64(time.Millisecond), opts...)
 }

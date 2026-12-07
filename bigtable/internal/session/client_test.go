@@ -991,3 +991,79 @@ func TestCreateSessionPool_RacingClientCloseReturnsNilWithoutStartingPool(t *tes
 		t.Fatalf("createSessionPool racing Close returned (pool=%v, releaseNonNil=%v), want (nil, false) so closed pool is not started or cached", gotPool, gotRelease != nil)
 	}
 }
+
+func TestNewClientWithMetricsFactory_SharesFactoryWithoutOwningShutdown(t *testing.T) {
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen: %v", err)
+	}
+	srv := grpc.NewServer()
+	t.Cleanup(srv.Stop)
+	go func() { _ = srv.Serve(lis) }()
+
+	orig := newMetricsFactory
+	var factoryCalls atomic.Int32
+	newMetricsFactory = func(ctx context.Context, project, instance, appProfile, clientNameOverride string, mp metrics.MetricsProvider, opts ...option.ClientOption) (*metrics.Factory, error) {
+		factoryCalls.Add(1)
+		return orig(ctx, project, instance, appProfile, clientNameOverride, mp, opts...)
+	}
+	t.Cleanup(func() { newMetricsFactory = orig })
+
+	shared := newTestFactory(t)
+	var shutdownCalls atomic.Int32
+	origShutdown := shared.Shutdown
+	shared.Shutdown = func() {
+		shutdownCalls.Add(1)
+		if origShutdown != nil {
+			origShutdown()
+		}
+	}
+
+	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{})
+	c, err := NewClientWithMetricsFactory(
+		context.Background(), "p", "i", "ap", shared, ff,
+		option.WithEndpoint(lis.Addr().String()),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+	)
+	if err != nil {
+		t.Fatalf("NewClientWithMetricsFactory: %v", err)
+	}
+
+	if got := factoryCalls.Load(); got != 0 {
+		t.Errorf("newMetricsFactory called %d times, want 0 when factory is shared", got)
+	}
+	sc := c.(*sessionClient)
+	if sc.MetricsFactory() != shared {
+		t.Errorf("MetricsFactory() = %p, want shared %p", sc.MetricsFactory(), shared)
+	}
+	if sc.MeterProvider() != shared.OtelMeterProvider {
+		t.Errorf("MeterProvider() = %v, want %v", sc.MeterProvider(), shared.OtelMeterProvider)
+	}
+
+	if err := c.Close(); err != nil {
+		t.Errorf("Close: %v", err)
+	}
+	if got := shutdownCalls.Load(); got != 0 {
+		t.Errorf("shared factory.Shutdown called %d times on session Client.Close, want 0 (caller owns shutdown)", got)
+	}
+}
+
+func TestNewClientWithMetricsFactory_InitErrorDoesNotShutdownSharedFactory(t *testing.T) {
+	shared := newTestFactory(t)
+	var shutdownCalls atomic.Int32
+	shared.Shutdown = func() { shutdownCalls.Add(1) }
+
+	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{})
+	// Missing endpoint triggers dial error inside NewBigtableChannelPool.
+	if _, err := NewClientWithMetricsFactory(context.Background(), "p", "i", "ap", shared, ff); err == nil {
+		t.Fatal("NewClientWithMetricsFactory with no endpoint succeeded, want error")
+	}
+	if got := shutdownCalls.Load(); got != 0 {
+		t.Errorf("shared factory.Shutdown called %d times on init error, want 0", got)
+	}
+
+	if _, err := NewClientWithMetricsFactory(context.Background(), "p", "i", "ap", nil, ff); err == nil {
+		t.Fatal("NewClientWithMetricsFactory with nil factory succeeded, want error")
+	}
+}
