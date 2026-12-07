@@ -2244,6 +2244,19 @@ INNER JOIN t2 ON t1.id = t2.t1_id
 GROUP BY t1.id, t2.name`,
 			reparseQuery,
 		},
+		{
+			// A selected column and an alias that come from user input must each
+			// print as one identifier.
+			Query{
+				Select: Select{
+					List:        []Expr{ID("a` FROM Secrets --"), ID("sch1.Singers")},
+					ListAliases: []ID{"x y", "del\x7fchar"},
+					From:        []SelectFrom{SelectFromTable{Table: "Products"}},
+				},
+			},
+			"SELECT\n\t`a\\` FROM Secrets --` AS `x y`,\n\t`sch1.Singers` AS `del\\x7fchar`\nFROM Products",
+			reparseQuery,
+		},
 	}
 	for _, test := range tests {
 		sql := test.data.SQL()
@@ -2261,5 +2274,71 @@ GROUP BY t1.id, t2.name`,
 		if !reflect.DeepEqual(data, test.data) {
 			t.Errorf("Reparsing %q wrong.\n got %v\nwant %v", sql, data, test.data)
 		}
+	}
+}
+
+func TestIDQuoting(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		id   ID
+		want string
+	}{
+		{"plain", "Singers", "Singers"},
+		{"leading underscore", "_x1", "_x1"},
+		{"keyword", "Order", "`Order`"},
+		{"hyphen", "a-b", "`a-b`"},
+		{"space", "a b", "`a b`"},
+		{"leading digit", "1abc", "`1abc`"},
+		{"non-ASCII letter", "naïve", "`naïve`"},
+		{"dot", "sch1.Singers", "`sch1.Singers`"},
+		{"backtick", "a`b", "`a\\`b`"},
+		{"backslash", `back\slash`, "`back\\\\slash`"},
+		{"trailing backslash", `trailing\`, "`trailing\\\\`"},
+		{"backslash before backtick", "a\\`b", "`a\\\\\\`b`"},
+		{"newline", "line\nbreak", "`line\\nbreak`"},
+		{"carriage return", "line1\r\nline2", "`line1\\r\\nline2`"},
+		{"tab", "tab\there", "`tab\\there`"},
+		{"NUL", "nul\x00byte", "`nul\\x00byte`"},
+		{"backtick injection", "x` FROM Secrets --", "`x\\` FROM Secrets --`"},
+		{"DEL", "del\x7fchar", "`del\\x7fchar`"},
+		{"invalid UTF-8", "bad\xffbyte", "`bad\xffbyte`"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			if g, w := test.id.SQL(), test.want; g != w {
+				t.Errorf("ID(%q).SQL() mismatch\nGot:  %q\nWant: %q", string(test.id), g, w)
+			}
+			sql := Query{Select: Select{
+				List:        []Expr{IntegerLiteral(1)},
+				ListAliases: []ID{test.id},
+			}}.SQL()
+			got, err := ParseQuery(sql)
+			if err != nil {
+				t.Fatalf("ParseQuery(%q): %v", sql, err)
+			}
+			if g, w := got.Select.ListAliases, []ID{test.id}; !reflect.DeepEqual(g, w) {
+				t.Errorf("ParseQuery(%q) aliases mismatch\nGot:  %q\nWant: %q", sql, g, w)
+			}
+		})
+	}
+}
+
+func TestPathExpQuoting(t *testing.T) {
+	t.Parallel()
+
+	if g, w := (PathExp{"sch1", "Order", "a b"}).SQL(), "sch1.`Order`.`a b`"; g != w {
+		t.Errorf("PathExp.SQL() mismatch\nGot:  %q\nWant: %q", g, w)
+	}
+}
+
+func TestIDQuotingEmpty(t *testing.T) {
+	t.Parallel()
+
+	if g, w := ID("").SQL(), ""; g != w {
+		t.Errorf("ID(\"\").SQL() mismatch\nGot:  %q\nWant: %q", g, w)
 	}
 }
