@@ -101,7 +101,7 @@ func TestFormatClientMetricType(t *testing.T) {
 func TestIsOtelMetricsEnabled(t *testing.T) {
 	// Test config option only (env var not set).
 	cfg := storageConfig{enableOtelMetrics: true}
-	os.Unsetenv("GCP_STORAGE_GO_ENABLE_OTEL_METRICS")
+	os.Unsetenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_METRICS")
 	if !isOtelMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel metrics to be enabled via config option")
 	}
@@ -113,39 +113,39 @@ func TestIsOtelMetricsEnabled(t *testing.T) {
 
 	// Test env var override (option is false, env var is true).
 	cfg = storageConfig{enableOtelMetrics: false}
-	os.Setenv("GCP_STORAGE_GO_ENABLE_OTEL_METRICS", "true")
+	os.Setenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_METRICS", "true")
 	if !isOtelMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel metrics to be enabled via env var override (option=false)")
 	}
 
 	// Test env var override (option is true, env var is false).
 	cfg = storageConfig{enableOtelMetrics: true}
-	os.Setenv("GCP_STORAGE_GO_ENABLE_OTEL_METRICS", "false")
+	os.Setenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_METRICS", "false")
 	if isOtelMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel metrics to be disabled via env var override (option=true)")
 	}
 
 	// Test env var override with truthy "1".
 	cfg = storageConfig{enableOtelMetrics: false}
-	os.Setenv("GCP_STORAGE_GO_ENABLE_OTEL_METRICS", "1")
+	os.Setenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_METRICS", "1")
 	if !isOtelMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel metrics to be enabled via env var override set to 1")
 	}
 
 	// Test env var override with falsy "0".
 	cfg = storageConfig{enableOtelMetrics: true}
-	os.Setenv("GCP_STORAGE_GO_ENABLE_OTEL_METRICS", "0")
+	os.Setenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_METRICS", "0")
 	if isOtelMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel metrics to be disabled via env var override set to 0")
 	}
 
-	os.Unsetenv("GCP_STORAGE_GO_ENABLE_OTEL_METRICS")
+	os.Unsetenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_METRICS")
 }
 
 func TestIsOtelDebugMetricsEnabled(t *testing.T) {
 	// Test config option only (env var not set).
 	cfg := storageConfig{enableOtelDebugMetrics: true}
-	os.Unsetenv("GCP_STORAGE_GO_ENABLE_OTEL_DEBUG_METRICS")
+	os.Unsetenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS")
 	if !isOtelDebugMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel debug metrics to be enabled via config option")
 	}
@@ -157,33 +157,33 @@ func TestIsOtelDebugMetricsEnabled(t *testing.T) {
 
 	// Test env var override (option is false, env var is true).
 	cfg = storageConfig{enableOtelDebugMetrics: false}
-	os.Setenv("GCP_STORAGE_GO_ENABLE_OTEL_DEBUG_METRICS", "true")
+	os.Setenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS", "true")
 	if !isOtelDebugMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel debug metrics to be enabled via env var override (option=false)")
 	}
 
 	// Test env var override (option is true, env var is false).
 	cfg = storageConfig{enableOtelDebugMetrics: true}
-	os.Setenv("GCP_STORAGE_GO_ENABLE_OTEL_DEBUG_METRICS", "false")
+	os.Setenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS", "false")
 	if isOtelDebugMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel debug metrics to be disabled via env var override (option=true)")
 	}
 
 	// Test env var override with truthy "1".
 	cfg = storageConfig{enableOtelDebugMetrics: false}
-	os.Setenv("GCP_STORAGE_GO_ENABLE_OTEL_DEBUG_METRICS", "1")
+	os.Setenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS", "1")
 	if !isOtelDebugMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel debug metrics to be enabled via env var override set to 1")
 	}
 
 	// Test env var override with falsy "0".
 	cfg = storageConfig{enableOtelDebugMetrics: true}
-	os.Setenv("GCP_STORAGE_GO_ENABLE_OTEL_DEBUG_METRICS", "0")
+	os.Setenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS", "0")
 	if isOtelDebugMetricsEnabled(&cfg) {
 		t.Errorf("expected Otel debug metrics to be disabled via env var override set to 0")
 	}
 
-	os.Unsetenv("GCP_STORAGE_GO_ENABLE_OTEL_DEBUG_METRICS")
+	os.Unsetenv("GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS")
 }
 
 func TestComputeURLTemplate(t *testing.T) {
