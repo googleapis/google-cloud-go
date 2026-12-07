@@ -171,7 +171,9 @@ func newTestFallbackPool(t *testing.T, enabled bool, errorRate float64, primary,
 		PrimaryName:   "session_directpath",
 		FallbackName:  "session_cloudpath",
 		Primary:       primary,
-		Fallback:      secondary,
+		FallbackFactory: func(context.Context) (gtransport.ConnPool, error) {
+			return secondary, nil
+		},
 	}, listener)
 	if err != nil {
 		t.Fatalf("newFallbackChannelPoolForTest: %v", err)
@@ -223,31 +225,27 @@ func TestFallbackChannelPool_Validation(t *testing.T) {
 	}{
 		{
 			name: "nil primary",
-			cfg:  FallbackChannelPoolConfig{ErrorRate: 0.5, CheckInterval: time.Second, Fallback: secondary},
+			cfg:  FallbackChannelPoolConfig{ErrorRate: 0.5, CheckInterval: time.Second, FallbackFactory: factory},
 		},
 		{
-			name: "neither fallback nor factory",
+			name: "nil fallback factory",
 			cfg:  FallbackChannelPoolConfig{Primary: primary, ErrorRate: 0.5, CheckInterval: time.Second},
 		},
 		{
-			name: "both fallback and factory",
-			cfg:  FallbackChannelPoolConfig{Primary: primary, Fallback: secondary, FallbackFactory: factory, ErrorRate: 0.5, CheckInterval: time.Second},
-		},
-		{
 			name: "negative error rate",
-			cfg:  FallbackChannelPoolConfig{Primary: primary, Fallback: secondary, ErrorRate: -0.1, CheckInterval: time.Second},
+			cfg:  FallbackChannelPoolConfig{Primary: primary, FallbackFactory: factory, ErrorRate: -0.1, CheckInterval: time.Second},
 		},
 		{
 			name: "error rate > 1",
-			cfg:  FallbackChannelPoolConfig{Primary: primary, Fallback: secondary, ErrorRate: 1.1, CheckInterval: time.Second},
+			cfg:  FallbackChannelPoolConfig{Primary: primary, FallbackFactory: factory, ErrorRate: 1.1, CheckInterval: time.Second},
 		},
 		{
 			name: "NaN error rate",
-			cfg:  FallbackChannelPoolConfig{Primary: primary, Fallback: secondary, ErrorRate: math.NaN(), CheckInterval: time.Second},
+			cfg:  FallbackChannelPoolConfig{Primary: primary, FallbackFactory: factory, ErrorRate: math.NaN(), CheckInterval: time.Second},
 		},
 		{
 			name: "zero check interval",
-			cfg:  FallbackChannelPoolConfig{Primary: primary, Fallback: secondary, ErrorRate: 0.5, CheckInterval: 0},
+			cfg:  FallbackChannelPoolConfig{Primary: primary, FallbackFactory: factory, ErrorRate: 0.5, CheckInterval: 0},
 		},
 	}
 
@@ -261,25 +259,50 @@ func TestFallbackChannelPool_Validation(t *testing.T) {
 }
 
 func TestFallbackChannelPool_Lifecycle(t *testing.T) {
-	primary := &stubConnPool{name: "primary", num: 3}
-	secondary := &stubConnPool{name: "secondary", num: 2}
-	pool := newTestFallbackPool(t, true, 0.5, primary, secondary, nil)
+	t.Run("close without fallback only starts and closes primary", func(t *testing.T) {
+		primary := &stubConnPool{name: "primary", num: 3}
+		secondary := &stubConnPool{name: "secondary", num: 2}
+		pool := newTestFallbackPool(t, true, 0.5, primary, secondary, nil)
 
-	pool.Start(context.Background())
-	pool.Start(context.Background()) // idempotent
-	if primary.startCnt.Load() != 1 || secondary.startCnt.Load() != 1 {
-		t.Errorf("start counts = (%d, %d), want (1, 1)", primary.startCnt.Load(), secondary.startCnt.Load())
-	}
+		pool.Start(context.Background())
+		pool.Start(context.Background()) // idempotent
+		if primary.startCnt.Load() != 1 || secondary.startCnt.Load() != 0 {
+			t.Errorf("start counts = (%d, %d), want (1, 0)", primary.startCnt.Load(), secondary.startCnt.Load())
+		}
 
-	if err := pool.Close(); err != nil {
-		t.Fatalf("Close: %v", err)
-	}
-	if err := pool.Close(); err != nil { // idempotent
-		t.Fatalf("second Close: %v", err)
-	}
-	if primary.closeCnt.Load() != 1 || secondary.closeCnt.Load() != 1 {
-		t.Errorf("close counts = (%d, %d), want (1, 1)", primary.closeCnt.Load(), secondary.closeCnt.Load())
-	}
+		if err := pool.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if err := pool.Close(); err != nil { // idempotent
+			t.Fatalf("second Close: %v", err)
+		}
+		if primary.closeCnt.Load() != 1 || secondary.closeCnt.Load() != 0 {
+			t.Errorf("close counts = (%d, %d), want (1, 0)", primary.closeCnt.Load(), secondary.closeCnt.Load())
+		}
+	})
+
+	t.Run("close after fallback closes both primary and lazily created secondary", func(t *testing.T) {
+		primary := &stubConnPool{name: "primary", num: 3}
+		secondary := &stubConnPool{name: "secondary", num: 2}
+		pool := newTestFallbackPool(t, true, 0.5, primary, secondary, nil)
+
+		pool.Start(context.Background())
+		openStreamError(t, pool, primary, status.Error(codes.Unavailable, "dp down"))
+		pool.CheckRatesForTest()
+		if primary.startCnt.Load() != 1 || secondary.startCnt.Load() != 1 {
+			t.Errorf("start counts = (%d, %d), want (1, 1)", primary.startCnt.Load(), secondary.startCnt.Load())
+		}
+
+		if err := pool.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if err := pool.Close(); err != nil { // idempotent
+			t.Fatalf("second Close: %v", err)
+		}
+		if primary.closeCnt.Load() != 1 || secondary.closeCnt.Load() != 1 {
+			t.Errorf("close counts = (%d, %d), want (1, 1)", primary.closeCnt.Load(), secondary.closeCnt.Load())
+		}
+	})
 }
 
 func TestFallbackChannelPool_CloseBeforeStart(t *testing.T) {
@@ -395,6 +418,87 @@ func TestFallbackChannelPool_ClientCancelDoesNotCountAsFailure(t *testing.T) {
 	}
 }
 
+func TestFallbackChannelPool_DeadlineExceededCountsAsFailure(t *testing.T) {
+	t.Run("NewStream deadline exceeded", func(t *testing.T) {
+		primary := &stubConnPool{
+			name: "primary",
+			newStreamFn: func(c context.Context, _ *grpc.StreamDesc, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
+				return nil, status.FromContextError(c.Err()).Err()
+			},
+		}
+		secondary := &stubConnPool{name: "secondary"}
+		pool := newTestFallbackPool(t, true, 0.5, primary, secondary, nil)
+		pool.Start(context.Background())
+
+		ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+		defer cancel()
+		if _, err := pool.NewStream(ctx, &grpc.StreamDesc{}, "/m"); err == nil {
+			t.Fatal("NewStream = nil error, want deadline exceeded")
+		}
+		pool.CheckRatesForTest()
+		if !pool.UsingFallback() {
+			t.Error("NewStream context.DeadlineExceeded must count as failure and trigger fallback")
+		}
+	})
+
+	t.Run("SendMsg deadline exceeded", func(t *testing.T) {
+		primary := &stubConnPool{
+			name: "primary",
+			newStreamFn: func(c context.Context, _ *grpc.StreamDesc, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
+				return &stubClientStream{
+					ctx:     c,
+					sendErr: status.Error(codes.DeadlineExceeded, "send timed out"),
+				}, nil
+			},
+		}
+		secondary := &stubConnPool{name: "secondary"}
+		pool := newTestFallbackPool(t, true, 0.5, primary, secondary, nil)
+		pool.Start(context.Background())
+
+		ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+		defer cancel()
+		st, err := pool.NewStream(ctx, &grpc.StreamDesc{}, "/m")
+		if err != nil {
+			t.Fatalf("NewStream: %v", err)
+		}
+		_ = st.SendMsg(&spb.SessionRequest{})
+		pool.CheckRatesForTest()
+		if !pool.UsingFallback() {
+			t.Error("SendMsg context.DeadlineExceeded must count as failure and trigger fallback")
+		}
+	})
+
+	t.Run("RecvMsg deadline exceeded", func(t *testing.T) {
+		primary := &stubConnPool{
+			name: "primary",
+			newStreamFn: func(c context.Context, _ *grpc.StreamDesc, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
+				return &stubClientStream{
+					ctx: c,
+					recvFn: func(any) error {
+						<-c.Done()
+						return status.FromContextError(c.Err()).Err()
+					},
+				}, nil
+			},
+		}
+		secondary := &stubConnPool{name: "secondary"}
+		pool := newTestFallbackPool(t, true, 0.5, primary, secondary, nil)
+		pool.Start(context.Background())
+
+		ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+		defer cancel()
+		st, err := pool.NewStream(ctx, &grpc.StreamDesc{}, "/m")
+		if err != nil {
+			t.Fatalf("NewStream: %v", err)
+		}
+		_ = st.RecvMsg(&spb.SessionResponse{})
+		pool.CheckRatesForTest()
+		if !pool.UsingFallback() {
+			t.Error("RecvMsg context.DeadlineExceeded must count as failure and trigger fallback")
+		}
+	})
+}
+
 func TestFallbackChannelPool_PeerInfoHeaderIgnoresSubsequentErrors(t *testing.T) {
 	primary := &stubConnPool{name: "primary"}
 	secondary := &stubConnPool{name: "secondary"}
@@ -415,14 +519,21 @@ func TestFallbackChannelPool_PeerInfoHeaderIgnoresSubsequentErrors(t *testing.T)
 	}
 	_ = st.RecvMsg(&spb.SessionResponse{})
 
-	// Case 2: Caller explicitly read Header() first, then RecvMsg failed.
+	// Case 2: Server sent bigtable-peer-info header and terminated stream early,
+	// causing SendMsg to return io.EOF. Must count as success (not failure).
+	primary.newStreamFn = func(ctx context.Context, _ *grpc.StreamDesc, _ string, _ ...grpc.CallOption) (grpc.ClientStream, error) {
+		return &stubClientStream{
+			ctx:      ctx,
+			headerMD: metadata.Pairs(peerInfoHeaderKey, "Cg=="),
+			sendErr:  io.EOF,
+			recvFn:   func(any) error { return status.Error(codes.Unavailable, "closed after headers") },
+		}, nil
+	}
 	st2, err := pool.NewStream(context.Background(), &grpc.StreamDesc{}, "/m")
 	if err != nil {
 		t.Fatalf("NewStream: %v", err)
 	}
-	if _, err := st2.Header(); err != nil {
-		t.Fatalf("Header: %v", err)
-	}
+	_ = st2.SendMsg(&spb.SessionRequest{})
 	_ = st2.RecvMsg(&spb.SessionResponse{})
 
 	pool.CheckRatesForTest()
@@ -605,14 +716,11 @@ func TestFallbackChannelPool_UpdateConfigEnablesFallback(t *testing.T) {
 	pool := newTestFallbackPool(t, false, 0.5, primary, secondary, nil)
 	pool.Start(context.Background())
 
-	// Failure while disabled.
+	// Failure while disabled (with NO intervening checkRates tick).
 	openStreamError(t, pool, primary, status.Error(codes.Unavailable, "err"))
-	pool.CheckRatesForTest()
-	if pool.UsingFallback() {
-		t.Fatal("must not fall back while disabled")
-	}
 
-	// Re-enable via proto DirectAccessWithFallback; prior counters were cleared on check.
+	// Switching DirectAccessOnly -> DirectAccessWithFallback must reset the
+	// accumulated counts, update checkInterval, and signal reconfigure.
 	pool.UpdateConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
 		MinServerCount:        2,
 		MaxServerCount:        10,
@@ -624,9 +732,44 @@ func TestFallbackChannelPool_UpdateConfigEnablesFallback(t *testing.T) {
 			},
 		},
 	})
+	if got := pool.currentCheckInterval(); got != 5*time.Second {
+		t.Fatalf("checkInterval after enable = %v, want 5s", got)
+	}
+	select {
+	case <-pool.reconfigureCh:
+	default:
+		t.Fatal("expected reconfigure signal on DirectAccessOnly -> DirectAccessWithFallback switch")
+	}
+
 	pool.CheckRatesForTest()
 	if pool.UsingFallback() {
-		t.Fatal("stale failures from disabled window must not trigger fallback")
+		t.Fatal("stale failures accumulated while disabled must be reset on enable and not trigger fallback")
+	}
+
+	// Re-enabling with the SAME checkInterval must still signal reconfigure so
+	// checkLoop starts a fresh measurement window.
+	pool.UpdateConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		Mode: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessOnly_{
+			DirectAccessOnly: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessOnly{},
+		},
+	})
+	openStreamError(t, pool, primary, status.Error(codes.Unavailable, "err while disabled again"))
+	pool.UpdateConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		Mode: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback_{
+			DirectAccessWithFallback: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback{
+				ErrorRateThreshold: 0.5,
+				CheckInterval:      durationpb.New(5 * time.Second),
+			},
+		},
+	})
+	select {
+	case <-pool.reconfigureCh:
+	default:
+		t.Fatal("expected reconfigure signal even when checkInterval value is unchanged on disabled->enabled switch")
+	}
+	pool.CheckRatesForTest()
+	if pool.UsingFallback() {
+		t.Fatal("stale failures from second disabled window must be reset on enable")
 	}
 
 	// New failure after enable triggers fallback.
@@ -634,6 +777,81 @@ func TestFallbackChannelPool_UpdateConfigEnablesFallback(t *testing.T) {
 	pool.CheckRatesForTest()
 	if !pool.UsingFallback() {
 		t.Fatal("failure after enabling should trigger fallback")
+	}
+}
+
+func TestFallbackChannelPool_UpdateConfigFloorsCheckIntervalAndRejectsInvalidDuration(t *testing.T) {
+	primary := &stubConnPool{name: "primary"}
+	secondary := &stubConnPool{name: "secondary"}
+	pool := newTestFallbackPool(t, true, 0.5, primary, secondary, nil)
+	pool.Start(context.Background())
+
+	_, defInterval := DefaultFallbackParams()
+
+	// Tiny positive duration must be floored to minFallbackCheckInterval (1s).
+	pool.UpdateConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		Mode: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback_{
+			DirectAccessWithFallback: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback{
+				ErrorRateThreshold: 0.5,
+				CheckInterval:      durationpb.New(time.Nanosecond),
+			},
+		},
+	})
+	if got := pool.currentCheckInterval(); got != minFallbackCheckInterval {
+		t.Errorf("checkInterval for 1ns = %v, want floor %v", got, minFallbackCheckInterval)
+	}
+
+	// Invalid durationpb (nanos out of range) must fall back to default interval.
+	pool.UpdateConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		Mode: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback_{
+			DirectAccessWithFallback: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback{
+				ErrorRateThreshold: 0.5,
+				CheckInterval:      &durationpb.Duration{Seconds: 1, Nanos: 2_000_000_000},
+			},
+		},
+	})
+	if got := pool.currentCheckInterval(); got != defInterval {
+		t.Errorf("checkInterval for invalid duration = %v, want default %v", got, defInterval)
+	}
+
+	// Negative duration must fall back to default interval.
+	pool.UpdateConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		Mode: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback_{
+			DirectAccessWithFallback: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback{
+				ErrorRateThreshold: 0.5,
+				CheckInterval:      durationpb.New(-5 * time.Second),
+			},
+		},
+	})
+	if got := pool.currentCheckInterval(); got != defInterval {
+		t.Errorf("checkInterval for negative duration = %v, want default %v", got, defInterval)
+	}
+}
+
+func TestFallbackChannelPool_UpdateConfigIgnoresCloudPathOnly(t *testing.T) {
+	primary := &stubConnPool{name: "primary"}
+	secondary := &stubConnPool{name: "secondary"}
+	pool := newTestFallbackPool(t, true, 0.5, primary, secondary, nil)
+	pool.Start(context.Background())
+
+	pool.UpdateConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount: 6,
+		Mode: &spb.SessionClientConfiguration_ChannelPoolConfiguration_CloudPathOnly_{
+			CloudPathOnly: &spb.SessionClientConfiguration_ChannelPoolConfiguration_CloudPathOnly{},
+		},
+	})
+
+	if pool.UsingFallback() {
+		t.Error("CloudPathOnly must be ignored by FallbackChannelPool and leave routing on primary")
+	}
+	if primary.lastConfig().GetMinServerCount() != 6 {
+		t.Errorf("primary min_server_count = %d, want 6", primary.lastConfig().GetMinServerCount())
+	}
+	// Error-rate fallback remains active since CloudPathOnly did not disable it.
+	openStreamError(t, pool, primary, status.Error(codes.Unavailable, "err"))
+	pool.CheckRatesForTest()
+	if !pool.UsingFallback() {
+		t.Error("error-rate fallback should remain enabled after CloudPathOnly")
 	}
 }
 
@@ -676,8 +894,29 @@ func TestFallbackChannelPool_ProtoUpdateDefaultsZeroFieldsAndPropagates(t *testi
 	if gotRate != defRate || gotInterval != defInterval {
 		t.Errorf("resolved params = (%v, %v), want defaults (%v, %v)", gotRate, gotInterval, defRate, defInterval)
 	}
-	if primary.lastConfig().GetMinServerCount() != 4 || secondary.lastConfig().GetMinServerCount() != 4 {
-		t.Errorf("propagated min_server_count = (%d, %d), want (4, 4)",
+	if primary.lastConfig().GetMinServerCount() != 4 {
+		t.Errorf("primary propagated min_server_count = %d, want 4", primary.lastConfig().GetMinServerCount())
+	}
+	if secondary.lastConfig() != nil {
+		t.Errorf("uncreated secondary unexpectedly received config: %v", secondary.lastConfig())
+	}
+
+	// Trigger fallback -> secondary is created and replays cached config (MinServerCount=4).
+	openStreamError(t, pool, primary, status.Error(codes.Unavailable, "err"))
+	pool.CheckRatesForTest()
+	if secondary.lastConfig().GetMinServerCount() != 4 {
+		t.Errorf("secondary replayed min_server_count = %d, want 4", secondary.lastConfig().GetMinServerCount())
+	}
+
+	// Subsequent config update propagates to both primary and secondary.
+	cfg2 := &spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount:        7,
+		MaxServerCount:        25,
+		PerServerSessionCount: 10,
+	}
+	pool.UpdateConfig(cfg2)
+	if primary.lastConfig().GetMinServerCount() != 7 || secondary.lastConfig().GetMinServerCount() != 7 {
+		t.Errorf("propagated min_server_count = (%d, %d), want (7, 7)",
 			primary.lastConfig().GetMinServerCount(), secondary.lastConfig().GetMinServerCount())
 	}
 }
@@ -928,16 +1167,6 @@ func TestFallbackChannelPool_ListenerCalledWithoutHoldingLocks(t *testing.T) {
 	// Re-entering pool read/config methods or acquiring internal locks inside
 	// OnFallback must not deadlock (mirrors Java PR #13195).
 	listener.onCall = func(_, _ string, reason ChannelFallbackReason) {
-		if !pool.checkMu.TryLock() {
-			t.Errorf("checkMu held during OnFallback(%s)", reason)
-		} else {
-			pool.checkMu.Unlock()
-		}
-		if !pool.propagateMu.TryLock() {
-			t.Errorf("propagateMu held during OnFallback(%s)", reason)
-		} else {
-			pool.propagateMu.Unlock()
-		}
 		if !pool.mu.TryLock() {
 			t.Errorf("mu held during OnFallback(%s)", reason)
 		} else {
@@ -983,7 +1212,9 @@ func TestFallbackChannelPool_PeriodicLoopAndIntervalReconfigure(t *testing.T) {
 		PrimaryName:   "session_directpath",
 		FallbackName:  "session_cloudpath",
 		Primary:       primary,
-		Fallback:      secondary,
+		FallbackFactory: func(context.Context) (gtransport.ConnPool, error) {
+			return secondary, nil
+		},
 	}, listener)
 	if err != nil {
 		t.Fatalf("NewFallbackChannelPool: %v", err)
@@ -1068,10 +1299,11 @@ func TestFallbackChannelPool_ConcurrentAccessRace(t *testing.T) {
 					Mode: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback_{
 						DirectAccessWithFallback: &spb.SessionClientConfiguration_ChannelPoolConfiguration_DirectAccessWithFallback{
 							ErrorRateThreshold: 0.5,
-							CheckInterval:      durationpb.New(5 * time.Millisecond),
+							CheckInterval:      durationpb.New(time.Second),
 						},
 					},
 				})
+				_ = pool.UpdateFallbackConfig(true, 0.5, 5*time.Millisecond)
 			} else {
 				pool.UpdateConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
 					MinServerCount: 2,
@@ -1080,6 +1312,7 @@ func TestFallbackChannelPool_ConcurrentAccessRace(t *testing.T) {
 					},
 				})
 			}
+			pool.CheckRatesForTest()
 			time.Sleep(time.Millisecond)
 		}
 	}()
