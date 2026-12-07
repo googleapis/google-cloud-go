@@ -85,9 +85,7 @@ type AutoMlClient interface {
 	// For Tables:
 	// *   A
 	// [schema_inference_version][google.cloud.automl.v1beta1.InputConfig.params]
-	//
-	//	parameter must be explicitly set.
-	//
+	//     parameter must be explicitly set.
 	// Returns an empty response in the
 	// [response][google.longrunning.Operation.response] field when it completes.
 	ImportData(ctx context.Context, in *ImportDataRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
@@ -130,8 +128,7 @@ type AutoMlClient interface {
 	// (as e.g. changing
 	//
 	// [node_number][google.cloud.automl.v1beta1.ImageObjectDetectionModelDeploymentMetadata.node_number])
-	//
-	//	will reset the deployment state without pausing the model's availability.
+	//  will reset the deployment state without pausing the model's availability.
 	//
 	// Only applicable for Text Classification, Image Object Detection , Tables, and Image Segmentation; all other domains manage
 	// deployment automatically.
@@ -425,9 +422,7 @@ type AutoMlServer interface {
 	// For Tables:
 	// *   A
 	// [schema_inference_version][google.cloud.automl.v1beta1.InputConfig.params]
-	//
-	//	parameter must be explicitly set.
-	//
+	//     parameter must be explicitly set.
 	// Returns an empty response in the
 	// [response][google.longrunning.Operation.response] field when it completes.
 	ImportData(context.Context, *ImportDataRequest) (*longrunningpb.Operation, error)
@@ -470,8 +465,7 @@ type AutoMlServer interface {
 	// (as e.g. changing
 	//
 	// [node_number][google.cloud.automl.v1beta1.ImageObjectDetectionModelDeploymentMetadata.node_number])
-	//
-	//	will reset the deployment state without pausing the model's availability.
+	//  will reset the deployment state without pausing the model's availability.
 	//
 	// Only applicable for Text Classification, Image Object Detection , Tables, and Image Segmentation; all other domains manage
 	// deployment automatically.

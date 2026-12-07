@@ -857,19 +857,18 @@ type StreamingDetectIntentRequest struct {
 	// or
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/environments/<EnvironmentID>/sessions/<SessionID>`.
 	// If `Environment ID` is not specified, we assume default 'draft'
+	//  environment.
+	//  It's up to the API caller to choose an appropriate `Session ID`. It can be
+	//  a random number or some type of session identifiers (preferably hashed).
+	//  The length of the `Session ID` must not exceed 36 characters.
+	//  Note: session must be set in the first request.
 	//
-	//	environment.
-	//	It's up to the API caller to choose an appropriate `Session ID`. It can be
-	//	a random number or some type of session identifiers (preferably hashed).
-	//	The length of the `Session ID` must not exceed 36 characters.
-	//	Note: session must be set in the first request.
+	//  For more information, see the [sessions
+	//  guide](https://cloud.google.com/dialogflow/cx/docs/concept/session).
 	//
-	//	For more information, see the [sessions
-	//	guide](https://cloud.google.com/dialogflow/cx/docs/concept/session).
-	//
-	//	Note: Always use agent versions for production traffic.
-	//	See [Versions and
-	//	environments](https://cloud.google.com/dialogflow/cx/docs/concept/version).
+	//  Note: Always use agent versions for production traffic.
+	//  See [Versions and
+	//  environments](https://cloud.google.com/dialogflow/cx/docs/concept/version).
 	Session string `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
 	// The parameters of this query.
 	QueryParams *QueryParameters `protobuf:"bytes,2,opt,name=query_params,json=queryParams,proto3" json:"query_params,omitempty"`
@@ -1360,11 +1359,11 @@ type StreamingRecognitionResult struct {
 	Confidence float32 `protobuf:"fixed32,4,opt,name=confidence,proto3" json:"confidence,omitempty"`
 	// An estimate of the likelihood that the speech recognizer will
 	// not change its guess about this interim recognition result:
-	//   - If the value is unspecified or 0.0, Dialogflow didn't compute the
-	//     stability. In particular, Dialogflow will only provide stability for
-	//     `TRANSCRIPT` results with `is_final = false`.
-	//   - Otherwise, the value is in (0.0, 1.0] where 0.0 means completely
-	//     unstable and 1.0 means completely stable.
+	// * If the value is unspecified or 0.0, Dialogflow didn't compute the
+	//   stability. In particular, Dialogflow will only provide stability for
+	//   `TRANSCRIPT` results with `is_final = false`.
+	// * Otherwise, the value is in (0.0, 1.0] where 0.0 means completely
+	//   unstable and 1.0 means completely stable.
 	Stability float32 `protobuf:"fixed32,6,opt,name=stability,proto3" json:"stability,omitempty"`
 	// Word-specific information for the words recognized by Speech in
 	// [transcript][google.cloud.dialogflow.cx.v3beta1.StreamingRecognitionResult.transcript].
@@ -1488,13 +1487,11 @@ type QueryParameters struct {
 	// In particular, for the Dialogflow Phone Gateway integration, this field has
 	// the form:
 	// ```
-	//
-	//	{
-	//	 "telephony": {
-	//	   "caller_id": "+18558363987"
-	//	 }
-	//	}
-	//
+	// {
+	//  "telephony": {
+	//    "caller_id": "+18558363987"
+	//  }
+	// }
 	// ```
 	Payload *structpb.Struct `protobuf:"bytes,4,opt,name=payload,proto3" json:"payload,omitempty"`
 	// Additional parameters to be put into [session
@@ -1532,15 +1529,15 @@ type QueryParameters struct {
 	// Format:
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>/pages/<PageID>`.
 	//
-	//	If `current_page` is specified, the previous state of the session will be
-	//	ignored by Dialogflow, including the [previous
-	//	page][QueryResult.current_page] and the [previous session
-	//	parameters][QueryResult.parameters].
-	//	In most cases,
-	//	[current_page][google.cloud.dialogflow.cx.v3beta1.QueryParameters.current_page]
-	//	and
-	//	[parameters][google.cloud.dialogflow.cx.v3beta1.QueryParameters.parameters]
-	//	should be configured together to direct a session to a specific state.
+	//  If `current_page` is specified, the previous state of the session will be
+	//  ignored by Dialogflow, including the [previous
+	//  page][QueryResult.current_page] and the [previous session
+	//  parameters][QueryResult.parameters].
+	//  In most cases,
+	//  [current_page][google.cloud.dialogflow.cx.v3beta1.QueryParameters.current_page]
+	//  and
+	//  [parameters][google.cloud.dialogflow.cx.v3beta1.QueryParameters.parameters]
+	//  should be configured together to direct a session to a specific state.
 	CurrentPage string `protobuf:"bytes,6,opt,name=current_page,json=currentPage,proto3" json:"current_page,omitempty"`
 	// Whether to disable webhook calls for this request.
 	DisableWebhook bool `protobuf:"varint,7,opt,name=disable_webhook,json=disableWebhook,proto3" json:"disable_webhook,omitempty"`
@@ -1560,10 +1557,10 @@ type QueryParameters struct {
 	// Format:
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>/versions/<VersionID>`.
 	//
-	//	If version 1 of flow X is included in this list, the traffic of
-	//	flow X will go through version 1 regardless of the version configuration
-	//	in the environment. Each flow can have at most one version specified in
-	//	this list.
+	//  If version 1 of flow X is included in this list, the traffic of
+	//  flow X will go through version 1 regardless of the version configuration
+	//  in the environment. Each flow can have at most one version specified in
+	//  this list.
 	FlowVersions []string `protobuf:"bytes,14,rep,name=flow_versions,json=flowVersions,proto3" json:"flow_versions,omitempty"`
 	// Optional. The unique identifier of the
 	// [playbook][google.cloud.dialogflow.cx.v3beta1.Playbook] to start or
@@ -1603,15 +1600,13 @@ type QueryParameters struct {
 	// Example:
 	//
 	// ```json
-	//
-	//	{
-	//	  "subscription plan": "Business Premium Plus",
-	//	  "devices owned": [
-	//	    {"model": "Google Pixel 7"},
-	//	    {"model": "Google Pixel Tablet"}
-	//	  ]
-	//	}
-	//
+	// {
+	//   "subscription plan": "Business Premium Plus",
+	//   "devices owned": [
+	//     {"model": "Google Pixel 7"},
+	//     {"model": "Google Pixel Tablet"}
+	//   ]
+	// }
 	// ```
 	EndUserMetadata *structpb.Struct `protobuf:"bytes,18,opt,name=end_user_metadata,json=endUserMetadata,proto3" json:"end_user_metadata,omitempty"`
 	// Optional. Search configuration for UCS search queries.
@@ -2347,16 +2342,16 @@ type QueryResult struct {
 	// One of the fields is called "Alternative Matched Intents", which may
 	// aid with debugging. The following describes these intent results:
 	//
-	//   - The list is empty if no intent was matched to end-user input.
-	//   - Only intents that are referenced in the currently active flow are
-	//     included.
-	//   - The matched intent is included.
-	//   - Other intents that could have matched end-user input, but did not match
-	//     because they are referenced by intent routes that are out of
-	//     [scope](https://cloud.google.com/dialogflow/cx/docs/concept/handler#scope),
-	//     are included.
-	//   - Other intents referenced by intent routes in scope that matched end-user
-	//     input, but had a lower confidence score.
+	// - The list is empty if no intent was matched to end-user input.
+	// - Only intents that are referenced in the currently active flow are
+	//   included.
+	// - The matched intent is included.
+	// - Other intents that could have matched end-user input, but did not match
+	//   because they are referenced by intent routes that are out of
+	//   [scope](https://cloud.google.com/dialogflow/cx/docs/concept/handler#scope),
+	//   are included.
+	// - Other intents referenced by intent routes in scope that matched end-user
+	//   input, but had a lower confidence score.
 	DiagnosticInfo *structpb.Struct `protobuf:"bytes,10,opt,name=diagnostic_info,json=diagnosticInfo,proto3" json:"diagnostic_info,omitempty"`
 	// The information of a query if handled by generative agent resources.
 	GenerativeInfo *GenerativeInfo `protobuf:"bytes,33,opt,name=generative_info,json=generativeInfo,proto3" json:"generative_info,omitempty"`
@@ -3052,14 +3047,13 @@ type MatchIntentRequest struct {
 	// or
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/environments/<EnvironmentID>/sessions/<SessionID>`.
 	// If `Environment ID` is not specified, we assume default 'draft'
+	//  environment.
+	//  It's up to the API caller to choose an appropriate `Session ID`. It can be
+	//  a random number or some type of session identifiers (preferably hashed).
+	//  The length of the `Session ID` must not exceed 36 characters.
 	//
-	//	environment.
-	//	It's up to the API caller to choose an appropriate `Session ID`. It can be
-	//	a random number or some type of session identifiers (preferably hashed).
-	//	The length of the `Session ID` must not exceed 36 characters.
-	//
-	//	For more information, see the [sessions
-	//	guide](https://cloud.google.com/dialogflow/cx/docs/concept/session).
+	//  For more information, see the [sessions
+	//  guide](https://cloud.google.com/dialogflow/cx/docs/concept/session).
 	Session string `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
 	// The parameters of this query.
 	QueryParams *QueryParameters `protobuf:"bytes,2,opt,name=query_params,json=queryParams,proto3" json:"query_params,omitempty"`
@@ -3433,8 +3427,7 @@ func (x *FulfillIntentResponse) GetOutputAudioConfig() *OutputAudioConfig {
 type SentimentAnalysisResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Sentiment score between -1.0 (negative sentiment) and 1.0 (positive
-	//
-	//	sentiment).
+	//  sentiment).
 	Score float32 `protobuf:"fixed32,1,opt,name=score,proto3" json:"score,omitempty"`
 	// A non-negative number in the [0, +inf) range, which represents the absolute
 	// magnitude of sentiment, regardless of score (positive or negative).
@@ -3554,9 +3547,8 @@ type BoostSpec_ConditionBoostSpec struct {
 	//
 	// * To boost documents with document ID "doc_1" or "doc_2", and
 	// color
-	//
-	//	"Red" or "Blue":
-	//	  * (id: ANY("doc_1", "doc_2")) AND (color: ANY("Red","Blue"))
+	//   "Red" or "Blue":
+	//     * (id: ANY("doc_1", "doc_2")) AND (color: ANY("Red","Blue"))
 	Condition string `protobuf:"bytes,1,opt,name=condition,proto3" json:"condition,omitempty"`
 	// Optional. Strength of the condition boost, which should be in [-1, 1].
 	// Negative boost means demotion. Default is 0.0.

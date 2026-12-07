@@ -300,6 +300,7 @@ type SearchOrganizationsRequest struct {
 	// Optional. An optional query string used to filter the Organizations to
 	// return in the response. Query rules are case-insensitive.
 	//
+	//
 	// ```
 	// | Field            | Description                                |
 	// |------------------|--------------------------------------------|

@@ -24,7 +24,7 @@ jobs:
             librarian:
               - 'librarian.yaml'
       # Pin action to match librarian.yaml so its go.mod pins the Go toolchain version.
-      - uses: googleapis/librarian@7feec997824e2136c7452b7cdbe64890a9d8654b # v0.54.0
+      - uses: googleapis/librarian@c5f9ca8f43c6a41b63a1092bc0d1fa61c90f0d8f # v0.55.0
         if: steps.changes.outputs.librarian == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         with:
           protoc-version: '33.2'
@@ -46,7 +46,7 @@ jobs:
           fi
       - name: Create issue if previous step fails
         if: ${{ failure() && github.ref == 'refs/heads/main' }}
-        uses: googleapis/librarian/.github/actions/create-issue-on-failure@7feec997824e2136c7452b7cdbe64890a9d8654b # v0.54.0
+        uses: googleapis/librarian/.github/actions/create-issue-on-failure@c5f9ca8f43c6a41b63a1092bc0d1fa61c90f0d8f # v0.55.0
         with:
           title: "Librarian generate diff check failed on main branch"
           body: |

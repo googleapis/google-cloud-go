@@ -387,8 +387,7 @@ type Model struct {
 	// Currently supported
 	// values: `ctr`, `cvr`, `revenue-per-order`.
 	//
-	//	If not specified, we choose default based on model type.
-	//
+	//  If not specified, we choose default based on model type.
 	// Default depends on type of recommendation:
 	//
 	// `recommended-for-you` => `ctr`

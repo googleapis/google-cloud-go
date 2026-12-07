@@ -60,10 +60,8 @@ type ListRuleExecutionErrorsRequest struct {
 	// A filter that can be used to retrieve specific rule execution errors.
 	// Only the following filters are allowed:
 	// ```
-	//
-	//	rule = "{Rule.name}"
-	//	curated_rule = "{CuratedRule.name}"
-	//
+	//   rule = "{Rule.name}"
+	//   curated_rule = "{CuratedRule.name}"
 	// ```
 	// The value for rule or curated_rule must be a valid rule resource name or a
 	// valid curated rule resource name specified in quotes.
@@ -74,11 +72,9 @@ type ListRuleExecutionErrorsRequest struct {
 	// corresponding to the most recent revision of the rule will be returned. So
 	// these variations are all allowed:
 	// ```
-	//
-	//	rule = "{Rule.name}"
-	//	rule = "{Rule.name}@{Rule.revision_id}"
-	//	rule = "{Rule.name}@-"
-	//
+	//   rule = "{Rule.name}"
+	//   rule = "{Rule.name}@{Rule.revision_id}"
+	//   rule = "{Rule.name}@-"
 	// ```
 	// Revision IDs are not supported for curated rules.
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`

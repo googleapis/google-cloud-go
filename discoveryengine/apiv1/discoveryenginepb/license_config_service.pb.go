@@ -247,14 +247,14 @@ type ListLicenseConfigsRequest struct {
 	//
 	// The supported fields are:
 	//
-	//   - `subscription_tier`
-	//   - `state`
+	//   * `subscription_tier`
+	//   * `state`
 	//
 	// Examples:
 	//
-	//   - `subscription_tier=SUBSCRIPTION_TIER_SEARCH,state=ACTIVE` - Lists all
-	//     active search license configs.
-	//   - `state=ACTIVE` - Lists all active license configs.
+	//   * `subscription_tier=SUBSCRIPTION_TIER_SEARCH,state=ACTIVE` - Lists all
+	//   active search license configs.
+	//   * `state=ACTIVE` - Lists all active license configs.
 	//
 	// The filter string should be a comma-separated list of field=value pairs.
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`

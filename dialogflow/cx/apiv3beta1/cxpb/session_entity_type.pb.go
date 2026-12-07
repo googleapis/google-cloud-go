@@ -196,8 +196,7 @@ type ListSessionEntityTypesRequest struct {
 	// or
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/environments/<EnvironmentID>/sessions/<SessionID>`.
 	// If `Environment ID` is not specified, we assume default 'draft'
-	//
-	//	environment.
+	//  environment.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return in a single page. By default 100 and
 	// at most 1000.

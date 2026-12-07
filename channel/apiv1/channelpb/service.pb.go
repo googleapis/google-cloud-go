@@ -5423,8 +5423,8 @@ type ListEntitlementChangesRequest struct {
 	// entitlement changes. The `-` wildcard may be used to match entitlements
 	// across a customer. Formats:
 	//
-	//   - accounts/{account_id}/customers/{customer_id}/entitlements/{entitlement_id}
-	//   - accounts/{account_id}/customers/{customer_id}/entitlements/-
+	//   * accounts/{account_id}/customers/{customer_id}/entitlements/{entitlement_id}
+	//   * accounts/{account_id}/customers/{customer_id}/entitlements/-
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of entitlement changes to return. The service
 	// may return fewer than this value. If unspecified, returns at most 10

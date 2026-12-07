@@ -413,10 +413,10 @@ type Access struct {
 	Domain string `protobuf:"bytes,4,opt,name=domain,proto3" json:"domain,omitempty"`
 	// [Pick one] A special group to grant access to. Possible values include:
 	//
-	//   - projectOwners: Owners of the enclosing project.
-	//   - projectReaders: Readers of the enclosing project.
-	//   - projectWriters: Writers of the enclosing project.
-	//   - allAuthenticatedUsers: All authenticated BigQuery users.
+	//   * projectOwners: Owners of the enclosing project.
+	//   * projectReaders: Readers of the enclosing project.
+	//   * projectWriters: Writers of the enclosing project.
+	//   * allAuthenticatedUsers: All authenticated BigQuery users.
 	//
 	// Maps to similarly-named IAM members.
 	SpecialGroup string `protobuf:"bytes,5,opt,name=special_group,json=specialGroup,proto3" json:"special_group,omitempty"`
@@ -678,7 +678,7 @@ type Dataset struct {
 	// The following values are supported:
 	//
 	// * 'und:ci': undetermined locale, case insensitive.
-	// * ”: empty string. Default to case-sensitive behavior.
+	// * '': empty string. Default to case-sensitive behavior.
 	DefaultCollation *wrapperspb.StringValue `protobuf:"bytes,22,opt,name=default_collation,json=defaultCollation,proto3" json:"default_collation,omitempty"`
 	// Optional. Defines the default rounding mode specification of new tables
 	// created within this dataset. During table creation, if this field is
@@ -1142,17 +1142,15 @@ type GetDatasetRequest struct {
 	// If unset or if 0 or 1 value is used for dataset with conditional bindings,
 	// access entry with condition will have role string appended by
 	// 'withcond' string followed by a hash value. For example :
-	//
-	//	{
-	//	  "access": [
-	//	     {
-	//	        "role":
-	//	        "roles/bigquery.dataViewer_with_conditionalbinding_7a34awqsda",
-	//	        "userByEmail": "user@example.com",
-	//	     }
-	//	  ]
-	//	}
-	//
+	// {
+	//   "access": [
+	//      {
+	//         "role":
+	//         "roles/bigquery.dataViewer_with_conditionalbinding_7a34awqsda",
+	//         "userByEmail": "user@example.com",
+	//      }
+	//   ]
+	// }
 	// Please refer https://cloud.google.com/iam/docs/troubleshooting-withcond for
 	// more details.
 	AccessPolicyVersion int32 `protobuf:"varint,4,opt,name=access_policy_version,json=accessPolicyVersion,proto3" json:"access_policy_version,omitempty"`
@@ -1233,12 +1231,11 @@ type InsertDatasetRequest struct {
 	// version of access policy. This field's value can be equal or more
 	// than the access policy schema provided in the request.
 	// For example,
-	//   - Requests with conditional access policy binding in datasets must
-	//     specify
+	//   * Requests with conditional access policy binding in datasets must
+	//   specify
 	//     version 3.
-	//   - But dataset with no conditional role bindings in access policy
+	//   * But dataset with no conditional role bindings in access policy
 	//     may specify any valid value or leave the field unset.
-	//
 	// If unset or if 0 or 1 value is used for dataset with conditional
 	// bindings, request will be rejected.
 	//
@@ -1322,15 +1319,14 @@ type UpdateOrPatchDatasetRequest struct {
 	// version of access policy. This field's value can be equal or more
 	// than the access policy schema provided in the request.
 	// For example,
-	//   - Operations updating conditional access policy binding in datasets must
-	//     specify
+	//   * Operations updating conditional access policy binding in datasets must
+	//   specify
 	//     version 3. Some of the operations are :
-	//   - Adding a new access policy entry with condition.
-	//   - Removing an access policy entry with condition.
-	//   - Updating an access policy entry with condition.
-	//   - But dataset with no conditional role bindings in access policy
+	//       -  Adding a new access policy entry with condition.
+	//       -  Removing an access policy entry with condition.
+	//       -  Updating an access policy entry with condition.
+	//   * But dataset with no conditional role bindings in access policy
 	//     may specify any valid value or leave the field unset.
-	//
 	// If unset or if 0 or 1 value is used for dataset with conditional
 	// bindings, request will be rejected.
 	//

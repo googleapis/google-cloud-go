@@ -283,17 +283,11 @@ type ConnectSettings struct {
 	Region string `protobuf:"bytes,4,opt,name=region,proto3" json:"region,omitempty"`
 	// The database engine type and version. The `databaseVersion`
 	// field cannot be changed after instance creation.
-	//
-	//	MySQL instances: `MYSQL_8_0`, `MYSQL_5_7` (default),
-	//
+	//   MySQL instances: `MYSQL_8_0`, `MYSQL_5_7` (default),
 	// or `MYSQL_5_6`.
-	//
-	//	PostgreSQL instances: `POSTGRES_9_6`, `POSTGRES_10`,
-	//
+	//   PostgreSQL instances: `POSTGRES_9_6`, `POSTGRES_10`,
 	// `POSTGRES_11` or `POSTGRES_12` (default), `POSTGRES_13`, or `POSTGRES_14`.
-	//
-	//	SQL Server instances: `SQLSERVER_2017_STANDARD` (default),
-	//
+	//   SQL Server instances: `SQLSERVER_2017_STANDARD` (default),
 	// `SQLSERVER_2017_ENTERPRISE`, `SQLSERVER_2017_EXPRESS`,
 	// `SQLSERVER_2017_WEB`, `SQLSERVER_2019_STANDARD`,
 	// `SQLSERVER_2019_ENTERPRISE`, `SQLSERVER_2019_EXPRESS`, or

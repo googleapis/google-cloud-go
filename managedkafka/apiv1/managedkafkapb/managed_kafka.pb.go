@@ -1310,26 +1310,22 @@ type CreateAclRequest struct {
 	// structured like one of the following:
 	//
 	// For acls on the cluster:
-	//
-	//	`cluster`
+	//   `cluster`
 	//
 	// For acls on a single resource within the cluster:
-	//
-	//	`topic/{resource_name}`
-	//	`consumerGroup/{resource_name}`
-	//	`transactionalId/{resource_name}`
+	//   `topic/{resource_name}`
+	//   `consumerGroup/{resource_name}`
+	//   `transactionalId/{resource_name}`
 	//
 	// For acls on all resources that match a prefix:
-	//
-	//	`topicPrefixed/{resource_name}`
-	//	`consumerGroupPrefixed/{resource_name}`
-	//	`transactionalIdPrefixed/{resource_name}`
+	//   `topicPrefixed/{resource_name}`
+	//   `consumerGroupPrefixed/{resource_name}`
+	//   `transactionalIdPrefixed/{resource_name}`
 	//
 	// For acls on all resources of a given type (i.e. the wildcard literal "*"):
-	//
-	//	`allTopics` (represents `topic/*`)
-	//	`allConsumerGroups` (represents `consumerGroup/*`)
-	//	`allTransactionalIds` (represents `transactionalId/*`)
+	//   `allTopics` (represents `topic/*`)
+	//   `allConsumerGroups` (represents `consumerGroup/*`)
+	//   `allTransactionalIds` (represents `transactionalId/*`)
 	AclId string `protobuf:"bytes,2,opt,name=acl_id,json=aclId,proto3" json:"acl_id,omitempty"`
 	// Required. Configuration of the acl to create. Its `name` field is ignored.
 	Acl           *Acl `protobuf:"bytes,3,opt,name=acl,proto3" json:"acl,omitempty"`

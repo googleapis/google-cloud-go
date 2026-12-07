@@ -140,11 +140,11 @@ const (
 	// Customer uses their account to perform any access to their own data which
 	// their IAM policy authorizes, and one of the following is true:
 	//
-	//   - A Google administrator has reset the root-access account associated with
-	//     the user's organization within the past 7 days.
-	//   - A Google-initiated emergency access operation has interacted with a
-	//     resource in the same project or folder as the currently accessed resource
-	//     within the past 7 days.
+	// * A Google administrator has reset the root-access account associated with
+	//   the user's organization within the past 7 days.
+	// * A Google-initiated emergency access operation has interacted with a
+	//   resource in the same project or folder as the currently accessed resource
+	//   within the past 7 days.
 	//
 	// Deprecated: Marked as deprecated in google/cloud/kms/v1/resources.proto.
 	AccessReason_MODIFIED_CUSTOMER_INITIATED_ACCESS AccessReason = 8
@@ -158,11 +158,11 @@ const (
 	// data or quality for future uses by the customer, and one of the following
 	// is true:
 	//
-	//   - A Google administrator has reset the root-access account associated with
-	//     the user's organization within the past 7 days.
-	//   - A Google-initiated emergency access operation has interacted with a
-	//     resource in the same project or folder as the currently accessed resource
-	//     within the past 7 days.
+	// * A Google administrator has reset the root-access account associated with
+	//   the user's organization within the past 7 days.
+	// * A Google-initiated emergency access operation has interacted with a
+	//   resource in the same project or folder as the currently accessed resource
+	//   within the past 7 days.
 	//
 	// Deprecated: Marked as deprecated in google/cloud/kms/v1/resources.proto.
 	AccessReason_MODIFIED_GOOGLE_INITIATED_SYSTEM_OPERATION AccessReason = 9
@@ -172,12 +172,12 @@ const (
 	// encountering an internal technical issue which prevented a more precise
 	// justification code from being generated:
 	//
-	//   - Your account has been used to perform any access to your own data which
-	//     your IAM policy authorizes.
-	//   - An automated Google system operates on encrypted customer data which your
-	//     IAM policy authorizes.
-	//   - Customer-initiated Google support access.
-	//   - Google-initiated support access to protect system reliability.
+	// * Your account has been used to perform any access to your own data which
+	//   your IAM policy authorizes.
+	// * An automated Google system operates on encrypted customer data which your
+	//   IAM policy authorizes.
+	// * Customer-initiated Google support access.
+	// * Google-initiated support access to protect system reliability.
 	AccessReason_CUSTOMER_AUTHORIZED_WORKFLOW_SERVICING AccessReason = 11
 )
 
@@ -882,9 +882,9 @@ const (
 	// If the
 	// [public_key_format][google.cloud.kms.v1.GetPublicKeyRequest.public_key_format]
 	// field is not specified:
-	//   - For PQC algorithms, an error will be returned.
-	//   - For non-PQC algorithms, the default format is PEM, and the field
-	//     [pem][google.cloud.kms.v1.PublicKey.pem] will be populated.
+	// - For PQC algorithms, an error will be returned.
+	// - For non-PQC algorithms, the default format is PEM, and the field
+	//   [pem][google.cloud.kms.v1.PublicKey.pem] will be populated.
 	//
 	// Otherwise, the public key will be exported through the
 	// [public_key][google.cloud.kms.v1.PublicKey.public_key] field in the

@@ -827,15 +827,15 @@ type DatabaseTableReference struct {
 	// database system.
 	//
 	// Requirements:
-	//   - Exact Match: The provided name must be identical to the name stored
-	//     in the database.
-	//   - Case Sensitivity: Respect the case sensitivity rules of the specific
-	//     database system and how the table was created. For example, "Orders"
-	//     and "orders" may be distinct table names.
-	//   - Special Characters/Keywords: If the table name includes spaces, special
-	//     characters, or is a database reserved keyword, provide the literal name
-	//     as it is stored. Do not add any database-specific identifier quoting
-	//     characters (e.g., ", `, []).
+	// - Exact Match: The provided name must be identical to the name stored
+	//   in the database.
+	// - Case Sensitivity: Respect the case sensitivity rules of the specific
+	//   database system and how the table was created. For example, "Orders"
+	//   and "orders" may be distinct table names.
+	// - Special Characters/Keywords: If the table name includes spaces, special
+	//   characters, or is a database reserved keyword, provide the literal name
+	//   as it is stored. Do not add any database-specific identifier quoting
+	//   characters (e.g., ", `, []).
 	//
 	// Examples:
 	//   - Simple name: "orders", "UserActivity"

@@ -431,8 +431,7 @@ type TranslateTextRequest struct {
 	// length of this field is 1024. Use BatchTranslateText for larger text.
 	Contents []string `protobuf:"bytes,1,rep,name=contents,proto3" json:"contents,omitempty"`
 	// Optional. The format of the source text, for example, "text/html",
-	//
-	//	"text/plain". If left blank, the MIME type defaults to "text/html".
+	//  "text/plain". If left blank, the MIME type defaults to "text/html".
 	MimeType string `protobuf:"bytes,3,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
 	// Optional. The ISO-639 language code of the input text if
 	// known, for example, "en-US" or "sr-Latn". Supported language codes are
@@ -464,14 +463,14 @@ type TranslateTextRequest struct {
 	//
 	// The format depends on model type:
 	//
-	//   - AutoML Translation models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
+	// - AutoML Translation models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
 	//
-	//   - General (built-in) models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	// - General (built-in) models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
 	//
-	//   - Translation LLM models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/general/translation-llm`,
+	// - Translation LLM models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/general/translation-llm`,
 	//
 	// For global (non-regionalized) requests, use `location-id` `global`.
 	// For example,
@@ -1183,11 +1182,12 @@ type GetSupportedLanguagesRequest struct {
 	//
 	// The format depends on model type:
 	//
-	//   - AutoML Translation models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
+	// - AutoML Translation models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
 	//
-	//   - General (built-in) models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	// - General (built-in) models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	//
 	//
 	// Returns languages supported by the specified model.
 	// If missing, we get supported languages of Google general NMT model.
@@ -1502,9 +1502,7 @@ type InputConfig_GcsSource struct {
 	// of the text request. If the first column is missing, we use the row
 	// number (0-based) from the input file as the ID in the output file. The
 	// second column is the actual text to be
-	//
-	//	translated. We recommend each row be <= 10K Unicode codepoints,
-	//
+	//  translated. We recommend each row be <= 10K Unicode codepoints,
 	// otherwise an error might be returned.
 	// Note that the input tsv must be RFC 4180 compliant.
 	//
@@ -1920,6 +1918,7 @@ type DocumentOutputConfig_GcsDestination struct {
 	// - [ext] corresponds to the translated file's extension according to its
 	// mime type.
 	//
+	//
 	// For a DocumentInputConfig.gcs_uri provided document, the output file will
 	// have a name according to its URI. For example: an input file with URI:
 	// `gs://a/b/c.[extension]` stored in a gcs_destination bucket with name
@@ -1928,6 +1927,7 @@ type DocumentOutputConfig_GcsDestination struct {
 	// - [trg] corresponds to the translated file's language code,
 	// - [ext] corresponds to the translated file's extension according to its
 	// mime type.
+	//
 	//
 	// If the document was directly provided through the request, then the
 	// output document will have the format:
@@ -1993,11 +1993,12 @@ type TranslateDocumentRequest struct {
 	//
 	// The format depends on model type:
 	//
-	//   - AutoML Translation models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
+	// - AutoML Translation models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
 	//
-	//   - General (built-in) models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	// - General (built-in) models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	//
 	//
 	// If not provided, the default Google model (NMT) will be used for
 	// translation.
@@ -2329,11 +2330,12 @@ type BatchTranslateTextRequest struct {
 	//
 	// The value format depends on model type:
 	//
-	//   - AutoML Translation models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
+	// - AutoML Translation models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
 	//
-	//   - General (built-in) models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	// - General (built-in) models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	//
 	//
 	// If the map is empty or a specific model is
 	// not requested for a language pair, then default google model (nmt) is used.
@@ -2694,19 +2696,19 @@ type GlossaryInputConfig_GcsSource struct {
 	//
 	// For unidirectional glossaries:
 	//
-	//   - TSV/CSV (`.tsv`/`.csv`): Two column file, tab- or comma-separated.
-	//     The first column is source text. The second column is target text.
-	//     No headers in this file. The first row contains data and not column
-	//     names.
+	// - TSV/CSV (`.tsv`/`.csv`): Two column file, tab- or comma-separated.
+	//   The first column is source text. The second column is target text.
+	//   No headers in this file. The first row contains data and not column
+	//   names.
 	//
 	// - TMX (`.tmx`): TMX file with parallel data defining source/target term
 	// pairs.
 	//
 	// For equivalent term sets glossaries:
 	//
-	//   - CSV (`.csv`): Multi-column CSV file defining equivalent glossary terms
-	//     in multiple languages. See documentation for more information -
-	//     [glossaries](https://cloud.google.com/translate/docs/advanced/glossary).
+	// - CSV (`.csv`): Multi-column CSV file defining equivalent glossary terms
+	//   in multiple languages. See documentation for more information -
+	//   [glossaries](https://cloud.google.com/translate/docs/advanced/glossary).
 	GcsSource *GcsSource `protobuf:"bytes,1,opt,name=gcs_source,json=gcsSource,proto3,oneof"`
 }
 
@@ -3829,11 +3831,12 @@ type BatchTranslateDocumentRequest struct {
 	//
 	// The value format depends on model type:
 	//
-	//   - AutoML Translation models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
+	// - AutoML Translation models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/{model-id}`
 	//
-	//   - General (built-in) models:
-	//     `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	// - General (built-in) models:
+	//   `projects/{project-number-or-id}/locations/{location-id}/models/general/nmt`,
+	//
 	//
 	// If the map is empty or a specific model is
 	// not requested for a language pair, then default google model (nmt) is used.
@@ -3845,8 +3848,8 @@ type BatchTranslateDocumentRequest struct {
 	// mime_type of translated documents.
 	//
 	// Supported file format conversion includes:
-	//   - `application/pdf` to
-	//     `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
+	// - `application/pdf` to
+	//   `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
 	//
 	// If nothing specified, output files will be in the same format as the
 	// original file.
@@ -4458,8 +4461,8 @@ type TranslateTextGlossaryConfig struct {
 	//
 	// The format depends on the glossary:
 	//
-	//   - User-provided custom glossary:
-	//     `projects/{project-number-or-id}/locations/{location-id}/glossaries/{glossary-id}`
+	// - User-provided custom glossary:
+	//   `projects/{project-number-or-id}/locations/{location-id}/glossaries/{glossary-id}`
 	Glossary string `protobuf:"bytes,1,opt,name=glossary,proto3" json:"glossary,omitempty"`
 	// Optional. Indicates match is case insensitive. The default value is `false`
 	// if missing.

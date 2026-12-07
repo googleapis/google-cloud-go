@@ -535,16 +535,15 @@ type WorkerPool struct {
 	// Arbitrary version identifier for the API client.
 	ClientVersion string `protobuf:"bytes,14,opt,name=client_version,json=clientVersion,proto3" json:"client_version,omitempty"`
 	// Optional. The launch stage as defined by [Google Cloud Platform
+	//  Launch Stages](https://cloud.google.com/terms/launch-stages).
+	//  Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, GA
+	//  is assumed.
+	//  Set the launch stage to a preview stage on input to allow use of preview
+	//  features in that stage. On read (or output), describes whether the
+	//  resource uses preview features.
 	//
-	//	Launch Stages](https://cloud.google.com/terms/launch-stages).
-	//	Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, GA
-	//	is assumed.
-	//	Set the launch stage to a preview stage on input to allow use of preview
-	//	features in that stage. On read (or output), describes whether the
-	//	resource uses preview features.
-	//
-	//	For example, if ALPHA is provided as input, but only BETA and GA-level
-	//	features are used, this field will be BETA on output.
+	//  For example, if ALPHA is provided as input, but only BETA and GA-level
+	//  features are used, this field will be BETA on output.
 	LaunchStage api.LaunchStage `protobuf:"varint,16,opt,name=launch_stage,json=launchStage,proto3,enum=google.api.LaunchStage" json:"launch_stage,omitempty"`
 	// Optional. Settings for the Binary Authorization feature.
 	BinaryAuthorization *BinaryAuthorization `protobuf:"bytes,17,opt,name=binary_authorization,json=binaryAuthorization,proto3" json:"binary_authorization,omitempty"`

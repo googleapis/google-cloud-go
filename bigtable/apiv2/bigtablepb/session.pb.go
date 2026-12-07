@@ -675,8 +675,8 @@ type SessionClientConfiguration struct {
 	// overwriting any behavior established by this value.
 	//
 	// What share of the following methods should operate on a session, [0, 1]:
-	//   - Bigtable.ReadRow
-	//   - Bigtable.MutateRow
+	//   * Bigtable.ReadRow
+	//   * Bigtable.MutateRow
 	//
 	// The rest should operate on the classic API, e.g. have session_load = 0.
 	//
@@ -3979,9 +3979,8 @@ type SessionDiversionConfiguration_PerScopeDiversion struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Keys: Attributes of the request scope that can impact the diversion.
 	// Valid format is:
-	//
-	//	"method:<service>.<method>" - All requests with this scope will have
-	//	the specified diversion config applied.
+	//   "method:<service>.<method>" - All requests with this scope will have
+	//   the specified diversion config applied.
 	ScopeDiversions map[string]*SessionScopeDiversionConfiguration `protobuf:"bytes,1,rep,name=scope_diversions,json=scopeDiversions,proto3" json:"scope_diversions,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache

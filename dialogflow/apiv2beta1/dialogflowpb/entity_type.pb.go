@@ -174,9 +174,9 @@ type EntityType struct {
 	// and
 	// [EntityTypes.BatchUpdateEntityTypes][google.cloud.dialogflow.v2beta1.EntityTypes.BatchUpdateEntityTypes]
 	// methods. Supported formats:
-	//   - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
-	//     Type ID>`
+	// - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
+	//   Type ID>`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. The name of the entity type.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -411,9 +411,9 @@ type GetEntityTypeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the entity type.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
-	//     Type ID>`
+	// - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
+	//   Type ID>`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The language used to access language-specific data.
 	// If not specified, the agent's default language is used.
@@ -616,9 +616,9 @@ type DeleteEntityTypeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the entity type to delete.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
-	//     Type ID>`
+	// - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
+	//   Type ID>`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -906,9 +906,9 @@ type BatchCreateEntitiesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the entity type to create entities in.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
-	//     Type ID>`
+	// - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
+	//   Type ID>`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The entities to create.
 	Entities []*EntityType_Entity `protobuf:"bytes,2,rep,name=entities,proto3" json:"entities,omitempty"`
@@ -979,9 +979,9 @@ type BatchUpdateEntitiesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the entity type to update or create entities in.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
-	//     Type ID>`
+	// - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
+	//   Type ID>`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The entities to update or create.
 	Entities []*EntityType_Entity `protobuf:"bytes,2,rep,name=entities,proto3" json:"entities,omitempty"`
@@ -1061,9 +1061,9 @@ type BatchDeleteEntitiesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the entity type to delete entries for.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
-	//     Type ID>`
+	// - `projects/<Project ID>/agent/entityTypes/<Entity Type ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/entityTypes/<Entity
+	//   Type ID>`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The reference `values` of the entities to delete. Note that
 	// these are not fully-qualified names, i.e. they don't start with
@@ -1189,7 +1189,7 @@ type EntityType_Entity struct {
 	//
 	// For `KIND_LIST` entity types:
 	//
-	//   - A string that can contain references to other entity types (with or
+	// *   A string that can contain references to other entity types (with or
 	//     without aliases).
 	Value string `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
 	// Required. A collection of value synonyms. For example, if the entity type

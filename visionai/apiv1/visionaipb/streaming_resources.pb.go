@@ -375,11 +375,9 @@ type PacketHeader struct {
 	//   - trace_id: 16 bytes (opaque blob) - hex encoded (32 characters)
 	//   - span_id: 8 bytes (opaque blob) - hex encoded (16 characters)
 	//   - trace_options: 1 byte (LSB means tracing enabled) - hex encoded (2
-	//     characters)
-	//
+	//   characters)
 	// Example: "00-404142434445464748494a4b4c4d4e4f-6162636465666768-01"
-	//
-	//	v  trace_id                         span_id          options
+	//           v  trace_id                         span_id          options
 	TraceContext  string `protobuf:"bytes,7,opt,name=trace_context,json=traceContext,proto3" json:"trace_context,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -1680,26 +1680,22 @@ type Acl struct {
 	// the following:
 	//
 	// For acls on the cluster:
-	//
-	//	`cluster`
+	//   `cluster`
 	//
 	// For acls on a single resource within the cluster:
-	//
-	//	`topic/{resource_name}`
-	//	`consumerGroup/{resource_name}`
-	//	`transactionalId/{resource_name}`
+	//   `topic/{resource_name}`
+	//   `consumerGroup/{resource_name}`
+	//   `transactionalId/{resource_name}`
 	//
 	// For acls on all resources that match a prefix:
-	//
-	//	`topicPrefixed/{resource_name}`
-	//	`consumerGroupPrefixed/{resource_name}`
-	//	`transactionalIdPrefixed/{resource_name}`
+	//   `topicPrefixed/{resource_name}`
+	//   `consumerGroupPrefixed/{resource_name}`
+	//   `transactionalIdPrefixed/{resource_name}`
 	//
 	// For acls on all resources of a given type (i.e. the wildcard literal "*"):
-	//
-	//	`allTopics` (represents `topic/*`)
-	//	`allConsumerGroups` (represents `consumerGroup/*`)
-	//	`allTransactionalIds` (represents `transactionalId/*`)
+	//   `allTopics` (represents `topic/*`)
+	//   `allConsumerGroups` (represents `consumerGroup/*`)
+	//   `allTransactionalIds` (represents `transactionalId/*`)
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. The ACL entries that apply to the resource pattern. The maximum
 	// number of allowed entries 100.

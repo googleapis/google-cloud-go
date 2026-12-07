@@ -267,15 +267,15 @@ type SearchAgentsRequest struct {
 	//
 	// Examples:
 	//
-	//   - `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
-	//     to find the agent with the specified agent ID.
-	//   - `name:important` to find agents whose name contains `important` as a
-	//     word.
-	//   - `displayName:works*` to find agents whose display name contains words
-	//     that start with `works`.
-	//   - `skills.tags:test` to find agents whose skills tags contain `test`.
-	//   - `planner OR booking` to find agents whose metadata contains the words
-	//     `planner` or `booking`.
+	// * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
+	//   to find the agent with the specified agent ID.
+	// * `name:important` to find agents whose name contains `important` as a
+	//   word.
+	// * `displayName:works*` to find agents whose display name contains words
+	//   that start with `works`.
+	// * `skills.tags:test` to find agents whose skills tags contain `test`.
+	// * `planner OR booking` to find agents whose metadata contains the words
+	//   `planner` or `booking`.
 	SearchString string `protobuf:"bytes,3,opt,name=search_string,json=searchString,proto3" json:"search_string,omitempty"`
 	// Optional. The maximum number of search results to return per page. The page
 	// size is capped at `100`, even if a larger value is specified. A negative
@@ -642,11 +642,11 @@ type ListEndpointsRequest struct {
 	//
 	// Some examples:
 	//
-	//   - `name = "projects/p1/locations/l1/endpoints/e1"`
-	//   - `display_name = "my-endpoint"`
-	//   - `description = "my-endpoint-description"`
-	//   - `version = "v1"`
-	//   - `interfaces.transport = "HTTP_JSON"`
+	//   * `name = "projects/p1/locations/l1/endpoints/e1"`
+	//   * `display_name = "my-endpoint"`
+	//   * `description = "my-endpoint-description"`
+	//   * `version = "v1"`
+	//   * `interfaces.transport = "HTTP_JSON"`
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1154,18 +1154,18 @@ type SearchMcpServersRequest struct {
 	//
 	// Examples:
 	//
-	//   - `mcpServerId="urn:mcp:projects-123:projects:123:locations:us-central1:agentregistry:services:service-id"`
-	//     to find the MCP Server with the specified MCP Server ID.
-	//   - `name:important` to find MCP Servers whose name contains `important` as a
-	//     word.
-	//   - `displayName:works*` to find MCP Servers whose display name contains
-	//     words that start with `works`.
-	//   - `planner OR booking` to find MCP Servers whose metadata contains the
-	//     words `planner` or `booking`.
-	//   - `mcpServerId:service-id AND (displayName:planner OR
-	//     displayName:booking)` to find MCP Servers whose MCP Server ID contains
-	//     `service-id` and whose display name contains `planner` or
-	//     `booking`.
+	// * `mcpServerId="urn:mcp:projects-123:projects:123:locations:us-central1:agentregistry:services:service-id"`
+	//   to find the MCP Server with the specified MCP Server ID.
+	// * `name:important` to find MCP Servers whose name contains `important` as a
+	//   word.
+	// * `displayName:works*` to find MCP Servers whose display name contains
+	//   words that start with `works`.
+	// * `planner OR booking` to find MCP Servers whose metadata contains the
+	//   words `planner` or `booking`.
+	// * `mcpServerId:service-id AND (displayName:planner OR
+	//   displayName:booking)` to find MCP Servers whose MCP Server ID contains
+	//   `service-id` and whose display name contains `planner` or
+	//   `booking`.
 	SearchString string `protobuf:"bytes,3,opt,name=search_string,json=searchString,proto3" json:"search_string,omitempty"`
 	// Optional. The maximum number of search results to return per page. The page
 	// size is capped at `100`, even if a larger value is specified. A negative
@@ -1533,10 +1533,10 @@ type ListServicesRequest struct {
 	//
 	// Some examples:
 	//
-	//   - `name = "projects/p1/locations/l1/services/s1"`
-	//   - `display_name = "my-service"`
-	//   - `description : "myservice description"`
-	//   - `labels.env = "prod"`
+	//   * `name = "projects/p1/locations/l1/services/s1"`
+	//   * `display_name = "my-service"`
+	//   * `description : "myservice description"`
+	//   * `labels.env = "prod"`
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3133,12 +3133,12 @@ type SearchSkillsRequest struct {
 	//
 	// Examples:
 	//
-	//   - `skillId="urn:skill:projects-1234:locations:global:private-important-skill"`
-	//     to find the skill with the specified skill ID.
-	//   - `name:important` to find skills whose name contains `important` as a
-	//     word.
-	//   - `displayName:works*` to find skills whose display name contains words
-	//     that start with `works`.
+	// * `skillId="urn:skill:projects-1234:locations:global:private-important-skill"`
+	//   to find the skill with the specified skill ID.
+	// * `name:important` to find skills whose name contains `important` as a
+	//   word.
+	// * `displayName:works*` to find skills whose display name contains words
+	//   that start with `works`.
 	SearchString string `protobuf:"bytes,7,opt,name=search_string,json=searchString,proto3" json:"search_string,omitempty"`
 	// Optional. Use this field to specify additional filter criteria on search
 	// results. Filter expressions can be used to restrict results based upon
