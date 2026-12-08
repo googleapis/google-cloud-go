@@ -2287,7 +2287,7 @@ func TestIntegration_BackupIAM(t *testing.T) {
 		t.Errorf("got roles %v, want none", got)
 	}
 	// Set backup policy.
-	member := "domain:google.com"
+	member := "serviceAccount:iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com"
 	// Add a member, set the policy, then check that the member is present.
 	p.Add(member, iam.Viewer)
 	if err = iamHandle.SetPolicy(ctx, p); err != nil {
@@ -2357,7 +2357,7 @@ func TestIntegration_AuthorizedViewIAM(t *testing.T) {
 		t.Errorf("got roles %v, want none", got)
 	}
 	// Set authorized view policy.
-	member := "serviceaccount:iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com"
+	member := "serviceAccount:iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com"
 	// Add a member, set the policy, then check that the member is present.
 	p.Add(member, iam.Viewer)
 	if err = iamHandle.SetPolicy(ctx, p); err != nil {
