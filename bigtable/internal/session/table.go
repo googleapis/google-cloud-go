@@ -381,7 +381,7 @@ func (t *sessionTable) ensureTracer(ctx context.Context, method string) (context
 		return ctx, mt, false
 	}
 	if t.metricsFactory == nil || !t.metricsFactory.Enabled {
-		return ctx, metrics.DisabledTracer(), false // shared read-only disabled sentinel; no ownership
+		return ctx, nil, false
 	}
 	// PR-2 metrics.Factory.CreateTracer returns *Tracer (pointer). Sessionz
 	// returned a value and took &fresh; we use fresh directly.

@@ -123,17 +123,6 @@ func TestTracer_LazyCookiesAllocation(t *testing.T) {
 			t.Errorf("mt1 cookie = %q, want 1", got)
 		}
 	})
-
-	t.Run("DisabledTracer is read-only safe against SetMethod", func(t *testing.T) {
-		dt := DisabledTracer()
-		if dt.BuiltInEnabled {
-			t.Fatal("DisabledTracer().BuiltInEnabled = true, want false")
-		}
-		dt.SetMethod("ReadRow")
-		if dt.method != "" {
-			t.Errorf("DisabledTracer().method = %q after SetMethod, want empty", dt.method)
-		}
-	})
 }
 
 func TestTracer_AttrCacheMatchesUncachedAndZeroAllocs(t *testing.T) {
@@ -373,11 +362,9 @@ func TestTracer_AttrCacheRespectsCapAndIsConcurrencySafe(t *testing.T) {
 	if got := tf.attrCache.len(); got != testCap {
 		t.Errorf("attrCache.len() = %d, want %d (capped)", got, testCap)
 	}
-	if !tf.attrCache.full.Load() {
-		t.Error("attrCache.full = false after reaching cap, want true")
-	}
 
-	// Even when full, uncached entries still resolve accurately.
+	// Even when full, uncached entries still resolve accurately and record
+	// without dropping metrics.
 	mt := tf.CreateTracer(context.Background(), "overflow-table", false)
 	mt.SetMethod("MutateRow")
 	mt.SetCurrOpStatus(codes.OK)
@@ -392,7 +379,75 @@ func TestTracer_AttrCacheRespectsCapAndIsConcurrencySafe(t *testing.T) {
 	if !got.attrSet.Equals(&want) {
 		t.Errorf("overflow attrSet mismatch: got %v, want %v", got.attrSet.ToSlice(), want.ToSlice())
 	}
+	mt.RecordOperationCompletion()
+	rm := metricdata.ResourceMetrics{}
+	if err := reader.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("reader.Collect: %v", err)
+	}
+	var sawOverflow bool
+	for _, sm := range rm.ScopeMetrics {
+		for _, m := range sm.Metrics {
+			if m.Name != MetricNameOperationLatencies {
+				continue
+			}
+			hist, ok := m.Data.(metricdata.Histogram[float64])
+			if !ok {
+				continue
+			}
+			for _, dp := range hist.DataPoints {
+				if v, ok := dp.Attributes.Value(attribute.Key(MetricLabelKeyTable)); ok && v.AsString() == "overflow-table" {
+					sawOverflow = true
+				}
+			}
+		}
+	}
+	if !sawOverflow {
+		t.Error("expected overflow-table operation_latencies datapoint to be recorded even when attrCache is full")
+	}
 	if gotLen := tf.attrCache.len(); gotLen != testCap {
 		t.Errorf("attrCache.len() grew past cap to %d, want %d", gotLen, testCap)
+	}
+}
+
+func TestTracer_AttrCacheSharesEntriesByShape(t *testing.T) {
+	reader := sdkmetric.NewManualReader()
+	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+	tf, err := NewFactoryForTest("proj", "inst", "app", mp)
+	if err != nil {
+		t.Fatalf("NewFactoryForTest: %v", err)
+	}
+
+	mt := tf.CreateTracer(context.Background(), "tbl-shape", false)
+	mt.SetMethod("ReadRow")
+	mt.SetCurrOpStatus(codes.OK)
+	mt.currOp.lastClusterID = "c-1"
+	mt.currOp.lastZoneID = "us-east4-a"
+	att := mt.CurrAttempt()
+	att.setStatus(codes.OK.String())
+	att.SetClusterID("c-1")
+	att.SetZoneID("us-east4-a")
+	att.SetTransportType("session_directpath")
+
+	// Resolve all 9 metrics; they map to only 4 attribute shapes.
+	opts := make(map[string]*cachedMetricAttrOpt, len(MetricsDetails))
+	for name := range MetricsDetails {
+		opt, err := mt.otelMetricAttrOpt(name)
+		if err != nil {
+			t.Fatalf("otelMetricAttrOpt(%q): %v", name, err)
+		}
+		opts[name] = opt
+	}
+	if got := tf.attrCache.len(); got != 4 {
+		t.Errorf("attrCache.len() after resolving all %d metrics = %d, want 4 (one per attrShape)", len(MetricsDetails), got)
+	}
+	// Metrics sharing the same shape must point to the exact same cached entry.
+	if opts[MetricNameOperationLatencies] != opts[MetricNameAttemptLatencies] || opts[MetricNameOperationLatencies] != opts[MetricNameServerLatencies] {
+		t.Error("operation/attempt/server latencies did not share a single attrShapeStatusStreaming cache entry")
+	}
+	if opts[MetricNameFirstRespLatencies] != opts[MetricNameRetryCount] || opts[MetricNameFirstRespLatencies] != opts[MetricNameConnErrCount] {
+		t.Error("first_response/retry_count/connectivity_error_count did not share a single attrShapeStatus cache entry")
+	}
+	if opts[MetricNameAppBlockingLatencies] != opts[MetricNameClientBlockingLatencies] {
+		t.Error("application_latencies and client_blocking_latencies did not share a single attrShapeBase cache entry")
 	}
 }

@@ -122,3 +122,41 @@ func BenchmarkStatsHandler_HandleRPC_NoTracer(b *testing.B) {
 		SharedStatsHandler.HandleRPC(ctx, ev)
 	}
 }
+
+func BenchmarkTracer_RecordAttemptAndOperation_Parallel(b *testing.B) {
+	reader := sdkmetric.NewManualReader()
+	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+	tf, err := NewFactoryForTest("proj", "inst", "app-profile", mp)
+	if err != nil {
+		b.Fatalf("NewFactoryForTest: %v", err)
+	}
+	ctx := context.Background()
+
+	runOnce := func() {
+		mt := tf.CreateTracer(ctx, "my-table", false)
+		mt.SetMethod("ReadRow")
+		mt.RecordAttemptStart()
+		att := mt.CurrAttempt()
+		att.SetClusterID("cluster-1")
+		att.SetZoneID("us-east4-a")
+		att.SetTransportType("session_directpath")
+		att.SetTransportRegion("us-east4")
+		att.SetTransportZone("us-east4-a")
+		att.SetTransportSubZone("us-east4-a-1")
+		att.SetClientBlockingLatency(0.05)
+		mt.RecordAttemptCompletionWithMetadata(nil, nil, nil)
+		mt.SetCurrOpStatus(codes.OK)
+		mt.RecordOperationCompletion()
+	}
+	for i := 0; i < 4; i++ {
+		runOnce()
+	}
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	b.RunParallel(func(pb *testing.PB) {
+		for pb.Next() {
+			runOnce()
+		}
+	})
+}

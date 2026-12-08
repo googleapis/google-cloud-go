@@ -127,15 +127,6 @@ const (
 	metricsTracerContextKey contextKey = "bigtable/metricsTracer"
 )
 
-var disabledTracer = &Tracer{BuiltInEnabled: false}
-
-// DisabledTracer returns a read-only disabled *Tracer sentinel.
-// Callers MUST NOT call ExtractCookiesFromMD on the returned tracer; it is
-// intended for paths (such as session vRPCs) that never use routing cookies.
-func DisabledTracer() *Tracer {
-	return disabledTracer
-}
-
 // NewContext returns a copy of ctx that carries mt so downstream
 // callers (retry loop, gRPC stats.Handler) can recover it via
 // FromContext or FromContextOrNil.
@@ -184,61 +175,44 @@ var (
 		2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0, 5000.0, 10000.0,
 	}
 
-	// All the built-in metrics have same attributes except 'tag', 'status' and 'streaming'
-	// These attributes need to be added to only few of the metrics
+	// All built-in metrics share the same base attributes (client attributes +
+	// method, table, cluster, zone) and differ only in which of the 4 attribute
+	// shapes below they include. Keying the attribute cache by attrShape instead
+	// of metric name lets metrics with identical label sets share one entry.
 	MetricsDetails = map[string]metricInfo{
 		MetricNameOperationLatencies: {
-			additionalAttrs: []string{
-				MetricLabelKeyStatus,
-				MetricLabelKeyStreamingOperation,
-			},
+			shape:              attrShapeStatusStreaming,
 			recordedPerAttempt: false,
 		},
 		MetricNameAttemptLatencies: {
-			additionalAttrs: []string{
-				MetricLabelKeyStatus,
-				MetricLabelKeyStreamingOperation,
-			},
+			shape:              attrShapeStatusStreaming,
 			recordedPerAttempt: true,
 		},
 		MetricNameAttemptLatencies2: {
-			additionalAttrs: []string{
-				MetricLabelKeyStatus,
-				MetricLabelKeyStreamingOperation,
-				MetricTransportType,
-				MetricTransportRegion,
-				MetricTransportSubZone,
-				MetricTransportZone,
-			},
+			shape:              attrShapeStatusStreamingTransport,
 			recordedPerAttempt: true,
 		},
 		MetricNameServerLatencies: {
-			additionalAttrs: []string{
-				MetricLabelKeyStatus,
-				MetricLabelKeyStreamingOperation,
-			},
+			shape:              attrShapeStatusStreaming,
 			recordedPerAttempt: true,
 		},
 		MetricNameFirstRespLatencies: {
-			additionalAttrs: []string{
-				MetricLabelKeyStatus,
-			},
+			shape:              attrShapeStatus,
 			recordedPerAttempt: false,
 		},
-		MetricNameAppBlockingLatencies: {},
+		MetricNameAppBlockingLatencies: {
+			shape: attrShapeBase,
+		},
 		MetricNameClientBlockingLatencies: {
+			shape:              attrShapeBase,
 			recordedPerAttempt: true,
 		},
 		MetricNameRetryCount: {
-			additionalAttrs: []string{
-				MetricLabelKeyStatus,
-			},
+			shape:              attrShapeStatus,
 			recordedPerAttempt: true,
 		},
 		MetricNameConnErrCount: {
-			additionalAttrs: []string{
-				MetricLabelKeyStatus,
-			},
+			shape:              attrShapeStatus,
 			recordedPerAttempt: true,
 		},
 	}
@@ -246,16 +220,42 @@ var (
 	SharedStatsHandler = &StatsHandler{}
 )
 
+// attrShape identifies one of the fixed attribute-label subsets shared across
+// built-in metrics. Multiple metrics with the same shape share a single cached
+// attribute.Set entry per unique label-value tuple.
+type attrShape uint8
+
+const (
+	attrShapeBase attrShape = iota
+	attrShapeStatus
+	attrShapeStatusStreaming
+	attrShapeStatusStreamingTransport
+)
+
+var shapeAdditionalAttrs = [...][]string{
+	attrShapeBase:            nil,
+	attrShapeStatus:          {MetricLabelKeyStatus},
+	attrShapeStatusStreaming: {MetricLabelKeyStatus, MetricLabelKeyStreamingOperation},
+	attrShapeStatusStreamingTransport: {
+		MetricLabelKeyStatus,
+		MetricLabelKeyStreamingOperation,
+		MetricTransportType,
+		MetricTransportRegion,
+		MetricTransportSubZone,
+		MetricTransportZone,
+	},
+}
+
 const maxAttrSetCacheEntries = 4096
 
 type metricAttrCacheKey struct {
-	metricName       string
+	shape            attrShape
+	isStreaming      bool
 	method           string
 	tableID          string
 	clusterID        string
 	zoneID           string
 	status           string
-	isStreaming      bool
 	transportType    string
 	transportRegion  string
 	transportZone    string
@@ -279,19 +279,14 @@ func newCachedMetricAttrOpt(attrSet attribute.Set) *cachedMetricAttrOpt {
 	}
 }
 
-// metricAttrCache is a bounded, append-only read-mostly cache mapping
-// (metricName, label values) tuples to pre-wrapped OTel MeasurementOptions.
-// Steady-state lookups hit the immutable atomic read map with zero locks,
-// zero atomic writes, and zero allocations. Once maxEntries is reached,
-// further misses bypass the cache so high-cardinality workloads cannot grow
-// memory without bound.
+// metricAttrCache is a bounded cache mapping (attrShape, label values) tuples
+// to pre-wrapped OTel MeasurementOptions. Steady-state hits take only an RLock
+// and do zero heap allocations. Once maxEntries is reached, misses fall back
+// to building uncached options so metrics are never dropped and memory stays
+// bounded.
 type metricAttrCache struct {
-	read atomic.Pointer[map[metricAttrCacheKey]*cachedMetricAttrOpt]
-	full atomic.Bool
-
-	mu         sync.Mutex
-	dirty      map[metricAttrCacheKey]*cachedMetricAttrOpt
-	misses     int
+	mu         sync.RWMutex
+	entries    map[metricAttrCacheKey]*cachedMetricAttrOpt
 	maxEntries int
 }
 
@@ -302,28 +297,38 @@ func (c *metricAttrCache) capLimit() int {
 	return maxAttrSetCacheEntries
 }
 
-func (c *metricAttrCache) load(key metricAttrCacheKey) (*cachedMetricAttrOpt, bool) {
-	if m := c.read.Load(); m != nil {
-		entry, ok := (*m)[key]
-		return entry, ok
+func (c *metricAttrCache) get(key metricAttrCacheKey) (*cachedMetricAttrOpt, bool) {
+	c.mu.RLock()
+	entry, ok := c.entries[key]
+	c.mu.RUnlock()
+	return entry, ok
+}
+
+func (c *metricAttrCache) put(key metricAttrCacheKey, entry *cachedMetricAttrOpt) *cachedMetricAttrOpt {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if existing, ok := c.entries[key]; ok {
+		return existing
 	}
-	return nil, false
+	if len(c.entries) >= c.capLimit() {
+		return entry
+	}
+	if c.entries == nil {
+		c.entries = make(map[metricAttrCacheKey]*cachedMetricAttrOpt)
+	}
+	c.entries[key] = entry
+	return entry
 }
 
 func (c *metricAttrCache) len() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.dirty != nil {
-		return len(c.dirty)
-	}
-	if m := c.read.Load(); m != nil {
-		return len(*m)
-	}
-	return 0
+	c.mu.RLock()
+	n := len(c.entries)
+	c.mu.RUnlock()
+	return n
 }
 
 type metricInfo struct {
-	additionalAttrs    []string
+	shape              attrShape
 	recordedPerAttempt bool
 }
 
@@ -530,6 +535,8 @@ func (mt *Tracer) SetMethod(m string) {
 	if !mt.BuiltInEnabled {
 		return
 	}
+	// Map known RPC names to compile-time string constants so concatenating
+	// metricMethodPrefix + m does not heap-allocate a new string on every RPC.
 	switch m {
 	case "ReadRow":
 		mt.method = metricMethodPrefix + "ReadRow"
@@ -556,7 +563,7 @@ func (mt *Tracer) SetMethod(m string) {
 	}
 }
 
-func (mt *Tracer) metricAttrKey(metricName string, mDetails metricInfo) metricAttrCacheKey {
+func (mt *Tracer) metricAttrKey(mDetails metricInfo) metricAttrCacheKey {
 	clusterID := mt.currOp.currAttempt.clusterID
 	zoneID := mt.currOp.currAttempt.zoneID
 	status := mt.currOp.status
@@ -577,35 +584,37 @@ func (mt *Tracer) metricAttrKey(metricName string, mDetails metricInfo) metricAt
 	tableID := FallbackString(mt.tableName, defaultTable)
 
 	key := metricAttrCacheKey{
-		metricName: metricName,
-		method:     mt.method,
-		tableID:    tableID,
-		clusterID:  clusterID,
-		zoneID:     zoneID,
+		shape:     mDetails.shape,
+		method:    mt.method,
+		tableID:   tableID,
+		clusterID: clusterID,
+		zoneID:    zoneID,
 	}
-	for _, attrKey := range mDetails.additionalAttrs {
-		switch attrKey {
-		case MetricLabelKeyStatus:
-			key.status = status
-		case MetricLabelKeyStreamingOperation:
-			key.isStreaming = mt.isStreaming
-		case MetricTransportType:
-			key.transportType = mt.currOp.currAttempt.transportType
-		case MetricTransportRegion:
-			key.transportRegion = mt.currOp.currAttempt.transportRegion
-		case MetricTransportSubZone:
-			key.transportSubZone = mt.currOp.currAttempt.transportSubZone
-		case MetricTransportZone:
-			key.transportZone = mt.currOp.currAttempt.transportZone
-		}
+	switch mDetails.shape {
+	case attrShapeStatus:
+		key.status = status
+	case attrShapeStatusStreaming:
+		key.status = status
+		key.isStreaming = mt.isStreaming
+	case attrShapeStatusStreamingTransport:
+		key.status = status
+		key.isStreaming = mt.isStreaming
+		key.transportType = mt.currOp.currAttempt.transportType
+		key.transportRegion = mt.currOp.currAttempt.transportRegion
+		key.transportSubZone = mt.currOp.currAttempt.transportSubZone
+		key.transportZone = mt.currOp.currAttempt.transportZone
 	}
 	return key
 }
 
-func (mt *Tracer) buildOtelMetricAttrs(mDetails metricInfo, key metricAttrCacheKey) (attribute.Set, error) {
+func (mt *Tracer) buildOtelMetricAttrs(key metricAttrCacheKey) (attribute.Set, error) {
+	if int(key.shape) >= len(shapeAdditionalAttrs) {
+		return attribute.Set{}, fmt.Errorf("unknown attribute shape: %v", key.shape)
+	}
+	additionalAttrs := shapeAdditionalAttrs[key.shape]
 	// 4 fixed attributes below (method / table / cluster / zone) plus the
-	// per-client attributes plus this metric's additional attributes.
-	attrKeyValues := make([]attribute.KeyValue, 0, 4+len(mt.clientAttributes)+len(mDetails.additionalAttrs))
+	// per-client attributes plus this shape's additional attributes.
+	attrKeyValues := make([]attribute.KeyValue, 0, 4+len(mt.clientAttributes)+len(additionalAttrs))
 	// Create attribute key value pairs for attributes common to all metrics
 	attrKeyValues = append(attrKeyValues,
 		attribute.String(MetricLabelKeyMethod, key.method),
@@ -620,24 +629,26 @@ func (mt *Tracer) buildOtelMetricAttrs(mDetails metricInfo, key metricAttrCacheK
 	)
 	attrKeyValues = append(attrKeyValues, mt.clientAttributes...)
 
-	// Add additional attributes to metrics
-	for _, attrKey := range mDetails.additionalAttrs {
-		switch attrKey {
-		case MetricLabelKeyStatus:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricLabelKeyStatus, key.status))
-		case MetricLabelKeyStreamingOperation:
-			attrKeyValues = append(attrKeyValues, attribute.Bool(MetricLabelKeyStreamingOperation, key.isStreaming))
-		case MetricTransportType:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportType, key.transportType))
-		case MetricTransportRegion:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportRegion, key.transportRegion))
-		case MetricTransportSubZone:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportSubZone, key.transportSubZone))
-		case MetricTransportZone:
-			attrKeyValues = append(attrKeyValues, attribute.String(MetricTransportZone, key.transportZone))
-		default:
-			return attribute.Set{}, fmt.Errorf("unknown additional attribute: %v", attrKey)
-		}
+	switch key.shape {
+	case attrShapeBase:
+	case attrShapeStatus:
+		attrKeyValues = append(attrKeyValues, attribute.String(MetricLabelKeyStatus, key.status))
+	case attrShapeStatusStreaming:
+		attrKeyValues = append(attrKeyValues,
+			attribute.String(MetricLabelKeyStatus, key.status),
+			attribute.Bool(MetricLabelKeyStreamingOperation, key.isStreaming),
+		)
+	case attrShapeStatusStreamingTransport:
+		attrKeyValues = append(attrKeyValues,
+			attribute.String(MetricLabelKeyStatus, key.status),
+			attribute.Bool(MetricLabelKeyStreamingOperation, key.isStreaming),
+			attribute.String(MetricTransportType, key.transportType),
+			attribute.String(MetricTransportRegion, key.transportRegion),
+			attribute.String(MetricTransportSubZone, key.transportSubZone),
+			attribute.String(MetricTransportZone, key.transportZone),
+		)
+	default:
+		return attribute.Set{}, fmt.Errorf("unknown attribute shape: %v", key.shape)
 	}
 
 	return attribute.NewSet(attrKeyValues...), nil
@@ -652,8 +663,8 @@ func (mt *Tracer) toOtelMetricAttrs(metricName string) (attribute.Set, error) {
 	if !found {
 		return attribute.Set{}, fmt.Errorf("unable to create attributes list for unknown metric: %v", metricName)
 	}
-	key := mt.metricAttrKey(metricName, mDetails)
-	return mt.buildOtelMetricAttrs(mDetails, key)
+	key := mt.metricAttrKey(mDetails)
+	return mt.buildOtelMetricAttrs(key)
 }
 
 func (mt *Tracer) otelMetricAttrOpt(metricName string) (*cachedMetricAttrOpt, error) {
@@ -661,83 +672,20 @@ func (mt *Tracer) otelMetricAttrOpt(metricName string) (*cachedMetricAttrOpt, er
 	if !found {
 		return nil, fmt.Errorf("unable to create attributes list for unknown metric: %v", metricName)
 	}
-	key := mt.metricAttrKey(metricName, mDetails)
+	key := mt.metricAttrKey(mDetails)
 	if mt.attrCache != nil {
-		if entry, ok := mt.attrCache.load(key); ok {
-			return entry, nil
-		}
-		return mt.otelMetricAttrOptSlow(mDetails, key)
-	}
-	attrSet, err := mt.buildOtelMetricAttrs(mDetails, key)
-	if err != nil {
-		return nil, err
-	}
-	return newCachedMetricAttrOpt(attrSet), nil
-}
-
-func (mt *Tracer) otelMetricAttrOptSlow(mDetails metricInfo, key metricAttrCacheKey) (*cachedMetricAttrOpt, error) {
-	c := mt.attrCache
-	if c.full.Load() {
-		attrSet, err := mt.buildOtelMetricAttrs(mDetails, key)
-		if err != nil {
-			return nil, err
-		}
-		return newCachedMetricAttrOpt(attrSet), nil
-	}
-
-	c.mu.Lock()
-	if m := c.read.Load(); m != nil {
-		if entry, ok := (*m)[key]; ok {
-			c.mu.Unlock()
+		if entry, ok := mt.attrCache.get(key); ok {
 			return entry, nil
 		}
 	}
-	if c.full.Load() {
-		c.mu.Unlock()
-		attrSet, err := mt.buildOtelMetricAttrs(mDetails, key)
-		if err != nil {
-			return nil, err
-		}
-		return newCachedMetricAttrOpt(attrSet), nil
-	}
-	if entry, ok := c.dirty[key]; ok {
-		c.misses++
-		if c.misses >= len(c.dirty) {
-			promoted := c.dirty
-			c.read.Store(&promoted)
-			c.dirty = nil
-			c.misses = 0
-		}
-		c.mu.Unlock()
-		return entry, nil
-	}
-
-	attrSet, err := mt.buildOtelMetricAttrs(mDetails, key)
+	attrSet, err := mt.buildOtelMetricAttrs(key)
 	if err != nil {
-		c.mu.Unlock()
 		return nil, err
 	}
 	entry := newCachedMetricAttrOpt(attrSet)
-
-	if c.dirty == nil {
-		var base map[metricAttrCacheKey]*cachedMetricAttrOpt
-		if m := c.read.Load(); m != nil {
-			base = *m
-		}
-		c.dirty = make(map[metricAttrCacheKey]*cachedMetricAttrOpt, len(base)+1)
-		for k, v := range base {
-			c.dirty[k] = v
-		}
+	if mt.attrCache != nil {
+		return mt.attrCache.put(key, entry), nil
 	}
-	c.dirty[key] = entry
-	if len(c.dirty) >= c.capLimit() {
-		promoted := c.dirty
-		c.read.Store(&promoted)
-		c.dirty = nil
-		c.misses = 0
-		c.full.Store(true)
-	}
-	c.mu.Unlock()
 	return entry, nil
 }
 

@@ -213,27 +213,28 @@ func NewFactory(ctx context.Context, project, instance, appProfile, clientNameOv
 
 	// Share one Cloud Monitoring MetricClient across both exporters (built-in
 	// bigtable_client_raw and OTel bigtable_client) so each Factory opens a
-	// single Monitoring gRPC connection instead of two.
+	// single Monitoring gRPC connection instead of two. Both exporters are
+	// non-owning (ownsClient: false); Factory.Shutdown closes monitoringClient
+	// directly after both MeterProviders complete their synchronous final flush.
 	monitoringClient, err := monitoring.NewMetricClient(context.Background(), exporterOpts...)
 	if err != nil {
 		// Swallow the error and disable metrics
 		return disabledMetricsTracerFactory, nil
 	}
-	sharedClient := newSharedMonitoringClient(monitoringClient)
 
 	// Create default meter provider
-	mpOptions := builtInMeterProviderOptionsWithClient(project, sharedClient)
+	mpOptions := builtInMeterProviderOptionsWithClient(project, monitoringClient)
 	meterProvider := sdkmetric.NewMeterProvider(mpOptions...)
 	// Enable Otel metrics collection
 	otelContext, err := newOtelMetricsContext(ctx, metricsConfig{
-		project:      project,
-		instance:     instance,
-		appProfile:   appProfile,
-		clientName:   effectiveClientName,
-		clientUID:    clientUID,
-		interval:     DefaultSamplePeriod,
-		clientOpts:   exporterOpts,
-		sharedClient: sharedClient,
+		project:          project,
+		instance:         instance,
+		appProfile:       appProfile,
+		clientName:       effectiveClientName,
+		clientUID:        clientUID,
+		interval:         DefaultSamplePeriod,
+		clientOpts:       exporterOpts,
+		monitoringClient: monitoringClient,
 	})
 
 	// the error from newOtelMetricsContext is silently ignored since metrics are not critical to client creation.
@@ -241,11 +242,15 @@ func NewFactory(ctx context.Context, project, instance, appProfile, clientNameOv
 		tracerFactory.ClientOpts = otelContext.ClientOpts
 		tracerFactory.OtelMeterProvider = otelContext.OtelMeterProvider
 	}
+	var shutdownOnce sync.Once
 	tracerFactory.Shutdown = func() {
-		if otelContext != nil {
-			otelContext.close()
-		}
-		meterProvider.Shutdown(ctx)
+		shutdownOnce.Do(func() {
+			if otelContext != nil {
+				otelContext.close()
+			}
+			meterProvider.Shutdown(ctx)
+			_ = monitoringClient.Close()
+		})
 	}
 
 	// Create meter and instruments
@@ -345,8 +350,8 @@ func hasCustomTargetWithoutUniverseDomain(opts []option.ClientOption) bool {
 	return hasCustomTarget && !hasUniverseDomain
 }
 
-func builtInMeterProviderOptionsWithClient(project string, sc *sharedMonitoringClient) []sdkmetric.Option {
-	defaultExporter := newMonitoringExporterWithClient(project, sc)
+func builtInMeterProviderOptionsWithClient(project string, client *monitoring.MetricClient) []sdkmetric.Option {
+	defaultExporter := newMonitoringExporterWithClient(project, client)
 	return []sdkmetric.Option{sdkmetric.WithReader(
 		sdkmetric.NewPeriodicReader(
 			defaultExporter,

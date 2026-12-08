@@ -41,6 +41,7 @@ import (
 
 	"cloud.google.com/go/bigtable/internal/metricstest"
 	"cloud.google.com/go/internal/testutil"
+	monitoring "cloud.google.com/go/monitoring/apiv3/v2"
 )
 
 func requireNoError(t *testing.T, err error) {
@@ -596,7 +597,7 @@ func TestExportTimeSeries_NoDeadlockOnConversionAndBatchErrors(t *testing.T) {
 	}
 }
 
-func TestSharedMonitoringClient_RefcountKeepsClientOpenUntilLastExporterShutsDown(t *testing.T) {
+func TestMonitoringExporterWithClient_NonOwningLeavesClientOpen(t *testing.T) {
 	ctx := context.Background()
 	testServer, err := metricstest.NewServer()
 	requireNoError(t, err)
@@ -608,15 +609,16 @@ func TestSharedMonitoringClient_RefcountKeepsClientOpenUntilLastExporterShutsDow
 		option.WithoutAuthentication(),
 		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
 	}
-	exp1, err := newMonitoringExporter(ctx, "test-project", clientOpts...)
+	client, err := monitoring.NewMetricClient(ctx, clientOpts...)
 	requireNoError(t, err)
 
+	exp1 := newMonitoringExporterWithClient("test-project", client)
 	exp2, err := newResourceMonitoringExporterWithClient(
 		"test-project",
 		metricFormatter,
 		bigtableClientMonitoredResourceName,
 		bigtableClientMRLabels,
-		exp1.sharedClient.acquire(),
+		client,
 	)
 	requireNoError(t, err)
 
@@ -625,7 +627,7 @@ func TestSharedMonitoringClient_RefcountKeepsClientOpenUntilLastExporterShutsDow
 	// Exporter 2 must now reject exports.
 	assertErrorIs(t, exp2.Export(ctx, &metricdata.ResourceMetrics{}), errShutdown)
 
-	// Exporter 1 must STILL be able to flush using the shared MetricClient!
+	// Exporter 1 must STILL be able to flush using the caller-owned MetricClient.
 	now := time.Now().Truncate(time.Millisecond)
 	err = exp1.Export(ctx, &metricdata.ResourceMetrics{
 		ScopeMetrics: []metricdata.ScopeMetrics{{
@@ -648,7 +650,9 @@ func TestSharedMonitoringClient_RefcountKeepsClientOpenUntilLastExporterShutsDow
 		t.Errorf("CreateServiceTimeSeriesRequests() len = %d, want 1", len(calls))
 	}
 
-	// Shutting down the final exporter closes the underlying MetricClient cleanly.
+	// Shutting down exporter 1 marks it shut down without closing the caller-owned client;
+	// caller closes client afterward.
 	requireNoError(t, exp1.Shutdown(ctx))
 	assertErrorIs(t, exp1.Shutdown(ctx), errShutdown)
+	requireNoError(t, client.Close())
 }

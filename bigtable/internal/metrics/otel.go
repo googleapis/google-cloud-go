@@ -31,6 +31,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/stats/opentelemetry"
+
+	monitoring "cloud.google.com/go/monitoring/apiv3/v2"
 )
 
 const (
@@ -75,22 +77,18 @@ func (bmr *bigtableClientMonitoredResource) exporter(clientOpts ...option.Client
 	return exporter, nil
 }
 
-func (bmr *bigtableClientMonitoredResource) exporterWithClient(sharedClient *sharedMonitoringClient, clientOpts ...option.ClientOption) (metric.Exporter, error) {
-	if sharedClient == nil {
+func (bmr *bigtableClientMonitoredResource) exporterWithClient(monitoringClient *monitoring.MetricClient, clientOpts ...option.ClientOption) (metric.Exporter, error) {
+	if monitoringClient == nil {
 		return bmr.exporter(clientOpts...)
-	}
-	if strings.TrimSpace(bmr.project) == "" {
-		return nil, fmt.Errorf("bigtable: creating metrics exporter: %w", errBlankProjectID)
 	}
 	exporter, err := newResourceMonitoringExporterWithClient(
 		bmr.project,
 		metricFormatter,
 		bigtableClientMonitoredResourceName,
 		bigtableClientMRLabels,
-		sharedClient.acquire(),
+		monitoringClient,
 	)
 	if err != nil {
-		_ = sharedClient.release()
 		return nil, fmt.Errorf("bigtable: creating metrics exporter: %w", err)
 	}
 	return exporter, nil
@@ -190,17 +188,17 @@ type otelMetricsContext struct {
 }
 
 type metricsConfig struct {
-	project         string // project_id
-	instance        string // instance
-	appProfile      string // app_profile
-	clientName      string // client_name
-	clientUID       string // uuid
-	interval        time.Duration
-	clientOpts      []option.ClientOption
-	sharedClient    *sharedMonitoringClient
-	manualReader    *metric.ManualReader // used by tests
-	disableExporter bool                 // used by tests disables exports
-	resourceOpts    []resource.Option    // used by tests
+	project          string // project_id
+	instance         string // instance
+	appProfile       string // app_profile
+	clientName       string // client_name
+	clientUID        string // uuid
+	interval         time.Duration
+	clientOpts       []option.ClientOption
+	monitoringClient *monitoring.MetricClient
+	manualReader     *metric.ManualReader // used by tests
+	disableExporter  bool                 // used by tests disables exports
+	resourceOpts     []resource.Option    // used by tests
 }
 
 func newOtelMetricsContext(ctx context.Context, cfg metricsConfig) (*otelMetricsContext, error) {
@@ -228,7 +226,7 @@ func newOtelMetricsContext(ctx context.Context, cfg metricsConfig) (*otelMetrics
 		meterOpts = append(meterOpts, metric.WithReader(cfg.manualReader))
 	}
 	if !cfg.disableExporter {
-		exporter, err := smr.exporterWithClient(cfg.sharedClient, cfg.clientOpts...)
+		exporter, err := smr.exporterWithClient(cfg.monitoringClient, cfg.clientOpts...)
 		if err != nil {
 			return nil, err
 		}

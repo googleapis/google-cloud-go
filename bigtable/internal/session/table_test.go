@@ -908,8 +908,8 @@ func TestSessionTable_DisabledMetricsZeroTracerAllocs(t *testing.T) {
 				if owned {
 					t.Fatal("ensureTracer owned = true on disabled factory, want false")
 				}
-				if mt != metrics.DisabledTracer() {
-					t.Fatalf("ensureTracer returned %p, want DisabledTracer sentinel", mt)
+				if mt != nil {
+					t.Fatalf("ensureTracer returned %p, want nil when metrics disabled", mt)
 				}
 				if metrics.FromContextOrNil(outCtx) != nil {
 					t.Fatal("ensureTracer unexpectedly attached a tracer to ctx when disabled")
