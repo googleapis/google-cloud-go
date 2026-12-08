@@ -274,6 +274,13 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 	if !sh.activated.CompareAndSwap(false, true) {
 		return
 	}
+	if !p.onActiveLocked(sh) {
+		return
+	}
+	p.releaseOrHandoffWithHint(sh, true)
+}
+
+func (p *SessionPoolImpl) onActiveLocked(sh *SessionHandle) bool {
 	// Keep work here allocation-only / atomic-only. Anything blocking
 	// would deadlock the read loop and heartbeat scheduler that contend
 	// for p.mu. (SessionHooks: "hooks must not block.")
@@ -287,6 +294,7 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 	// take the non-starting branch).
 	_, wasStarting := p.startingSessions[sh]
 	delete(p.startingSessions, sh)
+	p.syncStartingCountLocked()
 	if wasStarting {
 		p.budget.Release(true)
 	}
@@ -306,7 +314,7 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 				Description: "pool closed before session became active",
 			})
 		}()
-		return
+		return false
 	}
 
 	p.m.sessionsOpened.Add(1)
@@ -320,11 +328,11 @@ func (p *SessionPoolImpl) onActive(sh *SessionHandle) {
 	p.lastAbnormalCloseErr.Store(nil)
 
 	// PeerInfo is guaranteed populated: handleOpenSession parses it
-	// synchronously before firing onActive.
-	p.sl.OnSessionStarted(sh)
-
-	// New session is immediately idle — wake any parked waiter.
-	p.signalFree()
+	// synchronously before firing onActive. Register directly in InFlight
+	// while still holding p.mu (preserving atomic starting→ready visibility
+	// for Stats() and Close()), then release p.mu via defer before handing
+	// off to any parked waiter or releasing to the idle queue.
+	return p.sl.OnSessionStartedInFlight(sh)
 }
 
 // onClosing fires on the FIRST transition out of Ready (handleGoAway,
@@ -364,6 +372,7 @@ func (p *SessionPoolImpl) onClose(sh *SessionHandle, err error) {
 	p.mu.Lock()
 	if _, starting := p.startingSessions[sh]; starting {
 		delete(p.startingSessions, sh)
+		p.syncStartingCountLocked()
 		p.mu.Unlock()
 		// Session died before reaching Ready. Apply the failure penalty so
 		// repeated fast rejections throttle the retry loop. The
@@ -563,28 +572,29 @@ func (p *SessionPoolImpl) startSlowMetricsLoop() {
 	})
 }
 
-// tickOnce runs Tick with panic recovery + a 3-state debounce gate
-// (0 = idle, 1 = running, 2 = running + rerun requested). Concurrent
-// invocations coalesce to at most one active Tick goroutine, while any
-// kick that arrives after an in-flight Tick has already sampled Stats()
-// marks state=2 so the active runner executes one trailing Tick pass
-// before exiting.
-func (p *SessionPoolImpl) tickOnce(ctx context.Context) {
+// claimTickSlot advances the 3-state tickPending gate (0 = idle, 1 = running,
+// 2 = running + rerun requested). Returns true only when this caller
+// transitions 0→1 and therefore owns running the Tick loop; concurrent kicks
+// that observe 2 or flip 1→2 coalesce into the active runner lock-free.
+func (p *SessionPoolImpl) claimTickSlot() bool {
 	for {
 		state := p.tickPending.Load()
 		if state == 2 {
-			return
+			return false
 		}
 		if state == 1 {
 			if p.tickPending.CompareAndSwap(1, 2) {
-				return
+				return false
 			}
 			continue
 		}
 		if p.tickPending.CompareAndSwap(0, 1) {
-			break
+			return true
 		}
 	}
+}
+
+func (p *SessionPoolImpl) runTickLoop(ctx context.Context) {
 	defer func() {
 		if r := recover(); r != nil {
 			p.tickPending.Store(0)
@@ -600,21 +610,34 @@ func (p *SessionPoolImpl) tickOnce(ctx context.Context) {
 	}
 }
 
+// tickOnce runs Tick with panic recovery + the 3-state debounce gate.
+func (p *SessionPoolImpl) tickOnce(ctx context.Context) {
+	if !p.claimTickSlot() {
+		return
+	}
+	p.runTickLoop(ctx)
+}
+
 // spawnTickOnce is the guarded `go p.tickOnce(ctx)` used at every kick
-// site. Re-checks p.closed and bumps p.spawns under p.mu so an Add
-// either lands before Close's Phase-1 Lock or is skipped — kicks
-// spawned during Close can't leak past p.spawns.Wait.
+// site. Claims the 3-state tickPending gate lock-free first so concurrent
+// kicks coalesce without acquiring p.mu or spawning a goroutine, then
+// re-checks p.closed and bumps p.spawns under p.mu so an Add either lands
+// before Close's Phase-1 Lock or is skipped.
 func (p *SessionPoolImpl) spawnTickOnce(ctx context.Context) {
+	if !p.claimTickSlot() {
+		return
+	}
 	p.mu.Lock()
 	if p.closed {
 		p.mu.Unlock()
+		p.tickPending.Store(0)
 		return
 	}
 	p.spawns.Add(1)
 	p.mu.Unlock()
 	go func() {
 		defer p.spawns.Done()
-		p.tickOnce(ctx)
+		p.runTickLoop(ctx)
 	}()
 }
 

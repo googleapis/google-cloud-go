@@ -60,11 +60,10 @@ func checkoutAndRelease(t *testing.T, p *SessionPoolImpl, recordLatency time.Dur
 		t.Fatalf("CheckoutSession: %v", err)
 	}
 	sh.DecOutstanding()
-	p.sl.ReleaseToPool(sh)
 	if recordLatency > 0 {
 		p.sl.RecordVRpcOutcome(sh, recordLatency, 0, ok)
 	}
-	p.signalFree()
+	p.releaseOrHandoff(sh)
 	return sh
 }
 

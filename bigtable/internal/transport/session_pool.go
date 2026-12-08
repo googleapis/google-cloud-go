@@ -90,14 +90,20 @@ func (e *consecutiveFailureError) GRPCStatus() *status.Status {
 var ErrPoolClosed = errors.New("bigtable: session pool is closed")
 
 // waiter is one parked CheckoutSession caller. Close-exactly-once is
-// guarded by waitersMu + w.elem: enqueued while elem != nil; both wake
-// paths hold waitersMu when they nil elem out.
+// guarded by waitersMu + w.elem: enqueued while elem != nil; all wake
+// and cancel paths hold waitersMu when they nil elem out.
 type waiter struct {
+	ctx   context.Context // caller ctx; may be nil in low-level unit tests
 	ready chan struct{}
 	elem  *list.Element // non-nil while enqueued; nil after dequeue
+	// sh, when set before close(ready), hands an InFlight SessionHandle
+	// directly to this waiter without routing through afe.sessions (preventing
+	// barge-in starvation). Caller must IncOutstanding/IncPicks on receipt, or
+	// relay via releaseOrHandoff if ctx cancelled concurrently.
+	sh *SessionHandle
 	// err, when set before close(ready), fails the waiter with a
-	// specific error instead of prompting a re-pick (used by the
-	// consecutive-failure trip).
+	// specific error instead of prompting a re-pick (used by Close,
+	// consecutive-failure trip, or expired-waiter skip).
 	err error
 }
 
@@ -119,6 +125,10 @@ type SessionPoolImpl struct {
 	// reached streamFactory success. Prevents back-to-back Ticks in
 	// the streamFactory window from re-requesting the same delta.
 	pendingStarts int
+	// startingCount is the lock-free mirror of len(startingSessions)+pendingStarts,
+	// updated under p.mu via syncStartingCountLocked. Lets CheckoutSession's
+	// proactive headroom check account for in-flight opens without locking p.mu.
+	startingCount atomic.Int32
 	// spawns tracks pool-spawned goroutines (today: createSession
 	// workers) so Close can wait them out. Session-owned goroutines
 	// are tracked separately on Session.loops.
@@ -136,6 +146,10 @@ type SessionPoolImpl struct {
 	// arriving after an in-flight Tick has already sampled Stats() in
 	// sizer.Decide() triggers one trailing Tick instead of being dropped.
 	tickPending atomic.Int32
+	// lastProactiveTickNano rate-limits fast-path proactive headroom kicks
+	// (when idle > 0) so high-QPS micro-bursts around the headroom boundary
+	// don't spam Stats()/AllHandles() scans thousands of times per second.
+	lastProactiveTickNano atomic.Int64
 	// poolID is baked into every session log name for the
 	// channelz → sessionz reverse link.
 	poolID uint64
@@ -255,7 +269,7 @@ func NewSessionPoolImpl(id uint64, poolName string, streamFactory func(ctx conte
 // CheckoutSession returns a session ready to serve one vRPC. With
 // multiPlexingLimit=1 the pool only hands out a session whose outstanding
 // count is 0; if all are busy, the caller parks on the FIFO waiter queue
-// until a drainSlot wake fires.
+// until a direct session handoff or wake arrives.
 func (p *SessionPoolImpl) CheckoutSession(ctx context.Context) (*SessionHandle, error) {
 	for {
 		// Snapshot closed + picker under p.mu; pick + dequeue then runs
@@ -275,85 +289,233 @@ func (p *SessionPoolImpl) CheckoutSession(ctx context.Context) (*SessionHandle, 
 		if idle != nil {
 			idle.IncOutstanding()
 			idle.IncPicks()
+			// Lock-free O(1) proactive scale-up check: kick Tick as soon as
+			// idle + starting dips below the desired idle cushion, BEFORE
+			// idle hits 0 and callers start queueing.
+			p.maybeProactiveScaleUp()
 			return idle, nil
 		}
 
+		if err := ctx.Err(); err != nil {
+			return nil, tagErr(StateUncommitted, fmt.Errorf("%w: %w", ErrNoSessionsAvailable, err))
+		}
+
 		// Park in the FIFO waiter queue BEFORE kicking Tick or re-checking
-		// ReadyAfes. Ordering:
-		//  1. Push waiter + bump waitersCount so a concurrent signalFree
-		//     can see w and a concurrent Tick sees PendingCount > 0.
+		// HasReady. Ordering:
+		//  1. Push waiter + bump waitersCount under waitersMu so any concurrent
+		//     releaseOrHandoff / signalFree that sees waitersCount > 0 finds w
+		//     in p.waiters, and any concurrent Tick sees PendingCount > 0.
 		//  2. Re-check p.closed (in case Close's drainWaitersWithErr ran
-		//     before w joined p.waiters) and len(p.sl.ReadyAfes()) > 0
-		//     (in case onActive / OnSlotDrained enqueued an idle session
-		//     and called signalFree between the fast-path ReadyAfes read
-		//     above and PushBack below).
-		//  3. Kick spawnTickOnce if capacity is still below MaxSessions.
-		w := &waiter{ready: make(chan struct{})}
+		//     before w joined p.waiters) and p.sl.HasReady() (in case onActive
+		//     or OnSlotDrained released a session between CheckoutWithPicker
+		//     and PushBack).
+		//  3. Independently kick spawnTickOnce whenever capacity is below
+		//     MaxSessions (decoupled from HasReady so a concurrent session
+		//     release never suppresses scale-up when a caller had to park).
+		w := &waiter{ctx: ctx, ready: make(chan struct{})}
 		p.waitersMu.Lock()
 		w.elem = p.waiters.PushBack(w)
-		p.waitersMu.Unlock()
 		p.waitersCount.Add(1)
+		p.waitersMu.Unlock()
 
-		p.mu.Lock()
-		closedNow := p.closed
-		p.mu.Unlock()
-		if closedNow {
+		if p.isClosed() {
 			p.waitersCount.Add(-1)
-			p.removeWaiter(w)
+			if !p.removeWaiter(w) {
+				<-w.ready
+				if w.sh != nil {
+					p.sl.ReleaseToPool(w.sh)
+				}
+			}
 			return nil, ErrPoolClosed
 		}
-		if len(p.sl.ReadyAfes()) > 0 {
+		if p.sl.HasReady() {
 			p.signalFree()
-		} else if p.sl.ReadyCount() < p.sizer.MaxSessions() {
+		}
+		if p.sl.ReadyCount() < p.sizer.MaxSessions() {
 			p.spawnTickOnce(p.poolCtx)
 		}
 
 		select {
 		case <-ctx.Done():
 			p.waitersCount.Add(-1)
-			// Remove from queue so a subsequent free-session wake
-			// doesn't burn on a caller that's already given up.
-			p.removeWaiter(w)
+			// Remove from queue so a subsequent handoff/wake doesn't burn on a
+			// caller that's already given up. If removeWaiter returns false, a
+			// producer already popped w and closed (or is closing) w.ready;
+			// relay any handed-off session or wake token so neither is lost.
+			if !p.removeWaiter(w) {
+				<-w.ready
+				if w.sh != nil {
+					p.releaseOrHandoff(w.sh)
+				} else if w.err == nil {
+					p.signalFree()
+				}
+			}
 			return nil, tagErr(StateUncommitted, fmt.Errorf("%w: %w", ErrNoSessionsAvailable, ctx.Err()))
 		case <-w.ready:
-			p.waitersCount.Add(-1)
-			// A poisoned wake (drainWaitersWithErr) sets w.err before
-			// closing w.ready. Normal signalFree leaves it nil so the
-			// caller loops back to re-pick.
 			if w.err != nil {
+				p.waitersCount.Add(-1)
 				return nil, w.err
 			}
-			// Woken by signalFree. Loop back to re-pick.
+			if w.sh != nil {
+				if p.isClosed() {
+					p.waitersCount.Add(-1)
+					p.sl.ReleaseToPool(w.sh)
+					return nil, ErrPoolClosed
+				}
+				if err := ctx.Err(); err != nil {
+					p.waitersCount.Add(-1)
+					p.releaseOrHandoff(w.sh)
+					return nil, tagErr(StateUncommitted, fmt.Errorf("%w: %w", ErrNoSessionsAvailable, err))
+				}
+				if w.sh.session.State() != StateReady || !w.sh.inExpectedCount.Load() {
+					p.waitersCount.Add(-1)
+					// Session started closing mid-handoff; loop back to re-pick.
+					continue
+				}
+				// IncOutstanding before decrementing waitersCount so a
+				// concurrent Stats() never sees a zero-gap in demand.
+				w.sh.IncOutstanding()
+				w.sh.IncPicks()
+				p.waitersCount.Add(-1)
+				p.maybeProactiveScaleUp()
+				return w.sh, nil
+			}
+			p.waitersCount.Add(-1)
+			// Woken by signalFree (no direct handoff). Loop back to re-pick.
 		}
 	}
 }
 
-// removeWaiter pulls w out of the waiter queue if still present. Safe
-// to call from the ctx-cancel path even when signalFree has already
-// removed the waiter (checks w.elem — nil means already dequeued by
-// signalFree, which will have closed w.ready).
-func (p *SessionPoolImpl) removeWaiter(w *waiter) {
+// proactiveTickCooldown bounds how frequently fast-path proactive headroom
+// checks can spawn a background Tick while idle sessions remain. Slow-path
+// waiter parking (idle == 0), onClosing, onClose, and UpdateConfig always kick
+// Tick immediately without cooldown.
+const proactiveTickCooldown = 10 * time.Millisecond
+
+func (p *SessionPoolImpl) maybeProactiveScaleUp() {
+	if !p.sizer.NeedsProactiveScaleUp(p.sl.ReadyCount(), p.sl.IdleCount(), int(p.startingCount.Load())) {
+		return
+	}
+	now := time.Now().UnixNano()
+	last := p.lastProactiveTickNano.Load()
+	if now > last && now-last < int64(proactiveTickCooldown) {
+		return
+	}
+	if p.lastProactiveTickNano.CompareAndSwap(last, now) {
+		p.spawnTickOnce(p.poolCtx)
+	}
+}
+
+func (p *SessionPoolImpl) isClosed() bool {
+	p.mu.Lock()
+	closed := p.closed
+	p.mu.Unlock()
+	return closed
+}
+
+// syncStartingCountLocked refreshes the lock-free startingCount mirror.
+// Caller must hold p.mu.
+func (p *SessionPoolImpl) syncStartingCountLocked() {
+	p.startingCount.Store(int32(len(p.startingSessions) + p.pendingStarts))
+}
+
+// removeWaiter pulls w out of the waiter queue if still present. Returns true
+// iff w was removed by this call; false means another goroutine already popped
+// w and closed (or is closing) w.ready.
+func (p *SessionPoolImpl) removeWaiter(w *waiter) bool {
 	p.waitersMu.Lock()
+	removed := false
 	if w.elem != nil {
 		p.waiters.Remove(w.elem)
 		w.elem = nil
+		removed = true
 	}
 	p.waitersMu.Unlock()
+	return removed
 }
 
-// signalFree wakes exactly one parked CheckoutSession waiter (the FIFO
-// queue head). No-op when the queue is empty. Called from OnActive and
-// from every drainSlot success via SessionHandle.onSlotDrained
-// (SESSION_SPEC.md #2). Never blocks: wake channel is per-waiter.
+// handoffToWaiter pops any already-expired waiters from the head of p.waiters
+// and hands sh directly to the first live waiter. Returns true iff sh was
+// handed off. Caller must NOT hold p.waitersMu or p.sl.mu.
+func (p *SessionPoolImpl) handoffToWaiter(sh *SessionHandle) bool {
+	p.waitersMu.Lock()
+	defer p.waitersMu.Unlock()
+	for {
+		e := p.waiters.Front()
+		if e == nil {
+			return false
+		}
+		w := e.Value.(*waiter)
+		if w.ctx != nil && w.ctx.Err() != nil {
+			p.waiters.Remove(e)
+			w.elem = nil
+			w.err = tagErr(StateUncommitted, fmt.Errorf("%w: %w", ErrNoSessionsAvailable, w.ctx.Err()))
+			close(w.ready)
+			continue
+		}
+		// Re-check session eligibility before popping a live waiter so a
+		// dying session leaves w at the head of the FIFO queue.
+		if sh.session.State() != StateReady || !sh.inExpectedCount.Load() {
+			return false
+		}
+		p.waiters.Remove(e)
+		w.elem = nil
+		w.sh = sh
+		close(w.ready)
+		return true
+	}
+}
+
+// releaseOrHandoff returns an InFlight session directly to the next live
+// parked waiter (preventing fast-path barge-in starvation), or releases it to
+// its AFE idle queue when no waiter is parked. Hot-path callers skip waitersMu
+// entirely when waitersCount == 0.
+//
+// Lock ordering: never acquires p.mu, and never nests waitersMu with sl.mu.
+func (p *SessionPoolImpl) releaseOrHandoff(sh *SessionHandle) {
+	p.releaseOrHandoffWithHint(sh, false)
+}
+
+func (p *SessionPoolImpl) releaseOrHandoffWithHint(sh *SessionHandle, alwaysCheckWaiters bool) {
+	if sh.session.State() != StateReady || !sh.inExpectedCount.Load() {
+		return
+	}
+	if alwaysCheckWaiters || p.waitersCount.Load() > 0 {
+		if p.handoffToWaiter(sh) {
+			return
+		}
+		if sh.session.State() != StateReady || !sh.inExpectedCount.Load() {
+			return
+		}
+	}
+	p.sl.ReleaseToPool(sh)
+	if p.waitersCount.Load() > 0 {
+		p.signalFree()
+	}
+}
+
+// signalFree wakes the first live parked CheckoutSession waiter (FIFO order),
+// failing any already-expired waiters ahead of it. No-op when no live waiter
+// is parked. Never blocks: wake channel is per-waiter.
 func (p *SessionPoolImpl) signalFree() {
 	p.waitersMu.Lock()
-	if e := p.waiters.Front(); e != nil {
+	defer p.waitersMu.Unlock()
+	for {
+		e := p.waiters.Front()
+		if e == nil {
+			return
+		}
 		w := e.Value.(*waiter)
 		p.waiters.Remove(e)
 		w.elem = nil
+		if w.ctx != nil && w.ctx.Err() != nil {
+			w.err = tagErr(StateUncommitted, fmt.Errorf("%w: %w", ErrNoSessionsAvailable, w.ctx.Err()))
+			close(w.ready)
+			continue
+		}
 		close(w.ready)
+		return
 	}
-	p.waitersMu.Unlock()
 }
 
 // drainWaitersWithErr wakes every parked CheckoutSession caller with

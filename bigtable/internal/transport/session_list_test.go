@@ -59,6 +59,7 @@ func (sl *sessionList) Checkout(id AfeID) *SessionHandle {
 	if sh == nil {
 		return nil
 	}
+	sl.idleCount.Add(-1)
 	if nowEmpty { // afe leaves the ready set (I3)
 		sl.removeFromReadyLocked(afe)
 	}
@@ -82,13 +83,16 @@ func (sl *sessionList) verifyInvariantsLocked() string {
 	// covered by the count mismatch.
 	derived := 0
 	for sh := range sl.handleToAfe {
-		if sh.inExpectedCount {
+		if sh.inExpectedCount.Load() {
 			derived++
 		}
 	}
 	if derived != sl.readyCount {
 		return fmt.Sprintf("I2: readyCount=%d, want %d (from handleToAfe walk)",
 			sl.readyCount, derived)
+	}
+	if got := int(sl.readyCountAtomic.Load()); got != sl.readyCount {
+		return fmt.Sprintf("I2-atomic: readyCountAtomic=%d, want %d", got, sl.readyCount)
 	}
 
 	// I4: refCount per AFE matches the number of handleToAfe entries
@@ -113,7 +117,9 @@ func (sl *sessionList) verifyInvariantsLocked() string {
 
 	// I5: every sh in afe.sessions maps back to that afe with
 	// inExpectedCount==true and appears at most once in the idle queue.
+	totalIdle := 0
 	for id, afe := range sl.afeHandles {
+		totalIdle += len(afe.sessions)
 		seenInQueue := make(map[*SessionHandle]bool, len(afe.sessions))
 		for i, sh := range afe.sessions {
 			if seenInQueue[sh] {
@@ -124,11 +130,14 @@ func (sl *sessionList) verifyInvariantsLocked() string {
 				return fmt.Sprintf("I5: afe=%d sessions[%d] maps to afe=%v, want %v",
 					id, i, got, afe)
 			}
-			if !sh.inExpectedCount {
+			if !sh.inExpectedCount.Load() {
 				return fmt.Sprintf("I5: afe=%d sessions[%d] has inExpectedCount=false",
 					id, i)
 			}
 		}
+	}
+	if got := int(sl.idleCount.Load()); got != totalIdle {
+		return fmt.Sprintf("I5-atomic: idleCount=%d, want %d (sum of len(afe.sessions))", got, totalIdle)
 	}
 
 	// I3: afesWithReady == { afe : len(sessions) > 0 } with exact readyIdx
@@ -162,7 +171,7 @@ func (sl *sessionList) verifyInvariantsLocked() string {
 	// pointing at it with inExpectedCount==false.
 	closingCounts := map[*afeHandle]int{}
 	for sh, afe := range sl.handleToAfe {
-		if !sh.inExpectedCount {
+		if !sh.inExpectedCount.Load() {
 			closingCounts[afe]++
 		}
 	}
@@ -551,7 +560,7 @@ func TestSessionList_ReleaseToPool_AfterClosing_NoOp(t *testing.T) {
 	// mechanism that ALSO happens to leave the queue empty, the
 	// outcome-only assertions below would still pass — this pins the
 	// flag so a swap fails loudly here first.
-	if h.inExpectedCount {
+	if h.inExpectedCount.Load() {
 		t.Fatal("OnSessionClosing must clear inExpectedCount — the I5/I2 guard that makes ReleaseToPool a no-op after Closing")
 	}
 
@@ -1006,4 +1015,108 @@ func TestSessionList_CheckoutWithPicker_AtomicPickAndDequeue(t *testing.T) {
 		}
 		checkInvariants(t, sl)
 	})
+}
+
+func TestSessionList_AtomicCountersAndHasReady(t *testing.T) {
+	sl := newSessionList()
+	if sl.ReadyCount() != 0 || sl.IdleCount() != 0 || sl.HasReady() {
+		t.Fatalf("empty sessionList: ready=%d idle=%d hasReady=%v, want 0/0/false",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+
+	h1 := makeHandleWithAfe(t, 1)
+	h2 := makeHandleWithAfe(t, 2)
+	sl.OnSessionStarted(h1)
+	sl.OnSessionStarted(h2)
+	if sl.ReadyCount() != 2 || sl.IdleCount() != 2 || !sl.HasReady() {
+		t.Fatalf("after 2 starts: ready=%d idle=%d hasReady=%v, want 2/2/true",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+
+	got1, _ := sl.CheckoutWithPicker(NewSimpleAfePicker(false))
+	if got1 == nil || sl.ReadyCount() != 2 || sl.IdleCount() != 1 || !sl.HasReady() {
+		t.Fatalf("after 1 checkout: ready=%d idle=%d hasReady=%v, want 2/1/true",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+
+	got2, _ := sl.CheckoutWithPicker(NewSimpleAfePicker(false))
+	if got2 == nil || sl.ReadyCount() != 2 || sl.IdleCount() != 0 || sl.HasReady() {
+		t.Fatalf("after 2 checkouts: ready=%d idle=%d hasReady=%v, want 2/0/false",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+
+	sl.ReleaseToPool(got1)
+	if sl.ReadyCount() != 2 || sl.IdleCount() != 1 || !sl.HasReady() {
+		t.Fatalf("after release: ready=%d idle=%d hasReady=%v, want 2/1/true",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+
+	// Closing an idle session drops both readyCount and idleCount.
+	sl.OnSessionClosing(got1)
+	if sl.ReadyCount() != 1 || sl.IdleCount() != 0 || sl.HasReady() {
+		t.Fatalf("after closing idle handle: ready=%d idle=%d hasReady=%v, want 1/0/false",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+
+	// Force-closing an idle session directly (skipping Closing) drops both.
+	sl.ReleaseToPool(got2)
+	sl.OnSessionClosed(got2)
+	if sl.ReadyCount() != 0 || sl.IdleCount() != 0 || sl.HasReady() {
+		t.Fatalf("after direct close: ready=%d idle=%d hasReady=%v, want 0/0/false",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+	checkInvariants(t, sl)
+}
+
+func TestSessionList_OnSessionStartedInFlight(t *testing.T) {
+	sl := newSessionList()
+
+	if sl.OnSessionStartedInFlight(nil) {
+		t.Error("OnSessionStartedInFlight(nil) = true, want false")
+	}
+	if sl.OnSessionStartedInFlight(&SessionHandle{}) {
+		t.Error("OnSessionStartedInFlight(nil session) = true, want false")
+	}
+
+	h := makeHandleWithAfe(t, 42)
+	if !sl.OnSessionStartedInFlight(h) {
+		t.Fatal("OnSessionStartedInFlight(h) = false, want true")
+	}
+	// Duplicate must be rejected.
+	if sl.OnSessionStartedInFlight(h) {
+		t.Error("duplicate OnSessionStartedInFlight(h) = true, want false")
+	}
+	// Registered in ReadyCount and handleToAfe, but NOT in idle queue.
+	if sl.ReadyCount() != 1 || sl.IdleCount() != 0 || sl.HasReady() {
+		t.Fatalf("after OnSessionStartedInFlight: ready=%d idle=%d hasReady=%v, want 1/0/false",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+	if !h.inExpectedCount.Load() {
+		t.Error("inExpectedCount = false, want true")
+	}
+	if got := sl.Checkout(42); got != nil {
+		t.Errorf("Checkout(42) = %p, want nil (handle must not be in idle queue)", got)
+	}
+	checkInvariants(t, sl)
+
+	// Releasing to pool transitions InFlight -> Idle cleanly.
+	sl.ReleaseToPool(h)
+	if sl.ReadyCount() != 1 || sl.IdleCount() != 1 || !sl.HasReady() {
+		t.Fatalf("after ReleaseToPool: ready=%d idle=%d hasReady=%v, want 1/1/true",
+			sl.ReadyCount(), sl.IdleCount(), sl.HasReady())
+	}
+	checkInvariants(t, sl)
+
+	// Closing a directly InFlight handle before ReleaseToPool keeps I5 intact.
+	h2 := makeHandleWithAfe(t, 42)
+	if !sl.OnSessionStartedInFlight(h2) {
+		t.Fatal("OnSessionStartedInFlight(h2) = false, want true")
+	}
+	sl.OnSessionClosing(h2)
+	sl.ReleaseToPool(h2) // must no-op
+	if sl.ReadyCount() != 1 || sl.IdleCount() != 1 {
+		t.Fatalf("after Closing+ReleaseToPool(h2): ready=%d idle=%d, want 1/1",
+			sl.ReadyCount(), sl.IdleCount())
+	}
+	checkInvariants(t, sl)
 }

@@ -55,6 +55,7 @@ const (
 //
 // Transitions:
 //   NotRegistered → Idle       OnSessionStarted
+//   NotRegistered → InFlight   OnSessionStartedInFlight
 //   Idle          → InFlight   CheckoutWithPicker
 //   InFlight      → Idle       ReleaseToPool     (only if inExpectedCount)
 //   {Idle,InFlight} → Closing  OnSessionClosing
@@ -122,10 +123,11 @@ type SessionHandle struct {
 	createdAt time.Time
 	// inExpectedCount tracks whether this handle currently counts toward
 	// sessionList.readyCount (the scale-up budget). Set true in
-	// sl.OnSessionStarted, cleared by whichever of sl.OnSessionClosing /
-	// sl.OnSessionClosed fires first. Guarded by owning sessionList.mu;
-	// do not touch outside sl methods.
-	inExpectedCount bool
+	// sl.OnSessionStarted / sl.OnSessionStartedInFlight, cleared by
+	// whichever of sl.OnSessionClosing / sl.OnSessionClosed fires first.
+	// Written ONLY under owning sessionList.mu; stored as atomic.Bool so
+	// hot-path direct handoff can check eligibility lock-free.
+	inExpectedCount atomic.Bool
 	// activated / closingRecorded / closeRecorded are one-shot dedup
 	// flags for the pool's per-session hook chain. They replace the
 	// prior Session→SessionHandle back-ref (Session.poolHandle) whose
@@ -178,11 +180,13 @@ func (h *SessionHandle) GetLastActivity() time.Time {
 // innermost — pool.mu is never taken while holding sl.mu
 // (SESSION_COMPONENT_SPEC §B8).
 type sessionList struct {
-	mu            sync.Mutex
-	afeHandles    map[AfeID]*afeHandle
-	afesWithReady []*afeHandle // subset with len(sessions) > 0 (I3)
-	handleToAfe   map[*SessionHandle]*afeHandle
-	readyCount    int // registered handles in the pool's expected set (I2); gates scale-up
+	mu               sync.Mutex
+	afeHandles       map[AfeID]*afeHandle
+	afesWithReady    []*afeHandle // subset with len(sessions) > 0 (I3)
+	handleToAfe      map[*SessionHandle]*afeHandle
+	readyCount       int          // registered handles in the pool's expected set (I2); gates scale-up
+	readyCountAtomic atomic.Int32 // lock-free mirror of readyCount; written only under sl.mu
+	idleCount        atomic.Int32 // total idle handles across all afe.sessions; written only under sl.mu
 }
 
 // newSessionList returns an empty sessionList ready for use.
@@ -203,18 +207,35 @@ func newSessionList() *sessionList {
 // OnActive exactly once per handle by construction, but tests exercise
 // the dedup branch directly.
 func (sl *sessionList) OnSessionStarted(sh *SessionHandle) {
+	sl.registerStarted(sh, true)
+}
+
+// OnSessionStartedInFlight registers a newly-Active session directly in the
+// InFlight state (NotRegistered → InFlight): tracked in handleToAfe, counted
+// in refCount and readyCount, and marked inExpectedCount=true, without
+// appending it to afe.sessions. Returns false if sh is nil, has a nil session,
+// or is already registered.
+//
+// Used by onActive so the pool can hand the session straight to a parked
+// CheckoutSession waiter without exposing it to fast-path barge-in, or fall
+// back to ReleaseToPool(sh) when no waiter is parked.
+func (sl *sessionList) OnSessionStartedInFlight(sh *SessionHandle) bool {
+	return sl.registerStarted(sh, false)
+}
+
+func (sl *sessionList) registerStarted(sh *SessionHandle, enqueueIdle bool) bool {
 	if sh == nil {
-		return
+		return false
 	}
 	if !assertDebugTagf(sh.session != nil, tagSessionListStartedNilSession,
 		"OnSessionStarted called with nil Session on handle %p", sh) {
-		return
+		return false
 	}
 	id := sh.session.AfeID()
 	sl.mu.Lock()
 	defer sl.mu.Unlock()
 	if _, dup := sl.handleToAfe[sh]; dup {
-		return
+		return false
 	}
 	afe := sl.afeHandles[id]
 	if afe == nil {
@@ -226,15 +247,20 @@ func (sl *sessionList) OnSessionStarted(sh *SessionHandle) {
 		}
 		sl.afeHandles[id] = afe
 	}
-	if afe.enqueueLocked(sh) { // wasEmpty → afe enters the ready set (I3)
-		afe.readyIdx = len(sl.afesWithReady)
-		sl.afesWithReady = append(sl.afesWithReady, afe)
+	if enqueueIdle {
+		if afe.enqueueLocked(sh) { // wasEmpty → afe enters the ready set (I3)
+			afe.readyIdx = len(sl.afesWithReady)
+			sl.afesWithReady = append(sl.afesWithReady, afe)
+		}
+		sl.idleCount.Add(1)
 	}
 	afe.refCount++ // I4
 	afe.lastConnected = time.Now()
 	sl.handleToAfe[sh] = afe
-	sh.inExpectedCount = true
+	sh.inExpectedCount.Store(true)
 	sl.readyCount++ // I2
+	sl.readyCountAtomic.Store(int32(sl.readyCount))
+	return true
 }
 
 // CheckoutWithPicker atomically selects a ready AFE via picker and
@@ -254,6 +280,7 @@ func (sl *sessionList) CheckoutWithPicker(picker AfePicker) (*SessionHandle, Pic
 	if sh == nil {
 		return nil, PickDecision{Reason: "no-candidates"}
 	}
+	sl.idleCount.Add(-1)
 	if nowEmpty { // afe leaves the ready set (I3)
 		sl.removeFromReadyLocked(afe)
 	}
@@ -275,7 +302,7 @@ func (sl *sessionList) ReleaseToPool(sh *SessionHandle) {
 	}
 	sl.mu.Lock()
 	defer sl.mu.Unlock()
-	if !sh.inExpectedCount { // I5 enforcement — see doc.
+	if !sh.inExpectedCount.Load() { // I5 enforcement — see doc.
 		return
 	}
 	afe := sl.handleToAfe[sh]
@@ -286,6 +313,7 @@ func (sl *sessionList) ReleaseToPool(sh *SessionHandle) {
 		afe.readyIdx = len(sl.afesWithReady)
 		sl.afesWithReady = append(sl.afesWithReady, afe)
 	}
+	sl.idleCount.Add(1)
 	// Stamp on every return so Prune's retention window measures true
 	// idleness, not "time since last new session opened."
 	afe.lastConnected = time.Now()
@@ -309,12 +337,15 @@ func (sl *sessionList) OnSessionClosing(sh *SessionHandle) {
 		sl.dropMembershipLocked(sh)
 		return
 	}
-	if sh.inExpectedCount {
+	if sh.inExpectedCount.Load() {
 		sl.dropMembershipLocked(sh) // I2
 		afe.closingCount++          // I7
 	}
-	if removed, nowEmpty := afe.removeIfPresentLocked(sh); removed && nowEmpty {
-		sl.removeFromReadyLocked(afe) // I3
+	if removed, nowEmpty := afe.removeIfPresentLocked(sh); removed {
+		sl.idleCount.Add(-1)
+		if nowEmpty {
+			sl.removeFromReadyLocked(afe) // I3
+		}
 	}
 }
 
@@ -335,7 +366,7 @@ func (sl *sessionList) OnSessionClosed(sh *SessionHandle) {
 		sl.dropMembershipLocked(sh)
 		return
 	}
-	wasClosing := !sh.inExpectedCount
+	wasClosing := !sh.inExpectedCount.Load()
 	sl.dropMembershipLocked(sh) // I2 (idempotent — Closing may have fired)
 	delete(sl.handleToAfe, sh)
 	// refCount underflow here means an OnSessionClosed fired without a
@@ -355,8 +386,11 @@ func (sl *sessionList) OnSessionClosed(sh *SessionHandle) {
 	if wasClosing && afe.closingCount > 0 {
 		afe.closingCount-- // I7
 	}
-	if removed, nowEmpty := afe.removeIfPresentLocked(sh); removed && nowEmpty {
-		sl.removeFromReadyLocked(afe) // I3
+	if removed, nowEmpty := afe.removeIfPresentLocked(sh); removed {
+		sl.idleCount.Add(-1)
+		if nowEmpty {
+			sl.removeFromReadyLocked(afe) // I3
+		}
 	}
 }
 
@@ -408,12 +442,22 @@ func (sl *sessionList) AllHandles() []*SessionHandle {
 	return out
 }
 
-// ReadyCount returns the O(1) count that gates scale-up — handles
+// ReadyCount returns the O(1) lock-free count that gates scale-up — handles
 // still in the pool's expected set (I2).
 func (sl *sessionList) ReadyCount() int {
-	sl.mu.Lock()
-	defer sl.mu.Unlock()
-	return sl.readyCount
+	return int(sl.readyCountAtomic.Load())
+}
+
+// IdleCount returns the O(1) lock-free count of idle sessions currently queued
+// across all AFE buckets.
+func (sl *sessionList) IdleCount() int {
+	return int(sl.idleCount.Load())
+}
+
+// HasReady reports in O(1) without locking whether at least one idle session
+// is currently queued in any AFE bucket.
+func (sl *sessionList) HasReady() bool {
+	return sl.idleCount.Load() > 0
 }
 
 // AfeSnapshot is a value view of a ready afeHandle returned by ReadyAfes;
@@ -534,16 +578,17 @@ func (sl *sessionList) Prune(now time.Time) {
 // counter corrupted at -1 (mirrors the OnSessionClosed refCount
 // underflow guard).
 func (sl *sessionList) dropMembershipLocked(sh *SessionHandle) {
-	if !sh.inExpectedCount {
+	if !sh.inExpectedCount.Load() {
 		return
 	}
 	if !assertDebugTagf(sl.readyCount > 0, tagSessionListReadyCountUnderflow,
 		"dropMembershipLocked would drive readyCount below zero (inExpectedCount=true)") {
-		sh.inExpectedCount = false
+		sh.inExpectedCount.Store(false)
 		return
 	}
-	sh.inExpectedCount = false
+	sh.inExpectedCount.Store(false)
 	sl.readyCount--
+	sl.readyCountAtomic.Store(int32(sl.readyCount))
 }
 
 // removeFromReadyLocked removes afe from sl.afesWithReady in O(1) via

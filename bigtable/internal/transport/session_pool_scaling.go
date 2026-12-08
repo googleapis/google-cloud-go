@@ -141,6 +141,7 @@ func (p *SessionPoolImpl) Tick(ctx context.Context) {
 		return
 	}
 	p.pendingStarts += delta
+	p.syncStartingCountLocked()
 	p.spawns.Add(delta)
 	p.mu.Unlock()
 
@@ -181,6 +182,7 @@ func (p *SessionPoolImpl) createSession(ctx context.Context) error {
 		if reserved {
 			p.mu.Lock()
 			p.pendingStarts--
+			p.syncStartingCountLocked()
 			p.mu.Unlock()
 		}
 	}()
@@ -243,14 +245,11 @@ func (p *SessionPoolImpl) createSession(ctx context.Context) error {
 	// until Session.Start runs.
 	sh := &SessionHandle{}
 	hooks := SessionHooks{
-		OnStart:  p.onStart,
-		OnActive: func(_ *Session) { p.onActive(sh) },
-		OnSlotDrained: func() {
-			p.sl.ReleaseToPool(sh)
-			p.signalFree()
-		},
-		OnClosing: func(_ *Session) { p.onClosing(sh) },
-		OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+		OnStart:       p.onStart,
+		OnActive:      func(_ *Session) { p.onActive(sh) },
+		OnSlotDrained: func() { p.releaseOrHandoff(sh) },
+		OnClosing:     func(_ *Session) { p.onClosing(sh) },
+		OnClose:       func(_ *Session, err error) { p.onClose(sh, err) },
 	}
 	s := NewSession(sessionName, stream, hooks, p.sessionType,
 		WithSessionPoolName(p.poolName), WithSessionLogger(log.Default()),
@@ -268,6 +267,7 @@ func (p *SessionPoolImpl) createSession(ctx context.Context) error {
 	p.mu.Lock()
 	p.pendingStarts--
 	p.startingSessions[sh] = struct{}{}
+	p.syncStartingCountLocked()
 	p.mu.Unlock()
 	reserved = false
 
@@ -291,6 +291,7 @@ func (p *SessionPoolImpl) createSession(ctx context.Context) error {
 		p.mu.Lock()
 		_, wasStarting := p.startingSessions[sh]
 		delete(p.startingSessions, sh)
+		p.syncStartingCountLocked()
 		p.mu.Unlock()
 		if wasStarting {
 			p.budget.Release(false)

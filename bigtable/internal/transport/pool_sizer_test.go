@@ -53,24 +53,196 @@ func TestPoolSizer_NoStatsBranch(t *testing.T) {
 }
 
 // TestPoolSizer_ScaleUpFromZero pins the cold-start path: an empty
-// pool with pending demand must scale up to at least MinSessions.
+// pool with pending demand must scale up to active demand plus the
+// MinSessions idle cushion.
 func TestPoolSizer_ScaleUpFromZero(t *testing.T) {
 	// 5 waiters, qlen=10 → EffectivePending=1; in-use=0; SessionsInUse=1;
-	// headroom=max(1, ceil(1*0.10))=1; DesiredRaw=2; clamp[3,10]=3;
-	// ready=0, starting=0, eventual=0; delta = 3 − 0 = 3.
+	// MinIdleSessions=max(3,1)=3; headroom=max(3, ceil(1*0.10))=3;
+	// DesiredRaw=1+3=4; clamp[3,10]=4;
+	// ready=0, starting=0, eventual=0; delta = 4 − 0 = 4.
 	s := NewPoolSizer(fixedFetcher(&PoolStats{PendingCount: 5}), 3, 10, 0.10)
 	d := s.Decide()
 	if d.Branch != "scale-up" {
 		t.Errorf("Branch = %q, want scale-up", d.Branch)
 	}
-	if d.Delta != 3 {
-		t.Errorf("Delta = %d, want 3 (clamp to MinSessions)", d.Delta)
+	if d.MinIdleSessions != 3 {
+		t.Errorf("MinIdleSessions = %d, want 3", d.MinIdleSessions)
 	}
-	if d.DesiredCapacity != 3 {
-		t.Errorf("DesiredCapacity = %d, want 3 (min-clamp fired)", d.DesiredCapacity)
+	if d.IdleHeadroom != 3 {
+		t.Errorf("IdleHeadroom = %d, want 3 (MinSessions idle cushion)", d.IdleHeadroom)
+	}
+	if d.DesiredRaw != 4 {
+		t.Errorf("DesiredRaw = %d, want 4", d.DesiredRaw)
+	}
+	if d.Delta != 4 {
+		t.Errorf("Delta = %d, want 4 (in-use + MinSessions idle cushion)", d.Delta)
+	}
+	if d.DesiredCapacity != 4 {
+		t.Errorf("DesiredCapacity = %d, want 4", d.DesiredCapacity)
 	}
 	if d.EffectivePending != 1 {
 		t.Errorf("EffectivePending = %d, want 1 (ceil(5/10))", d.EffectivePending)
+	}
+}
+
+// TestPoolSizer_IdleCushionSemantics verifies that MinSessions acts as the
+// minimum idle cushion on top of SessionsInUse (matching Java's PoolSizer),
+// rather than only clamping the total session count.
+func TestPoolSizer_IdleCushionSemantics(t *testing.T) {
+	tests := []struct {
+		name         string
+		stats        PoolStats
+		minSess      int
+		maxSess      int
+		headroom     float64
+		wantMinIdle  int
+		wantHeadroom int
+		wantRaw      int
+		wantDesired  int
+		wantDelta    int
+		wantBranch   string
+	}{
+		{
+			name:         "inuse_10_min_15_max_400_headroom_0.5_targets_25",
+			stats:        PoolStats{ReadyCount: 15, InUseCount: 10},
+			minSess:      15,
+			maxSess:      400,
+			headroom:     0.50,
+			wantMinIdle:  15,
+			wantHeadroom: 15,
+			wantRaw:      25,
+			wantDesired:  25,
+			wantDelta:    10,
+			wantBranch:   "scale-up",
+		},
+		{
+			name:         "headroom_exceeds_min_idle_floor",
+			stats:        PoolStats{ReadyCount: 40, InUseCount: 40},
+			minSess:      15,
+			maxSess:      400,
+			headroom:     0.50,
+			wantMinIdle:  15,
+			wantHeadroom: 20, // ceil(40 * 0.5) = 20 > 15
+			wantRaw:      60,
+			wantDesired:  60,
+			wantDelta:    20,
+			wantBranch:   "scale-up",
+		},
+		{
+			name:         "idle_pool_targets_min_sessions",
+			stats:        PoolStats{ReadyCount: 0, InUseCount: 0},
+			minSess:      15,
+			maxSess:      400,
+			headroom:     0.50,
+			wantMinIdle:  15,
+			wantHeadroom: 15,
+			wantRaw:      15,
+			wantDesired:  15,
+			wantDelta:    15,
+			wantBranch:   "scale-up",
+		},
+		{
+			name:         "clamped_at_max_sessions",
+			stats:        PoolStats{ReadyCount: 390, InUseCount: 390},
+			minSess:      15,
+			maxSess:      400,
+			headroom:     0.50,
+			wantMinIdle:  15,
+			wantHeadroom: 195,
+			wantRaw:      585,
+			wantDesired:  400,
+			wantDelta:    10,
+			wantBranch:   "scale-up",
+		},
+		{
+			name:         "zero_min_sessions_floors_idle_at_1",
+			stats:        PoolStats{ReadyCount: 0, InUseCount: 0},
+			minSess:      0,
+			maxSess:      10,
+			headroom:     0.50,
+			wantMinIdle:  1,
+			wantHeadroom: 1,
+			wantRaw:      1,
+			wantDesired:  1,
+			wantDelta:    1,
+			wantBranch:   "scale-up",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			st := tc.stats
+			s := NewPoolSizer(fixedFetcher(&st), tc.minSess, tc.maxSess, tc.headroom)
+			d := s.Decide()
+			if d.MinIdleSessions != tc.wantMinIdle {
+				t.Errorf("MinIdleSessions = %d, want %d", d.MinIdleSessions, tc.wantMinIdle)
+			}
+			if d.IdleHeadroom != tc.wantHeadroom {
+				t.Errorf("IdleHeadroom = %d, want %d", d.IdleHeadroom, tc.wantHeadroom)
+			}
+			if d.DesiredRaw != tc.wantRaw {
+				t.Errorf("DesiredRaw = %d, want %d", d.DesiredRaw, tc.wantRaw)
+			}
+			if d.DesiredCapacity != tc.wantDesired {
+				t.Errorf("DesiredCapacity = %d, want %d", d.DesiredCapacity, tc.wantDesired)
+			}
+			if d.Delta != tc.wantDelta {
+				t.Errorf("Delta = %d, want %d", d.Delta, tc.wantDelta)
+			}
+			if d.Branch != tc.wantBranch {
+				t.Errorf("Branch = %q, want %q", d.Branch, tc.wantBranch)
+			}
+		})
+	}
+}
+
+func TestPoolSizer_NeedsProactiveScaleUp(t *testing.T) {
+	s := NewPoolSizer(nil, 15, 400, 0.50)
+
+	tests := []struct {
+		name     string
+		ready    int
+		idle     int
+		starting int
+		want     bool
+	}{
+		{"all_15_idle_no_scale", 15, 15, 0, false},
+		{"one_in_use_14_idle_scales_proactively", 15, 14, 0, true},
+		{"one_in_use_14_idle_1_starting_absorbed", 15, 14, 1, false},
+		{"ten_in_use_5_idle_scales_proactively", 15, 5, 0, true},
+		{"ten_in_use_15_idle_at_25_ready_no_scale", 25, 15, 0, false},
+		{"headroom_above_min_40_inuse_19_idle_scales", 59, 19, 0, true},
+		{"headroom_above_min_40_inuse_20_idle_no_scale", 60, 20, 0, false},
+		{"at_max_sessions_no_scale", 400, 0, 0, false},
+		{"ready_plus_starting_at_max_no_scale", 390, 0, 10, false},
+		{"racy_idle_gt_ready_clamps_inuse_to_0", 10, 15, 0, false},
+		{"racy_idle_gt_ready_still_scales_if_below_min_idle", 10, 12, 0, true},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := s.NeedsProactiveScaleUp(tc.ready, tc.idle, tc.starting); got != tc.want {
+				t.Errorf("NeedsProactiveScaleUp(ready=%d, idle=%d, starting=%d) = %v, want %v",
+					tc.ready, tc.idle, tc.starting, got, tc.want)
+			}
+		})
+	}
+
+	// Verify NeedsProactiveScaleUp reflects runtime UpdateConfig immediately.
+	s.UpdateConfig(&spb.SessionClientConfiguration_SessionPoolConfiguration{
+		MinSessionCount: 5,
+		MaxSessionCount: 100,
+		Headroom:        0.25,
+	})
+	// InUse=20 -> ceil(20*0.25)=5 == minIdle(5). idle=5 -> false, idle=4 -> true.
+	if s.NeedsProactiveScaleUp(25, 5, 0) {
+		t.Error("post-UpdateConfig: NeedsProactiveScaleUp(25, 5, 0) = true, want false")
+	}
+	if !s.NeedsProactiveScaleUp(24, 4, 0) {
+		t.Error("post-UpdateConfig: NeedsProactiveScaleUp(24, 4, 0) = false, want true")
+	}
+	if s.NeedsProactiveScaleUp(100, 0, 0) {
+		t.Error("post-UpdateConfig: NeedsProactiveScaleUp(100, 0, 0) = true, want false (at max=100)")
 	}
 }
 
@@ -446,7 +618,7 @@ func TestPoolSizer_ConcurrentDecideAndUpdateConfig(t *testing.T) {
 	const workers = 8
 	const iters = 500
 
-	wg.Add(workers * 2)
+	wg.Add(workers * 3)
 	for i := 0; i < workers; i++ {
 		go func() {
 			defer wg.Done()
@@ -457,10 +629,16 @@ func TestPoolSizer_ConcurrentDecideAndUpdateConfig(t *testing.T) {
 		go func(seed int) {
 			defer wg.Done()
 			for j := 0; j < iters; j++ {
+				_ = s.NeedsProactiveScaleUp(20+seed, 5+j%10, j%4)
+			}
+		}(i)
+		go func(seed int) {
+			defer wg.Done()
+			for j := 0; j < iters; j++ {
 				s.UpdateConfig(&spb.SessionClientConfiguration_SessionPoolConfiguration{
 					MinSessionCount:       int32(1 + seed%3),
 					MaxSessionCount:       int32(50 + seed%10),
-					Headroom:              0.10,
+					Headroom:              0.10 + float32(j%5)*0.10,
 					NewSessionQueueLength: int32(10 + seed%5),
 				})
 			}

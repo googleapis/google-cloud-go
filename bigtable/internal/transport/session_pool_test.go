@@ -17,7 +17,9 @@ package internal
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -88,10 +90,11 @@ func injectActiveSession(t testing.TB, p *SessionPoolImpl, name string, createdA
 	stream := newFakeStream()
 	sh := newSessionHandle(nil, createdAt)
 	s := NewSession(name, stream, SessionHooks{
-		OnStart:   p.onStart,
-		OnActive:  func(_ *Session) { p.onActive(sh) },
-		OnClosing: func(_ *Session) { p.onClosing(sh) },
-		OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+		OnStart:       p.onStart,
+		OnActive:      func(_ *Session) { p.onActive(sh) },
+		OnSlotDrained: func() { p.releaseOrHandoff(sh) },
+		OnClosing:     func(_ *Session) { p.onClosing(sh) },
+		OnClose:       func(_ *Session, err error) { p.onClose(sh, err) },
 	}, SessionTypeTable)
 	s.state.Store(int32(StateReady))
 	sh.session = s
@@ -113,16 +116,18 @@ func injectStartingSession(t testing.TB, p *SessionPoolImpl, name string) *Sessi
 	stream := newFakeStream()
 	sh := newSessionHandle(nil, time.Now())
 	s := NewSession(name, stream, SessionHooks{
-		OnStart:   p.onStart,
-		OnActive:  func(_ *Session) { p.onActive(sh) },
-		OnClosing: func(_ *Session) { p.onClosing(sh) },
-		OnClose:   func(_ *Session, err error) { p.onClose(sh, err) },
+		OnStart:       p.onStart,
+		OnActive:      func(_ *Session) { p.onActive(sh) },
+		OnSlotDrained: func() { p.releaseOrHandoff(sh) },
+		OnClosing:     func(_ *Session) { p.onClosing(sh) },
+		OnClose:       func(_ *Session, err error) { p.onClose(sh, err) },
 	}, SessionTypeTable)
 	s.state.Store(int32(StateStarting))
 	sh.session = s
 
 	p.mu.Lock()
 	p.startingSessions[sh] = struct{}{}
+	p.syncStartingCountLocked()
 	p.mu.Unlock()
 	return sh
 }
@@ -1043,4 +1048,551 @@ func TestCheckoutSession_NoLostWakeupOnConcurrentSessionReady(t *testing.T) {
 			t.Fatalf("iter %d: CheckoutSession hung (lost wakeup)", i)
 		}
 	}
+}
+
+// TestCheckoutSession_ProactiveFastPathScaleUpBeforeIdleZero verifies that
+// CheckoutSession kicks Tick proactively on the fast path as soon as idle
+// sessions dip below the desired idle cushion — while plenty of idle sessions
+// still remain (well before idle hits 0).
+func TestCheckoutSession_ProactiveFastPathScaleUpBeforeIdleZero(t *testing.T) {
+	p := newTestPool(t, 15, 400)
+	p.sizer.UpdateConfig(&spb.SessionClientConfiguration_SessionPoolConfiguration{
+		MinSessionCount: 15,
+		MaxSessionCount: 400,
+		Headroom:        0.50,
+	})
+
+	// Seed 15 idle sessions: at InUse=0, Idle=15 >= MinIdleSessions(15).
+	for i := 0; i < 15; i++ {
+		injectActiveSession(t, p, fmt.Sprintf("s%d", i), time.Now())
+	}
+	if got := p.sl.IdleCount(); got != 15 {
+		t.Fatalf("initial IdleCount = %d, want 15", got)
+	}
+
+	// Check out a single session: 14 sessions remain idle, yet idle(14) < 15,
+	// so the fast path must proactively trigger Tick to open 1 new session.
+	sh, err := p.CheckoutSession(context.Background())
+	if err != nil {
+		t.Fatalf("CheckoutSession failed: %v", err)
+	}
+	defer func() {
+		sh.DecOutstanding()
+		p.releaseOrHandoff(sh)
+	}()
+
+	if got := p.sl.IdleCount(); got != 14 {
+		t.Fatalf("IdleCount after 1 checkout = %d, want 14 (still plenty idle)", got)
+	}
+
+	// Wait for the proactively spawned Tick to reserve/start the new session.
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if p.Stats().StartingCount >= 1 {
+			break
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+	if got := p.Stats().StartingCount; got < 1 {
+		t.Fatalf("StartingCount after fast-path checkout with 14 idle = %d, want >= 1 (proactive scale-up did not fire)", got)
+	}
+}
+
+// TestCheckoutSession_SlowPathDecouplesTickFromHasReady verifies that when a
+// caller falls into the slow path, a session concurrently becoming idle does
+// NOT suppress spawnTickOnce while ReadyCount < MaxSessions.
+func TestCheckoutSession_SlowPathDecouplesTickFromHasReady(t *testing.T) {
+	p := newTestPool(t, 5, 20)
+
+	// Start with 0 ready sessions, park a caller, and concurrently release a
+	// single ready session. Even if HasReady() turns true on the re-check,
+	// Tick must still fire to grow toward MinSessions=5.
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	done := make(chan *SessionHandle, 1)
+	errCh := make(chan error, 1)
+	go func() {
+		sh, err := p.CheckoutSession(ctx)
+		if err != nil {
+			errCh <- err
+			return
+		}
+		done <- sh
+	}()
+
+	waitUntilParked(t, p)
+	sh := injectActiveSession(t, p, "seed", time.Now())
+	p.signalFree()
+
+	select {
+	case got := <-done:
+		if got != sh {
+			t.Fatalf("CheckoutSession returned %p, want %p", got, sh)
+		}
+		got.DecOutstanding()
+		p.releaseOrHandoff(got)
+	case err := <-errCh:
+		t.Fatalf("CheckoutSession failed: %v", err)
+	case <-time.After(2 * time.Second):
+		t.Fatal("CheckoutSession did not complete")
+	}
+
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if p.Stats().StartingCount >= 1 {
+			return
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+	t.Fatalf("StartingCount = %d, want >= 1 (slow-path Tick was suppressed)", p.Stats().StartingCount)
+}
+
+// TestCheckoutSession_DirectHandoffPreventsBargeInStarvation verifies that
+// releaseOrHandoff transfers a freed session directly to a parked FIFO waiter
+// without exposing it in afe.sessions for fast-path callers to steal.
+func TestCheckoutSession_DirectHandoffPreventsBargeInStarvation(t *testing.T) {
+	p := newTestPool(t, 1, 1)
+	sh := injectActiveSession(t, p, "only-session", time.Now())
+
+	// Exhaust the sole session so subsequent callers must park.
+	held, err := p.CheckoutSession(context.Background())
+	if err != nil {
+		t.Fatalf("initial CheckoutSession failed: %v", err)
+	}
+	if held != sh {
+		t.Fatalf("got %p, want %p", held, sh)
+	}
+
+	// Park the target waiter at the head of the FIFO queue.
+	waiterCtx, waiterCancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer waiterCancel()
+	waiterGot := make(chan *SessionHandle, 1)
+	waiterErr := make(chan error, 1)
+	go func() {
+		got, err := p.CheckoutSession(waiterCtx)
+		if err != nil {
+			waiterErr <- err
+			return
+		}
+		waiterGot <- got
+	}()
+	waitUntilParked(t, p)
+
+	// Launch racing fast-path barge-in callers that continuously attempt
+	// non-blocking / short-timeout checkouts while we release `held`.
+	stopBargers := make(chan struct{})
+	var bargerSteals atomic.Int32
+	var bargerWG sync.WaitGroup
+	for i := 0; i < 4; i++ {
+		bargerWG.Add(1)
+		go func() {
+			defer bargerWG.Done()
+			for {
+				select {
+				case <-stopBargers:
+					return
+				default:
+				}
+				// Attempt fast-path pick directly via CheckoutWithPicker, which
+				// mirrors a fresh CheckoutSession entering the fast path before
+				// parking. Because direct handoff never puts `held` into
+				// afe.sessions while a waiter is parked, this must never steal it.
+				if stolen, _ := p.sl.CheckoutWithPicker(p.picker); stolen != nil {
+					bargerSteals.Add(1)
+					p.releaseOrHandoff(stolen)
+				}
+			}
+		}()
+	}
+
+	// Release the sole session via direct handoff.
+	held.DecOutstanding()
+	p.releaseOrHandoff(held)
+
+	select {
+	case got := <-waiterGot:
+		if got != sh {
+			t.Errorf("parked waiter got %p, want %p", got, sh)
+		}
+		if got.outstanding.Load() != 1 {
+			t.Errorf("handed-off handle outstanding = %d, want 1", got.outstanding.Load())
+		}
+		close(stopBargers)
+		bargerWG.Wait()
+		got.DecOutstanding()
+		p.releaseOrHandoff(got)
+	case err := <-waiterErr:
+		close(stopBargers)
+		bargerWG.Wait()
+		t.Fatalf("parked waiter failed: %v", err)
+	case <-time.After(2 * time.Second):
+		close(stopBargers)
+		bargerWG.Wait()
+		t.Fatal("parked waiter timed out — direct handoff did not deliver session")
+	}
+
+	if steals := bargerSteals.Load(); steals != 0 {
+		t.Errorf("fast-path bargers stole session %d times; want 0 (direct handoff must bypass idle queue)", steals)
+	}
+	checkInvariants(t, p.sl)
+}
+
+// TestCheckoutSession_DirectHandoffRelaysOnConcurrentCancel verifies that when
+// the head waiter's ctx cancels concurrently with releaseOrHandoff / signalFree
+// popping it, neither the handed-off session nor the wake token is lost — the
+// next live waiter in the queue receives the session immediately.
+func TestCheckoutSession_DirectHandoffRelaysOnConcurrentCancel(t *testing.T) {
+	p := newTestPool(t, 1, 1)
+	sh := injectActiveSession(t, p, "relay-session", time.Now())
+
+	// Repeat across many iterations to exercise both select outcomes and
+	// concurrent removeWaiter vs handoffToWaiter interleavings.
+	for iter := 0; iter < 100; iter++ {
+		held, err := p.CheckoutSession(context.Background())
+		if err != nil {
+			t.Fatalf("iter %d: initial CheckoutSession: %v", iter, err)
+		}
+
+		// Park waiter 1 (which will cancel concurrently with release).
+		ctx1, cancel1 := context.WithCancel(context.Background())
+		done1 := make(chan *SessionHandle, 1)
+		err1 := make(chan error, 1)
+		go func() {
+			got, err := p.CheckoutSession(ctx1)
+			if err != nil {
+				err1 <- err
+				return
+			}
+			done1 <- got
+		}()
+		deadline := time.Now().Add(time.Second)
+		for time.Now().Before(deadline) && p.waitersCount.Load() < 1 {
+			time.Sleep(time.Millisecond)
+		}
+
+		// Park waiter 2 (live) behind waiter 1.
+		ctx2, cancel2 := context.WithTimeout(context.Background(), 2*time.Second)
+		done2 := make(chan *SessionHandle, 1)
+		err2 := make(chan error, 1)
+		go func() {
+			got, err := p.CheckoutSession(ctx2)
+			if err != nil {
+				err2 <- err
+				return
+			}
+			done2 <- got
+		}()
+		deadline = time.Now().Add(time.Second)
+		for time.Now().Before(deadline) && p.waitersCount.Load() < 2 {
+			time.Sleep(time.Millisecond)
+		}
+
+		// Race cancel1 against releaseOrHandoff(held).
+		held.DecOutstanding()
+		go cancel1()
+		p.releaseOrHandoff(held)
+
+		// Either waiter 1 won right before cancel (in which case it releases
+		// to waiter 2), or waiter 1 cancelled and relayed directly to waiter 2.
+		// In BOTH cases waiter 2 must receive `sh` without timing out.
+		select {
+		case got1 := <-done1:
+			got1.DecOutstanding()
+			p.releaseOrHandoff(got1)
+		case err := <-err1:
+			if !errors.Is(err, context.Canceled) {
+				cancel2()
+				t.Fatalf("iter %d: waiter 1 err = %v, want context.Canceled", iter, err)
+			}
+		case <-time.After(2 * time.Second):
+			cancel2()
+			t.Fatalf("iter %d: waiter 1 hung", iter)
+		}
+
+		select {
+		case got2 := <-done2:
+			cancel2()
+			if got2 != sh {
+				t.Fatalf("iter %d: waiter 2 got %p, want %p", iter, got2, sh)
+			}
+			got2.DecOutstanding()
+			p.releaseOrHandoff(got2)
+		case err := <-err2:
+			cancel2()
+			t.Fatalf("iter %d: waiter 2 failed (lost handoff/wake): %v", iter, err)
+		case <-time.After(2 * time.Second):
+			cancel2()
+			t.Fatalf("iter %d: waiter 2 hung (lost handoff/wake)", iter)
+		}
+	}
+
+	if got := p.sl.IdleCount(); got != 1 {
+		t.Errorf("IdleCount after relay stress = %d, want 1 (session leaked?)", got)
+	}
+	if got := p.waitersCount.Load(); got != 0 {
+		t.Errorf("waitersCount after relay stress = %d, want 0", got)
+	}
+	checkInvariants(t, p.sl)
+}
+
+// TestCheckoutSession_ReleaseOrHandoffSkipsExpiredWaiters verifies that
+// releaseOrHandoff drains already-expired waiters from the front of the queue
+// and delivers the session directly to the first live waiter on a single call.
+func TestCheckoutSession_ReleaseOrHandoffSkipsExpiredWaiters(t *testing.T) {
+	p := newTestPool(t, 1, 1)
+	sh := injectActiveSession(t, p, "s1", time.Now())
+
+	// Take the session out of the idle queue so it is InFlight.
+	held, err := p.CheckoutSession(context.Background())
+	if err != nil {
+		t.Fatalf("CheckoutSession: %v", err)
+	}
+
+	// Manually enqueue two already-expired waiters ahead of a live waiter so
+	// they are guaranteed to sit at the front when releaseOrHandoff runs.
+	expiredCtx1, cancel1 := context.WithCancel(context.Background())
+	cancel1()
+	expiredCtx2, cancel2 := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+	defer cancel2()
+
+	wExp1 := &waiter{ctx: expiredCtx1, ready: make(chan struct{})}
+	wExp2 := &waiter{ctx: expiredCtx2, ready: make(chan struct{})}
+	wLive := &waiter{ctx: context.Background(), ready: make(chan struct{})}
+
+	p.waitersMu.Lock()
+	wExp1.elem = p.waiters.PushBack(wExp1)
+	wExp2.elem = p.waiters.PushBack(wExp2)
+	wLive.elem = p.waiters.PushBack(wLive)
+	p.waitersCount.Add(3)
+	p.waitersMu.Unlock()
+
+	held.DecOutstanding()
+	p.releaseOrHandoff(held)
+
+	// Expired waiters must have been failed with ErrNoSessionsAvailable wrapping
+	// their ctx error, with sh == nil.
+	for i, tc := range []struct {
+		w       *waiter
+		wantErr error
+	}{
+		{wExp1, context.Canceled},
+		{wExp2, context.DeadlineExceeded},
+	} {
+		select {
+		case <-tc.w.ready:
+		case <-time.After(time.Second):
+			t.Fatalf("expired waiter %d not woken", i)
+		}
+		if tc.w.sh != nil {
+			t.Errorf("expired waiter %d got sh=%p, want nil", i, tc.w.sh)
+		}
+		if !errors.Is(tc.w.err, ErrNoSessionsAvailable) || !errors.Is(tc.w.err, tc.wantErr) {
+			t.Errorf("expired waiter %d err = %v, want ErrNoSessionsAvailable wrapping %v", i, tc.w.err, tc.wantErr)
+		}
+	}
+
+	// The live waiter behind them must have received the direct handoff.
+	select {
+	case <-wLive.ready:
+	case <-time.After(time.Second):
+		t.Fatal("live waiter not woken")
+	}
+	if wLive.err != nil {
+		t.Fatalf("live waiter err = %v, want nil", wLive.err)
+	}
+	if wLive.sh != sh {
+		t.Fatalf("live waiter sh = %p, want %p", wLive.sh, sh)
+	}
+
+	p.waitersCount.Add(-3)
+	p.releaseOrHandoff(wLive.sh)
+	if got := p.sl.IdleCount(); got != 1 {
+		t.Errorf("IdleCount after returning handed-off handle = %d, want 1", got)
+	}
+	checkInvariants(t, p.sl)
+}
+
+// TestCheckoutSession_OnActiveDirectHandoff verifies that onActive registers a
+// newly active session directly in InFlight and hands it straight to a parked
+// waiter without exposing it in afe.sessions, and falls back to ReleaseToPool
+// when no waiter is parked.
+func TestCheckoutSession_OnActiveDirectHandoff(t *testing.T) {
+	p := newTestPool(t, 1, 2)
+	// Prevent Tick from racing our manual onActive injection.
+	p.mu.Lock()
+	p.scalingInProgress = true
+	p.mu.Unlock()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	gotCh := make(chan *SessionHandle, 1)
+	errCh := make(chan error, 1)
+	go func() {
+		got, err := p.CheckoutSession(ctx)
+		if err != nil {
+			errCh <- err
+			return
+		}
+		gotCh <- got
+	}()
+	waitUntilParked(t, p)
+
+	makeFresh := func(name string) *SessionHandle {
+		stream := newFakeStream()
+		sh := newSessionHandle(nil, time.Now())
+		s := NewSession(name, stream, SessionHooks{
+			OnStart:       p.onStart,
+			OnActive:      func(_ *Session) { p.onActive(sh) },
+			OnSlotDrained: func() { p.releaseOrHandoff(sh) },
+			OnClosing:     func(_ *Session) { p.onClosing(sh) },
+			OnClose:       func(_ *Session, err error) { p.onClose(sh, err) },
+		}, SessionTypeTable)
+		s.state.Store(int32(StateReady))
+		sh.session = s
+		return sh
+	}
+
+	// First session becomes active while a waiter is parked -> direct handoff.
+	sh1 := makeFresh("s1")
+	p.onActive(sh1)
+
+	select {
+	case got := <-gotCh:
+		if got != sh1 {
+			t.Fatalf("parked waiter received %p, want %p", got, sh1)
+		}
+		if p.sl.IdleCount() != 0 {
+			t.Errorf("IdleCount while sh1 in flight = %d, want 0", p.sl.IdleCount())
+		}
+		got.DecOutstanding()
+		p.releaseOrHandoff(got)
+	case err := <-errCh:
+		t.Fatalf("parked waiter failed: %v", err)
+	case <-time.After(2 * time.Second):
+		t.Fatal("parked waiter did not receive onActive session")
+	}
+
+	// Second session becomes active with no waiters -> lands in idle queue.
+	sh2 := makeFresh("s2")
+	p.onActive(sh2)
+	if got := p.sl.ReadyCount(); got != 2 {
+		t.Errorf("ReadyCount = %d, want 2", got)
+	}
+	if got := p.sl.IdleCount(); got != 2 {
+		t.Errorf("IdleCount = %d, want 2", got)
+	}
+	checkInvariants(t, p.sl)
+}
+
+// TestCheckoutSession_HighConcurrencyStress stresses CheckoutSession,
+// releaseOrHandoff, ctx cancellation, onActive, onClosing, onClose, and Close
+// concurrently under -race to catch deadlocks, data races, lost wakes, or
+// sessionList invariant drift.
+func TestCheckoutSession_HighConcurrencyStress(t *testing.T) {
+	p := newTestPool(t, 4, 16)
+	// Disable background Tick dials so the test drives lifecycle directly.
+	p.mu.Lock()
+	p.scalingInProgress = true
+	p.mu.Unlock()
+
+	makeFresh := func(name string, afe AfeID) *SessionHandle {
+		stream := newFakeStream()
+		sh := newSessionHandle(nil, time.Now())
+		s := NewSession(name, stream, SessionHooks{
+			OnStart:       p.onStart,
+			OnActive:      func(_ *Session) { p.onActive(sh) },
+			OnSlotDrained: func() { p.releaseOrHandoff(sh) },
+			OnClosing:     func(_ *Session) { p.onClosing(sh) },
+			OnClose:       func(_ *Session, err error) { p.onClose(sh, err) },
+		}, SessionTypeTable)
+		s.peerInfo.Store(&spb.PeerInfo{ApplicationFrontendId: int64(afe)})
+		s.state.Store(int32(StateReady))
+		sh.session = s
+		return sh
+	}
+
+	// Seed 4 sessions across 2 AFEs.
+	for i := 0; i < 4; i++ {
+		p.onActive(makeFresh(fmt.Sprintf("init-%d", i), AfeID(1+i%2)))
+	}
+
+	const (
+		numWorkers    = 16
+		opsPerWorker  = 150
+		numChurnPairs = 12
+	)
+
+	var (
+		wg        sync.WaitGroup
+		succeeded atomic.Int64
+	)
+
+	// Checkout/release workers with a mix of generous and tight deadlines.
+	wg.Add(numWorkers)
+	for w := 0; w < numWorkers; w++ {
+		go func(id int) {
+			defer wg.Done()
+			for i := 0; i < opsPerWorker; i++ {
+				timeout := 200 * time.Millisecond
+				if (id+i)%5 == 0 {
+					timeout = 200 * time.Microsecond // trigger frequent ctx cancellations
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), timeout)
+				sh, err := p.CheckoutSession(ctx)
+				cancel()
+				if err != nil {
+					if !errors.Is(err, ErrNoSessionsAvailable) && !errors.Is(err, ErrPoolClosed) {
+						t.Errorf("worker %d op %d: unexpected err = %v", id, i, err)
+					}
+					continue
+				}
+				succeeded.Add(1)
+				if i%7 == 0 {
+					time.Sleep(50 * time.Microsecond)
+				}
+				sh.DecOutstanding()
+				p.releaseOrHandoff(sh)
+			}
+		}(w)
+	}
+
+	// Lifecycle churn goroutine: opens fresh sessions via onActive and retires
+	// them via onClosing -> onClose while workers hammer CheckoutSession.
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < numChurnPairs; i++ {
+			sh := makeFresh(fmt.Sprintf("churn-%d", i), AfeID(1+i%3))
+			p.onActive(sh)
+			time.Sleep(time.Millisecond)
+			sh.session.state.Store(int32(StateClosing))
+			p.onClosing(sh)
+			sh.session.prevStateAtClose.Store(int32(StateWaitServerClose))
+			sh.session.state.Store(int32(StateClosed))
+			p.onClose(sh, nil)
+		}
+	}()
+
+	wg.Wait()
+
+	if succeeded.Load() == 0 {
+		t.Fatal("zero checkouts succeeded during stress test")
+	}
+	if got := p.waitersCount.Load(); got != 0 {
+		t.Errorf("waitersCount after stress quiesce = %d, want 0", got)
+	}
+	if got := p.sl.ReadyCount(); got != 4 {
+		t.Errorf("ReadyCount after stress quiesce = %d, want 4", got)
+	}
+	if got := p.sl.IdleCount(); got != 4 {
+		t.Errorf("IdleCount after stress quiesce = %d, want 4 (session leaked?)", got)
+	}
+	checkInvariants(t, p.sl)
+
+	// Verify Close() drains cleanly even after heavy churn.
+	if err := p.Close(); err != nil {
+		t.Fatalf("Close after stress: %v", err)
+	}
+	checkInvariants(t, p.sl)
 }
