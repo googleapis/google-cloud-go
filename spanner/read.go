@@ -969,21 +969,16 @@ func (p *partialResultSetDecoder) observeMetadata(metadata *sppb.ResultSetMetada
 	}
 }
 
-const maxChunkedListMergeDepth = 64
-
-// sameMergeableKind reports whether a and b are both non-nil protobuf Values of
-// the same mergeable kind (StringValue or ListValue).
+// sameMergeableKind reports whether a and b are protobuf Values of the same
+// mergeable kind (StringValue or ListValue).
 func sameMergeableKind(a, b *proto3.Value) bool {
-	if a == nil || b == nil {
-		return false
-	}
-	switch ka := a.Kind.(type) {
+	switch a.Kind.(type) {
 	case *proto3.Value_StringValue:
-		kb, ok := b.Kind.(*proto3.Value_StringValue)
-		return ka != nil && ok && kb != nil
+		_, ok := b.Kind.(*proto3.Value_StringValue)
+		return ok
 	case *proto3.Value_ListValue:
-		kb, ok := b.Kind.(*proto3.Value_ListValue)
-		return ka != nil && ok && kb != nil
+		_, ok := b.Kind.(*proto3.Value_ListValue)
+		return ok
 	default:
 		return false
 	}
@@ -1003,35 +998,19 @@ func errUnsupportedMergeType(a *proto3.Value) error {
 
 // merge tries to combine two protobuf Values if possible.
 func (p *partialResultSetDecoder) merge(a, b *proto3.Value) (*proto3.Value, error) {
-	return p.mergeDepth(a, b, 0)
-}
-
-func (p *partialResultSetDecoder) mergeDepth(a, b *proto3.Value, depth int) (*proto3.Value, error) {
-	if a == nil || b == nil {
-		return nil, spannerErrorf(codes.FailedPrecondition, "nil value in chunked PartialResultSet")
-	}
 	switch t := a.Kind.(type) {
 	case *proto3.Value_StringValue:
-		if t == nil {
-			return nil, errUnsupportedMergeType(a)
-		}
 		s, ok := b.Kind.(*proto3.Value_StringValue)
-		if !ok || s == nil {
+		if !ok {
 			return nil, errIncompatibleMergeTypes(a, b)
 		}
 		return &proto3.Value{
 			Kind: &proto3.Value_StringValue{StringValue: t.StringValue + s.StringValue},
 		}, nil
 	case *proto3.Value_ListValue:
-		if t == nil {
-			return nil, errUnsupportedMergeType(a)
-		}
 		l, ok := b.Kind.(*proto3.Value_ListValue)
-		if !ok || l == nil {
+		if !ok {
 			return nil, errIncompatibleMergeTypes(a, b)
-		}
-		if depth >= maxChunkedListMergeDepth {
-			return nil, spannerErrorf(codes.FailedPrecondition, "chunked list nesting depth exceeds limit %d", maxChunkedListMergeDepth)
 		}
 		if l.ListValue == nil || len(l.ListValue.Values) <= 0 {
 			// b is an empty list, just return a.
@@ -1042,15 +1021,11 @@ func (p *partialResultSetDecoder) mergeDepth(a, b *proto3.Value, depth int) (*pr
 			return b, nil
 		}
 		bVals := l.ListValue.Values
-		la := len(t.ListValue.Values) - 1
-		if t.ListValue.Values[la] == nil || bVals[0] == nil {
-			return nil, spannerErrorf(codes.FailedPrecondition, "nil value in chunked PartialResultSet")
-		}
-		if sameMergeableKind(t.ListValue.Values[la], bVals[0]) {
+		if la := len(t.ListValue.Values) - 1; sameMergeableKind(t.ListValue.Values[la], bVals[0]) {
 			// When the last item in a and the first item in b are the same
 			// mergeable kind (String, List, or Struct encoded as List), merge
 			// them before concatenating the remaining elements.
-			merged, err := p.mergeDepth(t.ListValue.Values[la], bVals[0], depth+1)
+			merged, err := p.merge(t.ListValue.Values[la], bVals[0])
 			if err != nil {
 				return nil, err
 			}
