@@ -254,7 +254,10 @@ func (p *SessionPoolImpl) createSession(ctx context.Context) error {
 	}
 	s := NewSession(sessionName, stream, hooks, p.sessionType,
 		WithSessionPoolName(p.poolName), WithSessionLogger(log.Default()),
-		WithSessionDebugEnabled(p.debugEnabled), WithSessionStreamCancel(sessionCancel))
+		WithSessionDebugEnabled(p.debugEnabled), WithSessionStreamCancel(sessionCancel),
+		WithSessionLoopsWG(&p.sessionLoops),
+		WithSessionExternalWatchdog(),
+		WithSessionHeartbeatWake(p.heartbeatWake))
 	sessionOwned = true
 	if hint := pickedChannel.Load(); hint >= 0 {
 		s.setChannelIndex(hint)
@@ -300,13 +303,9 @@ func (p *SessionPoolImpl) createSession(ctx context.Context) error {
 	}
 	// Budget is released by onActive (handshake confirmed) or the onClose
 	// starting branch (stream died before Ready), whichever deletes sh
-	// from startingSessions first under p.mu.
-
-	// Block on WaitGoroutines so this createSession goroutine stays on
-	// p.spawns for the session's entire lifetime — Close's Phase-5 then
-	// waits for every Session's readLoop / heartbeatLoop to exit before
-	// returning.
-	s.WaitGoroutines()
+	// from startingSessions first under p.mu. Session goroutines are
+	// tracked directly on p.sessionLoops (via WithSessionLoopsWG) and
+	// joined by Close's Phase 6, so this worker exits immediately.
 	return nil
 }
 

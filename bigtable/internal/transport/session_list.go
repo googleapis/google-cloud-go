@@ -408,6 +408,19 @@ func (sl *sessionList) AllHandles() []*SessionHandle {
 	return out
 }
 
+// AppendAllHandles appends every registered SessionHandle (every state except
+// NotRegistered and Closed) to dst and returns the resulting slice. Periodic
+// sweepers (such as the pool heartbeat watchdog) can pass a reused backing
+// slice (scratch[:0]) to avoid per-sweep allocations.
+func (sl *sessionList) AppendAllHandles(dst []*SessionHandle) []*SessionHandle {
+	sl.mu.Lock()
+	defer sl.mu.Unlock()
+	for sh := range sl.handleToAfe {
+		dst = append(dst, sh)
+	}
+	return dst
+}
+
 // ReadyCount returns the O(1) count that gates scale-up — handles
 // still in the pool's expected set (I2).
 func (sl *sessionList) ReadyCount() int {

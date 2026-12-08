@@ -119,10 +119,15 @@ type SessionPoolImpl struct {
 	// reached streamFactory success. Prevents back-to-back Ticks in
 	// the streamFactory window from re-requesting the same delta.
 	pendingStarts int
-	// spawns tracks pool-spawned goroutines (today: createSession
-	// workers) so Close can wait them out. Session-owned goroutines
-	// are tracked separately on Session.loops.
-	spawns             sync.WaitGroup
+	// spawns tracks pool-spawned goroutines (createSession workers,
+	// tickOnce runners, and the pool heartbeat watchdog) so Close Phase 5
+	// can wait them out.
+	spawns sync.WaitGroup
+	// sessionLoops tracks every live session-owned goroutine (readLoop,
+	// plus any late onActive ForceClose after p.closed) via
+	// WithSessionLoopsWG so Close Phase 6 can join them without keeping
+	// createSession workers parked on Session.WaitGoroutines.
+	sessionLoops       sync.WaitGroup
 	closed             bool
 	scalingInProgress  bool
 	streamFactory      func(ctx context.Context) (Stream, error)
@@ -185,6 +190,12 @@ type SessionPoolImpl struct {
 	maintCtx    context.Context
 	maintCancel context.CancelFunc
 
+	// heartbeatWake nudges the single pool-level heartbeat watchdog to
+	// re-evaluate its timer when a session becomes active or negotiates
+	// a new KeepAlive interval via SessionParametersResponse. Cap-1
+	// non-blocking channel so bursts coalesce with zero allocation.
+	heartbeatWake chan struct{}
+
 	// debugEnabled mirrors session.Config.EnableDebug via
 	// NewSessionPoolImpl. Immutable after construction (no atomic
 	// needed). When false, every allocating debug recorder in
@@ -234,6 +245,7 @@ func NewSessionPoolImpl(id uint64, poolName string, streamFactory func(ctx conte
 		poolCancel:         poolCancel,
 		maintCtx:           maintCtx,
 		maintCancel:        maintCancel,
+		heartbeatWake:      make(chan struct{}, 1),
 		sl:                 newSessionList(),
 		debugEnabled:       debugEnabled,
 	}
