@@ -17,7 +17,6 @@ package session
 import (
 	"context"
 	"errors"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -506,16 +505,16 @@ func (c *TableCache) sweepOnce() {
 	}
 }
 
-// EvictPrefix removes and closes every cached handle whose key starts with
-// prefix. Handles are detached under mu and closed outside the lock.
-func (c *TableCache) EvictPrefix(prefix string) {
-	if c == nil || prefix == "" {
+// EvictMatching removes and closes every cached handle whose key satisfies
+// match. Handles are detached under mu and closed outside the lock.
+func (c *TableCache) EvictMatching(match func(key string) bool) {
+	if c == nil || match == nil {
 		return
 	}
 	c.mu.Lock()
 	var evicted []*TableHandle
 	for k, h := range c.entries {
-		if strings.HasPrefix(k, prefix) {
+		if match(k) {
 			h.evicted.Store(true)
 			evicted = append(evicted, h)
 			delete(c.entries, k)

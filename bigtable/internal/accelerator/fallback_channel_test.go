@@ -175,7 +175,7 @@ func TestFallbackStream_RecvUnimplemented(t *testing.T) {
 	if err := s.RecvMsg(resp); err != nil {
 		t.Fatalf("RecvMsg: %v", err)
 	}
-	if !fc.tripped.Load() {
+	if !fc.isClientTripped(testInstance, "") {
 		t.Error("breaker should be tripped after backend Unimplemented")
 	}
 	if len(resp.Chunks) == 0 {
@@ -592,7 +592,7 @@ func TestFallbackChannel_SessionLoadDivertsToClassicWithoutTripping(t *testing.T
 	if sessionCalls != 0 || classicCalls != 2 {
 		t.Fatalf("after initial load=0.0 RPCs: sessionCalls=%d, classicCalls=%d; want 0, 2", sessionCalls, classicCalls)
 	}
-	if fc.isInstanceTripped("i") {
+	if fc.isClientTripped("i", "ap") {
 		t.Error("expected initial SessionLoad=0.0 diversion not to trip the sticky Unimplemented breaker")
 	}
 
@@ -665,7 +665,7 @@ func TestFallbackChannel_SessionLoadDivertsToClassicWithoutTripping(t *testing.T
 	if sessionCalls != 2 || classicCalls != 4 {
 		t.Fatalf("after global load=0.0 Invoke: sessionCalls=%d, classicCalls=%d; want 2, 4", sessionCalls, classicCalls)
 	}
-	if fc.isInstanceTripped("i") {
+	if fc.isClientTripped("i", "ap") {
 		t.Error("expected SessionLoad=0.0 diversion not to trip the sticky Unimplemented breaker")
 	}
 }
@@ -1003,31 +1003,35 @@ func TestFallbackChannel_TripInstanceClosesSessionClient_Pinned(t *testing.T) {
 	}
 }
 
-func TestFallbackChannel_TripInstanceClosesSessionClient_ProjectScoped(t *testing.T) {
+func TestFallbackChannel_TripClientClosesOnlyTrippedAppProfile(t *testing.T) {
 	orig := newSessionClient
 	var mu sync.Mutex
 	clients := make(map[string]*mockSessionClient)
 	tableCloses := make(map[string]*atomic.Int32)
+	sessionCalls := make(map[string]*atomic.Int32)
 	newSessionClient = func(_ context.Context, _, instance, appProfile, _ string, _ ...option.ClientOption) (session.Client, error) {
 		key := instance + "/" + appProfile
-		cnt := &atomic.Int32{}
+		closeCnt := &atomic.Int32{}
+		callCnt := &atomic.Int32{}
 		sc := &mockSessionClient{
 			table: &mockSessionTableAPI{
 				mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
+					callCnt.Add(1)
 					if instance == "inst-legacy" && appProfile == "ap1" {
-						return nil, status.Error(codes.Unimplemented, "session not enabled")
+						return nil, status.Error(codes.Unimplemented, "session not enabled for app profile")
 					}
 					return &v2pb.SessionMutateRowResponse{}, nil
 				},
 				closeFn: func() error {
-					cnt.Add(1)
+					closeCnt.Add(1)
 					return nil
 				},
 			},
 		}
 		mu.Lock()
 		clients[key] = sc
-		tableCloses[key] = cnt
+		tableCloses[key] = closeCnt
+		sessionCalls[key] = callCnt
 		mu.Unlock()
 		return sc, nil
 	}
@@ -1048,10 +1052,10 @@ func TestFallbackChannel_TripInstanceClosesSessionClient_ProjectScoped(t *testin
 	}
 	fc := newTestFallbackChannel(ch, cf)
 
-	// Warm clients on inst-legacy/ap2, inst-legacy-2/ap1 (prefix boundary), and inst-session/ap1.
+	// Warm clients on the same instance with different app profiles (ap2, "") and another instance.
 	for _, r := range []struct{ inst, ap string }{
 		{"inst-legacy", "ap2"},
-		{"inst-legacy-2", "ap1"},
+		{"inst-legacy", ""},
 		{"inst-session", "ap1"},
 	} {
 		req := &v2pb.MutateRowRequest{
@@ -1064,7 +1068,7 @@ func TestFallbackChannel_TripInstanceClosesSessionClient_ProjectScoped(t *testin
 		}
 	}
 
-	// Trigger Unimplemented on inst-legacy/ap1: both ap1 and ap2 clients + tables must close.
+	// Trigger Unimplemented on inst-legacy/ap1: ONLY inst-legacy/ap1 must close.
 	tripReq := &v2pb.MutateRowRequest{
 		TableName:    "projects/p/instances/inst-legacy/tables/t",
 		AppProfileId: "ap1",
@@ -1073,39 +1077,128 @@ func TestFallbackChannel_TripInstanceClosesSessionClient_ProjectScoped(t *testin
 	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, tripReq, &v2pb.MutateRowResponse{}); err != nil {
 		t.Fatalf("trip Invoke: %v", err)
 	}
-	// Repeated/concurrent closeInstance calls for an already-tripped instance are no-ops.
-	if err := ch.closeInstance("inst-legacy"); err != nil {
-		t.Fatalf("second closeInstance: %v", err)
+	// Repeated closeClient calls for an already-tripped (instance, appProfile) are no-ops.
+	if err := ch.closeClient("inst-legacy", "ap1"); err != nil {
+		t.Fatalf("second closeClient: %v", err)
 	}
 
-	for _, key := range []string{"inst-legacy/ap1", "inst-legacy/ap2"} {
-		if clients[key].closeCalled != 1 {
-			t.Errorf("%s closeCalled = %d, want 1", key, clients[key].closeCalled)
-		}
-		if tableCloses[key].Load() != 1 {
-			t.Errorf("%s tableClose = %d, want 1", key, tableCloses[key].Load())
-		}
+	if clients["inst-legacy/ap1"].closeCalled != 1 {
+		t.Errorf("inst-legacy/ap1 closeCalled = %d, want 1", clients["inst-legacy/ap1"].closeCalled)
 	}
-	for _, key := range []string{"inst-legacy-2/ap1", "inst-session/ap1"} {
+	if tableCloses["inst-legacy/ap1"].Load() != 1 {
+		t.Errorf("inst-legacy/ap1 tableClose = %d, want 1", tableCloses["inst-legacy/ap1"].Load())
+	}
+	// Other app profiles on the SAME instance and other instances must stay open and keep using sessions.
+	for _, r := range []struct{ inst, ap string }{
+		{"inst-legacy", "ap2"},
+		{"inst-legacy", ""},
+		{"inst-session", "ap1"},
+	} {
+		key := r.inst + "/" + r.ap
 		if clients[key].closeCalled != 0 {
 			t.Errorf("%s closeCalled = %d, want 0", key, clients[key].closeCalled)
 		}
 		if tableCloses[key].Load() != 0 {
 			t.Errorf("%s tableClose = %d, want 0", key, tableCloses[key].Load())
 		}
+		req := &v2pb.MutateRowRequest{
+			TableName:    "projects/p/instances/" + r.inst + "/tables/t",
+			AppProfileId: r.ap,
+			RowKey:       []byte("k"),
+		}
+		if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != nil {
+			t.Fatalf("post-trip Invoke(%s): %v", key, err)
+		}
+		if got := sessionCalls[key].Load(); got != 2 {
+			t.Errorf("%s sessionCalls = %d, want 2 (must continue using session)", key, got)
+		}
 	}
 
 	if err := fc.Close(); err != nil {
 		t.Fatalf("Close: %v", err)
 	}
-	for _, key := range []string{"inst-legacy/ap1", "inst-legacy/ap2", "inst-legacy-2/ap1", "inst-session/ap1"} {
+	for _, key := range []string{"inst-legacy/ap1", "inst-legacy/ap2", "inst-legacy/", "inst-session/ap1"} {
 		if clients[key].closeCalled != 1 {
 			t.Errorf("%s closeCalled after Close = %d, want 1", key, clients[key].closeCalled)
 		}
 	}
 }
 
-func TestFallbackChannel_TripInstanceClosesInFlightDial(t *testing.T) {
+func TestFallbackChannel_TripClient_PinnedInstanceUnpinnedAppProfile(t *testing.T) {
+	orig := newSessionClient
+	var mu sync.Mutex
+	clients := make(map[string]*mockSessionClient)
+	sessionCalls := make(map[string]*atomic.Int32)
+	newSessionClient = func(_ context.Context, _, _, appProfile, _ string, _ ...option.ClientOption) (session.Client, error) {
+		calls := &atomic.Int32{}
+		sc := &mockSessionClient{
+			table: &mockSessionTableAPI{
+				mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
+					calls.Add(1)
+					if appProfile == "ap-no-session" {
+						return nil, status.Error(codes.Unimplemented, "not allowlisted")
+					}
+					return &v2pb.SessionMutateRowResponse{}, nil
+				},
+			},
+		}
+		mu.Lock()
+		clients[appProfile] = sc
+		sessionCalls[appProfile] = calls
+		mu.Unlock()
+		return sc, nil
+	}
+	t.Cleanup(func() { newSessionClient = orig })
+
+	// Pinned to instance "i" with unpinned appProfile "".
+	ch, err := NewChannel(context.Background(), "p", "i", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	defer ch.Close()
+
+	cf := &classicFallback{
+		project:     "p",
+		instance:    "i",
+		scopePrefix: scopePrefixFor("p", "i"),
+		tables: map[string]bigtable.TableAPI{
+			testTableName + "\x00ap-no-session": &mockTableAPI{},
+		},
+	}
+	fc := newTestFallbackChannel(ch, cf)
+
+	// Trip ap-no-session on pinned instance "i".
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName:    testTableName,
+		AppProfileId: "ap-no-session",
+		RowKey:       []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke(ap-no-session): %v", err)
+	}
+	if fc.tripped.Load() {
+		t.Error("fc.tripped should stay false when appProfile is not pinned")
+	}
+	if clients["ap-no-session"].closeCalled != 1 {
+		t.Errorf("ap-no-session closeCalled = %d, want 1", clients["ap-no-session"].closeCalled)
+	}
+
+	// ap-allowlisted on the same pinned instance must still route via session.
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, &v2pb.MutateRowRequest{
+		TableName:    testTableName,
+		AppProfileId: "ap-allowlisted",
+		RowKey:       []byte("k"),
+	}, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke(ap-allowlisted): %v", err)
+	}
+	if got := sessionCalls["ap-allowlisted"].Load(); got != 1 {
+		t.Errorf("ap-allowlisted sessionCalls = %d, want 1", got)
+	}
+	if clients["ap-allowlisted"].closeCalled != 0 {
+		t.Errorf("ap-allowlisted closeCalled = %d, want 0", clients["ap-allowlisted"].closeCalled)
+	}
+}
+
+func TestFallbackChannel_TripClientClosesInFlightDial(t *testing.T) {
 	orig := newSessionClient
 	dialStarted := make(chan struct{})
 	releaseDial := make(chan struct{})
@@ -1137,11 +1230,11 @@ func TestFallbackChannel_TripInstanceClosesInFlightDial(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		useSession, useErr = ch.useSessionForMethod(context.Background(), "inst-legacy", "", btransport.ScopeMethodMutateRow)
+		useSession, useErr = ch.useSessionForMethod(context.Background(), "inst-legacy", "ap1", btransport.ScopeMethodMutateRow)
 	}()
 
 	<-dialStarted
-	fc.tripInstance("inst-legacy")
+	fc.tripClient("inst-legacy", "ap1")
 	close(releaseDial)
 	<-done
 
@@ -1192,7 +1285,7 @@ func TestFallbackChannel_ConcurrentTripFallsBackToClassic(t *testing.T) {
 	}
 
 	// Simulate a racing ReadRows RecvMsg whose inner stream observes ErrClientClosed after trip.
-	fc.tripInstance(testInstance)
+	fc.tripClient(testInstance, "ap")
 	s := &fallbackReadRowsStream{
 		ctx: context.Background(),
 		fc:  fc,
@@ -1209,7 +1302,7 @@ func TestFallbackChannel_ConcurrentTripFallsBackToClassic(t *testing.T) {
 	// Cancelled caller context must still return the error, not fall back.
 	cancelledCtx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if fc.shouldFallbackAfterTrip(cancelledCtx, testInstance, session.ErrClientClosed) {
+	if fc.shouldFallbackAfterTrip(cancelledCtx, testInstance, "ap", session.ErrClientClosed) {
 		t.Error("shouldFallbackAfterTrip returned true for cancelled context")
 	}
 }

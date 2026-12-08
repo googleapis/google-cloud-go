@@ -21,6 +21,7 @@ package session
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -713,28 +714,31 @@ func TestTableCache_GetOrOpenSkipsAlreadyEvictedMapEntry(t *testing.T) {
 	}
 }
 
-func TestTableCache_EvictPrefix(t *testing.T) {
+func TestTableCache_EvictMatching(t *testing.T) {
 	var nilCache *TableCache
-	nilCache.EvictPrefix("projects/p/instances/inst/")
+	nilCache.EvictMatching(func(string) bool { return true })
 
 	clock := newFakeClock(time.Unix(1_700_000_000, 0))
 	c := newTestTableCache(t, 1*time.Hour, clock)
 
-	var c1, c2, cOther atomic.Int32
-	c.GetOrOpen("projects/p/instances/inst/tables/a", func() TableAPI { return &closeCountingTable{counter: &c1} })
-	c.GetOrOpen("projects/p/instances/inst/tables/b\x00ap1", func() TableAPI { return &closeCountingTable{counter: &c2} })
-	c.GetOrOpen("projects/p/instances/inst-2/tables/a", func() TableAPI { return &closeCountingTable{counter: &cOther} })
+	var cDefault, cAP1, cAP2, cOtherInst atomic.Int32
+	c.GetOrOpen("projects/p/instances/inst/tables/a", func() TableAPI { return &closeCountingTable{counter: &cDefault} })
+	c.GetOrOpen("projects/p/instances/inst/tables/a\x00ap1", func() TableAPI { return &closeCountingTable{counter: &cAP1} })
+	c.GetOrOpen("projects/p/instances/inst/tables/a\x00ap2", func() TableAPI { return &closeCountingTable{counter: &cAP2} })
+	c.GetOrOpen("projects/p/instances/inst-2/tables/a\x00ap1", func() TableAPI { return &closeCountingTable{counter: &cOtherInst} })
 
-	c.EvictPrefix("")
-	if c1.Load() != 0 || c2.Load() != 0 || cOther.Load() != 0 {
-		t.Fatalf("empty prefix evicted entries unexpectedly")
+	c.EvictMatching(nil)
+	if cDefault.Load() != 0 || cAP1.Load() != 0 || cAP2.Load() != 0 || cOtherInst.Load() != 0 {
+		t.Fatalf("nil predicate evicted entries unexpectedly")
 	}
 
-	c.EvictPrefix("projects/p/instances/inst/")
-	if c1.Load() != 1 || c2.Load() != 1 {
-		t.Errorf("evicted closes = (%d, %d), want (1, 1)", c1.Load(), c2.Load())
+	c.EvictMatching(func(k string) bool {
+		return strings.HasPrefix(k, "projects/p/instances/inst/") && strings.HasSuffix(k, "\x00ap1")
+	})
+	if cAP1.Load() != 1 {
+		t.Errorf("ap1 closes = %d, want 1", cAP1.Load())
 	}
-	if cOther.Load() != 0 {
-		t.Errorf("non-matching prefix inst-2 closed %d times, want 0", cOther.Load())
+	if cDefault.Load() != 0 || cAP2.Load() != 0 || cOtherInst.Load() != 0 {
+		t.Errorf("unrelated handles closed = (%d, %d, %d), want (0, 0, 0)", cDefault.Load(), cAP2.Load(), cOtherInst.Load())
 	}
 }
