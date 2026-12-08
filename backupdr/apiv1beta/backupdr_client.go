@@ -2040,7 +2040,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2400,6 +2404,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -6605,7 +6610,7 @@ func (c *restClient) ListBackupVaults(ctx context.Context, req *backupdrpb.ListB
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -6763,7 +6768,7 @@ func (c *restClient) GetBackupVault(ctx context.Context, req *backupdrpb.GetBack
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -7260,7 +7265,7 @@ func (c *restClient) ListBackups(ctx context.Context, req *backupdrpb.ListBackup
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -7353,7 +7358,7 @@ func (c *restClient) FetchBackupsForResourceType(ctx context.Context, req *backu
 		}
 		params.Add("resourceType", fmt.Sprintf("%v", req.GetResourceType()))
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -7420,7 +7425,7 @@ func (c *restClient) GetBackup(ctx context.Context, req *backupdrpb.GetBackupReq
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

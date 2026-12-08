@@ -4930,13 +4930,13 @@ func (c *restClient) CreateMessage(ctx context.Context, req *chatpb.CreateMessag
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetCreateMessageNotificationOptions().GetNotificationType() != 0 {
-		params.Add("createMessageNotificationOptions.notificationType", fmt.Sprintf("%v", req.GetCreateMessageNotificationOptions().GetNotificationType()))
+		params.Add("createMessageNotificationOptions.notificationType", fmt.Sprintf("%v", int32(req.GetCreateMessageNotificationOptions().GetNotificationType())))
 	}
 	if req.GetMessageId() != "" {
 		params.Add("messageId", fmt.Sprintf("%v", req.GetMessageId()))
 	}
 	if req.GetMessageReplyOption() != 0 {
-		params.Add("messageReplyOption", fmt.Sprintf("%v", req.GetMessageReplyOption()))
+		params.Add("messageReplyOption", fmt.Sprintf("%v", int32(req.GetMessageReplyOption())))
 	}
 	if req.GetRequestId() != "" {
 		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
@@ -5051,7 +5051,7 @@ func (c *restClient) ListMessages(ctx context.Context, req *chatpb.ListMessagesR
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 		}
 		if req.GetMarkupSyntax() != 0 {
-			params.Add("markupSyntax", fmt.Sprintf("%v", req.GetMarkupSyntax()))
+			params.Add("markupSyntax", fmt.Sprintf("%v", int32(req.GetMarkupSyntax())))
 		}
 		if req.GetOrderBy() != "" {
 			params.Add("orderBy", fmt.Sprintf("%v", req.GetOrderBy()))
@@ -5389,7 +5389,7 @@ func (c *restClient) GetMessage(ctx context.Context, req *chatpb.GetMessageReque
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetMarkupSyntax() != 0 {
-		params.Add("markupSyntax", fmt.Sprintf("%v", req.GetMarkupSyntax()))
+		params.Add("markupSyntax", fmt.Sprintf("%v", int32(req.GetMarkupSyntax())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -6819,7 +6819,7 @@ func (c *restClient) FindGroupChats(ctx context.Context, req *chatpb.FindGroupCh
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetSpaceView() != 0 {
-			params.Add("spaceView", fmt.Sprintf("%v", req.GetSpaceView()))
+			params.Add("spaceView", fmt.Sprintf("%v", int32(req.GetSpaceView())))
 		}
 		if items := req.GetUsers(); len(items) > 0 {
 			for _, item := range items {

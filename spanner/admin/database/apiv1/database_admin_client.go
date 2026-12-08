@@ -1288,7 +1288,11 @@ func NewDatabaseAdminClient(ctx context.Context, opts ...option.ClientOption) (*
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1523,6 +1527,7 @@ func NewDatabaseAdminRESTClient(ctx context.Context, opts ...option.ClientOption
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -3209,7 +3214,7 @@ func (c *databaseAdminRESTClient) CreateBackup(ctx context.Context, req *databas
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	params.Add("backupId", fmt.Sprintf("%v", req.GetBackupId()))
-	params.Add("encryptionConfig.encryptionType", fmt.Sprintf("%v", req.GetEncryptionConfig().GetEncryptionType()))
+	params.Add("encryptionConfig.encryptionType", fmt.Sprintf("%v", int32(req.GetEncryptionConfig().GetEncryptionType())))
 	if req.GetEncryptionConfig().GetKmsKeyName() != "" {
 		params.Add("encryptionConfig.kmsKeyName", fmt.Sprintf("%v", req.GetEncryptionConfig().GetKmsKeyName()))
 	}
