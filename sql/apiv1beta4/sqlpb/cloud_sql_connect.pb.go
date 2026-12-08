@@ -475,7 +475,8 @@ type GenerateEphemeralCertRequest struct {
 	// Optional. Optional snapshot read timestamp to trade freshness for
 	// performance.
 	ReadTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=read_time,json=readTime,proto3" json:"read_time,omitempty"`
-	// Optional. If set, it will contain the cert valid duration.
+	// Optional. The valid duration of the certificate. The maximum duration is 25
+	// hours.
 	ValidDuration *durationpb.Duration `protobuf:"bytes,12,opt,name=valid_duration,json=validDuration,proto3" json:"valid_duration,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -275,8 +275,11 @@ type AccountManagerDetails struct {
 	// Output only. The ID of the default token manager for accounts created by
 	// this account manager.
 	TokenManagerId string `protobuf:"bytes,3,opt,name=token_manager_id,json=tokenManagerId,proto3" json:"token_manager_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Output only. The ID of the active currency operator for this account
+	// manager's currency.
+	CurrencyOperatorId string `protobuf:"bytes,4,opt,name=currency_operator_id,json=currencyOperatorId,proto3" json:"currency_operator_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AccountManagerDetails) Reset() {
@@ -323,6 +326,13 @@ func (x *AccountManagerDetails) GetTokenManagerId() string {
 	return ""
 }
 
+func (x *AccountManagerDetails) GetCurrencyOperatorId() string {
+	if x != nil {
+		return x.CurrencyOperatorId
+	}
+	return ""
+}
+
 // Details specific to a Token Manager.
 type TokenManagerDetails struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -330,9 +340,14 @@ type TokenManagerDetails struct {
 	IssuanceLimit *CurrencyValue `protobuf:"bytes,1,opt,name=issuance_limit,json=issuanceLimit,proto3" json:"issuance_limit,omitempty"`
 	// Output only. The amount of tokens minted by this token manager.
 	// This number will increase when minting and decrease when burning.
-	IssuedTokens  *CurrencyValue `protobuf:"bytes,2,opt,name=issued_tokens,json=issuedTokens,proto3" json:"issued_tokens,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	IssuedTokens *CurrencyValue `protobuf:"bytes,2,opt,name=issued_tokens,json=issuedTokens,proto3" json:"issued_tokens,omitempty"`
+	// Output only. The ID of the active currency operator for this token
+	// manager's currency.
+	CurrencyOperatorId string `protobuf:"bytes,3,opt,name=currency_operator_id,json=currencyOperatorId,proto3" json:"currency_operator_id,omitempty"`
+	// Output only. The ID of the clearinghouse for this token manager's currency.
+	ClearinghouseId string `protobuf:"bytes,4,opt,name=clearinghouse_id,json=clearinghouseId,proto3" json:"clearinghouse_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *TokenManagerDetails) Reset() {
@@ -377,6 +392,20 @@ func (x *TokenManagerDetails) GetIssuedTokens() *CurrencyValue {
 		return x.IssuedTokens
 	}
 	return nil
+}
+
+func (x *TokenManagerDetails) GetCurrencyOperatorId() string {
+	if x != nil {
+		return x.CurrencyOperatorId
+	}
+	return ""
+}
+
+func (x *TokenManagerDetails) GetClearinghouseId() string {
+	if x != nil {
+		return x.ClearinghouseId
+	}
+	return ""
 }
 
 // Details specific to a Contract Token Manager.
@@ -719,8 +748,11 @@ type ClearingHouseDetails struct {
 	Balances []*BalanceToSettle `protobuf:"bytes,2,rep,name=balances,proto3" json:"balances,omitempty"`
 	// Output only. The settlement mode of this clearinghouse.
 	SettlementMode SettlementMode `protobuf:"varint,3,opt,name=settlement_mode,json=settlementMode,proto3,enum=google.cloud.universalledger.v1.SettlementMode" json:"settlement_mode,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Output only. The ID of the active currency operator for this
+	// clearinghouse's currency.
+	CurrencyOperatorId string `protobuf:"bytes,4,opt,name=currency_operator_id,json=currencyOperatorId,proto3" json:"currency_operator_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ClearingHouseDetails) Reset() {
@@ -772,6 +804,13 @@ func (x *ClearingHouseDetails) GetSettlementMode() SettlementMode {
 		return x.SettlementMode
 	}
 	return SettlementMode_SETTLEMENT_MODE_UNSPECIFIED
+}
+
+func (x *ClearingHouseDetails) GetCurrencyOperatorId() string {
+	if x != nil {
+		return x.CurrencyOperatorId
+	}
+	return ""
 }
 
 // Details specific to a Smart Contract.
@@ -1044,13 +1083,16 @@ const file_google_cloud_universalledger_v1_query_proto_rawDesc = "" +
 	"public_key\x18\x02 \x01(\fB\x04\xe2A\x01\x03R\tpublicKey\x12\x1f\n" +
 	"\bround_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x03R\aroundId\x12\x1e\n" +
 	"\acomment\x18\t \x01(\tB\x04\xe2A\x01\x03R\acommentB\x11\n" +
-	"\x0faccount_details\"p\n" +
+	"\x0faccount_details\"\xa8\x01\n" +
 	"\x15AccountManagerDetails\x12'\n" +
 	"\fnum_accounts\x18\x02 \x01(\x05B\x04\xe2A\x01\x03R\vnumAccounts\x12.\n" +
-	"\x10token_manager_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x0etokenManagerId\"\xcd\x01\n" +
+	"\x10token_manager_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x0etokenManagerId\x126\n" +
+	"\x14currency_operator_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x12currencyOperatorId\"\xb6\x02\n" +
 	"\x13TokenManagerDetails\x12[\n" +
 	"\x0eissuance_limit\x18\x01 \x01(\v2..google.cloud.universalledger.v1.CurrencyValueB\x04\xe2A\x01\x03R\rissuanceLimit\x12Y\n" +
-	"\rissued_tokens\x18\x02 \x01(\v2..google.cloud.universalledger.v1.CurrencyValueB\x04\xe2A\x01\x03R\fissuedTokens\"\x84\x03\n" +
+	"\rissued_tokens\x18\x02 \x01(\v2..google.cloud.universalledger.v1.CurrencyValueB\x04\xe2A\x01\x03R\fissuedTokens\x126\n" +
+	"\x14currency_operator_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x12currencyOperatorId\x12/\n" +
+	"\x10clearinghouse_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x0fclearinghouseId\"\x84\x03\n" +
 	"\x1bContractTokenManagerDetails\x12[\n" +
 	"\x0eissuance_limit\x18\x01 \x01(\v2..google.cloud.universalledger.v1.CurrencyValueB\x04\xe2A\x01\x03R\rissuanceLimit\x12Y\n" +
 	"\rissued_tokens\x18\x02 \x01(\v2..google.cloud.universalledger.v1.CurrencyValueB\x04\xe2A\x01\x03R\fissuedTokens\x12P\n" +
@@ -1076,11 +1118,12 @@ const file_google_cloud_universalledger_v1_query_proto_rawDesc = "" +
 	"\x10clearinghouse_id\x18\f \x01(\tB\x04\xe2A\x01\x03R\x0fclearinghouseId\"\xbf\x01\n" +
 	"\x17PlatformOperatorDetails\x12[\n" +
 	"\x0eaccount_status\x18\x01 \x01(\x0e2..google.cloud.universalledger.v1.AccountStatusB\x04\xe2A\x01\x03R\raccountStatus\x12G\n" +
-	"\x1dprevious_platform_operator_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x1apreviousPlatformOperatorId\"\xa7\x02\n" +
+	"\x1dprevious_platform_operator_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x1apreviousPlatformOperatorId\"\xdf\x02\n" +
 	"\x14ClearingHouseDetails\x12[\n" +
 	"\x0eaccount_status\x18\x01 \x01(\x0e2..google.cloud.universalledger.v1.AccountStatusB\x04\xe2A\x01\x03R\raccountStatus\x12R\n" +
 	"\bbalances\x18\x02 \x03(\v20.google.cloud.universalledger.v1.BalanceToSettleB\x04\xe2A\x01\x03R\bbalances\x12^\n" +
-	"\x0fsettlement_mode\x18\x03 \x01(\x0e2/.google.cloud.universalledger.v1.SettlementModeB\x04\xe2A\x01\x03R\x0esettlementMode\"\x94\x03\n" +
+	"\x0fsettlement_mode\x18\x03 \x01(\x0e2/.google.cloud.universalledger.v1.SettlementModeB\x04\xe2A\x01\x03R\x0esettlementMode\x126\n" +
+	"\x14currency_operator_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x12currencyOperatorId\"\x94\x03\n" +
 	"\x0fContractDetails\x12\x1f\n" +
 	"\bowner_id\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\aownerId\x12\x18\n" +
 	"\x04code\x18\x02 \x01(\fB\x04\xe2A\x01\x03R\x04code\x12V\n" +

@@ -769,6 +769,31 @@ func ExampleClient_FetchApplicationAssessmentReport() {
 	_ = resp
 }
 
+func ExampleClient_FetchCatalogTemplateRevisionAssessmentReport() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := designcenter.NewClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &designcenterpb.FetchCatalogTemplateRevisionAssessmentReportRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/designcenter/apiv1/designcenterpb#FetchCatalogTemplateRevisionAssessmentReportRequest.
+	}
+	resp, err := c.FetchCatalogTemplateRevisionAssessmentReport(ctx, req)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	// TODO: Use resp.
+	_ = resp
+}
+
 func ExampleClient_FetchFrameworks() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -804,6 +829,31 @@ func ExampleClient_FetchFrameworks() {
 		// first call to Next(). Not safe for concurrent access.
 		_ = it.Response.(*designcenterpb.FetchFrameworksResponse)
 	}
+}
+
+func ExampleClient_FetchSharedTemplateRevisionAssessmentReport() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := designcenter.NewClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &designcenterpb.FetchSharedTemplateRevisionAssessmentReportRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/designcenter/apiv1/designcenterpb#FetchSharedTemplateRevisionAssessmentReportRequest.
+	}
+	resp, err := c.FetchSharedTemplateRevisionAssessmentReport(ctx, req)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	// TODO: Use resp.
+	_ = resp
 }
 
 func ExampleClient_GenerateApplicationAssessmentReport() {
