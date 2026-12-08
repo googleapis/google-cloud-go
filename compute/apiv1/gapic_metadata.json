@@ -765,6 +765,176 @@
       },
       "apiVersion": "2026-10-01-preview"
     },
+    "FolderGlobalVmExtensionPolicies": {
+      "clients": {
+        "rest": {
+          "libraryClient": "FolderGlobalVmExtensionPoliciesClient",
+          "rpcs": {
+            "AggregatedList": {
+              "methods": [
+                "AggregatedList"
+              ]
+            },
+            "Delete": {
+              "methods": [
+                "Delete"
+              ]
+            },
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "GetVmExtension": {
+              "methods": [
+                "GetVmExtension"
+              ]
+            },
+            "Insert": {
+              "methods": [
+                "Insert"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            },
+            "ListVmExtensions": {
+              "methods": [
+                "ListVmExtensions"
+              ]
+            },
+            "Update": {
+              "methods": [
+                "Update"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
+    "FolderRolloutPlans": {
+      "clients": {
+        "rest": {
+          "libraryClient": "FolderRolloutPlansClient",
+          "rpcs": {
+            "Delete": {
+              "methods": [
+                "Delete"
+              ]
+            },
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "Insert": {
+              "methods": [
+                "Insert"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
+    "FolderRollouts": {
+      "clients": {
+        "rest": {
+          "libraryClient": "FolderRolloutsClient",
+          "rpcs": {
+            "Advance": {
+              "methods": [
+                "Advance"
+              ]
+            },
+            "Cancel": {
+              "methods": [
+                "Cancel"
+              ]
+            },
+            "Delete": {
+              "methods": [
+                "Delete"
+              ]
+            },
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            },
+            "Pause": {
+              "methods": [
+                "Pause"
+              ]
+            },
+            "Resume": {
+              "methods": [
+                "Resume"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
+    "FolderZoneVmExtensionPolicies": {
+      "clients": {
+        "rest": {
+          "libraryClient": "FolderZoneVmExtensionPoliciesClient",
+          "rpcs": {
+            "Delete": {
+              "methods": [
+                "Delete"
+              ]
+            },
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "GetVmExtension": {
+              "methods": [
+                "GetVmExtension"
+              ]
+            },
+            "Insert": {
+              "methods": [
+                "Insert"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            },
+            "ListVmExtensions": {
+              "methods": [
+                "ListVmExtensions"
+              ]
+            },
+            "Update": {
+              "methods": [
+                "Update"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
     "ForwardingRules": {
       "clients": {
         "rest": {
@@ -898,6 +1068,26 @@
             "TestIamPermissions": {
               "methods": [
                 "TestIamPermissions"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
+    "GlobalFolderOperations": {
+      "clients": {
+        "rest": {
+          "libraryClient": "GlobalFolderOperationsClient",
+          "rpcs": {
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
               ]
             }
           }
@@ -1130,6 +1320,11 @@
                 "Get"
               ]
             },
+            "GetVmExtension": {
+              "methods": [
+                "GetVmExtension"
+              ]
+            },
             "Insert": {
               "methods": [
                 "Insert"
@@ -1138,6 +1333,11 @@
             "List": {
               "methods": [
                 "List"
+              ]
+            },
+            "ListVmExtensions": {
+              "methods": [
+                "ListVmExtensions"
               ]
             },
             "Update": {
@@ -2720,6 +2920,26 @@
       },
       "apiVersion": "2026-10-01-preview"
     },
+    "NetworkLocationBindings": {
+      "clients": {
+        "rest": {
+          "libraryClient": "NetworkLocationBindingsClient",
+          "rpcs": {
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
     "NetworkProfiles": {
       "clients": {
         "rest": {
@@ -2803,6 +3023,11 @@
             "SwitchToCustomMode": {
               "methods": [
                 "SwitchToCustomMode"
+              ]
+            },
+            "UpdateNetworkProfile": {
+              "methods": [
+                "UpdateNetworkProfile"
               ]
             },
             "UpdatePeering": {
@@ -2975,6 +3200,56 @@
       },
       "apiVersion": "2026-10-01-preview"
     },
+    "OrganizationGlobalVmExtensionPolicies": {
+      "clients": {
+        "rest": {
+          "libraryClient": "OrganizationGlobalVmExtensionPoliciesClient",
+          "rpcs": {
+            "AggregatedList": {
+              "methods": [
+                "AggregatedList"
+              ]
+            },
+            "Delete": {
+              "methods": [
+                "Delete"
+              ]
+            },
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "GetVmExtension": {
+              "methods": [
+                "GetVmExtension"
+              ]
+            },
+            "Insert": {
+              "methods": [
+                "Insert"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            },
+            "ListVmExtensions": {
+              "methods": [
+                "ListVmExtensions"
+              ]
+            },
+            "Update": {
+              "methods": [
+                "Update"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
     "OrganizationSecurityPolicies": {
       "clients": {
         "rest": {
@@ -3058,6 +3333,51 @@
             "RemoveRule": {
               "methods": [
                 "RemoveRule"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
+    "OrganizationZoneVmExtensionPolicies": {
+      "clients": {
+        "rest": {
+          "libraryClient": "OrganizationZoneVmExtensionPoliciesClient",
+          "rpcs": {
+            "Delete": {
+              "methods": [
+                "Delete"
+              ]
+            },
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "GetVmExtension": {
+              "methods": [
+                "GetVmExtension"
+              ]
+            },
+            "Insert": {
+              "methods": [
+                "Insert"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            },
+            "ListVmExtensions": {
+              "methods": [
+                "ListVmExtensions"
+              ]
+            },
+            "Update": {
+              "methods": [
+                "Update"
               ]
             }
           }
@@ -4580,6 +4900,11 @@
                 "Delete"
               ]
             },
+            "FetchEncryptionKey": {
+              "methods": [
+                "FetchEncryptionKey"
+              ]
+            },
             "Get": {
               "methods": [
                 "Get"
@@ -5540,6 +5865,11 @@
                 "Delete"
               ]
             },
+            "FetchEncryptionKey": {
+              "methods": [
+                "FetchEncryptionKey"
+              ]
+            },
             "Get": {
               "methods": [
                 "Get"
@@ -6360,6 +6690,26 @@
       },
       "apiVersion": "2026-10-01-preview"
     },
+    "ZoneFolderOperations": {
+      "clients": {
+        "rest": {
+          "libraryClient": "ZoneFolderOperationsClient",
+          "rpcs": {
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
     "ZoneOperations": {
       "clients": {
         "rest": {
@@ -6390,6 +6740,26 @@
       },
       "apiVersion": "2026-10-01-preview"
     },
+    "ZoneOrganizationOperations": {
+      "clients": {
+        "rest": {
+          "libraryClient": "ZoneOrganizationOperationsClient",
+          "rpcs": {
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
     "ZoneVmExtensionPolicies": {
       "clients": {
         "rest": {
@@ -6405,6 +6775,11 @@
                 "Get"
               ]
             },
+            "GetVmExtension": {
+              "methods": [
+                "GetVmExtension"
+              ]
+            },
             "Insert": {
               "methods": [
                 "Insert"
@@ -6413,6 +6788,11 @@
             "List": {
               "methods": [
                 "List"
+              ]
+            },
+            "ListVmExtensions": {
+              "methods": [
+                "ListVmExtensions"
               ]
             },
             "Update": {
