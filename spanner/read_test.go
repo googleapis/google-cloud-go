@@ -18,9 +18,12 @@ package spanner
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
@@ -44,6 +47,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	proto3 "google.golang.org/protobuf/types/known/structpb"
@@ -199,16 +203,34 @@ func genProtoListValue(v ...string) *proto3.Value_ListValue {
 
 // Test Row generation logics of partialResultSetDecoder.
 type partialResultSetDecoderTest struct {
-	input    []*sppb.PartialResultSet
-	wantF    []*Row
-	wantTxID transactionID
-	wantTs   time.Time
-	wantD    bool
+	input     []*sppb.PartialResultSet
+	wantF     []*Row
+	wantTxID  transactionID
+	wantTs    time.Time
+	wantD     bool
+	checkRows func(*testing.T, []*Row)
 }
 
 // partialResultSetDecoderTests returns test cases that assemble
 // PartialResultSets into rows.
 func partialResultSetDecoderTests() []partialResultSetDecoderTest {
+	chunkedBoundaryMeta := &sppb.ResultSetMetadata{
+		RowType: &sppb.StructType{
+			Fields: []*sppb.StructType_Field{
+				mkField("Key", listType(stringType())),
+				mkField("Items", listType(structType(mkField("f1", stringType())))),
+				mkField("Nested", listType(structType(
+					mkField("f1", listType(stringType())),
+					mkField("f2", stringType()),
+					mkField("f3", stringType()),
+				))),
+			},
+		},
+		Transaction: &sppb.Transaction{
+			Id:            transactionID{5, 6, 7, 8, 9},
+			ReadTimestamp: timestampProto(trxTs),
+		},
+	}
 	return []partialResultSetDecoderTest{
 		{
 			// Empty input.
@@ -587,6 +609,86 @@ func partialResultSetDecoderTests() []partialResultSetDecoderTest {
 			wantTxID: transactionID{1, 2, 3, 4, 5},
 			wantD:    true,
 		},
+		{
+			// Chunked ListValue where the boundary crosses non-mergeable kinds
+			// (StringValue followed by NullValue, and struct/array ListValue
+			// followed by NullValue) must concatenate elements rather than
+			// failing merge.
+			input: []*sppb.PartialResultSet{
+				{
+					Metadata: chunkedBoundaryMeta,
+					Values: []*proto3.Value{
+						listProto(stringProto("first")),
+					},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{
+						listProto(nullProto(), stringProto("third")),
+						listProto(listProto(stringProto("nested"))),
+					},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{
+						listProto(nullProto(), listProto(stringProto("tail"))),
+						listProto(listProto(listProto(stringProto("nested")))),
+					},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{
+						listProto(listProto(nullProto(), stringProto("tail"))),
+					},
+				},
+			},
+			wantF: []*Row{
+				{
+					fields: chunkedBoundaryMeta.RowType.Fields,
+					vals: []*proto3.Value{
+						listProto(stringProto("first"), nullProto(), stringProto("third")),
+						listProto(listProto(stringProto("nested")), nullProto(), listProto(stringProto("tail"))),
+						listProto(listProto(listProto(stringProto("nested")), nullProto(), stringProto("tail"))),
+					},
+				},
+			},
+			wantTxID: transactionID{5, 6, 7, 8, 9},
+			wantTs:   trxTs,
+			wantD:    true,
+			checkRows: func(t *testing.T, rows []*Row) {
+				if len(rows) != 1 {
+					t.Errorf("got %d rows, want 1", len(rows))
+					return
+				}
+				type itemStruct struct {
+					F1 string `spanner:"f1"`
+				}
+				type nestedStruct struct {
+					F1 []string   `spanner:"f1"`
+					F2 NullString `spanner:"f2"`
+					F3 string     `spanner:"f3"`
+				}
+				var gotKey []NullString
+				var gotItems []*itemStruct
+				var gotNested []*nestedStruct
+				if err := rows[0].Columns(&gotKey, &gotItems, &gotNested); err != nil {
+					t.Errorf("row.Columns() unexpected error: %v", err)
+					return
+				}
+				wantKey := []NullString{{StringVal: "first", Valid: true}, {}, {StringVal: "third", Valid: true}}
+				wantItems := []*itemStruct{{F1: "nested"}, nil, {F1: "tail"}}
+				wantNested := []*nestedStruct{{F1: []string{"nested"}, F2: NullString{}, F3: "tail"}}
+				if diff := cmp.Diff(wantKey, gotKey); diff != "" {
+					t.Errorf("Key mismatch (-want +got):\n%s", diff)
+				}
+				if diff := cmp.Diff(wantItems, gotItems); diff != "" {
+					t.Errorf("Items mismatch (-want +got):\n%s", diff)
+				}
+				if diff := cmp.Diff(wantNested, gotNested); diff != "" {
+					t.Errorf("Nested mismatch (-want +got):\n%s", diff)
+				}
+			},
+		},
 	}
 }
 
@@ -611,6 +713,9 @@ nextTest:
 		if !testEqual(rows, test.wantF) {
 			t.Errorf("test %d: rows=\n%v\n; want\n%v\n; p.row:\n%v\n", i, describeRows(rows), describeRows(test.wantF), p.row)
 		}
+		if test.checkRows != nil {
+			test.checkRows(t, rows)
+		}
 		if got := p.done(); got != test.wantD {
 			t.Errorf("test %d: partialResultSetDecoder.done() = %v", i, got)
 		}
@@ -632,6 +737,374 @@ func (r *testSliceReceiver) Recv() (*sppb.PartialResultSet, error) {
 
 func (r *testSliceReceiver) Context() context.Context {
 	return context.Background()
+}
+
+func newSliceRowIterator(prs []*sppb.PartialResultSet) *RowIterator {
+	recv := &testSliceReceiver{prs: prs}
+	return stream(
+		context.Background(),
+		nil,
+		&builtinMetricsTracerFactory{},
+		func(context.Context, []byte, ...gax.CallOption) (streamingReceiver, error) {
+			return recv, nil
+		},
+		func(time.Time) {},
+		func(error) {},
+		&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
+	)
+}
+
+func TestStreamingReadChunkedPartialResultSets(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("testdata", "streaming_read_acceptance_test.json"))
+	if err != nil {
+		t.Fatalf("failed to read test data: %v", err)
+	}
+	var suite struct {
+		Tests []struct {
+			Name   string   `json:"name"`
+			Chunks []string `json:"chunks"`
+			Result struct {
+				Value [][]any `json:"value"`
+			} `json:"result"`
+		} `json:"tests"`
+	}
+	if err := json.Unmarshal(data, &suite); err != nil {
+		t.Fatalf("failed to unmarshal test data: %v", err)
+	}
+	if len(suite.Tests) == 0 {
+		t.Fatal("no test cases found in testdata/streaming_read_acceptance_test.json")
+	}
+
+	for _, tc := range suite.Tests {
+		t.Run(tc.Name, func(t *testing.T) {
+			chunks := make([]*sppb.PartialResultSet, len(tc.Chunks))
+			for i, raw := range tc.Chunks {
+				var prs sppb.PartialResultSet
+				if err := protojson.Unmarshal([]byte(raw), &prs); err != nil {
+					t.Fatalf("chunk %d: protojson.Unmarshal failed: %v", i, err)
+				}
+				chunks[i] = &prs
+			}
+
+			var got [][]any
+			if err := newSliceRowIterator(chunks).Do(func(row *Row) error {
+				got = append(got, (&proto3.ListValue{Values: row.vals}).AsSlice())
+				return nil
+			}); err != nil {
+				t.Fatalf("iter.Do() unexpected error: %v", err)
+			}
+			if diff := cmp.Diff(tc.Result.Value, got); diff != "" {
+				t.Errorf("decoded rows mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestStreamingReadChunkedArrayAndStructDecoding(t *testing.T) {
+	t.Run("distinct mergeable kinds across struct boundary", func(t *testing.T) {
+		meta := &sppb.ResultSetMetadata{
+			RowType: &sppb.StructType{
+				Fields: []*sppb.StructType_Field{
+					mkField("Mixed", listType(structType(
+						mkField("f1", stringType()),
+						mkField("f2", listType(stringType())),
+						mkField("f3", stringType()),
+					))),
+				},
+			},
+		}
+		iter := newSliceRowIterator([]*sppb.PartialResultSet{
+			{
+				Metadata:     meta,
+				Values:       []*proto3.Value{listProto(listProto(stringProto("a")))},
+				ChunkedValue: true,
+			},
+			{
+				Values:       []*proto3.Value{listProto(listProto(listProto(stringProto("b"))))},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{listProto(listProto(stringProto("c")))},
+			},
+		})
+		defer iter.Stop()
+
+		row, err := iter.Next()
+		if err != nil {
+			t.Fatalf("iter.Next() unexpected error: %v", err)
+		}
+		type mixedStruct struct {
+			F1 string   `spanner:"f1"`
+			F2 []string `spanner:"f2"`
+			F3 string   `spanner:"f3"`
+		}
+		var got []*mixedStruct
+		if err := row.Column(0, &got); err != nil {
+			t.Fatalf("row.Column() unexpected error: %v", err)
+		}
+		want := []*mixedStruct{{F1: "a", F2: []string{"b"}, F3: "c"}}
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("Mixed mismatch (-want +got):\n%s", diff)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("expected iterator.Done, got %v", err)
+		}
+	})
+
+	t.Run("empty list chunk boundaries", func(t *testing.T) {
+		meta := &sppb.ResultSetMetadata{
+			RowType: &sppb.StructType{
+				Fields: []*sppb.StructType_Field{
+					mkField("LeftEmpty", listType(stringType())),
+					mkField("RightEmpty", listType(stringType())),
+				},
+			},
+		}
+		iter := newSliceRowIterator([]*sppb.PartialResultSet{
+			{
+				Metadata:     meta,
+				Values:       []*proto3.Value{listProto()},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(stringProto("x")),
+					listProto(stringProto("y")),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{listProto()},
+			},
+		})
+		defer iter.Stop()
+
+		row, err := iter.Next()
+		if err != nil {
+			t.Fatalf("iter.Next() unexpected error: %v", err)
+		}
+		var gotLeft, gotRight []string
+		if err := row.Columns(&gotLeft, &gotRight); err != nil {
+			t.Fatalf("row.Columns() unexpected error: %v", err)
+		}
+		if diff := cmp.Diff([]string{"x"}, gotLeft); diff != "" {
+			t.Errorf("LeftEmpty mismatch (-want +got):\n%s", diff)
+		}
+		if diff := cmp.Diff([]string{"y"}, gotRight); diff != "" {
+			t.Errorf("RightEmpty mismatch (-want +got):\n%s", diff)
+		}
+		if _, err := iter.Next(); err != iterator.Done {
+			t.Fatalf("expected iterator.Done, got %v", err)
+		}
+	})
+
+	t.Run("multi-response chunked INT64 array with nulls", func(t *testing.T) {
+		meta := &sppb.ResultSetMetadata{
+			RowType: &sppb.StructType{
+				Fields: []*sppb.StructType_Field{
+					mkField("col", listType(intType())),
+				},
+			},
+		}
+		var got [][]NullInt64
+		if err := newSliceRowIterator([]*sppb.PartialResultSet{
+			{
+				Metadata: meta,
+				Values: []*proto3.Value{
+					listProto(intProto(10)),
+					listProto(intProto(1), intProto(2), nullProto()),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(nullProto(), intProto(5)),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(nullProto(), intProto(7), intProto(8)),
+					listProto(intProto(20)),
+				},
+			},
+		}).Do(func(row *Row) error {
+			var vals []NullInt64
+			if err := row.Column(0, &vals); err != nil {
+				return err
+			}
+			got = append(got, vals)
+			return nil
+		}); err != nil {
+			t.Fatalf("iter.Do() unexpected error: %v", err)
+		}
+		want := [][]NullInt64{
+			{{Int64: 10, Valid: true}},
+			{
+				{Int64: 1, Valid: true},
+				{Int64: 2, Valid: true},
+				{},
+				{},
+				{Int64: 5, Valid: true},
+				{},
+				{Int64: 7, Valid: true},
+				{Int64: 8, Valid: true},
+			},
+			{{Int64: 20, Valid: true}},
+		}
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("INT64 rows mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("multi-response chunked STRUCT array with nulls", func(t *testing.T) {
+		meta := &sppb.ResultSetMetadata{
+			RowType: &sppb.StructType{
+				Fields: []*sppb.StructType_Field{
+					mkField("col", listType(structType(
+						mkField("a", stringType()),
+						mkField("b", intType()),
+					))),
+				},
+			},
+		}
+		type structElem struct {
+			A NullString `spanner:"a"`
+			B int64      `spanner:"b"`
+		}
+		var got [][]*structElem
+		if err := newSliceRowIterator([]*sppb.PartialResultSet{
+			{
+				Metadata: meta,
+				Values: []*proto3.Value{
+					listProto(listProto(stringProto("before"), intProto(10))),
+					listProto(
+						listProto(stringProto("a"), intProto(1)),
+						listProto(stringProto("b"), intProto(2)),
+						listProto(stringProto("c"), intProto(3)),
+					),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(
+						nullProto(),
+						listProto(nullProto(), intProto(5)),
+					),
+				},
+				ChunkedValue: true,
+			},
+			{
+				Values: []*proto3.Value{
+					listProto(
+						nullProto(),
+						listProto(stringProto("g"), intProto(7)),
+						listProto(stringProto("h"), intProto(8)),
+					),
+					listProto(listProto(stringProto("after"), intProto(20))),
+				},
+			},
+		}).Do(func(row *Row) error {
+			var vals []*structElem
+			if err := row.Column(0, &vals); err != nil {
+				return err
+			}
+			got = append(got, vals)
+			return nil
+		}); err != nil {
+			t.Fatalf("iter.Do() unexpected error: %v", err)
+		}
+		want := [][]*structElem{
+			{{A: NullString{StringVal: "before", Valid: true}, B: 10}},
+			{
+				{A: NullString{StringVal: "a", Valid: true}, B: 1},
+				{A: NullString{StringVal: "b", Valid: true}, B: 2},
+				{A: NullString{StringVal: "c", Valid: true}, B: 3},
+				nil,
+				{A: NullString{}, B: 5},
+				nil,
+				{A: NullString{StringVal: "g", Valid: true}, B: 7},
+				{A: NullString{StringVal: "h", Valid: true}, B: 8},
+			},
+			{{A: NullString{StringVal: "after", Valid: true}, B: 20}},
+		}
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("STRUCT rows mismatch (-want +got):\n%s", diff)
+		}
+	})
+}
+
+func TestStreamingReadChunkedMergeErrors(t *testing.T) {
+	tests := []struct {
+		name    string
+		chunks  []*sppb.PartialResultSet
+		wantErr string
+	}{
+		{
+			name: "top-level string followed by null",
+			chunks: []*sppb.PartialResultSet{
+				{
+					Metadata: &sppb.ResultSetMetadata{
+						RowType: &sppb.StructType{Fields: []*sppb.StructType_Field{mkField("f1", stringType())}},
+					},
+					Values:       []*proto3.Value{stringProto("a")},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{nullProto()},
+				},
+			},
+			wantErr: "incompatible type in chunked PartialResultSet. expected (*structpb.Value_StringValue), got (*structpb.Value_NullValue)",
+		},
+		{
+			name: "top-level list followed by string",
+			chunks: []*sppb.PartialResultSet{
+				{
+					Metadata: &sppb.ResultSetMetadata{
+						RowType: &sppb.StructType{Fields: []*sppb.StructType_Field{mkField("f1", listType(stringType()))}},
+					},
+					Values:       []*proto3.Value{listProto(stringProto("a"))},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{stringProto("b")},
+				},
+			},
+			wantErr: "incompatible type in chunked PartialResultSet. expected (*structpb.Value_ListValue), got (*structpb.Value_StringValue)",
+		},
+		{
+			name: "unsupported scalar merge",
+			chunks: []*sppb.PartialResultSet{
+				{
+					Metadata: &sppb.ResultSetMetadata{
+						RowType: &sppb.StructType{Fields: []*sppb.StructType_Field{mkField("f1", floatType())}},
+					},
+					Values:       []*proto3.Value{floatProto(1)},
+					ChunkedValue: true,
+				},
+				{
+					Values: []*proto3.Value{floatProto(2)},
+				},
+			},
+			wantErr: "unsupported type merge (*structpb.Value_NumberValue)",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			iter := newSliceRowIterator(tc.chunks)
+			defer iter.Stop()
+
+			_, err := iter.Next()
+			if g, w := ErrCode(err), codes.FailedPrecondition; g != w {
+				t.Fatalf("iter.Next() error code = %v (%v), want %v", g, err, w)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("iter.Next() error = %q, want substring %q", err.Error(), tc.wantErr)
+			}
+		})
+	}
 }
 
 func TestPartialResultSetDecoder_MissingRowType(t *testing.T) {
