@@ -363,8 +363,9 @@ func TestTracer_AttrCacheRespectsCapAndIsConcurrencySafe(t *testing.T) {
 		t.Errorf("attrCache.len() = %d, want %d (capped)", got, testCap)
 	}
 
-	// Even when full, uncached entries still resolve accurately and record
-	// without dropping metrics.
+	// Even when full, uncached entries still resolve accurately without taking
+	// an exclusive write lock (so concurrent readers under RLock are never
+	// blocked) and record without dropping metrics.
 	mt := tf.CreateTracer(context.Background(), "overflow-table", false)
 	mt.SetMethod("MutateRow")
 	mt.SetCurrOpStatus(codes.OK)
@@ -372,9 +373,25 @@ func TestTracer_AttrCacheRespectsCapAndIsConcurrencySafe(t *testing.T) {
 	if err != nil {
 		t.Fatalf("toOtelMetricAttrs: %v", err)
 	}
-	got, err := mt.otelMetricAttrOpt(MetricNameOperationLatencies)
-	if err != nil {
-		t.Fatalf("otelMetricAttrOpt(overflow): %v", err)
+	tf.attrCache.mu.RLock()
+	var (
+		got    *cachedMetricAttrOpt
+		gotErr error
+	)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		got, gotErr = mt.otelMetricAttrOpt(MetricNameOperationLatencies)
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		tf.attrCache.mu.RUnlock()
+		t.Fatal("overflow miss blocked waiting for exclusive write lock while reader held RLock")
+	}
+	tf.attrCache.mu.RUnlock()
+	if gotErr != nil {
+		t.Fatalf("otelMetricAttrOpt(overflow): %v", gotErr)
 	}
 	if !got.attrSet.Equals(&want) {
 		t.Errorf("overflow attrSet mismatch: got %v, want %v", got.attrSet.ToSlice(), want.ToSlice())

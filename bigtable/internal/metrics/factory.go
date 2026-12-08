@@ -59,6 +59,8 @@ var fineGrainLatencyBounds = []float64{
 	100000.0, 200000.0, 500000.0, 1000000.0, 2000000.0, 5000000.0,
 }
 
+const metricsShutdownTimeout = 5 * time.Second
+
 var (
 	// DefaultSamplePeriod is the interval between two metric exports.
 	// Effectively constant, but exposed as a var so tests can shorten it.
@@ -211,6 +213,10 @@ func NewFactory(ctx context.Context, project, instance, appProfile, clientNameOv
 
 	exporterOpts := CreateExporterOptions(opts...)
 
+	// TODO: Refactor metrics wiring so collection and export are decoupled
+	// (independent lifecycle/exporters rather than sharing a single
+	// monitoring.MetricClient wired directly in Factory).
+	//
 	// Share one Cloud Monitoring MetricClient across both exporters (built-in
 	// bigtable_client_raw and OTel bigtable_client) so each Factory opens a
 	// single Monitoring gRPC connection instead of two. Both exporters are
@@ -245,10 +251,17 @@ func NewFactory(ctx context.Context, project, instance, appProfile, clientNameOv
 	var shutdownOnce sync.Once
 	tracerFactory.Shutdown = func() {
 		shutdownOnce.Do(func() {
+			// Use a fresh bounded context rather than the caller's init ctx,
+			// which may have a short timeout and already be canceled by the
+			// time Shutdown runs — otherwise MeterProvider.Shutdown would
+			// abort immediately and monitoringClient.Close could tear down
+			// the shared connection under an in-flight export.
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), metricsShutdownTimeout)
+			defer cancel()
 			if otelContext != nil {
-				otelContext.close()
+				otelContext.OtelMeterProvider.Shutdown(shutdownCtx)
 			}
-			meterProvider.Shutdown(ctx)
+			meterProvider.Shutdown(shutdownCtx)
 			_ = monitoringClient.Close()
 		})
 	}

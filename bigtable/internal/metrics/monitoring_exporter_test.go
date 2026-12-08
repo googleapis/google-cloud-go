@@ -656,3 +656,49 @@ func TestMonitoringExporterWithClient_NonOwningLeavesClientOpen(t *testing.T) {
 	assertErrorIs(t, exp1.Shutdown(ctx), errShutdown)
 	requireNoError(t, client.Close())
 }
+
+func TestFactory_ShutdownFlushesAfterInitContextCanceled(t *testing.T) {
+	testServer, err := metricstest.NewServer()
+	requireNoError(t, err)
+	go testServer.Serve()
+	t.Cleanup(testServer.Shutdown)
+
+	origCreateExporterOptions := CreateExporterOptions
+	CreateExporterOptions = func(opts ...option.ClientOption) []option.ClientOption {
+		return []option.ClientOption{
+			option.WithEndpoint(testServer.Endpoint),
+			option.WithoutAuthentication(),
+			option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+		}
+	}
+	t.Cleanup(func() { CreateExporterOptions = origCreateExporterOptions })
+
+	// Set a long sample period so the only export happens during Factory.Shutdown.
+	origSamplePeriod := DefaultSamplePeriod
+	DefaultSamplePeriod = time.Hour
+	t.Cleanup(func() { DefaultSamplePeriod = origSamplePeriod })
+
+	initCtx, cancel := context.WithCancel(context.Background())
+	tf, err := NewFactory(initCtx, "test-project", "test-instance", "test-app-profile", "", nil)
+	requireNoError(t, err)
+	if !tf.Enabled {
+		t.Fatal("expected enabled Factory")
+	}
+
+	// Simulate a caller cancelling its short-lived initialization context right
+	// after client construction returns.
+	cancel()
+
+	mt := tf.CreateTracer(context.Background(), "tbl", false)
+	mt.SetMethod("ReadRow")
+	mt.RecordAttemptStart()
+	mt.RecordAttemptCompletion(nil)
+	mt.RecordOperationCompletion()
+
+	// Shutdown must still flush recorded metrics using a fresh bounded context
+	// before closing the shared monitoring.MetricClient.
+	tf.Shutdown()
+	if calls := testServer.CreateServiceTimeSeriesRequests(); len(calls) == 0 {
+		t.Error("expected Factory.Shutdown to flush metrics even after init ctx was canceled, got 0 CreateServiceTimeSeries requests")
+	}
+}

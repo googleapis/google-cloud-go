@@ -281,9 +281,10 @@ func newCachedMetricAttrOpt(attrSet attribute.Set) *cachedMetricAttrOpt {
 
 // metricAttrCache is a bounded cache mapping (attrShape, label values) tuples
 // to pre-wrapped OTel MeasurementOptions. Steady-state hits take only an RLock
-// and do zero heap allocations. Once maxEntries is reached, misses fall back
-// to building uncached options so metrics are never dropped and memory stays
-// bounded.
+// and do zero heap allocations. Once maxEntries is reached, misses skip put()
+// and fall back to building uncached options without taking an exclusive write
+// lock, so hot readers are never blocked, metrics are never dropped, and memory
+// stays bounded.
 type metricAttrCache struct {
 	mu         sync.RWMutex
 	entries    map[metricAttrCacheKey]*cachedMetricAttrOpt
@@ -297,11 +298,14 @@ func (c *metricAttrCache) capLimit() int {
 	return maxAttrSetCacheEntries
 }
 
-func (c *metricAttrCache) get(key metricAttrCacheKey) (*cachedMetricAttrOpt, bool) {
+func (c *metricAttrCache) get(key metricAttrCacheKey) (entry *cachedMetricAttrOpt, ok bool, full bool) {
 	c.mu.RLock()
-	entry, ok := c.entries[key]
+	entry, ok = c.entries[key]
+	if !ok {
+		full = len(c.entries) >= c.capLimit()
+	}
 	c.mu.RUnlock()
-	return entry, ok
+	return entry, ok, full
 }
 
 func (c *metricAttrCache) put(key metricAttrCacheKey, entry *cachedMetricAttrOpt) *cachedMetricAttrOpt {
@@ -667,14 +671,13 @@ func (mt *Tracer) toOtelMetricAttrs(metricName string) (attribute.Set, error) {
 	return mt.buildOtelMetricAttrs(key)
 }
 
-func (mt *Tracer) otelMetricAttrOpt(metricName string) (*cachedMetricAttrOpt, error) {
-	mDetails, found := MetricsDetails[metricName]
-	if !found {
-		return nil, fmt.Errorf("unable to create attributes list for unknown metric: %v", metricName)
-	}
-	key := mt.metricAttrKey(mDetails)
+func (mt *Tracer) otelMetricAttrOptFor(shape attrShape, recordedPerAttempt bool) (*cachedMetricAttrOpt, error) {
+	key := mt.metricAttrKey(metricInfo{shape: shape, recordedPerAttempt: recordedPerAttempt})
+	var full bool
 	if mt.attrCache != nil {
-		if entry, ok := mt.attrCache.get(key); ok {
+		var entry *cachedMetricAttrOpt
+		var ok bool
+		if entry, ok, full = mt.attrCache.get(key); ok {
 			return entry, nil
 		}
 	}
@@ -683,22 +686,35 @@ func (mt *Tracer) otelMetricAttrOpt(metricName string) (*cachedMetricAttrOpt, er
 		return nil, err
 	}
 	entry := newCachedMetricAttrOpt(attrSet)
-	if mt.attrCache != nil {
+	if mt.attrCache != nil && !full {
 		return mt.attrCache.put(key, entry), nil
 	}
 	return entry, nil
 }
 
-func (mt *Tracer) recordHistogram(inst metric.Float64Histogram, val float64, metricName string) {
-	if opt, err := mt.otelMetricAttrOpt(metricName); err == nil {
+func (mt *Tracer) otelMetricAttrOpt(metricName string) (*cachedMetricAttrOpt, error) {
+	mDetails, found := MetricsDetails[metricName]
+	if !found {
+		return nil, fmt.Errorf("unable to create attributes list for unknown metric: %v", metricName)
+	}
+	return mt.otelMetricAttrOptFor(mDetails.shape, mDetails.recordedPerAttempt)
+}
+
+func (mt *Tracer) recordHistogramWithOpt(inst metric.Float64Histogram, val float64, opt *cachedMetricAttrOpt, err error) {
+	if err == nil {
 		inst.Record(mt.ctx, val, opt.recordOpts...)
 		return
 	}
 	inst.Record(mt.ctx, val)
 }
 
-func (mt *Tracer) addCounter(inst metric.Int64Counter, val int64, metricName string) {
-	if opt, err := mt.otelMetricAttrOpt(metricName); err == nil {
+func (mt *Tracer) recordHistogram(inst metric.Float64Histogram, val float64, shape attrShape, recordedPerAttempt bool) {
+	opt, err := mt.otelMetricAttrOptFor(shape, recordedPerAttempt)
+	mt.recordHistogramWithOpt(inst, val, opt, err)
+}
+
+func (mt *Tracer) addCounter(inst metric.Int64Counter, val int64, shape attrShape, recordedPerAttempt bool) {
+	if opt, err := mt.otelMetricAttrOptFor(shape, recordedPerAttempt); err == nil {
 		inst.Add(mt.ctx, val, opt.addOpts...)
 		return
 	}
@@ -890,21 +906,23 @@ func (mt *Tracer) RecordAttemptCompletion(err error) {
 	// Calculate elapsed time
 	elapsedTime := ConvertToMs(time.Since(mt.currOp.currAttempt.startTime))
 
-	// Record attempt_latencies
-	mt.recordHistogram(mt.instrumentAttemptLatencies, elapsedTime, MetricNameAttemptLatencies)
+	// Record attempt_latencies (and reuse its resolved attrShapeStatusStreaming
+	// option for server_latencies below when present).
+	attemptStatusStreamingOpt, attemptStatusStreamingErr := mt.otelMetricAttrOptFor(attrShapeStatusStreaming, true)
+	mt.recordHistogramWithOpt(mt.instrumentAttemptLatencies, elapsedTime, attemptStatusStreamingOpt, attemptStatusStreamingErr)
 
 	// Record attempt_latencies2 — same value, but broken out by transport
 	// labels from the peer-info sideband metadata.
 	if mt.instrumentAttemptLatencies2 != nil {
-		mt.recordHistogram(mt.instrumentAttemptLatencies2, elapsedTime, MetricNameAttemptLatencies2)
+		mt.recordHistogram(mt.instrumentAttemptLatencies2, elapsedTime, attrShapeStatusStreamingTransport, true)
 	}
 
 	// Record client_blocking_latencies
-	mt.recordHistogram(mt.instrumentClientBlockingLatencies, mt.currOp.currAttempt.clientBlockingLatency, MetricNameClientBlockingLatencies)
+	mt.recordHistogram(mt.instrumentClientBlockingLatencies, mt.currOp.currAttempt.clientBlockingLatency, attrShapeBase, true)
 
 	// Record server_latencies
 	if mt.currOp.currAttempt.serverLatencyErr == nil {
-		mt.recordHistogram(mt.instrumentServerLatencies, mt.currOp.currAttempt.serverLatency, MetricNameServerLatencies)
+		mt.recordHistogramWithOpt(mt.instrumentServerLatencies, mt.currOp.currAttempt.serverLatency, attemptStatusStreamingOpt, attemptStatusStreamingErr)
 	}
 
 	// Record connectivity_error_count
@@ -927,9 +945,9 @@ func (mt *Tracer) RecordAttemptCompletion(err error) {
 	isLocationEmpty := mt.currOp.currAttempt.clusterID == defaultCluster
 	if !hasPeerInfo && isServerLatencyEffectivelyEmpty && isLocationEmpty {
 		// This is a connectivity error: the request likely never reached Google's network.
-		mt.addCounter(mt.instrumentConnErrCount, 1, MetricNameConnErrCount)
+		mt.addCounter(mt.instrumentConnErrCount, 1, attrShapeStatus, true)
 	} else {
-		mt.addCounter(mt.instrumentConnErrCount, 0, MetricNameConnErrCount)
+		mt.addCounter(mt.instrumentConnErrCount, 0, attrShapeStatus, true)
 	}
 }
 
@@ -948,23 +966,24 @@ func (mt *Tracer) RecordOperationCompletion() {
 	elapsedTimeMs := ConvertToMs(time.Since(mt.currOp.startTime))
 
 	// Record operation_latencies
-	mt.recordHistogram(mt.instrumentOperationLatencies, elapsedTimeMs, MetricNameOperationLatencies)
+	mt.recordHistogram(mt.instrumentOperationLatencies, elapsedTimeMs, attrShapeStatusStreaming, false)
 
 	// Record first_response_latencies
 	if mt.method == metricMethodPrefix+methodNameReadRows {
 		elapsedTimeMs = ConvertToMs(mt.currOp.firstRespTime.Sub(mt.currOp.startTime))
-		mt.recordHistogram(mt.instrumentFirstRespLatencies, elapsedTimeMs, MetricNameFirstRespLatencies)
+		mt.recordHistogram(mt.instrumentFirstRespLatencies, elapsedTimeMs, attrShapeStatus, false)
 	}
 
-	// Record retry_count
+	// Record retry_count (uses recordedPerAttempt: true to match MetricsDetails,
+	// so it resolves currAttempt status/location independently of first_response_latencies).
 	if mt.currOp.attemptCount > 1 {
 		// Only record when retry count is greater than 0 so the retry
 		// graph will be less confusing
-		mt.addCounter(mt.instrumentRetryCount, mt.currOp.attemptCount-1, MetricNameRetryCount)
+		mt.addCounter(mt.instrumentRetryCount, mt.currOp.attemptCount-1, attrShapeStatus, true)
 	}
 
 	// Record application_latencies
-	mt.recordHistogram(mt.instrumentAppBlockingLatencies, mt.currOp.appBlockingLatency, MetricNameAppBlockingLatencies)
+	mt.recordHistogram(mt.instrumentAppBlockingLatencies, mt.currOp.appBlockingLatency, attrShapeBase, false)
 }
 
 // SetCurrOpStatus stamps the operation-level status code that will be

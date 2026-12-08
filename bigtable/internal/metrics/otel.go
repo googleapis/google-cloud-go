@@ -260,7 +260,9 @@ func newOtelMetricsContext(ctx context.Context, cfg metricsConfig) (*otelMetrics
 		ClientOpts:        opts,
 		OtelMeterProvider: OtelMeterProvider,
 		close: func() {
-			OtelMeterProvider.Shutdown(ctx)
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), metricsShutdownTimeout)
+			defer cancel()
+			OtelMeterProvider.Shutdown(shutdownCtx)
 		},
 	}, nil
 }

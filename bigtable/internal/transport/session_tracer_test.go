@@ -310,10 +310,23 @@ func TestSessionTracer_MetricsRoundTrip(t *testing.T) {
 		for i := 0; i < maxTransportAttrCacheEntries+20; i++ {
 			tr.recordTransportOverhead(ctx, pi, fmt.Sprintf("Method%d", i), time.Millisecond)
 		}
-		snap := tr.transportAttrOpts.snapshot.Load()
-		if snap == nil || len(*snap) > maxTransportAttrCacheEntries {
-			t.Errorf("transportAttrCache size = %d, want <= %d", len(*snap), maxTransportAttrCacheEntries)
+		if got := tr.transportAttrOpts.len(); got != maxTransportAttrCacheEntries {
+			t.Errorf("transportAttrCache size = %d, want %d", got, maxTransportAttrCacheEntries)
 		}
+		// Verify overflow misses never take an exclusive write lock (which
+		// would block concurrent readers under RLock).
+		tr.transportAttrOpts.mu.RLock()
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			_ = tr.transportOverheadRecordOpts("session_directpath", "us-east4-a", "OverflowMethod")
+		}()
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Error("overflow miss blocked waiting for exclusive write lock while reader held RLock")
+		}
+		tr.transportAttrOpts.mu.RUnlock()
 	})
 }
 

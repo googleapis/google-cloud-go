@@ -174,14 +174,49 @@ type transportAttrKey struct {
 	method        string
 }
 
-// transportAttrCache caches pre-built []metric.RecordOption slices (each
-// wrapping an immutable metric.WithAttributeSet) keyed by
-// (transportType, afeLocation, method). Steady-state vRPC recording reads the
-// immutable snapshot via an atomic pointer load with zero locks and zero
-// allocations.
+// transportAttrCache is a bounded cache mapping (transportType, afeLocation,
+// method) tuples to pre-built []metric.RecordOption slices (each wrapping an
+// immutable metric.WithAttributeSet). Steady-state hits take only an RLock and
+// do zero heap allocations. Once maxTransportAttrCacheEntries is reached,
+// misses skip put() and fall back to building uncached options without taking
+// an exclusive write lock, so hot readers are never blocked, metrics are never
+// dropped, and memory stays bounded.
 type transportAttrCache struct {
-	snapshot atomic.Pointer[map[transportAttrKey][]metric.RecordOption]
-	mu       sync.Mutex
+	mu      sync.RWMutex
+	entries map[transportAttrKey][]metric.RecordOption
+}
+
+func (c *transportAttrCache) get(key transportAttrKey) (opts []metric.RecordOption, ok bool, full bool) {
+	c.mu.RLock()
+	opts, ok = c.entries[key]
+	if !ok {
+		full = len(c.entries) >= maxTransportAttrCacheEntries
+	}
+	c.mu.RUnlock()
+	return opts, ok, full
+}
+
+func (c *transportAttrCache) put(key transportAttrKey, opts []metric.RecordOption) []metric.RecordOption {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if existing, ok := c.entries[key]; ok {
+		return existing
+	}
+	if len(c.entries) >= maxTransportAttrCacheEntries {
+		return opts
+	}
+	if c.entries == nil {
+		c.entries = make(map[transportAttrKey][]metric.RecordOption)
+	}
+	c.entries[key] = opts
+	return opts
+}
+
+func (c *transportAttrCache) len() int {
+	c.mu.RLock()
+	n := len(c.entries)
+	c.mu.RUnlock()
+	return n
 }
 
 type sessionTracer struct {
@@ -347,27 +382,11 @@ func (t *sessionTracer) transportOverheadRecordOpts(transportType, afeLocation, 
 		afeLocation:   afeLocation,
 		method:        method,
 	}
-	if m := t.transportAttrOpts.snapshot.Load(); m != nil {
-		if opts, ok := (*m)[key]; ok {
-			return opts
-		}
+	opts, ok, full := t.transportAttrOpts.get(key)
+	if ok {
+		return opts
 	}
-	return t.buildTransportOverheadRecordOpts(key)
-}
-
-func (t *sessionTracer) buildTransportOverheadRecordOpts(key transportAttrKey) []metric.RecordOption {
-	t.transportAttrOpts.mu.Lock()
-	defer t.transportAttrOpts.mu.Unlock()
-
-	var cur map[transportAttrKey][]metric.RecordOption
-	if m := t.transportAttrOpts.snapshot.Load(); m != nil {
-		cur = *m
-		if opts, ok := cur[key]; ok {
-			return opts
-		}
-	}
-
-	opts := []metric.RecordOption{
+	opts = []metric.RecordOption{
 		metric.WithAttributeSet(attribute.NewSet(
 			attribute.String("transport_type", key.transportType),
 			attribute.String("session_type", t.sessionType.String()),
@@ -376,15 +395,10 @@ func (t *sessionTracer) buildTransportOverheadRecordOpts(key transportAttrKey) [
 			attribute.String("method", key.method),
 		)),
 	}
-	if len(cur) < maxTransportAttrCacheEntries {
-		next := make(map[transportAttrKey][]metric.RecordOption, len(cur)+1)
-		for k, v := range cur {
-			next[k] = v
-		}
-		next[key] = opts
-		t.transportAttrOpts.snapshot.Store(&next)
+	if full {
+		return opts
 	}
-	return opts
+	return t.transportAttrOpts.put(key, opts)
 }
 
 // recordTransportOverhead emits a per-vRPC (stream − backend) sample into
