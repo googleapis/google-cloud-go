@@ -275,7 +275,11 @@ func extractTransformsFromStruct(v reflect.Value, prefix FieldPath) ([]*pb.Docum
 		return nil, err
 	}
 	for _, f := range fields {
-		fv := v.FieldByIndex(f.Index)
+		fv, err := v.FieldByIndexErr(f.Index)
+		if err != nil {
+			// Skip fields belonging to a nil embedded struct pointer.
+			continue
+		}
 		path := prefix.with(f.Name)
 		opts := f.ParsedTag.(tagOptions)
 		if opts.serverTimestamp {

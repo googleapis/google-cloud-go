@@ -271,6 +271,111 @@ func TestSetFromProtoValuePointers(t *testing.T) {
 	testSetPointer(t, "firestore", protoTester{&Client{}})
 }
 
+func TestSetFromProtoValue_EmbeddedPointers(t *testing.T) {
+	// Confirm embedded struct pointer deserialization matches encoding/json.
+	testSetEmbeddedPointers(t, "json", jsonTester{})
+	testSetEmbeddedPointers(t, "firestore", protoTester{&Client{}})
+}
+
+func testSetEmbeddedPointers(t *testing.T, prefix string, r tester) {
+	type Profile struct {
+		Age int
+		Bio string
+	}
+	type User struct {
+		*Profile
+		Name string
+	}
+	type Inner struct {
+		X int
+	}
+	type Middle struct {
+		*Inner
+	}
+	type Outer struct {
+		*Middle
+		Name string
+	}
+	type unexported struct {
+		Age int
+	}
+	type OuterUnexported struct {
+		*unexported
+		Name string
+	}
+
+	t.Run(prefix+"/omitted embedded fields leave pointer nil", func(t *testing.T) {
+		var got User
+		if err := r.Set(&got, r.Map("Name", r.String("Alice"))); err != nil {
+			t.Fatalf("Set: %v", err)
+		}
+		want := User{Name: "Alice"}
+		if !testEqual(got, want) {
+			t.Errorf("got %+v, want %+v", got, want)
+		}
+	})
+
+	t.Run(prefix+"/nil embedded pointer allocated when field present", func(t *testing.T) {
+		var got User
+		if err := r.Set(&got, r.Map("Name", r.String("Alice"), "Age", r.Int(30))); err != nil {
+			t.Fatalf("Set: %v", err)
+		}
+		want := User{Profile: &Profile{Age: 30}, Name: "Alice"}
+		if !testEqual(got, want) {
+			t.Errorf("got %+v, want %+v", got, want)
+		}
+	})
+
+	t.Run(prefix+"/existing embedded pointer preserved", func(t *testing.T) {
+		got := User{Name: "Alice", Profile: &Profile{Age: 10, Bio: "keep"}}
+		if err := r.Set(&got, r.Map("Age", r.Int(20))); err != nil {
+			t.Fatalf("Set: %v", err)
+		}
+		want := User{Name: "Alice", Profile: &Profile{Age: 20, Bio: "keep"}}
+		if !testEqual(got, want) {
+			t.Errorf("got %+v, want %+v", got, want)
+		}
+	})
+
+	t.Run(prefix+"/multi-level nil embedded pointers allocated", func(t *testing.T) {
+		var got Outer
+		if err := r.Set(&got, r.Map("Name", r.String("Alice"), "X", r.Int(42))); err != nil {
+			t.Fatalf("Set: %v", err)
+		}
+		want := Outer{Middle: &Middle{Inner: &Inner{X: 42}}, Name: "Alice"}
+		if !testEqual(got, want) {
+			t.Errorf("got %+v, want %+v", got, want)
+		}
+	})
+
+	t.Run(prefix+"/unexported embedded pointer untouched when field absent", func(t *testing.T) {
+		var got OuterUnexported
+		if err := r.Set(&got, r.Map("Name", r.String("Alice"))); err != nil {
+			t.Fatalf("Set: %v", err)
+		}
+		if got.Name != "Alice" || got.unexported != nil {
+			t.Errorf("got %+v, want Name=Alice and unexported=nil", got)
+		}
+	})
+
+	t.Run(prefix+"/pre-allocated unexported embedded pointer populated", func(t *testing.T) {
+		got := OuterUnexported{unexported: &unexported{}}
+		if err := r.Set(&got, r.Map("Name", r.String("Alice"), "Age", r.Int(30))); err != nil {
+			t.Fatalf("Set: %v", err)
+		}
+		if got.Name != "Alice" || got.Age != 30 {
+			t.Errorf("got %+v, want Name=Alice and Age=30", got)
+		}
+	})
+
+	t.Run(prefix+"/nil unexported embedded pointer returns error", func(t *testing.T) {
+		var got OuterUnexported
+		if err := r.Set(&got, r.Map("Name", r.String("Alice"), "Age", r.Int(30))); err == nil {
+			t.Errorf("got nil error, want error for nil unexported embedded pointer")
+		}
+	})
+}
+
 func testSetPointer(t *testing.T, prefix string, r tester) {
 	// If an interface{} holds a pointer, the pointer is set.
 
@@ -387,6 +492,7 @@ type tester interface {
 	Int(int) interface{}
 	Float(float64) interface{}
 	Bool(bool) interface{}
+	String(string) interface{}
 	Array(...interface{}) interface{}
 	Map(keysvals ...interface{}) interface{}
 }
@@ -400,6 +506,7 @@ func (protoTester) Null() interface{}              { return nullValue }
 func (protoTester) Int(i int) interface{}          { return intval(i) }
 func (protoTester) Float(f float64) interface{}    { return floatval(f) }
 func (protoTester) Bool(b bool) interface{}        { return boolval(b) }
+func (protoTester) String(s string) interface{}    { return strval(s) }
 
 func (protoTester) Array(els ...interface{}) interface{} {
 	var s []*pb.Value
@@ -423,6 +530,7 @@ func (jsonTester) Set(x, val interface{}) error { return json.Unmarshal([]byte(v
 func (jsonTester) Null() interface{}            { return "null" }
 func (jsonTester) Int(i int) interface{}        { return fmt.Sprint(i) }
 func (jsonTester) Float(f float64) interface{}  { return fmt.Sprint(f) }
+func (jsonTester) String(s string) interface{}  { return fmt.Sprintf("%q", s) }
 
 func (jsonTester) Bool(b bool) interface{} {
 	if b {
