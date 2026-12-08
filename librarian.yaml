@@ -509,7 +509,7 @@ libraries:
   - name: compute
     version: 1.76.0
     preview:
-      version: 1.75.0-preview.1
+      version: 1.77.0-preview.1
       apis:
         - path: google/cloud/compute/v1
     apis:
