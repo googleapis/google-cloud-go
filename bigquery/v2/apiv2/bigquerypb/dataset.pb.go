@@ -147,6 +147,77 @@ func (Dataset_StorageBillingModel) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{2, 0}
 }
 
+// Specifies the replication state of the replica.
+type Replica_ReplicaState int32
+
+const (
+	// Should never be set.
+	Replica_REPLICA_STATE_UNSPECIFIED Replica_ReplicaState = 0
+	// The replica is the primary. All routing by default goes to the primary,
+	// and only the primary is writable.
+	Replica_PRIMARY Replica_ReplicaState = 1
+	// The replica is the secondary and is read-only.
+	Replica_SECONDARY Replica_ReplicaState = 2
+	// The replica where the new primary is going to be. At most one replica
+	// can have this value, and it's only present when the dataset has a primary
+	// switch in progress.
+	Replica_ASSIGNED_PRIMARY Replica_ReplicaState = 3
+	// The replica that was previously the primary, but is no longer assigned as
+	// the primary. All routing still goes to this replica, but it is no longer
+	// writable. Only set on the old primary during a primary switch. At most
+	// one replica at any moment can have this value.
+	Replica_PREVIOUSLY_ASSIGNED_PRIMARY Replica_ReplicaState = 4
+	// The replica is not queryable yet since it's still backfilling.
+	Replica_BACKFILLING Replica_ReplicaState = 5
+)
+
+// Enum value maps for Replica_ReplicaState.
+var (
+	Replica_ReplicaState_name = map[int32]string{
+		0: "REPLICA_STATE_UNSPECIFIED",
+		1: "PRIMARY",
+		2: "SECONDARY",
+		3: "ASSIGNED_PRIMARY",
+		4: "PREVIOUSLY_ASSIGNED_PRIMARY",
+		5: "BACKFILLING",
+	}
+	Replica_ReplicaState_value = map[string]int32{
+		"REPLICA_STATE_UNSPECIFIED":   0,
+		"PRIMARY":                     1,
+		"SECONDARY":                   2,
+		"ASSIGNED_PRIMARY":            3,
+		"PREVIOUSLY_ASSIGNED_PRIMARY": 4,
+		"BACKFILLING":                 5,
+	}
+)
+
+func (x Replica_ReplicaState) Enum() *Replica_ReplicaState {
+	p := new(Replica_ReplicaState)
+	*p = x
+	return p
+}
+
+func (x Replica_ReplicaState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Replica_ReplicaState) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_bigquery_v2_dataset_proto_enumTypes[2].Descriptor()
+}
+
+func (Replica_ReplicaState) Type() protoreflect.EnumType {
+	return &file_google_cloud_bigquery_v2_dataset_proto_enumTypes[2]
+}
+
+func (x Replica_ReplicaState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Replica_ReplicaState.Descriptor instead.
+func (Replica_ReplicaState) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{5, 0}
+}
+
 // Specifies whether Linked Dataset is currently in a linked state or not.
 type LinkedDatasetMetadata_LinkState int32
 
@@ -186,11 +257,11 @@ func (x LinkedDatasetMetadata_LinkState) String() string {
 }
 
 func (LinkedDatasetMetadata_LinkState) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_bigquery_v2_dataset_proto_enumTypes[2].Descriptor()
+	return file_google_cloud_bigquery_v2_dataset_proto_enumTypes[3].Descriptor()
 }
 
 func (LinkedDatasetMetadata_LinkState) Type() protoreflect.EnumType {
-	return &file_google_cloud_bigquery_v2_dataset_proto_enumTypes[2]
+	return &file_google_cloud_bigquery_v2_dataset_proto_enumTypes[3]
 }
 
 func (x LinkedDatasetMetadata_LinkState) Number() protoreflect.EnumNumber {
@@ -199,7 +270,7 @@ func (x LinkedDatasetMetadata_LinkState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LinkedDatasetMetadata_LinkState.Descriptor instead.
 func (LinkedDatasetMetadata_LinkState) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{5, 0}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{6, 0}
 }
 
 // DatasetView specifies which dataset information is returned.
@@ -207,7 +278,7 @@ type GetDatasetRequest_DatasetView int32
 
 const (
 	// The default value.
-	// Default to the FULL view.
+	// Defaults to the BASIC view.
 	GetDatasetRequest_DATASET_VIEW_UNSPECIFIED GetDatasetRequest_DatasetView = 0
 	// View metadata information for the dataset, such as friendlyName,
 	// description, labels, etc.
@@ -215,8 +286,14 @@ const (
 	// View ACL information for the dataset, which defines dataset access
 	// for one or more entities.
 	GetDatasetRequest_ACL GetDatasetRequest_DatasetView = 2
-	// View both dataset metadata and ACL information.
+	// Includes everything from BASIC_REPLICA_METADATA_VIEW plus full replica
+	// information.
 	GetDatasetRequest_FULL GetDatasetRequest_DatasetView = 3
+	// View both dataset metadata and ACL information.
+	GetDatasetRequest_BASIC GetDatasetRequest_DatasetView = 4
+	// Includes everything from the BASIC view plus basic replication metadata,
+	// excluding fields that require cross-region requests.
+	GetDatasetRequest_BASIC_REPLICA_METADATA_VIEW GetDatasetRequest_DatasetView = 5
 )
 
 // Enum value maps for GetDatasetRequest_DatasetView.
@@ -226,12 +303,16 @@ var (
 		1: "METADATA",
 		2: "ACL",
 		3: "FULL",
+		4: "BASIC",
+		5: "BASIC_REPLICA_METADATA_VIEW",
 	}
 	GetDatasetRequest_DatasetView_value = map[string]int32{
-		"DATASET_VIEW_UNSPECIFIED": 0,
-		"METADATA":                 1,
-		"ACL":                      2,
-		"FULL":                     3,
+		"DATASET_VIEW_UNSPECIFIED":    0,
+		"METADATA":                    1,
+		"ACL":                         2,
+		"FULL":                        3,
+		"BASIC":                       4,
+		"BASIC_REPLICA_METADATA_VIEW": 5,
 	}
 )
 
@@ -246,11 +327,11 @@ func (x GetDatasetRequest_DatasetView) String() string {
 }
 
 func (GetDatasetRequest_DatasetView) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_bigquery_v2_dataset_proto_enumTypes[3].Descriptor()
+	return file_google_cloud_bigquery_v2_dataset_proto_enumTypes[4].Descriptor()
 }
 
 func (GetDatasetRequest_DatasetView) Type() protoreflect.EnumType {
-	return &file_google_cloud_bigquery_v2_dataset_proto_enumTypes[3]
+	return &file_google_cloud_bigquery_v2_dataset_proto_enumTypes[4]
 }
 
 func (x GetDatasetRequest_DatasetView) Number() protoreflect.EnumNumber {
@@ -259,7 +340,7 @@ func (x GetDatasetRequest_DatasetView) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GetDatasetRequest_DatasetView.Descriptor instead.
 func (GetDatasetRequest_DatasetView) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{6, 0}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{7, 0}
 }
 
 // UpdateMode specifies which dataset fields is updated.
@@ -306,11 +387,11 @@ func (x UpdateOrPatchDatasetRequest_UpdateMode) String() string {
 }
 
 func (UpdateOrPatchDatasetRequest_UpdateMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_bigquery_v2_dataset_proto_enumTypes[4].Descriptor()
+	return file_google_cloud_bigquery_v2_dataset_proto_enumTypes[5].Descriptor()
 }
 
 func (UpdateOrPatchDatasetRequest_UpdateMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_bigquery_v2_dataset_proto_enumTypes[4]
+	return &file_google_cloud_bigquery_v2_dataset_proto_enumTypes[5]
 }
 
 func (x UpdateOrPatchDatasetRequest_UpdateMode) Number() protoreflect.EnumNumber {
@@ -319,7 +400,7 @@ func (x UpdateOrPatchDatasetRequest_UpdateMode) Number() protoreflect.EnumNumber
 
 // Deprecated: Use UpdateOrPatchDatasetRequest_UpdateMode.Descriptor instead.
 func (UpdateOrPatchDatasetRequest_UpdateMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{8, 0}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{9, 0}
 }
 
 // Grants all resources of particular types in a particular dataset read access
@@ -630,6 +711,15 @@ type Dataset struct {
 	// in the dataset is set to this value unless the table creation request or
 	// query explicitly overrides the key.
 	DefaultEncryptionConfiguration *EncryptionConfiguration `protobuf:"bytes,16,opt,name=default_encryption_configuration,json=defaultEncryptionConfiguration,proto3" json:"default_encryption_configuration,omitempty"`
+	// Optional. The list of replicas in a cross region replicated or disaster
+	// recovery dataset.
+	Replicas []*Replica `protobuf:"bytes,36,rep,name=replicas,proto3" json:"replicas,omitempty"`
+	// Optional. The failover reservation associated with the dataset, in
+	// regionless format. For example, `{admin_project}.{failover_reservation}`.
+	// To learn about failover reservations, see
+	// [Managed disaster recovery
+	// overview](https://cloud.google.com/bigquery/docs/managed-disaster-recovery#overview).
+	FailoverReservationId *string `protobuf:"bytes,38,opt,name=failover_reservation_id,json=failoverReservationId,proto3,oneof" json:"failover_reservation_id,omitempty"`
 	// Output only. Reserved for future use.
 	SatisfiesPzs *wrapperspb.BoolValue `protobuf:"bytes,17,opt,name=satisfies_pzs,json=satisfiesPzs,proto3" json:"satisfies_pzs,omitempty"`
 	// Output only. Reserved for future use.
@@ -854,6 +944,20 @@ func (x *Dataset) GetDefaultEncryptionConfiguration() *EncryptionConfiguration {
 	return nil
 }
 
+func (x *Dataset) GetReplicas() []*Replica {
+	if x != nil {
+		return x.Replicas
+	}
+	return nil
+}
+
+func (x *Dataset) GetFailoverReservationId() string {
+	if x != nil && x.FailoverReservationId != nil {
+		return *x.FailoverReservationId
+	}
+	return ""
+}
+
 func (x *Dataset) GetSatisfiesPzs() *wrapperspb.BoolValue {
 	if x != nil {
 		return x.SatisfiesPzs
@@ -1070,6 +1174,140 @@ func (x *LinkedDatasetSource) GetSourceDataset() *DatasetReference {
 	return nil
 }
 
+// The replica metadata of the dataset. If the dataset has two or more replicas,
+// it's considered a cross-region replicated (CRR) dataset.
+type Replica struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The user-visible string identifier for this dataset replica.
+	// For example, `us-east4-replica`.
+	Id *string `protobuf:"bytes,1,opt,name=id,proto3,oneof" json:"id,omitempty"`
+	// Required. The logical BigQuery region where this replica is located.
+	// This is uppercase if "US" or "EU", otherwise a lowercase cloud region
+	// like "asia-northeast1". For more information, see
+	// [Dataset locations](https://cloud.google.com/bigquery/docs/locations).
+	Location *string `protobuf:"bytes,2,opt,name=location,proto3,oneof" json:"location,omitempty"`
+	// Output only. The time at which the replica was assigned primary. Only one
+	// replica has this field populated at any point.
+	PrimaryAssignmentTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=primary_assignment_time,json=primaryAssignmentTime,proto3,oneof" json:"primary_assignment_time,omitempty"`
+	// Output only. After a new primary assignment is made, this is the time that
+	// the dataset's data has been fully replicated to the replica, and after
+	// which the system uses current reads in the new primary replica.
+	PrimaryAssignmentCompletionTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=primary_assignment_completion_time,json=primaryAssignmentCompletionTime,proto3,oneof" json:"primary_assignment_completion_time,omitempty"`
+	// Output only. The current replication state of the replica.
+	ReplicaState *Replica_ReplicaState `protobuf:"varint,12,opt,name=replica_state,json=replicaState,proto3,enum=google.cloud.bigquery.v2.Replica_ReplicaState,oneof" json:"replica_state,omitempty"`
+	// Output only. The timestamp when the replica was created. For any dataset's
+	// first replica, this matches the dataset's `creation_time`.
+	CreationTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=creation_time,json=creationTime,proto3,oneof" json:"creation_time,omitempty"`
+	// Output only. The time when the backfill was completed and the replica is
+	// ready to use.
+	BackfillCompletionTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=backfill_completion_time,json=backfillCompletionTime,proto3,oneof" json:"backfill_completion_time,omitempty"`
+	// Output only. The failover reservation resource name for the replica's
+	// region if this replica is used for disaster recovery (DR). Fully-qualified
+	// format, for example:
+	// "projects/{project}/locations/{location}/reservations/{reservation}".
+	// The location portion of the format is uppercase if "US" or "EU",
+	// otherwise a lowercase cloud region like "asia-northeast1".
+	FailoverReservationUri *string `protobuf:"bytes,7,opt,name=failover_reservation_uri,json=failoverReservationUri,proto3,oneof" json:"failover_reservation_uri,omitempty"`
+	// Optional. Contains modification options for the replica, such as setting a
+	// Cloud KMS key.
+	ReplicaOptions *Replica_ReplicaOptions `protobuf:"bytes,8,opt,name=replica_options,json=replicaOptions,proto3,oneof" json:"replica_options,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *Replica) Reset() {
+	*x = Replica{}
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Replica) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Replica) ProtoMessage() {}
+
+func (x *Replica) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Replica.ProtoReflect.Descriptor instead.
+func (*Replica) Descriptor() ([]byte, []int) {
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Replica) GetId() string {
+	if x != nil && x.Id != nil {
+		return *x.Id
+	}
+	return ""
+}
+
+func (x *Replica) GetLocation() string {
+	if x != nil && x.Location != nil {
+		return *x.Location
+	}
+	return ""
+}
+
+func (x *Replica) GetPrimaryAssignmentTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PrimaryAssignmentTime
+	}
+	return nil
+}
+
+func (x *Replica) GetPrimaryAssignmentCompletionTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PrimaryAssignmentCompletionTime
+	}
+	return nil
+}
+
+func (x *Replica) GetReplicaState() Replica_ReplicaState {
+	if x != nil && x.ReplicaState != nil {
+		return *x.ReplicaState
+	}
+	return Replica_REPLICA_STATE_UNSPECIFIED
+}
+
+func (x *Replica) GetCreationTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreationTime
+	}
+	return nil
+}
+
+func (x *Replica) GetBackfillCompletionTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.BackfillCompletionTime
+	}
+	return nil
+}
+
+func (x *Replica) GetFailoverReservationUri() string {
+	if x != nil && x.FailoverReservationUri != nil {
+		return *x.FailoverReservationUri
+	}
+	return ""
+}
+
+func (x *Replica) GetReplicaOptions() *Replica_ReplicaOptions {
+	if x != nil {
+		return x.ReplicaOptions
+	}
+	return nil
+}
+
 // Metadata about the Linked Dataset.
 type LinkedDatasetMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1082,7 +1320,7 @@ type LinkedDatasetMetadata struct {
 
 func (x *LinkedDatasetMetadata) Reset() {
 	*x = LinkedDatasetMetadata{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[5]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1094,7 +1332,7 @@ func (x *LinkedDatasetMetadata) String() string {
 func (*LinkedDatasetMetadata) ProtoMessage() {}
 
 func (x *LinkedDatasetMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[5]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1107,7 +1345,7 @@ func (x *LinkedDatasetMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkedDatasetMetadata.ProtoReflect.Descriptor instead.
 func (*LinkedDatasetMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{5}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *LinkedDatasetMetadata) GetLinkState() LinkedDatasetMetadata_LinkState {
@@ -1160,7 +1398,7 @@ type GetDatasetRequest struct {
 
 func (x *GetDatasetRequest) Reset() {
 	*x = GetDatasetRequest{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[6]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1172,7 +1410,7 @@ func (x *GetDatasetRequest) String() string {
 func (*GetDatasetRequest) ProtoMessage() {}
 
 func (x *GetDatasetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[6]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1185,7 +1423,7 @@ func (x *GetDatasetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDatasetRequest.ProtoReflect.Descriptor instead.
 func (*GetDatasetRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{6}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetDatasetRequest) GetProjectId() string {
@@ -1249,7 +1487,7 @@ type InsertDatasetRequest struct {
 
 func (x *InsertDatasetRequest) Reset() {
 	*x = InsertDatasetRequest{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[7]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1261,7 +1499,7 @@ func (x *InsertDatasetRequest) String() string {
 func (*InsertDatasetRequest) ProtoMessage() {}
 
 func (x *InsertDatasetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[7]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1274,7 +1512,7 @@ func (x *InsertDatasetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InsertDatasetRequest.ProtoReflect.Descriptor instead.
 func (*InsertDatasetRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *InsertDatasetRequest) GetProjectId() string {
@@ -1340,7 +1578,7 @@ type UpdateOrPatchDatasetRequest struct {
 
 func (x *UpdateOrPatchDatasetRequest) Reset() {
 	*x = UpdateOrPatchDatasetRequest{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[8]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1352,7 +1590,7 @@ func (x *UpdateOrPatchDatasetRequest) String() string {
 func (*UpdateOrPatchDatasetRequest) ProtoMessage() {}
 
 func (x *UpdateOrPatchDatasetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[8]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1365,7 +1603,7 @@ func (x *UpdateOrPatchDatasetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateOrPatchDatasetRequest.ProtoReflect.Descriptor instead.
 func (*UpdateOrPatchDatasetRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{8}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UpdateOrPatchDatasetRequest) GetProjectId() string {
@@ -1420,7 +1658,7 @@ type DeleteDatasetRequest struct {
 
 func (x *DeleteDatasetRequest) Reset() {
 	*x = DeleteDatasetRequest{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[9]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1432,7 +1670,7 @@ func (x *DeleteDatasetRequest) String() string {
 func (*DeleteDatasetRequest) ProtoMessage() {}
 
 func (x *DeleteDatasetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[9]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1445,7 +1683,7 @@ func (x *DeleteDatasetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDatasetRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDatasetRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteDatasetRequest) GetProjectId() string {
@@ -1495,7 +1733,7 @@ type ListDatasetsRequest struct {
 
 func (x *ListDatasetsRequest) Reset() {
 	*x = ListDatasetsRequest{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[10]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1507,7 +1745,7 @@ func (x *ListDatasetsRequest) String() string {
 func (*ListDatasetsRequest) ProtoMessage() {}
 
 func (x *ListDatasetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[10]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1520,7 +1758,7 @@ func (x *ListDatasetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDatasetsRequest.ProtoReflect.Descriptor instead.
 func (*ListDatasetsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{10}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListDatasetsRequest) GetProjectId() string {
@@ -1603,7 +1841,7 @@ type ListFormatDataset struct {
 
 func (x *ListFormatDataset) Reset() {
 	*x = ListFormatDataset{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[11]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1615,7 +1853,7 @@ func (x *ListFormatDataset) String() string {
 func (*ListFormatDataset) ProtoMessage() {}
 
 func (x *ListFormatDataset) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[11]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1628,7 +1866,7 @@ func (x *ListFormatDataset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFormatDataset.ProtoReflect.Descriptor instead.
 func (*ListFormatDataset) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{11}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListFormatDataset) GetKind() string {
@@ -1722,7 +1960,7 @@ type DatasetList struct {
 
 func (x *DatasetList) Reset() {
 	*x = DatasetList{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[12]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1734,7 +1972,7 @@ func (x *DatasetList) String() string {
 func (*DatasetList) ProtoMessage() {}
 
 func (x *DatasetList) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[12]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1747,7 +1985,7 @@ func (x *DatasetList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatasetList.ProtoReflect.Descriptor instead.
 func (*DatasetList) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DatasetList) GetKind() string {
@@ -1802,7 +2040,7 @@ type UndeleteDatasetRequest struct {
 
 func (x *UndeleteDatasetRequest) Reset() {
 	*x = UndeleteDatasetRequest{}
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[13]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1814,7 +2052,7 @@ func (x *UndeleteDatasetRequest) String() string {
 func (*UndeleteDatasetRequest) ProtoMessage() {}
 
 func (x *UndeleteDatasetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[13]
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1827,7 +2065,7 @@ func (x *UndeleteDatasetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UndeleteDatasetRequest.ProtoReflect.Descriptor instead.
 func (*UndeleteDatasetRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UndeleteDatasetRequest) GetProjectId() string {
@@ -1849,6 +2087,56 @@ func (x *UndeleteDatasetRequest) GetDeletionTime() *timestamppb.Timestamp {
 		return x.DeletionTime
 	}
 	return nil
+}
+
+// Options set by the user when creating the replica. These include
+// region-specific dataset values, for example default KMS key name. When a
+// resource is replicated, the destination region's replica contains values
+// that should be overwritten in the destination region.
+type Replica_ReplicaOptions struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The default Cloud KMS encryption key resource name for the
+	// replica.
+	DefaultKmsKeyName *string `protobuf:"bytes,1,opt,name=default_kms_key_name,json=defaultKmsKeyName,proto3,oneof" json:"default_kms_key_name,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *Replica_ReplicaOptions) Reset() {
+	*x = Replica_ReplicaOptions{}
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Replica_ReplicaOptions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Replica_ReplicaOptions) ProtoMessage() {}
+
+func (x *Replica_ReplicaOptions) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_bigquery_v2_dataset_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Replica_ReplicaOptions.ProtoReflect.Descriptor instead.
+func (*Replica_ReplicaOptions) Descriptor() ([]byte, []int) {
+	return file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP(), []int{5, 0}
+}
+
+func (x *Replica_ReplicaOptions) GetDefaultKmsKeyName() string {
+	if x != nil && x.DefaultKmsKeyName != nil {
+		return *x.DefaultKmsKeyName
+	}
+	return ""
 }
 
 var File_google_cloud_bigquery_v2_dataset_proto protoreflect.FileDescriptor
@@ -1876,7 +2164,7 @@ const file_google_cloud_bigquery_v2_dataset_proto_rawDesc = "" +
 	"\aroutine\x18\b \x01(\v2*.google.cloud.bigquery.v2.RoutineReferenceR\aroutine\x12F\n" +
 	"\adataset\x18\t \x01(\v2,.google.cloud.bigquery.v2.DatasetAccessEntryR\adataset\x125\n" +
 	"\tcondition\x18\n" +
-	" \x01(\v2\x11.google.type.ExprB\x04\xe2A\x01\x01R\tcondition\"\x97\x14\n" +
+	" \x01(\v2\x11.google.type.ExprB\x04\xe2A\x01\x01R\tcondition\"\xbb\x15\n" +
 	"\aDataset\x12\x18\n" +
 	"\x04kind\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04kind\x12\x18\n" +
 	"\x04etag\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x04etag\x12\x14\n" +
@@ -1893,11 +2181,13 @@ const file_google_cloud_bigquery_v2_dataset_proto_rawDesc = "" +
 	"\rcreation_time\x18\v \x01(\x03B\x04\xe2A\x01\x03R\fcreationTime\x122\n" +
 	"\x12last_modified_time\x18\f \x01(\x03B\x04\xe2A\x01\x03R\x10lastModifiedTime\x12\x1a\n" +
 	"\blocation\x18\r \x01(\tR\blocation\x12{\n" +
-	" default_encryption_configuration\x18\x10 \x01(\v21.google.cloud.bigquery.v2.EncryptionConfigurationR\x1edefaultEncryptionConfiguration\x12E\n" +
+	" default_encryption_configuration\x18\x10 \x01(\v21.google.cloud.bigquery.v2.EncryptionConfigurationR\x1edefaultEncryptionConfiguration\x12C\n" +
+	"\breplicas\x18$ \x03(\v2!.google.cloud.bigquery.v2.ReplicaB\x04\xe2A\x01\x01R\breplicas\x12A\n" +
+	"\x17failover_reservation_id\x18& \x01(\tB\x04\xe2A\x01\x01H\x00R\x15failoverReservationId\x88\x01\x01\x12E\n" +
 	"\rsatisfies_pzs\x18\x11 \x01(\v2\x1a.google.protobuf.BoolValueB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12E\n" +
 	"\rsatisfies_pzi\x18\x1f \x01(\v2\x1a.google.protobuf.BoolValueB\x04\xe2A\x01\x03R\fsatisfiesPzi\x12\x18\n" +
 	"\x04type\x18\x12 \x01(\tB\x04\xe2A\x01\x03R\x04type\x120\n" +
-	"\x0ecatalog_source\x18( \x01(\tB\x04\xe2A\x01\x03H\x00R\rcatalogSource\x88\x01\x01\x12g\n" +
+	"\x0ecatalog_source\x18( \x01(\tB\x04\xe2A\x01\x03H\x01R\rcatalogSource\x88\x01\x01\x12g\n" +
 	"\x15linked_dataset_source\x18\x13 \x01(\v2-.google.cloud.bigquery.v2.LinkedDatasetSourceB\x04\xe2A\x01\x01R\x13linkedDatasetSource\x12m\n" +
 	"\x17linked_dataset_metadata\x18\x1d \x01(\v2/.google.cloud.bigquery.v2.LinkedDatasetMetadataB\x04\xe2A\x01\x03R\x15linkedDatasetMetadata\x12v\n" +
 	"\x1aexternal_dataset_reference\x18\x14 \x01(\v22.google.cloud.bigquery.v2.ExternalDatasetReferenceB\x04\xe2A\x01\x01R\x18externalDatasetReference\x12\x86\x01\n" +
@@ -1919,13 +2209,43 @@ const file_google_cloud_bigquery_v2_dataset_proto_rawDesc = "" +
 	"\x13StorageBillingModel\x12%\n" +
 	"!STORAGE_BILLING_MODEL_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aLOGICAL\x10\x01\x12\f\n" +
-	"\bPHYSICAL\x10\x02B\x11\n" +
+	"\bPHYSICAL\x10\x02B\x1a\n" +
+	"\x18_failover_reservation_idB\x11\n" +
 	"\x0f_catalog_source\"J\n" +
 	"\x06GcpTag\x12\x1d\n" +
 	"\atag_key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06tagKey\x12!\n" +
 	"\ttag_value\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\btagValue\"h\n" +
 	"\x13LinkedDatasetSource\x12Q\n" +
-	"\x0esource_dataset\x18\x01 \x01(\v2*.google.cloud.bigquery.v2.DatasetReferenceR\rsourceDataset\"\xba\x01\n" +
+	"\x0esource_dataset\x18\x01 \x01(\v2*.google.cloud.bigquery.v2.DatasetReferenceR\rsourceDataset\"\x94\t\n" +
+	"\aReplica\x12\x19\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\x02id\x88\x01\x01\x12%\n" +
+	"\blocation\x18\x02 \x01(\tB\x04\xe2A\x01\x02H\x01R\blocation\x88\x01\x01\x12]\n" +
+	"\x17primary_assignment_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03H\x02R\x15primaryAssignmentTime\x88\x01\x01\x12r\n" +
+	"\"primary_assignment_completion_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03H\x03R\x1fprimaryAssignmentCompletionTime\x88\x01\x01\x12^\n" +
+	"\rreplica_state\x18\f \x01(\x0e2..google.cloud.bigquery.v2.Replica.ReplicaStateB\x04\xe2A\x01\x03H\x04R\freplicaState\x88\x01\x01\x12J\n" +
+	"\rcreation_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03H\x05R\fcreationTime\x88\x01\x01\x12_\n" +
+	"\x18backfill_completion_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03H\x06R\x16backfillCompletionTime\x88\x01\x01\x12C\n" +
+	"\x18failover_reservation_uri\x18\a \x01(\tB\x04\xe2A\x01\x03H\aR\x16failoverReservationUri\x88\x01\x01\x12^\n" +
+	"\x0freplica_options\x18\b \x01(\v20.google.cloud.bigquery.v2.Replica.ReplicaOptionsH\bR\x0ereplicaOptions\x88\x01\x01\x1ae\n" +
+	"\x0eReplicaOptions\x12:\n" +
+	"\x14default_kms_key_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\x11defaultKmsKeyName\x88\x01\x01B\x17\n" +
+	"\x15_default_kms_key_name\"\x91\x01\n" +
+	"\fReplicaState\x12\x1d\n" +
+	"\x19REPLICA_STATE_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aPRIMARY\x10\x01\x12\r\n" +
+	"\tSECONDARY\x10\x02\x12\x14\n" +
+	"\x10ASSIGNED_PRIMARY\x10\x03\x12\x1f\n" +
+	"\x1bPREVIOUSLY_ASSIGNED_PRIMARY\x10\x04\x12\x0f\n" +
+	"\vBACKFILLING\x10\x05B\x05\n" +
+	"\x03_idB\v\n" +
+	"\t_locationB\x1a\n" +
+	"\x18_primary_assignment_timeB%\n" +
+	"#_primary_assignment_completion_timeB\x10\n" +
+	"\x0e_replica_stateB\x10\n" +
+	"\x0e_creation_timeB\x1b\n" +
+	"\x19_backfill_completion_timeB\x1b\n" +
+	"\x19_failover_reservation_uriB\x12\n" +
+	"\x10_replica_options\"\xba\x01\n" +
 	"\x15LinkedDatasetMetadata\x12^\n" +
 	"\n" +
 	"link_state\x18\x01 \x01(\x0e29.google.cloud.bigquery.v2.LinkedDatasetMetadata.LinkStateB\x04\xe2A\x01\x03R\tlinkState\"A\n" +
@@ -1933,19 +2253,21 @@ const file_google_cloud_bigquery_v2_dataset_proto_rawDesc = "" +
 	"\x16LINK_STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06LINKED\x10\x01\x12\f\n" +
-	"\bUNLINKED\x10\x02\"\xc7\x02\n" +
+	"\bUNLINKED\x10\x02\"\xf3\x02\n" +
 	"\x11GetDatasetRequest\x12#\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12#\n" +
 	"\n" +
 	"dataset_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\tdatasetId\x12`\n" +
 	"\fdataset_view\x18\x03 \x01(\x0e27.google.cloud.bigquery.v2.GetDatasetRequest.DatasetViewB\x04\xe2A\x01\x01R\vdatasetView\x128\n" +
-	"\x15access_policy_version\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\x13accessPolicyVersion\"L\n" +
+	"\x15access_policy_version\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\x13accessPolicyVersion\"x\n" +
 	"\vDatasetView\x12\x1c\n" +
 	"\x18DATASET_VIEW_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bMETADATA\x10\x01\x12\a\n" +
 	"\x03ACL\x10\x02\x12\b\n" +
-	"\x04FULL\x10\x03\"\xb8\x01\n" +
+	"\x04FULL\x10\x03\x12\t\n" +
+	"\x05BASIC\x10\x04\x12\x1f\n" +
+	"\x1bBASIC_REPLICA_METADATA_VIEW\x10\x05\"\xb8\x01\n" +
 	"\x14InsertDatasetRequest\x12#\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tprojectId\x12A\n" +
@@ -2032,108 +2354,118 @@ func file_google_cloud_bigquery_v2_dataset_proto_rawDescGZIP() []byte {
 	return file_google_cloud_bigquery_v2_dataset_proto_rawDescData
 }
 
-var file_google_cloud_bigquery_v2_dataset_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_google_cloud_bigquery_v2_dataset_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_google_cloud_bigquery_v2_dataset_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_google_cloud_bigquery_v2_dataset_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_google_cloud_bigquery_v2_dataset_proto_goTypes = []any{
 	(DatasetAccessEntry_TargetType)(0),          // 0: google.cloud.bigquery.v2.DatasetAccessEntry.TargetType
 	(Dataset_StorageBillingModel)(0),            // 1: google.cloud.bigquery.v2.Dataset.StorageBillingModel
-	(LinkedDatasetMetadata_LinkState)(0),        // 2: google.cloud.bigquery.v2.LinkedDatasetMetadata.LinkState
-	(GetDatasetRequest_DatasetView)(0),          // 3: google.cloud.bigquery.v2.GetDatasetRequest.DatasetView
-	(UpdateOrPatchDatasetRequest_UpdateMode)(0), // 4: google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest.UpdateMode
-	(*DatasetAccessEntry)(nil),                  // 5: google.cloud.bigquery.v2.DatasetAccessEntry
-	(*Access)(nil),                              // 6: google.cloud.bigquery.v2.Access
-	(*Dataset)(nil),                             // 7: google.cloud.bigquery.v2.Dataset
-	(*GcpTag)(nil),                              // 8: google.cloud.bigquery.v2.GcpTag
-	(*LinkedDatasetSource)(nil),                 // 9: google.cloud.bigquery.v2.LinkedDatasetSource
-	(*LinkedDatasetMetadata)(nil),               // 10: google.cloud.bigquery.v2.LinkedDatasetMetadata
-	(*GetDatasetRequest)(nil),                   // 11: google.cloud.bigquery.v2.GetDatasetRequest
-	(*InsertDatasetRequest)(nil),                // 12: google.cloud.bigquery.v2.InsertDatasetRequest
-	(*UpdateOrPatchDatasetRequest)(nil),         // 13: google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest
-	(*DeleteDatasetRequest)(nil),                // 14: google.cloud.bigquery.v2.DeleteDatasetRequest
-	(*ListDatasetsRequest)(nil),                 // 15: google.cloud.bigquery.v2.ListDatasetsRequest
-	(*ListFormatDataset)(nil),                   // 16: google.cloud.bigquery.v2.ListFormatDataset
-	(*DatasetList)(nil),                         // 17: google.cloud.bigquery.v2.DatasetList
-	(*UndeleteDatasetRequest)(nil),              // 18: google.cloud.bigquery.v2.UndeleteDatasetRequest
-	nil,                                         // 19: google.cloud.bigquery.v2.Dataset.LabelsEntry
-	nil,                                         // 20: google.cloud.bigquery.v2.Dataset.ResourceTagsEntry
-	nil,                                         // 21: google.cloud.bigquery.v2.ListFormatDataset.LabelsEntry
-	(*DatasetReference)(nil),                    // 22: google.cloud.bigquery.v2.DatasetReference
-	(*TableReference)(nil),                      // 23: google.cloud.bigquery.v2.TableReference
-	(*RoutineReference)(nil),                    // 24: google.cloud.bigquery.v2.RoutineReference
-	(*expr.Expr)(nil),                           // 25: google.type.Expr
-	(*wrapperspb.StringValue)(nil),              // 26: google.protobuf.StringValue
-	(*wrapperspb.Int64Value)(nil),               // 27: google.protobuf.Int64Value
-	(*EncryptionConfiguration)(nil),             // 28: google.cloud.bigquery.v2.EncryptionConfiguration
-	(*wrapperspb.BoolValue)(nil),                // 29: google.protobuf.BoolValue
-	(*ExternalDatasetReference)(nil),            // 30: google.cloud.bigquery.v2.ExternalDatasetReference
-	(*ExternalCatalogDatasetOptions)(nil),       // 31: google.cloud.bigquery.v2.ExternalCatalogDatasetOptions
-	(TableFieldSchema_RoundingMode)(0),          // 32: google.cloud.bigquery.v2.TableFieldSchema.RoundingMode
-	(*RestrictionConfig)(nil),                   // 33: google.cloud.bigquery.v2.RestrictionConfig
-	(*wrapperspb.UInt32Value)(nil),              // 34: google.protobuf.UInt32Value
-	(*timestamppb.Timestamp)(nil),               // 35: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                       // 36: google.protobuf.Empty
+	(Replica_ReplicaState)(0),                   // 2: google.cloud.bigquery.v2.Replica.ReplicaState
+	(LinkedDatasetMetadata_LinkState)(0),        // 3: google.cloud.bigquery.v2.LinkedDatasetMetadata.LinkState
+	(GetDatasetRequest_DatasetView)(0),          // 4: google.cloud.bigquery.v2.GetDatasetRequest.DatasetView
+	(UpdateOrPatchDatasetRequest_UpdateMode)(0), // 5: google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest.UpdateMode
+	(*DatasetAccessEntry)(nil),                  // 6: google.cloud.bigquery.v2.DatasetAccessEntry
+	(*Access)(nil),                              // 7: google.cloud.bigquery.v2.Access
+	(*Dataset)(nil),                             // 8: google.cloud.bigquery.v2.Dataset
+	(*GcpTag)(nil),                              // 9: google.cloud.bigquery.v2.GcpTag
+	(*LinkedDatasetSource)(nil),                 // 10: google.cloud.bigquery.v2.LinkedDatasetSource
+	(*Replica)(nil),                             // 11: google.cloud.bigquery.v2.Replica
+	(*LinkedDatasetMetadata)(nil),               // 12: google.cloud.bigquery.v2.LinkedDatasetMetadata
+	(*GetDatasetRequest)(nil),                   // 13: google.cloud.bigquery.v2.GetDatasetRequest
+	(*InsertDatasetRequest)(nil),                // 14: google.cloud.bigquery.v2.InsertDatasetRequest
+	(*UpdateOrPatchDatasetRequest)(nil),         // 15: google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest
+	(*DeleteDatasetRequest)(nil),                // 16: google.cloud.bigquery.v2.DeleteDatasetRequest
+	(*ListDatasetsRequest)(nil),                 // 17: google.cloud.bigquery.v2.ListDatasetsRequest
+	(*ListFormatDataset)(nil),                   // 18: google.cloud.bigquery.v2.ListFormatDataset
+	(*DatasetList)(nil),                         // 19: google.cloud.bigquery.v2.DatasetList
+	(*UndeleteDatasetRequest)(nil),              // 20: google.cloud.bigquery.v2.UndeleteDatasetRequest
+	nil,                                         // 21: google.cloud.bigquery.v2.Dataset.LabelsEntry
+	nil,                                         // 22: google.cloud.bigquery.v2.Dataset.ResourceTagsEntry
+	(*Replica_ReplicaOptions)(nil),              // 23: google.cloud.bigquery.v2.Replica.ReplicaOptions
+	nil,                                         // 24: google.cloud.bigquery.v2.ListFormatDataset.LabelsEntry
+	(*DatasetReference)(nil),                    // 25: google.cloud.bigquery.v2.DatasetReference
+	(*TableReference)(nil),                      // 26: google.cloud.bigquery.v2.TableReference
+	(*RoutineReference)(nil),                    // 27: google.cloud.bigquery.v2.RoutineReference
+	(*expr.Expr)(nil),                           // 28: google.type.Expr
+	(*wrapperspb.StringValue)(nil),              // 29: google.protobuf.StringValue
+	(*wrapperspb.Int64Value)(nil),               // 30: google.protobuf.Int64Value
+	(*EncryptionConfiguration)(nil),             // 31: google.cloud.bigquery.v2.EncryptionConfiguration
+	(*wrapperspb.BoolValue)(nil),                // 32: google.protobuf.BoolValue
+	(*ExternalDatasetReference)(nil),            // 33: google.cloud.bigquery.v2.ExternalDatasetReference
+	(*ExternalCatalogDatasetOptions)(nil),       // 34: google.cloud.bigquery.v2.ExternalCatalogDatasetOptions
+	(TableFieldSchema_RoundingMode)(0),          // 35: google.cloud.bigquery.v2.TableFieldSchema.RoundingMode
+	(*RestrictionConfig)(nil),                   // 36: google.cloud.bigquery.v2.RestrictionConfig
+	(*timestamppb.Timestamp)(nil),               // 37: google.protobuf.Timestamp
+	(*wrapperspb.UInt32Value)(nil),              // 38: google.protobuf.UInt32Value
+	(*emptypb.Empty)(nil),                       // 39: google.protobuf.Empty
 }
 var file_google_cloud_bigquery_v2_dataset_proto_depIdxs = []int32{
-	22, // 0: google.cloud.bigquery.v2.DatasetAccessEntry.dataset:type_name -> google.cloud.bigquery.v2.DatasetReference
+	25, // 0: google.cloud.bigquery.v2.DatasetAccessEntry.dataset:type_name -> google.cloud.bigquery.v2.DatasetReference
 	0,  // 1: google.cloud.bigquery.v2.DatasetAccessEntry.target_types:type_name -> google.cloud.bigquery.v2.DatasetAccessEntry.TargetType
-	23, // 2: google.cloud.bigquery.v2.Access.view:type_name -> google.cloud.bigquery.v2.TableReference
-	24, // 3: google.cloud.bigquery.v2.Access.routine:type_name -> google.cloud.bigquery.v2.RoutineReference
-	5,  // 4: google.cloud.bigquery.v2.Access.dataset:type_name -> google.cloud.bigquery.v2.DatasetAccessEntry
-	25, // 5: google.cloud.bigquery.v2.Access.condition:type_name -> google.type.Expr
-	22, // 6: google.cloud.bigquery.v2.Dataset.dataset_reference:type_name -> google.cloud.bigquery.v2.DatasetReference
-	26, // 7: google.cloud.bigquery.v2.Dataset.friendly_name:type_name -> google.protobuf.StringValue
-	26, // 8: google.cloud.bigquery.v2.Dataset.description:type_name -> google.protobuf.StringValue
-	27, // 9: google.cloud.bigquery.v2.Dataset.default_table_expiration_ms:type_name -> google.protobuf.Int64Value
-	27, // 10: google.cloud.bigquery.v2.Dataset.default_partition_expiration_ms:type_name -> google.protobuf.Int64Value
-	19, // 11: google.cloud.bigquery.v2.Dataset.labels:type_name -> google.cloud.bigquery.v2.Dataset.LabelsEntry
-	6,  // 12: google.cloud.bigquery.v2.Dataset.access:type_name -> google.cloud.bigquery.v2.Access
-	28, // 13: google.cloud.bigquery.v2.Dataset.default_encryption_configuration:type_name -> google.cloud.bigquery.v2.EncryptionConfiguration
-	29, // 14: google.cloud.bigquery.v2.Dataset.satisfies_pzs:type_name -> google.protobuf.BoolValue
-	29, // 15: google.cloud.bigquery.v2.Dataset.satisfies_pzi:type_name -> google.protobuf.BoolValue
-	9,  // 16: google.cloud.bigquery.v2.Dataset.linked_dataset_source:type_name -> google.cloud.bigquery.v2.LinkedDatasetSource
-	10, // 17: google.cloud.bigquery.v2.Dataset.linked_dataset_metadata:type_name -> google.cloud.bigquery.v2.LinkedDatasetMetadata
-	30, // 18: google.cloud.bigquery.v2.Dataset.external_dataset_reference:type_name -> google.cloud.bigquery.v2.ExternalDatasetReference
-	31, // 19: google.cloud.bigquery.v2.Dataset.external_catalog_dataset_options:type_name -> google.cloud.bigquery.v2.ExternalCatalogDatasetOptions
-	29, // 20: google.cloud.bigquery.v2.Dataset.is_case_insensitive:type_name -> google.protobuf.BoolValue
-	26, // 21: google.cloud.bigquery.v2.Dataset.default_collation:type_name -> google.protobuf.StringValue
-	32, // 22: google.cloud.bigquery.v2.Dataset.default_rounding_mode:type_name -> google.cloud.bigquery.v2.TableFieldSchema.RoundingMode
-	27, // 23: google.cloud.bigquery.v2.Dataset.max_time_travel_hours:type_name -> google.protobuf.Int64Value
-	8,  // 24: google.cloud.bigquery.v2.Dataset.tags:type_name -> google.cloud.bigquery.v2.GcpTag
-	1,  // 25: google.cloud.bigquery.v2.Dataset.storage_billing_model:type_name -> google.cloud.bigquery.v2.Dataset.StorageBillingModel
-	33, // 26: google.cloud.bigquery.v2.Dataset.restrictions:type_name -> google.cloud.bigquery.v2.RestrictionConfig
-	20, // 27: google.cloud.bigquery.v2.Dataset.resource_tags:type_name -> google.cloud.bigquery.v2.Dataset.ResourceTagsEntry
-	22, // 28: google.cloud.bigquery.v2.LinkedDatasetSource.source_dataset:type_name -> google.cloud.bigquery.v2.DatasetReference
-	2,  // 29: google.cloud.bigquery.v2.LinkedDatasetMetadata.link_state:type_name -> google.cloud.bigquery.v2.LinkedDatasetMetadata.LinkState
-	3,  // 30: google.cloud.bigquery.v2.GetDatasetRequest.dataset_view:type_name -> google.cloud.bigquery.v2.GetDatasetRequest.DatasetView
-	7,  // 31: google.cloud.bigquery.v2.InsertDatasetRequest.dataset:type_name -> google.cloud.bigquery.v2.Dataset
-	7,  // 32: google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest.dataset:type_name -> google.cloud.bigquery.v2.Dataset
-	4,  // 33: google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest.update_mode:type_name -> google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest.UpdateMode
-	34, // 34: google.cloud.bigquery.v2.ListDatasetsRequest.max_results:type_name -> google.protobuf.UInt32Value
-	22, // 35: google.cloud.bigquery.v2.ListFormatDataset.dataset_reference:type_name -> google.cloud.bigquery.v2.DatasetReference
-	21, // 36: google.cloud.bigquery.v2.ListFormatDataset.labels:type_name -> google.cloud.bigquery.v2.ListFormatDataset.LabelsEntry
-	26, // 37: google.cloud.bigquery.v2.ListFormatDataset.friendly_name:type_name -> google.protobuf.StringValue
-	30, // 38: google.cloud.bigquery.v2.ListFormatDataset.external_dataset_reference:type_name -> google.cloud.bigquery.v2.ExternalDatasetReference
-	16, // 39: google.cloud.bigquery.v2.DatasetList.datasets:type_name -> google.cloud.bigquery.v2.ListFormatDataset
-	35, // 40: google.cloud.bigquery.v2.UndeleteDatasetRequest.deletion_time:type_name -> google.protobuf.Timestamp
-	11, // 41: google.cloud.bigquery.v2.DatasetService.GetDataset:input_type -> google.cloud.bigquery.v2.GetDatasetRequest
-	12, // 42: google.cloud.bigquery.v2.DatasetService.InsertDataset:input_type -> google.cloud.bigquery.v2.InsertDatasetRequest
-	13, // 43: google.cloud.bigquery.v2.DatasetService.PatchDataset:input_type -> google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest
-	13, // 44: google.cloud.bigquery.v2.DatasetService.UpdateDataset:input_type -> google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest
-	14, // 45: google.cloud.bigquery.v2.DatasetService.DeleteDataset:input_type -> google.cloud.bigquery.v2.DeleteDatasetRequest
-	15, // 46: google.cloud.bigquery.v2.DatasetService.ListDatasets:input_type -> google.cloud.bigquery.v2.ListDatasetsRequest
-	18, // 47: google.cloud.bigquery.v2.DatasetService.UndeleteDataset:input_type -> google.cloud.bigquery.v2.UndeleteDatasetRequest
-	7,  // 48: google.cloud.bigquery.v2.DatasetService.GetDataset:output_type -> google.cloud.bigquery.v2.Dataset
-	7,  // 49: google.cloud.bigquery.v2.DatasetService.InsertDataset:output_type -> google.cloud.bigquery.v2.Dataset
-	7,  // 50: google.cloud.bigquery.v2.DatasetService.PatchDataset:output_type -> google.cloud.bigquery.v2.Dataset
-	7,  // 51: google.cloud.bigquery.v2.DatasetService.UpdateDataset:output_type -> google.cloud.bigquery.v2.Dataset
-	36, // 52: google.cloud.bigquery.v2.DatasetService.DeleteDataset:output_type -> google.protobuf.Empty
-	17, // 53: google.cloud.bigquery.v2.DatasetService.ListDatasets:output_type -> google.cloud.bigquery.v2.DatasetList
-	7,  // 54: google.cloud.bigquery.v2.DatasetService.UndeleteDataset:output_type -> google.cloud.bigquery.v2.Dataset
-	48, // [48:55] is the sub-list for method output_type
-	41, // [41:48] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	26, // 2: google.cloud.bigquery.v2.Access.view:type_name -> google.cloud.bigquery.v2.TableReference
+	27, // 3: google.cloud.bigquery.v2.Access.routine:type_name -> google.cloud.bigquery.v2.RoutineReference
+	6,  // 4: google.cloud.bigquery.v2.Access.dataset:type_name -> google.cloud.bigquery.v2.DatasetAccessEntry
+	28, // 5: google.cloud.bigquery.v2.Access.condition:type_name -> google.type.Expr
+	25, // 6: google.cloud.bigquery.v2.Dataset.dataset_reference:type_name -> google.cloud.bigquery.v2.DatasetReference
+	29, // 7: google.cloud.bigquery.v2.Dataset.friendly_name:type_name -> google.protobuf.StringValue
+	29, // 8: google.cloud.bigquery.v2.Dataset.description:type_name -> google.protobuf.StringValue
+	30, // 9: google.cloud.bigquery.v2.Dataset.default_table_expiration_ms:type_name -> google.protobuf.Int64Value
+	30, // 10: google.cloud.bigquery.v2.Dataset.default_partition_expiration_ms:type_name -> google.protobuf.Int64Value
+	21, // 11: google.cloud.bigquery.v2.Dataset.labels:type_name -> google.cloud.bigquery.v2.Dataset.LabelsEntry
+	7,  // 12: google.cloud.bigquery.v2.Dataset.access:type_name -> google.cloud.bigquery.v2.Access
+	31, // 13: google.cloud.bigquery.v2.Dataset.default_encryption_configuration:type_name -> google.cloud.bigquery.v2.EncryptionConfiguration
+	11, // 14: google.cloud.bigquery.v2.Dataset.replicas:type_name -> google.cloud.bigquery.v2.Replica
+	32, // 15: google.cloud.bigquery.v2.Dataset.satisfies_pzs:type_name -> google.protobuf.BoolValue
+	32, // 16: google.cloud.bigquery.v2.Dataset.satisfies_pzi:type_name -> google.protobuf.BoolValue
+	10, // 17: google.cloud.bigquery.v2.Dataset.linked_dataset_source:type_name -> google.cloud.bigquery.v2.LinkedDatasetSource
+	12, // 18: google.cloud.bigquery.v2.Dataset.linked_dataset_metadata:type_name -> google.cloud.bigquery.v2.LinkedDatasetMetadata
+	33, // 19: google.cloud.bigquery.v2.Dataset.external_dataset_reference:type_name -> google.cloud.bigquery.v2.ExternalDatasetReference
+	34, // 20: google.cloud.bigquery.v2.Dataset.external_catalog_dataset_options:type_name -> google.cloud.bigquery.v2.ExternalCatalogDatasetOptions
+	32, // 21: google.cloud.bigquery.v2.Dataset.is_case_insensitive:type_name -> google.protobuf.BoolValue
+	29, // 22: google.cloud.bigquery.v2.Dataset.default_collation:type_name -> google.protobuf.StringValue
+	35, // 23: google.cloud.bigquery.v2.Dataset.default_rounding_mode:type_name -> google.cloud.bigquery.v2.TableFieldSchema.RoundingMode
+	30, // 24: google.cloud.bigquery.v2.Dataset.max_time_travel_hours:type_name -> google.protobuf.Int64Value
+	9,  // 25: google.cloud.bigquery.v2.Dataset.tags:type_name -> google.cloud.bigquery.v2.GcpTag
+	1,  // 26: google.cloud.bigquery.v2.Dataset.storage_billing_model:type_name -> google.cloud.bigquery.v2.Dataset.StorageBillingModel
+	36, // 27: google.cloud.bigquery.v2.Dataset.restrictions:type_name -> google.cloud.bigquery.v2.RestrictionConfig
+	22, // 28: google.cloud.bigquery.v2.Dataset.resource_tags:type_name -> google.cloud.bigquery.v2.Dataset.ResourceTagsEntry
+	25, // 29: google.cloud.bigquery.v2.LinkedDatasetSource.source_dataset:type_name -> google.cloud.bigquery.v2.DatasetReference
+	37, // 30: google.cloud.bigquery.v2.Replica.primary_assignment_time:type_name -> google.protobuf.Timestamp
+	37, // 31: google.cloud.bigquery.v2.Replica.primary_assignment_completion_time:type_name -> google.protobuf.Timestamp
+	2,  // 32: google.cloud.bigquery.v2.Replica.replica_state:type_name -> google.cloud.bigquery.v2.Replica.ReplicaState
+	37, // 33: google.cloud.bigquery.v2.Replica.creation_time:type_name -> google.protobuf.Timestamp
+	37, // 34: google.cloud.bigquery.v2.Replica.backfill_completion_time:type_name -> google.protobuf.Timestamp
+	23, // 35: google.cloud.bigquery.v2.Replica.replica_options:type_name -> google.cloud.bigquery.v2.Replica.ReplicaOptions
+	3,  // 36: google.cloud.bigquery.v2.LinkedDatasetMetadata.link_state:type_name -> google.cloud.bigquery.v2.LinkedDatasetMetadata.LinkState
+	4,  // 37: google.cloud.bigquery.v2.GetDatasetRequest.dataset_view:type_name -> google.cloud.bigquery.v2.GetDatasetRequest.DatasetView
+	8,  // 38: google.cloud.bigquery.v2.InsertDatasetRequest.dataset:type_name -> google.cloud.bigquery.v2.Dataset
+	8,  // 39: google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest.dataset:type_name -> google.cloud.bigquery.v2.Dataset
+	5,  // 40: google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest.update_mode:type_name -> google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest.UpdateMode
+	38, // 41: google.cloud.bigquery.v2.ListDatasetsRequest.max_results:type_name -> google.protobuf.UInt32Value
+	25, // 42: google.cloud.bigquery.v2.ListFormatDataset.dataset_reference:type_name -> google.cloud.bigquery.v2.DatasetReference
+	24, // 43: google.cloud.bigquery.v2.ListFormatDataset.labels:type_name -> google.cloud.bigquery.v2.ListFormatDataset.LabelsEntry
+	29, // 44: google.cloud.bigquery.v2.ListFormatDataset.friendly_name:type_name -> google.protobuf.StringValue
+	33, // 45: google.cloud.bigquery.v2.ListFormatDataset.external_dataset_reference:type_name -> google.cloud.bigquery.v2.ExternalDatasetReference
+	18, // 46: google.cloud.bigquery.v2.DatasetList.datasets:type_name -> google.cloud.bigquery.v2.ListFormatDataset
+	37, // 47: google.cloud.bigquery.v2.UndeleteDatasetRequest.deletion_time:type_name -> google.protobuf.Timestamp
+	13, // 48: google.cloud.bigquery.v2.DatasetService.GetDataset:input_type -> google.cloud.bigquery.v2.GetDatasetRequest
+	14, // 49: google.cloud.bigquery.v2.DatasetService.InsertDataset:input_type -> google.cloud.bigquery.v2.InsertDatasetRequest
+	15, // 50: google.cloud.bigquery.v2.DatasetService.PatchDataset:input_type -> google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest
+	15, // 51: google.cloud.bigquery.v2.DatasetService.UpdateDataset:input_type -> google.cloud.bigquery.v2.UpdateOrPatchDatasetRequest
+	16, // 52: google.cloud.bigquery.v2.DatasetService.DeleteDataset:input_type -> google.cloud.bigquery.v2.DeleteDatasetRequest
+	17, // 53: google.cloud.bigquery.v2.DatasetService.ListDatasets:input_type -> google.cloud.bigquery.v2.ListDatasetsRequest
+	20, // 54: google.cloud.bigquery.v2.DatasetService.UndeleteDataset:input_type -> google.cloud.bigquery.v2.UndeleteDatasetRequest
+	8,  // 55: google.cloud.bigquery.v2.DatasetService.GetDataset:output_type -> google.cloud.bigquery.v2.Dataset
+	8,  // 56: google.cloud.bigquery.v2.DatasetService.InsertDataset:output_type -> google.cloud.bigquery.v2.Dataset
+	8,  // 57: google.cloud.bigquery.v2.DatasetService.PatchDataset:output_type -> google.cloud.bigquery.v2.Dataset
+	8,  // 58: google.cloud.bigquery.v2.DatasetService.UpdateDataset:output_type -> google.cloud.bigquery.v2.Dataset
+	39, // 59: google.cloud.bigquery.v2.DatasetService.DeleteDataset:output_type -> google.protobuf.Empty
+	19, // 60: google.cloud.bigquery.v2.DatasetService.ListDatasets:output_type -> google.cloud.bigquery.v2.DatasetList
+	8,  // 61: google.cloud.bigquery.v2.DatasetService.UndeleteDataset:output_type -> google.cloud.bigquery.v2.Dataset
+	55, // [55:62] is the sub-list for method output_type
+	48, // [48:55] is the sub-list for method input_type
+	48, // [48:48] is the sub-list for extension type_name
+	48, // [48:48] is the sub-list for extension extendee
+	0,  // [0:48] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_bigquery_v2_dataset_proto_init() }
@@ -2150,14 +2482,16 @@ func file_google_cloud_bigquery_v2_dataset_proto_init() {
 	file_google_cloud_bigquery_v2_table_reference_proto_init()
 	file_google_cloud_bigquery_v2_table_schema_proto_init()
 	file_google_cloud_bigquery_v2_dataset_proto_msgTypes[2].OneofWrappers = []any{}
-	file_google_cloud_bigquery_v2_dataset_proto_msgTypes[11].OneofWrappers = []any{}
+	file_google_cloud_bigquery_v2_dataset_proto_msgTypes[5].OneofWrappers = []any{}
+	file_google_cloud_bigquery_v2_dataset_proto_msgTypes[12].OneofWrappers = []any{}
+	file_google_cloud_bigquery_v2_dataset_proto_msgTypes[17].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_bigquery_v2_dataset_proto_rawDesc), len(file_google_cloud_bigquery_v2_dataset_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   17,
+			NumEnums:      6,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
