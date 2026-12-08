@@ -290,11 +290,15 @@ func dispatch[Req proto.Message, R any, Resp interface {
 	})
 
 	baseHandler := func(attemptCtx context.Context, request interface{}) (interface{}, error) {
-		attemptTracer := metrics.FromContext(attemptCtx)
-		attemptTracer.RecordAttemptStart()
+		attemptTracer := metrics.FromContextOrNil(attemptCtx)
+		if attemptTracer != nil {
+			attemptTracer.RecordAttemptStart()
+		}
 		result, err := pool.Invoke(attemptCtx, spec.desc, request)
 		stampAttempt(attemptCtx, result)
-		attemptTracer.RecordAttemptCompletionWithMetadata(nil, nil, err)
+		if attemptTracer != nil {
+			attemptTracer.RecordAttemptCompletionWithMetadata(nil, nil, err)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -373,11 +377,11 @@ func (t *sessionTable) Close() error {
 // The bool signals whether sessionTable owns the tracer lifecycle
 // (i.e. must call RecordOperationCompletion + SetCurrOpStatus itself).
 func (t *sessionTable) ensureTracer(ctx context.Context, method string) (context.Context, *metrics.Tracer, bool) {
-	if mt := metrics.FromContext(ctx); mt.BuiltInEnabled {
+	if mt := metrics.FromContextOrNil(ctx); mt != nil && mt.BuiltInEnabled {
 		return ctx, mt, false
 	}
-	if t.metricsFactory == nil {
-		return ctx, metrics.FromContext(ctx), false // disabled Tracer sentinel; no ownership
+	if t.metricsFactory == nil || !t.metricsFactory.Enabled {
+		return ctx, nil, false
 	}
 	// PR-2 metrics.Factory.CreateTracer returns *Tracer (pointer). Sessionz
 	// returned a value and took &fresh; we use fresh directly.
@@ -397,7 +401,11 @@ func (t *sessionTable) ensureTracer(ctx context.Context, method string) (context
 // reported attempt_latencies2 / connectivity_error_count mismatch,
 // before landing a behavior-changing fix.
 func stampAttempt(ctx context.Context, result btransport.InvokeResult) {
-	att := metrics.FromContext(ctx).CurrAttempt()
+	mt := metrics.FromContextOrNil(ctx)
+	if mt == nil {
+		return
+	}
+	att := mt.CurrAttempt()
 	if att == nil {
 		return
 	}
