@@ -374,7 +374,7 @@ func testIAM(ctx context.Context, h *iam.Handle, permission string) (msg string,
 
 	// Attempting to add an non-existent identity  (e.g. "alice@example.com") causes the service
 	// to return an internal error, so use a real identity.
-	const member = "domain:google.com"
+	const member = "serviceaccount:iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com"
 
 	var policy *iam.Policy
 	var err error
