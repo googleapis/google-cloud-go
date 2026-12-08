@@ -1073,6 +1073,10 @@ func TestFallbackChannel_TripInstanceClosesSessionClient_ProjectScoped(t *testin
 	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, tripReq, &v2pb.MutateRowResponse{}); err != nil {
 		t.Fatalf("trip Invoke: %v", err)
 	}
+	// Repeated/concurrent closeInstance calls for an already-tripped instance are no-ops.
+	if err := ch.closeInstance("inst-legacy"); err != nil {
+		t.Fatalf("second closeInstance: %v", err)
+	}
 
 	for _, key := range []string{"inst-legacy/ap1", "inst-legacy/ap2"} {
 		if clients[key].closeCalled != 1 {

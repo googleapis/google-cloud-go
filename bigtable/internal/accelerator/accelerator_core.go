@@ -460,7 +460,7 @@ func (c *Channel) closeInstance(instanceID string) error {
 		return nil
 	}
 	c.mu.Lock()
-	if c.closed {
+	if c.closed || c.isInstanceClosedLocked(instanceID) {
 		c.mu.Unlock()
 		return nil
 	}
