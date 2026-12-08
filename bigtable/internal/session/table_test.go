@@ -879,3 +879,88 @@ func TestSessionTable_PostCloseAfterLazyOpenReturnsErrClientClosed(t *testing.T)
 		t.Errorf("writeInv calls = %d, want 1 (post-Close MutateRow must not invoke cached pool)", got)
 	}
 }
+
+func sumCounterValue(t *testing.T, reader *sdkmetric.ManualReader, name string) (int64, bool) {
+	t.Helper()
+	rm := metricdata.ResourceMetrics{}
+	if err := reader.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("reader.Collect: %v", err)
+	}
+	for _, sm := range rm.ScopeMetrics {
+		for _, m := range sm.Metrics {
+			if m.Name != name {
+				continue
+			}
+			sum, ok := m.Data.(metricdata.Sum[int64])
+			if !ok {
+				t.Fatalf("metric %q data is %T, want Sum[int64]", name, m.Data)
+			}
+			var total int64
+			for _, dp := range sum.DataPoints {
+				total += dp.Value
+			}
+			return total, true
+		}
+	}
+	return 0, false
+}
+
+func TestSessionTable_TransportTypeAndConnectivityError(t *testing.T) {
+	t.Run("PreSessionFailure_EmitsSessionUnknownAndConnErr", func(t *testing.T) {
+		inv := &fakeInvoker{
+			errBefore: 1,
+			err:       status.Error(codes.Unavailable, "checkout failed"),
+		}
+		tbl, reader := newTestTable(t, inv, nil)
+
+		if _, err := tbl.ReadRow(context.Background(), &btpb.SessionReadRowRequest{Key: []byte("row1")}); err == nil {
+			t.Fatal("ReadRow = nil, want error")
+		}
+		if got := sampleAttribute(t, reader, "attempt_latencies2", "transport_type"); got != "session_unknown" {
+			t.Errorf("attempt_latencies2 transport_type = %q, want %q", got, "session_unknown")
+		}
+		if got, ok := sumCounterValue(t, reader, "connectivity_error_count"); !ok || got != 1 {
+			t.Errorf("connectivity_error_count = (%d, %v), want (1, true)", got, ok)
+		}
+	})
+
+	t.Run("ServerPeerInfoUnknown_MapsToSessionUnknownAndClearsConnErr", func(t *testing.T) {
+		inv := &fakeInvoker{
+			result: btransport.InvokeResult{
+				Response: &btpb.SessionReadRowResponse{},
+				PeerInfo: &btpb.PeerInfo{TransportType: btpb.PeerInfo_TRANSPORT_TYPE_UNKNOWN},
+			},
+		}
+		tbl, reader := newTestTable(t, inv, nil)
+
+		if _, err := tbl.ReadRow(context.Background(), &btpb.SessionReadRowRequest{Key: []byte("row1")}); err != nil {
+			t.Fatalf("ReadRow: %v", err)
+		}
+		if got := sampleAttribute(t, reader, "attempt_latencies2", "transport_type"); got != "session_unknown" {
+			t.Errorf("attempt_latencies2 transport_type = %q, want %q", got, "session_unknown")
+		}
+		if got, ok := sumCounterValue(t, reader, "connectivity_error_count"); !ok || got != 0 {
+			t.Errorf("connectivity_error_count = (%d, %v), want (0, true)", got, ok)
+		}
+	})
+
+	t.Run("ServerPeerInfoSessionDirectAccess", func(t *testing.T) {
+		inv := &fakeInvoker{
+			result: btransport.InvokeResult{
+				Response: &btpb.SessionReadRowResponse{},
+				PeerInfo: &btpb.PeerInfo{TransportType: btpb.PeerInfo_TRANSPORT_TYPE_SESSION_DIRECT_ACCESS},
+			},
+		}
+		tbl, reader := newTestTable(t, inv, nil)
+
+		if _, err := tbl.ReadRow(context.Background(), &btpb.SessionReadRowRequest{Key: []byte("row1")}); err != nil {
+			t.Fatalf("ReadRow: %v", err)
+		}
+		if got := sampleAttribute(t, reader, "attempt_latencies2", "transport_type"); got != "session_directpath" {
+			t.Errorf("attempt_latencies2 transport_type = %q, want %q", got, "session_directpath")
+		}
+		if got, ok := sumCounterValue(t, reader, "connectivity_error_count"); !ok || got != 0 {
+			t.Errorf("connectivity_error_count = (%d, %v), want (0, true)", got, ok)
+		}
+	})
+}

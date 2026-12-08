@@ -116,6 +116,9 @@ func TestSessionTracer_MetricsRoundTrip(t *testing.T) {
 		if got != "Unavailable" {
 			t.Errorf("status label = %q, want Unavailable", got)
 		}
+		if tt, ok := labelForPool(h.DataPoints, "err-pool", "transport_type"); !ok || tt != "session_unknown" {
+			t.Errorf("transport_type = (%q, %v), want (session_unknown, true)", tt, ok)
+		}
 	})
 
 	t.Run("RecordCloseVRpcStateLabel", func(t *testing.T) {
@@ -147,6 +150,9 @@ func TestSessionTracer_MetricsRoundTrip(t *testing.T) {
 				}
 				if got != tc.wantLabel {
 					t.Errorf("vrpcs label = %q, want %q", got, tc.wantLabel)
+				}
+				if tt, ok := labelForPool(h.DataPoints, pool, "transport_type"); !ok || tt != "session_unknown" {
+					t.Errorf("transport_type = (%q, %v), want (session_unknown, true)", tt, ok)
 				}
 			})
 		}
@@ -219,6 +225,9 @@ func TestSessionTracer_MetricsRoundTrip(t *testing.T) {
 		if _, ok := labelForPool(h.DataPoints, "uptime-pool", "session_type"); !ok {
 			t.Error("no data point for uptime-pool in session.uptime")
 		}
+		if tt, ok := labelForPool(h.DataPoints, "uptime-pool", "transport_type"); !ok || tt != "session_unknown" {
+			t.Errorf("transport_type = (%q, %v), want (session_unknown, true)", tt, ok)
+		}
 	})
 
 	t.Run("RecordTransportOverheadPositiveDeltaGate", func(t *testing.T) {
@@ -250,6 +259,9 @@ func TestSessionTracer_MetricsRoundTrip(t *testing.T) {
 		// data points; count for this pool should be exactly 1.
 		if c := countForPool(h.DataPoints, "overhead-pool"); c != 1 {
 			t.Errorf("count for overhead-pool = %d, want 1 (zero/negative overheads must be dropped)", c)
+		}
+		if tt, ok := labelForPool(h.DataPoints, "overhead-pool", "transport_type"); !ok || tt != "session_unknown" {
+			t.Errorf("transport_type = (%q, %v), want (session_unknown, true)", tt, ok)
 		}
 	})
 }
@@ -302,14 +314,14 @@ func TestNewSessionTracer_DefaultsStamped(t *testing.T) {
 	}
 }
 
-// TestPeerInfoLabels covers the label-derivation helper that replaced
-// the old tracerSnapshot: nil peerInfo → ("unknown", ""), a populated
-// PeerInfo forwards TransportTypeName + AFE subzone.
+// TestPeerInfoLabels covers the label-derivation helper: nil peerInfo and
+// TRANSPORT_TYPE_UNKNOWN yield "session_unknown", while explicit session
+// transport types forward TransportTypeName + AFE subzone.
 func TestPeerInfoLabels(t *testing.T) {
 	t.Run("Nil", func(t *testing.T) {
 		tt, afe := peerInfoLabels(nil)
-		if tt != "unknown" {
-			t.Errorf("transportType = %q, want unknown (nil peerInfo)", tt)
+		if tt != "session_unknown" {
+			t.Errorf("transportType = %q, want session_unknown (nil peerInfo)", tt)
 		}
 		if afe != "" {
 			t.Errorf("afeLocation = %q, want empty", afe)
@@ -320,11 +332,20 @@ func TestPeerInfoLabels(t *testing.T) {
 		if afe != "us-central1-a" {
 			t.Errorf("afeLocation = %q, want us-central1-a", afe)
 		}
-		// TransportType defaults to whatever the (unset) proto enum maps
-		// to — the helper doesn't invent one; it forwards
-		// metricsinternal.TransportTypeName's mapping.
-		if tt == "" {
-			t.Error("transportType empty, want a metricsinternal mapping (fallback string)")
+		if tt != "session_unknown" {
+			t.Errorf("transportType = %q, want session_unknown for TRANSPORT_TYPE_UNKNOWN", tt)
+		}
+	})
+	t.Run("ExplicitSessionTransport", func(t *testing.T) {
+		tt, afe := peerInfoLabels(&spb.PeerInfo{
+			ApplicationFrontendSubzone: "us-central1-a",
+			TransportType:              spb.PeerInfo_TRANSPORT_TYPE_SESSION_DIRECT_ACCESS,
+		})
+		if afe != "us-central1-a" {
+			t.Errorf("afeLocation = %q, want us-central1-a", afe)
+		}
+		if tt != "session_directpath" {
+			t.Errorf("transportType = %q, want session_directpath", tt)
 		}
 	})
 }
