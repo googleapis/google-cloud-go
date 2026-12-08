@@ -363,7 +363,8 @@ func (c *Client) Connection() *grpc.ClientConn {
 	return c.internalClient.Connection()
 }
 
-// CreateAuditSchedule creates a new audit schedule in a given project and location.
+// CreateAuditSchedule creates a new audit schedule in a given location for an organization,
+// folder, or project.
 func (c *Client) CreateAuditSchedule(ctx context.Context, req *auditmanagerpb.CreateAuditScheduleRequest, opts ...gax.CallOption) (*auditmanagerpb.AuditSchedule, error) {
 	return c.internalClient.CreateAuditSchedule(ctx, req, opts...)
 }
@@ -378,7 +379,8 @@ func (c *Client) GetAuditSchedule(ctx context.Context, req *auditmanagerpb.GetAu
 	return c.internalClient.GetAuditSchedule(ctx, req, opts...)
 }
 
-// ListAuditSchedules lists audit schedules in a given project and location.
+// ListAuditSchedules lists audit schedules in a given location for an organization, folder, or
+// project.
 func (c *Client) ListAuditSchedules(ctx context.Context, req *auditmanagerpb.ListAuditSchedulesRequest, opts ...gax.CallOption) *AuditScheduleIterator {
 	return c.internalClient.ListAuditSchedules(ctx, req, opts...)
 }
@@ -653,7 +655,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -839,6 +845,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1430,7 +1437,8 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 	return it
 }
 
-// CreateAuditSchedule creates a new audit schedule in a given project and location.
+// CreateAuditSchedule creates a new audit schedule in a given location for an organization,
+// folder, or project.
 func (c *restClient) CreateAuditSchedule(ctx context.Context, req *auditmanagerpb.CreateAuditScheduleRequest, opts ...gax.CallOption) (*auditmanagerpb.AuditSchedule, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetAuditSchedule()
@@ -1635,7 +1643,8 @@ func (c *restClient) GetAuditSchedule(ctx context.Context, req *auditmanagerpb.G
 	return resp, nil
 }
 
-// ListAuditSchedules lists audit schedules in a given project and location.
+// ListAuditSchedules lists audit schedules in a given location for an organization, folder, or
+// project.
 func (c *restClient) ListAuditSchedules(ctx context.Context, req *auditmanagerpb.ListAuditSchedulesRequest, opts ...gax.CallOption) *AuditScheduleIterator {
 	it := &AuditScheduleIterator{}
 	req = proto.CloneOf(req)

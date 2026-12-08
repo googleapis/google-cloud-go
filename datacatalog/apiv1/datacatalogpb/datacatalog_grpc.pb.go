@@ -281,10 +281,10 @@ type DataCatalogClient interface {
 	// Deprecated: Do not use.
 	// Creates a tag and assigns it to:
 	//
-	//   - An [Entry][google.cloud.datacatalog.v1.Entry] if the method name is
-	//     `projects.locations.entryGroups.entries.tags.create`.
-	//   - Or [EntryGroup][google.cloud.datacatalog.v1.EntryGroup]if the method
-	//     name is `projects.locations.entryGroups.tags.create`.
+	// * An [Entry][google.cloud.datacatalog.v1.Entry] if the method name is
+	//   `projects.locations.entryGroups.entries.tags.create`.
+	// * Or [EntryGroup][google.cloud.datacatalog.v1.EntryGroup]if the method
+	//   name is `projects.locations.entryGroups.tags.create`.
 	//
 	// Note: The project identified by the `parent` parameter for the [tag]
 	// (https://cloud.google.com/data-catalog/docs/reference/rest/v1/projects.locations.entryGroups.entries.tags/create#path-parameters)
@@ -341,18 +341,18 @@ type DataCatalogClient interface {
 	//
 	// To call this method, you must have the following Google IAM permissions:
 	//
-	//   - `datacatalog.tagTemplates.setIamPolicy` to set policies on tag
-	//     templates.
-	//   - `datacatalog.entryGroups.setIamPolicy` to set policies on entry groups.
+	// - `datacatalog.tagTemplates.setIamPolicy` to set policies on tag
+	//   templates.
+	// - `datacatalog.entryGroups.setIamPolicy` to set policies on entry groups.
 	SetIamPolicy(ctx context.Context, in *iampb.SetIamPolicyRequest, opts ...grpc.CallOption) (*iampb.Policy, error)
 	// Deprecated: Do not use.
 	// Gets the access control policy for a resource.
 	//
 	// May return:
 	//
-	//   - A`NOT_FOUND` error if the resource doesn't exist or you don't have the
-	//     permission to view it.
-	//   - An empty policy if the resource exists but doesn't have a set policy.
+	// * A`NOT_FOUND` error if the resource doesn't exist or you don't have the
+	//   permission to view it.
+	// * An empty policy if the resource exists but doesn't have a set policy.
 	//
 	// Supported resources are:
 	//
@@ -364,9 +364,9 @@ type DataCatalogClient interface {
 	//
 	// To call this method, you must have the following Google IAM permissions:
 	//
-	//   - `datacatalog.tagTemplates.getIamPolicy` to get policies on tag
-	//     templates.
-	//   - `datacatalog.entryGroups.getIamPolicy` to get policies on entry groups.
+	// - `datacatalog.tagTemplates.getIamPolicy` to get policies on tag
+	//   templates.
+	// - `datacatalog.entryGroups.getIamPolicy` to get policies on entry groups.
 	GetIamPolicy(ctx context.Context, in *iampb.GetIamPolicyRequest, opts ...grpc.CallOption) (*iampb.Policy, error)
 	// Deprecated: Do not use.
 	// Gets your permissions on a resource.
@@ -1006,10 +1006,10 @@ type DataCatalogServer interface {
 	// Deprecated: Do not use.
 	// Creates a tag and assigns it to:
 	//
-	//   - An [Entry][google.cloud.datacatalog.v1.Entry] if the method name is
-	//     `projects.locations.entryGroups.entries.tags.create`.
-	//   - Or [EntryGroup][google.cloud.datacatalog.v1.EntryGroup]if the method
-	//     name is `projects.locations.entryGroups.tags.create`.
+	// * An [Entry][google.cloud.datacatalog.v1.Entry] if the method name is
+	//   `projects.locations.entryGroups.entries.tags.create`.
+	// * Or [EntryGroup][google.cloud.datacatalog.v1.EntryGroup]if the method
+	//   name is `projects.locations.entryGroups.tags.create`.
 	//
 	// Note: The project identified by the `parent` parameter for the [tag]
 	// (https://cloud.google.com/data-catalog/docs/reference/rest/v1/projects.locations.entryGroups.entries.tags/create#path-parameters)
@@ -1066,18 +1066,18 @@ type DataCatalogServer interface {
 	//
 	// To call this method, you must have the following Google IAM permissions:
 	//
-	//   - `datacatalog.tagTemplates.setIamPolicy` to set policies on tag
-	//     templates.
-	//   - `datacatalog.entryGroups.setIamPolicy` to set policies on entry groups.
+	// - `datacatalog.tagTemplates.setIamPolicy` to set policies on tag
+	//   templates.
+	// - `datacatalog.entryGroups.setIamPolicy` to set policies on entry groups.
 	SetIamPolicy(context.Context, *iampb.SetIamPolicyRequest) (*iampb.Policy, error)
 	// Deprecated: Do not use.
 	// Gets the access control policy for a resource.
 	//
 	// May return:
 	//
-	//   - A`NOT_FOUND` error if the resource doesn't exist or you don't have the
-	//     permission to view it.
-	//   - An empty policy if the resource exists but doesn't have a set policy.
+	// * A`NOT_FOUND` error if the resource doesn't exist or you don't have the
+	//   permission to view it.
+	// * An empty policy if the resource exists but doesn't have a set policy.
 	//
 	// Supported resources are:
 	//
@@ -1089,9 +1089,9 @@ type DataCatalogServer interface {
 	//
 	// To call this method, you must have the following Google IAM permissions:
 	//
-	//   - `datacatalog.tagTemplates.getIamPolicy` to get policies on tag
-	//     templates.
-	//   - `datacatalog.entryGroups.getIamPolicy` to get policies on entry groups.
+	// - `datacatalog.tagTemplates.getIamPolicy` to get policies on tag
+	//   templates.
+	// - `datacatalog.entryGroups.getIamPolicy` to get policies on entry groups.
 	GetIamPolicy(context.Context, *iampb.GetIamPolicyRequest) (*iampb.Policy, error)
 	// Deprecated: Do not use.
 	// Gets your permissions on a resource.

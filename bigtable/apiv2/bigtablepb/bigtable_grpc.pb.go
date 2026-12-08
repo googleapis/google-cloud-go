@@ -101,6 +101,7 @@ type BigtableClient interface {
 	PrepareQuery(ctx context.Context, in *PrepareQueryRequest, opts ...grpc.CallOption) (*PrepareQueryResponse, error)
 	// Executes a SQL query against a particular Bigtable instance.
 	ExecuteQuery(ctx context.Context, in *ExecuteQueryRequest, opts ...grpc.CallOption) (Bigtable_ExecuteQueryClient, error)
+	//
 	// This RPC is only intended to be used by the official Cloud Bigtable client
 	// libraries to implement the Bigtable Session based protocol. It is subject
 	// to change without notice.
@@ -516,6 +517,7 @@ type BigtableServer interface {
 	PrepareQuery(context.Context, *PrepareQueryRequest) (*PrepareQueryResponse, error)
 	// Executes a SQL query against a particular Bigtable instance.
 	ExecuteQuery(*ExecuteQueryRequest, Bigtable_ExecuteQueryServer) error
+	//
 	// This RPC is only intended to be used by the official Cloud Bigtable client
 	// libraries to implement the Bigtable Session based protocol. It is subject
 	// to change without notice.

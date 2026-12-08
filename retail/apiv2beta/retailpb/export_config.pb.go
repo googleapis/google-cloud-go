@@ -204,8 +204,7 @@ type ExportProductsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of a [Branch][google.cloud.retail.v2beta.Branch],
 	// and `default_branch` for branch_id component is supported. For example
-	//
-	//	`projects/1234/locations/global/catalogs/default_catalog/branches/default_branch`
+	//  `projects/1234/locations/global/catalogs/default_catalog/branches/default_branch`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The output location of the data.
 	OutputConfig *OutputConfig `protobuf:"bytes,2,opt,name=output_config,json=outputConfig,proto3" json:"output_config,omitempty"`
@@ -217,42 +216,42 @@ type ExportProductsRequest struct {
 	// For example, `lastModifiedTime > "2012-04-23T18:25:43.511Z"
 	// lastModifiedTime<"2012-04-23T18:25:43.511Z" productType=primary`
 	//
-	//	We expect only four types of fields:
+	//   We expect only four types of fields:
 	//
-	//	 * `lastModifiedTime`: This can be specified twice, once with a
-	//	   less than operator and once with a greater than operator. The
-	//	   `lastModifiedTime` restriction should result in one, contiguous,
-	//	   valid, last-modified, time range.
+	//    * `lastModifiedTime`: This can be specified twice, once with a
+	//      less than operator and once with a greater than operator. The
+	//      `lastModifiedTime` restriction should result in one, contiguous,
+	//      valid, last-modified, time range.
 	//
-	//	 * `productType`: Supported values are `primary` and `variant`. The
-	//	 Boolean operators `OR` and `NOT` are supported if the expression is
-	//	 enclosed in parentheses and must be separated from the
-	//	   `productType` values by a space.
+	//    * `productType`: Supported values are `primary` and `variant`. The
+	//    Boolean operators `OR` and `NOT` are supported if the expression is
+	//    enclosed in parentheses and must be separated from the
+	//      `productType` values by a space.
 	//
-	//	 * `availability`: Supported values are `IN_STOCK`, `OUT_OF_STOCK`,
-	//	 `PREORDER`, and `BACKORDER`. Boolean operators `OR` and `NOT` are
-	//	 supported if the expression is enclosed in parentheses and must be
-	//	 separated from the `availability` values by a space.
+	//    * `availability`: Supported values are `IN_STOCK`, `OUT_OF_STOCK`,
+	//    `PREORDER`, and `BACKORDER`. Boolean operators `OR` and `NOT` are
+	//    supported if the expression is enclosed in parentheses and must be
+	//    separated from the `availability` values by a space.
 	//
-	//	 * `Tag expressions`: Restricts output to products that match all of the
-	//	   specified tags. Boolean operators `OR` and `NOT` are supported if the
-	//	   expression is enclosed in parentheses and the operators are separated
-	//	   from the tag values by a space. Also supported is '`-"tagA"`', which
-	//	   is equivalent to '`NOT "tagA"`'. Tag values must be double-quoted,
-	//	   UTF-8 encoded strings and have a size limit of 1,000 characters.
+	//    * `Tag expressions`: Restricts output to products that match all of the
+	//      specified tags. Boolean operators `OR` and `NOT` are supported if the
+	//      expression is enclosed in parentheses and the operators are separated
+	//      from the tag values by a space. Also supported is '`-"tagA"`', which
+	//      is equivalent to '`NOT "tagA"`'. Tag values must be double-quoted,
+	//      UTF-8 encoded strings and have a size limit of 1,000 characters.
 	//
-	//	Some examples of valid filters expressions:
+	//   Some examples of valid filters expressions:
 	//
-	//	* Example 1: `lastModifiedTime > "2012-04-23T18:25:43.511Z"
-	//	          lastModifiedTime < "2012-04-23T18:30:43.511Z"`
-	//	* Example 2: `lastModifiedTime > "2012-04-23T18:25:43.511Z"
-	//	          productType = "variant"`
-	//	* Example 3: `tag=("Red" OR "Blue") tag="New-Arrival"
-	//	          tag=(NOT "promotional")
-	//	          productType = "primary" lastModifiedTime <
-	//	          "2018-04-23T18:30:43.511Z"`
-	//	* Example 4: `lastModifiedTime > "2012-04-23T18:25:43.511Z"`
-	//	* Example 5: `availability = (IN_STOCK OR BACKORDER)`
+	//   * Example 1: `lastModifiedTime > "2012-04-23T18:25:43.511Z"
+	//             lastModifiedTime < "2012-04-23T18:30:43.511Z"`
+	//   * Example 2: `lastModifiedTime > "2012-04-23T18:25:43.511Z"
+	//             productType = "variant"`
+	//   * Example 3: `tag=("Red" OR "Blue") tag="New-Arrival"
+	//             tag=(NOT "promotional")
+	//             productType = "primary" lastModifiedTime <
+	//             "2018-04-23T18:30:43.511Z"`
+	//   * Example 4: `lastModifiedTime > "2012-04-23T18:25:43.511Z"`
+	//   * Example 5: `availability = (IN_STOCK OR BACKORDER)`
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -325,34 +324,34 @@ type ExportUserEventsRequest struct {
 	// eventsMissingCatalogItems eventTime<"2012-04-23T18:25:43.511Z"
 	// eventType=search`
 	//
-	//	We expect only three types of fields:
+	//   We expect only three types of fields:
 	//
-	//	 * `eventTime`: This can be specified twice, once with a
-	//	   less than operator and once with a greater than operator. The
-	//	   `eventTime` restriction should result in one, contiguous, valid,
-	//	   `eventTime` range.
+	//    * `eventTime`: This can be specified twice, once with a
+	//      less than operator and once with a greater than operator. The
+	//      `eventTime` restriction should result in one, contiguous, valid,
+	//      `eventTime` range.
 	//
-	//	 * `eventType`: Boolean operators `OR` and `NOT` are supported if the
-	//	   expression is enclosed in parentheses and the operators are separated
-	//	   from the tag values by a space.
+	//    * `eventType`: Boolean operators `OR` and `NOT` are supported if the
+	//      expression is enclosed in parentheses and the operators are separated
+	//      from the tag values by a space.
 	//
-	//	 * `eventsMissingCatalogItems`: This restricts results
-	//	   to events for which catalog items were not found in the catalog. The
-	//	   default behavior is to return only those events for which catalog
-	//	   items were found.
+	//    * `eventsMissingCatalogItems`: This restricts results
+	//      to events for which catalog items were not found in the catalog. The
+	//      default behavior is to return only those events for which catalog
+	//      items were found.
 	//
-	//	Some examples of valid filters expressions:
+	//   Some examples of valid filters expressions:
 	//
-	//	* Example 1: `eventTime > "2012-04-23T18:25:43.511Z"
-	//	          eventTime < "2012-04-23T18:30:43.511Z"`
-	//	* Example 2: `eventTime > "2012-04-23T18:25:43.511Z"
-	//	          eventType = detail-page-view`
-	//	* Example 3: `eventsMissingCatalogItems
-	//	          eventType = (NOT search) eventTime <
-	//	          "2018-04-23T18:30:43.511Z"`
-	//	* Example 4: `eventTime > "2012-04-23T18:25:43.511Z"`
-	//	* Example 5: `eventType = (detail-page-view OR search)`
-	//	* Example 6: `eventsMissingCatalogItems`
+	//   * Example 1: `eventTime > "2012-04-23T18:25:43.511Z"
+	//             eventTime < "2012-04-23T18:30:43.511Z"`
+	//   * Example 2: `eventTime > "2012-04-23T18:25:43.511Z"
+	//             eventType = detail-page-view`
+	//   * Example 3: `eventsMissingCatalogItems
+	//             eventType = (NOT search) eventTime <
+	//             "2018-04-23T18:30:43.511Z"`
+	//   * Example 4: `eventTime > "2012-04-23T18:25:43.511Z"`
+	//   * Example 5: `eventType = (detail-page-view OR search)`
+	//   * Example 6: `eventsMissingCatalogItems`
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -422,18 +421,18 @@ type ExportAnalyticsMetricsRequest struct {
 	// the returned metrics. Use this expression to restrict results to a
 	// specific time range.
 	//
-	//	Currently we expect only one types of fields:
+	//   Currently we expect only one types of fields:
 	//
-	//	 * `timestamp`: This can be specified twice, once with a
-	//	   less than operator and once with a greater than operator. The
-	//	   `timestamp` restriction should result in one, contiguous, valid,
-	//	   `timestamp` range.
+	//    * `timestamp`: This can be specified twice, once with a
+	//      less than operator and once with a greater than operator. The
+	//      `timestamp` restriction should result in one, contiguous, valid,
+	//      `timestamp` range.
 	//
-	//	Some examples of valid filters expressions:
+	//   Some examples of valid filters expressions:
 	//
-	//	* Example 1: `timestamp > "2012-04-23T18:25:43.511Z"
-	//	          timestamp < "2012-04-23T18:30:43.511Z"`
-	//	* Example 2: `timestamp > "2012-04-23T18:25:43.511Z"`
+	//   * Example 1: `timestamp > "2012-04-23T18:25:43.511Z"
+	//             timestamp < "2012-04-23T18:30:43.511Z"`
+	//   * Example 2: `timestamp > "2012-04-23T18:25:43.511Z"`
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

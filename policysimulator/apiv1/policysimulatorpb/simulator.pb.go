@@ -180,19 +180,18 @@ const (
 	AccessStateDiff_ACCESS_GAINED AccessStateDiff_AccessChangeType = 4
 	// This result can occur for the following reasons:
 	//
-	//   - The principal had access under the current policies (`GRANTED`), but
-	//     their access after the proposed changes is `UNKNOWN`.
+	// * The principal had access under the current policies (`GRANTED`), but
+	//   their access after the proposed changes is `UNKNOWN`.
 	//
 	// * The principal's access under the current policies is `UNKNOWN`, but
 	// they
-	//
-	//	will not have access after the proposed changes (`NOT_GRANTED`).
+	//   will not have access after the proposed changes (`NOT_GRANTED`).
 	AccessStateDiff_ACCESS_MAYBE_REVOKED AccessStateDiff_AccessChangeType = 5
 	// This result can occur for the following reasons:
 	//
-	//   - The principal did not have access under the current policies
-	//     (`NOT_GRANTED`), but their access after the proposed changes is
-	//     `UNKNOWN`.
+	// * The principal did not have access under the current policies
+	//   (`NOT_GRANTED`), but their access after the proposed changes is
+	//   `UNKNOWN`.
 	//
 	// * The principal's access under the current policies is `UNKNOWN`, but
 	// they will have access after the proposed changes (`GRANTED`).

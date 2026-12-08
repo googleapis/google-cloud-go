@@ -58,15 +58,15 @@ const (
 type Context struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The unique identifier of the context. Supported formats:
-	//   - `projects/<Project ID>/agent/sessions/<Session ID>/contexts/<Context
-	//     ID>`,
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
-	//     ID>/contexts/<Context ID>`,
-	//   - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
-	//     ID>/sessions/<Session ID>/contexts/<Context ID>`,
-	//   - `projects/<Project ID>/locations/<Location
-	//     ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
-	//     ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/agent/sessions/<Session ID>/contexts/<Context
+	//   ID>`,
+	// - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
+	//   ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
+	//   ID>/sessions/<Session ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/locations/<Location
+	//   ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
+	//   ID>/contexts/<Context ID>`,
 	//
 	// The `Context ID` is always converted to lowercase, may only contain
 	// characters in `a-zA-Z0-9_-%` and may be at most 250 bytes long.
@@ -161,14 +161,14 @@ func (x *Context) GetParameters() *structpb.Struct {
 type ListContextsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The session to list all contexts from. Supported formats:
-	//   - `projects/<Project ID>/agent/sessions/<Session ID>,
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
-	//     ID>`,
-	//   - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
-	//     ID>/sessions/<Session ID>`,
-	//   - `projects/<Project ID>/locations/<Location
-	//     ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
-	//     ID>`,
+	// - `projects/<Project ID>/agent/sessions/<Session ID>,
+	// - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
+	//   ID>`,
+	// - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
+	//   ID>/sessions/<Session ID>`,
+	// - `projects/<Project ID>/locations/<Location
+	//   ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
+	//   ID>`,
 	//
 	// If `Location ID` is not specified we assume default 'us' location. If
 	// `Environment ID` is not specified, we assume default 'draft' environment.
@@ -297,15 +297,15 @@ func (x *ListContextsResponse) GetNextPageToken() string {
 type GetContextRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the context. Supported formats:
-	//   - `projects/<Project ID>/agent/sessions/<Session ID>/contexts/<Context
-	//     ID>`,
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
-	//     ID>/contexts/<Context ID>`,
-	//   - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
-	//     ID>/sessions/<Session ID>/contexts/<Context ID>`,
-	//   - `projects/<Project ID>/locations/<Location
-	//     ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
-	//     ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/agent/sessions/<Session ID>/contexts/<Context
+	//   ID>`,
+	// - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
+	//   ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
+	//   ID>/sessions/<Session ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/locations/<Location
+	//   ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
+	//   ID>/contexts/<Context ID>`,
 	//
 	// If `Location ID` is not specified we assume default 'us' location. If
 	// `Environment ID` is not specified, we assume default 'draft' environment.
@@ -357,14 +357,14 @@ func (x *GetContextRequest) GetName() string {
 type CreateContextRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The session to create a context for. Supported formats:
-	//   - `projects/<Project ID>/agent/sessions/<Session ID>,
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
-	//     ID>`,
-	//   - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
-	//     ID>/sessions/<Session ID>`,
-	//   - `projects/<Project ID>/locations/<Location
-	//     ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
-	//     ID>`,
+	// - `projects/<Project ID>/agent/sessions/<Session ID>,
+	// - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
+	//   ID>`,
+	// - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
+	//   ID>/sessions/<Session ID>`,
+	// - `projects/<Project ID>/locations/<Location
+	//   ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
+	//   ID>`,
 	//
 	// If `Location ID` is not specified we assume default 'us' location. If
 	// `Environment ID` is not specified, we assume default 'draft' environment.
@@ -481,15 +481,15 @@ func (x *UpdateContextRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type DeleteContextRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the context to delete. Supported formats:
-	//   - `projects/<Project ID>/agent/sessions/<Session ID>/contexts/<Context
-	//     ID>`,
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
-	//     ID>/contexts/<Context ID>`,
-	//   - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
-	//     ID>/sessions/<Session ID>/contexts/<Context ID>`,
-	//   - `projects/<Project ID>/locations/<Location
-	//     ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
-	//     ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/agent/sessions/<Session ID>/contexts/<Context
+	//   ID>`,
+	// - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
+	//   ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
+	//   ID>/sessions/<Session ID>/contexts/<Context ID>`,
+	// - `projects/<Project ID>/locations/<Location
+	//   ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
+	//   ID>/contexts/<Context ID>`,
 	//
 	// If `Location ID` is not specified we assume default 'us' location. If
 	// `Environment ID` is not specified, we assume default 'draft' environment.
@@ -542,14 +542,14 @@ type DeleteAllContextsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the session to delete all contexts from. Supported
 	// formats:
-	//   - `projects/<Project ID>/agent/sessions/<Session ID>,
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
-	//     ID>`,
-	//   - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
-	//     ID>/sessions/<Session ID>`,
-	//   - `projects/<Project ID>/locations/<Location
-	//     ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
-	//     ID>`,
+	// - `projects/<Project ID>/agent/sessions/<Session ID>,
+	// - `projects/<Project ID>/locations/<Location ID>/agent/sessions/<Session
+	//   ID>`,
+	// - `projects/<Project ID>/agent/environments/<Environment ID>/users/<User
+	//   ID>/sessions/<Session ID>`,
+	// - `projects/<Project ID>/locations/<Location
+	//   ID>/agent/environments/<Environment ID>/users/<User ID>/sessions/<Session
+	//   ID>`,
 	//
 	// If `Location ID` is not specified we assume default 'us' location. If
 	// `Environment ID` is not specified we assume default 'draft' environment. If

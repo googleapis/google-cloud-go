@@ -444,7 +444,7 @@ type ListClustersRequest struct {
 	// Required. The name of the parent resource. For the required format, see the
 	// comment on the Cluster.name field. Additionally, you can perform an
 	// aggregated list operation by specifying a value with the following format:
-	//   - projects/{project}/locations/-
+	//  * projects/{project}/locations/-
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. Requested page size. Server may return fewer items than
 	// requested. If unspecified, server will pick an appropriate default.
@@ -1965,8 +1965,8 @@ type ListInstancesRequest struct {
 	// comment on the Instance.name field. Additionally, you can perform an
 	// aggregated list operation by specifying a value with one of the following
 	// formats:
-	//   - projects/{project}/locations/-/clusters/-
-	//   - projects/{project}/locations/{region}/clusters/-
+	//  * projects/{project}/locations/-/clusters/-
+	//  * projects/{project}/locations/{region}/clusters/-
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. Requested page size. Server may return fewer items than
 	// requested. If unspecified, server will pick an appropriate default.
@@ -2613,11 +2613,11 @@ type BatchCreateInstanceStatus struct {
 	// The current state of an instance involved in the batch create operation.
 	// Once the operation is complete, the final state of the instances in the
 	// LRO can be one of:
-	//  1. ACTIVE, indicating that instances were created successfully
-	//  2. FAILED, indicating that a particular instance failed creation
-	//  3. ROLLED_BACK indicating that although the instance was created
-	//     successfully, it had to be rolled back and deleted due to failure in
-	//     other steps of the workflow.
+	//   1. ACTIVE, indicating that instances were created successfully
+	//   2. FAILED, indicating that a particular instance failed creation
+	//   3. ROLLED_BACK indicating that although the instance was created
+	//      successfully, it had to be rolled back and deleted due to failure in
+	//      other steps of the workflow.
 	State BatchCreateInstanceStatus_State `protobuf:"varint,1,opt,name=state,proto3,enum=google.cloud.alloydb.v1beta.BatchCreateInstanceStatus_State" json:"state,omitempty"`
 	// DEPRECATED - Use the error field instead.
 	// Error, if any error occurred and is available, during instance creation.
@@ -3871,7 +3871,7 @@ func (x *DeleteBackupRequest) GetEtag() string {
 type ListSupportedDatabaseFlagsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the parent resource. The required format is:
-	//   - projects/{project}/locations/{location}
+	//  * projects/{project}/locations/{location}
 	//
 	// Regardless of the parent specified here, as long it is contains a valid
 	// project and location, the service will return a static list of supported
@@ -4008,7 +4008,7 @@ func (x *ListSupportedDatabaseFlagsResponse) GetNextPageToken() string {
 type GenerateClientCertificateRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the parent resource. The required format is:
-	//   - projects/{project}/locations/{location}/clusters/{cluster}
+	//  * projects/{project}/locations/{location}/clusters/{cluster}
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. An optional request ID to identify requests. Specify a unique
 	// request ID so that if you must retry your request, the server ignores the
@@ -4432,12 +4432,12 @@ type PromoteClusterStatus struct {
 	// Output only. The current state of the promoted secondary's database.
 	// Once the operation is complete, the final state of the database in the
 	// LRO can be one of:
-	//  1. PROMOTE_CLUSTER_AVAILABLE_FOR_READ, indicating that the promote
-	//     operation has failed mid-way, the database is still only available for
-	//     read.
-	//  2. PROMOTE_CLUSTER_COMPLETED, indicating that a promote operation
-	//     completed successfully. The database is available for both read and write
-	//     requests
+	//   1. PROMOTE_CLUSTER_AVAILABLE_FOR_READ, indicating that the promote
+	//   operation has failed mid-way, the database is still only available for
+	//   read.
+	//   2. PROMOTE_CLUSTER_COMPLETED, indicating that a promote operation
+	//   completed successfully. The database is available for both read and write
+	//   requests
 	State         PromoteClusterStatus_State `protobuf:"varint,1,opt,name=state,proto3,enum=google.cloud.alloydb.v1beta.PromoteClusterStatus_State" json:"state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

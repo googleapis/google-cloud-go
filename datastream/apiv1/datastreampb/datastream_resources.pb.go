@@ -2986,8 +2986,8 @@ type Secret_RawValue struct {
 type Secret_SecretVersion struct {
 	// Optional. A Secret Manager resource name storing the actual value of the
 	// secret. Supported formats:
-	//   - projects/{project}/locations/{location}/secrets/{secret}/versions/{version}
-	//   - projects/{project}/secrets/{secret}/versions/{version}
+	//   * projects/{project}/locations/{location}/secrets/{secret}/versions/{version}
+	//   * projects/{project}/secrets/{secret}/versions/{version}
 	SecretVersion string `protobuf:"bytes,2,opt,name=secret_version,json=secretVersion,proto3,oneof"`
 }
 
@@ -3460,8 +3460,7 @@ type isPostgresqlSslConfig_EncryptionSetting interface {
 
 type PostgresqlSslConfig_ServerVerification_ struct {
 	//  If this field is set, the communication will be encrypted with TLS
-	//
-	//	encryption and the server identity will be authenticated.
+	//  encryption and the server identity will be authenticated.
 	ServerVerification *PostgresqlSslConfig_ServerVerification `protobuf:"bytes,1,opt,name=server_verification,json=serverVerification,proto3,oneof"`
 }
 

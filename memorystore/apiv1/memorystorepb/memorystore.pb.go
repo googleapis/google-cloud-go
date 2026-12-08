@@ -4402,9 +4402,7 @@ func (x *RescheduleMaintenanceRequest) GetScheduleTime() *timestamppb.Timestamp 
 type ListAclPoliciesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the ACL policy location using the form:
-	//
-	//	`projects/{project}/locations/{location}`
-	//
+	//     `projects/{project}/locations/{location}`
 	// where `location` refers to a Google Cloud region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of items to return.
@@ -4831,9 +4829,7 @@ func (x *ListInstancesResponse) GetUnreachable() []string {
 type GetAclPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Memorystore ACL policy resource name using the form:
-	//
-	//	`projects/{project}/locations/{location}/aclPolicies/{acl_policy}`
-	//
+	//     `projects/{project}/locations/{location}/aclPolicies/{acl_policy}`
 	// where `location` refers to a Google Cloud region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -4881,9 +4877,7 @@ func (x *GetAclPolicyRequest) GetName() string {
 type GetAclPolicyRevisionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Memorystore ACL policy revision resource name using the form:
-	//
-	//	`projects/{project}/locations/{location}/aclPolicies/{acl_policy}/revisions/{revision}`
-	//
+	//     `projects/{project}/locations/{location}/aclPolicies/{acl_policy}/revisions/{revision}`
 	// where `location` refers to a Google Cloud region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -4978,9 +4972,7 @@ func (x *GetInstanceRequest) GetName() string {
 type CreateAclPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the ACL policy location using the form:
-	//
-	//	`projects/{project}/locations/{location}`
-	//
+	//     `projects/{project}/locations/{location}`
 	// where `location` refers to a Google Cloud region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The logical name of the ACL policy in the customer project
@@ -5163,7 +5155,7 @@ type UpdateAclPolicyRequest struct {
 	// in this field. The elements of the repeated paths field may only include
 	// these fields from `AclPolicy`:
 	//
-	//   - `rules`
+	//  *   `rules`
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Optional. Idempotent request UUID.
 	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
@@ -5303,9 +5295,7 @@ func (x *UpdateInstanceRequest) GetRequestId() string {
 type DeleteAclPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Memorystore ACL policy resource name using the form:
-	//
-	//	`projects/{project}/locations/{location}/aclPolicies/{acl_policy_id}`
-	//
+	//     `projects/{project}/locations/{location}/aclPolicies/{acl_policy_id}`
 	// where `location` refers to a Google Cloud region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Idempotent request UUID.
@@ -5441,9 +5431,7 @@ type ListBackupCollectionsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the backupCollection location using the
 	// form:
-	//
-	//	`projects/{project_id}/locations/{location_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}`
 	// where `location_id` refers to a Google Cloud region.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of items to return.
@@ -5590,9 +5578,7 @@ func (x *ListBackupCollectionsResponse) GetUnreachable() []string {
 type GetBackupCollectionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Instance backupCollection resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/backupCollections/{backup_collection_id}`
-	//
+	//     `projects/{project_id}/locations/{location_id}/backupCollections/{backup_collection_id}`
 	// where `location_id` refers to a Google Cloud region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -5960,9 +5946,7 @@ func (*ExportBackupRequest_GcsBucket) isExportBackupRequest_Destination() {}
 type BackupInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Instance resource name using the form:
-	//
-	//	`projects/{project_id}/locations/{location_id}/instances/{instance_id}`
-	//
+	//  `projects/{project_id}/locations/{location_id}/instances/{instance_id}`
 	// where `location_id` refers to a Google Cloud region.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. TTL for the backup to expire. Value range is 1 day to 100 years.
@@ -6813,8 +6797,7 @@ type SharedRegionalCertificateAuthority struct {
 	ServerCa isSharedRegionalCertificateAuthority_ServerCa `protobuf_oneof:"server_ca"`
 	// Identifier. Unique name of the resource in this scope including project and
 	// location using the form:
-	//
-	//	`projects/{project}/locations/{location}/sharedRegionalCertificateAuthority`
+	//     `projects/{project}/locations/{location}/sharedRegionalCertificateAuthority`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -6889,9 +6872,7 @@ func (*SharedRegionalCertificateAuthority_ManagedServerCa) isSharedRegionalCerti
 type GetSharedRegionalCertificateAuthorityRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Regional certificate authority resource name using the form:
-	//
-	//	`projects/{project}/locations/{location}/sharedRegionalCertificateAuthority`
-	//
+	//     `projects/{project}/locations/{location}/sharedRegionalCertificateAuthority`
 	// where `location_id` refers to a Google Cloud region.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields

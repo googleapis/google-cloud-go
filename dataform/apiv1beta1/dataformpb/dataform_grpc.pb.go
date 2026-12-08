@@ -68,6 +68,7 @@ const (
 	Dataform_ListWorkspaces_FullMethodName                     = "/google.cloud.dataform.v1beta1.Dataform/ListWorkspaces"
 	Dataform_GetWorkspace_FullMethodName                       = "/google.cloud.dataform.v1beta1.Dataform/GetWorkspace"
 	Dataform_CreateWorkspace_FullMethodName                    = "/google.cloud.dataform.v1beta1.Dataform/CreateWorkspace"
+	Dataform_CreateWorkspaceLongRunning_FullMethodName         = "/google.cloud.dataform.v1beta1.Dataform/CreateWorkspaceLongRunning"
 	Dataform_DeleteWorkspace_FullMethodName                    = "/google.cloud.dataform.v1beta1.Dataform/DeleteWorkspace"
 	Dataform_InstallNpmPackages_FullMethodName                 = "/google.cloud.dataform.v1beta1.Dataform/InstallNpmPackages"
 	Dataform_PullGitCommits_FullMethodName                     = "/google.cloud.dataform.v1beta1.Dataform/PullGitCommits"
@@ -203,6 +204,8 @@ type DataformClient interface {
 	GetWorkspace(ctx context.Context, in *GetWorkspaceRequest, opts ...grpc.CallOption) (*Workspace, error)
 	// Creates a new Workspace in a given Repository.
 	CreateWorkspace(ctx context.Context, in *CreateWorkspaceRequest, opts ...grpc.CallOption) (*Workspace, error)
+	// Creates a new Workspace in a given Repository asynchronously.
+	CreateWorkspaceLongRunning(ctx context.Context, in *CreateWorkspaceRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a single Workspace.
 	DeleteWorkspace(ctx context.Context, in *DeleteWorkspaceRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Installs dependency NPM packages (inside a Workspace).
@@ -614,6 +617,15 @@ func (c *dataformClient) GetWorkspace(ctx context.Context, in *GetWorkspaceReque
 func (c *dataformClient) CreateWorkspace(ctx context.Context, in *CreateWorkspaceRequest, opts ...grpc.CallOption) (*Workspace, error) {
 	out := new(Workspace)
 	err := c.cc.Invoke(ctx, Dataform_CreateWorkspace_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dataformClient) CreateWorkspaceLongRunning(ctx context.Context, in *CreateWorkspaceRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, Dataform_CreateWorkspaceLongRunning_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1153,6 +1165,8 @@ type DataformServer interface {
 	GetWorkspace(context.Context, *GetWorkspaceRequest) (*Workspace, error)
 	// Creates a new Workspace in a given Repository.
 	CreateWorkspace(context.Context, *CreateWorkspaceRequest) (*Workspace, error)
+	// Creates a new Workspace in a given Repository asynchronously.
+	CreateWorkspaceLongRunning(context.Context, *CreateWorkspaceRequest) (*longrunningpb.Operation, error)
 	// Deletes a single Workspace.
 	DeleteWorkspace(context.Context, *DeleteWorkspaceRequest) (*emptypb.Empty, error)
 	// Installs dependency NPM packages (inside a Workspace).
@@ -1379,6 +1393,9 @@ func (UnimplementedDataformServer) GetWorkspace(context.Context, *GetWorkspaceRe
 }
 func (UnimplementedDataformServer) CreateWorkspace(context.Context, *CreateWorkspaceRequest) (*Workspace, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateWorkspace not implemented")
+}
+func (UnimplementedDataformServer) CreateWorkspaceLongRunning(context.Context, *CreateWorkspaceRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateWorkspaceLongRunning not implemented")
 }
 func (UnimplementedDataformServer) DeleteWorkspace(context.Context, *DeleteWorkspaceRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteWorkspace not implemented")
@@ -2096,6 +2113,24 @@ func _Dataform_CreateWorkspace_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DataformServer).CreateWorkspace(ctx, req.(*CreateWorkspaceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Dataform_CreateWorkspaceLongRunning_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateWorkspaceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DataformServer).CreateWorkspaceLongRunning(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Dataform_CreateWorkspaceLongRunning_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DataformServer).CreateWorkspaceLongRunning(ctx, req.(*CreateWorkspaceRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3130,6 +3165,10 @@ var Dataform_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateWorkspace",
 			Handler:    _Dataform_CreateWorkspace_Handler,
+		},
+		{
+			MethodName: "CreateWorkspaceLongRunning",
+			Handler:    _Dataform_CreateWorkspaceLongRunning_Handler,
 		},
 		{
 			MethodName: "DeleteWorkspace",

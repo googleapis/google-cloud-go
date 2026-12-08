@@ -120,8 +120,7 @@ type ListTransitionRouteGroupsRequest struct {
 	// Required. The flow to list all transition route groups for.
 	// Format:
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>`
-	//
-	//	or `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>.
+	//  or `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return in a single page. By default 100 and
 	// at most 1000.
@@ -504,10 +503,10 @@ type DeleteTransitionRouteGroupRequest struct {
 	// This field has no effect for transition route group that no page is using.
 	// If the transition route group is referenced by any page:
 	//
-	//   - If `force` is set to false, an error will be returned with message
-	//     indicating pages that reference the transition route group.
-	//   - If `force` is set to true, Dialogflow will remove the transition route
-	//     group, as well as any reference to it.
+	// *  If `force` is set to false, an error will be returned with message
+	//    indicating pages that reference the transition route group.
+	// *  If `force` is set to true, Dialogflow will remove the transition route
+	//    group, as well as any reference to it.
 	Force         bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

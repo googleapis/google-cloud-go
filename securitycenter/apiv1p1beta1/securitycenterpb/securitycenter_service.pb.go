@@ -594,17 +594,17 @@ type GroupAssetsRequest struct {
 	// * name: `=`
 	// * update_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `update_time = "2019-06-10T16:07:18-07:00"`
-	//	  `update_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `update_time = "2019-06-10T16:07:18-07:00"`
+	//     `update_time = 1560208038000`
 	//
 	// * create_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `create_time = "2019-06-10T16:07:18-07:00"`
-	//	  `create_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `create_time = "2019-06-10T16:07:18-07:00"`
+	//     `create_time = 1560208038000`
 	//
 	// * iam_policy.policy_blob: `=`, `:`
 	// * resource_properties: `=`, `:`, `>`, `<`, `>=`, `<=`
@@ -658,13 +658,13 @@ type GroupAssetsRequest struct {
 	//
 	// Possible "state_change" values when compare_duration is specified:
 	//
-	//   - "ADDED":   indicates that the asset was not present at the start of
-	//     compare_duration, but present at reference_time.
-	//   - "REMOVED": indicates that the asset was present at the start of
-	//     compare_duration, but not present at reference_time.
-	//   - "ACTIVE":  indicates that the asset was present at both the
-	//     start and the end of the time period defined by
-	//     compare_duration and reference_time.
+	// * "ADDED":   indicates that the asset was not present at the start of
+	//                compare_duration, but present at reference_time.
+	// * "REMOVED": indicates that the asset was present at the start of
+	//                compare_duration, but not present at reference_time.
+	// * "ACTIVE":  indicates that the asset was present at both the
+	//                start and the end of the time period defined by
+	//                compare_duration and reference_time.
 	//
 	// If compare_duration is not specified, then the only possible state_change
 	// is "UNUSED", which will be the state_change set for all assets present at
@@ -863,9 +863,9 @@ type GroupFindingsRequest struct {
 	// Restrictions have the form `<field> <operator> <value>` and may have a `-`
 	// character in front of them to indicate negation. Examples include:
 	//
-	//   - name
-	//   - source_properties.a_property
-	//   - security_marks.marks.marka
+	//  * name
+	//  * source_properties.a_property
+	//  * security_marks.marks.marka
 	//
 	// The supported operators are:
 	//
@@ -890,10 +890,10 @@ type GroupFindingsRequest struct {
 	// * event_time: `=`, `>`, `<`, `>=`, `<=`
 	// * severity: `=`, `:`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `event_time = "2019-06-10T16:07:18-07:00"`
-	//	  `event_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `event_time = "2019-06-10T16:07:18-07:00"`
+	//     `event_time = 1560208038000`
 	//
 	// * security_marks.marks: `=`, `:`
 	// * source_properties: `=`, `:`, `>`, `<`, `>=`, `<=`
@@ -940,18 +940,18 @@ type GroupFindingsRequest struct {
 	//
 	// Possible "state_change" values when compare_duration is specified:
 	//
-	//   - "CHANGED":   indicates that the finding was present and matched the given
-	//     filter at the start of compare_duration, but changed its
-	//     state at read_time.
-	//   - "UNCHANGED": indicates that the finding was present and matched the given
-	//     filter at the start of compare_duration and did not change
-	//     state at read_time.
-	//   - "ADDED":     indicates that the finding did not match the given filter or
-	//     was not present at the start of compare_duration, but was
-	//     present at read_time.
-	//   - "REMOVED":   indicates that the finding was present and matched the
-	//     filter at the start of compare_duration, but did not match
-	//     the filter at read_time.
+	// * "CHANGED":   indicates that the finding was present and matched the given
+	//                  filter at the start of compare_duration, but changed its
+	//                  state at read_time.
+	// * "UNCHANGED": indicates that the finding was present and matched the given
+	//                  filter at the start of compare_duration and did not change
+	//                  state at read_time.
+	// * "ADDED":     indicates that the finding did not match the given filter or
+	//                  was not present at the start of compare_duration, but was
+	//                  present at read_time.
+	// * "REMOVED":   indicates that the finding was present and matched the
+	//                  filter at the start of compare_duration, but did not match
+	//                  the filter at read_time.
 	//
 	// If compare_duration is not specified, then the only possible state_change
 	// is "UNUSED",  which will be the state_change set for all findings present
@@ -1468,17 +1468,17 @@ type ListAssetsRequest struct {
 	// * name: `=`
 	// * update_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `update_time = "2019-06-10T16:07:18-07:00"`
-	//	  `update_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `update_time = "2019-06-10T16:07:18-07:00"`
+	//     `update_time = 1560208038000`
 	//
 	// * create_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `create_time = "2019-06-10T16:07:18-07:00"`
-	//	  `create_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `create_time = "2019-06-10T16:07:18-07:00"`
+	//     `create_time = 1560208038000`
 	//
 	// * iam_policy.policy_blob: `=`, `:`
 	// * resource_properties: `=`, `:`, `>`, `<`, `>=`, `<=`
@@ -1540,13 +1540,13 @@ type ListAssetsRequest struct {
 	//
 	// Possible "state_change" values when compare_duration is specified:
 	//
-	//   - "ADDED":   indicates that the asset was not present at the start of
-	//     compare_duration, but present at read_time.
-	//   - "REMOVED": indicates that the asset was present at the start of
-	//     compare_duration, but not present at read_time.
-	//   - "ACTIVE":  indicates that the asset was present at both the
-	//     start and the end of the time period defined by
-	//     compare_duration and read_time.
+	// * "ADDED":   indicates that the asset was not present at the start of
+	//                compare_duration, but present at read_time.
+	// * "REMOVED": indicates that the asset was present at the start of
+	//                compare_duration, but not present at read_time.
+	// * "ACTIVE":  indicates that the asset was present at both the
+	//                start and the end of the time period defined by
+	//                compare_duration and read_time.
 	//
 	// If compare_duration is not specified, then the only possible state_change
 	// is "UNUSED",  which will be the state_change set for all assets present at
@@ -1746,9 +1746,9 @@ type ListFindingsRequest struct {
 	// Restrictions have the form `<field> <operator> <value>` and may have a `-`
 	// character in front of them to indicate negation. Examples include:
 	//
-	//   - name
-	//   - source_properties.a_property
-	//   - security_marks.marks.marka
+	//  * name
+	//  * source_properties.a_property
+	//  * security_marks.marks.marka
 	//
 	// The supported operators are:
 	//
@@ -1773,10 +1773,10 @@ type ListFindingsRequest struct {
 	// * event_time: `=`, `>`, `<`, `>=`, `<=`
 	// * severity: `=`, `:`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `event_time = "2019-06-10T16:07:18-07:00"`
-	//	  `event_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `event_time = "2019-06-10T16:07:18-07:00"`
+	//     `event_time = 1560208038000`
 	//
 	// security_marks.marks: `=`, `:`
 	// source_properties: `=`, `:`, `>`, `<`, `>=`, `<=`
@@ -1827,18 +1827,18 @@ type ListFindingsRequest struct {
 	//
 	// Possible "state_change" values when compare_duration is specified:
 	//
-	//   - "CHANGED":   indicates that the finding was present and matched the given
-	//     filter at the start of compare_duration, but changed its
-	//     state at read_time.
-	//   - "UNCHANGED": indicates that the finding was present and matched the given
-	//     filter at the start of compare_duration and did not change
-	//     state at read_time.
-	//   - "ADDED":     indicates that the finding did not match the given filter or
-	//     was not present at the start of compare_duration, but was
-	//     present at read_time.
-	//   - "REMOVED":   indicates that the finding was present and matched the
-	//     filter at the start of compare_duration, but did not match
-	//     the filter at read_time.
+	// * "CHANGED":   indicates that the finding was present and matched the given
+	//                  filter at the start of compare_duration, but changed its
+	//                  state at read_time.
+	// * "UNCHANGED": indicates that the finding was present and matched the given
+	//                  filter at the start of compare_duration and did not change
+	//                  state at read_time.
+	// * "ADDED":     indicates that the finding did not match the given filter or
+	//                  was not present at the start of compare_duration, but was
+	//                  present at read_time.
+	// * "REMOVED":   indicates that the finding was present and matched the
+	//                  filter at the start of compare_duration, but did not match
+	//                  the filter at read_time.
 	//
 	// If compare_duration is not specified, then the only possible state_change
 	// is "UNUSED", which will be the state_change set for all findings present at

@@ -1307,7 +1307,11 @@ func NewAlloyDBAdminClient(ctx context.Context, opts ...option.ClientOption) (*A
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1571,6 +1575,7 @@ func NewAlloyDBAdminRESTClient(ctx context.Context, opts ...option.ClientOption)
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2985,7 +2990,7 @@ func (c *alloyDBAdminRESTClient) GetCluster(ctx context.Context, req *alloydbpb.
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -3906,7 +3911,7 @@ func (c *alloyDBAdminRESTClient) GetInstance(ctx context.Context, req *alloydbpb
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -5073,7 +5078,7 @@ func (c *alloyDBAdminRESTClient) ListSupportedDatabaseFlags(ctx context.Context,
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetScope() != 0 {
-			params.Add("scope", fmt.Sprintf("%v", req.GetScope()))
+			params.Add("scope", fmt.Sprintf("%v", int32(req.GetScope())))
 		}
 
 		baseUrl.RawQuery = params.Encode()

@@ -1149,17 +1149,12 @@ type SoftwareRecipe struct {
 	// recipe.
 	//
 	// INSTALLED: The software recipe is installed on the instance but
-	//
-	//	won't be updated to new versions.
-	//
+	//            won't be updated to new versions.
 	// UPDATED: The software recipe is installed on the instance. The recipe is
-	//
-	//	updated to a higher version, if a higher version of the recipe is
-	//	assigned to this instance.
-	//
+	//          updated to a higher version, if a higher version of the recipe is
+	//          assigned to this instance.
 	// REMOVE: Remove is unsupported for software recipes and attempts to
-	//
-	//	create or update a recipe to the REMOVE state is rejected.
+	//         create or update a recipe to the REMOVE state is rejected.
 	DesiredState  DesiredState `protobuf:"varint,6,opt,name=desired_state,json=desiredState,proto3,enum=google.cloud.osconfig.v1beta.DesiredState" json:"desired_state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

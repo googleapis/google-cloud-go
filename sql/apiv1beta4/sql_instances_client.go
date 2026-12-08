@@ -3798,7 +3798,7 @@ func (c *sqlInstancesRESTClient) ResetSslConfig(ctx context.Context, req *sqlpb.
 		params.Add("location", fmt.Sprintf("%v", req.GetLocation()))
 	}
 	if req.GetMode() != 0 {
-		params.Add("mode", fmt.Sprintf("%v", req.GetMode()))
+		params.Add("mode", fmt.Sprintf("%v", int32(req.GetMode())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

@@ -888,8 +888,11 @@ type Hook struct {
 	PushOption *Hook_PushOption `protobuf:"bytes,9,opt,name=push_option,json=pushOption,proto3" json:"push_option,omitempty"`
 	// Optional. The sensitive query string to be appended to the target URI.
 	SensitiveQueryString string `protobuf:"bytes,10,opt,name=sensitive_query_string,json=sensitiveQueryString,proto3" json:"sensitive_query_string,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Optional. Determines if the hook uses the Repository Service Account to
+	// generate an OIDC ID Token for webhook authentication.
+	ServiceAccountAuth bool `protobuf:"varint,11,opt,name=service_account_auth,json=serviceAccountAuth,proto3" json:"service_account_auth,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Hook) Reset() {
@@ -983,6 +986,13 @@ func (x *Hook) GetSensitiveQueryString() string {
 		return x.SensitiveQueryString
 	}
 	return ""
+}
+
+func (x *Hook) GetServiceAccountAuth() bool {
+	if x != nil {
+		return x.ServiceAccountAuth
+	}
+	return false
 }
 
 // Metadata of a BranchRule. BranchRule is the protection rule to enforce
@@ -6357,8 +6367,10 @@ type Repository_ScanConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Configuration for secret scanning.
 	SecretScanConfig *Repository_ScanConfig_SecretScanConfig `protobuf:"bytes,1,opt,name=secret_scan_config,json=secretScanConfig,proto3" json:"secret_scan_config,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Optional. Configuration for vulnerability scanning.
+	VulnerabilityScanConfig *Repository_ScanConfig_VulnerabilityScanConfig `protobuf:"bytes,2,opt,name=vulnerability_scan_config,json=vulnerabilityScanConfig,proto3" json:"vulnerability_scan_config,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *Repository_ScanConfig) Reset() {
@@ -6394,6 +6406,13 @@ func (*Repository_ScanConfig) Descriptor() ([]byte, []int) {
 func (x *Repository_ScanConfig) GetSecretScanConfig() *Repository_ScanConfig_SecretScanConfig {
 	if x != nil {
 		return x.SecretScanConfig
+	}
+	return nil
+}
+
+func (x *Repository_ScanConfig) GetVulnerabilityScanConfig() *Repository_ScanConfig_VulnerabilityScanConfig {
+	if x != nil {
+		return x.VulnerabilityScanConfig
 	}
 	return nil
 }
@@ -6453,6 +6472,52 @@ func (x *Repository_ScanConfig_SecretScanConfig) GetInspectTemplate() string {
 	return ""
 }
 
+// Configuration for vulnerability scanning.
+type Repository_ScanConfig_VulnerabilityScanConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Enables vulnerability scanning for the repository.
+	Enabled       bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Repository_ScanConfig_VulnerabilityScanConfig) Reset() {
+	*x = Repository_ScanConfig_VulnerabilityScanConfig{}
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[86]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Repository_ScanConfig_VulnerabilityScanConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Repository_ScanConfig_VulnerabilityScanConfig) ProtoMessage() {}
+
+func (x *Repository_ScanConfig_VulnerabilityScanConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[86]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Repository_ScanConfig_VulnerabilityScanConfig.ProtoReflect.Descriptor instead.
+func (*Repository_ScanConfig_VulnerabilityScanConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_rawDescGZIP(), []int{1, 2, 1}
+}
+
+func (x *Repository_ScanConfig_VulnerabilityScanConfig) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
 type Hook_PushOption struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Trigger hook for matching branches only.
@@ -6466,7 +6531,7 @@ type Hook_PushOption struct {
 
 func (x *Hook_PushOption) Reset() {
 	*x = Hook_PushOption{}
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[86]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6478,7 +6543,7 @@ func (x *Hook_PushOption) String() string {
 func (*Hook_PushOption) ProtoMessage() {}
 
 func (x *Hook_PushOption) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[86]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6512,7 +6577,7 @@ type BranchRule_Check struct {
 
 func (x *BranchRule_Check) Reset() {
 	*x = BranchRule_Check{}
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[87]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6524,7 +6589,7 @@ func (x *BranchRule_Check) String() string {
 func (*BranchRule_Check) ProtoMessage() {}
 
 func (x *BranchRule_Check) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[87]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6560,7 +6625,7 @@ type PullRequest_Branch struct {
 
 func (x *PullRequest_Branch) Reset() {
 	*x = PullRequest_Branch{}
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[89]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6572,7 +6637,7 @@ func (x *PullRequest_Branch) String() string {
 func (*PullRequest_Branch) ProtoMessage() {}
 
 func (x *PullRequest_Branch) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[89]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6617,7 +6682,7 @@ type PullRequestComment_Review struct {
 
 func (x *PullRequestComment_Review) Reset() {
 	*x = PullRequestComment_Review{}
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[90]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6629,7 +6694,7 @@ func (x *PullRequestComment_Review) String() string {
 func (*PullRequestComment_Review) ProtoMessage() {}
 
 func (x *PullRequestComment_Review) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[90]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6677,7 +6742,7 @@ type PullRequestComment_Comment struct {
 
 func (x *PullRequestComment_Comment) Reset() {
 	*x = PullRequestComment_Comment{}
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[91]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6689,7 +6754,7 @@ func (x *PullRequestComment_Comment) String() string {
 func (*PullRequestComment_Comment) ProtoMessage() {}
 
 func (x *PullRequestComment_Comment) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[91]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6735,7 +6800,7 @@ type PullRequestComment_Code struct {
 
 func (x *PullRequestComment_Code) Reset() {
 	*x = PullRequestComment_Code{}
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[92]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6747,7 +6812,7 @@ func (x *PullRequestComment_Code) String() string {
 func (*PullRequestComment_Code) ProtoMessage() {}
 
 func (x *PullRequestComment_Code) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[92]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6819,7 +6884,7 @@ type PullRequestComment_Position struct {
 
 func (x *PullRequestComment_Position) Reset() {
 	*x = PullRequestComment_Position{}
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[93]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6831,7 +6896,7 @@ func (x *PullRequestComment_Position) String() string {
 func (*PullRequestComment_Position) ProtoMessage() {}
 
 func (x *PullRequestComment_Position) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[93]
+	mi := &file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6925,8 +6990,7 @@ const file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_rawDe
 	"\x16STATE_NOTE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17PAUSED_CMEK_UNAVAILABLE\x10\x01\x12\x19\n" +
 	"\x11INSTANCE_RESUMING\x10\x02\x1a\x02\b\x01:q\xeaAn\n" +
-	"+securesourcemanager.googleapis.com/Instance\x12<projects/{project}/locations/{location}/instances/{instance}R\x01\x01\"\xd0\n" +
-	"\n" +
+	"+securesourcemanager.googleapis.com/Instance\x12<projects/{project}/locations/{location}/instances/{instance}R\x01\x01\"\xa2\f\n" +
 	"\n" +
 	"Repository\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12&\n" +
@@ -6956,15 +7020,18 @@ const file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_rawDe
 	"gitignores\x18\x02 \x03(\tR\n" +
 	"gitignores\x12\x18\n" +
 	"\alicense\x18\x03 \x01(\tR\alicense\x12\x16\n" +
-	"\x06readme\x18\x04 \x01(\tR\x06readme\x1a\x9a\x02\n" +
+	"\x06readme\x18\x04 \x01(\tR\x06readme\x1a\xec\x03\n" +
 	"\n" +
 	"ScanConfig\x12\x7f\n" +
-	"\x12secret_scan_config\x18\x01 \x01(\v2K.google.cloud.securesourcemanager.v1.Repository.ScanConfig.SecretScanConfigB\x04\xe2A\x01\x01R\x10secretScanConfig\x1a\x8a\x01\n" +
+	"\x12secret_scan_config\x18\x01 \x01(\v2K.google.cloud.securesourcemanager.v1.Repository.ScanConfig.SecretScanConfigB\x04\xe2A\x01\x01R\x10secretScanConfig\x12\x94\x01\n" +
+	"\x19vulnerability_scan_config\x18\x02 \x01(\v2R.google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfigB\x04\xe2A\x01\x01R\x17vulnerabilityScanConfig\x1a\x8a\x01\n" +
 	"\x10SecretScanConfig\x12\x1e\n" +
 	"\aenabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\aenabled\x12V\n" +
 	"\x10inspect_template\x18\x02 \x01(\tB+\xe2A\x01\x01\xfaA$\n" +
-	"\"dlp.googleapis.com/InspectTemplateR\x0finspectTemplate:u\xeaAr\n" +
-	"-securesourcemanager.googleapis.com/Repository\x12Aprojects/{project}/locations/{location}/repositories/{repository}\"\x8c\x06\n" +
+	"\"dlp.googleapis.com/InspectTemplateR\x0finspectTemplate\x1a9\n" +
+	"\x17VulnerabilityScanConfig\x12\x1e\n" +
+	"\aenabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\aenabled:u\xeaAr\n" +
+	"-securesourcemanager.googleapis.com/Repository\x12Aprojects/{project}/locations/{location}/repositories/{repository}\"\xc4\x06\n" +
 	"\x04Hook\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12#\n" +
 	"\n" +
@@ -6979,7 +7046,8 @@ const file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_rawDe
 	"\vpush_option\x18\t \x01(\v24.google.cloud.securesourcemanager.v1.Hook.PushOptionB\x04\xe2A\x01\x01R\n" +
 	"pushOption\x12:\n" +
 	"\x16sensitive_query_string\x18\n" +
-	" \x01(\tB\x04\xe2A\x01\x01R\x14sensitiveQueryString\x1a7\n" +
+	" \x01(\tB\x04\xe2A\x01\x01R\x14sensitiveQueryString\x126\n" +
+	"\x14service_account_auth\x18\v \x01(\bB\x04\xe2A\x01\x01R\x12serviceAccountAuth\x1a7\n" +
 	"\n" +
 	"PushOption\x12)\n" +
 	"\rbranch_filter\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\fbranchFilter\"V\n" +
@@ -7531,7 +7599,7 @@ func file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_rawDes
 }
 
 var file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes = make([]protoimpl.MessageInfo, 94)
+var file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_msgTypes = make([]protoimpl.MessageInfo, 95)
 var file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_goTypes = []any{
 	(Instance_State)(0),                                // 0: google.cloud.securesourcemanager.v1.Instance.State
 	(Instance_StateNote)(0),                            // 1: google.cloud.securesourcemanager.v1.Instance.StateNote
@@ -7623,94 +7691,95 @@ var file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_goTypes
 	(*Instance_PrivateConfig)(nil),                     // 87: google.cloud.securesourcemanager.v1.Instance.PrivateConfig
 	(*Instance_WorkforceIdentityFederationConfig)(nil), // 88: google.cloud.securesourcemanager.v1.Instance.WorkforceIdentityFederationConfig
 	nil, // 89: google.cloud.securesourcemanager.v1.Instance.LabelsEntry
-	(*Instance_PrivateConfig_CustomHostConfig)(nil), // 90: google.cloud.securesourcemanager.v1.Instance.PrivateConfig.CustomHostConfig
-	(*Repository_URIs)(nil),                         // 91: google.cloud.securesourcemanager.v1.Repository.URIs
-	(*Repository_InitialConfig)(nil),                // 92: google.cloud.securesourcemanager.v1.Repository.InitialConfig
-	(*Repository_ScanConfig)(nil),                   // 93: google.cloud.securesourcemanager.v1.Repository.ScanConfig
-	(*Repository_ScanConfig_SecretScanConfig)(nil),  // 94: google.cloud.securesourcemanager.v1.Repository.ScanConfig.SecretScanConfig
-	(*Hook_PushOption)(nil),                         // 95: google.cloud.securesourcemanager.v1.Hook.PushOption
-	(*BranchRule_Check)(nil),                        // 96: google.cloud.securesourcemanager.v1.BranchRule.Check
-	nil,                                             // 97: google.cloud.securesourcemanager.v1.BranchRule.AnnotationsEntry
-	(*PullRequest_Branch)(nil),                      // 98: google.cloud.securesourcemanager.v1.PullRequest.Branch
-	(*PullRequestComment_Review)(nil),               // 99: google.cloud.securesourcemanager.v1.PullRequestComment.Review
-	(*PullRequestComment_Comment)(nil),              // 100: google.cloud.securesourcemanager.v1.PullRequestComment.Comment
-	(*PullRequestComment_Code)(nil),                 // 101: google.cloud.securesourcemanager.v1.PullRequestComment.Code
-	(*PullRequestComment_Position)(nil),             // 102: google.cloud.securesourcemanager.v1.PullRequestComment.Position
-	(*timestamppb.Timestamp)(nil),                   // 103: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                   // 104: google.protobuf.FieldMask
-	(*iampb.GetIamPolicyRequest)(nil),               // 105: google.iam.v1.GetIamPolicyRequest
-	(*iampb.SetIamPolicyRequest)(nil),               // 106: google.iam.v1.SetIamPolicyRequest
-	(*iampb.TestIamPermissionsRequest)(nil),         // 107: google.iam.v1.TestIamPermissionsRequest
-	(*longrunningpb.Operation)(nil),                 // 108: google.longrunning.Operation
-	(*iampb.Policy)(nil),                            // 109: google.iam.v1.Policy
-	(*iampb.TestIamPermissionsResponse)(nil),        // 110: google.iam.v1.TestIamPermissionsResponse
+	(*Instance_PrivateConfig_CustomHostConfig)(nil),       // 90: google.cloud.securesourcemanager.v1.Instance.PrivateConfig.CustomHostConfig
+	(*Repository_URIs)(nil),                               // 91: google.cloud.securesourcemanager.v1.Repository.URIs
+	(*Repository_InitialConfig)(nil),                      // 92: google.cloud.securesourcemanager.v1.Repository.InitialConfig
+	(*Repository_ScanConfig)(nil),                         // 93: google.cloud.securesourcemanager.v1.Repository.ScanConfig
+	(*Repository_ScanConfig_SecretScanConfig)(nil),        // 94: google.cloud.securesourcemanager.v1.Repository.ScanConfig.SecretScanConfig
+	(*Repository_ScanConfig_VulnerabilityScanConfig)(nil), // 95: google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig
+	(*Hook_PushOption)(nil),                               // 96: google.cloud.securesourcemanager.v1.Hook.PushOption
+	(*BranchRule_Check)(nil),                              // 97: google.cloud.securesourcemanager.v1.BranchRule.Check
+	nil,                                                   // 98: google.cloud.securesourcemanager.v1.BranchRule.AnnotationsEntry
+	(*PullRequest_Branch)(nil),                            // 99: google.cloud.securesourcemanager.v1.PullRequest.Branch
+	(*PullRequestComment_Review)(nil),                     // 100: google.cloud.securesourcemanager.v1.PullRequestComment.Review
+	(*PullRequestComment_Comment)(nil),                    // 101: google.cloud.securesourcemanager.v1.PullRequestComment.Comment
+	(*PullRequestComment_Code)(nil),                       // 102: google.cloud.securesourcemanager.v1.PullRequestComment.Code
+	(*PullRequestComment_Position)(nil),                   // 103: google.cloud.securesourcemanager.v1.PullRequestComment.Position
+	(*timestamppb.Timestamp)(nil),                         // 104: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                         // 105: google.protobuf.FieldMask
+	(*iampb.GetIamPolicyRequest)(nil),                     // 106: google.iam.v1.GetIamPolicyRequest
+	(*iampb.SetIamPolicyRequest)(nil),                     // 107: google.iam.v1.SetIamPolicyRequest
+	(*iampb.TestIamPermissionsRequest)(nil),               // 108: google.iam.v1.TestIamPermissionsRequest
+	(*longrunningpb.Operation)(nil),                       // 109: google.longrunning.Operation
+	(*iampb.Policy)(nil),                                  // 110: google.iam.v1.Policy
+	(*iampb.TestIamPermissionsResponse)(nil),              // 111: google.iam.v1.TestIamPermissionsResponse
 }
 var file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_depIdxs = []int32{
-	103, // 0: google.cloud.securesourcemanager.v1.Instance.create_time:type_name -> google.protobuf.Timestamp
-	103, // 1: google.cloud.securesourcemanager.v1.Instance.update_time:type_name -> google.protobuf.Timestamp
+	104, // 0: google.cloud.securesourcemanager.v1.Instance.create_time:type_name -> google.protobuf.Timestamp
+	104, // 1: google.cloud.securesourcemanager.v1.Instance.update_time:type_name -> google.protobuf.Timestamp
 	89,  // 2: google.cloud.securesourcemanager.v1.Instance.labels:type_name -> google.cloud.securesourcemanager.v1.Instance.LabelsEntry
 	87,  // 3: google.cloud.securesourcemanager.v1.Instance.private_config:type_name -> google.cloud.securesourcemanager.v1.Instance.PrivateConfig
 	0,   // 4: google.cloud.securesourcemanager.v1.Instance.state:type_name -> google.cloud.securesourcemanager.v1.Instance.State
 	1,   // 5: google.cloud.securesourcemanager.v1.Instance.state_note:type_name -> google.cloud.securesourcemanager.v1.Instance.StateNote
 	86,  // 6: google.cloud.securesourcemanager.v1.Instance.host_config:type_name -> google.cloud.securesourcemanager.v1.Instance.HostConfig
 	88,  // 7: google.cloud.securesourcemanager.v1.Instance.workforce_identity_federation_config:type_name -> google.cloud.securesourcemanager.v1.Instance.WorkforceIdentityFederationConfig
-	103, // 8: google.cloud.securesourcemanager.v1.Repository.create_time:type_name -> google.protobuf.Timestamp
-	103, // 9: google.cloud.securesourcemanager.v1.Repository.update_time:type_name -> google.protobuf.Timestamp
+	104, // 8: google.cloud.securesourcemanager.v1.Repository.create_time:type_name -> google.protobuf.Timestamp
+	104, // 9: google.cloud.securesourcemanager.v1.Repository.update_time:type_name -> google.protobuf.Timestamp
 	91,  // 10: google.cloud.securesourcemanager.v1.Repository.uris:type_name -> google.cloud.securesourcemanager.v1.Repository.URIs
 	92,  // 11: google.cloud.securesourcemanager.v1.Repository.initial_config:type_name -> google.cloud.securesourcemanager.v1.Repository.InitialConfig
 	93,  // 12: google.cloud.securesourcemanager.v1.Repository.scan_config:type_name -> google.cloud.securesourcemanager.v1.Repository.ScanConfig
 	2,   // 13: google.cloud.securesourcemanager.v1.Hook.events:type_name -> google.cloud.securesourcemanager.v1.Hook.HookEventType
-	103, // 14: google.cloud.securesourcemanager.v1.Hook.create_time:type_name -> google.protobuf.Timestamp
-	103, // 15: google.cloud.securesourcemanager.v1.Hook.update_time:type_name -> google.protobuf.Timestamp
-	95,  // 16: google.cloud.securesourcemanager.v1.Hook.push_option:type_name -> google.cloud.securesourcemanager.v1.Hook.PushOption
-	103, // 17: google.cloud.securesourcemanager.v1.BranchRule.create_time:type_name -> google.protobuf.Timestamp
-	103, // 18: google.cloud.securesourcemanager.v1.BranchRule.update_time:type_name -> google.protobuf.Timestamp
-	97,  // 19: google.cloud.securesourcemanager.v1.BranchRule.annotations:type_name -> google.cloud.securesourcemanager.v1.BranchRule.AnnotationsEntry
-	96,  // 20: google.cloud.securesourcemanager.v1.BranchRule.required_status_checks:type_name -> google.cloud.securesourcemanager.v1.BranchRule.Check
-	98,  // 21: google.cloud.securesourcemanager.v1.PullRequest.base:type_name -> google.cloud.securesourcemanager.v1.PullRequest.Branch
-	98,  // 22: google.cloud.securesourcemanager.v1.PullRequest.head:type_name -> google.cloud.securesourcemanager.v1.PullRequest.Branch
+	104, // 14: google.cloud.securesourcemanager.v1.Hook.create_time:type_name -> google.protobuf.Timestamp
+	104, // 15: google.cloud.securesourcemanager.v1.Hook.update_time:type_name -> google.protobuf.Timestamp
+	96,  // 16: google.cloud.securesourcemanager.v1.Hook.push_option:type_name -> google.cloud.securesourcemanager.v1.Hook.PushOption
+	104, // 17: google.cloud.securesourcemanager.v1.BranchRule.create_time:type_name -> google.protobuf.Timestamp
+	104, // 18: google.cloud.securesourcemanager.v1.BranchRule.update_time:type_name -> google.protobuf.Timestamp
+	98,  // 19: google.cloud.securesourcemanager.v1.BranchRule.annotations:type_name -> google.cloud.securesourcemanager.v1.BranchRule.AnnotationsEntry
+	97,  // 20: google.cloud.securesourcemanager.v1.BranchRule.required_status_checks:type_name -> google.cloud.securesourcemanager.v1.BranchRule.Check
+	99,  // 21: google.cloud.securesourcemanager.v1.PullRequest.base:type_name -> google.cloud.securesourcemanager.v1.PullRequest.Branch
+	99,  // 22: google.cloud.securesourcemanager.v1.PullRequest.head:type_name -> google.cloud.securesourcemanager.v1.PullRequest.Branch
 	3,   // 23: google.cloud.securesourcemanager.v1.PullRequest.state:type_name -> google.cloud.securesourcemanager.v1.PullRequest.State
-	103, // 24: google.cloud.securesourcemanager.v1.PullRequest.create_time:type_name -> google.protobuf.Timestamp
-	103, // 25: google.cloud.securesourcemanager.v1.PullRequest.update_time:type_name -> google.protobuf.Timestamp
-	103, // 26: google.cloud.securesourcemanager.v1.PullRequest.close_time:type_name -> google.protobuf.Timestamp
+	104, // 24: google.cloud.securesourcemanager.v1.PullRequest.create_time:type_name -> google.protobuf.Timestamp
+	104, // 25: google.cloud.securesourcemanager.v1.PullRequest.update_time:type_name -> google.protobuf.Timestamp
+	104, // 26: google.cloud.securesourcemanager.v1.PullRequest.close_time:type_name -> google.protobuf.Timestamp
 	4,   // 27: google.cloud.securesourcemanager.v1.FileDiff.action:type_name -> google.cloud.securesourcemanager.v1.FileDiff.Action
 	5,   // 28: google.cloud.securesourcemanager.v1.Issue.state:type_name -> google.cloud.securesourcemanager.v1.Issue.State
-	103, // 29: google.cloud.securesourcemanager.v1.Issue.create_time:type_name -> google.protobuf.Timestamp
-	103, // 30: google.cloud.securesourcemanager.v1.Issue.update_time:type_name -> google.protobuf.Timestamp
-	103, // 31: google.cloud.securesourcemanager.v1.Issue.close_time:type_name -> google.protobuf.Timestamp
-	103, // 32: google.cloud.securesourcemanager.v1.IssueComment.create_time:type_name -> google.protobuf.Timestamp
-	103, // 33: google.cloud.securesourcemanager.v1.IssueComment.update_time:type_name -> google.protobuf.Timestamp
-	103, // 34: google.cloud.securesourcemanager.v1.PullRequestComment.create_time:type_name -> google.protobuf.Timestamp
-	103, // 35: google.cloud.securesourcemanager.v1.PullRequestComment.update_time:type_name -> google.protobuf.Timestamp
-	99,  // 36: google.cloud.securesourcemanager.v1.PullRequestComment.review:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Review
-	100, // 37: google.cloud.securesourcemanager.v1.PullRequestComment.comment:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Comment
-	101, // 38: google.cloud.securesourcemanager.v1.PullRequestComment.code:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Code
+	104, // 29: google.cloud.securesourcemanager.v1.Issue.create_time:type_name -> google.protobuf.Timestamp
+	104, // 30: google.cloud.securesourcemanager.v1.Issue.update_time:type_name -> google.protobuf.Timestamp
+	104, // 31: google.cloud.securesourcemanager.v1.Issue.close_time:type_name -> google.protobuf.Timestamp
+	104, // 32: google.cloud.securesourcemanager.v1.IssueComment.create_time:type_name -> google.protobuf.Timestamp
+	104, // 33: google.cloud.securesourcemanager.v1.IssueComment.update_time:type_name -> google.protobuf.Timestamp
+	104, // 34: google.cloud.securesourcemanager.v1.PullRequestComment.create_time:type_name -> google.protobuf.Timestamp
+	104, // 35: google.cloud.securesourcemanager.v1.PullRequestComment.update_time:type_name -> google.protobuf.Timestamp
+	100, // 36: google.cloud.securesourcemanager.v1.PullRequestComment.review:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Review
+	101, // 37: google.cloud.securesourcemanager.v1.PullRequestComment.comment:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Comment
+	102, // 38: google.cloud.securesourcemanager.v1.PullRequestComment.code:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Code
 	7,   // 39: google.cloud.securesourcemanager.v1.Ref.type:type_name -> google.cloud.securesourcemanager.v1.Ref.RefType
 	9,   // 40: google.cloud.securesourcemanager.v1.ListInstancesResponse.instances:type_name -> google.cloud.securesourcemanager.v1.Instance
 	9,   // 41: google.cloud.securesourcemanager.v1.CreateInstanceRequest.instance:type_name -> google.cloud.securesourcemanager.v1.Instance
-	103, // 42: google.cloud.securesourcemanager.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	103, // 43: google.cloud.securesourcemanager.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
+	104, // 42: google.cloud.securesourcemanager.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	104, // 43: google.cloud.securesourcemanager.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
 	10,  // 44: google.cloud.securesourcemanager.v1.ListRepositoriesResponse.repositories:type_name -> google.cloud.securesourcemanager.v1.Repository
 	10,  // 45: google.cloud.securesourcemanager.v1.CreateRepositoryRequest.repository:type_name -> google.cloud.securesourcemanager.v1.Repository
-	104, // 46: google.cloud.securesourcemanager.v1.UpdateRepositoryRequest.update_mask:type_name -> google.protobuf.FieldMask
+	105, // 46: google.cloud.securesourcemanager.v1.UpdateRepositoryRequest.update_mask:type_name -> google.protobuf.FieldMask
 	10,  // 47: google.cloud.securesourcemanager.v1.UpdateRepositoryRequest.repository:type_name -> google.cloud.securesourcemanager.v1.Repository
 	11,  // 48: google.cloud.securesourcemanager.v1.ListHooksResponse.hooks:type_name -> google.cloud.securesourcemanager.v1.Hook
 	11,  // 49: google.cloud.securesourcemanager.v1.CreateHookRequest.hook:type_name -> google.cloud.securesourcemanager.v1.Hook
-	104, // 50: google.cloud.securesourcemanager.v1.UpdateHookRequest.update_mask:type_name -> google.protobuf.FieldMask
+	105, // 50: google.cloud.securesourcemanager.v1.UpdateHookRequest.update_mask:type_name -> google.protobuf.FieldMask
 	11,  // 51: google.cloud.securesourcemanager.v1.UpdateHookRequest.hook:type_name -> google.cloud.securesourcemanager.v1.Hook
 	12,  // 52: google.cloud.securesourcemanager.v1.CreateBranchRuleRequest.branch_rule:type_name -> google.cloud.securesourcemanager.v1.BranchRule
 	12,  // 53: google.cloud.securesourcemanager.v1.UpdateBranchRuleRequest.branch_rule:type_name -> google.cloud.securesourcemanager.v1.BranchRule
-	104, // 54: google.cloud.securesourcemanager.v1.UpdateBranchRuleRequest.update_mask:type_name -> google.protobuf.FieldMask
+	105, // 54: google.cloud.securesourcemanager.v1.UpdateBranchRuleRequest.update_mask:type_name -> google.protobuf.FieldMask
 	12,  // 55: google.cloud.securesourcemanager.v1.ListBranchRulesResponse.branch_rules:type_name -> google.cloud.securesourcemanager.v1.BranchRule
 	13,  // 56: google.cloud.securesourcemanager.v1.CreatePullRequestRequest.pull_request:type_name -> google.cloud.securesourcemanager.v1.PullRequest
 	13,  // 57: google.cloud.securesourcemanager.v1.ListPullRequestsResponse.pull_requests:type_name -> google.cloud.securesourcemanager.v1.PullRequest
 	13,  // 58: google.cloud.securesourcemanager.v1.UpdatePullRequestRequest.pull_request:type_name -> google.cloud.securesourcemanager.v1.PullRequest
-	104, // 59: google.cloud.securesourcemanager.v1.UpdatePullRequestRequest.update_mask:type_name -> google.protobuf.FieldMask
+	105, // 59: google.cloud.securesourcemanager.v1.UpdatePullRequestRequest.update_mask:type_name -> google.protobuf.FieldMask
 	14,  // 60: google.cloud.securesourcemanager.v1.ListPullRequestFileDiffsResponse.file_diffs:type_name -> google.cloud.securesourcemanager.v1.FileDiff
 	15,  // 61: google.cloud.securesourcemanager.v1.CreateIssueRequest.issue:type_name -> google.cloud.securesourcemanager.v1.Issue
 	15,  // 62: google.cloud.securesourcemanager.v1.ListIssuesResponse.issues:type_name -> google.cloud.securesourcemanager.v1.Issue
 	15,  // 63: google.cloud.securesourcemanager.v1.UpdateIssueRequest.issue:type_name -> google.cloud.securesourcemanager.v1.Issue
-	104, // 64: google.cloud.securesourcemanager.v1.UpdateIssueRequest.update_mask:type_name -> google.protobuf.FieldMask
+	105, // 64: google.cloud.securesourcemanager.v1.UpdateIssueRequest.update_mask:type_name -> google.protobuf.FieldMask
 	8,   // 65: google.cloud.securesourcemanager.v1.TreeEntry.type:type_name -> google.cloud.securesourcemanager.v1.TreeEntry.ObjectType
 	61,  // 66: google.cloud.securesourcemanager.v1.FetchTreeResponse.tree_entries:type_name -> google.cloud.securesourcemanager.v1.TreeEntry
 	7,   // 67: google.cloud.securesourcemanager.v1.FetchRefsRequest.type:type_name -> google.cloud.securesourcemanager.v1.Ref.RefType
@@ -7720,128 +7789,129 @@ var file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_depIdxs
 	70,  // 71: google.cloud.securesourcemanager.v1.BatchCreatePullRequestCommentsRequest.requests:type_name -> google.cloud.securesourcemanager.v1.CreatePullRequestCommentRequest
 	17,  // 72: google.cloud.securesourcemanager.v1.BatchCreatePullRequestCommentsResponse.pull_request_comments:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment
 	17,  // 73: google.cloud.securesourcemanager.v1.UpdatePullRequestCommentRequest.pull_request_comment:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment
-	104, // 74: google.cloud.securesourcemanager.v1.UpdatePullRequestCommentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	105, // 74: google.cloud.securesourcemanager.v1.UpdatePullRequestCommentRequest.update_mask:type_name -> google.protobuf.FieldMask
 	17,  // 75: google.cloud.securesourcemanager.v1.ResolvePullRequestCommentsResponse.pull_request_comments:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment
 	17,  // 76: google.cloud.securesourcemanager.v1.UnresolvePullRequestCommentsResponse.pull_request_comments:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment
 	16,  // 77: google.cloud.securesourcemanager.v1.CreateIssueCommentRequest.issue_comment:type_name -> google.cloud.securesourcemanager.v1.IssueComment
 	16,  // 78: google.cloud.securesourcemanager.v1.ListIssueCommentsResponse.issue_comments:type_name -> google.cloud.securesourcemanager.v1.IssueComment
 	16,  // 79: google.cloud.securesourcemanager.v1.UpdateIssueCommentRequest.issue_comment:type_name -> google.cloud.securesourcemanager.v1.IssueComment
-	104, // 80: google.cloud.securesourcemanager.v1.UpdateIssueCommentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	105, // 80: google.cloud.securesourcemanager.v1.UpdateIssueCommentRequest.update_mask:type_name -> google.protobuf.FieldMask
 	90,  // 81: google.cloud.securesourcemanager.v1.Instance.PrivateConfig.custom_host_config:type_name -> google.cloud.securesourcemanager.v1.Instance.PrivateConfig.CustomHostConfig
 	94,  // 82: google.cloud.securesourcemanager.v1.Repository.ScanConfig.secret_scan_config:type_name -> google.cloud.securesourcemanager.v1.Repository.ScanConfig.SecretScanConfig
-	6,   // 83: google.cloud.securesourcemanager.v1.PullRequestComment.Review.action_type:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Review.ActionType
-	102, // 84: google.cloud.securesourcemanager.v1.PullRequestComment.Code.position:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Position
-	19,  // 85: google.cloud.securesourcemanager.v1.SecureSourceManager.ListInstances:input_type -> google.cloud.securesourcemanager.v1.ListInstancesRequest
-	21,  // 86: google.cloud.securesourcemanager.v1.SecureSourceManager.GetInstance:input_type -> google.cloud.securesourcemanager.v1.GetInstanceRequest
-	22,  // 87: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateInstance:input_type -> google.cloud.securesourcemanager.v1.CreateInstanceRequest
-	23,  // 88: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteInstance:input_type -> google.cloud.securesourcemanager.v1.DeleteInstanceRequest
-	25,  // 89: google.cloud.securesourcemanager.v1.SecureSourceManager.ListRepositories:input_type -> google.cloud.securesourcemanager.v1.ListRepositoriesRequest
-	27,  // 90: google.cloud.securesourcemanager.v1.SecureSourceManager.GetRepository:input_type -> google.cloud.securesourcemanager.v1.GetRepositoryRequest
-	28,  // 91: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateRepository:input_type -> google.cloud.securesourcemanager.v1.CreateRepositoryRequest
-	29,  // 92: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateRepository:input_type -> google.cloud.securesourcemanager.v1.UpdateRepositoryRequest
-	30,  // 93: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteRepository:input_type -> google.cloud.securesourcemanager.v1.DeleteRepositoryRequest
-	31,  // 94: google.cloud.securesourcemanager.v1.SecureSourceManager.ListHooks:input_type -> google.cloud.securesourcemanager.v1.ListHooksRequest
-	33,  // 95: google.cloud.securesourcemanager.v1.SecureSourceManager.GetHook:input_type -> google.cloud.securesourcemanager.v1.GetHookRequest
-	34,  // 96: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateHook:input_type -> google.cloud.securesourcemanager.v1.CreateHookRequest
-	35,  // 97: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateHook:input_type -> google.cloud.securesourcemanager.v1.UpdateHookRequest
-	36,  // 98: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteHook:input_type -> google.cloud.securesourcemanager.v1.DeleteHookRequest
-	105, // 99: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIamPolicyRepo:input_type -> google.iam.v1.GetIamPolicyRequest
-	106, // 100: google.cloud.securesourcemanager.v1.SecureSourceManager.SetIamPolicyRepo:input_type -> google.iam.v1.SetIamPolicyRequest
-	107, // 101: google.cloud.securesourcemanager.v1.SecureSourceManager.TestIamPermissionsRepo:input_type -> google.iam.v1.TestIamPermissionsRequest
-	38,  // 102: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateBranchRule:input_type -> google.cloud.securesourcemanager.v1.CreateBranchRuleRequest
-	39,  // 103: google.cloud.securesourcemanager.v1.SecureSourceManager.ListBranchRules:input_type -> google.cloud.securesourcemanager.v1.ListBranchRulesRequest
-	37,  // 104: google.cloud.securesourcemanager.v1.SecureSourceManager.GetBranchRule:input_type -> google.cloud.securesourcemanager.v1.GetBranchRuleRequest
-	41,  // 105: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateBranchRule:input_type -> google.cloud.securesourcemanager.v1.UpdateBranchRuleRequest
-	40,  // 106: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteBranchRule:input_type -> google.cloud.securesourcemanager.v1.DeleteBranchRuleRequest
-	43,  // 107: google.cloud.securesourcemanager.v1.SecureSourceManager.CreatePullRequest:input_type -> google.cloud.securesourcemanager.v1.CreatePullRequestRequest
-	44,  // 108: google.cloud.securesourcemanager.v1.SecureSourceManager.GetPullRequest:input_type -> google.cloud.securesourcemanager.v1.GetPullRequestRequest
-	45,  // 109: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequests:input_type -> google.cloud.securesourcemanager.v1.ListPullRequestsRequest
-	47,  // 110: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdatePullRequest:input_type -> google.cloud.securesourcemanager.v1.UpdatePullRequestRequest
-	48,  // 111: google.cloud.securesourcemanager.v1.SecureSourceManager.MergePullRequest:input_type -> google.cloud.securesourcemanager.v1.MergePullRequestRequest
-	49,  // 112: google.cloud.securesourcemanager.v1.SecureSourceManager.OpenPullRequest:input_type -> google.cloud.securesourcemanager.v1.OpenPullRequestRequest
-	50,  // 113: google.cloud.securesourcemanager.v1.SecureSourceManager.ClosePullRequest:input_type -> google.cloud.securesourcemanager.v1.ClosePullRequestRequest
-	51,  // 114: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequestFileDiffs:input_type -> google.cloud.securesourcemanager.v1.ListPullRequestFileDiffsRequest
-	62,  // 115: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchTree:input_type -> google.cloud.securesourcemanager.v1.FetchTreeRequest
-	64,  // 116: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchBlob:input_type -> google.cloud.securesourcemanager.v1.FetchBlobRequest
-	66,  // 117: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchRefs:input_type -> google.cloud.securesourcemanager.v1.FetchRefsRequest
-	53,  // 118: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateIssue:input_type -> google.cloud.securesourcemanager.v1.CreateIssueRequest
-	54,  // 119: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIssue:input_type -> google.cloud.securesourcemanager.v1.GetIssueRequest
-	55,  // 120: google.cloud.securesourcemanager.v1.SecureSourceManager.ListIssues:input_type -> google.cloud.securesourcemanager.v1.ListIssuesRequest
-	57,  // 121: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateIssue:input_type -> google.cloud.securesourcemanager.v1.UpdateIssueRequest
-	58,  // 122: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteIssue:input_type -> google.cloud.securesourcemanager.v1.DeleteIssueRequest
-	60,  // 123: google.cloud.securesourcemanager.v1.SecureSourceManager.OpenIssue:input_type -> google.cloud.securesourcemanager.v1.OpenIssueRequest
-	59,  // 124: google.cloud.securesourcemanager.v1.SecureSourceManager.CloseIssue:input_type -> google.cloud.securesourcemanager.v1.CloseIssueRequest
-	75,  // 125: google.cloud.securesourcemanager.v1.SecureSourceManager.GetPullRequestComment:input_type -> google.cloud.securesourcemanager.v1.GetPullRequestCommentRequest
-	68,  // 126: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequestComments:input_type -> google.cloud.securesourcemanager.v1.ListPullRequestCommentsRequest
-	70,  // 127: google.cloud.securesourcemanager.v1.SecureSourceManager.CreatePullRequestComment:input_type -> google.cloud.securesourcemanager.v1.CreatePullRequestCommentRequest
-	73,  // 128: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdatePullRequestComment:input_type -> google.cloud.securesourcemanager.v1.UpdatePullRequestCommentRequest
-	74,  // 129: google.cloud.securesourcemanager.v1.SecureSourceManager.DeletePullRequestComment:input_type -> google.cloud.securesourcemanager.v1.DeletePullRequestCommentRequest
-	71,  // 130: google.cloud.securesourcemanager.v1.SecureSourceManager.BatchCreatePullRequestComments:input_type -> google.cloud.securesourcemanager.v1.BatchCreatePullRequestCommentsRequest
-	76,  // 131: google.cloud.securesourcemanager.v1.SecureSourceManager.ResolvePullRequestComments:input_type -> google.cloud.securesourcemanager.v1.ResolvePullRequestCommentsRequest
-	78,  // 132: google.cloud.securesourcemanager.v1.SecureSourceManager.UnresolvePullRequestComments:input_type -> google.cloud.securesourcemanager.v1.UnresolvePullRequestCommentsRequest
-	80,  // 133: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateIssueComment:input_type -> google.cloud.securesourcemanager.v1.CreateIssueCommentRequest
-	81,  // 134: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIssueComment:input_type -> google.cloud.securesourcemanager.v1.GetIssueCommentRequest
-	82,  // 135: google.cloud.securesourcemanager.v1.SecureSourceManager.ListIssueComments:input_type -> google.cloud.securesourcemanager.v1.ListIssueCommentsRequest
-	84,  // 136: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateIssueComment:input_type -> google.cloud.securesourcemanager.v1.UpdateIssueCommentRequest
-	85,  // 137: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteIssueComment:input_type -> google.cloud.securesourcemanager.v1.DeleteIssueCommentRequest
-	20,  // 138: google.cloud.securesourcemanager.v1.SecureSourceManager.ListInstances:output_type -> google.cloud.securesourcemanager.v1.ListInstancesResponse
-	9,   // 139: google.cloud.securesourcemanager.v1.SecureSourceManager.GetInstance:output_type -> google.cloud.securesourcemanager.v1.Instance
-	108, // 140: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateInstance:output_type -> google.longrunning.Operation
-	108, // 141: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteInstance:output_type -> google.longrunning.Operation
-	26,  // 142: google.cloud.securesourcemanager.v1.SecureSourceManager.ListRepositories:output_type -> google.cloud.securesourcemanager.v1.ListRepositoriesResponse
-	10,  // 143: google.cloud.securesourcemanager.v1.SecureSourceManager.GetRepository:output_type -> google.cloud.securesourcemanager.v1.Repository
-	108, // 144: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateRepository:output_type -> google.longrunning.Operation
-	108, // 145: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateRepository:output_type -> google.longrunning.Operation
-	108, // 146: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteRepository:output_type -> google.longrunning.Operation
-	32,  // 147: google.cloud.securesourcemanager.v1.SecureSourceManager.ListHooks:output_type -> google.cloud.securesourcemanager.v1.ListHooksResponse
-	11,  // 148: google.cloud.securesourcemanager.v1.SecureSourceManager.GetHook:output_type -> google.cloud.securesourcemanager.v1.Hook
-	108, // 149: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateHook:output_type -> google.longrunning.Operation
-	108, // 150: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateHook:output_type -> google.longrunning.Operation
-	108, // 151: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteHook:output_type -> google.longrunning.Operation
-	109, // 152: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIamPolicyRepo:output_type -> google.iam.v1.Policy
-	109, // 153: google.cloud.securesourcemanager.v1.SecureSourceManager.SetIamPolicyRepo:output_type -> google.iam.v1.Policy
-	110, // 154: google.cloud.securesourcemanager.v1.SecureSourceManager.TestIamPermissionsRepo:output_type -> google.iam.v1.TestIamPermissionsResponse
-	108, // 155: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateBranchRule:output_type -> google.longrunning.Operation
-	42,  // 156: google.cloud.securesourcemanager.v1.SecureSourceManager.ListBranchRules:output_type -> google.cloud.securesourcemanager.v1.ListBranchRulesResponse
-	12,  // 157: google.cloud.securesourcemanager.v1.SecureSourceManager.GetBranchRule:output_type -> google.cloud.securesourcemanager.v1.BranchRule
-	108, // 158: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateBranchRule:output_type -> google.longrunning.Operation
-	108, // 159: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteBranchRule:output_type -> google.longrunning.Operation
-	108, // 160: google.cloud.securesourcemanager.v1.SecureSourceManager.CreatePullRequest:output_type -> google.longrunning.Operation
-	13,  // 161: google.cloud.securesourcemanager.v1.SecureSourceManager.GetPullRequest:output_type -> google.cloud.securesourcemanager.v1.PullRequest
-	46,  // 162: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequests:output_type -> google.cloud.securesourcemanager.v1.ListPullRequestsResponse
-	108, // 163: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdatePullRequest:output_type -> google.longrunning.Operation
-	108, // 164: google.cloud.securesourcemanager.v1.SecureSourceManager.MergePullRequest:output_type -> google.longrunning.Operation
-	108, // 165: google.cloud.securesourcemanager.v1.SecureSourceManager.OpenPullRequest:output_type -> google.longrunning.Operation
-	108, // 166: google.cloud.securesourcemanager.v1.SecureSourceManager.ClosePullRequest:output_type -> google.longrunning.Operation
-	52,  // 167: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequestFileDiffs:output_type -> google.cloud.securesourcemanager.v1.ListPullRequestFileDiffsResponse
-	63,  // 168: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchTree:output_type -> google.cloud.securesourcemanager.v1.FetchTreeResponse
-	65,  // 169: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchBlob:output_type -> google.cloud.securesourcemanager.v1.FetchBlobResponse
-	67,  // 170: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchRefs:output_type -> google.cloud.securesourcemanager.v1.FetchRefsResponse
-	108, // 171: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateIssue:output_type -> google.longrunning.Operation
-	15,  // 172: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIssue:output_type -> google.cloud.securesourcemanager.v1.Issue
-	56,  // 173: google.cloud.securesourcemanager.v1.SecureSourceManager.ListIssues:output_type -> google.cloud.securesourcemanager.v1.ListIssuesResponse
-	108, // 174: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateIssue:output_type -> google.longrunning.Operation
-	108, // 175: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteIssue:output_type -> google.longrunning.Operation
-	108, // 176: google.cloud.securesourcemanager.v1.SecureSourceManager.OpenIssue:output_type -> google.longrunning.Operation
-	108, // 177: google.cloud.securesourcemanager.v1.SecureSourceManager.CloseIssue:output_type -> google.longrunning.Operation
-	17,  // 178: google.cloud.securesourcemanager.v1.SecureSourceManager.GetPullRequestComment:output_type -> google.cloud.securesourcemanager.v1.PullRequestComment
-	69,  // 179: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequestComments:output_type -> google.cloud.securesourcemanager.v1.ListPullRequestCommentsResponse
-	108, // 180: google.cloud.securesourcemanager.v1.SecureSourceManager.CreatePullRequestComment:output_type -> google.longrunning.Operation
-	108, // 181: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdatePullRequestComment:output_type -> google.longrunning.Operation
-	108, // 182: google.cloud.securesourcemanager.v1.SecureSourceManager.DeletePullRequestComment:output_type -> google.longrunning.Operation
-	108, // 183: google.cloud.securesourcemanager.v1.SecureSourceManager.BatchCreatePullRequestComments:output_type -> google.longrunning.Operation
-	108, // 184: google.cloud.securesourcemanager.v1.SecureSourceManager.ResolvePullRequestComments:output_type -> google.longrunning.Operation
-	108, // 185: google.cloud.securesourcemanager.v1.SecureSourceManager.UnresolvePullRequestComments:output_type -> google.longrunning.Operation
-	108, // 186: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateIssueComment:output_type -> google.longrunning.Operation
-	16,  // 187: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIssueComment:output_type -> google.cloud.securesourcemanager.v1.IssueComment
-	83,  // 188: google.cloud.securesourcemanager.v1.SecureSourceManager.ListIssueComments:output_type -> google.cloud.securesourcemanager.v1.ListIssueCommentsResponse
-	108, // 189: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateIssueComment:output_type -> google.longrunning.Operation
-	108, // 190: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteIssueComment:output_type -> google.longrunning.Operation
-	138, // [138:191] is the sub-list for method output_type
-	85,  // [85:138] is the sub-list for method input_type
-	85,  // [85:85] is the sub-list for extension type_name
-	85,  // [85:85] is the sub-list for extension extendee
-	0,   // [0:85] is the sub-list for field type_name
+	95,  // 83: google.cloud.securesourcemanager.v1.Repository.ScanConfig.vulnerability_scan_config:type_name -> google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig
+	6,   // 84: google.cloud.securesourcemanager.v1.PullRequestComment.Review.action_type:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Review.ActionType
+	103, // 85: google.cloud.securesourcemanager.v1.PullRequestComment.Code.position:type_name -> google.cloud.securesourcemanager.v1.PullRequestComment.Position
+	19,  // 86: google.cloud.securesourcemanager.v1.SecureSourceManager.ListInstances:input_type -> google.cloud.securesourcemanager.v1.ListInstancesRequest
+	21,  // 87: google.cloud.securesourcemanager.v1.SecureSourceManager.GetInstance:input_type -> google.cloud.securesourcemanager.v1.GetInstanceRequest
+	22,  // 88: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateInstance:input_type -> google.cloud.securesourcemanager.v1.CreateInstanceRequest
+	23,  // 89: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteInstance:input_type -> google.cloud.securesourcemanager.v1.DeleteInstanceRequest
+	25,  // 90: google.cloud.securesourcemanager.v1.SecureSourceManager.ListRepositories:input_type -> google.cloud.securesourcemanager.v1.ListRepositoriesRequest
+	27,  // 91: google.cloud.securesourcemanager.v1.SecureSourceManager.GetRepository:input_type -> google.cloud.securesourcemanager.v1.GetRepositoryRequest
+	28,  // 92: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateRepository:input_type -> google.cloud.securesourcemanager.v1.CreateRepositoryRequest
+	29,  // 93: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateRepository:input_type -> google.cloud.securesourcemanager.v1.UpdateRepositoryRequest
+	30,  // 94: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteRepository:input_type -> google.cloud.securesourcemanager.v1.DeleteRepositoryRequest
+	31,  // 95: google.cloud.securesourcemanager.v1.SecureSourceManager.ListHooks:input_type -> google.cloud.securesourcemanager.v1.ListHooksRequest
+	33,  // 96: google.cloud.securesourcemanager.v1.SecureSourceManager.GetHook:input_type -> google.cloud.securesourcemanager.v1.GetHookRequest
+	34,  // 97: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateHook:input_type -> google.cloud.securesourcemanager.v1.CreateHookRequest
+	35,  // 98: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateHook:input_type -> google.cloud.securesourcemanager.v1.UpdateHookRequest
+	36,  // 99: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteHook:input_type -> google.cloud.securesourcemanager.v1.DeleteHookRequest
+	106, // 100: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIamPolicyRepo:input_type -> google.iam.v1.GetIamPolicyRequest
+	107, // 101: google.cloud.securesourcemanager.v1.SecureSourceManager.SetIamPolicyRepo:input_type -> google.iam.v1.SetIamPolicyRequest
+	108, // 102: google.cloud.securesourcemanager.v1.SecureSourceManager.TestIamPermissionsRepo:input_type -> google.iam.v1.TestIamPermissionsRequest
+	38,  // 103: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateBranchRule:input_type -> google.cloud.securesourcemanager.v1.CreateBranchRuleRequest
+	39,  // 104: google.cloud.securesourcemanager.v1.SecureSourceManager.ListBranchRules:input_type -> google.cloud.securesourcemanager.v1.ListBranchRulesRequest
+	37,  // 105: google.cloud.securesourcemanager.v1.SecureSourceManager.GetBranchRule:input_type -> google.cloud.securesourcemanager.v1.GetBranchRuleRequest
+	41,  // 106: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateBranchRule:input_type -> google.cloud.securesourcemanager.v1.UpdateBranchRuleRequest
+	40,  // 107: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteBranchRule:input_type -> google.cloud.securesourcemanager.v1.DeleteBranchRuleRequest
+	43,  // 108: google.cloud.securesourcemanager.v1.SecureSourceManager.CreatePullRequest:input_type -> google.cloud.securesourcemanager.v1.CreatePullRequestRequest
+	44,  // 109: google.cloud.securesourcemanager.v1.SecureSourceManager.GetPullRequest:input_type -> google.cloud.securesourcemanager.v1.GetPullRequestRequest
+	45,  // 110: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequests:input_type -> google.cloud.securesourcemanager.v1.ListPullRequestsRequest
+	47,  // 111: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdatePullRequest:input_type -> google.cloud.securesourcemanager.v1.UpdatePullRequestRequest
+	48,  // 112: google.cloud.securesourcemanager.v1.SecureSourceManager.MergePullRequest:input_type -> google.cloud.securesourcemanager.v1.MergePullRequestRequest
+	49,  // 113: google.cloud.securesourcemanager.v1.SecureSourceManager.OpenPullRequest:input_type -> google.cloud.securesourcemanager.v1.OpenPullRequestRequest
+	50,  // 114: google.cloud.securesourcemanager.v1.SecureSourceManager.ClosePullRequest:input_type -> google.cloud.securesourcemanager.v1.ClosePullRequestRequest
+	51,  // 115: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequestFileDiffs:input_type -> google.cloud.securesourcemanager.v1.ListPullRequestFileDiffsRequest
+	62,  // 116: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchTree:input_type -> google.cloud.securesourcemanager.v1.FetchTreeRequest
+	64,  // 117: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchBlob:input_type -> google.cloud.securesourcemanager.v1.FetchBlobRequest
+	66,  // 118: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchRefs:input_type -> google.cloud.securesourcemanager.v1.FetchRefsRequest
+	53,  // 119: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateIssue:input_type -> google.cloud.securesourcemanager.v1.CreateIssueRequest
+	54,  // 120: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIssue:input_type -> google.cloud.securesourcemanager.v1.GetIssueRequest
+	55,  // 121: google.cloud.securesourcemanager.v1.SecureSourceManager.ListIssues:input_type -> google.cloud.securesourcemanager.v1.ListIssuesRequest
+	57,  // 122: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateIssue:input_type -> google.cloud.securesourcemanager.v1.UpdateIssueRequest
+	58,  // 123: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteIssue:input_type -> google.cloud.securesourcemanager.v1.DeleteIssueRequest
+	60,  // 124: google.cloud.securesourcemanager.v1.SecureSourceManager.OpenIssue:input_type -> google.cloud.securesourcemanager.v1.OpenIssueRequest
+	59,  // 125: google.cloud.securesourcemanager.v1.SecureSourceManager.CloseIssue:input_type -> google.cloud.securesourcemanager.v1.CloseIssueRequest
+	75,  // 126: google.cloud.securesourcemanager.v1.SecureSourceManager.GetPullRequestComment:input_type -> google.cloud.securesourcemanager.v1.GetPullRequestCommentRequest
+	68,  // 127: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequestComments:input_type -> google.cloud.securesourcemanager.v1.ListPullRequestCommentsRequest
+	70,  // 128: google.cloud.securesourcemanager.v1.SecureSourceManager.CreatePullRequestComment:input_type -> google.cloud.securesourcemanager.v1.CreatePullRequestCommentRequest
+	73,  // 129: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdatePullRequestComment:input_type -> google.cloud.securesourcemanager.v1.UpdatePullRequestCommentRequest
+	74,  // 130: google.cloud.securesourcemanager.v1.SecureSourceManager.DeletePullRequestComment:input_type -> google.cloud.securesourcemanager.v1.DeletePullRequestCommentRequest
+	71,  // 131: google.cloud.securesourcemanager.v1.SecureSourceManager.BatchCreatePullRequestComments:input_type -> google.cloud.securesourcemanager.v1.BatchCreatePullRequestCommentsRequest
+	76,  // 132: google.cloud.securesourcemanager.v1.SecureSourceManager.ResolvePullRequestComments:input_type -> google.cloud.securesourcemanager.v1.ResolvePullRequestCommentsRequest
+	78,  // 133: google.cloud.securesourcemanager.v1.SecureSourceManager.UnresolvePullRequestComments:input_type -> google.cloud.securesourcemanager.v1.UnresolvePullRequestCommentsRequest
+	80,  // 134: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateIssueComment:input_type -> google.cloud.securesourcemanager.v1.CreateIssueCommentRequest
+	81,  // 135: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIssueComment:input_type -> google.cloud.securesourcemanager.v1.GetIssueCommentRequest
+	82,  // 136: google.cloud.securesourcemanager.v1.SecureSourceManager.ListIssueComments:input_type -> google.cloud.securesourcemanager.v1.ListIssueCommentsRequest
+	84,  // 137: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateIssueComment:input_type -> google.cloud.securesourcemanager.v1.UpdateIssueCommentRequest
+	85,  // 138: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteIssueComment:input_type -> google.cloud.securesourcemanager.v1.DeleteIssueCommentRequest
+	20,  // 139: google.cloud.securesourcemanager.v1.SecureSourceManager.ListInstances:output_type -> google.cloud.securesourcemanager.v1.ListInstancesResponse
+	9,   // 140: google.cloud.securesourcemanager.v1.SecureSourceManager.GetInstance:output_type -> google.cloud.securesourcemanager.v1.Instance
+	109, // 141: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateInstance:output_type -> google.longrunning.Operation
+	109, // 142: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteInstance:output_type -> google.longrunning.Operation
+	26,  // 143: google.cloud.securesourcemanager.v1.SecureSourceManager.ListRepositories:output_type -> google.cloud.securesourcemanager.v1.ListRepositoriesResponse
+	10,  // 144: google.cloud.securesourcemanager.v1.SecureSourceManager.GetRepository:output_type -> google.cloud.securesourcemanager.v1.Repository
+	109, // 145: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateRepository:output_type -> google.longrunning.Operation
+	109, // 146: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateRepository:output_type -> google.longrunning.Operation
+	109, // 147: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteRepository:output_type -> google.longrunning.Operation
+	32,  // 148: google.cloud.securesourcemanager.v1.SecureSourceManager.ListHooks:output_type -> google.cloud.securesourcemanager.v1.ListHooksResponse
+	11,  // 149: google.cloud.securesourcemanager.v1.SecureSourceManager.GetHook:output_type -> google.cloud.securesourcemanager.v1.Hook
+	109, // 150: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateHook:output_type -> google.longrunning.Operation
+	109, // 151: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateHook:output_type -> google.longrunning.Operation
+	109, // 152: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteHook:output_type -> google.longrunning.Operation
+	110, // 153: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIamPolicyRepo:output_type -> google.iam.v1.Policy
+	110, // 154: google.cloud.securesourcemanager.v1.SecureSourceManager.SetIamPolicyRepo:output_type -> google.iam.v1.Policy
+	111, // 155: google.cloud.securesourcemanager.v1.SecureSourceManager.TestIamPermissionsRepo:output_type -> google.iam.v1.TestIamPermissionsResponse
+	109, // 156: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateBranchRule:output_type -> google.longrunning.Operation
+	42,  // 157: google.cloud.securesourcemanager.v1.SecureSourceManager.ListBranchRules:output_type -> google.cloud.securesourcemanager.v1.ListBranchRulesResponse
+	12,  // 158: google.cloud.securesourcemanager.v1.SecureSourceManager.GetBranchRule:output_type -> google.cloud.securesourcemanager.v1.BranchRule
+	109, // 159: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateBranchRule:output_type -> google.longrunning.Operation
+	109, // 160: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteBranchRule:output_type -> google.longrunning.Operation
+	109, // 161: google.cloud.securesourcemanager.v1.SecureSourceManager.CreatePullRequest:output_type -> google.longrunning.Operation
+	13,  // 162: google.cloud.securesourcemanager.v1.SecureSourceManager.GetPullRequest:output_type -> google.cloud.securesourcemanager.v1.PullRequest
+	46,  // 163: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequests:output_type -> google.cloud.securesourcemanager.v1.ListPullRequestsResponse
+	109, // 164: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdatePullRequest:output_type -> google.longrunning.Operation
+	109, // 165: google.cloud.securesourcemanager.v1.SecureSourceManager.MergePullRequest:output_type -> google.longrunning.Operation
+	109, // 166: google.cloud.securesourcemanager.v1.SecureSourceManager.OpenPullRequest:output_type -> google.longrunning.Operation
+	109, // 167: google.cloud.securesourcemanager.v1.SecureSourceManager.ClosePullRequest:output_type -> google.longrunning.Operation
+	52,  // 168: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequestFileDiffs:output_type -> google.cloud.securesourcemanager.v1.ListPullRequestFileDiffsResponse
+	63,  // 169: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchTree:output_type -> google.cloud.securesourcemanager.v1.FetchTreeResponse
+	65,  // 170: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchBlob:output_type -> google.cloud.securesourcemanager.v1.FetchBlobResponse
+	67,  // 171: google.cloud.securesourcemanager.v1.SecureSourceManager.FetchRefs:output_type -> google.cloud.securesourcemanager.v1.FetchRefsResponse
+	109, // 172: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateIssue:output_type -> google.longrunning.Operation
+	15,  // 173: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIssue:output_type -> google.cloud.securesourcemanager.v1.Issue
+	56,  // 174: google.cloud.securesourcemanager.v1.SecureSourceManager.ListIssues:output_type -> google.cloud.securesourcemanager.v1.ListIssuesResponse
+	109, // 175: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateIssue:output_type -> google.longrunning.Operation
+	109, // 176: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteIssue:output_type -> google.longrunning.Operation
+	109, // 177: google.cloud.securesourcemanager.v1.SecureSourceManager.OpenIssue:output_type -> google.longrunning.Operation
+	109, // 178: google.cloud.securesourcemanager.v1.SecureSourceManager.CloseIssue:output_type -> google.longrunning.Operation
+	17,  // 179: google.cloud.securesourcemanager.v1.SecureSourceManager.GetPullRequestComment:output_type -> google.cloud.securesourcemanager.v1.PullRequestComment
+	69,  // 180: google.cloud.securesourcemanager.v1.SecureSourceManager.ListPullRequestComments:output_type -> google.cloud.securesourcemanager.v1.ListPullRequestCommentsResponse
+	109, // 181: google.cloud.securesourcemanager.v1.SecureSourceManager.CreatePullRequestComment:output_type -> google.longrunning.Operation
+	109, // 182: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdatePullRequestComment:output_type -> google.longrunning.Operation
+	109, // 183: google.cloud.securesourcemanager.v1.SecureSourceManager.DeletePullRequestComment:output_type -> google.longrunning.Operation
+	109, // 184: google.cloud.securesourcemanager.v1.SecureSourceManager.BatchCreatePullRequestComments:output_type -> google.longrunning.Operation
+	109, // 185: google.cloud.securesourcemanager.v1.SecureSourceManager.ResolvePullRequestComments:output_type -> google.longrunning.Operation
+	109, // 186: google.cloud.securesourcemanager.v1.SecureSourceManager.UnresolvePullRequestComments:output_type -> google.longrunning.Operation
+	109, // 187: google.cloud.securesourcemanager.v1.SecureSourceManager.CreateIssueComment:output_type -> google.longrunning.Operation
+	16,  // 188: google.cloud.securesourcemanager.v1.SecureSourceManager.GetIssueComment:output_type -> google.cloud.securesourcemanager.v1.IssueComment
+	83,  // 189: google.cloud.securesourcemanager.v1.SecureSourceManager.ListIssueComments:output_type -> google.cloud.securesourcemanager.v1.ListIssueCommentsResponse
+	109, // 190: google.cloud.securesourcemanager.v1.SecureSourceManager.UpdateIssueComment:output_type -> google.longrunning.Operation
+	109, // 191: google.cloud.securesourcemanager.v1.SecureSourceManager.DeleteIssueComment:output_type -> google.longrunning.Operation
+	139, // [139:192] is the sub-list for method output_type
+	86,  // [86:139] is the sub-list for method input_type
+	86,  // [86:86] is the sub-list for extension type_name
+	86,  // [86:86] is the sub-list for extension extendee
+	0,   // [0:86] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_init() }
@@ -7860,7 +7930,7 @@ func file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_init()
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_rawDesc), len(file_google_cloud_securesourcemanager_v1_secure_source_manager_proto_rawDesc)),
 			NumEnums:      9,
-			NumMessages:   94,
+			NumMessages:   95,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

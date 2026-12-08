@@ -203,8 +203,8 @@ func TestCaptureStreamServerTiming(t *testing.T) {
 				t.Fatalf("Header() calls = %d, want %d", stream.headerCalls, tc.wantHeaderCalls)
 			}
 			if tc.wantHeaderCalls > 0 && !tc.noTracer && !tc.noAttempt {
-				if got, want := mt.currOp.currAttempt.serverTimingMetrics[gfeTimingHeader], 123*time.Millisecond; got != want {
-					t.Errorf("server timing %q = %v, want %v", gfeTimingHeader, got, want)
+				if got, want := mt.currOp.currAttempt.serverTiming.GFELatency(), 123*time.Millisecond; got != want {
+					t.Errorf("GFE server timing = %v, want %v", got, want)
 				}
 			}
 			if tc.recording {

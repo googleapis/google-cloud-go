@@ -60,7 +60,7 @@ const (
 	// own cluster specification. When you use this tier, set values to
 	// configure your processing cluster according to these guidelines:
 	//
-	//   - You _must_ set `ExecutionTemplate.masterType` to specify the type
+	// *   You _must_ set `ExecutionTemplate.masterType` to specify the type
 	//     of machine to use for your master node. This is the only required
 	//     setting.
 	ExecutionTemplate_CUSTOM ExecutionTemplate_ScaleTier = 6
@@ -365,6 +365,7 @@ type ExecutionTemplate struct {
 	// - `n1-highcpu-64`
 	// - `n1-highcpu-96`
 	//
+	//
 	// Alternatively, you can use the following legacy machine types:
 	//
 	// - `standard`
@@ -381,6 +382,7 @@ type ExecutionTemplate struct {
 	// - `large_model_v100`
 	// - `complex_model_m_v100`
 	// - `complex_model_l_v100`
+	//
 	//
 	// Finally, if you want to use a TPU for training, specify `cloud_tpu` in this
 	// field. Learn more about the [special configuration options for training

@@ -659,7 +659,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -846,6 +850,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2235,7 +2240,7 @@ func (c *restClient) ListRules(ctx context.Context, req *workloadmanagerpb.ListR
 		params.Add("customRulesBucket", fmt.Sprintf("%v", req.GetCustomRulesBucket()))
 	}
 	if req.GetEvaluationType() != 0 {
-		params.Add("evaluationType", fmt.Sprintf("%v", req.GetEvaluationType()))
+		params.Add("evaluationType", fmt.Sprintf("%v", int32(req.GetEvaluationType())))
 	}
 	if req.GetFilter() != "" {
 		params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))

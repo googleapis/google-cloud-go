@@ -19,45 +19,55 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	"github.com/google/go-cmp/cmp"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/testing/protocmp"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 func TestNewPartName(t *testing.T) {
-	bucket := "my-bucket"
-	prefix := "gcs-go-sdk-pu-tmp/"
-	finalName := "my-object"
-	partNumber := 42
-
-	partName := newPartName(bucket, prefix, finalName, partNumber)
-
-	if !strings.HasPrefix(partName, prefix) {
-		t.Errorf("NewPartName() should start with the prefix %q, but got %q", prefix, partName)
+	const (
+		prefix     = "gcs-go-sdk-pu-tmp/"
+		partNumber = 42
+	)
+	tests := []struct {
+		name      string
+		finalName string
+	}{
+		{
+			name:      "simple_name",
+			finalName: "my-object",
+		},
+		{
+			name:      "dot_dot_segments",
+			finalName: "tenant-a/../../../../other-prefix/target",
+		},
+		{
+			name:      "max_length_object_name",
+			finalName: strings.Repeat("a", 1024),
+		},
 	}
 
-	expectedFormat := prefix + "%x-" + finalName + "-part-%d"
-	var randSuffix uint64
-	var parsedPartNum int
-
-	_, err := fmt.Sscanf(partName, expectedFormat, &randSuffix, &parsedPartNum)
-	if err != nil {
-		t.Errorf("NewPartName() returned a name with an unexpected format. Got %q, want format ~%q. Error: %v", partName, prefix+"<hex>-"+finalName+"-part-<int>", err)
-		return // Return to avoid further checks if parsing failed.
-	}
-
-	if parsedPartNum != partNumber {
-		t.Errorf("NewPartName() did not include the correct part number. Got %d, want %d", parsedPartNum, partNumber)
-	}
-
-	if randSuffix == 0 {
-		t.Errorf("NewPartName() did not include a non-zero random hex part. Got %x", randSuffix)
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			partName := newPartName(prefix, tc.finalName, partNumber)
+			wantPattern := fmt.Sprintf(`^gcs-go-sdk-pu-tmp/[0-9a-f]{8}-[0-9a-f]{%d}-part-%d$`, 2*partNameDigestBytes, partNumber)
+			if !regexp.MustCompile(wantPattern).MatchString(partName) {
+				t.Errorf("newPartName() = %q, want match %q", partName, wantPattern)
+			}
+		})
 	}
 }
 
@@ -181,16 +191,22 @@ func TestPCUState_ResultCollector(t *testing.T) {
 		ctx:      pCtx,
 		w:        w,
 		cancel:   cancel,
-		resultCh: make(chan uploadResult, 2),
+		resultCh: make(chan uploadResult, 4),
 		partMap:  make(map[int]*ObjectHandle),
 	}
 
 	state.collectorWG.Add(1)
 	go state.resultCollector()
 
-	// Successful result.
-	objHandle1 := &ObjectHandle{object: "part1"}
-	state.resultCh <- uploadResult{partNumber: 1, handle: objHandle1, err: nil, size: 50}
+	// Successful result with positive generation gets pinned.
+	objHandle1 := &ObjectHandle{object: "part1", gen: defaultGen}
+	state.resultCh <- uploadResult{partNumber: 1, handle: objHandle1, obj: &ObjectAttrs{Generation: 42}, err: nil, size: 50}
+
+	// Zero generation and nil attrs stay unpinned (defaultGen).
+	objHandle3 := &ObjectHandle{object: "part3", gen: defaultGen}
+	state.resultCh <- uploadResult{partNumber: 3, handle: objHandle3, obj: &ObjectAttrs{Generation: 0}, err: nil, size: 10}
+	objHandle4 := &ObjectHandle{object: "part4", gen: defaultGen}
+	state.resultCh <- uploadResult{partNumber: 4, handle: objHandle4, obj: nil, err: nil, size: 10}
 
 	// Error result.
 	errResult := fmt.Errorf("upload failed")
@@ -199,12 +215,18 @@ func TestPCUState_ResultCollector(t *testing.T) {
 	close(state.resultCh)
 	state.collectorWG.Wait()
 
-	if progressSize != 50 {
-		t.Errorf("resultCollector: progressSize got %d, want 50", progressSize)
+	if progressSize != 70 {
+		t.Errorf("resultCollector: progressSize got %d, want 70", progressSize)
 	}
 
-	if handle, ok := state.partMap[1]; !ok || handle.object != objHandle1.object {
-		t.Errorf("resultCollector: partMap[1] got (%v, %v), want (%v, true)", handle, ok, objHandle1)
+	if handle, ok := state.partMap[1]; !ok || handle.object != objHandle1.object || handle.gen != 42 {
+		t.Errorf("resultCollector: partMap[1] got (%v, %v), want (object=%q gen=42, true)", handle, ok, objHandle1.object)
+	}
+	if handle, ok := state.partMap[3]; !ok || handle.gen != defaultGen {
+		t.Errorf("resultCollector: partMap[3] gen got %v (ok=%v), want %d", handle, ok, defaultGen)
+	}
+	if handle, ok := state.partMap[4]; !ok || handle.gen != defaultGen {
+		t.Errorf("resultCollector: partMap[4] gen got %v (ok=%v), want %d", handle, ok, defaultGen)
 	}
 	if _, ok := state.partMap[2]; ok {
 		t.Errorf("resultCollector: partMap[2] should not be present on error")
@@ -501,13 +523,12 @@ func TestPCUWorker_WriteContextCancellation(t *testing.T) {
 }
 
 func TestNewPartName_Uniqueness(t *testing.T) {
-	bucket := "my-bucket"
 	prefix := "gcs-go-sdk-pu-tmp/"
 	finalName := "my-object"
 	partNumber := 42
 
-	name1 := newPartName(bucket, prefix, finalName, partNumber)
-	name2 := newPartName(bucket, prefix, finalName, partNumber)
+	name1 := newPartName(prefix, finalName, partNumber)
+	name2 := newPartName(prefix, finalName, partNumber)
 
 	if name1 == name2 {
 		t.Errorf("NewPartName() returned the same name twice: %q", name1)
@@ -761,11 +782,16 @@ func TestPCUState_GetSortedParts(t *testing.T) {
 }
 
 func TestPCUState_ComposeParts(t *testing.T) {
+	csek := bytes.Repeat([]byte{0x24}, 32)
+	const kmsKey = "projects/p/locations/us/keyRings/kr/cryptoKeys/k"
+
 	tests := []struct {
 		name     string
 		numParts int
 		// We'll simulate maxComposeComponents by checking how many calls occur.
 		wantIntermediates int
+		csek              []byte
+		kmsKeyName        string
 	}{
 		{
 			name:              "Under limit (Single Level)",
@@ -782,12 +808,26 @@ func TestPCUState_ComposeParts(t *testing.T) {
 			numParts:          46,
 			wantIntermediates: 2, // 2 intermediate groups (32+14) merged in final.
 		},
+		{
+			name:              "Over limit with CSEK",
+			numParts:          46,
+			wantIntermediates: 2,
+			csek:              csek,
+		},
+		{
+			name:              "Over limit with CMEK",
+			numParts:          46,
+			wantIntermediates: 2,
+			kmsKeyName:        kmsKey,
+		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			var mu sync.Mutex
 			intermediateCount := 0
+			var nextGen int64 = 100
+			interGenByName := make(map[string]int64)
 
 			partMap := make(map[int]*ObjectHandle)
 			for i := 1; i <= tc.numParts; i++ {
@@ -799,7 +839,8 @@ func TestPCUState_ComposeParts(t *testing.T) {
 				partMap:         partMap,
 				intermediateMap: make(map[string]*ObjectHandle),
 				w: &Writer{
-					o: &ObjectHandle{c: dummyClient, object: "final-dest", bucket: "b"},
+					ObjectAttrs: ObjectAttrs{KMSKeyName: tc.kmsKeyName},
+					o:           &ObjectHandle{c: dummyClient, object: "final-dest", bucket: "b", encryptionKey: tc.csek},
 				},
 				config: &ParallelUploadConfig{},
 			}
@@ -811,14 +852,38 @@ func TestPCUState_ComposeParts(t *testing.T) {
 				if !c.DeleteSourceObjects {
 					t.Errorf("expected DeleteSourceObjects to be true, got false")
 				}
-
-				// If the destination isn't the final object, it's an intermediate.
-				if c.dst.object != "final-dest" {
-					intermediateCount++
+				if !bytes.Equal(c.dst.encryptionKey, tc.csek) {
+					t.Errorf("compose dst(%q) encryptionKey = %x, want %x", c.dst.object, c.dst.encryptionKey, tc.csek)
+				}
+				if c.KMSKeyName != tc.kmsKeyName {
+					t.Errorf("compose dst(%q) KMSKeyName = %q, want %q", c.dst.object, c.KMSKeyName, tc.kmsKeyName)
 				}
 
-				// Return the name of the destination object as the "attribute".
-				return &ObjectAttrs{Name: c.dst.object}, nil
+				nextGen++
+				gen := nextGen
+				// If the destination isn't the final object, it's an intermediate.
+				if c.dst.object != "final-dest" {
+					if c.dst.conds == nil || !c.dst.conds.DoesNotExist {
+						t.Errorf("intermediate compose dst(%q) DoesNotExist = false, want true", c.dst.object)
+					}
+					intermediateCount++
+					interGenByName[c.dst.object] = gen
+				} else if tc.wantIntermediates > 0 {
+					for _, src := range c.srcs {
+						if src.conds != nil {
+							t.Errorf("final compose source %q has unexpected conds %+v", src.object, src.conds)
+						}
+						wantGen, ok := interGenByName[src.object]
+						if !ok {
+							t.Errorf("final compose source %q was not created as an intermediate", src.object)
+						} else if src.gen != wantGen {
+							t.Errorf("final compose source %q gen = %d, want %d", src.object, src.gen, wantGen)
+						}
+					}
+				}
+
+				// Return the name and generation of the destination object as the "attribute".
+				return &ObjectAttrs{Name: c.dst.object, Generation: gen}, nil
 			}
 
 			// Execute.
@@ -838,6 +903,11 @@ func TestPCUState_ComposeParts(t *testing.T) {
 
 			if len(state.intermediateMap) != intermediateCount {
 				t.Errorf("intermediate map count mismatch: got %d, want %d", len(state.intermediateMap), intermediateCount)
+			}
+			for name, h := range state.intermediateMap {
+				if wantGen := interGenByName[name]; h.gen != wantGen {
+					t.Errorf("intermediateMap[%q].gen = %d, want %d", name, h.gen, wantGen)
+				}
 			}
 		})
 	}
@@ -1169,4 +1239,377 @@ func TestPCUState_Close(t *testing.T) {
 			}
 		})
 	}
+}
+
+type pcuRecordedPartWrite struct {
+	name          string
+	kmsKey        string
+	csekKeyBytes  []byte
+	acl           []*storagepb.ObjectAccessControl
+	predefinedACL string
+	assignedGen   int64
+}
+
+type pcuFakeGRPCServer struct {
+	storagepb.UnimplementedStorageServer
+
+	mu                    sync.Mutex
+	nextGen               int64
+	partWrites            []pcuRecordedPartWrite
+	composeReqs           []*storagepb.ComposeObjectRequest
+	deleteReqs            []*storagepb.DeleteObjectRequest
+	wantDeletes           int
+	deletesDone           chan struct{}
+	failFirstIntermediate bool
+	failFinalCompose      bool
+}
+
+func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteObjectServer) error {
+	var spec *storagepb.WriteObjectSpec
+	var csek *storagepb.CommonObjectRequestParams
+	var totalSize int64
+
+	for {
+		req, err := stream.Recv()
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if ws := req.GetWriteObjectSpec(); ws != nil {
+			spec = ws
+			csek = req.GetCommonObjectRequestParams()
+		}
+		totalSize += int64(len(req.GetChecksummedData().GetContent()))
+
+		if req.GetFinishWrite() {
+			if spec == nil {
+				return status.Error(codes.InvalidArgument, "missing WriteObjectSpec")
+			}
+			s.mu.Lock()
+			s.nextGen++
+			gen := s.nextGen
+			rec := pcuRecordedPartWrite{
+				name:          spec.GetResource().GetName(),
+				kmsKey:        spec.GetResource().GetKmsKey(),
+				csekKeyBytes:  append([]byte(nil), csek.GetEncryptionKeyBytes()...),
+				acl:           spec.GetResource().GetAcl(),
+				predefinedACL: spec.GetPredefinedAcl(),
+				assignedGen:   gen,
+			}
+			s.partWrites = append(s.partWrites, rec)
+			s.mu.Unlock()
+
+			return stream.Send(&storagepb.BidiWriteObjectResponse{
+				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{
+					Resource: &storagepb.Object{
+						Bucket:     spec.GetResource().GetBucket(),
+						Name:       spec.GetResource().GetName(),
+						Size:       totalSize,
+						Generation: gen,
+						KmsKey:     spec.GetResource().GetKmsKey(),
+					},
+				},
+			})
+		}
+	}
+}
+
+func (s *pcuFakeGRPCServer) ComposeObject(ctx context.Context, req *storagepb.ComposeObjectRequest) (*storagepb.Object, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.composeReqs = append(s.composeReqs, req)
+	if s.failFirstIntermediate && strings.HasPrefix(req.GetDestination().GetName(), tmpObjectPrefix) {
+		s.failFirstIntermediate = false
+		return nil, status.Error(codes.Unavailable, "simulated transient intermediate compose failure")
+	}
+	if s.failFinalCompose && !strings.HasPrefix(req.GetDestination().GetName(), tmpObjectPrefix) {
+		return nil, status.Error(codes.Aborted, "simulated final compose failure")
+	}
+
+	s.nextGen++
+	gen := s.nextGen
+	return &storagepb.Object{
+		Bucket:     req.GetDestination().GetBucket(),
+		Name:       req.GetDestination().GetName(),
+		Generation: gen,
+		KmsKey:     req.GetKmsKey(),
+	}, nil
+}
+
+func (s *pcuFakeGRPCServer) DeleteObject(ctx context.Context, req *storagepb.DeleteObjectRequest) (*emptypb.Empty, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.deleteReqs = append(s.deleteReqs, req)
+	if s.deletesDone != nil && len(s.deleteReqs) == s.wantDeletes {
+		close(s.deletesDone)
+	}
+	return &emptypb.Empty{}, nil
+}
+
+func TestPCU_PartEncryptionAndGenerationPinning(t *testing.T) {
+	csek := bytes.Repeat([]byte{0x42}, 32)
+	const kmsKey = "projects/p/locations/us/keyRings/kr/cryptoKeys/k"
+
+	tests := []struct {
+		name       string
+		csek       []byte
+		kmsKeyName string
+	}{
+		{
+			name: "no_key",
+		},
+		{
+			name: "csek",
+			csek: csek,
+		},
+		{
+			name:       "cmek",
+			kmsKeyName: kmsKey,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &pcuFakeGRPCServer{nextGen: 1000}
+			client := newBufconnGRPCClient(t, srv)
+
+			obj := client.Bucket("my-bucket").Object("tenant-a/../../dest-obj")
+			if len(tc.csek) > 0 {
+				obj = obj.Key(tc.csek)
+			}
+			w := obj.NewWriter(t.Context())
+			w.EnableParallelUpload = true
+			w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 2}
+			w.KMSKeyName = tc.kmsKeyName
+
+			// Write 2 parts (8 MiB + 1 MiB) so both part upload and compose run.
+			payload := make([]byte, minPartSize+(1<<20))
+			if _, err := w.Write(payload); err != nil {
+				t.Fatalf("Writer.Write() failed: %v", err)
+			}
+			if err := w.Close(); err != nil {
+				t.Fatalf("Writer.Close() failed: %v", err)
+			}
+
+			srv.mu.Lock()
+			defer srv.mu.Unlock()
+
+			if len(srv.partWrites) != 2 {
+				t.Fatalf("partWrites count = %d, want 2", len(srv.partWrites))
+			}
+			wantGenByName := make(map[string]int64, len(srv.partWrites))
+			for i, pw := range srv.partWrites {
+				if !bytes.Equal(pw.csekKeyBytes, tc.csek) {
+					t.Errorf("partWrites[%d] CSEK = %x, want %x", i, pw.csekKeyBytes, tc.csek)
+				}
+				if pw.kmsKey != tc.kmsKeyName {
+					t.Errorf("partWrites[%d].kmsKey = %q, want %q", i, pw.kmsKey, tc.kmsKeyName)
+				}
+				wantGenByName[pw.name] = pw.assignedGen
+			}
+
+			if len(srv.composeReqs) != 1 {
+				t.Fatalf("composeReqs count = %d, want 1", len(srv.composeReqs))
+			}
+			comp := srv.composeReqs[0]
+			if comp.GetKmsKey() != tc.kmsKeyName {
+				t.Errorf("ComposeObjectRequest.KmsKey = %q, want %q", comp.GetKmsKey(), tc.kmsKeyName)
+			}
+			if got := comp.GetCommonObjectRequestParams().GetEncryptionKeyBytes(); !bytes.Equal(got, tc.csek) {
+				t.Errorf("ComposeObjectRequest CSEK = %x, want %x", got, tc.csek)
+			}
+			for _, src := range comp.GetSourceObjects() {
+				wantGen, ok := wantGenByName[src.GetName()]
+				if !ok {
+					t.Errorf("compose source %q was never uploaded as a part", src.GetName())
+				} else if src.GetGeneration() != wantGen {
+					t.Errorf("compose source %q generation = %d, want %d", src.GetName(), src.GetGeneration(), wantGen)
+				}
+			}
+		})
+	}
+}
+
+func TestPCU_MultiLevelComposeEncryptionAndCleanupGenerations(t *testing.T) {
+	csek := bytes.Repeat([]byte{0x24}, 32)
+	const wantDeletes = 35 // 33 parts + 2 intermediates
+
+	srv := &pcuFakeGRPCServer{
+		nextGen:               5000,
+		wantDeletes:           wantDeletes,
+		deletesDone:           make(chan struct{}),
+		failFirstIntermediate: true,
+		failFinalCompose:      true,
+	}
+	client := newBufconnGRPCClient(t, srv)
+
+	obj := client.Bucket("my-bucket").Object("multi-level-dest").Key(csek)
+	w := obj.NewWriter(t.Context())
+	w.EnableParallelUpload = true
+	w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 4}
+
+	// Write 33 parts (32*minPartSize + 1024 bytes) to trigger intermediate composition.
+	chunk := make([]byte, minPartSize)
+	for i := 0; i < 32; i++ {
+		if _, err := w.Write(chunk); err != nil {
+			t.Fatalf("Writer.Write(part %d) failed: %v", i+1, err)
+		}
+	}
+	if _, err := w.Write(make([]byte, 1024)); err != nil {
+		t.Fatalf("Writer.Write(tail) failed: %v", err)
+	}
+	if err := w.Close(); err == nil {
+		t.Fatalf("Writer.Close() = nil, want simulated final compose error")
+	}
+
+	select {
+	case <-srv.deletesDone:
+	case <-time.After(30 * time.Second):
+		t.Fatal("timed out waiting for cleanup deletes")
+	}
+
+	srv.mu.Lock()
+	defer srv.mu.Unlock()
+
+	if len(srv.composeReqs) != 4 { // 1 retried + 2 succeeded intermediates + 1 failed final
+		t.Fatalf("composeReqs count = %d, want 4", len(srv.composeReqs))
+	}
+	for i, inter := range srv.composeReqs[:3] {
+		if got := inter.GetCommonObjectRequestParams().GetEncryptionKeyBytes(); !bytes.Equal(got, csek) {
+			t.Errorf("intermediate compose[%d] CSEK = %x, want %x", i, got, csek)
+		}
+		if inter.IfGenerationMatch == nil || inter.GetIfGenerationMatch() != 0 {
+			t.Errorf("intermediate compose[%d] IfGenerationMatch = %v, want 0", i, inter.IfGenerationMatch)
+		}
+	}
+	for i, src := range srv.composeReqs[3].GetSourceObjects() {
+		if src.GetGeneration() == 0 {
+			t.Errorf("final compose SourceObjects[%d] (%q) Generation = 0, want pinned intermediate generation", i, src.GetName())
+		}
+	}
+	if len(srv.deleteReqs) != wantDeletes {
+		t.Fatalf("deleteReqs count = %d, want %d", len(srv.deleteReqs), wantDeletes)
+	}
+	for i, del := range srv.deleteReqs {
+		if del.GetGeneration() == 0 {
+			t.Errorf("deleteReqs[%d] (%q) Generation = 0, want pinned generation", i, del.GetObject())
+		}
+	}
+}
+
+func TestPCU_PartAndIntermediateACLPropagation(t *testing.T) {
+	wantACL := []ACLRule{{Entity: "user-alice@example.com", Role: RoleReader}}
+
+	t.Run("parts_and_final_compose", func(t *testing.T) {
+		tests := []struct {
+			name          string
+			acl           []ACLRule
+			predefinedACL string
+		}{
+			{
+				name:          "predefined_acl",
+				predefinedACL: "private",
+			},
+			{
+				name: "explicit_acl",
+				acl:  wantACL,
+			},
+		}
+
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				srv := &pcuFakeGRPCServer{nextGen: 2000}
+				client := newBufconnGRPCClient(t, srv)
+
+				w := client.Bucket("my-bucket").Object("acl-dest").NewWriter(t.Context())
+				w.EnableParallelUpload = true
+				w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 2}
+				w.ACL = tc.acl
+				w.PredefinedACL = tc.predefinedACL
+
+				if _, err := w.Write(make([]byte, minPartSize+(1<<20))); err != nil {
+					t.Fatalf("Writer.Write() failed: %v", err)
+				}
+				if err := w.Close(); err != nil {
+					t.Fatalf("Writer.Close() failed: %v", err)
+				}
+
+				srv.mu.Lock()
+				defer srv.mu.Unlock()
+
+				if len(srv.partWrites) != 2 {
+					t.Fatalf("partWrites count = %d, want 2", len(srv.partWrites))
+				}
+				wantProtoACL := toProtoObjectACL(tc.acl)
+				for i, pw := range srv.partWrites {
+					if pw.predefinedACL != tc.predefinedACL {
+						t.Errorf("partWrites[%d].predefinedACL = %q, want %q", i, pw.predefinedACL, tc.predefinedACL)
+					}
+					if diff := cmp.Diff(wantProtoACL, pw.acl, protocmp.Transform()); diff != "" {
+						t.Errorf("partWrites[%d].acl mismatch (-want +got):\n%s", i, diff)
+					}
+				}
+
+				if len(srv.composeReqs) != 1 {
+					t.Fatalf("composeReqs count = %d, want 1", len(srv.composeReqs))
+				}
+				comp := srv.composeReqs[0]
+				if comp.GetDestinationPredefinedAcl() != tc.predefinedACL {
+					t.Errorf("ComposeObjectRequest.DestinationPredefinedAcl = %q, want %q", comp.GetDestinationPredefinedAcl(), tc.predefinedACL)
+				}
+				if diff := cmp.Diff(wantProtoACL, comp.GetDestination().GetAcl(), protocmp.Transform()); diff != "" {
+					t.Errorf("ComposeObjectRequest.Destination.Acl mismatch (-want +got):\n%s", diff)
+				}
+			})
+		}
+	})
+
+	t.Run("intermediate_compose", func(t *testing.T) {
+		var mu sync.Mutex
+		var captured []*Composer
+
+		s := &pcuState{
+			ctx: t.Context(),
+			w: &Writer{
+				o: &ObjectHandle{
+					c:      &Client{},
+					bucket: "my-bucket",
+					object: "acl-multi-level",
+				},
+				ObjectAttrs: ObjectAttrs{
+					ACL:           wantACL,
+					PredefinedACL: "private",
+				},
+			},
+			partMap:         make(map[int]*ObjectHandle, maxComposeComponents+1),
+			intermediateMap: make(map[string]*ObjectHandle),
+			composeFn: func(_ context.Context, c *Composer) (*ObjectAttrs, error) {
+				mu.Lock()
+				captured = append(captured, c)
+				mu.Unlock()
+				return &ObjectAttrs{Name: c.dst.object, Generation: 1}, nil
+			},
+		}
+		for i := 1; i <= maxComposeComponents+1; i++ {
+			s.partMap[i] = &ObjectHandle{bucket: "my-bucket", object: fmt.Sprintf("part-%d", i)}
+		}
+
+		if err := s.composeParts(); err != nil {
+			t.Fatalf("composeParts() failed: %v", err)
+		}
+		if len(captured) != 3 { // 2 intermediate + 1 final
+			t.Fatalf("compose calls = %d, want 3", len(captured))
+		}
+		for i, c := range captured {
+			if c.PredefinedACL != "private" {
+				t.Errorf("compose[%d] (%q) PredefinedACL = %q, want %q", i, c.dst.object, c.PredefinedACL, "private")
+			}
+			if diff := cmp.Diff(wantACL, c.ACL); diff != "" {
+				t.Errorf("compose[%d] (%q) ACL mismatch (-want +got):\n%s", i, c.dst.object, diff)
+			}
+		}
+	})
 }

@@ -53,13 +53,15 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AuditManagerClient interface {
-	// Creates a new audit schedule in a given project and location.
+	// Creates a new audit schedule in a given location for an organization,
+	// folder, or project.
 	CreateAuditSchedule(ctx context.Context, in *CreateAuditScheduleRequest, opts ...grpc.CallOption) (*AuditSchedule, error)
 	// Updates an existing audit schedule.
 	UpdateAuditSchedule(ctx context.Context, in *UpdateAuditScheduleRequest, opts ...grpc.CallOption) (*AuditSchedule, error)
 	// Gets details of a single audit schedule.
 	GetAuditSchedule(ctx context.Context, in *GetAuditScheduleRequest, opts ...grpc.CallOption) (*AuditSchedule, error)
-	// Lists audit schedules in a given project and location.
+	// Lists audit schedules in a given location for an organization, folder, or
+	// project.
 	ListAuditSchedules(ctx context.Context, in *ListAuditSchedulesRequest, opts ...grpc.CallOption) (*ListAuditSchedulesResponse, error)
 	// Adds your project, folder, or organization to Audit
 	// Manager. This method creates the Audit Manager service agent in your
@@ -71,10 +73,10 @@ type AuditManagerClient interface {
 	//
 	// The report includes the following:
 	//
-	//   - The technical attributes and constraints that Audit Manager uses to
-	//     verify your compliance with a framework.
-	//   - A list of Google Cloud services and resources that are within the
-	//     scope of the framework.
+	// * The technical attributes and constraints that Audit Manager uses to
+	//   verify your compliance with a framework.
+	// * A list of Google Cloud services and resources that are within the
+	//   scope of the framework.
 	GenerateAuditScopeReport(ctx context.Context, in *GenerateAuditScopeReportRequest, opts ...grpc.CallOption) (*AuditScopeReport, error)
 	// Registers audit report generation requests. This method returns the
 	// operation identifier that you can use to track the report generation
@@ -215,13 +217,15 @@ func (c *auditManagerClient) ListControls(ctx context.Context, in *ListControlsR
 // All implementations should embed UnimplementedAuditManagerServer
 // for forward compatibility
 type AuditManagerServer interface {
-	// Creates a new audit schedule in a given project and location.
+	// Creates a new audit schedule in a given location for an organization,
+	// folder, or project.
 	CreateAuditSchedule(context.Context, *CreateAuditScheduleRequest) (*AuditSchedule, error)
 	// Updates an existing audit schedule.
 	UpdateAuditSchedule(context.Context, *UpdateAuditScheduleRequest) (*AuditSchedule, error)
 	// Gets details of a single audit schedule.
 	GetAuditSchedule(context.Context, *GetAuditScheduleRequest) (*AuditSchedule, error)
-	// Lists audit schedules in a given project and location.
+	// Lists audit schedules in a given location for an organization, folder, or
+	// project.
 	ListAuditSchedules(context.Context, *ListAuditSchedulesRequest) (*ListAuditSchedulesResponse, error)
 	// Adds your project, folder, or organization to Audit
 	// Manager. This method creates the Audit Manager service agent in your
@@ -233,10 +237,10 @@ type AuditManagerServer interface {
 	//
 	// The report includes the following:
 	//
-	//   - The technical attributes and constraints that Audit Manager uses to
-	//     verify your compliance with a framework.
-	//   - A list of Google Cloud services and resources that are within the
-	//     scope of the framework.
+	// * The technical attributes and constraints that Audit Manager uses to
+	//   verify your compliance with a framework.
+	// * A list of Google Cloud services and resources that are within the
+	//   scope of the framework.
 	GenerateAuditScopeReport(context.Context, *GenerateAuditScopeReportRequest) (*AuditScopeReport, error)
 	// Registers audit report generation requests. This method returns the
 	// operation identifier that you can use to track the report generation

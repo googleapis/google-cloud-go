@@ -88,7 +88,7 @@ func TestRecordClientStartUp(t *testing.T) {
 		}
 		dp := hist.DataPoints[0]
 		expectedAttrs := attribute.NewSet(
-			attribute.String("transport_type", "unknown"),
+			attribute.String("transport_type", "cloudpath"),
 			attribute.String("status", "OK"),
 		)
 		if !dp.Attributes.Equals(&expectedAttrs) {

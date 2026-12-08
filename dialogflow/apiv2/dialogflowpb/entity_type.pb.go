@@ -1164,7 +1164,7 @@ type EntityType_Entity struct {
 	//
 	// For `KIND_LIST` entity types:
 	//
-	//   - A string that can contain references to other entity types (with or
+	// *   A string that can contain references to other entity types (with or
 	//     without aliases).
 	Value string `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
 	// Required. A collection of value synonyms. For example, if the entity type

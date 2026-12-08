@@ -48,6 +48,10 @@ const (
 	PowerOfTwoLeastInFlightLBPolicy = "power_of_two_least_in_flight"
 	// BigtableConnectionPoolEnvVar is the env var for enabling Bigtable Connection Pool.
 	BigtableConnectionPoolEnvVar = "CBT_BIGTABLE_CONN_POOL"
+	// DisableSessionAwareChannelPoolEnvVar is the env var escape hatch to revert
+	// the session client's channel pool sizer from SessionAwareScaleMonitor back
+	// to the classic RPC-load-driven DynamicScaleMonitor.
+	DisableSessionAwareChannelPoolEnvVar = "CBT_DISABLE_SESSION_AWARE_CHANNEL_POOL"
 )
 
 var schemeRegexp = regexp.MustCompile("^(http://|https://|passthrough:///)")
@@ -255,6 +259,22 @@ func EnableBigtableConnectionPool() bool {
 	return enableBigtableConnPool
 }
 
+// DisableSessionAwareChannelPool reports whether the session client's
+// SessionAwareScaleMonitor has been disabled via
+// CBT_DISABLE_SESSION_AWARE_CHANNEL_POOL, reverting channel-pool sizing to
+// DynamicScaleMonitor.
+func DisableSessionAwareChannelPool() bool {
+	val := os.Getenv(DisableSessionAwareChannelPoolEnvVar)
+	if val == "" {
+		return false
+	}
+	disabled, err := strconv.ParseBool(val)
+	if err != nil {
+		return false
+	}
+	return disabled
+}
+
 // Logf logs the given message to the given logger, or the standard logger if
 // the given logger is nil.
 func logf(logger *log.Logger, format string, v ...interface{}) {
@@ -335,6 +355,8 @@ func DefaultMetricsReporterConfig() MetricsReporterConfig {
 
 // ConnectionRecycleConfig controls the behavior of the connection recycler.
 type ConnectionRecycleConfig struct {
+	// Enabled controls whether preemptive connection recycling is active.
+	Enabled bool
 	// MaxAge is the base lifespan of a connection.
 	MaxAge time.Duration
 	// Jitter is the random buffer added to MaxAge which can allow for connection to be recycled.
@@ -343,16 +365,15 @@ type ConnectionRecycleConfig struct {
 	RunFrequency time.Duration
 }
 
-// DefaultConnectionRecycleConfig returns the default configuration:
-// MaxAge: 7 days, MaxJitter: 12 hours, RunFrequency: 1 hour.
+// DefaultConnectionRecycleConfig returns the default configuration with
+// preemptive connection recycling disabled (Enabled: false).
 //
-// MaxAge was raised from 45 minutes to 7 days to limit the recycle rate while
-// the upstream gRPC-Go xDS client memory leak is being addressed; the prior
-// default churned DirectPath-xDS connections frequently enough to expose that
-// leak as steady heap growth
+// Connection recycling is disabled across all pools (classic and session) as it
+// is unnecessary and previously caused DirectPath-xDS connection churn
 // (see https://github.com/googleapis/google-cloud-go/issues/14582).
 func DefaultConnectionRecycleConfig() ConnectionRecycleConfig {
 	return ConnectionRecycleConfig{
+		Enabled:      false,
 		MaxAge:       7 * 24 * time.Hour,
 		MaxJitter:    12 * time.Hour,
 		RunFrequency: 1 * time.Hour,

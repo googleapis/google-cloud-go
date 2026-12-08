@@ -368,6 +368,7 @@ func NewSslPoliciesRESTClient(ctx context.Context, opts ...option.ClientOption) 
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {

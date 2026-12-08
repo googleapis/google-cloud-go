@@ -344,6 +344,7 @@ func NewFolderGlobalVmExtensionPoliciesRESTClient(ctx context.Context, opts ...o
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalFolderOperationsRESTClient(ctx, o...)
 	if err != nil {

@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"log"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -34,15 +35,16 @@ import (
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	semconv "go.opentelemetry.io/otel/semconv/v1.24.0"
 	"google.golang.org/api/option"
+	"google.golang.org/api/option/internaloption"
+	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/alts"
 	"google.golang.org/grpc/experimental/stats"
-	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/stats/opentelemetry"
 	"google.golang.org/grpc/status"
 
 	"cloud.google.com/go/spanner/internal"
+	"cloud.google.com/go/spanner/internal/transport"
 )
 
 const (
@@ -219,17 +221,19 @@ var (
 		return defaultClientLocation
 	}
 
-	// GCM exporter should use the same options as Spanner client
-	// createExporterOptions takes Spanner client options and returns exporter options
-	// Overwritten in tests
+	// GCM exporter should use the same options as Spanner client, resetting any
+	// Spanner-specific Endpoint, GRPCConn, and ConnPool options so the monitoring
+	// client resolves its default endpoint template (monitoring.UNIVERSE_DOMAIN:443)
+	// or SPANNER_MONITORING_HOST instead of reusing or closing the Spanner
+	// connection/pool. Overwritten in tests.
 	createExporterOptions = func(spannerOpts ...option.ClientOption) []option.ClientOption {
-		defaultMonitoringEndpoint := "monitoring.googleapis.com:443"
-		if os.Getenv("SPANNER_MONITORING_HOST") != "" {
-			defaultMonitoringEndpoint = os.Getenv("SPANNER_MONITORING_HOST")
-		}
-		// overwrite any Endpoint option
-		spannerOpts = append(spannerOpts, option.WithEndpoint(defaultMonitoringEndpoint))
-		return spannerOpts
+		exporterOpts := make([]option.ClientOption, 0, len(spannerOpts)+3)
+		exporterOpts = append(exporterOpts, spannerOpts...)
+		return append(exporterOpts,
+			option.WithEndpoint(monitoringHostEnv()),
+			option.WithGRPCConn(nil),
+			gtransport.WithConnPool(nil),
+		)
 	}
 
 	grpcMetricsToEnable = []string{
@@ -251,6 +255,97 @@ var (
 		"grpc.lb.locality",
 	}
 )
+
+// monitoringHostEnv returns the trimmed SPANNER_MONITORING_HOST value so
+// whitespace-only settings are treated as unset across both the endpoint gate
+// and exporter option construction.
+func monitoringHostEnv() string {
+	return strings.TrimSpace(os.Getenv("SPANNER_MONITORING_HOST"))
+}
+
+// isDefaultSpannerEndpoint reports whether endpoint is unset or targets the
+// resolved universe's default Spanner endpoint (spanner.<universe>[:443]).
+// Bare host[:443], https://host[:443][/], and empty-authority dns:///host[:443]
+// forms are accepted; regional endpoints, non-443 ports, other schemes, and
+// malformed inputs fail closed.
+func isDefaultSpannerEndpoint(endpoint, universeDomain string) bool {
+	if endpoint == "" {
+		return true
+	}
+	if universeDomain == "" || strings.TrimSpace(universeDomain) != universeDomain {
+		return false
+	}
+
+	target := endpoint
+	if scheme, rest, hasScheme := strings.Cut(endpoint, "://"); hasScheme {
+		switch strings.ToLower(scheme) {
+		case "https":
+			target = strings.TrimSuffix(rest, "/")
+		case "dns":
+			// Only empty-authority gRPC DNS targets ("dns:///host[:443]") match the default resolver.
+			after, ok := strings.CutPrefix(rest, "/")
+			if !ok {
+				return false
+			}
+			target = after
+		default:
+			return false
+		}
+	}
+	if strings.HasPrefix(target, "[") {
+		return false
+	}
+
+	host := target
+	if strings.Contains(target, ":") {
+		h, port, err := net.SplitHostPort(target)
+		if err != nil || port != "443" {
+			return false
+		}
+		host = h
+	}
+	return strings.EqualFold(host, "spanner."+universeDomain)
+}
+
+// shouldEnableDefaultMonitoringExporter reports whether the default Cloud
+// Monitoring exporter should be constructed for opts. Export stays enabled
+// when SPANNER_MONITORING_HOST is set or when no custom gRPC connection or
+// connection pool is supplied and the configured endpoint matches
+// spanner.<universe>[:443].
+func shouldEnableDefaultMonitoringExporter(opts ...option.ClientOption) bool {
+	if monitoringHostEnv() != "" {
+		return true
+	}
+
+	filtered := make([]option.ClientOption, 0, len(opts)+1)
+	for _, opt := range opts {
+		if opt != nil {
+			filtered = append(filtered, opt)
+		}
+	}
+	if transport.HasCustomConnection(filtered) {
+		return false
+	}
+	res, err := internaloption.NewUnsafeResolver(filtered...)
+	if err != nil {
+		return false
+	}
+	universeDomain := res.ResolvedUniverseDomain()
+
+	// Caller-only options carry no DefaultEndpointTemplate or DefaultMTLSEndpoint,
+	// so ResolvedGRPCEndpoint returns settings.Endpoint verbatim (or ""). Appending
+	// GDU avoids legacy mTLS universe validation errors on non-GDU clients when no
+	// WithEndpoint override was passed.
+	epRes, err := internaloption.NewUnsafeResolver(append(filtered, option.WithUniverseDomain("googleapis.com"))...)
+	if err != nil {
+		return false
+	}
+	endpoint, err := epRes.ResolvedGRPCEndpoint()
+	if err != nil {
+		return false
+	}
+	return isDefaultSpannerEndpoint(endpoint, universeDomain)
+}
 
 type metricInfo struct {
 	additionalAttrs    []string
@@ -322,6 +417,17 @@ type builtinMetricsTracerFactory struct {
 	meterProvider metric.MeterProvider
 }
 
+// isNoopMeterProvider reports whether mp is OpenTelemetry's no-op meter
+// provider (either value or pointer form).
+func isNoopMeterProvider(mp metric.MeterProvider) bool {
+	switch mp.(type) {
+	case noop.MeterProvider, *noop.MeterProvider:
+		return true
+	default:
+		return false
+	}
+}
+
 func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression string, isAFEBuiltInMetricEnabled, isEnableGRPCBuiltInMetrics bool, metricsProvider, clientMetricsProvider metric.MeterProvider, opts ...option.ClientOption) (tracerFactory *builtinMetricsTracerFactory, err error) {
 	clientUID, err := generateClientUID()
 	if err != nil {
@@ -330,6 +436,21 @@ func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression str
 	project, instance, database, err := parseDatabaseName(dbpath)
 	if err != nil {
 		return nil, err
+	}
+
+	emulatorEnabled := isSpannerEmulatorEnabled()
+	useDefaultMonitoringExporter := !emulatorEnabled && metricsProvider == nil && shouldEnableDefaultMonitoringExporter(opts...)
+	// metricsProvider == nil selects the default Cloud Monitoring exporter when eligible;
+	// a non-noop provider injects a custom native sink, and a noop provider disables it.
+	useNativeMetricsProvider := !emulatorEnabled && metricsProvider != nil && !isNoopMeterProvider(metricsProvider)
+	useClientMetricsProvider := !emulatorEnabled && clientMetricsProvider != nil && !isNoopMeterProvider(clientMetricsProvider)
+
+	// Avoid probing the GCP metadata server when no built-in metrics sink will
+	// export the location attribute; otherwise resolve it once before building
+	// the immutable clientAttributes slice shared with exporters.
+	clientLocation := defaultClientLocation
+	if useDefaultMonitoringExporter || useNativeMetricsProvider || useClientMetricsProvider {
+		clientLocation = detectClientLocation(ctx)
 	}
 
 	tracerFactory = &builtinMetricsTracerFactory{
@@ -343,7 +464,7 @@ func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression str
 			attribute.String(monitoredResLabelKeyClientHash, generateClientHash(clientUID)),
 			// Skipping instance config until we have a way to get it
 			attribute.String(monitoredResLabelKeyInstanceConfig, "unknown"),
-			attribute.String(monitoredResLabelKeyLocation, detectClientLocation(ctx)),
+			attribute.String(monitoredResLabelKeyLocation, clientLocation),
 		},
 		shutdown: func(ctx context.Context) {},
 	}
@@ -359,12 +480,12 @@ func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression str
 	tracerFactory.isAFEBuiltInMetricEnabled = isAFEBuiltInMetricEnabled
 	tracerFactory.isDirectPathEnabled = false
 	tracerFactory.enabled = false
-	if isSpannerEmulatorEnabled() {
+	if emulatorEnabled {
 		return tracerFactory, nil
 	}
 
 	var grpcMeterProviders []metric.MeterProvider
-	if metricsProvider == nil {
+	if useDefaultMonitoringExporter {
 		// Create default meter provider
 		mpOptions, exporter, err := builtInMeterProviderOptions(project, compression, tracerFactory.clientAttributes, opts...)
 		if err != nil {
@@ -380,29 +501,19 @@ func newBuiltinMetricsTracerFactory(ctx context.Context, dbpath, compression str
 			return tracerFactory, err
 		}
 		grpcMeterProviders = append(grpcMeterProviders, meterProvider)
-	} else {
-		switch metricsProvider.(type) {
-		case noop.MeterProvider:
-			// Native Cloud Monitoring export is disabled.
-		default:
-			tracerFactory.meterProvider = metricsProvider
-			if err = tracerFactory.addMetricsSink(metricsProvider, nativeMetricsPrefix, false); err != nil {
-				return tracerFactory, err
-			}
-			grpcMeterProviders = append(grpcMeterProviders, metricsProvider)
+	} else if useNativeMetricsProvider {
+		tracerFactory.meterProvider = metricsProvider
+		if err = tracerFactory.addMetricsSink(metricsProvider, nativeMetricsPrefix, false); err != nil {
+			return tracerFactory, err
 		}
+		grpcMeterProviders = append(grpcMeterProviders, metricsProvider)
 	}
 
-	if clientMetricsProvider != nil {
-		switch clientMetricsProvider.(type) {
-		case noop.MeterProvider:
-			// A no-op provider is equivalent to leaving ClientMetricsProvider nil.
-		default:
-			if err = tracerFactory.addMetricsSink(clientMetricsProvider, clientMetricsPrefix, true); err != nil {
-				return tracerFactory, err
-			}
-			grpcMeterProviders = append(grpcMeterProviders, clientMetricsProvider)
+	if useClientMetricsProvider {
+		if err = tracerFactory.addMetricsSink(clientMetricsProvider, clientMetricsPrefix, true); err != nil {
+			return tracerFactory, err
 		}
+		grpcMeterProviders = append(grpcMeterProviders, clientMetricsProvider)
 	}
 
 	if isEnableGRPCBuiltInMetrics && len(grpcMeterProviders) > 0 {
@@ -618,8 +729,8 @@ type attemptTracer struct {
 	startTime time.Time // The start time of the attempt.
 	status    string    // The gRPC status code of the attempt.
 
-	directPathUsed      bool // Indicates if DirectPath was used for the attempt.
-	serverTimingMetrics map[string]time.Duration
+	directPathUsed bool // Indicates if DirectPath was used for the attempt.
+	serverTiming   transport.ServerTiming
 
 	// rpcStarted indicates if the streaming RPC of the attempt reached the
 	// metrics stream interceptor.
@@ -653,16 +764,11 @@ func (o *opTracer) incrementAttemptCount() {
 
 // setDirectPathUsed sets whether DirectPath was used for the attempt.
 func (a *attemptTracer) setDirectPathUsed(ctx context.Context) {
-	peerInfo, ok := peer.FromContext(ctx)
-	if ok {
-		if _, isALTS := peerInfo.AuthInfo.(alts.AuthInfo); isALTS {
-			a.directPathUsed = true
-		}
-	}
+	a.directPathUsed = transport.IsDirectPathUsed(ctx)
 }
 
-func (a *attemptTracer) setServerTimingMetrics(metrics map[string]time.Duration) {
-	a.serverTimingMetrics = metrics
+func (a *attemptTracer) setServerTiming(st transport.ServerTiming) {
+	a.serverTiming = st
 }
 
 // setDirectPathEnabled sets whether DirectPath is enabled for the operation.
@@ -810,14 +916,14 @@ func recordAttemptCompletion(mt *builtinMetricsTracer) {
 	}
 	// capture AFE metrics only if direct-path is enabled and used in current attempt
 	if mt.currOp.currAttempt.directPathUsed {
-		if dur, ok := mt.currOp.currAttempt.serverTimingMetrics[afeTimingHeader]; ok {
-			mt.recordAFELatency(dur)
+		if mt.currOp.currAttempt.serverTiming.HasAFELatency {
+			mt.recordAFELatency(mt.currOp.currAttempt.serverTiming.AFELatency())
 		} else {
 			mt.recordAFEError()
 		}
 	} else {
-		if dur, ok := mt.currOp.currAttempt.serverTimingMetrics[gfeTimingHeader]; ok {
-			mt.recordGFELatency(dur)
+		if mt.currOp.currAttempt.serverTiming.HasGFELatency {
+			mt.recordGFELatency(mt.currOp.currAttempt.serverTiming.GFELatency())
 		} else {
 			mt.recordGFEError()
 		}

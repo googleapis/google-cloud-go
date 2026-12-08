@@ -313,6 +313,7 @@ func NewOrganizationZoneVmExtensionPoliciesRESTClient(ctx context.Context, opts 
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewZoneOrganizationOperationsRESTClient(ctx, o...)
 	if err != nil {

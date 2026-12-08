@@ -452,19 +452,19 @@ type TableFieldSchema struct {
 	// Optional. Specifies the data governance tags on this field. This field
 	// works with other column-level security fields as follows:
 	//
-	//   - **Precedence**: If a data governance tag is attached to a column, it
+	// *   **Precedence**: If a data governance tag is attached to a column, it
 	//     takes precedence over the policy tag attached to the column. However,
 	//     if a data policy is attached to a column, it takes precedence over the
 	//     data governance tag.
-	//   - **Patching behavior**: Describes how this field behaves during a
+	// *   **Patching behavior**: Describes how this field behaves during a
 	//     `Table.patch` schema update:
-	//   - **Unset**: If the `data_governance_tags_info` field is omitted from
-	//     the update request, the existing tags on the column are preserved.
-	//   - **Empty Field**: To clear data governance tags from a column, send
-	//     the `data_governance_tags_info` field as an empty object. This
-	//     removes all tags from the column.
-	//   - **Updating tags**: To replace an existing tag, send the field with
-	//     the new tag.
+	//     *   **Unset**: If the `data_governance_tags_info` field is omitted from
+	//         the update request, the existing tags on the column are preserved.
+	//     *   **Empty Field**: To clear data governance tags from a column, send
+	//         the `data_governance_tags_info` field as an empty object. This
+	//         removes all tags from the column.
+	//     *   **Updating tags**: To replace an existing tag, send the field with
+	//         the new tag.
 	DataGovernanceTagsInfo *TableFieldSchema_DataGovernanceTagsInfo `protobuf:"bytes,30,opt,name=data_governance_tags_info,json=dataGovernanceTagsInfo,proto3" json:"data_governance_tags_info,omitempty"`
 	// Optional. Data policies attached to this field, used for field-level access
 	// control.
@@ -498,19 +498,19 @@ type TableFieldSchema struct {
 	//
 	// Values of this NUMERIC or BIGNUMERIC field must be in this range when:
 	//
-	//   - Precision (<var>P</var>) and scale (<var>S</var>) are specified:
-	//     [-10<sup><var>P</var>-<var>S</var></sup> + 10<sup>-<var>S</var></sup>,
-	//     10<sup><var>P</var>-<var>S</var></sup> - 10<sup>-<var>S</var></sup>]
-	//   - Precision (<var>P</var>) is specified but not scale (and thus scale is
-	//     interpreted to be equal to zero):
-	//     [-10<sup><var>P</var></sup> + 1, 10<sup><var>P</var></sup> - 1].
+	// * Precision (<var>P</var>) and scale (<var>S</var>) are specified:
+	//   [-10<sup><var>P</var>-<var>S</var></sup> + 10<sup>-<var>S</var></sup>,
+	//    10<sup><var>P</var>-<var>S</var></sup> - 10<sup>-<var>S</var></sup>]
+	// * Precision (<var>P</var>) is specified but not scale (and thus scale is
+	//   interpreted to be equal to zero):
+	//   [-10<sup><var>P</var></sup> + 1, 10<sup><var>P</var></sup> - 1].
 	//
 	// Acceptable values for precision and scale if both are specified:
 	//
-	//   - If type = "NUMERIC":
-	//     1 &le; precision - scale &le; 29 and 0 &le; scale &le; 9.
-	//   - If type = "BIGNUMERIC":
-	//     1 &le; precision - scale &le; 38 and 0 &le; scale &le; 38.
+	// * If type = "NUMERIC":
+	//   1 &le; precision - scale &le; 29 and 0 &le; scale &le; 9.
+	// * If type = "BIGNUMERIC":
+	//   1 &le; precision - scale &le; 38 and 0 &le; scale &le; 38.
 	//
 	// Acceptable values for precision if only precision is specified but not
 	// scale (and thus scale is interpreted to be equal to zero):
@@ -536,7 +536,7 @@ type TableFieldSchema struct {
 	// The following values are supported:
 	//
 	// * 'und:ci': undetermined locale, case insensitive.
-	// * ”: empty string. Default to case-sensitive behavior.
+	// * '': empty string. Default to case-sensitive behavior.
 	Collation *wrapperspb.StringValue `protobuf:"bytes,13,opt,name=collation,proto3" json:"collation,omitempty"`
 	// Optional. A SQL expression to specify the [default value]
 	// (https://cloud.google.com/bigquery/docs/default-values) for this field.
@@ -781,9 +781,8 @@ type TableFieldSchema_DataGovernanceTagsInfo struct {
 	// "sensitive". See [Tag
 	// definitions](https://cloud.google.com/iam/docs/tags-access-control#definitions)
 	// for more details. For example:
-	//
-	//	"parent-id/pii": "sensitive",
-	//	"myProject/cost_center": "sales"
+	//   "parent-id/pii": "sensitive",
+	//   "myProject/cost_center": "sales"
 	DataGovernanceTags map[string]string `protobuf:"bytes,1,rep,name=data_governance_tags,json=dataGovernanceTags,proto3" json:"data_governance_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache

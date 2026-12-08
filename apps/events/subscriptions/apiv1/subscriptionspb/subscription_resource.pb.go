@@ -590,6 +590,7 @@ type NotificationEndpoint_PubsubTopic struct {
 	//
 	// Format: `projects/{project}/topics/{topic}`
 	//
+	//
 	// You must create the topic in the same Google Cloud project where
 	// you create this subscription.
 	//

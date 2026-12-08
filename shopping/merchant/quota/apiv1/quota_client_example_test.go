@@ -94,3 +94,29 @@ func ExampleClient_ListQuotaGroups() {
 		_ = it.Response.(*quotapb.ListQuotaGroupsResponse)
 	}
 }
+
+func ExampleClient_ListQuotaGroups_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := quota.NewClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &quotapb.ListQuotaGroupsRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/shopping/merchant/quota/apiv1/quotapb#ListQuotaGroupsRequest.
+	}
+	for resp, err := range c.ListQuotaGroups(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}

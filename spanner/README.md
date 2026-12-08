@@ -122,7 +122,9 @@ Cloud Spanner client supports [client-side metrics](https://cloud.google.com/spa
 Client-side metrics are measured from the time a request leaves your application to the time your application receives the response.
 In contrast, server-side metrics are measured from the time Spanner receives a request until the last byte of data is sent to the client.
 
-These metrics are enabled by default. You can opt out of using client-side metrics with the following code:
+These metrics are enabled by default when connecting to the default Spanner endpoint (`spanner.<universe>[:443]`). Default Cloud Monitoring export is automatically disabled when connecting to a custom non-default endpoint (including regional endpoints), using a custom pre-dialed connection or pool (`option.WithGRPCConn`, `gtransport.WithConnPool`), or using a multi-endpoint client (`NewMultiEndpointClient` / `NewMultiEndpointClientWithConfig`), unless `SPANNER_MONITORING_HOST` is explicitly set. Caller-configured `ClientMetricsProvider` export remains enabled in all of these cases.
+
+You can also opt out of Cloud Monitoring client-side metrics with the following code:
 
 ```go
 client, err := spanner.NewClientWithConfig(
@@ -135,6 +137,13 @@ defer client.Close()
 ```
 
 You can also disable these metrics by setting `SPANNER_DISABLE_BUILTIN_METRICS` to `true`.
+Exporting client-side metrics to Cloud Monitoring is also automatically disabled when the client is created with `option.WithoutAuthentication()`.
+
+When the dynamic channel pool is enabled, the client also exports the number of
+active and draining channels in the pool, and the number of calls in flight on
+the channel each call starts on. Set
+`SPANNER_DISABLE_CHANNEL_POOL_BUILTIN_METRICS` to `true` to disable only these
+metrics.
 
 > Note: Exporting client-side metrics requires the `monitoring.timeSeries.create` IAM permission. To grant this, ask your administrator to assign the [Monitoring Metric Writer](https://cloud.google.com/iam/docs/roles-permissions/monitoring#monitoring.metricWriter) (`roles/monitoring.metricWriter`) IAM role to your application's service account.
 
@@ -177,11 +186,12 @@ DirectPath. AFE latency instruments are included only when AFE server timing is
 enabled.
 
 This caller-owned export is independent of the Cloud Monitoring export.
-`DisableNativeMetrics` and `SPANNER_DISABLE_BUILTIN_METRICS` control only Cloud
-Monitoring, so both sinks can be enabled together. Neither sink records metrics
-when the client targets the Spanner emulator. `OpenTelemetryMeterProvider`
-configures the older Spanner metrics surface and does not enable this built-in
-client-metrics export.
+`DisableNativeMetrics`, `SPANNER_DISABLE_BUILTIN_METRICS`, and
+`option.WithoutAuthentication()` affect only Cloud Monitoring; they do not
+disable `ClientMetricsProvider`, and both sinks can be enabled together when
+authenticated. Neither sink records metrics when the client targets the Spanner
+emulator. `OpenTelemetryMeterProvider` configures the older Spanner metrics
+surface and does not enable this built-in client-metrics export.
 
 On Spanner Omni, the Cloud Monitoring export is unavailable and always off.
 Use `ClientMetricsProvider` to export client metrics from an Omni client.

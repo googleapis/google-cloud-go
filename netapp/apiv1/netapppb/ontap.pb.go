@@ -45,14 +45,12 @@ type ExecuteOntapPostRequest struct {
 	// The body should be in the format of the ONTAP resource.
 	// For example:
 	// ```
-	//
-	//	{
-	//	  "body": {
-	//	    "field1": "value1",
-	//	    "field2": "value2",
-	//	  }
-	//	}
-	//
+	// {
+	//   "body": {
+	//     "field1": "value1",
+	//     "field2": "value2",
+	//   }
+	// }
 	// ```
 	Body *structpb.Struct `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
 	// Required. The path of the ONTAP resource.
@@ -354,14 +352,12 @@ type ExecuteOntapPatchRequest struct {
 	// The body should be in the format of the ONTAP resource.
 	// For example:
 	// ```
-	//
-	//	{
-	//	  "body": {
-	//	    "field1": "value1",
-	//	    "field2": "value2",
-	//	  }
-	//	}
-	//
+	// {
+	//   "body": {
+	//     "field1": "value1",
+	//     "field2": "value2",
+	//   }
+	// }
 	// ```
 	Body *structpb.Struct `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
 	// Required. The resource path of the ONTAP resource.

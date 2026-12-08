@@ -560,10 +560,10 @@ type DeleteToolRequest struct {
 	// This field has no effect for Tools not being used.
 	// For Tools that are used:
 	//
-	//   - If `force` is set to false, an error will be returned with message
-	//     indicating the referenced resources.
-	//   - If `force` is set to true, Dialogflow will remove the tool, as well
-	//     as any references to the tool.
+	// *  If `force` is set to false, an error will be returned with message
+	//    indicating the referenced resources.
+	// *  If `force` is set to true, Dialogflow will remove the tool, as well
+	//    as any references to the tool.
 	Force         bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1004,10 +1004,10 @@ type DeleteToolVersionRequest struct {
 	// Optional. This field has no effect for Tools not being used.
 	// For Tools that are used:
 	//
-	//   - If `force` is set to false, an error will be returned with message
-	//     indicating the referenced resources.
-	//   - If `force` is set to true, Dialogflow will remove the tool, as well
-	//     as any references to the tool.
+	// *  If `force` is set to false, an error will be returned with message
+	//    indicating the referenced resources.
+	// *  If `force` is set to true, Dialogflow will remove the tool, as well
+	//    as any references to the tool.
 	Force         bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1157,9 +1157,7 @@ func (x *RestoreToolVersionResponse) GetTool() *Tool {
 type ToolVersion struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. The unique identifier of the tool version.
-	//
-	//	Format:
-	//
+	//  Format:
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/tools/<ToolID>/versions/<VersionID>`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. The display name of the tool version.
@@ -2086,12 +2084,10 @@ type Tool_TLSConfig_CACert struct {
 	// certificate can be self-signed using the following command:
 	//
 	// ```
-	//
-	//	openssl x509 -req -days 200 -in example.com.csr \
-	//	  -signkey example.com.key \
-	//	  -out example.com.crt \
-	//	  -extfile <(printf "\nsubjectAltName='DNS:www.example.com'")
-	//
+	//    openssl x509 -req -days 200 -in example.com.csr \
+	//      -signkey example.com.key \
+	//      -out example.com.crt \
+	//      -extfile <(printf "\nsubjectAltName='DNS:www.example.com'")
 	// ```
 	Cert          []byte `protobuf:"bytes,2,opt,name=cert,proto3" json:"cert,omitempty"`
 	unknownFields protoimpl.UnknownFields

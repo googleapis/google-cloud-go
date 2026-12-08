@@ -1266,8 +1266,7 @@ type CloudResourceProperties struct {
 	// desired resources in GCP.
 	//
 	// The account ID is in the form of:
-	//
-	//	<service-1234>@gcp-sa-bigquery-cloudresource.iam.gserviceaccount.com
+	//   <service-1234>@gcp-sa-bigquery-cloudresource.iam.gserviceaccount.com
 	ServiceAccountId string `protobuf:"bytes,1,opt,name=service_account_id,json=serviceAccountId,proto3" json:"service_account_id,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache

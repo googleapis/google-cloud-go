@@ -77,7 +77,7 @@ type internalSnapshotSettingsClient interface {
 //
 // The SnapshotSettings API.
 //
-// This client uses SnapshotSettingsService version 2026-09-01.
+// This client uses SnapshotSettingsService version 2026-11-01.
 type SnapshotSettingsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalSnapshotSettingsClient
@@ -216,6 +216,7 @@ func NewSnapshotSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -246,7 +247,7 @@ func (c *snapshotSettingsRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

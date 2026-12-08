@@ -583,7 +583,11 @@ func NewIntentsClient(ctx context.Context, opts ...option.ClientOption) (*Intent
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -751,6 +755,7 @@ func NewIntentsRESTClient(ctx context.Context, opts ...option.ClientOption) (*In
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1167,7 +1172,7 @@ func (c *intentsRESTClient) ListIntents(ctx context.Context, req *cxpb.ListInten
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetIntentView() != 0 {
-			params.Add("intentView", fmt.Sprintf("%v", req.GetIntentView()))
+			params.Add("intentView", fmt.Sprintf("%v", int32(req.GetIntentView())))
 		}
 		if req.GetLanguageCode() != "" {
 			params.Add("languageCode", fmt.Sprintf("%v", req.GetLanguageCode()))

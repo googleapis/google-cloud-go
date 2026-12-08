@@ -376,8 +376,8 @@ type ListConversationsRequest struct {
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Optional. Returned conversations will match criteria specified within the
 	// filter. ListConversations allows filtering by:
-	//   - agents
-	//   - labels
+	//  * agents
+	//  * labels
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

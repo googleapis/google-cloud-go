@@ -1469,8 +1469,8 @@ type AdaptiveMtTranslateRequest_GlossaryConfig struct {
 	//
 	// The format depends on the glossary:
 	//
-	//   - User-provided custom glossary:
-	//     `projects/{project-number-or-id}/locations/{location-id}/glossaries/{glossary-id}`
+	// - User-provided custom glossary:
+	//   `projects/{project-number-or-id}/locations/{location-id}/glossaries/{glossary-id}`
 	Glossary string `protobuf:"bytes,1,opt,name=glossary,proto3" json:"glossary,omitempty"`
 	// Optional. Indicates match is case insensitive. The default value is
 	// `false` if missing.

@@ -456,13 +456,13 @@ type Instance struct {
 	// Output only. Additional information about instance health.
 	// Example:
 	//
-	//	healthInfo": {
-	//	  "docker_proxy_agent_status": "1",
-	//	  "docker_status": "1",
-	//	  "jupyterlab_api_status": "-1",
-	//	  "jupyterlab_status": "-1",
-	//	  "updated": "2020-10-18 09:40:03.573409"
-	//	}
+	//     healthInfo": {
+	//       "docker_proxy_agent_status": "1",
+	//       "docker_status": "1",
+	//       "jupyterlab_api_status": "-1",
+	//       "jupyterlab_status": "-1",
+	//       "updated": "2020-10-18 09:40:03.573409"
+	//     }
 	HealthInfo map[string]string `protobuf:"bytes,10,rep,name=health_info,json=healthInfo,proto3" json:"health_info,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. Instance creation time.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`

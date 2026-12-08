@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -396,12 +396,12 @@ const file_google_cloud_apihub_v1_linting_service_proto_rawDesc = "" +
 	"\x06linter\x18\x02 \x01(\x0e2\x1e.google.cloud.apihub.v1.LinterB\x04\xe2A\x01\x02R\x06linter\x12M\n" +
 	"\bcontents\x18\x03 \x01(\v2*.google.cloud.apihub.v1.StyleGuideContentsB\x05\xe2A\x02\x02\x04R\bcontents:\x84\x01\xeaA\x80\x01\n" +
 	" apihub.googleapis.com/StyleGuide\x12Cprojects/{project}/locations/{location}/plugins/{plugin}/styleGuide*\vstyleGuides2\n" +
-	"styleGuide2\xca\x06\n" +
+	"styleGuide2\xad\a\n" +
 	"\x0eLintingService\x12\xa8\x01\n" +
 	"\rGetStyleGuide\x12,.google.cloud.apihub.v1.GetStyleGuideRequest\x1a\".google.cloud.apihub.v1.StyleGuide\"E\xdaA\x04name\x82\xd3\xe4\x93\x028\x126/v1/{name=projects/*/locations/*/plugins/*/styleGuide}\x12\xda\x01\n" +
 	"\x10UpdateStyleGuide\x12/.google.cloud.apihub.v1.UpdateStyleGuideRequest\x1a\".google.cloud.apihub.v1.StyleGuide\"q\xdaA\x17style_guide,update_mask\x82\xd3\xe4\x93\x02Q:\vstyle_guide2B/v1/{style_guide.name=projects/*/locations/*/plugins/*/styleGuide}\x12\xc9\x01\n" +
 	"\x15GetStyleGuideContents\x124.google.cloud.apihub.v1.GetStyleGuideContentsRequest\x1a*.google.cloud.apihub.v1.StyleGuideContents\"N\xdaA\x04name\x82\xd3\xe4\x93\x02A\x12?/v1/{name=projects/*/locations/*/plugins/*/styleGuide}:contents\x12\x98\x01\n" +
-	"\bLintSpec\x12'.google.cloud.apihub.v1.LintSpecRequest\x1a\x16.google.protobuf.Empty\"K\x82\xd3\xe4\x93\x02E:\x01*\"@/v1/{name=projects/*/locations/*/apis/*/versions/*/specs/*}:lint\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xb5\x01\n" +
+	"\bLintSpec\x12'.google.cloud.apihub.v1.LintSpecRequest\x1a\x16.google.protobuf.Empty\"K\x82\xd3\xe4\x93\x02E:\x01*\"@/v1/{name=projects/*/locations/*/apis/*/versions/*/specs/*}:lint\x1a\xab\x01\xcaA\x15apihub.googleapis.com\xd2A\x8f\x01https://www.googleapis.com/auth/apihub.readonly,https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platformB\xb5\x01\n" +
 	"\x1acom.google.cloud.apihub.v1B\x13LintingServiceProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
 
 var (

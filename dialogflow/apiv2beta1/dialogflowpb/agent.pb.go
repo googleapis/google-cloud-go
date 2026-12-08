@@ -226,8 +226,7 @@ type Agent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project of this agent.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`
+	//         `projects/<Project ID>/locations/<Location ID>`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The name of this agent.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -399,8 +398,7 @@ type GetAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project that the agent to fetch is associated with.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`.
+	//         `projects/<Project ID>/locations/<Location ID>`.
 	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -505,8 +503,7 @@ type DeleteAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project that the agent to delete is associated with.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`.
+	//         `projects/<Project ID>/locations/<Location ID>`.
 	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -554,8 +551,7 @@ type SubAgent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project of this agent.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`.
+	//         `projects/<Project ID>/locations/<Location ID>`.
 	Project string `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
 	// Optional. The unique identifier (`environment name` in dialogflow console)
 	// of this sub-agent environment. Assumes draft environment if `environment`
@@ -615,8 +611,7 @@ type SearchAgentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project to list agents from.
 	// Format: `projects/<Project ID or '-'>` or
-	//
-	//	`projects/<Project ID or '-'>/locations/<Location ID>`.
+	//         `projects/<Project ID or '-'>/locations/<Location ID>`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of items to return in a single page. By
 	// default 100 and at most 1000.
@@ -742,8 +737,7 @@ type TrainAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project that the agent to train is associated with.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`.
+	//         `projects/<Project ID>/locations/<Location ID>`.
 	Parent        string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -792,8 +786,7 @@ type ExportAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project that the agent to export is associated with.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`.
+	//         `projects/<Project ID>/locations/<Location ID>`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The
 	// [Google Cloud Storage](https://cloud.google.com/storage/docs/)
@@ -950,8 +943,7 @@ type ImportAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project that the agent to import is associated with.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`.
+	//         `projects/<Project ID>/locations/<Location ID>`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The agent to import.
 	//
@@ -1057,8 +1049,7 @@ type RestoreAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project that the agent to restore is associated with.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`.
+	//         `projects/<Project ID>/locations/<Location ID>`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The agent to restore.
 	//
@@ -1164,8 +1155,7 @@ type GetValidationResultRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The project that the agent is associated with.
 	// Format: `projects/<Project ID>` or
-	//
-	//	`projects/<Project ID>/locations/<Location ID>`.
+	//         `projects/<Project ID>/locations/<Location ID>`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The language for which you want a validation result. If not
 	// specified, the agent's default language is used. [Many

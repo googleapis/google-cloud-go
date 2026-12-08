@@ -323,16 +323,15 @@ const (
 	// https://en.wikipedia.org/wiki/X-SAMPA
 	CustomPronunciationParams_PHONETIC_ENCODING_X_SAMPA CustomPronunciationParams_PhoneticEncoding = 2
 	// For reading-to-pron conversion to work well, the `pronunciation` field
-	//
-	//	should only contain Kanji, Hiragana, and Katakana.
+	//  should only contain Kanji, Hiragana, and Katakana.
 	//
 	// The pronunciation can also contain pitch accents.
 	// The start of a pitch phrase is specified with `^` and the down-pitch
 	// position is specified with `!`, for example:
 	//
-	//	phrase:端  pronunciation:^はし
-	//	phrase:箸  pronunciation:^は!し
-	//	phrase:橋  pronunciation:^はし!
+	//     phrase:端  pronunciation:^はし
+	//     phrase:箸  pronunciation:^は!し
+	//     phrase:橋  pronunciation:^はし!
 	//
 	// We currently only support the Tokyo dialect, which allows at most one
 	// down-pitch per phrase (i.e. at most one `!` between `^`).

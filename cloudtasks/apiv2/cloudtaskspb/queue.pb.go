@@ -132,17 +132,17 @@ type Queue struct {
 	// The queue name must have the following format:
 	// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
 	//
-	//   - `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
-	//     hyphens (-), colons (:), or periods (.).
-	//     For more information, see
-	//     [Identifying
-	//     projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
-	//   - `LOCATION_ID` is the canonical ID for the queue's location.
-	//     The list of available locations can be obtained by calling
-	//     [ListLocations][google.cloud.location.Locations.ListLocations].
-	//     For more information, see https://cloud.google.com/about/locations/.
-	//   - `QUEUE_ID` can contain letters ([A-Za-z]), numbers ([0-9]), or
-	//     hyphens (-). The maximum length is 100 characters.
+	// * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
+	//    hyphens (-), colons (:), or periods (.).
+	//    For more information, see
+	//    [Identifying
+	//    projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
+	// * `LOCATION_ID` is the canonical ID for the queue's location.
+	//    The list of available locations can be obtained by calling
+	//    [ListLocations][google.cloud.location.Locations.ListLocations].
+	//    For more information, see https://cloud.google.com/about/locations/.
+	// * `QUEUE_ID` can contain letters ([A-Za-z]), numbers ([0-9]), or
+	//   hyphens (-). The maximum length is 100 characters.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Overrides for
 	// [task-level
@@ -167,40 +167,36 @@ type Queue struct {
 	//
 	// * [rate_limits][google.cloud.tasks.v2.Queue.rate_limits] controls the total
 	// rate of
-	//
-	//	dispatches from a queue (i.e. all traffic dispatched from the
-	//	queue, regardless of whether the dispatch is from a first
-	//	attempt or a retry).
-	//
+	//   dispatches from a queue (i.e. all traffic dispatched from the
+	//   queue, regardless of whether the dispatch is from a first
+	//   attempt or a retry).
 	// * [retry_config][google.cloud.tasks.v2.Queue.retry_config] controls what
 	// happens to a
-	//
-	//	particular task after its first attempt fails. That is,
-	//	[retry_config][google.cloud.tasks.v2.Queue.retry_config] controls task
-	//	retries (the second attempt, third attempt, etc).
+	//   particular task after its first attempt fails. That is,
+	//   [retry_config][google.cloud.tasks.v2.Queue.retry_config] controls task
+	//   retries (the second attempt, third attempt, etc).
 	//
 	// The queue's actual dispatch rate is the result of:
 	//
 	// * Number of tasks in the queue
 	// * User-specified throttling:
 	// [rate_limits][google.cloud.tasks.v2.Queue.rate_limits],
-	//
-	//	[retry_config][google.cloud.tasks.v2.Queue.retry_config], and the
-	//	[queue's state][google.cloud.tasks.v2.Queue.state].
-	//   - System throttling due to `429` (Too Many Requests) or `503` (Service
-	//     Unavailable) responses from the worker, high error rates, or to smooth
-	//     sudden large traffic spikes.
+	//   [retry_config][google.cloud.tasks.v2.Queue.retry_config], and the
+	//   [queue's state][google.cloud.tasks.v2.Queue.state].
+	// * System throttling due to `429` (Too Many Requests) or `503` (Service
+	//   Unavailable) responses from the worker, high error rates, or to smooth
+	//   sudden large traffic spikes.
 	RateLimits *RateLimits `protobuf:"bytes,3,opt,name=rate_limits,json=rateLimits,proto3" json:"rate_limits,omitempty"`
 	// Settings that determine the retry behavior.
 	//
-	//   - For tasks created using Cloud Tasks: the queue-level retry settings
-	//     apply to all tasks in the queue that were created using Cloud Tasks.
-	//     Retry settings cannot be set on individual tasks.
-	//   - For tasks created using the App Engine SDK: the queue-level retry
-	//     settings apply to all tasks in the queue which do not have retry settings
-	//     explicitly set on the task and were created by the App Engine SDK. See
-	//     [App Engine
-	//     documentation](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/retrying-tasks).
+	// * For tasks created using Cloud Tasks: the queue-level retry settings
+	//   apply to all tasks in the queue that were created using Cloud Tasks.
+	//   Retry settings cannot be set on individual tasks.
+	// * For tasks created using the App Engine SDK: the queue-level retry
+	//   settings apply to all tasks in the queue which do not have retry settings
+	//   explicitly set on the task and were created by the App Engine SDK. See
+	//   [App Engine
+	//   documentation](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/retrying-tasks).
 	RetryConfig *RetryConfig `protobuf:"bytes,4,opt,name=retry_config,json=retryConfig,proto3" json:"retry_config,omitempty"`
 	// Output only. The state of the queue.
 	//
@@ -335,6 +331,7 @@ type RateLimits struct {
 	//
 	// The maximum allowed value is 500.
 	//
+	//
 	// This field has the same meaning as
 	// [rate in
 	// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#rate).
@@ -370,6 +367,7 @@ type RateLimits struct {
 	// queue created by `queue.yaml/xml`, `max_burst_size` will be reset based on
 	// the value of `max_dispatches_per_second`, regardless of whether
 	// `max_dispatches_per_second` is updated.
+	//
 	MaxBurstSize int32 `protobuf:"varint,2,opt,name=max_burst_size,json=maxBurstSize,proto3" json:"max_burst_size,omitempty"`
 	// The maximum number of concurrent tasks that Cloud Tasks allows
 	// to be dispatched for this queue. After this threshold has been
@@ -379,7 +377,9 @@ type RateLimits struct {
 	// If unspecified when the queue is created, Cloud Tasks will pick the
 	// default.
 	//
+	//
 	// The maximum allowed value is 5,000.
+	//
 	//
 	// This field has the same meaning as
 	// [max_concurrent_requests in
@@ -450,6 +450,7 @@ type RetryConfig struct {
 	//
 	// Must be greater than or equal to -1, which indicates unlimited attempts.
 	//
+	//
 	// Cloud Tasks stops retrying only when `max_attempts` and
 	// `max_retry_duration` are both satisfied, or when the task is successfully
 	// executed. When the task has been attempted
@@ -478,6 +479,7 @@ type RetryConfig struct {
 	// [maximum task
 	// retention](https://docs.cloud.google.com/tasks/docs/quotas#limits) limit.
 	//
+	//
 	// The value must be given as a string that indicates the length of time
 	// (in seconds) followed by `s` (for "seconds"). For the maximum possible
 	// value or the format, see the documentation for
@@ -498,6 +500,7 @@ type RetryConfig struct {
 	// [RetryConfig][google.cloud.tasks.v2.RetryConfig] specifies that the task
 	// should be retried.
 	//
+	//
 	// The value must be given as a string that indicates the length of time
 	// (in seconds) followed by `s` (for "seconds"). For more information on the
 	// format, see the documentation for
@@ -517,6 +520,7 @@ type RetryConfig struct {
 	// after it fails, if the queue's
 	// [RetryConfig][google.cloud.tasks.v2.RetryConfig] specifies that the task
 	// should be retried.
+	//
 	//
 	// The value must be given as a string that indicates the length of time
 	// (in seconds) followed by `s` (for "seconds"). For more information on the
@@ -553,6 +557,7 @@ type RetryConfig struct {
 	//
 	// If unspecified when the queue is created, Cloud Tasks will pick the
 	// default.
+	//
 	//
 	// This field has the same meaning as
 	// [max_doublings in

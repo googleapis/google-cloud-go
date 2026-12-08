@@ -29,6 +29,7 @@ import (
 	datetime "google.golang.org/genproto/googleapis/type/datetime"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -170,15 +171,15 @@ type ExascaleDbStorageVault struct {
 	// Format:
 	// projects/{project}/locations/{location}/exascaleDbStorageVaults/{exascale_db_storage_vault}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The display name for the ExascaleDbStorageVault. The name does
-	// not have to be unique within your project. The name must be 1-255
+	// Required. Immutable. The display name for the ExascaleDbStorageVault. The
+	// name does not have to be unique within your project. The name must be 1-255
 	// characters long and can only contain alphanumeric characters.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// Optional. The GCP Oracle zone where Oracle ExascaleDbStorageVault is
-	// hosted. Example: us-east4-b-r2. If not specified, the system will pick a
-	// zone based on availability.
+	// Optional. Immutable. The GCP Oracle zone where Oracle
+	// ExascaleDbStorageVault is hosted. Example: us-east4-b-r2. If not specified,
+	// the system will pick a zone based on availability.
 	GcpOracleZone string `protobuf:"bytes,3,opt,name=gcp_oracle_zone,json=gcpOracleZone,proto3" json:"gcp_oracle_zone,omitempty"`
-	// Required. The properties of the ExascaleDbStorageVault.
+	// Required. Immutable. The properties of the ExascaleDbStorageVault.
 	Properties *ExascaleDbStorageVaultProperties `protobuf:"bytes,4,opt,name=properties,proto3" json:"properties,omitempty"`
 	// Output only. The date and time when the ExascaleDbStorageVault was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -187,7 +188,7 @@ type ExascaleDbStorageVault struct {
 	EntitlementId string `protobuf:"bytes,6,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
 	// Optional. The labels or tags associated with the ExascaleDbStorageVault.
 	Labels map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Optional. The Exadata Infrastructure resource on which
+	// Optional. Immutable. The Exadata Infrastructure resource on which
 	// ExascaleDbStorageVault
 	// resource is created, in the following format:
 	// projects/{project}/locations/{region}/cloudExadataInfrastuctures/{cloud_extradata_infrastructure}
@@ -481,6 +482,86 @@ func (x *ExascaleDbStorageDetails) GetTotalSizeGbs() int32 {
 	return 0
 }
 
+// The request for `ExascaleDbStorageVault.Update`.
+type UpdateExascaleDbStorageVaultRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A mask specifying which fields in the ExascaleDbStorageVault
+	// should be updated. A field specified in the mask is updated. If a mask
+	// isn't provided, the service treats this as an implied field mask equivalent
+	// to all fields that are populated (have a non-empty value). To clear or
+	// unset a field, the field must be explicitly specified in the `update_mask`.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only labels can be updated.
+	// The provided labels will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing labels and update_mask will not update the labels.
+	// To clear all labels, specify `labels` in the `update_mask` and omit or
+	// leave the `labels` field empty in the update request.
+	ExascaleDbStorageVault *ExascaleDbStorageVault `protobuf:"bytes,2,opt,name=exascale_db_storage_vault,json=exascaleDbStorageVault,proto3" json:"exascale_db_storage_vault,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateExascaleDbStorageVaultRequest) Reset() {
+	*x = UpdateExascaleDbStorageVaultRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateExascaleDbStorageVaultRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateExascaleDbStorageVaultRequest) ProtoMessage() {}
+
+func (x *UpdateExascaleDbStorageVaultRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateExascaleDbStorageVaultRequest.ProtoReflect.Descriptor instead.
+func (*UpdateExascaleDbStorageVaultRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *UpdateExascaleDbStorageVaultRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateExascaleDbStorageVaultRequest) GetExascaleDbStorageVault() *ExascaleDbStorageVault {
+	if x != nil {
+		return x.ExascaleDbStorageVault
+	}
+	return nil
+}
+
+func (x *UpdateExascaleDbStorageVaultRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for `ExascaleDbStorageVault.Get`.
 type GetExascaleDbStorageVaultRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -493,7 +574,7 @@ type GetExascaleDbStorageVaultRequest struct {
 
 func (x *GetExascaleDbStorageVaultRequest) Reset() {
 	*x = GetExascaleDbStorageVaultRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[3]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -505,7 +586,7 @@ func (x *GetExascaleDbStorageVaultRequest) String() string {
 func (*GetExascaleDbStorageVaultRequest) ProtoMessage() {}
 
 func (x *GetExascaleDbStorageVaultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[3]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -518,7 +599,7 @@ func (x *GetExascaleDbStorageVaultRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExascaleDbStorageVaultRequest.ProtoReflect.Descriptor instead.
 func (*GetExascaleDbStorageVaultRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{3}
+	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetExascaleDbStorageVaultRequest) GetName() string {
@@ -552,7 +633,7 @@ type ListExascaleDbStorageVaultsRequest struct {
 
 func (x *ListExascaleDbStorageVaultsRequest) Reset() {
 	*x = ListExascaleDbStorageVaultsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[4]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -564,7 +645,7 @@ func (x *ListExascaleDbStorageVaultsRequest) String() string {
 func (*ListExascaleDbStorageVaultsRequest) ProtoMessage() {}
 
 func (x *ListExascaleDbStorageVaultsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[4]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -577,7 +658,7 @@ func (x *ListExascaleDbStorageVaultsRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ListExascaleDbStorageVaultsRequest.ProtoReflect.Descriptor instead.
 func (*ListExascaleDbStorageVaultsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{4}
+	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListExascaleDbStorageVaultsRequest) GetParent() string {
@@ -634,7 +715,7 @@ type ListExascaleDbStorageVaultsResponse struct {
 
 func (x *ListExascaleDbStorageVaultsResponse) Reset() {
 	*x = ListExascaleDbStorageVaultsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[5]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -646,7 +727,7 @@ func (x *ListExascaleDbStorageVaultsResponse) String() string {
 func (*ListExascaleDbStorageVaultsResponse) ProtoMessage() {}
 
 func (x *ListExascaleDbStorageVaultsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[5]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -659,7 +740,7 @@ func (x *ListExascaleDbStorageVaultsResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ListExascaleDbStorageVaultsResponse.ProtoReflect.Descriptor instead.
 func (*ListExascaleDbStorageVaultsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{5}
+	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListExascaleDbStorageVaultsResponse) GetExascaleDbStorageVaults() []*ExascaleDbStorageVault {
@@ -716,7 +797,7 @@ type CreateExascaleDbStorageVaultRequest struct {
 
 func (x *CreateExascaleDbStorageVaultRequest) Reset() {
 	*x = CreateExascaleDbStorageVaultRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[6]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -728,7 +809,7 @@ func (x *CreateExascaleDbStorageVaultRequest) String() string {
 func (*CreateExascaleDbStorageVaultRequest) ProtoMessage() {}
 
 func (x *CreateExascaleDbStorageVaultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[6]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -741,7 +822,7 @@ func (x *CreateExascaleDbStorageVaultRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CreateExascaleDbStorageVaultRequest.ProtoReflect.Descriptor instead.
 func (*CreateExascaleDbStorageVaultRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{6}
+	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateExascaleDbStorageVaultRequest) GetParent() string {
@@ -793,7 +874,7 @@ type DeleteExascaleDbStorageVaultRequest struct {
 
 func (x *DeleteExascaleDbStorageVaultRequest) Reset() {
 	*x = DeleteExascaleDbStorageVaultRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[7]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -805,7 +886,7 @@ func (x *DeleteExascaleDbStorageVaultRequest) String() string {
 func (*DeleteExascaleDbStorageVaultRequest) ProtoMessage() {}
 
 func (x *DeleteExascaleDbStorageVaultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[7]
+	mi := &file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -818,7 +899,7 @@ func (x *DeleteExascaleDbStorageVaultRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use DeleteExascaleDbStorageVaultRequest.ProtoReflect.Descriptor instead.
 func (*DeleteExascaleDbStorageVaultRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DeleteExascaleDbStorageVaultRequest) GetName() string {
@@ -839,19 +920,19 @@ var File_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto protoref
 
 const file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDesc = "" +
 	"\n" +
-	">google/cloud/oracledatabase/v1/exascale_db_storage_vault.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\"\xc3\x06\n" +
+	">google/cloud/oracledatabase/v1/exascale_db_storage_vault.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/datetime.proto\"\xc7\x06\n" +
 	"\x16ExascaleDbStorageVault\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12,\n" +
-	"\x0fgcp_oracle_zone\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\rgcpOracleZone\x12f\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12(\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x05R\vdisplayName\x12-\n" +
+	"\x0fgcp_oracle_zone\x18\x03 \x01(\tB\x05\xe2A\x02\x01\x05R\rgcpOracleZone\x12g\n" +
 	"\n" +
-	"properties\x18\x04 \x01(\v2@.google.cloud.oracledatabase.v1.ExascaleDbStorageVaultPropertiesB\x04\xe2A\x01\x02R\n" +
+	"properties\x18\x04 \x01(\v2@.google.cloud.oracledatabase.v1.ExascaleDbStorageVaultPropertiesB\x05\xe2A\x02\x02\x05R\n" +
 	"properties\x12A\n" +
 	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12+\n" +
 	"\x0eentitlement_id\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12`\n" +
-	"\x06labels\x18\a \x03(\v2B.google.cloud.oracledatabase.v1.ExascaleDbStorageVault.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12x\n" +
-	"\x16exadata_infrastructure\x18\b \x01(\tBA\xe2A\x01\x01\xfaA:\n" +
+	"\x06labels\x18\a \x03(\v2B.google.cloud.oracledatabase.v1.ExascaleDbStorageVault.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12y\n" +
+	"\x16exadata_infrastructure\x18\b \x01(\tBB\xe2A\x02\x01\x05\xfaA:\n" +
 	"8oracledatabase.googleapis.com/CloudExadataInfrastructureR\x15exadataInfrastructure\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -886,7 +967,13 @@ const file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDes
 	"\rBLOCK_STORAGE\x10\x02\"z\n" +
 	"\x18ExascaleDbStorageDetails\x122\n" +
 	"\x12available_size_gbs\x18\x01 \x01(\x05B\x04\xe2A\x01\x03R\x10availableSizeGbs\x12*\n" +
-	"\x0etotal_size_gbs\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\ftotalSizeGbs\"u\n" +
+	"\x0etotal_size_gbs\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\ftotalSizeGbs\"\x8e\x02\n" +
+	"#UpdateExascaleDbStorageVaultRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12w\n" +
+	"\x19exascale_db_storage_vault\x18\x02 \x01(\v26.google.cloud.oracledatabase.v1.ExascaleDbStorageVaultB\x04\xe2A\x01\x02R\x16exascaleDbStorageVault\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"u\n" +
 	" GetExascaleDbStorageVaultRequest\x12Q\n" +
 	"\x04name\x18\x01 \x01(\tB=\xe2A\x01\x02\xfaA6\n" +
 	"4oracledatabase.googleapis.com/ExascaleDbStorageVaultR\x04name\"\x82\x02\n" +
@@ -927,38 +1014,42 @@ func file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDesc
 }
 
 var file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_goTypes = []any{
 	(ExascaleDbStorageVaultProperties_State)(0),          // 0: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.State
 	(ExascaleDbStorageVaultProperties_ShapeAttribute)(0), // 1: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.ShapeAttribute
 	(*ExascaleDbStorageVault)(nil),                       // 2: google.cloud.oracledatabase.v1.ExascaleDbStorageVault
 	(*ExascaleDbStorageVaultProperties)(nil),             // 3: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties
 	(*ExascaleDbStorageDetails)(nil),                     // 4: google.cloud.oracledatabase.v1.ExascaleDbStorageDetails
-	(*GetExascaleDbStorageVaultRequest)(nil),             // 5: google.cloud.oracledatabase.v1.GetExascaleDbStorageVaultRequest
-	(*ListExascaleDbStorageVaultsRequest)(nil),           // 6: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsRequest
-	(*ListExascaleDbStorageVaultsResponse)(nil),          // 7: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse
-	(*CreateExascaleDbStorageVaultRequest)(nil),          // 8: google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest
-	(*DeleteExascaleDbStorageVaultRequest)(nil),          // 9: google.cloud.oracledatabase.v1.DeleteExascaleDbStorageVaultRequest
-	nil,                           // 10: google.cloud.oracledatabase.v1.ExascaleDbStorageVault.LabelsEntry
-	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
-	(*datetime.TimeZone)(nil),     // 12: google.type.TimeZone
+	(*UpdateExascaleDbStorageVaultRequest)(nil),          // 5: google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest
+	(*GetExascaleDbStorageVaultRequest)(nil),             // 6: google.cloud.oracledatabase.v1.GetExascaleDbStorageVaultRequest
+	(*ListExascaleDbStorageVaultsRequest)(nil),           // 7: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsRequest
+	(*ListExascaleDbStorageVaultsResponse)(nil),          // 8: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse
+	(*CreateExascaleDbStorageVaultRequest)(nil),          // 9: google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest
+	(*DeleteExascaleDbStorageVaultRequest)(nil),          // 10: google.cloud.oracledatabase.v1.DeleteExascaleDbStorageVaultRequest
+	nil,                           // 11: google.cloud.oracledatabase.v1.ExascaleDbStorageVault.LabelsEntry
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(*datetime.TimeZone)(nil),     // 13: google.type.TimeZone
+	(*fieldmaskpb.FieldMask)(nil), // 14: google.protobuf.FieldMask
 }
 var file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_depIdxs = []int32{
 	3,  // 0: google.cloud.oracledatabase.v1.ExascaleDbStorageVault.properties:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties
-	11, // 1: google.cloud.oracledatabase.v1.ExascaleDbStorageVault.create_time:type_name -> google.protobuf.Timestamp
-	10, // 2: google.cloud.oracledatabase.v1.ExascaleDbStorageVault.labels:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault.LabelsEntry
-	12, // 3: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.time_zone:type_name -> google.type.TimeZone
+	12, // 1: google.cloud.oracledatabase.v1.ExascaleDbStorageVault.create_time:type_name -> google.protobuf.Timestamp
+	11, // 2: google.cloud.oracledatabase.v1.ExascaleDbStorageVault.labels:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault.LabelsEntry
+	13, // 3: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.time_zone:type_name -> google.type.TimeZone
 	4,  // 4: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.exascale_db_storage_details:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageDetails
 	0,  // 5: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.state:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.State
 	1,  // 6: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.attached_shape_attributes:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.ShapeAttribute
 	1,  // 7: google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.available_shape_attributes:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVaultProperties.ShapeAttribute
-	2,  // 8: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse.exascale_db_storage_vaults:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault
-	2,  // 9: google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest.exascale_db_storage_vault:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	14, // 8: google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 9: google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest.exascale_db_storage_vault:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault
+	2,  // 10: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse.exascale_db_storage_vaults:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault
+	2,  // 11: google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest.exascale_db_storage_vault:type_name -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_init() }
@@ -972,7 +1063,7 @@ func file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_init() 
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

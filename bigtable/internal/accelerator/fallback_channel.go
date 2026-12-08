@@ -23,6 +23,7 @@ import (
 
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"cloud.google.com/go/bigtable/internal/accelerator/adapters"
+	btransport "cloud.google.com/go/bigtable/internal/transport"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -112,26 +113,19 @@ func (fc *FallbackChannel) tripInstance(instanceID string) {
 }
 
 func extractInstanceFromMutateRowReq(req *v2pb.MutateRowRequest) string {
-	if req == nil {
+	res, err := adapters.DefaultMutateRowRequestAdapter.ExtractResource(req)
+	if err != nil {
 		return ""
 	}
-	if req.TableName != "" {
-		return extractInstanceFromResourceName(req.TableName)
-	}
-	return extractInstanceFromResourceName(req.AuthorizedViewName)
+	return extractInstanceFromResourceName(res.Name)
 }
 
 func extractInstanceFromReadRowsReq(req *v2pb.ReadRowsRequest) string {
-	if req == nil {
+	res, err := adapters.DefaultReadRowRequestAdapter.ExtractResource(req)
+	if err != nil {
 		return ""
 	}
-	if req.TableName != "" {
-		return extractInstanceFromResourceName(req.TableName)
-	}
-	if req.AuthorizedViewName != "" {
-		return extractInstanceFromResourceName(req.AuthorizedViewName)
-	}
-	return extractInstanceFromResourceName(req.MaterializedViewName)
+	return extractInstanceFromResourceName(res.Name)
 }
 
 // Invoke implements grpc.ClientConnInterface for unary RPCs (MutateRow).
@@ -147,22 +141,31 @@ func (fc *FallbackChannel) Invoke(ctx context.Context, method string, args, repl
 		return status.Errorf(codes.Internal, "accelerator fallback: unexpected request type %T for MutateRow", args)
 	}
 
-	instanceID := extractInstanceFromMutateRowReq(req)
-	if !fc.isInstanceTripped(instanceID) && fc.session.useSession(instanceID, req.GetAppProfileId()) {
-		err := fc.session.Invoke(ctx, method, args, reply, opts...)
-		if err == nil {
-			return nil
-		}
-		if status.Code(err) != codes.Unimplemented {
-			return err
-		}
-		fc.tripInstance(instanceID)
-	}
-
 	resource, err := adapters.DefaultMutateRowRequestAdapter.ExtractResource(req)
 	if err != nil {
 		return err
 	}
+	instanceID, appProfile, err := fc.session.validateResource(resource)
+	if err != nil {
+		return err
+	}
+	if !fc.isInstanceTripped(instanceID) {
+		useSession, err := fc.session.useSessionForMethod(ctx, instanceID, appProfile, btransport.ScopeMethodMutateRow)
+		if err != nil {
+			return err
+		}
+		if useSession {
+			err := fc.session.Invoke(ctx, method, args, reply, opts...)
+			if err == nil {
+				return nil
+			}
+			if status.Code(err) != codes.Unimplemented {
+				return err
+			}
+			fc.tripInstance(instanceID)
+		}
+	}
+
 	return fc.classic.MutateRow(ctx, resource, req)
 }
 
@@ -261,18 +264,37 @@ func (s *fallbackReadRowsStream) SendMsg(m any) error {
 	s.req = req
 	s.sent = true
 
-	if s.inner != nil && s.fc != nil {
-		instanceID := extractInstanceFromReadRowsReq(req)
-		if s.fc.isInstanceTripped(instanceID) || !s.fc.session.useSession(instanceID, req.GetAppProfileId()) {
+	// Validate request shape before consulting the diverter or dialing a
+	// session client so unsupported shapes (multi-row, range scans, reversed)
+	// return codes.Unimplemented without skewing Diverter pick counts or
+	// reaching classicFallback.ReadRow.
+	if err := validateSingleRowReadRequest(req); err != nil {
+		return err
+	}
+
+	if s.inner != nil && s.fc != nil && s.fc.session != nil {
+		resource, err := adapters.DefaultReadRowRequestAdapter.ExtractResource(req)
+		if err != nil {
+			return err
+		}
+		instanceID, appProfile, err := s.fc.session.validateResource(resource)
+		if err != nil {
+			return err
+		}
+		if s.fc.isInstanceTripped(instanceID) {
 			s.inner = nil
+		} else {
+			useSession, err := s.fc.session.useSessionForMethod(s.ctx, instanceID, appProfile, btransport.ScopeMethodReadRow)
+			if err != nil {
+				return err
+			}
+			if !useSession {
+				s.inner = nil
+			}
 		}
 	}
 	if s.inner == nil {
-		// Target instance already tripped or diverted to classic via SessionLoad —
-		// validate shape before going classic. Without this call, a multi-row or
-		// range-scan request would reach classicFallback.ReadRow and return
-		// codes.Internal rather than codes.Unimplemented.
-		return validateSingleRowReadRequest(req)
+		return nil
 	}
 	// Forward to session. Any error — including Unimplemented for unsupported
 	// shapes — propagates to the caller. Do NOT catch Unimplemented here: a

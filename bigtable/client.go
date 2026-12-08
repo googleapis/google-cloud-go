@@ -55,7 +55,7 @@ type Client struct {
 	// diverter picks between the classic and session data path on every
 	// Open* return. Initialized with sessionLoad=0.0 so all traffic
 	// stays on the classic path until the session backend's
-	// ConfigurationManager bumps the ratio via AddSessionLoadListener.
+	// ConfigurationManager updates diversion via AddSessionDiversionListener.
 	diverter *btransport.Diverter
 	// sessionImpl is the session data-plane client. Constructed by
 	// NewClientWithConfig by default so a control-plane session-load
@@ -99,8 +99,9 @@ type ClientConfig struct {
 	// Dynamic channel resizing  is enabled by default to resize based on load and avoid queuing of requests.
 	DisableDynamicChannelPool bool
 
-	// DisableConnectionRecycler disables the automatic preemptive refresh of connection.
-	// Preemptive connection is default to true
+	// DisableConnectionRecycler disables the automatic preemptive refresh of connections.
+	// Preemptive connection recycling is disabled by default; setting this field
+	// is a no-op and retained for backwards compatibility.
 	DisableConnectionRecycler bool
 
 	// DisableDirectAccess disables direct access by default.
@@ -114,7 +115,7 @@ type ClientConfig struct {
 	//
 	// Effect on Table: Open() returns a *Table whose divertible field is
 	// still built (Diverter is a classic-side concern), but its session
-	// side is nil, so TableShim.useSession() reports false and every
+	// side is nil, so TableShim.useSessionForMethod reports false and every
 	// Apply / ReadRow routes to the classic path unconditionally.
 	//
 	// Intended for callers who have specific reasons to opt out of the
@@ -262,7 +263,7 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 		executeQueryRetryOption: executeQueryRetryOption,
 		featureFlagsMD:          directAccessMD,
 		mPool:                   mPool,
-		diverter:                btransport.NewDiverter(0.0),
+		diverter:                btransport.NewDiverter(),
 	}
 
 	// Session data-plane backend construction has two guardrails so it
@@ -283,10 +284,10 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 	//  2. On session.NewClient failure, tear down the classic pool
 	//     since we won't return c to the caller.
 	//
-	// When both guardrails pass, wire AddSessionLoadListener so the
-	// server-driven SessionLoad from ClientConfigurationManager retargets
-	// traffic through this Client's Diverter — a control-plane update
-	// then shifts traffic across every open TableShim without a client
+	// When both guardrails pass, wire AddSessionDiversionListener so the
+	// server-driven SessionClientConfiguration from ClientConfigurationManager
+	// retargets traffic through this Client's Diverter — a control-plane
+	// update then shifts traffic across every open TableShim without a client
 	// restart.
 	// Inspect the merged option list (o), not the raw caller opts.
 	// BIGTABLE_EMULATOR_HOST injects option.WithGRPCConn inside
@@ -311,7 +312,7 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 		// in (endpoint, scopes, user-agent, interceptors) — passing
 		// bare opts leaves the resolver target empty and the dial
 		// aborts with "passthrough: received empty target in Build()".
-		sc, sessionErr := session.NewClient(ctx, project, instance, config.AppProfile, "", metricsProvider, featureFlagsProto, o...)
+		sc, sessionErr := session.NewClient(ctx, project, instance, config.AppProfile, "", metricsProvider, featureFlagsProto, opts, o...)
 		if sessionErr != nil {
 			// Best-effort cleanup of the classic pool since we won't
 			// return c to the caller. Go through the ManagedChannelPool
@@ -321,7 +322,7 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 			_ = mPool.Close()
 			return nil, fmt.Errorf("bigtable: session.NewClient: %w", sessionErr)
 		}
-		sc.AddSessionLoadListener(c.diverter.SetSessionLoad)
+		sc.AddSessionDiversionListener(c.diverter.ApplySessionClientConfiguration)
 		c.sessionImpl = sc
 
 		// Per-resource TableAPI cache with TTL-on-idle eviction. The

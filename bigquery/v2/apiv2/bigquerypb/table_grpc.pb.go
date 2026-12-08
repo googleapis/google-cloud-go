@@ -70,8 +70,8 @@ type TableServiceClient interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.tables.update`
-	//   - `bigquery.tables.get`
+	//  - `bigquery.tables.update`
+	//  - `bigquery.tables.get`
 	PatchTable(ctx context.Context, in *UpdateOrPatchTableRequest, opts ...grpc.CallOption) (*Table, error)
 	// Updates information in an existing table. The update method replaces the
 	// entire Table resource, whereas the patch method only replaces fields that
@@ -186,8 +186,8 @@ type TableServiceServer interface {
 	//
 	// Requires the following IAM permission(s) on the table:
 	//
-	//   - `bigquery.tables.update`
-	//   - `bigquery.tables.get`
+	//  - `bigquery.tables.update`
+	//  - `bigquery.tables.get`
 	PatchTable(context.Context, *UpdateOrPatchTableRequest) (*Table, error)
 	// Updates information in an existing table. The update method replaces the
 	// entire Table resource, whereas the patch method only replaces fields that

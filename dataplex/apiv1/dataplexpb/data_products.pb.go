@@ -67,13 +67,12 @@ type DataProduct struct {
 	// Optional. User-defined labels for the data product.
 	//
 	// Example:
-	//
-	//	```
-	//	{
-	//	  "environment": "production",
-	//	  "billing": "marketing-department"
-	//	}
-	//	```
+	//  ```
+	//  {
+	//    "environment": "production",
+	//    "billing": "marketing-department"
+	//  }
+	//  ```
 	Labels map[string]string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Description of the data product.
 	Description string `protobuf:"bytes,8,opt,name=description,proto3" json:"description,omitempty"`
@@ -93,19 +92,18 @@ type DataProduct struct {
 	// then at least one access group must be specified.
 	//
 	// Example:
-	//
-	//	```
-	//	{
-	//	  "analyst": {
-	//	    "id": "analyst",
-	//	    "displayName": "Analyst",
-	//	    "description": "Access group for analysts",
-	//	    "principal": {
-	//	      "googleGroup": "analysts@example.com"
-	//	    }
-	//	  }
-	//	}
-	//	```
+	//  ```
+	//  {
+	//    "analyst": {
+	//      "id": "analyst",
+	//      "displayName": "Analyst",
+	//      "description": "Access group for analysts",
+	//      "principal": {
+	//        "googleGroup": "analysts@example.com"
+	//      }
+	//    }
+	//  }
+	//  ```
 	AccessGroups map[string]*DataProduct_AccessGroup `protobuf:"bytes,14,rep,name=access_groups,json=accessGroups,proto3" json:"access_groups,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Configuration for access approval for the data product.
 	AccessApprovalConfig *DataProduct_AccessApprovalConfig `protobuf:"bytes,15,opt,name=access_approval_config,json=accessApprovalConfig,proto3,oneof" json:"access_approval_config,omitempty"`
@@ -257,13 +255,12 @@ type DataAsset struct {
 	// Optional. User-defined labels for the data asset.
 	//
 	// Example:
-	//
-	//	```
-	//	{
-	//	  "environment": "production",
-	//	  "billing": "marketing-department"
-	//	}
-	//	```
+	//  ```
+	//  {
+	//    "environment": "production",
+	//    "billing": "marketing-department"
+	//  }
+	//  ```
 	Labels map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Required. Immutable. Full resource name of the cloud resource represented
 	// by the data asset. This must follow
@@ -281,13 +278,11 @@ type DataAsset struct {
 	//
 	// Example:
 	// ```
-	//
-	//	{
-	//	  "analyst": {
-	//	    "iamRoles": ["roles/bigquery.dataViewer"]
-	//	  }
-	//	}
-	//
+	//  {
+	//    "analyst": {
+	//      "iamRoles": ["roles/bigquery.dataViewer"]
+	//    }
+	//  }
 	// ```
 	//
 	// Currently, at most one IAM role is allowed per access group. For providing
