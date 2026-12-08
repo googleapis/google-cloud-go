@@ -1204,7 +1204,7 @@ func (c *schemaRESTClient) GetSchema(ctx context.Context, req *pubsubpb.GetSchem
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1285,7 +1285,7 @@ func (c *schemaRESTClient) ListSchemas(ctx context.Context, req *pubsubpb.ListSc
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -1371,7 +1371,7 @@ func (c *schemaRESTClient) ListSchemaRevisions(ctx context.Context, req *pubsubp
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()

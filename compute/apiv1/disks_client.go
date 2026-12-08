@@ -509,6 +509,7 @@ func NewDisksRESTClient(ctx context.Context, opts ...option.ClientOption) (*Disk
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewZoneOperationsRESTClient(ctx, o...)
 	if err != nil {

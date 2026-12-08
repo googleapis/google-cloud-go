@@ -653,7 +653,11 @@ func NewBatchControllerClient(ctx context.Context, opts ...option.ClientOption) 
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -884,6 +888,7 @@ func NewBatchControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2373,7 +2378,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationJobs(ctx context.Conte
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req != nil && req.JobStatus != nil {
-			params.Add("jobStatus", fmt.Sprintf("%v", req.GetJobStatus()))
+			params.Add("jobStatus", fmt.Sprintf("%v", int32(req.GetJobStatus())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
@@ -2528,7 +2533,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStages(ctx context.Con
 		}
 		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
 		if req.GetStageStatus() != 0 {
-			params.Add("stageStatus", fmt.Sprintf("%v", req.GetStageStatus()))
+			params.Add("stageStatus", fmt.Sprintf("%v", int32(req.GetStageStatus())))
 		}
 		if req.GetSummaryMetricsMask() != nil {
 			field, err := protojson.Marshal(req.GetSummaryMetricsMask())
@@ -2864,7 +2869,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationExecutors(ctx context.
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetExecutorStatus() != 0 {
-			params.Add("executorStatus", fmt.Sprintf("%v", req.GetExecutorStatus()))
+			params.Add("executorStatus", fmt.Sprintf("%v", int32(req.GetExecutorStatus())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))

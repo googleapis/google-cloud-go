@@ -490,7 +490,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -649,6 +653,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1044,7 +1049,7 @@ func (c *restClient) UpdateWorkload(ctx context.Context, req *assuredworkloadspb
 		}
 		params.Add("workload.cjisSettings.kmsSettings.rotationPeriod", string(field[1:len(field)-1]))
 	}
-	params.Add("workload.complianceRegime", fmt.Sprintf("%v", req.GetWorkload().GetComplianceRegime()))
+	params.Add("workload.complianceRegime", fmt.Sprintf("%v", int32(req.GetWorkload().GetComplianceRegime())))
 	if items := req.GetWorkload().GetCompliantButDisallowedServices(); len(items) > 0 {
 		for _, item := range items {
 			params.Add("workload.compliantButDisallowedServices", fmt.Sprintf("%v", item))
@@ -1107,7 +1112,7 @@ func (c *restClient) UpdateWorkload(ctx context.Context, req *assuredworkloadspb
 		params.Add("workload.il4Settings.kmsSettings.rotationPeriod", string(field[1:len(field)-1]))
 	}
 	if req.GetWorkload().GetKajEnrollmentState() != 0 {
-		params.Add("workload.kajEnrollmentState", fmt.Sprintf("%v", req.GetWorkload().GetKajEnrollmentState()))
+		params.Add("workload.kajEnrollmentState", fmt.Sprintf("%v", int32(req.GetWorkload().GetKajEnrollmentState())))
 	}
 	if req.GetWorkload().GetKmsSettings().GetNextRotationTime() != nil {
 		field, err := protojson.Marshal(req.GetWorkload().GetKmsSettings().GetNextRotationTime())
@@ -1131,11 +1136,11 @@ func (c *restClient) UpdateWorkload(ctx context.Context, req *assuredworkloadspb
 	}
 	if items := req.GetWorkload().GetSaaEnrollmentResponse().GetSetupErrors(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("workload.saaEnrollmentResponse.setupErrors", fmt.Sprintf("%v", item))
+			params.Add("workload.saaEnrollmentResponse.setupErrors", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetWorkload().GetSaaEnrollmentResponse() != nil && req.GetWorkload().GetSaaEnrollmentResponse().SetupStatus != nil {
-		params.Add("workload.saaEnrollmentResponse.setupStatus", fmt.Sprintf("%v", req.GetWorkload().GetSaaEnrollmentResponse().GetSetupStatus()))
+		params.Add("workload.saaEnrollmentResponse.setupStatus", fmt.Sprintf("%v", int32(req.GetWorkload().GetSaaEnrollmentResponse().GetSetupStatus())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

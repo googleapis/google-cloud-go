@@ -331,7 +331,11 @@ func NewDomainMappingsClient(ctx context.Context, opts ...option.ClientOption) (
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -478,6 +482,7 @@ func NewDomainMappingsRESTClient(ctx context.Context, opts ...option.ClientOptio
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -843,7 +848,7 @@ func (c *domainMappingsRESTClient) CreateDomainMapping(ctx context.Context, req 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetOverrideStrategy() != 0 {
-		params.Add("overrideStrategy", fmt.Sprintf("%v", req.GetOverrideStrategy()))
+		params.Add("overrideStrategy", fmt.Sprintf("%v", int32(req.GetOverrideStrategy())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

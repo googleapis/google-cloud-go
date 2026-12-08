@@ -511,7 +511,7 @@ func (c *keyTrackingRESTClient) GetProtectedResourcesSummary(ctx context.Context
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetFallbackScope() != 0 {
-		params.Add("fallbackScope", fmt.Sprintf("%v", req.GetFallbackScope()))
+		params.Add("fallbackScope", fmt.Sprintf("%v", int32(req.GetFallbackScope())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
