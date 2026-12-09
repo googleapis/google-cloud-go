@@ -47,20 +47,20 @@ type CmekSettings struct {
 	// Optional. The resource name for the configured Cloud KMS key. The format
 	// is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]
 	//
 	// For example:
 	//
-	//	projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key
+	//     projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key
 	KmsKey string `protobuf:"bytes,1,opt,name=kms_key,json=kmsKey,proto3" json:"kms_key,omitempty"`
 	// Output only. The CryptoKeyVersion resource name for the configured Cloud
 	// KMS key. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]/cryptoKeyVersions/[VERSION]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]/cryptoKeyVersions/[VERSION]
 	//
 	// For example:
 	//
-	//	projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key/cryptoKeyVersions/1
+	//     projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key/cryptoKeyVersions/1
 	//
 	// This read-only field is used to convey the specific configured
 	// CryptoKeyVersion of the `kms_key` that has been configured. It is
@@ -141,11 +141,11 @@ type Settings struct {
 	//
 	// KMS key name format:
 	//
-	//	"projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
+	//     "projects/[PROJECT_ID]/locations/[LOCATION]/keyRings/[KEYRING]/cryptoKeys/[KEY]"
 	//
 	// For example:
 	//
-	//	`"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
+	//   `"projects/my-project/locations/us-central1/keyRings/my-ring/cryptoKeys/my-key"`
 	KmsKeyName    string `protobuf:"bytes,4,opt,name=kms_key_name,json=kmsKeyName,proto3" json:"kms_key_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -214,7 +214,7 @@ type Bucket struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Name of the bucket. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. User friendly display name.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -325,7 +325,7 @@ type CreateBucketRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the project and location for the bucket. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. Id of the bucket to create.
 	BucketId string `protobuf:"bytes,2,opt,name=bucket_id,json=bucketId,proto3" json:"bucket_id,omitempty"`
@@ -448,7 +448,7 @@ type GetBucketRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the bucket to retrieve. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -496,7 +496,7 @@ type ListBucketsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent, which owns this collection of buckets. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of buckets to return. If unspecified, then at
 	// most 100 buckets are returned. The maximum value is 1000; values above 1000
@@ -632,7 +632,7 @@ type Dataset struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Name of the dataset. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. User friendly display name.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -725,7 +725,7 @@ type GetDatasetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the dataset to retrieve. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -774,7 +774,7 @@ type ListDatasetsRequest struct {
 	// Required. The parent bucket that owns this collection of datasets. The
 	// format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of datasets to return. If unspecified, then at
 	// most 100 datasets are returned. The maximum value is 1000; values above
@@ -909,7 +909,7 @@ type View struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Name of the view. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/views/[VIEW_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/views/[VIEW_ID]
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. User friendly display name.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -993,7 +993,7 @@ type GetViewRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the view to retrieve. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/views/[VIEW_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/views/[VIEW_ID]
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1041,7 +1041,7 @@ type ListViewsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Dataset whose views are to be listed. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of views to return. If unspecified, then at
 	// most 100 views are returned. The maximum value is 1000; values above 1000
@@ -1166,7 +1166,7 @@ type Link struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Name of the link. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/links/[LINK_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/links/[LINK_ID]
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. A user friendly display name.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -1241,7 +1241,7 @@ type CreateLinkRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the containing dataset for this link. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. Id of the link to create.
 	LinkId string `protobuf:"bytes,2,opt,name=link_id,json=linkId,proto3" json:"link_id,omitempty"`
@@ -1364,7 +1364,7 @@ type GetLinkRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the link to retrieve. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/links/[LINK_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/links/[LINK_ID]
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1413,7 +1413,7 @@ type ListLinksRequest struct {
 	// Required. The parent dataset that owns this collection of links. The format
 	// is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of links to return. If unspecified, then at
 	// most 100 links are returned. The maximum value is 1000; values above 1000
@@ -1538,7 +1538,7 @@ type DeleteLinkRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the link to delete. The format is:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/links/[LINK_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION]/buckets/[BUCKET_ID]/datasets/[DATASET_ID]/links/[LINK_ID]
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1586,7 +1586,7 @@ type Scope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Name of the resource. The format is:
 	//
-	//	projects/{project}/locations/{location}/scopes/{scope}
+	//     projects/{project}/locations/{location}/scopes/{scope}
 	//
 	// The `{location}` field must be set to `global`. The `{scope}` field must
 	// be set to `_Default`.
@@ -1597,12 +1597,12 @@ type Scope struct {
 	// Required. The full resource name of the `logging.googleapis.com/LogScope`.
 	// For example:
 	//
-	//	//logging.googleapis.com/projects/myproject/locations/global/logScopes/my-log-scope
+	//     //logging.googleapis.com/projects/myproject/locations/global/logScopes/my-log-scope
 	LogScope string `protobuf:"bytes,5,opt,name=log_scope,json=logScope,proto3" json:"log_scope,omitempty"`
 	// Required. The unqualified resource name of the
 	// `cloudtrace.googleapis.com/TraceScope`. For example:
 	//
-	//	projects/myproject/locations/global/traceScopes/my-trace-scope
+	//     projects/myproject/locations/global/traceScopes/my-trace-scope
 	TraceScope    string `protobuf:"bytes,6,opt,name=trace_scope,json=traceScope,proto3" json:"trace_scope,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1671,7 +1671,7 @@ type GetScopeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the resource. The format is:
 	//
-	//	projects/{project}/locations/{location}/scopes/{scope}
+	//     projects/{project}/locations/{location}/scopes/{scope}
 	//
 	// The `{location}` field must be set to `global`. The `{scope}` field must
 	// be set to `_Default`.
@@ -1888,7 +1888,7 @@ type TraceScope struct {
 	//
 	// For example:
 	//
-	//	projects/my-project/locations/global/traceScopes/my-trace-scope
+	//     projects/my-project/locations/global/traceScopes/my-trace-scope
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Names of the projects that are included in this trace scope.
 	//
@@ -1979,11 +1979,11 @@ type CreateTraceScopeRequest struct {
 	// Required. The full resource name of the location where the trace scope
 	// should be created
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION_ID]
 	//
 	// For example:
 	//
-	//	projects/my-project/locations/global
+	//     projects/my-project/locations/global
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. A client-assigned identifier for the trace scope.
 	TraceScopeId string `protobuf:"bytes,2,opt,name=trace_scope_id,json=traceScopeId,proto3" json:"trace_scope_id,omitempty"`
@@ -2049,11 +2049,11 @@ type GetTraceScopeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the trace scope:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION_ID]/traceScopes/[TRACE_SCOPE_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION_ID]/traceScopes/[TRACE_SCOPE_ID]
 	//
 	// For example:
 	//
-	//	projects/my-project/locations/global/traceScopes/my-trace-scope
+	//     projects/my-project/locations/global/traceScopes/my-trace-scope
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2101,11 +2101,11 @@ type ListTraceScopesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The full resource name of the location to look for trace scopes:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION_ID]
 	//
 	// For example:
 	//
-	//	projects/my-project/locations/global
+	//     projects/my-project/locations/global
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of results to return from this request.
 	//
@@ -2289,11 +2289,11 @@ type DeleteTraceScopeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The full resource name of the trace scope to delete:
 	//
-	//	projects/[PROJECT_ID]/locations/[LOCATION_ID]/traceScopes/[TRACE_SCOPE_ID]
+	//     projects/[PROJECT_ID]/locations/[LOCATION_ID]/traceScopes/[TRACE_SCOPE_ID]
 	//
 	// For example:
 	//
-	//	projects/my-project/locations/global/traceScopes/my-trace-scope
+	//     projects/my-project/locations/global/traceScopes/my-trace-scope
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2343,9 +2343,9 @@ type GetSettingsRequest struct {
 	//
 	// Name format:
 	//
-	//	"projects/[PROJECT_ID]/locations/[LOCATION]/settings"
-	//	"folders/[FOLDER_ID]/locations/[LOCATION]/settings"
-	//	"organizations/[ORGANIZATION_ID]/locations/[LOCATION]/settings"
+	//     "projects/[PROJECT_ID]/locations/[LOCATION]/settings"
+	//     "folders/[FOLDER_ID]/locations/[LOCATION]/settings"
+	//     "organizations/[ORGANIZATION_ID]/locations/[LOCATION]/settings"
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

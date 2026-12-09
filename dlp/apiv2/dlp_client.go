@@ -5142,7 +5142,7 @@ func (c *restClient) ListJobTriggers(ctx context.Context, req *dlppb.ListJobTrig
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetType() != 0 {
-			params.Add("type", fmt.Sprintf("%v", req.GetType()))
+			params.Add("type", fmt.Sprintf("%v", int32(req.GetType())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -5748,7 +5748,7 @@ func (c *restClient) ListDlpJobs(ctx context.Context, req *dlppb.ListDlpJobsRequ
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetType() != 0 {
-			params.Add("type", fmt.Sprintf("%v", req.GetType()))
+			params.Add("type", fmt.Sprintf("%v", int32(req.GetType())))
 		}
 
 		baseUrl.RawQuery = params.Encode()

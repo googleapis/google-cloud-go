@@ -233,19 +233,19 @@ type QualityMetrics struct {
 	// relevant documents.
 	//
 	// Example (top-5):
-	//   - For a single
-	//     [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], If 3 out
-	//     of 5 relevant documents are retrieved in the top-5, recall@5 = 3/5 = 0.6
+	//  * For a single
+	//  [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], If 3 out
+	//  of 5 relevant documents are retrieved in the top-5, recall@5 = 3/5 = 0.6
 	DocRecall *QualityMetrics_TopkMetrics `protobuf:"bytes,1,opt,name=doc_recall,json=docRecall,proto3" json:"doc_recall,omitempty"`
 	// Precision per document, at various top-k cutoff levels.
 	//
 	// Precision is the fraction of retrieved documents that are relevant.
 	//
 	// Example (top-5):
-	//   - For a single
-	//     [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], If 4 out
-	//     of 5 retrieved documents in the top-5 are relevant, precision@5 = 4/5 =
-	//     0.8
+	//  * For a single
+	//  [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], If 4 out
+	//  of 5 retrieved documents in the top-5 are relevant, precision@5 = 4/5 =
+	//  0.8
 	DocPrecision *QualityMetrics_TopkMetrics `protobuf:"bytes,2,opt,name=doc_precision,json=docPrecision,proto3" json:"doc_precision,omitempty"`
 	// Normalized discounted cumulative gain (NDCG) per document, at various top-k
 	// cutoff levels.
@@ -254,19 +254,18 @@ type QualityMetrics struct {
 	// results.
 	//
 	// Example (top-3):
+	//  Suppose [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]
+	//  with three retrieved documents (D1, D2, D3) and binary relevance
+	//  judgements (1 for relevant, 0 for not relevant):
 	//
-	//	Suppose [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]
-	//	with three retrieved documents (D1, D2, D3) and binary relevance
-	//	judgements (1 for relevant, 0 for not relevant):
+	//   Retrieved:  [D3 (0), D1 (1), D2 (1)]
+	//   Ideal:      [D1 (1), D2 (1), D3 (0)]
 	//
-	//	 Retrieved:  [D3 (0), D1 (1), D2 (1)]
-	//	 Ideal:      [D1 (1), D2 (1), D3 (0)]
-	//
-	//	 Calculate NDCG@3 for each
-	//	 [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]:
-	//	  * DCG@3: 0/log2(1+1) + 1/log2(2+1) + 1/log2(3+1) = 1.13
-	//	  * Ideal DCG@3: 1/log2(1+1) + 1/log2(2+1) + 0/log2(3+1) = 1.63
-	//	  * NDCG@3: 1.13/1.63 = 0.693
+	//   Calculate NDCG@3 for each
+	//   [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]:
+	//    * DCG@3: 0/log2(1+1) + 1/log2(2+1) + 1/log2(3+1) = 1.13
+	//    * Ideal DCG@3: 1/log2(1+1) + 1/log2(2+1) + 0/log2(3+1) = 1.63
+	//    * NDCG@3: 1.13/1.63 = 0.693
 	DocNdcg *QualityMetrics_TopkMetrics `protobuf:"bytes,3,opt,name=doc_ndcg,json=docNdcg,proto3" json:"doc_ndcg,omitempty"`
 	// Recall per page, at various top-k cutoff levels.
 	//
@@ -274,9 +273,9 @@ type QualityMetrics struct {
 	// pages.
 	//
 	// Example (top-5):
-	//   - For a single
-	//     [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], if 3 out
-	//     of 5 relevant pages are retrieved in the top-5, recall@5 = 3/5 = 0.6
+	//  * For a single
+	//  [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery], if 3 out
+	//  of 5 relevant pages are retrieved in the top-5, recall@5 = 3/5 = 0.6
 	PageRecall *QualityMetrics_TopkMetrics `protobuf:"bytes,4,opt,name=page_recall,json=pageRecall,proto3" json:"page_recall,omitempty"`
 	// Normalized discounted cumulative gain (NDCG) per page, at various top-k
 	// cutoff levels.
@@ -285,19 +284,18 @@ type QualityMetrics struct {
 	// results.
 	//
 	// Example (top-3):
+	//  Suppose [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]
+	//  with three retrieved pages (P1, P2, P3) and binary relevance judgements (1
+	//  for relevant, 0 for not relevant):
 	//
-	//	Suppose [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]
-	//	with three retrieved pages (P1, P2, P3) and binary relevance judgements (1
-	//	for relevant, 0 for not relevant):
+	//   Retrieved:  [P3 (0), P1 (1), P2 (1)]
+	//   Ideal:      [P1 (1), P2 (1), P3 (0)]
 	//
-	//	 Retrieved:  [P3 (0), P1 (1), P2 (1)]
-	//	 Ideal:      [P1 (1), P2 (1), P3 (0)]
-	//
-	//	 Calculate NDCG@3 for
-	//	 [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]:
-	//	  * DCG@3: 0/log2(1+1) + 1/log2(2+1) + 1/log2(3+1) = 1.13
-	//	  * Ideal DCG@3: 1/log2(1+1) + 1/log2(2+1) + 0/log2(3+1) = 1.63
-	//	  * NDCG@3: 1.13/1.63 = 0.693
+	//   Calculate NDCG@3 for
+	//   [SampleQuery][google.cloud.discoveryengine.v1beta.SampleQuery]:
+	//    * DCG@3: 0/log2(1+1) + 1/log2(2+1) + 1/log2(3+1) = 1.13
+	//    * Ideal DCG@3: 1/log2(1+1) + 1/log2(2+1) + 0/log2(3+1) = 1.63
+	//    * NDCG@3: 1.13/1.63 = 0.693
 	PageNdcg      *QualityMetrics_TopkMetrics `protobuf:"bytes,5,opt,name=page_ndcg,json=pageNdcg,proto3" json:"page_ndcg,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

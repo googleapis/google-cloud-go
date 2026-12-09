@@ -662,10 +662,10 @@ type TaskSpec struct {
 	// all of its script and container runnables each must meet at least one of
 	// the following conditions:
 	//
-	//   - The runnable exited with a zero status.
-	//   - The runnable didn't finish, but you enabled its `background` subfield.
-	//   - The runnable exited with a non-zero status, but you enabled its
-	//     `ignore_exit_status` subfield.
+	// + The runnable exited with a zero status.
+	// + The runnable didn't finish, but you enabled its `background` subfield.
+	// + The runnable exited with a non-zero status, but you enabled its
+	//   `ignore_exit_status` subfield.
 	Runnables []*Runnable `protobuf:"bytes,8,rep,name=runnables,proto3" json:"runnables,omitempty"`
 	// ComputeResource requirements.
 	ComputeResource *ComputeResource `protobuf:"bytes,3,opt,name=compute_resource,json=computeResource,proto3" json:"compute_resource,omitempty"`

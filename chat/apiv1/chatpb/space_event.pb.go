@@ -58,43 +58,43 @@ type SpaceEvent struct {
 	// Supported event types for
 	// [messages](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages):
 	//
-	//   - New message: `google.workspace.chat.message.v1.created`
-	//   - Updated message: `google.workspace.chat.message.v1.updated`
-	//   - Deleted message: `google.workspace.chat.message.v1.deleted`
-	//   - Multiple new messages: `google.workspace.chat.message.v1.batchCreated`
-	//   - Multiple updated messages:
-	//     `google.workspace.chat.message.v1.batchUpdated`
-	//   - Multiple deleted messages:
-	//     `google.workspace.chat.message.v1.batchDeleted`
+	//    * New message: `google.workspace.chat.message.v1.created`
+	//    * Updated message: `google.workspace.chat.message.v1.updated`
+	//    * Deleted message: `google.workspace.chat.message.v1.deleted`
+	//    * Multiple new messages: `google.workspace.chat.message.v1.batchCreated`
+	//    * Multiple updated messages:
+	//    `google.workspace.chat.message.v1.batchUpdated`
+	//    * Multiple deleted messages:
+	//    `google.workspace.chat.message.v1.batchDeleted`
 	//
 	// Supported event types for
 	// [memberships](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members):
 	//
-	//   - New membership: `google.workspace.chat.membership.v1.created`
-	//   - Updated membership: `google.workspace.chat.membership.v1.updated`
-	//   - Deleted membership: `google.workspace.chat.membership.v1.deleted`
-	//   - Multiple new memberships:
-	//     `google.workspace.chat.membership.v1.batchCreated`
-	//   - Multiple updated memberships:
-	//     `google.workspace.chat.membership.v1.batchUpdated`
-	//   - Multiple deleted memberships:
-	//     `google.workspace.chat.membership.v1.batchDeleted`
+	//   * New membership: `google.workspace.chat.membership.v1.created`
+	//   * Updated membership: `google.workspace.chat.membership.v1.updated`
+	//   * Deleted membership: `google.workspace.chat.membership.v1.deleted`
+	//   * Multiple new memberships:
+	//   `google.workspace.chat.membership.v1.batchCreated`
+	//   * Multiple updated memberships:
+	//   `google.workspace.chat.membership.v1.batchUpdated`
+	//   * Multiple deleted memberships:
+	//   `google.workspace.chat.membership.v1.batchDeleted`
 	//
 	// Supported event types for
 	// [reactions](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages.reactions):
 	//
-	//   - New reaction: `google.workspace.chat.reaction.v1.created`
-	//   - Deleted reaction: `google.workspace.chat.reaction.v1.deleted`
-	//   - Multiple new reactions:
-	//     `google.workspace.chat.reaction.v1.batchCreated`
-	//   - Multiple deleted reactions:
-	//     `google.workspace.chat.reaction.v1.batchDeleted`
+	//   * New reaction: `google.workspace.chat.reaction.v1.created`
+	//   * Deleted reaction: `google.workspace.chat.reaction.v1.deleted`
+	//   * Multiple new reactions:
+	//   `google.workspace.chat.reaction.v1.batchCreated`
+	//   * Multiple deleted reactions:
+	//   `google.workspace.chat.reaction.v1.batchDeleted`
 	//
 	// Supported event types about the
 	// [space](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces):
 	//
-	//   - Updated space: `google.workspace.chat.space.v1.updated`
-	//   - Multiple space updates: `google.workspace.chat.space.v1.batchUpdated`
+	//   * Updated space: `google.workspace.chat.space.v1.updated`
+	//   * Multiple space updates: `google.workspace.chat.space.v1.batchUpdated`
 	EventType string `protobuf:"bytes,6,opt,name=event_type,json=eventType,proto3" json:"event_type,omitempty"`
 	// Types that are valid to be assigned to Payload:
 	//
@@ -594,11 +594,10 @@ type ListSpaceEventsRequest struct {
 	//
 	// * `start_time`: Exclusive timestamp from which to start listing space
 	// events.
-	//
-	//	You can list events that occurred up to 28 days ago. If unspecified, lists
-	//	space events from the past 28 days.
-	//   - `end_time`: Inclusive timestamp until which space events are listed.
-	//     If unspecified, lists events up to the time of the request.
+	//  You can list events that occurred up to 28 days ago. If unspecified, lists
+	//  space events from the past 28 days.
+	// * `end_time`: Inclusive timestamp until which space events are listed.
+	//  If unspecified, lists events up to the time of the request.
 	//
 	// To specify a start or end time, use the equals `=` operator and format in
 	// [RFC-3339](https://www.rfc-editor.org/rfc/rfc3339). To filter by both

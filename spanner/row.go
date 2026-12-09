@@ -514,7 +514,7 @@ func SelectAll(rows rowIterator, destination interface{}, options ...DecodeOptio
 				idx, ok := pointerLookup[strings.ToLower(col.GetName())]
 				if !ok {
 					if !s.Lenient {
-						return errNoOrDupGoField(sliceItem.Elem(), col.GetName())
+						return errNoOrDupGoField(sliceItem.Elem().Type(), col.GetName())
 					}
 					orderedPointers[i] = nil
 					continue
@@ -592,7 +592,7 @@ func structPointers(sliceItem reflect.Value, cols []*sppb.StructType_Field, leni
 		var ok bool
 		if info, ok = fieldTag[strings.ToLower(colName.GetName())]; !ok {
 			if !lenient {
-				return nil, nil, nil, errNoOrDupGoField(sliceItem, colName.GetName())
+				return nil, nil, nil, errNoOrDupGoField(sliceItem.Type(), colName.GetName())
 			}
 			if structField, okField := sliceItem.Type().FieldByName(colName.GetName()); okField {
 				fieldVal := sliceItem.FieldByIndex(structField.Index)

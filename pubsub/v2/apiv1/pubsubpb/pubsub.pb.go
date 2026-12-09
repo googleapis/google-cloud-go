@@ -809,12 +809,12 @@ const (
 	BigtableConfig_APP_PROFILE_MISCONFIGURED BigtableConfig_State = 3
 	// Cannot write to Bigtable because of permission denied errors.
 	// This can happen if:
-	//   - The Bigtable instance, table, or app profile does not exist.
-	//   - The Pub/Sub service agent has not been granted the
-	//     [appropriate Bigtable IAM permission
-	//     bigtable.tables.mutateRows]({$universe.dns_names.final_documentation_domain}/bigtable/docs/access-control#permissions)
-	//   - The bigtable.googleapis.com API is not enabled for the project
-	//     ([instructions]({$universe.dns_names.final_documentation_domain}/service-usage/docs/enable-disable))
+	// - The Bigtable instance, table, or app profile does not exist.
+	// - The Pub/Sub service agent has not been granted the
+	//   [appropriate Bigtable IAM permission
+	//   bigtable.tables.mutateRows]({$universe.dns_names.final_documentation_domain}/bigtable/docs/access-control#permissions)
+	// - The bigtable.googleapis.com API is not enabled for the project
+	//   ([instructions]({$universe.dns_names.final_documentation_domain}/service-usage/docs/enable-disable))
 	BigtableConfig_PERMISSION_DENIED BigtableConfig_State = 4
 	// Cannot write to Bigtable because of a missing column family (`data`), or
 	// if there is no structured row key for the subscription name + message ID,
@@ -1458,33 +1458,31 @@ type JavaScriptUDF struct {
 	// below signature:
 	//
 	// ```
+	//   /**
+	//   * Transforms a Pub/Sub message.
 	//
-	//	/**
-	//	* Transforms a Pub/Sub message.
+	//   * @return {(Object<string, (string | Object<string, string>)>|null)} - To
+	//   * filter a message, return `null`. To transform a message return a map
+	//   * with the following keys:
+	//   *   - (required) 'data' : {string}
+	//   *   - (optional) 'attributes' : {Object<string, string>}
+	//   * Returning empty `attributes` will remove all attributes from the
+	//   * message.
+	//   *
+	//   * @param  {(Object<string, (string | Object<string, string>)>} Pub/Sub
+	//   * message. Keys:
+	//   *   - (required) 'data' : {string}
+	//   *   - (required) 'attributes' : {Object<string, string>}
+	//   *
+	//   * @param  {Object<string, any>} metadata - Pub/Sub message metadata.
+	//   * Keys:
+	//   *   - (optional) 'message_id'  : {string}
+	//   *   - (optional) 'publish_time': {string} YYYY-MM-DDTHH:MM:SSZ format
+	//   *   - (optional) 'ordering_key': {string}
+	//   */
 	//
-	//	* @return {(Object<string, (string | Object<string, string>)>|null)} - To
-	//	* filter a message, return `null`. To transform a message return a map
-	//	* with the following keys:
-	//	*   - (required) 'data' : {string}
-	//	*   - (optional) 'attributes' : {Object<string, string>}
-	//	* Returning empty `attributes` will remove all attributes from the
-	//	* message.
-	//	*
-	//	* @param  {(Object<string, (string | Object<string, string>)>} Pub/Sub
-	//	* message. Keys:
-	//	*   - (required) 'data' : {string}
-	//	*   - (required) 'attributes' : {Object<string, string>}
-	//	*
-	//	* @param  {Object<string, any>} metadata - Pub/Sub message metadata.
-	//	* Keys:
-	//	*   - (optional) 'message_id'  : {string}
-	//	*   - (optional) 'publish_time': {string} YYYY-MM-DDTHH:MM:SSZ format
-	//	*   - (optional) 'ordering_key': {string}
-	//	*/
-	//
-	//	function <function_name>(message, metadata) {
-	//	}
-	//
+	//   function <function_name>(message, metadata) {
+	//   }
 	// ```
 	Code          string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1863,10 +1861,8 @@ type Topic struct {
 	MessageTransforms []*MessageTransform `protobuf:"bytes,13,rep,name=message_transforms,json=messageTransforms,proto3" json:"message_transforms,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
-	//
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	// See
 	// https://{$universe.dns_names.final_documentation_domain}/pubsub/docs/tags
 	// for more information on using tags with Pub/Sub resources.
@@ -2939,10 +2935,8 @@ type Subscription struct {
 	MessageTransforms []*MessageTransform `protobuf:"bytes,25,rep,name=message_transforms,json=messageTransforms,proto3" json:"message_transforms,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
-	//
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	// See
 	// https://{$universe.dns_names.final_documentation_domain}/pubsub/docs/tags
 	// for more information on using tags with Pub/Sub resources.
@@ -3656,11 +3650,11 @@ type BigtableConfig struct {
 	//
 	// If not specified, the default is the following:
 	//
-	//   - row key: subscription name, message ID hash, and message ID delimited by
-	//     `#`.
-	//   - columns: message bytes written to a single column family `data` with an
-	//     empty-string column qualifier.
-	//   - cell timestamp: the message publish timestamp.
+	// - row key: subscription name, message ID hash, and message ID delimited by
+	//   `#`.
+	// - columns: message bytes written to a single column family `data` with an
+	//   empty-string column qualifier.
+	// - cell timestamp: the message publish timestamp.
 	//
 	// Types that are valid to be assigned to MessageMapping:
 	//
@@ -4882,14 +4876,12 @@ type CreateSnapshotRequest struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. The subscription whose backlog the snapshot retains.
 	// Specifically, the created snapshot is guaranteed to retain:
-	//
-	//	(a) The existing backlog on the subscription. More precisely, this is
-	//	    defined as the messages in the subscription's backlog that are
-	//	    unacknowledged upon the successful completion of the
-	//	    `CreateSnapshot` request; as well as:
-	//	(b) Any messages published to the subscription's topic following the
-	//	    successful completion of the CreateSnapshot request.
-	//
+	//  (a) The existing backlog on the subscription. More precisely, this is
+	//      defined as the messages in the subscription's backlog that are
+	//      unacknowledged upon the successful completion of the
+	//      `CreateSnapshot` request; as well as:
+	//  (b) Any messages published to the subscription's topic following the
+	//      successful completion of the CreateSnapshot request.
 	// Format is `projects/{project}/subscriptions/{sub}`.
 	Subscription string `protobuf:"bytes,2,opt,name=subscription,proto3" json:"subscription,omitempty"`
 	// Optional. See [Creating and managing
@@ -4897,10 +4889,8 @@ type CreateSnapshotRequest struct {
 	Labels map[string]string `protobuf:"bytes,3,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
-	//
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	// See
 	// https://{$universe.dns_names.final_documentation_domain}/pubsub/docs/tags
 	// for more information on using tags with Pub/Sub resources.

@@ -244,8 +244,7 @@ type Assistant struct {
 	// connector instances that they created in the project. For example
 	// {"jira1ConnectorName": [(toolId1, "createTicket"), (toolId2,
 	// "transferTicket")],
-	//
-	//	"gmail1ConnectorName": [(toolId3, "sendEmail"),..] }
+	//  "gmail1ConnectorName": [(toolId3, "sendEmail"),..] }
 	EnabledTools map[string]*Assistant_ToolList `protobuf:"bytes,18,rep,name=enabled_tools,json=enabledTools,proto3" json:"enabled_tools,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Customer policy for the assistant.
 	CustomerPolicy *Assistant_CustomerPolicy `protobuf:"bytes,12,opt,name=customer_policy,json=customerPolicy,proto3" json:"customer_policy,omitempty"`

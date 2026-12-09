@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/dataproc/v2/apiv1",
-    "version": "2.28.1"
+    "version": "2.29.0"
   },
   "snippets": [
     {
@@ -566,6 +566,420 @@
           "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
           "shortName": "BatchControllerClient"
         },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplication",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplication",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplication"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationResponse",
+        "shortName": "AccessSparkApplication"
+      },
+      "description": "AccessSparkApplication obtain high level information corresponding to a single Spark Application.",
+      "file": "BatchControllerClient/AccessSparkApplication/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplication_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplication Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplicationEnvironmentInfo",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplicationEnvironmentInfo",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplicationEnvironmentInfo"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationEnvironmentInfoRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationEnvironmentInfoResponse",
+        "shortName": "AccessSparkApplicationEnvironmentInfo"
+      },
+      "description": "AccessSparkApplicationEnvironmentInfo obtain environment details for a Spark Application",
+      "file": "BatchControllerClient/AccessSparkApplicationEnvironmentInfo/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplicationEnvironmentInfo_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplicationEnvironmentInfo Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplicationJob",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplicationJob",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplicationJob"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationJobRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationJobResponse",
+        "shortName": "AccessSparkApplicationJob"
+      },
+      "description": "AccessSparkApplicationJob obtain data corresponding to a spark job for a Spark Application.",
+      "file": "BatchControllerClient/AccessSparkApplicationJob/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplicationJob_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplicationJob Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplicationNativeBuildInfo",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplicationNativeBuildInfo",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplicationNativeBuildInfo"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationNativeBuildInfoRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationNativeBuildInfoResponse",
+        "shortName": "AccessSparkApplicationNativeBuildInfo"
+      },
+      "description": "AccessSparkApplicationNativeBuildInfo obtain build data for Native Job",
+      "file": "BatchControllerClient/AccessSparkApplicationNativeBuildInfo/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplicationNativeBuildInfo_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplicationNativeBuildInfo Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplicationNativeSqlQuery",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplicationNativeSqlQuery",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplicationNativeSqlQuery"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationNativeSqlQueryRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationNativeSqlQueryResponse",
+        "shortName": "AccessSparkApplicationNativeSqlQuery"
+      },
+      "description": "AccessSparkApplicationNativeSqlQuery obtain data corresponding to a particular Native SQL Query for a Spark\nApplication.",
+      "file": "BatchControllerClient/AccessSparkApplicationNativeSqlQuery/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplicationNativeSqlQuery_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplicationNativeSqlQuery Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplicationSqlQuery",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplicationSqlQuery",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplicationSqlQuery"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationSqlQueryRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationSqlQueryResponse",
+        "shortName": "AccessSparkApplicationSqlQuery"
+      },
+      "description": "AccessSparkApplicationSqlQuery obtain data corresponding to a particular SQL Query for a Spark\nApplication.",
+      "file": "BatchControllerClient/AccessSparkApplicationSqlQuery/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplicationSqlQuery_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplicationSqlQuery Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplicationSqlSparkPlanGraph",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplicationSqlSparkPlanGraph",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplicationSqlSparkPlanGraph"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationSqlSparkPlanGraphRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationSqlSparkPlanGraphResponse",
+        "shortName": "AccessSparkApplicationSqlSparkPlanGraph"
+      },
+      "description": "AccessSparkApplicationSqlSparkPlanGraph obtain Spark Plan Graph for a Spark Application SQL execution. Limits\nthe number of clusters returned as part of the graph to 10000.",
+      "file": "BatchControllerClient/AccessSparkApplicationSqlSparkPlanGraph/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplicationSqlSparkPlanGraph_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplicationSqlSparkPlanGraph Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplicationStageAttempt",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplicationStageAttempt",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplicationStageAttempt"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationStageAttemptRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationStageAttemptResponse",
+        "shortName": "AccessSparkApplicationStageAttempt"
+      },
+      "description": "AccessSparkApplicationStageAttempt obtain data corresponding to a spark stage attempt for a Spark Application.",
+      "file": "BatchControllerClient/AccessSparkApplicationStageAttempt/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplicationStageAttempt_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplicationStageAttempt Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.AccessSparkApplicationStageRddOperationGraph",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.AccessSparkApplicationStageRddOperationGraph",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "AccessSparkApplicationStageRddOperationGraph"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSparkApplicationStageRddOperationGraphRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSparkApplicationStageRddOperationGraphResponse",
+        "shortName": "AccessSparkApplicationStageRddOperationGraph"
+      },
+      "description": "AccessSparkApplicationStageRddOperationGraph obtain RDD operation graph for a Spark Application Stage. Limits\nthe number of clusters returned as part of the graph to 10000.",
+      "file": "BatchControllerClient/AccessSparkApplicationStageRddOperationGraph/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_AccessSparkApplicationStageRddOperationGraph_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSparkApplicationStageRddOperationGraph Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
         "fullName": "google.cloud.dataproc.v1.BatchControllerClient.CancelOperation",
         "method": {
           "fullName": "google.longrunning.Operations.CancelOperation",
@@ -977,6 +1391,420 @@
           "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
           "shortName": "BatchControllerClient"
         },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplicationExecutorStageSummary",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplicationExecutorStageSummary",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplicationExecutorStageSummary"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationExecutorStageSummaryRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "ExecutorStageSummaryIterator",
+        "shortName": "SearchSparkApplicationExecutorStageSummary"
+      },
+      "description": "SearchSparkApplicationExecutorStageSummary obtain executor summary with respect to a spark stage attempt.",
+      "file": "BatchControllerClient/SearchSparkApplicationExecutorStageSummary/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplicationExecutorStageSummary_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplicationExecutorStageSummary Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplicationExecutors",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplicationExecutors",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplicationExecutors"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationExecutorsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "ExecutorSummaryIterator",
+        "shortName": "SearchSparkApplicationExecutors"
+      },
+      "description": "SearchSparkApplicationExecutors obtain data corresponding to executors for a Spark Application.",
+      "file": "BatchControllerClient/SearchSparkApplicationExecutors/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplicationExecutors_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplicationExecutors Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplicationJobs",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplicationJobs",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplicationJobs"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationJobsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "JobDataIterator",
+        "shortName": "SearchSparkApplicationJobs"
+      },
+      "description": "SearchSparkApplicationJobs obtain list of spark jobs corresponding to a Spark Application.",
+      "file": "BatchControllerClient/SearchSparkApplicationJobs/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplicationJobs_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplicationJobs Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplicationNativeSqlQueries",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplicationNativeSqlQueries",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplicationNativeSqlQueries"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationNativeSqlQueriesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "NativeSqlExecutionUiDataIterator",
+        "shortName": "SearchSparkApplicationNativeSqlQueries"
+      },
+      "description": "SearchSparkApplicationNativeSqlQueries obtain data corresponding to Native SQL Queries for a Spark Application.",
+      "file": "BatchControllerClient/SearchSparkApplicationNativeSqlQueries/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplicationNativeSqlQueries_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplicationNativeSqlQueries Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplicationSqlQueries",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplicationSqlQueries",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplicationSqlQueries"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationSqlQueriesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "SqlExecutionUiDataIterator",
+        "shortName": "SearchSparkApplicationSqlQueries"
+      },
+      "description": "SearchSparkApplicationSqlQueries obtain data corresponding to SQL Queries for a Spark Application.",
+      "file": "BatchControllerClient/SearchSparkApplicationSqlQueries/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplicationSqlQueries_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplicationSqlQueries Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplicationStageAttemptTasks",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplicationStageAttemptTasks",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplicationStageAttemptTasks"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationStageAttemptTasksRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "TaskDataIterator",
+        "shortName": "SearchSparkApplicationStageAttemptTasks"
+      },
+      "description": "SearchSparkApplicationStageAttemptTasks obtain data corresponding to tasks for a spark stage attempt for a Spark\nApplication.",
+      "file": "BatchControllerClient/SearchSparkApplicationStageAttemptTasks/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplicationStageAttemptTasks_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplicationStageAttemptTasks Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplicationStageAttempts",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplicationStageAttempts",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplicationStageAttempts"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationStageAttemptsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "StageDataIterator",
+        "shortName": "SearchSparkApplicationStageAttempts"
+      },
+      "description": "SearchSparkApplicationStageAttempts obtain data corresponding to a spark stage attempts for a Spark\nApplication.",
+      "file": "BatchControllerClient/SearchSparkApplicationStageAttempts/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplicationStageAttempts_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplicationStageAttempts Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplicationStages",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplicationStages",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplicationStages"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationStagesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "StageDataIterator",
+        "shortName": "SearchSparkApplicationStages"
+      },
+      "description": "SearchSparkApplicationStages obtain data corresponding to stages for a Spark Application.",
+      "file": "BatchControllerClient/SearchSparkApplicationStages/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplicationStages_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplicationStages Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SearchSparkApplications",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SearchSparkApplications",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SearchSparkApplications"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSparkApplicationsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "SparkApplicationIterator",
+        "shortName": "SearchSparkApplications"
+      },
+      "description": "SearchSparkApplications obtain high level information and list of Spark Applications corresponding\nto a batch",
+      "file": "BatchControllerClient/SearchSparkApplications/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SearchSparkApplications_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSparkApplications Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
         "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SetIamPolicy",
         "method": {
           "fullName": "google.iam.v1.IAMPolicy.SetIamPolicy",
@@ -1016,6 +1844,190 @@
         }
       ],
       "title": "dataproc SetIamPolicy Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SummarizeSparkApplicationExecutors",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SummarizeSparkApplicationExecutors",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SummarizeSparkApplicationExecutors"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SummarizeSparkApplicationExecutorsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.SummarizeSparkApplicationExecutorsResponse",
+        "shortName": "SummarizeSparkApplicationExecutors"
+      },
+      "description": "SummarizeSparkApplicationExecutors obtain summary of Executor Summary for a Spark Application",
+      "file": "BatchControllerClient/SummarizeSparkApplicationExecutors/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SummarizeSparkApplicationExecutors_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SummarizeSparkApplicationExecutors Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SummarizeSparkApplicationJobs",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SummarizeSparkApplicationJobs",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SummarizeSparkApplicationJobs"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SummarizeSparkApplicationJobsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.SummarizeSparkApplicationJobsResponse",
+        "shortName": "SummarizeSparkApplicationJobs"
+      },
+      "description": "SummarizeSparkApplicationJobs obtain summary of Jobs for a Spark Application",
+      "file": "BatchControllerClient/SummarizeSparkApplicationJobs/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SummarizeSparkApplicationJobs_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SummarizeSparkApplicationJobs Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SummarizeSparkApplicationStageAttemptTasks",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SummarizeSparkApplicationStageAttemptTasks",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SummarizeSparkApplicationStageAttemptTasks"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SummarizeSparkApplicationStageAttemptTasksRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.SummarizeSparkApplicationStageAttemptTasksResponse",
+        "shortName": "SummarizeSparkApplicationStageAttemptTasks"
+      },
+      "description": "SummarizeSparkApplicationStageAttemptTasks obtain summary of Tasks for a Spark Application Stage Attempt",
+      "file": "BatchControllerClient/SummarizeSparkApplicationStageAttemptTasks/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SummarizeSparkApplicationStageAttemptTasks_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SummarizeSparkApplicationStageAttemptTasks Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.BatchControllerClient",
+          "shortName": "BatchControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.BatchControllerClient.SummarizeSparkApplicationStages",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.BatchController.SummarizeSparkApplicationStages",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.BatchController",
+            "shortName": "BatchController"
+          },
+          "shortName": "SummarizeSparkApplicationStages"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SummarizeSparkApplicationStagesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.SummarizeSparkApplicationStagesResponse",
+        "shortName": "SummarizeSparkApplicationStages"
+      },
+      "description": "SummarizeSparkApplicationStages obtain summary of Stages for a Spark Application",
+      "file": "BatchControllerClient/SummarizeSparkApplicationStages/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_BatchController_SummarizeSparkApplicationStages_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SummarizeSparkApplicationStages Sample"
     },
     {
       "clientMethod": {
@@ -2856,6 +3868,420 @@
           "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
           "shortName": "SessionControllerClient"
         },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplication",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplication",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplication"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationResponse",
+        "shortName": "AccessSessionSparkApplication"
+      },
+      "description": "AccessSessionSparkApplication obtain high level information corresponding to a single Spark Application.",
+      "file": "SessionControllerClient/AccessSessionSparkApplication/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplication_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplication Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplicationEnvironmentInfo",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationEnvironmentInfo",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplicationEnvironmentInfo"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationEnvironmentInfoRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationEnvironmentInfoResponse",
+        "shortName": "AccessSessionSparkApplicationEnvironmentInfo"
+      },
+      "description": "AccessSessionSparkApplicationEnvironmentInfo obtain environment details for a Spark Application",
+      "file": "SessionControllerClient/AccessSessionSparkApplicationEnvironmentInfo/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplicationEnvironmentInfo_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplicationEnvironmentInfo Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplicationJob",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationJob",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplicationJob"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationJobRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationJobResponse",
+        "shortName": "AccessSessionSparkApplicationJob"
+      },
+      "description": "AccessSessionSparkApplicationJob obtain data corresponding to a spark job for a Spark Application.",
+      "file": "SessionControllerClient/AccessSessionSparkApplicationJob/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplicationJob_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplicationJob Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplicationNativeBuildInfo",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationNativeBuildInfo",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplicationNativeBuildInfo"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationNativeBuildInfoRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationNativeBuildInfoResponse",
+        "shortName": "AccessSessionSparkApplicationNativeBuildInfo"
+      },
+      "description": "AccessSessionSparkApplicationNativeBuildInfo obtain data corresponding to Native Build Information for a Spark\nApplication.",
+      "file": "SessionControllerClient/AccessSessionSparkApplicationNativeBuildInfo/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplicationNativeBuildInfo_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplicationNativeBuildInfo Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplicationNativeSqlQuery",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationNativeSqlQuery",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplicationNativeSqlQuery"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationNativeSqlQueryRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationNativeSqlQueryResponse",
+        "shortName": "AccessSessionSparkApplicationNativeSqlQuery"
+      },
+      "description": "AccessSessionSparkApplicationNativeSqlQuery obtain data corresponding to a particular Native SQL Query for a Spark\nApplication.",
+      "file": "SessionControllerClient/AccessSessionSparkApplicationNativeSqlQuery/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplicationNativeSqlQuery_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplicationNativeSqlQuery Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplicationSqlQuery",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationSqlQuery",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplicationSqlQuery"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationSqlQueryRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationSqlQueryResponse",
+        "shortName": "AccessSessionSparkApplicationSqlQuery"
+      },
+      "description": "AccessSessionSparkApplicationSqlQuery obtain data corresponding to a particular SQL Query for a Spark\nApplication.",
+      "file": "SessionControllerClient/AccessSessionSparkApplicationSqlQuery/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplicationSqlQuery_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplicationSqlQuery Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplicationSqlSparkPlanGraph",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationSqlSparkPlanGraph",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplicationSqlSparkPlanGraph"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphResponse",
+        "shortName": "AccessSessionSparkApplicationSqlSparkPlanGraph"
+      },
+      "description": "AccessSessionSparkApplicationSqlSparkPlanGraph obtain Spark Plan Graph for a Spark Application SQL execution. Limits\nthe number of clusters returned as part of the graph to 10000.",
+      "file": "SessionControllerClient/AccessSessionSparkApplicationSqlSparkPlanGraph/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplicationSqlSparkPlanGraph_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplicationSqlSparkPlanGraph Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplicationStageAttempt",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationStageAttempt",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplicationStageAttempt"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationStageAttemptRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationStageAttemptResponse",
+        "shortName": "AccessSessionSparkApplicationStageAttempt"
+      },
+      "description": "AccessSessionSparkApplicationStageAttempt obtain data corresponding to a spark stage attempt for a Spark Application.",
+      "file": "SessionControllerClient/AccessSessionSparkApplicationStageAttempt/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplicationStageAttempt_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplicationStageAttempt Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.AccessSessionSparkApplicationStageRddOperationGraph",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationStageRddOperationGraph",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "AccessSessionSparkApplicationStageRddOperationGraph"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphResponse",
+        "shortName": "AccessSessionSparkApplicationStageRddOperationGraph"
+      },
+      "description": "AccessSessionSparkApplicationStageRddOperationGraph obtain RDD operation graph for a Spark Application Stage. Limits\nthe number of clusters returned as part of the graph to 10000.",
+      "file": "SessionControllerClient/AccessSessionSparkApplicationStageRddOperationGraph/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_AccessSessionSparkApplicationStageRddOperationGraph_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc AccessSessionSparkApplicationStageRddOperationGraph Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
         "fullName": "google.cloud.dataproc.v1.SessionControllerClient.CancelOperation",
         "method": {
           "fullName": "google.longrunning.Operations.CancelOperation",
@@ -3268,6 +4694,420 @@
           "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
           "shortName": "SessionControllerClient"
         },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplicationExecutorStageSummary",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationExecutorStageSummary",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplicationExecutorStageSummary"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationExecutorStageSummaryRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "ExecutorStageSummaryIterator",
+        "shortName": "SearchSessionSparkApplicationExecutorStageSummary"
+      },
+      "description": "SearchSessionSparkApplicationExecutorStageSummary obtain executor summary with respect to a spark stage attempt.",
+      "file": "SessionControllerClient/SearchSessionSparkApplicationExecutorStageSummary/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplicationExecutorStageSummary_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplicationExecutorStageSummary Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplicationExecutors",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationExecutors",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplicationExecutors"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationExecutorsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "ExecutorSummaryIterator",
+        "shortName": "SearchSessionSparkApplicationExecutors"
+      },
+      "description": "SearchSessionSparkApplicationExecutors obtain data corresponding to executors for a Spark Application.",
+      "file": "SessionControllerClient/SearchSessionSparkApplicationExecutors/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplicationExecutors_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplicationExecutors Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplicationJobs",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationJobs",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplicationJobs"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationJobsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "JobDataIterator",
+        "shortName": "SearchSessionSparkApplicationJobs"
+      },
+      "description": "SearchSessionSparkApplicationJobs obtain list of spark jobs corresponding to a Spark Application.",
+      "file": "SessionControllerClient/SearchSessionSparkApplicationJobs/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplicationJobs_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplicationJobs Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplicationNativeSqlQueries",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationNativeSqlQueries",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplicationNativeSqlQueries"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationNativeSqlQueriesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "NativeSqlExecutionUiDataIterator",
+        "shortName": "SearchSessionSparkApplicationNativeSqlQueries"
+      },
+      "description": "SearchSessionSparkApplicationNativeSqlQueries obtain data corresponding to Native SQL Queries for a Spark Application.",
+      "file": "SessionControllerClient/SearchSessionSparkApplicationNativeSqlQueries/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplicationNativeSqlQueries_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplicationNativeSqlQueries Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplicationSqlQueries",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationSqlQueries",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplicationSqlQueries"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationSqlQueriesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "SqlExecutionUiDataIterator",
+        "shortName": "SearchSessionSparkApplicationSqlQueries"
+      },
+      "description": "SearchSessionSparkApplicationSqlQueries obtain data corresponding to SQL Queries for a Spark Application.",
+      "file": "SessionControllerClient/SearchSessionSparkApplicationSqlQueries/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplicationSqlQueries_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplicationSqlQueries Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplicationStageAttemptTasks",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStageAttemptTasks",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplicationStageAttemptTasks"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationStageAttemptTasksRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "TaskDataIterator",
+        "shortName": "SearchSessionSparkApplicationStageAttemptTasks"
+      },
+      "description": "SearchSessionSparkApplicationStageAttemptTasks obtain data corresponding to tasks for a spark stage attempt for a Spark\nApplication.",
+      "file": "SessionControllerClient/SearchSessionSparkApplicationStageAttemptTasks/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplicationStageAttemptTasks_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplicationStageAttemptTasks Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplicationStageAttempts",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStageAttempts",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplicationStageAttempts"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationStageAttemptsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "StageDataIterator",
+        "shortName": "SearchSessionSparkApplicationStageAttempts"
+      },
+      "description": "SearchSessionSparkApplicationStageAttempts obtain data corresponding to a spark stage attempts for a Spark\nApplication.",
+      "file": "SessionControllerClient/SearchSessionSparkApplicationStageAttempts/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplicationStageAttempts_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplicationStageAttempts Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplicationStages",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStages",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplicationStages"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationStagesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "StageDataIterator",
+        "shortName": "SearchSessionSparkApplicationStages"
+      },
+      "description": "SearchSessionSparkApplicationStages obtain data corresponding to stages for a Spark Application.",
+      "file": "SessionControllerClient/SearchSessionSparkApplicationStages/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplicationStages_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplicationStages Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SearchSessionSparkApplications",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplications",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SearchSessionSparkApplications"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SearchSessionSparkApplicationsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "SparkApplicationIterator",
+        "shortName": "SearchSessionSparkApplications"
+      },
+      "description": "SearchSessionSparkApplications obtain high level information and list of Spark Applications corresponding\nto a session",
+      "file": "SessionControllerClient/SearchSessionSparkApplications/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SearchSessionSparkApplications_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SearchSessionSparkApplications Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
         "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SetIamPolicy",
         "method": {
           "fullName": "google.iam.v1.IAMPolicy.SetIamPolicy",
@@ -3307,6 +5147,190 @@
         }
       ],
       "title": "dataproc SetIamPolicy Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SummarizeSessionSparkApplicationExecutors",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationExecutors",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SummarizeSessionSparkApplicationExecutors"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SummarizeSessionSparkApplicationExecutorsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.SummarizeSessionSparkApplicationExecutorsResponse",
+        "shortName": "SummarizeSessionSparkApplicationExecutors"
+      },
+      "description": "SummarizeSessionSparkApplicationExecutors obtain summary of Executor Summary for a Spark Application",
+      "file": "SessionControllerClient/SummarizeSessionSparkApplicationExecutors/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SummarizeSessionSparkApplicationExecutors_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SummarizeSessionSparkApplicationExecutors Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SummarizeSessionSparkApplicationJobs",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationJobs",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SummarizeSessionSparkApplicationJobs"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SummarizeSessionSparkApplicationJobsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.SummarizeSessionSparkApplicationJobsResponse",
+        "shortName": "SummarizeSessionSparkApplicationJobs"
+      },
+      "description": "SummarizeSessionSparkApplicationJobs obtain summary of Jobs for a Spark Application",
+      "file": "SessionControllerClient/SummarizeSessionSparkApplicationJobs/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SummarizeSessionSparkApplicationJobs_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SummarizeSessionSparkApplicationJobs Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SummarizeSessionSparkApplicationStageAttemptTasks",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationStageAttemptTasks",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SummarizeSessionSparkApplicationStageAttemptTasks"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksResponse",
+        "shortName": "SummarizeSessionSparkApplicationStageAttemptTasks"
+      },
+      "description": "SummarizeSessionSparkApplicationStageAttemptTasks obtain summary of Tasks for a Spark Application Stage Attempt",
+      "file": "SessionControllerClient/SummarizeSessionSparkApplicationStageAttemptTasks/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SummarizeSessionSparkApplicationStageAttemptTasks_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SummarizeSessionSparkApplicationStageAttemptTasks Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.dataproc.v1.SessionControllerClient",
+          "shortName": "SessionControllerClient"
+        },
+        "fullName": "google.cloud.dataproc.v1.SessionControllerClient.SummarizeSessionSparkApplicationStages",
+        "method": {
+          "fullName": "google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationStages",
+          "service": {
+            "fullName": "google.cloud.dataproc.v1.SessionController",
+            "shortName": "SessionController"
+          },
+          "shortName": "SummarizeSessionSparkApplicationStages"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "dataprocpb.SummarizeSessionSparkApplicationStagesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*dataprocpb.SummarizeSessionSparkApplicationStagesResponse",
+        "shortName": "SummarizeSessionSparkApplicationStages"
+      },
+      "description": "SummarizeSessionSparkApplicationStages obtain summary of Stages for a Spark Application",
+      "file": "SessionControllerClient/SummarizeSessionSparkApplicationStages/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "dataproc_v1_generated_SessionController_SummarizeSessionSparkApplicationStages_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "dataproc SummarizeSessionSparkApplicationStages Sample"
     },
     {
       "clientMethod": {

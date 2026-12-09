@@ -445,7 +445,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -605,6 +609,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -881,10 +886,10 @@ func (c *restClient) ComputeThreatListDiff(ctx context.Context, req *webriskpb.C
 	}
 	if items := req.GetConstraints().GetSupportedCompressions(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("constraints.supportedCompressions", fmt.Sprintf("%v", item))
+			params.Add("constraints.supportedCompressions", fmt.Sprintf("%v", int32(item)))
 		}
 	}
-	params.Add("threatType", fmt.Sprintf("%v", req.GetThreatType()))
+	params.Add("threatType", fmt.Sprintf("%v", int32(req.GetThreatType())))
 	if req.GetVersionToken() != nil {
 		params.Add("versionToken", fmt.Sprintf("%v", req.GetVersionToken()))
 	}
@@ -945,7 +950,7 @@ func (c *restClient) SearchUris(ctx context.Context, req *webriskpb.SearchUrisRe
 	params.Add("$alt", "json;enum-encoding=int")
 	if items := req.GetThreatTypes(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("threatTypes", fmt.Sprintf("%v", item))
+			params.Add("threatTypes", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	params.Add("uri", fmt.Sprintf("%v", req.GetUri()))
@@ -1009,7 +1014,7 @@ func (c *restClient) SearchHashes(ctx context.Context, req *webriskpb.SearchHash
 	}
 	if items := req.GetThreatTypes(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("threatTypes", fmt.Sprintf("%v", item))
+			params.Add("threatTypes", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 

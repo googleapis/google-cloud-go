@@ -266,6 +266,7 @@ type Product struct {
 	// belonging to several parallel categories. Strongly recommended using the
 	// full path for better search / recommendation quality.
 	//
+	//
 	// To represent full path of category, use '>' sign to separate different
 	// hierarchies. If '>' is part of the category name, replace it with
 	// other character(s).
@@ -275,10 +276,10 @@ type Product struct {
 	// ["Sports & Fitness" -> "Athletic Clothing" -> "Shoes"], it could be
 	// represented as:
 	//
-	//	"categories": [
-	//	  "Shoes & Accessories > Shoes",
-	//	  "Sports & Fitness > Athletic Clothing > Shoes"
-	//	]
+	//      "categories": [
+	//        "Shoes & Accessories > Shoes",
+	//        "Sports & Fitness > Athletic Clothing > Shoes"
+	//      ]
 	//
 	// Must be set for
 	// [Type.PRIMARY][google.cloud.retail.v2beta.Product.Type.PRIMARY]
@@ -358,16 +359,16 @@ type Product struct {
 	// This field needs to pass all below criteria, otherwise an INVALID_ARGUMENT
 	// error is returned:
 	//
-	//   - Max entries count: 200.
-	//   - The key must be a UTF-8 encoded string with a length limit of 128
-	//     characters.
-	//   - For indexable attribute, the key must match the pattern:
-	//     `[a-zA-Z0-9][a-zA-Z0-9_]*`. For example, `key0LikeThis` or
-	//     `KEY_1_LIKE_THIS`.
-	//   - For text attributes, at most 400 values are allowed. Empty values are not
-	//     allowed. Each value must be a non-empty UTF-8 encoded string with a
-	//     length limit of 256 characters.
-	//   - For number attributes, at most 400 values are allowed.
+	// * Max entries count: 200.
+	// * The key must be a UTF-8 encoded string with a length limit of 128
+	//   characters.
+	// * For indexable attribute, the key must match the pattern:
+	//   `[a-zA-Z0-9][a-zA-Z0-9_]*`. For example, `key0LikeThis` or
+	//   `KEY_1_LIKE_THIS`.
+	// * For text attributes, at most 400 values are allowed. Empty values are not
+	//   allowed. Each value must be a non-empty UTF-8 encoded string with a
+	//   length limit of 256 characters.
+	// * For number attributes, at most 400 values are allowed.
 	Attributes map[string]*CustomAttribute `protobuf:"bytes,12,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Custom tags associated with the product.
 	//
@@ -894,17 +895,15 @@ type Product_ExpireTime struct {
 	//
 	// * If the [Product][google.cloud.retail.v2beta.Product] is already expired
 	// when it is uploaded, this product
-	//
-	//	is not indexed for search.
+	//   is not indexed for search.
 	//
 	// * If the [Product][google.cloud.retail.v2beta.Product] is not expired
 	// when it is uploaded, only the
-	//
-	//	[Type.PRIMARY][google.cloud.retail.v2beta.Product.Type.PRIMARY]'s and
-	//	[Type.COLLECTION][google.cloud.retail.v2beta.Product.Type.COLLECTION]'s
-	//	expireTime is respected, and
-	//	[Type.VARIANT][google.cloud.retail.v2beta.Product.Type.VARIANT]'s
-	//	expireTime is not used.
+	//   [Type.PRIMARY][google.cloud.retail.v2beta.Product.Type.PRIMARY]'s and
+	//   [Type.COLLECTION][google.cloud.retail.v2beta.Product.Type.COLLECTION]'s
+	//   expireTime is respected, and
+	//   [Type.VARIANT][google.cloud.retail.v2beta.Product.Type.VARIANT]'s
+	//   expireTime is not used.
 	//
 	// In general, we suggest the users to delete the stale
 	// products explicitly, instead of using this field to determine staleness.

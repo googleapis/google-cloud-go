@@ -484,12 +484,10 @@ type ListMetastorePartitionsRequest struct {
 	// supported.
 	//
 	// Examples: "int_field > 5"
-	//
-	//	"date_field = CAST('2014-9-27' as DATE)"
-	//	"nullable_field is not NULL"
-	//	"st_equals(geo_field, st_geofromtext("POINT(2, 2)"))"
-	//	"numeric_field BETWEEN 1.0 AND 5.0"
-	//
+	//           "date_field = CAST('2014-9-27' as DATE)"
+	//           "nullable_field is not NULL"
+	//           "st_equals(geo_field, st_geofromtext("POINT(2, 2)"))"
+	//           "numeric_field BETWEEN 1.0 AND 5.0"
 	// Restricted to a maximum length for 1 MB.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Optional trace id to be used for debugging. It is expected that
@@ -661,10 +659,10 @@ type StreamMetastorePartitionsRequest struct {
 	// add_partitions(..). If the flag is set to false, the server will return
 	// ALREADY_EXISTS on commit if any partition already exists. If the flag is
 	// set to true:
-	//  1. the server will skip existing partitions
-	//     insert only the non-existing partitions as part of the commit.
-	//  2. The client must set the `skip_existing_partitions` field to true for
-	//     all requests in the stream.
+	//  1) the server will skip existing partitions
+	//  insert only the non-existing partitions as part of the commit.
+	//  2) The client must set the `skip_existing_partitions` field to true for
+	//  all requests in the stream.
 	SkipExistingPartitions bool `protobuf:"varint,3,opt,name=skip_existing_partitions,json=skipExistingPartitions,proto3" json:"skip_existing_partitions,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache

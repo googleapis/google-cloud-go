@@ -1258,10 +1258,10 @@ type CheckCompatibilityRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the resource to check compatibility for. The format
 	// is either of following:
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/compatibility/subjects/*/versions: Check compatibility with one or
-	//     more versions of the specified subject.
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/compatibility/subjects/{subject}/versions/{version}: Check
-	//     compatibility with a specific version of the subject.
+	// * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/compatibility/subjects/*/versions: Check compatibility with one or
+	//   more versions of the specified subject.
+	// * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/compatibility/subjects/{subject}/versions/{version}: Check
+	//   compatibility with a specific version of the subject.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The schema type of the schema.
 	SchemaType *Schema_SchemaType `protobuf:"varint,2,opt,name=schema_type,json=schemaType,proto3,enum=google.cloud.managedkafka.schemaregistry.v1.Schema_SchemaType,oneof" json:"schema_type,omitempty"`
@@ -1402,8 +1402,8 @@ type GetSchemaConfigRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name to get the config for. It can be either of
 	// following:
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config: Get config at global level.
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}: Get config for a specific subject.
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config: Get config at global level.
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}: Get config for a specific subject.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. If true, the config will fall back to the config at the global
 	// level if no subject level config is found.
@@ -1463,8 +1463,8 @@ type UpdateSchemaConfigRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name to update the config for. It can be either of
 	// following:
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config: Update config at global level.
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}: Update config for a specific subject.
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config: Update config at global level.
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}: Update config for a specific subject.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. The compatibility type of the schemas.
 	// Cannot be unset for a SchemaRegistry-level SchemaConfig.
@@ -1536,7 +1536,7 @@ type DeleteSchemaConfigRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of subject to delete the config for. The format
 	// is
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/config/{subject}
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1583,8 +1583,8 @@ func (x *DeleteSchemaConfigRequest) GetName() string {
 type GetSchemaModeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the mode. The format is
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}: mode for a schema registry, or
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/mode/{subject}: mode for a specific subject in a specific context
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}: mode for a schema registry, or
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/mode/{subject}: mode for a specific subject in a specific context
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1631,8 +1631,8 @@ func (x *GetSchemaModeRequest) GetName() string {
 type UpdateSchemaModeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the mode. The format is
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}: mode for a schema registry, or
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/mode/{subject}: mode for a specific subject in a specific context
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}: mode for a schema registry, or
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/mode/{subject}: mode for a specific subject in a specific context
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. The mode type.
 	Mode          SchemaMode_ModeType `protobuf:"varint,2,opt,name=mode,proto3,enum=google.cloud.managedkafka.schemaregistry.v1.SchemaMode_ModeType" json:"mode,omitempty"`
@@ -1689,8 +1689,8 @@ type DeleteSchemaModeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of subject to delete the mode for. The format
 	// is
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}
-	//   - projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/mode/{subject}
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/mode/{subject}
+	//   * projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/mode/{subject}
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

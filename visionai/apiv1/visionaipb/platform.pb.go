@@ -5623,14 +5623,13 @@ type VertexCustomConfig struct {
 	PostProcessingCloudFunction string `protobuf:"bytes,3,opt,name=post_processing_cloud_function,json=postProcessingCloudFunction,proto3" json:"post_processing_cloud_function,omitempty"`
 	// If true, the prediction request received by custom model will also contain
 	// metadata with the following schema:
-	//
-	//	'appPlatformMetadata': {
-	//	      'ingestionTime': DOUBLE; (UNIX timestamp)
-	//	      'application': STRING;
-	//	      'instanceId': STRING;
-	//	      'node': STRING;
-	//	      'processor': STRING;
-	//	 }
+	// 'appPlatformMetadata': {
+	//       'ingestionTime': DOUBLE; (UNIX timestamp)
+	//       'application': STRING;
+	//       'instanceId': STRING;
+	//       'node': STRING;
+	//       'processor': STRING;
+	//  }
 	AttachApplicationMetadata bool `protobuf:"varint,4,opt,name=attach_application_metadata,json=attachApplicationMetadata,proto3" json:"attach_application_metadata,omitempty"`
 	// Optional. By setting the configuration_input_topic, processor will
 	// subscribe to given topic, only pub/sub topic is supported now. Example

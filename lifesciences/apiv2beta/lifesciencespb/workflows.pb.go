@@ -335,17 +335,15 @@ type Action struct {
 	// operational components.
 	//
 	// <ul>
-	//
-	//	<li><code>/google/logs</code> All logs written during the pipeline
-	//	execution.</li>
-	//	<li><code>/google/logs/output</code> The combined standard output and
-	//	standard error of all actions run as part of the pipeline
-	//	execution.</li>
-	//	<li><code>/google/logs/action/*/stdout</code> The complete contents of
-	//	each individual action's standard output.</li>
-	//	<li><code>/google/logs/action/*/stderr</code> The complete contents of
-	//	each individual action's standard error output.</li>
-	//
+	//   <li><code>/google/logs</code> All logs written during the pipeline
+	//   execution.</li>
+	//   <li><code>/google/logs/output</code> The combined standard output and
+	//   standard error of all actions run as part of the pipeline
+	//   execution.</li>
+	//   <li><code>/google/logs/action/*/stdout</code> The complete contents of
+	//   each individual action's standard output.</li>
+	//   <li><code>/google/logs/action/*/stderr</code> The complete contents of
+	//   each individual action's standard error output.</li>
 	// </ul>
 	Mounts []*Mount `protobuf:"bytes,9,rep,name=mounts,proto3" json:"mounts,omitempty"`
 	// Labels to associate with the action. This field is provided to assist

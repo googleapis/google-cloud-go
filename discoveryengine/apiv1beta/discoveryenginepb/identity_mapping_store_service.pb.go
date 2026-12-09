@@ -415,14 +415,13 @@ type PurgeIdentityMappingsRequest struct {
 	//
 	// Examples:
 	//
-	//   - Deleting all identity mappings updated in a time range:
-	//     `update_time > "2012-04-23T18:25:43.511Z" AND update_time <
-	//     "2012-04-23T18:30:43.511Z"`
-	//   - Deleting all identity mappings for a given external_id:
-	//
+	// * Deleting all identity mappings updated in a time range:
+	//   `update_time > "2012-04-23T18:25:43.511Z" AND update_time <
+	//   "2012-04-23T18:30:43.511Z"`
+	// * Deleting all identity mappings for a given external_id:
 	// `external_id = "id1"`
-	//   - Deleting all identity mappings inside an identity mapping store:
-	//     `*`
+	// * Deleting all identity mappings inside an identity mapping store:
+	//   `*`
 	//
 	// The filtering fields are assumed to have an implicit AND.
 	// Should not be used with source. An error will be thrown, if both are

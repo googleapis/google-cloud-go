@@ -427,8 +427,7 @@ type LbTrafficExtension struct {
 	// The following variables are supported in the metadata:
 	//
 	// `{forwarding_rule_id}` - substituted with the forwarding rule's fully
-	//
-	//	qualified resource name.
+	//   qualified resource name.
 	//
 	// This field must not be set if at least one of the extension chains
 	// contains plugin extensions. Setting it results in a validation error.
@@ -1015,8 +1014,7 @@ type LbRouteExtension struct {
 	// The following variables are supported in the metadata:
 	//
 	// `{forwarding_rule_id}` - substituted with the forwarding rule's fully
-	//
-	//	qualified resource name.
+	//   qualified resource name.
 	//
 	// This field must not be set if at least one of the extension chains
 	// contains plugin extensions. Setting it results in a validation error.
@@ -2177,8 +2175,7 @@ type AuthzExtension struct {
 	// The following variables are supported in the metadata Struct:
 	//
 	// `{forwarding_rule_id}` - substituted with the forwarding rule's fully
-	//
-	//	qualified resource name.
+	//   qualified resource name.
 	Metadata *structpb.Struct `protobuf:"bytes,11,opt,name=metadata,proto3" json:"metadata,omitempty"`
 	// Optional. List of the HTTP headers to forward to the extension
 	// (from the client). If omitted, all headers are sent.
@@ -2919,8 +2916,7 @@ type ExtensionChain_Extension struct {
 	// The following variables are supported in the metadata:
 	//
 	// `{forwarding_rule_id}` - substituted with the forwarding rule's fully
-	//
-	//	qualified resource name.
+	//   qualified resource name.
 	//
 	// This field must not be set for plugin extensions. Setting it results in
 	// a validation error.

@@ -28,6 +28,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -158,9 +159,9 @@ type OdbSubnet struct {
 	// Identifier. The name of the OdbSubnet resource in the following format:
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The CIDR range of the subnet.
+	// Required. Immutable. The CIDR range of the subnet.
 	CidrRange string `protobuf:"bytes,2,opt,name=cidr_range,json=cidrRange,proto3" json:"cidr_range,omitempty"`
-	// Required. Purpose of the subnet.
+	// Required. Immutable. Purpose of the subnet.
 	Purpose OdbSubnet_Purpose `protobuf:"varint,3,opt,name=purpose,proto3,enum=google.cloud.oracledatabase.v1.OdbSubnet_Purpose" json:"purpose,omitempty"`
 	// Optional. Labels or tags associated with the resource.
 	Labels map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -328,6 +329,86 @@ func (x *CreateOdbSubnetRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for `OdbSubnet.Update`.
+type UpdateOdbSubnetRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A mask specifying which fields in the OdbSubnet should be
+	// updated. A field specified in the mask is updated. If a mask isn't
+	// provided, the service treats this as an implied field mask equivalent to
+	// all fields that are populated (have a non-empty value). To clear or unset a
+	// field, the field must be explicitly specified in the `update_mask`.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only labels can be updated.
+	// The provided labels will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing labels and update_mask will not update the labels.
+	// To clear all labels, specify `labels` in the `update_mask` and omit or
+	// leave the `labels` field empty in the update request.
+	OdbSubnet *OdbSubnet `protobuf:"bytes,2,opt,name=odb_subnet,json=odbSubnet,proto3" json:"odb_subnet,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateOdbSubnetRequest) Reset() {
+	*x = UpdateOdbSubnetRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateOdbSubnetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateOdbSubnetRequest) ProtoMessage() {}
+
+func (x *UpdateOdbSubnetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateOdbSubnetRequest.ProtoReflect.Descriptor instead.
+func (*UpdateOdbSubnetRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *UpdateOdbSubnetRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateOdbSubnetRequest) GetOdbSubnet() *OdbSubnet {
+	if x != nil {
+		return x.OdbSubnet
+	}
+	return nil
+}
+
+func (x *UpdateOdbSubnetRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for `OdbSubnet.Delete`.
 type DeleteOdbSubnetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -349,7 +430,7 @@ type DeleteOdbSubnetRequest struct {
 
 func (x *DeleteOdbSubnetRequest) Reset() {
 	*x = DeleteOdbSubnetRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[2]
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -361,7 +442,7 @@ func (x *DeleteOdbSubnetRequest) String() string {
 func (*DeleteOdbSubnetRequest) ProtoMessage() {}
 
 func (x *DeleteOdbSubnetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[2]
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -374,7 +455,7 @@ func (x *DeleteOdbSubnetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteOdbSubnetRequest.ProtoReflect.Descriptor instead.
 func (*DeleteOdbSubnetRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{2}
+	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *DeleteOdbSubnetRequest) GetName() string {
@@ -413,7 +494,7 @@ type ListOdbSubnetsRequest struct {
 
 func (x *ListOdbSubnetsRequest) Reset() {
 	*x = ListOdbSubnetsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[3]
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -425,7 +506,7 @@ func (x *ListOdbSubnetsRequest) String() string {
 func (*ListOdbSubnetsRequest) ProtoMessage() {}
 
 func (x *ListOdbSubnetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[3]
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -438,7 +519,7 @@ func (x *ListOdbSubnetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOdbSubnetsRequest.ProtoReflect.Descriptor instead.
 func (*ListOdbSubnetsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{3}
+	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListOdbSubnetsRequest) GetParent() string {
@@ -492,7 +573,7 @@ type ListOdbSubnetsResponse struct {
 
 func (x *ListOdbSubnetsResponse) Reset() {
 	*x = ListOdbSubnetsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[4]
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -504,7 +585,7 @@ func (x *ListOdbSubnetsResponse) String() string {
 func (*ListOdbSubnetsResponse) ProtoMessage() {}
 
 func (x *ListOdbSubnetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[4]
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -517,7 +598,7 @@ func (x *ListOdbSubnetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOdbSubnetsResponse.ProtoReflect.Descriptor instead.
 func (*ListOdbSubnetsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{4}
+	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListOdbSubnetsResponse) GetOdbSubnets() []*OdbSubnet {
@@ -553,7 +634,7 @@ type GetOdbSubnetRequest struct {
 
 func (x *GetOdbSubnetRequest) Reset() {
 	*x = GetOdbSubnetRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[5]
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -565,7 +646,7 @@ func (x *GetOdbSubnetRequest) String() string {
 func (*GetOdbSubnetRequest) ProtoMessage() {}
 
 func (x *GetOdbSubnetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[5]
+	mi := &file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -578,7 +659,7 @@ func (x *GetOdbSubnetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOdbSubnetRequest.ProtoReflect.Descriptor instead.
 func (*GetOdbSubnetRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{5}
+	return file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetOdbSubnetRequest) GetName() string {
@@ -592,12 +673,12 @@ var File_google_cloud_oracledatabase_v1_odb_subnet_proto protoreflect.FileDescri
 
 const file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/oracledatabase/v1/odb_subnet.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x87\x06\n" +
+	"/google/cloud/oracledatabase/v1/odb_subnet.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x89\x06\n" +
 	"\tOdbSubnet\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12#\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12$\n" +
 	"\n" +
-	"cidr_range\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\tcidrRange\x12Q\n" +
-	"\apurpose\x18\x03 \x01(\x0e21.google.cloud.oracledatabase.v1.OdbSubnet.PurposeB\x04\xe2A\x01\x02R\apurpose\x12S\n" +
+	"cidr_range\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x05R\tcidrRange\x12R\n" +
+	"\apurpose\x18\x03 \x01(\x0e21.google.cloud.oracledatabase.v1.OdbSubnet.PurposeB\x05\xe2A\x02\x02\x05R\apurpose\x12S\n" +
 	"\x06labels\x18\x04 \x03(\v25.google.cloud.oracledatabase.v1.OdbSubnet.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12A\n" +
 	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12K\n" +
@@ -624,7 +705,14 @@ const file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDesc = "" +
 	"\n" +
 	"odb_subnet\x18\x03 \x01(\v2).google.cloud.oracledatabase.v1.OdbSubnetB\x04\xe2A\x01\x02R\todbSubnet\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x8b\x01\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd8\x01\n" +
+	"\x16UpdateOdbSubnetRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12N\n" +
+	"\n" +
+	"odb_subnet\x18\x02 \x01(\v2).google.cloud.oracledatabase.v1.OdbSubnetB\x04\xe2A\x01\x02R\todbSubnet\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x8b\x01\n" +
 	"\x16DeleteOdbSubnetRequest\x12D\n" +
 	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'oracledatabase.googleapis.com/OdbSubnetR\x04name\x12+\n" +
@@ -660,31 +748,35 @@ func file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_oracledatabase_v1_odb_subnet_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_google_cloud_oracledatabase_v1_odb_subnet_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_google_cloud_oracledatabase_v1_odb_subnet_proto_goTypes = []any{
 	(OdbSubnet_Purpose)(0),         // 0: google.cloud.oracledatabase.v1.OdbSubnet.Purpose
 	(OdbSubnet_State)(0),           // 1: google.cloud.oracledatabase.v1.OdbSubnet.State
 	(*OdbSubnet)(nil),              // 2: google.cloud.oracledatabase.v1.OdbSubnet
 	(*CreateOdbSubnetRequest)(nil), // 3: google.cloud.oracledatabase.v1.CreateOdbSubnetRequest
-	(*DeleteOdbSubnetRequest)(nil), // 4: google.cloud.oracledatabase.v1.DeleteOdbSubnetRequest
-	(*ListOdbSubnetsRequest)(nil),  // 5: google.cloud.oracledatabase.v1.ListOdbSubnetsRequest
-	(*ListOdbSubnetsResponse)(nil), // 6: google.cloud.oracledatabase.v1.ListOdbSubnetsResponse
-	(*GetOdbSubnetRequest)(nil),    // 7: google.cloud.oracledatabase.v1.GetOdbSubnetRequest
-	nil,                            // 8: google.cloud.oracledatabase.v1.OdbSubnet.LabelsEntry
-	(*timestamppb.Timestamp)(nil),  // 9: google.protobuf.Timestamp
+	(*UpdateOdbSubnetRequest)(nil), // 4: google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest
+	(*DeleteOdbSubnetRequest)(nil), // 5: google.cloud.oracledatabase.v1.DeleteOdbSubnetRequest
+	(*ListOdbSubnetsRequest)(nil),  // 6: google.cloud.oracledatabase.v1.ListOdbSubnetsRequest
+	(*ListOdbSubnetsResponse)(nil), // 7: google.cloud.oracledatabase.v1.ListOdbSubnetsResponse
+	(*GetOdbSubnetRequest)(nil),    // 8: google.cloud.oracledatabase.v1.GetOdbSubnetRequest
+	nil,                            // 9: google.cloud.oracledatabase.v1.OdbSubnet.LabelsEntry
+	(*timestamppb.Timestamp)(nil),  // 10: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),  // 11: google.protobuf.FieldMask
 }
 var file_google_cloud_oracledatabase_v1_odb_subnet_proto_depIdxs = []int32{
-	0, // 0: google.cloud.oracledatabase.v1.OdbSubnet.purpose:type_name -> google.cloud.oracledatabase.v1.OdbSubnet.Purpose
-	8, // 1: google.cloud.oracledatabase.v1.OdbSubnet.labels:type_name -> google.cloud.oracledatabase.v1.OdbSubnet.LabelsEntry
-	9, // 2: google.cloud.oracledatabase.v1.OdbSubnet.create_time:type_name -> google.protobuf.Timestamp
-	1, // 3: google.cloud.oracledatabase.v1.OdbSubnet.state:type_name -> google.cloud.oracledatabase.v1.OdbSubnet.State
-	2, // 4: google.cloud.oracledatabase.v1.CreateOdbSubnetRequest.odb_subnet:type_name -> google.cloud.oracledatabase.v1.OdbSubnet
-	2, // 5: google.cloud.oracledatabase.v1.ListOdbSubnetsResponse.odb_subnets:type_name -> google.cloud.oracledatabase.v1.OdbSubnet
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	0,  // 0: google.cloud.oracledatabase.v1.OdbSubnet.purpose:type_name -> google.cloud.oracledatabase.v1.OdbSubnet.Purpose
+	9,  // 1: google.cloud.oracledatabase.v1.OdbSubnet.labels:type_name -> google.cloud.oracledatabase.v1.OdbSubnet.LabelsEntry
+	10, // 2: google.cloud.oracledatabase.v1.OdbSubnet.create_time:type_name -> google.protobuf.Timestamp
+	1,  // 3: google.cloud.oracledatabase.v1.OdbSubnet.state:type_name -> google.cloud.oracledatabase.v1.OdbSubnet.State
+	2,  // 4: google.cloud.oracledatabase.v1.CreateOdbSubnetRequest.odb_subnet:type_name -> google.cloud.oracledatabase.v1.OdbSubnet
+	11, // 5: google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 6: google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest.odb_subnet:type_name -> google.cloud.oracledatabase.v1.OdbSubnet
+	2,  // 7: google.cloud.oracledatabase.v1.ListOdbSubnetsResponse.odb_subnets:type_name -> google.cloud.oracledatabase.v1.OdbSubnet
+	8,  // [8:8] is the sub-list for method output_type
+	8,  // [8:8] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_odb_subnet_proto_init() }
@@ -698,7 +790,7 @@ func file_google_cloud_oracledatabase_v1_odb_subnet_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_odb_subnet_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

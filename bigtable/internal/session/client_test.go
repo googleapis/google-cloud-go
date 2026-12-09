@@ -19,6 +19,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"net"
+	"reflect"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -652,7 +653,7 @@ func TestNewClient_CancelledConstructorCtxFailsFast(t *testing.T) {
 	cancel()
 
 	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{})
-	_, err := NewClient(ctx, "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff)
+	_, err := NewClient(ctx, "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff, nil)
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("NewClient with cancelled ctx = %v, want context.Canceled", err)
 	}
@@ -686,7 +687,7 @@ func TestNewClient_ShutsDownFactoryAndCancelsBackgroundCtxOnInitError(t *testing
 	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{})
 	// Passing no endpoint option causes gtransport.Dial inside
 	// NewBigtableChannelPool to fail with an empty target error.
-	_, err := NewClient(context.Background(), "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff)
+	_, err := NewClient(context.Background(), "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff, nil)
 	if err == nil {
 		t.Fatal("NewClient with no endpoint opts succeeded, want error")
 	}
@@ -739,7 +740,7 @@ func TestNewClient_DecouplesFromConstructorCtx(t *testing.T) {
 	initCtx, initCancel := context.WithCancel(context.Background())
 	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{})
 	c, err := NewClient(
-		initCtx, "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff,
+		initCtx, "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff, nil,
 		option.WithEndpoint(lis.Addr().String()),
 		option.WithoutAuthentication(),
 		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
@@ -771,6 +772,9 @@ func TestNewClient_DecouplesFromConstructorCtx(t *testing.T) {
 			}
 			return bp.Num()
 		}(), defaultSessionChannelPoolSize)
+	}
+	if sc.managedChannelPool.ConnRecycler != nil {
+		t.Errorf("managedChannelPool.ConnRecycler = %v, want nil (disabled on session pool)", sc.managedChannelPool.ConnRecycler)
 	}
 
 	if err := c.Close(); err != nil {
@@ -820,7 +824,7 @@ func TestNewClient_MidInitConstructorCtxCancelAborts(t *testing.T) {
 
 	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{})
 	_, err = NewClient(
-		initCtx, "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff,
+		initCtx, "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff, nil,
 		option.WithEndpoint(lis.Addr().String()),
 		option.WithoutAuthentication(),
 		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
@@ -860,7 +864,7 @@ func TestNewClient_DirectAccessProbeSendsRoutingHeaders(t *testing.T) {
 
 	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{EnableDirectAccess: true})
 	c, err := NewClient(
-		context.Background(), "p", "i", "profile with spaces", "", metrics.NoopMetricsProvider{}, ff,
+		context.Background(), "p", "i", "profile with spaces", "", metrics.NoopMetricsProvider{}, ff, nil,
 		option.WithEndpoint(lis.Addr().String()),
 		option.WithoutAuthentication(),
 		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
@@ -884,5 +888,182 @@ func TestNewClient_DirectAccessProbeSendsRoutingHeaders(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for initial GetClientConfiguration probe")
+	}
+}
+
+func TestNewClient_ForwardsClientOptionsToMetricsFactory(t *testing.T) {
+	var captured []option.ClientOption
+	orig := metrics.CreateExporterOptions
+	metrics.CreateExporterOptions = func(btOpts ...option.ClientOption) []option.ClientOption {
+		captured = btOpts
+		return orig(btOpts...)
+	}
+	t.Cleanup(func() { metrics.CreateExporterOptions = orig })
+
+	udOpt := option.WithUniverseDomain("tpc.example.test")
+	epOpt := option.WithEndpoint("127.0.0.1:1")
+	opts := []option.ClientOption{udOpt, epOpt, option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials()))}
+	c, err := NewClient(context.Background(), "proj", "inst", "prof", "", nil, &btpb.FeatureFlags{}, opts, opts...)
+	if err == nil && c != nil {
+		defer c.Close()
+	}
+
+	var sawUD, sawEP bool
+	for _, opt := range captured {
+		sawUD = sawUD || reflect.TypeOf(opt) == reflect.TypeOf(udOpt)
+		sawEP = sawEP || reflect.TypeOf(opt) == reflect.TypeOf(epOpt)
+	}
+	if !sawUD || !sawEP {
+		t.Errorf("session.NewClient did not forward TPC options: universeDomain=%v, endpoint=%v", sawUD, sawEP)
+	}
+}
+
+type blockingConfigClient struct {
+	btpb.BigtableClient
+}
+
+func (b *blockingConfigClient) GetClientConfiguration(ctx context.Context, _ *btpb.GetClientConfigurationRequest, _ ...grpc.CallOption) (*btpb.ClientConfiguration, error) {
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestCreateSessionPool_RacingClientCloseReturnsNilWithoutStartingPool(t *testing.T) {
+	sc := newTestClient(t, &fakeChannelPool{}, Config{})
+	sc.configManager = btransport.NewClientConfigurationManager(&blockingConfigClient{}, sc.fullInstanceName(), "test-profile", nil, nil)
+
+	holdingConfigLock := make(chan struct{})
+	releaseConfigLock := make(chan struct{})
+	holderDone := make(chan struct{})
+	go func() {
+		defer close(holderDone)
+		unreg := sc.configManager.AddSessionPoolListener(func(*btpb.SessionClientConfiguration_SessionPoolConfiguration) {
+			close(holdingConfigLock)
+			<-releaseConfigLock
+		})
+		defer unreg()
+	}()
+	<-holdingConfigLock
+
+	var (
+		gotPool    *btransport.SessionPoolImpl
+		gotRelease func() error
+		createDone = make(chan struct{})
+	)
+	go func() {
+		defer close(createDone)
+		gotPool, gotRelease = sc.createSessionPool(
+			poolKey{resourceName: "table:t", perm: permissionRead},
+			func(context.Context) (btransport.Stream, error) { return nil, errors.New("never dials") },
+			&btpb.OpenSessionRequest{},
+			nil,
+			btransport.SessionTypeTable,
+		)
+	}()
+
+	// Wait until createSessionPool has inserted its entry into sc.sessionPools
+	// and is blocked on configManager.AddSessionPoolListener.
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		sc.sessionPoolsMu.Lock()
+		n := len(sc.sessionPools)
+		sc.sessionPoolsMu.Unlock()
+		if n == 1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			close(releaseConfigLock)
+			t.Fatal("timed out waiting for createSessionPool to insert into sessionPools")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	// Close the client while createSessionPool is mid-flight between unlock and re-lock.
+	if err := sc.Close(); err != nil {
+		close(releaseConfigLock)
+		t.Fatalf("sc.Close: %v", err)
+	}
+	close(releaseConfigLock)
+	<-holderDone
+	<-createDone
+
+	if gotPool != nil || gotRelease != nil {
+		t.Fatalf("createSessionPool racing Close returned (pool=%v, releaseNonNil=%v), want (nil, false) so closed pool is not started or cached", gotPool, gotRelease != nil)
+	}
+}
+
+func TestNewClientWithMetricsFactory_SharesFactoryWithoutOwningShutdown(t *testing.T) {
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen: %v", err)
+	}
+	srv := grpc.NewServer()
+	t.Cleanup(srv.Stop)
+	go func() { _ = srv.Serve(lis) }()
+
+	orig := newMetricsFactory
+	var factoryCalls atomic.Int32
+	newMetricsFactory = func(ctx context.Context, project, instance, appProfile, clientNameOverride string, mp metrics.MetricsProvider, opts ...option.ClientOption) (*metrics.Factory, error) {
+		factoryCalls.Add(1)
+		return orig(ctx, project, instance, appProfile, clientNameOverride, mp, opts...)
+	}
+	t.Cleanup(func() { newMetricsFactory = orig })
+
+	shared := newTestFactory(t)
+	var shutdownCalls atomic.Int32
+	origShutdown := shared.Shutdown
+	shared.Shutdown = func() {
+		shutdownCalls.Add(1)
+		if origShutdown != nil {
+			origShutdown()
+		}
+	}
+
+	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{})
+	c, err := NewClientWithMetricsFactory(
+		context.Background(), "p", "i", "ap", shared, ff,
+		option.WithEndpoint(lis.Addr().String()),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+	)
+	if err != nil {
+		t.Fatalf("NewClientWithMetricsFactory: %v", err)
+	}
+
+	if got := factoryCalls.Load(); got != 0 {
+		t.Errorf("newMetricsFactory called %d times, want 0 when factory is shared", got)
+	}
+	sc := c.(*sessionClient)
+	if sc.MetricsFactory() != shared {
+		t.Errorf("MetricsFactory() = %p, want shared %p", sc.MetricsFactory(), shared)
+	}
+	if sc.MeterProvider() != shared.OtelMeterProvider {
+		t.Errorf("MeterProvider() = %v, want %v", sc.MeterProvider(), shared.OtelMeterProvider)
+	}
+
+	if err := c.Close(); err != nil {
+		t.Errorf("Close: %v", err)
+	}
+	if got := shutdownCalls.Load(); got != 0 {
+		t.Errorf("shared factory.Shutdown called %d times on session Client.Close, want 0 (caller owns shutdown)", got)
+	}
+}
+
+func TestNewClientWithMetricsFactory_InitErrorDoesNotShutdownSharedFactory(t *testing.T) {
+	shared := newTestFactory(t)
+	var shutdownCalls atomic.Int32
+	shared.Shutdown = func() { shutdownCalls.Add(1) }
+
+	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{})
+	// Missing endpoint triggers dial error inside NewBigtableChannelPool.
+	if _, err := NewClientWithMetricsFactory(context.Background(), "p", "i", "ap", shared, ff); err == nil {
+		t.Fatal("NewClientWithMetricsFactory with no endpoint succeeded, want error")
+	}
+	if got := shutdownCalls.Load(); got != 0 {
+		t.Errorf("shared factory.Shutdown called %d times on init error, want 0", got)
+	}
+
+	if _, err := NewClientWithMetricsFactory(context.Background(), "p", "i", "ap", nil, ff); err == nil {
+		t.Fatal("NewClientWithMetricsFactory with nil factory succeeded, want error")
 	}
 }

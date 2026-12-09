@@ -336,9 +336,8 @@ type WorkstationCluster struct {
 	SatisfiesPzi bool `protobuf:"varint,19,opt,name=satisfies_pzi,json=satisfiesPzi,proto3" json:"satisfies_pzi,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags map[string]string `protobuf:"bytes,20,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Configuration options for Cluster HTTP Gateway.
 	GatewayConfig *WorkstationCluster_GatewayConfig `protobuf:"bytes,21,opt,name=gateway_config,json=gatewayConfig,proto3" json:"gateway_config,omitempty"`
@@ -702,8 +701,8 @@ type WorkstationConfig struct {
 	// Operating system audit logs are available in the
 	// [Cloud Logging](https://cloud.google.com/logging/docs) console by querying:
 	//
-	//	resource.type="gce_instance"
-	//	log_name:"/logs/linux-auditd"
+	//     resource.type="gce_instance"
+	//     log_name:"/logs/linux-auditd"
 	EnableAuditAgent bool `protobuf:"varint,20,opt,name=enable_audit_agent,json=enableAuditAgent,proto3" json:"enable_audit_agent,omitempty"`
 	// Optional. HTTP options that customize the behavior of the workstation
 	// service's HTTP proxy.
@@ -4159,8 +4158,8 @@ type WorkstationConfig_Host_GceInstance struct {
 	//
 	// *   This feature is intended for advanced users and requires
 	// familiarity with Google Compute Engine reservations.
-	//   - Using reservations incurs charges, regardless of utilization.
-	//   - The resources in the pool will consume the specified
+	// *   Using reservations incurs charges, regardless of utilization.
+	// *   The resources in the pool will consume the specified
 	//     reservation. Take this into account when setting the
 	//     pool size.
 	ReservationAffinity *WorkstationConfig_Host_GceInstance_ReservationAffinity `protobuf:"bytes,15,opt,name=reservation_affinity,json=reservationAffinity,proto3" json:"reservation_affinity,omitempty"`
@@ -4570,8 +4569,8 @@ type WorkstationConfig_Host_GceInstance_BoostConfig struct {
 	//
 	// *   This feature is intended for advanced users and requires
 	// familiarity with Google Compute Engine reservations.
-	//   - Using reservations incurs charges, regardless of utilization.
-	//   - The resources in the pool will consume the specified
+	// *   Using reservations incurs charges, regardless of utilization.
+	// *   The resources in the pool will consume the specified
 	//     reservation. Take this into account when setting the
 	//     pool size.
 	ReservationAffinity *WorkstationConfig_Host_GceInstance_ReservationAffinity `protobuf:"bytes,6,opt,name=reservation_affinity,json=reservationAffinity,proto3" json:"reservation_affinity,omitempty"`

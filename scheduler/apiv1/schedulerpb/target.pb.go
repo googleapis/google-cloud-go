@@ -157,10 +157,10 @@ type HttpTarget struct {
 	// following headers are not set by the user, Cloud Scheduler sets default
 	// values:
 	//
-	//   - `Content-Type`: This will be set to `"application/octet-stream"`. You
-	//     can override this default by explicitly setting `Content-Type` to a
-	//     particular media type when creating the job. For example, you can set
-	//     `Content-Type` to `"application/json"`.
+	// * `Content-Type`: This will be set to `"application/octet-stream"`. You
+	//   can override this default by explicitly setting `Content-Type` to a
+	//   particular media type when creating the job. For example, you can set
+	//   `Content-Type` to `"application/json"`.
 	//
 	// The total size of headers must be less than 80KB.
 	Headers map[string]string `protobuf:"bytes,3,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -328,15 +328,14 @@ type AppEngineHttpTarget struct {
 	//
 	// Cloud Scheduler sets some headers to default values:
 	//
-	//   - `User-Agent`: By default, this header is
-	//     `"AppEngine-Google; (+http://code.google.com/appengine)"`.
-	//     This header can be modified, but Cloud Scheduler will append
-	//     `"AppEngine-Google; (+http://code.google.com/appengine)"` to the
-	//     modified `User-Agent`.
-	//   - `X-CloudScheduler`: This header will be set to true.
-	//   - `X-CloudScheduler-JobName`: This header will contain the job name.
-	//   - `X-CloudScheduler-ScheduleTime`: For Cloud Scheduler jobs specified in
-	//
+	// * `User-Agent`: By default, this header is
+	//   `"AppEngine-Google; (+http://code.google.com/appengine)"`.
+	//   This header can be modified, but Cloud Scheduler will append
+	//   `"AppEngine-Google; (+http://code.google.com/appengine)"` to the
+	//   modified `User-Agent`.
+	// * `X-CloudScheduler`: This header will be set to true.
+	// * `X-CloudScheduler-JobName`: This header will contain the job name.
+	// * `X-CloudScheduler-ScheduleTime`: For Cloud Scheduler jobs specified in
 	// the unix-cron format, this header will contain the job schedule as an
 	// offset of UTC parsed according to RFC3339.
 	//
@@ -344,10 +343,10 @@ type AppEngineHttpTarget struct {
 	// and the following headers are not set by the user, Cloud Scheduler sets
 	// default values:
 	//
-	//   - `Content-Type`: This will be set to `"application/octet-stream"`. You
-	//     can override this default by explicitly setting `Content-Type` to a
-	//     particular media type when creating the job. For example, you can set
-	//     `Content-Type` to `"application/json"`.
+	// * `Content-Type`: This will be set to `"application/octet-stream"`. You
+	//   can override this default by explicitly setting `Content-Type` to a
+	//   particular media type when creating the job. For example, you can set
+	//   `Content-Type` to `"application/json"`.
 	//
 	// The headers below are output only. They cannot be set or overridden:
 	//
@@ -555,42 +554,44 @@ type AppEngineRouting struct {
 	//
 	// The host is constructed as:
 	//
-	//   - `host = [application_domain_name]`</br>
-	//     `| [service] + '.' + [application_domain_name]`</br>
-	//     `| [version] + '.' + [application_domain_name]`</br>
-	//     `| [version_dot_service]+ '.' + [application_domain_name]`</br>
-	//     `| [instance] + '.' + [application_domain_name]`</br>
-	//     `| [instance_dot_service] + '.' + [application_domain_name]`</br>
-	//     `| [instance_dot_version] + '.' + [application_domain_name]`</br>
-	//     `| [instance_dot_version_dot_service] + '.' + [application_domain_name]`
 	//
-	//   - `application_domain_name` = The domain name of the app, for
-	//     example <app-id>.appspot.com, which is associated with the
-	//     job's project ID.
+	// * `host = [application_domain_name]`</br>
+	//   `| [service] + '.' + [application_domain_name]`</br>
+	//   `| [version] + '.' + [application_domain_name]`</br>
+	//   `| [version_dot_service]+ '.' + [application_domain_name]`</br>
+	//   `| [instance] + '.' + [application_domain_name]`</br>
+	//   `| [instance_dot_service] + '.' + [application_domain_name]`</br>
+	//   `| [instance_dot_version] + '.' + [application_domain_name]`</br>
+	//   `| [instance_dot_version_dot_service] + '.' + [application_domain_name]`
+	//
+	// * `application_domain_name` = The domain name of the app, for
+	//   example <app-id>.appspot.com, which is associated with the
+	//   job's project ID.
 	//
 	// * `service =` [service][google.cloud.scheduler.v1.AppEngineRouting.service]
 	//
 	// * `version =` [version][google.cloud.scheduler.v1.AppEngineRouting.version]
 	//
-	//   - `version_dot_service =`
-	//     [version][google.cloud.scheduler.v1.AppEngineRouting.version] `+ '.' +`
-	//     [service][google.cloud.scheduler.v1.AppEngineRouting.service]
+	// * `version_dot_service =`
+	//   [version][google.cloud.scheduler.v1.AppEngineRouting.version] `+ '.' +`
+	//   [service][google.cloud.scheduler.v1.AppEngineRouting.service]
 	//
 	// * `instance =`
 	// [instance][google.cloud.scheduler.v1.AppEngineRouting.instance]
 	//
-	//   - `instance_dot_service =`
-	//     [instance][google.cloud.scheduler.v1.AppEngineRouting.instance] `+ '.' +`
-	//     [service][google.cloud.scheduler.v1.AppEngineRouting.service]
+	// * `instance_dot_service =`
+	//   [instance][google.cloud.scheduler.v1.AppEngineRouting.instance] `+ '.' +`
+	//   [service][google.cloud.scheduler.v1.AppEngineRouting.service]
 	//
-	//   - `instance_dot_version =`
-	//     [instance][google.cloud.scheduler.v1.AppEngineRouting.instance] `+ '.' +`
-	//     [version][google.cloud.scheduler.v1.AppEngineRouting.version]
+	// * `instance_dot_version =`
+	//   [instance][google.cloud.scheduler.v1.AppEngineRouting.instance] `+ '.' +`
+	//   [version][google.cloud.scheduler.v1.AppEngineRouting.version]
 	//
-	//   - `instance_dot_version_dot_service =`
-	//     [instance][google.cloud.scheduler.v1.AppEngineRouting.instance] `+ '.' +`
-	//     [version][google.cloud.scheduler.v1.AppEngineRouting.version] `+ '.' +`
-	//     [service][google.cloud.scheduler.v1.AppEngineRouting.service]
+	// * `instance_dot_version_dot_service =`
+	//   [instance][google.cloud.scheduler.v1.AppEngineRouting.instance] `+ '.' +`
+	//   [version][google.cloud.scheduler.v1.AppEngineRouting.version] `+ '.' +`
+	//   [service][google.cloud.scheduler.v1.AppEngineRouting.service]
+	//
 	//
 	// If [service][google.cloud.scheduler.v1.AppEngineRouting.service] is empty,
 	// then the job will be sent to the service which is the default service when

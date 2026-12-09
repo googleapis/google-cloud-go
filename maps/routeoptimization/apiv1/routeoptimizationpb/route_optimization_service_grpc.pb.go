@@ -99,6 +99,7 @@ type RouteOptimizationClient interface {
 	// The [response][google.longrunning.Operation.response] field type is
 	// [OptimizeToursResponse][google.maps.routeoptimization.v1.OptimizeToursResponse],
 	// if successful.
+	//
 	OptimizeToursLongRunning(ctx context.Context, in *OptimizeToursRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// This is a variant of the
 	// [OptimizeToursLongRunning][google.maps.routeoptimization.v1.RouteOptimization.OptimizeToursLongRunning]
@@ -228,6 +229,7 @@ type RouteOptimizationServer interface {
 	// The [response][google.longrunning.Operation.response] field type is
 	// [OptimizeToursResponse][google.maps.routeoptimization.v1.OptimizeToursResponse],
 	// if successful.
+	//
 	OptimizeToursLongRunning(context.Context, *OptimizeToursRequest) (*longrunningpb.Operation, error)
 	// This is a variant of the
 	// [OptimizeToursLongRunning][google.maps.routeoptimization.v1.RouteOptimization.OptimizeToursLongRunning]

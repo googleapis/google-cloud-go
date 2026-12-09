@@ -2408,8 +2408,8 @@ type ListDeploymentsRequest struct {
 	// snake_case.
 	//
 	// Examples:
-	//   - Filter by name:
-	//     name = "projects/foo/locations/us-central1/deployments/bar
+	// - Filter by name:
+	//   name = "projects/foo/locations/us-central1/deployments/bar
 	//
 	// - Filter by labels:
 	//   - Resources that have a key called 'foo'
@@ -2625,8 +2625,8 @@ type ListRevisionsRequest struct {
 	// snake_case.
 	//
 	// Examples:
-	//   - Filter by name:
-	//     name = "projects/foo/locations/us-central1/deployments/dep/revisions/bar
+	// - Filter by name:
+	//   name = "projects/foo/locations/us-central1/deployments/dep/revisions/bar
 	//
 	// - Filter by labels:
 	//   - Resources that have a key called 'foo'
@@ -4291,9 +4291,9 @@ type ListResourcesRequest struct {
 	// field, or a synthetic field. Field names can be camelCase or snake_case.
 	//
 	// Examples:
-	//   - Filter by name:
-	//     name =
-	//     "projects/foo/locations/us-central1/deployments/dep/revisions/bar/resources/baz
+	// - Filter by name:
+	//   name =
+	//   "projects/foo/locations/us-central1/deployments/dep/revisions/bar/resources/baz
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Field to use to sort the list.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -5520,8 +5520,8 @@ type ListPreviewsRequest struct {
 	// snake_case.
 	//
 	// Examples:
-	//   - Filter by name:
-	//     name = "projects/foo/locations/us-central1/deployments/bar
+	// - Filter by name:
+	//   name = "projects/foo/locations/us-central1/deployments/bar
 	//
 	// - Filter by labels:
 	//   - Resources that have a key called 'foo'
@@ -6444,9 +6444,9 @@ type ListResourceChangesRequest struct {
 	// field, or a synthetic field. Field names can be camelCase or snake_case.
 	//
 	// Examples:
-	//   - Filter by name:
-	//     name =
-	//     "projects/foo/locations/us-central1/previews/dep/resourceChanges/baz
+	// - Filter by name:
+	//   name =
+	//   "projects/foo/locations/us-central1/previews/dep/resourceChanges/baz
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Field to use to sort the list.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -6527,8 +6527,7 @@ type ListResourceChangesResponse struct {
 	ResourceChanges []*ResourceChange `protobuf:"bytes,1,rep,name=resource_changes,json=resourceChanges,proto3" json:"resource_changes,omitempty"`
 	// A token to request the next page of resources from the
 	// 'ListResourceChanges' method. The value of an empty string means that
-	//
-	//	there are no more resources to return.
+	//  there are no more resources to return.
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	// Unreachable resources, if any.
 	Unreachable   []string `protobuf:"bytes,3,rep,name=unreachable,proto3" json:"unreachable,omitempty"`
@@ -6884,9 +6883,9 @@ type ListResourceDriftsRequest struct {
 	// field, or a synthetic field. Field names can be camelCase or snake_case.
 	//
 	// Examples:
-	//   - Filter by name:
-	//     name =
-	//     "projects/foo/locations/us-central1/previews/dep/resourceDrifts/baz
+	// - Filter by name:
+	//   name =
+	//   "projects/foo/locations/us-central1/previews/dep/resourceDrifts/baz
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Field to use to sort the list.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -7635,8 +7634,8 @@ type ListDeploymentGroupsRequest struct {
 	// snake_case.
 	//
 	// Examples:
-	//   - Filter by name:
-	//     name = "projects/foo/locations/us-central1/deploymentGroups/bar"
+	// - Filter by name:
+	//   name = "projects/foo/locations/us-central1/deploymentGroups/bar"
 	//
 	// - Filter by labels:
 	//   - Resources that have a key called 'foo'
@@ -9315,23 +9314,23 @@ var file_google_cloud_config_v1_config_proto_goTypes = []any{
 	(Deployment_LockState)(0), // 3: google.cloud.config.v1.Deployment.LockState
 	(DeleteDeploymentGroupRequest_DeploymentReferencePolicy)(0), // 4: google.cloud.config.v1.DeleteDeploymentGroupRequest.DeploymentReferencePolicy
 	(DeleteDeploymentRequest_DeletePolicy)(0),                   // 5: google.cloud.config.v1.DeleteDeploymentRequest.DeletePolicy
-	(Revision_Action)(0),                                        // 6: google.cloud.config.v1.Revision.Action
-	(Revision_State)(0),                                         // 7: google.cloud.config.v1.Revision.State
-	(Revision_ErrorCode)(0),                                     // 8: google.cloud.config.v1.Revision.ErrorCode
-	(DeploymentOperationMetadata_DeploymentStep)(0),             // 9: google.cloud.config.v1.DeploymentOperationMetadata.DeploymentStep
-	(Resource_Intent)(0),                                        // 10: google.cloud.config.v1.Resource.Intent
-	(Resource_State)(0),                                         // 11: google.cloud.config.v1.Resource.State
-	(Preview_State)(0),                                          // 12: google.cloud.config.v1.Preview.State
-	(Preview_PreviewMode)(0),                                    // 13: google.cloud.config.v1.Preview.PreviewMode
-	(Preview_ErrorCode)(0),                                      // 14: google.cloud.config.v1.Preview.ErrorCode
-	(PreviewOperationMetadata_PreviewStep)(0),                   // 15: google.cloud.config.v1.PreviewOperationMetadata.PreviewStep
-	(TerraformVersion_State)(0),                                 // 16: google.cloud.config.v1.TerraformVersion.State
-	(ResourceChange_Intent)(0),                                  // 17: google.cloud.config.v1.ResourceChange.Intent
-	(ProviderConfig_ProviderSource)(0),                          // 18: google.cloud.config.v1.ProviderConfig.ProviderSource
-	(DeploymentGroup_State)(0),                                  // 19: google.cloud.config.v1.DeploymentGroup.State
-	(DeploymentGroup_ProvisioningState)(0),                      // 20: google.cloud.config.v1.DeploymentGroup.ProvisioningState
-	(DeploymentUnitProgress_State)(0),                           // 21: google.cloud.config.v1.DeploymentUnitProgress.State
-	(DeploymentUnitProgress_Intent)(0),                          // 22: google.cloud.config.v1.DeploymentUnitProgress.Intent
+	(Revision_Action)(0),                            // 6: google.cloud.config.v1.Revision.Action
+	(Revision_State)(0),                             // 7: google.cloud.config.v1.Revision.State
+	(Revision_ErrorCode)(0),                         // 8: google.cloud.config.v1.Revision.ErrorCode
+	(DeploymentOperationMetadata_DeploymentStep)(0), // 9: google.cloud.config.v1.DeploymentOperationMetadata.DeploymentStep
+	(Resource_Intent)(0),                            // 10: google.cloud.config.v1.Resource.Intent
+	(Resource_State)(0),                             // 11: google.cloud.config.v1.Resource.State
+	(Preview_State)(0),                              // 12: google.cloud.config.v1.Preview.State
+	(Preview_PreviewMode)(0),                        // 13: google.cloud.config.v1.Preview.PreviewMode
+	(Preview_ErrorCode)(0),                          // 14: google.cloud.config.v1.Preview.ErrorCode
+	(PreviewOperationMetadata_PreviewStep)(0),       // 15: google.cloud.config.v1.PreviewOperationMetadata.PreviewStep
+	(TerraformVersion_State)(0),                     // 16: google.cloud.config.v1.TerraformVersion.State
+	(ResourceChange_Intent)(0),                      // 17: google.cloud.config.v1.ResourceChange.Intent
+	(ProviderConfig_ProviderSource)(0),              // 18: google.cloud.config.v1.ProviderConfig.ProviderSource
+	(DeploymentGroup_State)(0),                      // 19: google.cloud.config.v1.DeploymentGroup.State
+	(DeploymentGroup_ProvisioningState)(0),          // 20: google.cloud.config.v1.DeploymentGroup.ProvisioningState
+	(DeploymentUnitProgress_State)(0),               // 21: google.cloud.config.v1.DeploymentUnitProgress.State
+	(DeploymentUnitProgress_Intent)(0),              // 22: google.cloud.config.v1.DeploymentUnitProgress.Intent
 	(ProvisionDeploymentGroupOperationMetadata_ProvisionDeploymentGroupStep)(0), // 23: google.cloud.config.v1.ProvisionDeploymentGroupOperationMetadata.ProvisionDeploymentGroupStep
 	(*Deployment)(nil),                                // 24: google.cloud.config.v1.Deployment
 	(*TerraformBlueprint)(nil),                        // 25: google.cloud.config.v1.TerraformBlueprint

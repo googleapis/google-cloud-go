@@ -102,8 +102,7 @@ func (AttackPath_AttackPathNode_NodeType) EnumDescriptor() ([]byte, []int) {
 type AttackPath struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The attack path name, for example,
-	//
-	//	`organizations/12/simulations/34/valuedResources/56/attackPaths/78`
+	//  `organizations/12/simulations/34/valuedResources/56/attackPaths/78`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// A list of nodes that exist in this attack path.
 	PathNodes []*AttackPath_AttackPathNode `protobuf:"bytes,2,rep,name=path_nodes,json=pathNodes,proto3" json:"path_nodes,omitempty"`

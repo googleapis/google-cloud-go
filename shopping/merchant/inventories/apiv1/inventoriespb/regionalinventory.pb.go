@@ -59,20 +59,20 @@ type RegionalInventory struct {
 	// The format of the `{product}` segment in the URL is automatically detected
 	// by the server, supporting two options:
 	//
-	//  1. **Encoded Format**: The `{product}` segment is an
+	// 1.  **Encoded Format**: The `{product}` segment is an
 	//     **unpadded base64url** encoded string (RFC 4648 Section 5). The
 	//     decoded string
 	//     must result in the `content_language~feed_label~offer_id` structure.
 	//     This encoding MUST be used if any part of the product identifier
 	//     (like `offer_id`) contains characters such as `/`, `%`, or `~`.
 	//     *   Example: To represent the product ID `en~US~sku/123` for
-	//     `region` "region123", the `{product}` segment must be the
-	//     unpadded base64url encoding of this string, which is
-	//     `ZW5-VVN-c2t1LzEyMw`. The full resource name for the regional
-	//     inventory would be
-	//     `accounts/123/products/ZW5-VVN-c2t1LzEyMw/regionalInventories/region123`.
+	//         `region` "region123", the `{product}` segment must be the
+	//         unpadded base64url encoding of this string, which is
+	//         `ZW5-VVN-c2t1LzEyMw`. The full resource name for the regional
+	//         inventory would be
+	//         `accounts/123/products/ZW5-VVN-c2t1LzEyMw/regionalInventories/region123`.
 	//
-	//  2. **Plain Format**: The `{product}` segment is the tilde-separated string
+	// 2.  **Plain Format**: The `{product}` segment is the tilde-separated string
 	//     `content_language~feed_label~offer_id`. This format is suitable only
 	//     when `content_language`, `feed_label`, and `offer_id` do not contain
 	//     URL-problematic characters like `/`, `%`, or `~`.
@@ -188,19 +188,19 @@ type ListRegionalInventoriesRequest struct {
 	// The format of the `{product}` segment in the URL is automatically detected
 	// by the server, supporting two options:
 	//
-	//  1. **Encoded Format**: The `{product}` segment is an
+	// 1.  **Encoded Format**: The `{product}` segment is an
 	//     **unpadded base64url** encoded string (RFC 4648 Section 5). The
 	//     decoded string
 	//     must result in the `content_language~feed_label~offer_id` structure.
 	//     This encoding MUST be used if any part of the product identifier (like
 	//     `offer_id`) contains characters such as `/`, `%`, or `~`.
 	//     *   Example: To represent the product ID `en~US~sku/123`, the
-	//     `{product}` segment must be the unpadded base64url encoding of this
-	//     string, which is `ZW5-VVN-c2t1LzEyMw`. The full resource name
-	//     for the product would be
-	//     `accounts/123/products/ZW5-VVN-c2t1LzEyMw`.
+	//         `{product}` segment must be the unpadded base64url encoding of this
+	//         string, which is `ZW5-VVN-c2t1LzEyMw`. The full resource name
+	//         for the product would be
+	//         `accounts/123/products/ZW5-VVN-c2t1LzEyMw`.
 	//
-	//  2. **Plain Format**: The `{product}` segment is the tilde-separated string
+	// 2.  **Plain Format**: The `{product}` segment is the tilde-separated string
 	//     `content_language~feed_label~offer_id`. This format is suitable only
 	//     when `content_language`, `feed_label`, and `offer_id` do not contain
 	//     URL-problematic characters like `/`, `%`, or `~`.
@@ -351,19 +351,19 @@ type InsertRegionalInventoryRequest struct {
 	// The format of the `{product}` segment in the URL is automatically detected
 	// by the server, supporting two options:
 	//
-	//  1. **Encoded Format**: The `{product}` segment is an
+	// 1.  **Encoded Format**: The `{product}` segment is an
 	//     **unpadded base64url** encoded string (RFC 4648 Section 5). The
 	//     decoded string
 	//     must result in the `content_language~feed_label~offer_id` structure.
 	//     This encoding MUST be used if any part of the product identifier (like
 	//     `offer_id`) contains characters such as `/`, `%`, or `~`.
 	//     *   Example: To represent the product ID `en~US~sku/123`, the
-	//     `{product}` segment must be the unpadded base64url encoding of this
-	//     string, which is `ZW5-VVN-c2t1LzEyMw`. The full resource name
-	//     for the product would be
-	//     `accounts/123/products/ZW5-VVN-c2t1LzEyMw`.
+	//         `{product}` segment must be the unpadded base64url encoding of this
+	//         string, which is `ZW5-VVN-c2t1LzEyMw`. The full resource name
+	//         for the product would be
+	//         `accounts/123/products/ZW5-VVN-c2t1LzEyMw`.
 	//
-	//  2. **Plain Format**: The `{product}` segment is the tilde-separated string
+	// 2.  **Plain Format**: The `{product}` segment is the tilde-separated string
 	//     `content_language~feed_label~offer_id`. This format is suitable only
 	//     when `content_language`, `feed_label`, and `offer_id` do not contain
 	//     URL-problematic characters like `/`, `%`, or `~`.
@@ -441,20 +441,20 @@ type DeleteRegionalInventoryRequest struct {
 	// The format of the `{product}` segment in the URL is automatically detected
 	// by the server, supporting two options:
 	//
-	//  1. **Encoded Format**: The `{product}` segment is an
+	// 1.  **Encoded Format**: The `{product}` segment is an
 	//     **unpadded base64url** encoded string (RFC 4648 Section 5). The
 	//     decoded string
 	//     must result in the `content_language~feed_label~offer_id` structure.
 	//     This encoding MUST be used if any part of the product identifier (like
 	//     `offer_id`) contains characters such as `/`, `%`, or `~`.
 	//     *   Example: To represent the product ID `en~US~sku/123` for
-	//     `region` "region123", the `{product}` segment must be the
-	//     unpadded base64url encoding of this string, which is
-	//     `ZW5-VVN-c2t1LzEyMw`. The full resource name for the regional
-	//     inventory would be
-	//     `accounts/123/products/ZW5-VVN-c2t1LzEyMw/regionalInventories/region123`.
+	//         `region` "region123", the `{product}` segment must be the
+	//         unpadded base64url encoding of this string, which is
+	//         `ZW5-VVN-c2t1LzEyMw`. The full resource name for the regional
+	//         inventory would be
+	//         `accounts/123/products/ZW5-VVN-c2t1LzEyMw/regionalInventories/region123`.
 	//
-	//  2. **Plain Format**: The `{product}` segment is the tilde-separated string
+	// 2.  **Plain Format**: The `{product}` segment is the tilde-separated string
 	//     `content_language~feed_label~offer_id`. This format is suitable only
 	//     when `content_language`, `feed_label`, and `offer_id` do not contain
 	//     URL-problematic characters like `/`, `%`, or `~`.

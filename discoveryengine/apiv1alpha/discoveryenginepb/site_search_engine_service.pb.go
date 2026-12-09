@@ -1703,25 +1703,24 @@ type SetUriPatternDocumentDataRequest struct {
 	// the [Schema][google.cloud.discoveryengine.v1alpha.Schema]. For example:
 	// [Schema][google.cloud.discoveryengine.v1alpha.Schema] = {
 	// "type": "object",
+	// "properties": {
+	//   "Categories": {
+	//     "type": "array",
+	//     "items": {
+	//       "retrievable": true,
+	//       "type": "string"
+	//     }
+	//   }
+	// }
 	//
-	//	"properties": {
-	//	  "Categories": {
-	//	    "type": "array",
-	//	    "items": {
-	//	      "retrievable": true,
-	//	      "type": "string"
-	//	    }
-	//	  }
-	//	}
-	//
-	//	document_data_map = {
-	//	  "www.url1.com/*": {
-	//	    "Categories": ["category1", "category2"]
-	//	  },
-	//	  "www.url2.com/*": {
-	//	    "Categories": ["category3"]
-	//	  }
-	//	}
+	// document_data_map = {
+	//   "www.url1.com/*": {
+	//     "Categories": ["category1", "category2"]
+	//   },
+	//   "www.url2.com/*": {
+	//     "Categories": ["category3"]
+	//   }
+	// }
 	DocumentDataMap map[string]*structpb.Struct `protobuf:"bytes,2,rep,name=document_data_map,json=documentDataMap,proto3" json:"document_data_map,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// If true, clears the document data map. If true,
 	// [SetUriPatternDocumentDataRequest.document_data_map][google.cloud.discoveryengine.v1alpha.SetUriPatternDocumentDataRequest.document_data_map]
@@ -1950,15 +1949,14 @@ func (x *GetUriPatternDocumentDataRequest) GetSiteSearchEngine() string {
 type GetUriPatternDocumentDataResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Document data keyed by URI pattern. For example:
-	//
-	//	document_data_map = {
-	//	  "www.url1.com/*": {
-	//	    "Categories": ["category1", "category2"]
-	//	  },
-	//	  "www.url2.com/*": {
-	//	    "Categories": ["category3"]
-	//	  }
-	//	}
+	// document_data_map = {
+	//   "www.url1.com/*": {
+	//     "Categories": ["category1", "category2"]
+	//   },
+	//   "www.url2.com/*": {
+	//     "Categories": ["category3"]
+	//   }
+	// }
 	DocumentDataMap map[string]*structpb.Struct `protobuf:"bytes,1,rep,name=document_data_map,json=documentDataMap,proto3" json:"document_data_map,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache

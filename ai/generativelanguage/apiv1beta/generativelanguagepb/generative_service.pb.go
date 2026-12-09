@@ -3767,14 +3767,14 @@ type BidiGenerateContentSetup struct {
 	//
 	// The following fields are not supported:
 	//
-	//   - `response_logprobs`
-	//   - `response_mime_type`
-	//   - `logprobs`
-	//   - `response_schema`
-	//   - `response_json_schema`
-	//   - `stop_sequence`
-	//   - `routing_config`
-	//   - `audio_timestamp`
+	//  - `response_logprobs`
+	//  - `response_mime_type`
+	//  - `logprobs`
+	//  - `response_schema`
+	//  - `response_json_schema`
+	//  - `stop_sequence`
+	//  - `routing_config`
+	//  - `audio_timestamp`
 	GenerationConfig *GenerationConfig `protobuf:"bytes,2,opt,name=generation_config,json=generationConfig,proto3" json:"generation_config,omitempty"`
 	// Optional. The user provided system instructions for the model.
 	//

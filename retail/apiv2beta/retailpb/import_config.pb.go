@@ -114,17 +114,16 @@ type GcsSource struct {
 	//
 	// * `product` (default): One JSON
 	// [Product][google.cloud.retail.v2beta.Product] per line. Each product must
-	//
-	//	have a valid [Product.id][google.cloud.retail.v2beta.Product.id].
-	//   - `product_merchant_center`: See [Importing catalog data from Merchant
-	//     Center](https://cloud.google.com/retail/recommendations-ai/docs/upload-catalog#mc).
+	//   have a valid [Product.id][google.cloud.retail.v2beta.Product.id].
+	// * `product_merchant_center`: See [Importing catalog data from Merchant
+	//   Center](https://cloud.google.com/retail/recommendations-ai/docs/upload-catalog#mc).
 	//
 	// Supported values for user events imports:
 	//
 	// * `user_event` (default): One JSON
 	// [UserEvent][google.cloud.retail.v2beta.UserEvent] per line.
-	//   - `user_event_ga360`: Using
-	//     https://support.google.com/analytics/answer/3437719.
+	// * `user_event_ga360`: Using
+	//   https://support.google.com/analytics/answer/3437719.
 	//
 	// Supported values for control imports:
 	//
@@ -214,21 +213,20 @@ type BigQuerySource struct {
 	//
 	// * `product` (default): One JSON
 	// [Product][google.cloud.retail.v2beta.Product] per line. Each product must
-	//
-	//	have a valid [Product.id][google.cloud.retail.v2beta.Product.id].
-	//   - `product_merchant_center`: See [Importing catalog data from Merchant
-	//     Center](https://cloud.google.com/retail/recommendations-ai/docs/upload-catalog#mc).
+	//   have a valid [Product.id][google.cloud.retail.v2beta.Product.id].
+	// * `product_merchant_center`: See [Importing catalog data from Merchant
+	//   Center](https://cloud.google.com/retail/recommendations-ai/docs/upload-catalog#mc).
 	//
 	// Supported values for user events imports:
 	//
 	// * `user_event` (default): One JSON
 	// [UserEvent][google.cloud.retail.v2beta.UserEvent] per line.
-	//   - `user_event_ga360`:
-	//     The schema is available here:
-	//     https://support.google.com/analytics/answer/3437719.
-	//   - `user_event_ga4`:
-	//     The schema is available here:
-	//     https://support.google.com/analytics/answer/7029846.
+	// * `user_event_ga360`:
+	//   The schema is available here:
+	//   https://support.google.com/analytics/answer/3437719.
+	// * `user_event_ga4`:
+	//   The schema is available here:
+	//   https://support.google.com/analytics/answer/7029846.
 	//
 	// Supported values for autocomplete imports:
 	//

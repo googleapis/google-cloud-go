@@ -240,7 +240,7 @@ type Rollout struct {
 	// Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/rollout/{rollout_id}"
+	//   "projects/{project}/locations/{location}/rollout/{rollout_id}"
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Immutable. Name of the Release that gets rolled out to target
 	// Units. Required if no other type of release is specified.
@@ -265,13 +265,13 @@ type Rollout struct {
 	// The resource name (full URI of the resource) following the standard naming
 	// scheme:
 	//
-	//	"projects/{project}/locations/{location}/rollouts/{rollout_id}"
+	//   "projects/{project}/locations/{location}/rollouts/{rollout_id}"
 	RootRollout string `protobuf:"bytes,16,opt,name=root_rollout,json=rootRollout,proto3" json:"root_rollout,omitempty"`
 	// Optional. Output only. The direct parent rollout that this rollout is
 	// stemming from. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/rollouts/{rollout_id}"
+	//   "projects/{project}/locations/{location}/rollouts/{rollout_id}"
 	ParentRollout string `protobuf:"bytes,17,opt,name=parent_rollout,json=parentRollout,proto3" json:"parent_rollout,omitempty"`
 	// Optional. The strategy used for executing this Rollout.
 	// This strategy will override whatever strategy is specified in the
@@ -535,7 +535,7 @@ type RolloutKind struct {
 	// Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/rolloutKinds/{rollout_kind_id}"
+	//   "projects/{project}/locations/{location}/rolloutKinds/{rollout_kind_id}"
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Immutable. UnitKind that this rollout kind corresponds to.
 	// Rollouts stemming from this rollout kind will target the units of this unit

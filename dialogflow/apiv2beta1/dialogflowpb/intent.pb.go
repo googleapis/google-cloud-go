@@ -773,11 +773,11 @@ type Intent struct {
 	// Optional. The priority of this intent. Higher numbers represent higher
 	// priorities.
 	//
-	//   - If the supplied value is unspecified or 0, the service
-	//     translates the value to 500,000, which corresponds to the
-	//     `Normal` priority in the console.
-	//   - If the supplied value is negative, the intent is ignored
-	//     in runtime detect intent requests.
+	// - If the supplied value is unspecified or 0, the service
+	//   translates the value to 500,000, which corresponds to the
+	//   `Normal` priority in the console.
+	// - If the supplied value is negative, the intent is ignored
+	//   in runtime detect intent requests.
 	Priority int32 `protobuf:"varint,3,opt,name=priority,proto3" json:"priority,omitempty"`
 	// Optional. Indicates whether this is a fallback intent.
 	IsFallback bool `protobuf:"varint,4,opt,name=is_fallback,json=isFallback,proto3" json:"is_fallback,omitempty"`
@@ -789,10 +789,10 @@ type Intent struct {
 	// NOTE: If both `ml_enabled` and `ml_disabled` are either not set or false,
 	// then the default value is determined as follows:
 	//
-	//   - Before April 15th, 2018 the default is:
-	//     ml_enabled = false / ml_disabled = true.
-	//   - After April 15th, 2018 the default is:
-	//     ml_enabled = true / ml_disabled = false.
+	// - Before April 15th, 2018 the default is:
+	//   ml_enabled = false / ml_disabled = true.
+	// - After April 15th, 2018 the default is:
+	//   ml_enabled = true / ml_disabled = false.
 	//
 	// Deprecated: Marked as deprecated in google/cloud/dialogflow/v2beta1/intent.proto.
 	MlEnabled bool `protobuf:"varint,5,opt,name=ml_enabled,json=mlEnabled,proto3" json:"ml_enabled,omitempty"`
@@ -814,9 +814,9 @@ type Intent struct {
 	// triggered.
 	// Formats:
 	//
-	//   - `projects/<Project ID>/agent/sessions/-/contexts/<Context ID>`
-	//   - `projects/<Project ID>/locations/<Location
-	//     ID>/agent/sessions/-/contexts/<Context ID>`
+	// - `projects/<Project ID>/agent/sessions/-/contexts/<Context ID>`
+	// - `projects/<Project ID>/locations/<Location
+	//   ID>/agent/sessions/-/contexts/<Context ID>`
 	InputContextNames []string `protobuf:"bytes,7,rep,name=input_context_names,json=inputContextNames,proto3" json:"input_context_names,omitempty"`
 	// Optional. The collection of event names that trigger the intent.
 	// If the collection of input contexts is not empty, all of the contexts must
@@ -1805,8 +1805,8 @@ type Intent_TrainingPhrase struct {
 	// If you want to annotate the training phrase, you must create multiple
 	// parts, where the fields of each part are populated in one of two ways:
 	//
-	//   - `Part.text` is set to a part of the phrase that has no parameters.
-	//   - `Part.text` is set to a part of the phrase that you want to annotate,
+	// -   `Part.text` is set to a part of the phrase that has no parameters.
+	// -   `Part.text` is set to a part of the phrase that you want to annotate,
 	//     and the `entity_type`, `alias`, and `user_defined` fields are all
 	//     set.
 	Parts []*Intent_TrainingPhrase_Part `protobuf:"bytes,3,rep,name=parts,proto3" json:"parts,omitempty"`
@@ -1885,11 +1885,11 @@ type Intent_Parameter struct {
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Optional. The definition of the parameter value. It can be:
 	//
-	//   - a constant string,
-	//   - a parameter value defined as `$parameter_name`,
-	//   - an original parameter value defined as `$parameter_name.original`,
-	//   - a parameter value from some context defined as
-	//     `#context_name.parameter_name`.
+	// - a constant string,
+	// - a parameter value defined as `$parameter_name`,
+	// - an original parameter value defined as `$parameter_name.original`,
+	// - a parameter value from some context defined as
+	//   `#context_name.parameter_name`.
 	Value string `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
 	// Optional. The default value to use when the `value` yields an empty
 	// result.

@@ -116,15 +116,15 @@ type Field struct {
 	// or a special field path. The only valid special field is `*`, which
 	// represents any field.
 	//
-	// Field paths can be quoted using “ ` “ (backtick). The only character that
+	// Field paths can be quoted using `` ` `` (backtick). The only character that
 	// must be escaped within a quoted field path is the backtick character
 	// itself, escaped using a backslash. Special characters in field paths that
 	// must be quoted include: `*`, `.`,
-	// “ ` “ (backtick), `[`, `]`, as well as any ascii symbolic characters.
+	// `` ` `` (backtick), `[`, `]`, as well as any ascii symbolic characters.
 	//
 	// Examples:
-	// “ `address.city` “ represents a field named `address.city`, not the map
-	// key `city` in the field `address`. “ `*` “ represents a field named `*`,
+	// `` `address.city` `` represents a field named `address.city`, not the map
+	// key `city` in the field `address`. `` `*` `` represents a field named `*`,
 	// not any field.
 	//
 	// A special `Field` contains the default indexing settings for all fields.

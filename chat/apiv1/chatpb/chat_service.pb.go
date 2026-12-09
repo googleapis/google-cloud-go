@@ -41,7 +41,7 @@ var File_google_chat_v1_chat_service_proto protoreflect.FileDescriptor
 
 const file_google_chat_v1_chat_service_proto_rawDesc = "" +
 	"\n" +
-	"!google/chat/v1/chat_service.proto\x12\x0egoogle.chat.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/chat/v1/attachment.proto\x1a!google/chat/v1/availability.proto\x1a\x1fgoogle/chat/v1/membership.proto\x1a\x1cgoogle/chat/v1/message.proto\x1a google/chat/v1/message_pin.proto\x1a\x1dgoogle/chat/v1/reaction.proto\x1a\x1cgoogle/chat/v1/section.proto\x1a\x1agoogle/chat/v1/space.proto\x1a google/chat/v1/space_event.proto\x1a/google/chat/v1/space_notification_setting.proto\x1a%google/chat/v1/space_read_state.proto\x1a google/chat/v1/space_setup.proto\x1a&google/chat/v1/thread_read_state.proto\x1a\x1bgoogle/protobuf/empty.proto2\x84P\n" +
+	"!google/chat/v1/chat_service.proto\x12\x0egoogle.chat.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/chat/v1/attachment.proto\x1a!google/chat/v1/availability.proto\x1a\x1fgoogle/chat/v1/membership.proto\x1a\x1cgoogle/chat/v1/message.proto\x1a google/chat/v1/message_pin.proto\x1a\x1dgoogle/chat/v1/reaction.proto\x1a\x1cgoogle/chat/v1/section.proto\x1a\x1agoogle/chat/v1/space.proto\x1a google/chat/v1/space_event.proto\x1a/google/chat/v1/space_notification_setting.proto\x1a%google/chat/v1/space_read_state.proto\x1a google/chat/v1/space_setup.proto\x1a&google/chat/v1/thread_read_state.proto\x1a\x1bgoogle/protobuf/empty.proto2\xf2Q\n" +
 	"\vChatService\x12\x9b\x01\n" +
 	"\rCreateMessage\x12$.google.chat.v1.CreateMessageRequest\x1a\x17.google.chat.v1.Message\"K\xdaA\x19parent,message,message_id\x82\xd3\xe4\x93\x02):\amessage\"\x1e/v1/{parent=spaces/*}/messages\x12\x8a\x01\n" +
 	"\fListMessages\x12#.google.chat.v1.ListMessagesRequest\x1a$.google.chat.v1.ListMessagesResponse\"/\xdaA\x06parent\x82\xd3\xe4\x93\x02 \x12\x1e/v1/{parent=spaces/*}/messages\x12\x92\x01\n" +
@@ -84,7 +84,8 @@ const file_google_chat_v1_chat_service_proto_rawDesc = "" +
 	"\x10ListCustomEmojis\x12'.google.chat.v1.ListCustomEmojisRequest\x1a(.google.chat.v1.ListCustomEmojisResponse\"\x1b\xdaA\x00\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/customEmojis\x12\x7f\n" +
 	"\x11DeleteCustomEmoji\x12(.google.chat.v1.DeleteCustomEmojiRequest\x1a\x16.google.protobuf.Empty\"(\xdaA\x04name\x82\xd3\xe4\x93\x02\x1b*\x19/v1/{name=customEmojis/*}\x12\x98\x01\n" +
 	"\x11GetSpaceReadState\x12(.google.chat.v1.GetSpaceReadStateRequest\x1a\x1e.google.chat.v1.SpaceReadState\"9\xdaA\x04name\x82\xd3\xe4\x93\x02,\x12*/v1/{name=users/*/spaces/*/spaceReadState}\x12\xd9\x01\n" +
-	"\x14UpdateSpaceReadState\x12+.google.chat.v1.UpdateSpaceReadStateRequest\x1a\x1e.google.chat.v1.SpaceReadState\"t\xdaA\x1cspace_read_state,update_mask\x82\xd3\xe4\x93\x02O:\x10space_read_state2;/v1/{space_read_state.name=users/*/spaces/*/spaceReadState}\x12\xa6\x01\n" +
+	"\x14UpdateSpaceReadState\x12+.google.chat.v1.UpdateSpaceReadStateRequest\x1a\x1e.google.chat.v1.SpaceReadState\"t\xdaA\x1cspace_read_state,update_mask\x82\xd3\xe4\x93\x02O:\x10space_read_state2;/v1/{space_read_state.name=users/*/spaces/*/spaceReadState}\x12\xeb\x01\n" +
+	"\x15UpdateThreadReadState\x12,.google.chat.v1.UpdateThreadReadStateRequest\x1a\x1f.google.chat.v1.ThreadReadState\"\x82\x01\xdaA\x1dthread_read_state,update_mask\x82\xd3\xe4\x93\x02\\:\x11thread_read_state2G/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}\x12\xa6\x01\n" +
 	"\x12GetThreadReadState\x12).google.chat.v1.GetThreadReadStateRequest\x1a\x1f.google.chat.v1.ThreadReadState\"D\xdaA\x04name\x82\xd3\xe4\x93\x027\x125/v1/{name=users/*/spaces/*/threads/*/threadReadState}\x12\x87\x01\n" +
 	"\x0fGetAvailability\x12&.google.chat.v1.GetAvailabilityRequest\x1a\x1c.google.chat.v1.Availability\".\xdaA\x04name\x82\xd3\xe4\x93\x02!\x12\x1f/v1/{name=users/*/availability}\x12\x8a\x01\n" +
 	"\fMarkAsActive\x12#.google.chat.v1.MarkAsActiveRequest\x1a\x1c.google.chat.v1.Availability\"7\x82\xd3\xe4\x93\x021:\x01*\",/v1/{name=users/*/availability}:markAsActive\x12\x84\x01\n" +
@@ -142,55 +143,56 @@ var file_google_chat_v1_chat_service_proto_goTypes = []any{
 	(*DeleteCustomEmojiRequest)(nil),              // 32: google.chat.v1.DeleteCustomEmojiRequest
 	(*GetSpaceReadStateRequest)(nil),              // 33: google.chat.v1.GetSpaceReadStateRequest
 	(*UpdateSpaceReadStateRequest)(nil),           // 34: google.chat.v1.UpdateSpaceReadStateRequest
-	(*GetThreadReadStateRequest)(nil),             // 35: google.chat.v1.GetThreadReadStateRequest
-	(*GetAvailabilityRequest)(nil),                // 36: google.chat.v1.GetAvailabilityRequest
-	(*MarkAsActiveRequest)(nil),                   // 37: google.chat.v1.MarkAsActiveRequest
-	(*MarkAsAwayRequest)(nil),                     // 38: google.chat.v1.MarkAsAwayRequest
-	(*MarkAsDoNotDisturbRequest)(nil),             // 39: google.chat.v1.MarkAsDoNotDisturbRequest
-	(*UpdateAvailabilityRequest)(nil),             // 40: google.chat.v1.UpdateAvailabilityRequest
-	(*GetSpaceEventRequest)(nil),                  // 41: google.chat.v1.GetSpaceEventRequest
-	(*ListSpaceEventsRequest)(nil),                // 42: google.chat.v1.ListSpaceEventsRequest
-	(*GetSpaceNotificationSettingRequest)(nil),    // 43: google.chat.v1.GetSpaceNotificationSettingRequest
-	(*UpdateSpaceNotificationSettingRequest)(nil), // 44: google.chat.v1.UpdateSpaceNotificationSettingRequest
-	(*CreateSectionRequest)(nil),                  // 45: google.chat.v1.CreateSectionRequest
-	(*DeleteSectionRequest)(nil),                  // 46: google.chat.v1.DeleteSectionRequest
-	(*UpdateSectionRequest)(nil),                  // 47: google.chat.v1.UpdateSectionRequest
-	(*ListSectionsRequest)(nil),                   // 48: google.chat.v1.ListSectionsRequest
-	(*PositionSectionRequest)(nil),                // 49: google.chat.v1.PositionSectionRequest
-	(*ListSectionItemsRequest)(nil),               // 50: google.chat.v1.ListSectionItemsRequest
-	(*MoveSectionItemRequest)(nil),                // 51: google.chat.v1.MoveSectionItemRequest
-	(*ReplaceMessageCardsRequest)(nil),            // 52: google.chat.v1.ReplaceMessageCardsRequest
-	(*Message)(nil),                               // 53: google.chat.v1.Message
-	(*ListMessagesResponse)(nil),                  // 54: google.chat.v1.ListMessagesResponse
-	(*ListMembershipsResponse)(nil),               // 55: google.chat.v1.ListMembershipsResponse
-	(*Membership)(nil),                            // 56: google.chat.v1.Membership
-	(*emptypb.Empty)(nil),                         // 57: google.protobuf.Empty
-	(*SearchMessagesResponse)(nil),                // 58: google.chat.v1.SearchMessagesResponse
-	(*Attachment)(nil),                            // 59: google.chat.v1.Attachment
-	(*UploadAttachmentResponse)(nil),              // 60: google.chat.v1.UploadAttachmentResponse
-	(*ListSpacesResponse)(nil),                    // 61: google.chat.v1.ListSpacesResponse
-	(*SearchSpacesResponse)(nil),                  // 62: google.chat.v1.SearchSpacesResponse
-	(*Space)(nil),                                 // 63: google.chat.v1.Space
-	(*CompleteImportSpaceResponse)(nil),           // 64: google.chat.v1.CompleteImportSpaceResponse
-	(*FindGroupChatsResponse)(nil),                // 65: google.chat.v1.FindGroupChatsResponse
-	(*Reaction)(nil),                              // 66: google.chat.v1.Reaction
-	(*ListReactionsResponse)(nil),                 // 67: google.chat.v1.ListReactionsResponse
-	(*ListMessagePinsResponse)(nil),               // 68: google.chat.v1.ListMessagePinsResponse
-	(*MessagePin)(nil),                            // 69: google.chat.v1.MessagePin
-	(*CustomEmoji)(nil),                           // 70: google.chat.v1.CustomEmoji
-	(*ListCustomEmojisResponse)(nil),              // 71: google.chat.v1.ListCustomEmojisResponse
-	(*SpaceReadState)(nil),                        // 72: google.chat.v1.SpaceReadState
-	(*ThreadReadState)(nil),                       // 73: google.chat.v1.ThreadReadState
-	(*Availability)(nil),                          // 74: google.chat.v1.Availability
-	(*SpaceEvent)(nil),                            // 75: google.chat.v1.SpaceEvent
-	(*ListSpaceEventsResponse)(nil),               // 76: google.chat.v1.ListSpaceEventsResponse
-	(*SpaceNotificationSetting)(nil),              // 77: google.chat.v1.SpaceNotificationSetting
-	(*Section)(nil),                               // 78: google.chat.v1.Section
-	(*ListSectionsResponse)(nil),                  // 79: google.chat.v1.ListSectionsResponse
-	(*PositionSectionResponse)(nil),               // 80: google.chat.v1.PositionSectionResponse
-	(*ListSectionItemsResponse)(nil),              // 81: google.chat.v1.ListSectionItemsResponse
-	(*MoveSectionItemResponse)(nil),               // 82: google.chat.v1.MoveSectionItemResponse
-	(*ReplaceMessageCardsResponse)(nil),           // 83: google.chat.v1.ReplaceMessageCardsResponse
+	(*UpdateThreadReadStateRequest)(nil),          // 35: google.chat.v1.UpdateThreadReadStateRequest
+	(*GetThreadReadStateRequest)(nil),             // 36: google.chat.v1.GetThreadReadStateRequest
+	(*GetAvailabilityRequest)(nil),                // 37: google.chat.v1.GetAvailabilityRequest
+	(*MarkAsActiveRequest)(nil),                   // 38: google.chat.v1.MarkAsActiveRequest
+	(*MarkAsAwayRequest)(nil),                     // 39: google.chat.v1.MarkAsAwayRequest
+	(*MarkAsDoNotDisturbRequest)(nil),             // 40: google.chat.v1.MarkAsDoNotDisturbRequest
+	(*UpdateAvailabilityRequest)(nil),             // 41: google.chat.v1.UpdateAvailabilityRequest
+	(*GetSpaceEventRequest)(nil),                  // 42: google.chat.v1.GetSpaceEventRequest
+	(*ListSpaceEventsRequest)(nil),                // 43: google.chat.v1.ListSpaceEventsRequest
+	(*GetSpaceNotificationSettingRequest)(nil),    // 44: google.chat.v1.GetSpaceNotificationSettingRequest
+	(*UpdateSpaceNotificationSettingRequest)(nil), // 45: google.chat.v1.UpdateSpaceNotificationSettingRequest
+	(*CreateSectionRequest)(nil),                  // 46: google.chat.v1.CreateSectionRequest
+	(*DeleteSectionRequest)(nil),                  // 47: google.chat.v1.DeleteSectionRequest
+	(*UpdateSectionRequest)(nil),                  // 48: google.chat.v1.UpdateSectionRequest
+	(*ListSectionsRequest)(nil),                   // 49: google.chat.v1.ListSectionsRequest
+	(*PositionSectionRequest)(nil),                // 50: google.chat.v1.PositionSectionRequest
+	(*ListSectionItemsRequest)(nil),               // 51: google.chat.v1.ListSectionItemsRequest
+	(*MoveSectionItemRequest)(nil),                // 52: google.chat.v1.MoveSectionItemRequest
+	(*ReplaceMessageCardsRequest)(nil),            // 53: google.chat.v1.ReplaceMessageCardsRequest
+	(*Message)(nil),                               // 54: google.chat.v1.Message
+	(*ListMessagesResponse)(nil),                  // 55: google.chat.v1.ListMessagesResponse
+	(*ListMembershipsResponse)(nil),               // 56: google.chat.v1.ListMembershipsResponse
+	(*Membership)(nil),                            // 57: google.chat.v1.Membership
+	(*emptypb.Empty)(nil),                         // 58: google.protobuf.Empty
+	(*SearchMessagesResponse)(nil),                // 59: google.chat.v1.SearchMessagesResponse
+	(*Attachment)(nil),                            // 60: google.chat.v1.Attachment
+	(*UploadAttachmentResponse)(nil),              // 61: google.chat.v1.UploadAttachmentResponse
+	(*ListSpacesResponse)(nil),                    // 62: google.chat.v1.ListSpacesResponse
+	(*SearchSpacesResponse)(nil),                  // 63: google.chat.v1.SearchSpacesResponse
+	(*Space)(nil),                                 // 64: google.chat.v1.Space
+	(*CompleteImportSpaceResponse)(nil),           // 65: google.chat.v1.CompleteImportSpaceResponse
+	(*FindGroupChatsResponse)(nil),                // 66: google.chat.v1.FindGroupChatsResponse
+	(*Reaction)(nil),                              // 67: google.chat.v1.Reaction
+	(*ListReactionsResponse)(nil),                 // 68: google.chat.v1.ListReactionsResponse
+	(*ListMessagePinsResponse)(nil),               // 69: google.chat.v1.ListMessagePinsResponse
+	(*MessagePin)(nil),                            // 70: google.chat.v1.MessagePin
+	(*CustomEmoji)(nil),                           // 71: google.chat.v1.CustomEmoji
+	(*ListCustomEmojisResponse)(nil),              // 72: google.chat.v1.ListCustomEmojisResponse
+	(*SpaceReadState)(nil),                        // 73: google.chat.v1.SpaceReadState
+	(*ThreadReadState)(nil),                       // 74: google.chat.v1.ThreadReadState
+	(*Availability)(nil),                          // 75: google.chat.v1.Availability
+	(*SpaceEvent)(nil),                            // 76: google.chat.v1.SpaceEvent
+	(*ListSpaceEventsResponse)(nil),               // 77: google.chat.v1.ListSpaceEventsResponse
+	(*SpaceNotificationSetting)(nil),              // 78: google.chat.v1.SpaceNotificationSetting
+	(*Section)(nil),                               // 79: google.chat.v1.Section
+	(*ListSectionsResponse)(nil),                  // 80: google.chat.v1.ListSectionsResponse
+	(*PositionSectionResponse)(nil),               // 81: google.chat.v1.PositionSectionResponse
+	(*ListSectionItemsResponse)(nil),              // 82: google.chat.v1.ListSectionItemsResponse
+	(*MoveSectionItemResponse)(nil),               // 83: google.chat.v1.MoveSectionItemResponse
+	(*ReplaceMessageCardsResponse)(nil),           // 84: google.chat.v1.ReplaceMessageCardsResponse
 }
 var file_google_chat_v1_chat_service_proto_depIdxs = []int32{
 	0,  // 0: google.chat.v1.ChatService.CreateMessage:input_type -> google.chat.v1.CreateMessageRequest
@@ -228,79 +230,81 @@ var file_google_chat_v1_chat_service_proto_depIdxs = []int32{
 	32, // 32: google.chat.v1.ChatService.DeleteCustomEmoji:input_type -> google.chat.v1.DeleteCustomEmojiRequest
 	33, // 33: google.chat.v1.ChatService.GetSpaceReadState:input_type -> google.chat.v1.GetSpaceReadStateRequest
 	34, // 34: google.chat.v1.ChatService.UpdateSpaceReadState:input_type -> google.chat.v1.UpdateSpaceReadStateRequest
-	35, // 35: google.chat.v1.ChatService.GetThreadReadState:input_type -> google.chat.v1.GetThreadReadStateRequest
-	36, // 36: google.chat.v1.ChatService.GetAvailability:input_type -> google.chat.v1.GetAvailabilityRequest
-	37, // 37: google.chat.v1.ChatService.MarkAsActive:input_type -> google.chat.v1.MarkAsActiveRequest
-	38, // 38: google.chat.v1.ChatService.MarkAsAway:input_type -> google.chat.v1.MarkAsAwayRequest
-	39, // 39: google.chat.v1.ChatService.MarkAsDoNotDisturb:input_type -> google.chat.v1.MarkAsDoNotDisturbRequest
-	40, // 40: google.chat.v1.ChatService.UpdateAvailability:input_type -> google.chat.v1.UpdateAvailabilityRequest
-	41, // 41: google.chat.v1.ChatService.GetSpaceEvent:input_type -> google.chat.v1.GetSpaceEventRequest
-	42, // 42: google.chat.v1.ChatService.ListSpaceEvents:input_type -> google.chat.v1.ListSpaceEventsRequest
-	43, // 43: google.chat.v1.ChatService.GetSpaceNotificationSetting:input_type -> google.chat.v1.GetSpaceNotificationSettingRequest
-	44, // 44: google.chat.v1.ChatService.UpdateSpaceNotificationSetting:input_type -> google.chat.v1.UpdateSpaceNotificationSettingRequest
-	45, // 45: google.chat.v1.ChatService.CreateSection:input_type -> google.chat.v1.CreateSectionRequest
-	46, // 46: google.chat.v1.ChatService.DeleteSection:input_type -> google.chat.v1.DeleteSectionRequest
-	47, // 47: google.chat.v1.ChatService.UpdateSection:input_type -> google.chat.v1.UpdateSectionRequest
-	48, // 48: google.chat.v1.ChatService.ListSections:input_type -> google.chat.v1.ListSectionsRequest
-	49, // 49: google.chat.v1.ChatService.PositionSection:input_type -> google.chat.v1.PositionSectionRequest
-	50, // 50: google.chat.v1.ChatService.ListSectionItems:input_type -> google.chat.v1.ListSectionItemsRequest
-	51, // 51: google.chat.v1.ChatService.MoveSectionItem:input_type -> google.chat.v1.MoveSectionItemRequest
-	52, // 52: google.chat.v1.ChatService.ReplaceMessageCards:input_type -> google.chat.v1.ReplaceMessageCardsRequest
-	53, // 53: google.chat.v1.ChatService.CreateMessage:output_type -> google.chat.v1.Message
-	54, // 54: google.chat.v1.ChatService.ListMessages:output_type -> google.chat.v1.ListMessagesResponse
-	55, // 55: google.chat.v1.ChatService.ListMemberships:output_type -> google.chat.v1.ListMembershipsResponse
-	56, // 56: google.chat.v1.ChatService.GetMembership:output_type -> google.chat.v1.Membership
-	53, // 57: google.chat.v1.ChatService.GetMessage:output_type -> google.chat.v1.Message
-	53, // 58: google.chat.v1.ChatService.UpdateMessage:output_type -> google.chat.v1.Message
-	57, // 59: google.chat.v1.ChatService.DeleteMessage:output_type -> google.protobuf.Empty
-	58, // 60: google.chat.v1.ChatService.SearchMessages:output_type -> google.chat.v1.SearchMessagesResponse
-	59, // 61: google.chat.v1.ChatService.GetAttachment:output_type -> google.chat.v1.Attachment
-	60, // 62: google.chat.v1.ChatService.UploadAttachment:output_type -> google.chat.v1.UploadAttachmentResponse
-	61, // 63: google.chat.v1.ChatService.ListSpaces:output_type -> google.chat.v1.ListSpacesResponse
-	62, // 64: google.chat.v1.ChatService.SearchSpaces:output_type -> google.chat.v1.SearchSpacesResponse
-	63, // 65: google.chat.v1.ChatService.GetSpace:output_type -> google.chat.v1.Space
-	63, // 66: google.chat.v1.ChatService.CreateSpace:output_type -> google.chat.v1.Space
-	63, // 67: google.chat.v1.ChatService.SetUpSpace:output_type -> google.chat.v1.Space
-	63, // 68: google.chat.v1.ChatService.UpdateSpace:output_type -> google.chat.v1.Space
-	57, // 69: google.chat.v1.ChatService.DeleteSpace:output_type -> google.protobuf.Empty
-	64, // 70: google.chat.v1.ChatService.CompleteImportSpace:output_type -> google.chat.v1.CompleteImportSpaceResponse
-	63, // 71: google.chat.v1.ChatService.FindDirectMessage:output_type -> google.chat.v1.Space
-	65, // 72: google.chat.v1.ChatService.FindGroupChats:output_type -> google.chat.v1.FindGroupChatsResponse
-	56, // 73: google.chat.v1.ChatService.CreateMembership:output_type -> google.chat.v1.Membership
-	56, // 74: google.chat.v1.ChatService.UpdateMembership:output_type -> google.chat.v1.Membership
-	56, // 75: google.chat.v1.ChatService.DeleteMembership:output_type -> google.chat.v1.Membership
-	66, // 76: google.chat.v1.ChatService.CreateReaction:output_type -> google.chat.v1.Reaction
-	67, // 77: google.chat.v1.ChatService.ListReactions:output_type -> google.chat.v1.ListReactionsResponse
-	57, // 78: google.chat.v1.ChatService.DeleteReaction:output_type -> google.protobuf.Empty
-	68, // 79: google.chat.v1.ChatService.ListMessagePins:output_type -> google.chat.v1.ListMessagePinsResponse
-	69, // 80: google.chat.v1.ChatService.CreateMessagePin:output_type -> google.chat.v1.MessagePin
-	57, // 81: google.chat.v1.ChatService.DeleteMessagePin:output_type -> google.protobuf.Empty
-	70, // 82: google.chat.v1.ChatService.CreateCustomEmoji:output_type -> google.chat.v1.CustomEmoji
-	70, // 83: google.chat.v1.ChatService.GetCustomEmoji:output_type -> google.chat.v1.CustomEmoji
-	71, // 84: google.chat.v1.ChatService.ListCustomEmojis:output_type -> google.chat.v1.ListCustomEmojisResponse
-	57, // 85: google.chat.v1.ChatService.DeleteCustomEmoji:output_type -> google.protobuf.Empty
-	72, // 86: google.chat.v1.ChatService.GetSpaceReadState:output_type -> google.chat.v1.SpaceReadState
-	72, // 87: google.chat.v1.ChatService.UpdateSpaceReadState:output_type -> google.chat.v1.SpaceReadState
-	73, // 88: google.chat.v1.ChatService.GetThreadReadState:output_type -> google.chat.v1.ThreadReadState
-	74, // 89: google.chat.v1.ChatService.GetAvailability:output_type -> google.chat.v1.Availability
-	74, // 90: google.chat.v1.ChatService.MarkAsActive:output_type -> google.chat.v1.Availability
-	74, // 91: google.chat.v1.ChatService.MarkAsAway:output_type -> google.chat.v1.Availability
-	74, // 92: google.chat.v1.ChatService.MarkAsDoNotDisturb:output_type -> google.chat.v1.Availability
-	74, // 93: google.chat.v1.ChatService.UpdateAvailability:output_type -> google.chat.v1.Availability
-	75, // 94: google.chat.v1.ChatService.GetSpaceEvent:output_type -> google.chat.v1.SpaceEvent
-	76, // 95: google.chat.v1.ChatService.ListSpaceEvents:output_type -> google.chat.v1.ListSpaceEventsResponse
-	77, // 96: google.chat.v1.ChatService.GetSpaceNotificationSetting:output_type -> google.chat.v1.SpaceNotificationSetting
-	77, // 97: google.chat.v1.ChatService.UpdateSpaceNotificationSetting:output_type -> google.chat.v1.SpaceNotificationSetting
-	78, // 98: google.chat.v1.ChatService.CreateSection:output_type -> google.chat.v1.Section
-	57, // 99: google.chat.v1.ChatService.DeleteSection:output_type -> google.protobuf.Empty
-	78, // 100: google.chat.v1.ChatService.UpdateSection:output_type -> google.chat.v1.Section
-	79, // 101: google.chat.v1.ChatService.ListSections:output_type -> google.chat.v1.ListSectionsResponse
-	80, // 102: google.chat.v1.ChatService.PositionSection:output_type -> google.chat.v1.PositionSectionResponse
-	81, // 103: google.chat.v1.ChatService.ListSectionItems:output_type -> google.chat.v1.ListSectionItemsResponse
-	82, // 104: google.chat.v1.ChatService.MoveSectionItem:output_type -> google.chat.v1.MoveSectionItemResponse
-	83, // 105: google.chat.v1.ChatService.ReplaceMessageCards:output_type -> google.chat.v1.ReplaceMessageCardsResponse
-	53, // [53:106] is the sub-list for method output_type
-	0,  // [0:53] is the sub-list for method input_type
+	35, // 35: google.chat.v1.ChatService.UpdateThreadReadState:input_type -> google.chat.v1.UpdateThreadReadStateRequest
+	36, // 36: google.chat.v1.ChatService.GetThreadReadState:input_type -> google.chat.v1.GetThreadReadStateRequest
+	37, // 37: google.chat.v1.ChatService.GetAvailability:input_type -> google.chat.v1.GetAvailabilityRequest
+	38, // 38: google.chat.v1.ChatService.MarkAsActive:input_type -> google.chat.v1.MarkAsActiveRequest
+	39, // 39: google.chat.v1.ChatService.MarkAsAway:input_type -> google.chat.v1.MarkAsAwayRequest
+	40, // 40: google.chat.v1.ChatService.MarkAsDoNotDisturb:input_type -> google.chat.v1.MarkAsDoNotDisturbRequest
+	41, // 41: google.chat.v1.ChatService.UpdateAvailability:input_type -> google.chat.v1.UpdateAvailabilityRequest
+	42, // 42: google.chat.v1.ChatService.GetSpaceEvent:input_type -> google.chat.v1.GetSpaceEventRequest
+	43, // 43: google.chat.v1.ChatService.ListSpaceEvents:input_type -> google.chat.v1.ListSpaceEventsRequest
+	44, // 44: google.chat.v1.ChatService.GetSpaceNotificationSetting:input_type -> google.chat.v1.GetSpaceNotificationSettingRequest
+	45, // 45: google.chat.v1.ChatService.UpdateSpaceNotificationSetting:input_type -> google.chat.v1.UpdateSpaceNotificationSettingRequest
+	46, // 46: google.chat.v1.ChatService.CreateSection:input_type -> google.chat.v1.CreateSectionRequest
+	47, // 47: google.chat.v1.ChatService.DeleteSection:input_type -> google.chat.v1.DeleteSectionRequest
+	48, // 48: google.chat.v1.ChatService.UpdateSection:input_type -> google.chat.v1.UpdateSectionRequest
+	49, // 49: google.chat.v1.ChatService.ListSections:input_type -> google.chat.v1.ListSectionsRequest
+	50, // 50: google.chat.v1.ChatService.PositionSection:input_type -> google.chat.v1.PositionSectionRequest
+	51, // 51: google.chat.v1.ChatService.ListSectionItems:input_type -> google.chat.v1.ListSectionItemsRequest
+	52, // 52: google.chat.v1.ChatService.MoveSectionItem:input_type -> google.chat.v1.MoveSectionItemRequest
+	53, // 53: google.chat.v1.ChatService.ReplaceMessageCards:input_type -> google.chat.v1.ReplaceMessageCardsRequest
+	54, // 54: google.chat.v1.ChatService.CreateMessage:output_type -> google.chat.v1.Message
+	55, // 55: google.chat.v1.ChatService.ListMessages:output_type -> google.chat.v1.ListMessagesResponse
+	56, // 56: google.chat.v1.ChatService.ListMemberships:output_type -> google.chat.v1.ListMembershipsResponse
+	57, // 57: google.chat.v1.ChatService.GetMembership:output_type -> google.chat.v1.Membership
+	54, // 58: google.chat.v1.ChatService.GetMessage:output_type -> google.chat.v1.Message
+	54, // 59: google.chat.v1.ChatService.UpdateMessage:output_type -> google.chat.v1.Message
+	58, // 60: google.chat.v1.ChatService.DeleteMessage:output_type -> google.protobuf.Empty
+	59, // 61: google.chat.v1.ChatService.SearchMessages:output_type -> google.chat.v1.SearchMessagesResponse
+	60, // 62: google.chat.v1.ChatService.GetAttachment:output_type -> google.chat.v1.Attachment
+	61, // 63: google.chat.v1.ChatService.UploadAttachment:output_type -> google.chat.v1.UploadAttachmentResponse
+	62, // 64: google.chat.v1.ChatService.ListSpaces:output_type -> google.chat.v1.ListSpacesResponse
+	63, // 65: google.chat.v1.ChatService.SearchSpaces:output_type -> google.chat.v1.SearchSpacesResponse
+	64, // 66: google.chat.v1.ChatService.GetSpace:output_type -> google.chat.v1.Space
+	64, // 67: google.chat.v1.ChatService.CreateSpace:output_type -> google.chat.v1.Space
+	64, // 68: google.chat.v1.ChatService.SetUpSpace:output_type -> google.chat.v1.Space
+	64, // 69: google.chat.v1.ChatService.UpdateSpace:output_type -> google.chat.v1.Space
+	58, // 70: google.chat.v1.ChatService.DeleteSpace:output_type -> google.protobuf.Empty
+	65, // 71: google.chat.v1.ChatService.CompleteImportSpace:output_type -> google.chat.v1.CompleteImportSpaceResponse
+	64, // 72: google.chat.v1.ChatService.FindDirectMessage:output_type -> google.chat.v1.Space
+	66, // 73: google.chat.v1.ChatService.FindGroupChats:output_type -> google.chat.v1.FindGroupChatsResponse
+	57, // 74: google.chat.v1.ChatService.CreateMembership:output_type -> google.chat.v1.Membership
+	57, // 75: google.chat.v1.ChatService.UpdateMembership:output_type -> google.chat.v1.Membership
+	57, // 76: google.chat.v1.ChatService.DeleteMembership:output_type -> google.chat.v1.Membership
+	67, // 77: google.chat.v1.ChatService.CreateReaction:output_type -> google.chat.v1.Reaction
+	68, // 78: google.chat.v1.ChatService.ListReactions:output_type -> google.chat.v1.ListReactionsResponse
+	58, // 79: google.chat.v1.ChatService.DeleteReaction:output_type -> google.protobuf.Empty
+	69, // 80: google.chat.v1.ChatService.ListMessagePins:output_type -> google.chat.v1.ListMessagePinsResponse
+	70, // 81: google.chat.v1.ChatService.CreateMessagePin:output_type -> google.chat.v1.MessagePin
+	58, // 82: google.chat.v1.ChatService.DeleteMessagePin:output_type -> google.protobuf.Empty
+	71, // 83: google.chat.v1.ChatService.CreateCustomEmoji:output_type -> google.chat.v1.CustomEmoji
+	71, // 84: google.chat.v1.ChatService.GetCustomEmoji:output_type -> google.chat.v1.CustomEmoji
+	72, // 85: google.chat.v1.ChatService.ListCustomEmojis:output_type -> google.chat.v1.ListCustomEmojisResponse
+	58, // 86: google.chat.v1.ChatService.DeleteCustomEmoji:output_type -> google.protobuf.Empty
+	73, // 87: google.chat.v1.ChatService.GetSpaceReadState:output_type -> google.chat.v1.SpaceReadState
+	73, // 88: google.chat.v1.ChatService.UpdateSpaceReadState:output_type -> google.chat.v1.SpaceReadState
+	74, // 89: google.chat.v1.ChatService.UpdateThreadReadState:output_type -> google.chat.v1.ThreadReadState
+	74, // 90: google.chat.v1.ChatService.GetThreadReadState:output_type -> google.chat.v1.ThreadReadState
+	75, // 91: google.chat.v1.ChatService.GetAvailability:output_type -> google.chat.v1.Availability
+	75, // 92: google.chat.v1.ChatService.MarkAsActive:output_type -> google.chat.v1.Availability
+	75, // 93: google.chat.v1.ChatService.MarkAsAway:output_type -> google.chat.v1.Availability
+	75, // 94: google.chat.v1.ChatService.MarkAsDoNotDisturb:output_type -> google.chat.v1.Availability
+	75, // 95: google.chat.v1.ChatService.UpdateAvailability:output_type -> google.chat.v1.Availability
+	76, // 96: google.chat.v1.ChatService.GetSpaceEvent:output_type -> google.chat.v1.SpaceEvent
+	77, // 97: google.chat.v1.ChatService.ListSpaceEvents:output_type -> google.chat.v1.ListSpaceEventsResponse
+	78, // 98: google.chat.v1.ChatService.GetSpaceNotificationSetting:output_type -> google.chat.v1.SpaceNotificationSetting
+	78, // 99: google.chat.v1.ChatService.UpdateSpaceNotificationSetting:output_type -> google.chat.v1.SpaceNotificationSetting
+	79, // 100: google.chat.v1.ChatService.CreateSection:output_type -> google.chat.v1.Section
+	58, // 101: google.chat.v1.ChatService.DeleteSection:output_type -> google.protobuf.Empty
+	79, // 102: google.chat.v1.ChatService.UpdateSection:output_type -> google.chat.v1.Section
+	80, // 103: google.chat.v1.ChatService.ListSections:output_type -> google.chat.v1.ListSectionsResponse
+	81, // 104: google.chat.v1.ChatService.PositionSection:output_type -> google.chat.v1.PositionSectionResponse
+	82, // 105: google.chat.v1.ChatService.ListSectionItems:output_type -> google.chat.v1.ListSectionItemsResponse
+	83, // 106: google.chat.v1.ChatService.MoveSectionItem:output_type -> google.chat.v1.MoveSectionItemResponse
+	84, // 107: google.chat.v1.ChatService.ReplaceMessageCards:output_type -> google.chat.v1.ReplaceMessageCardsResponse
+	54, // [54:108] is the sub-list for method output_type
+	0,  // [0:54] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

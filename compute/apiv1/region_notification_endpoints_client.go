@@ -119,7 +119,7 @@ type internalRegionNotificationEndpointsClient interface {
 //
 // The RegionNotificationEndpoints API.
 //
-// This client uses RegionNotificationEndpoints version 2026-09-01.
+// This client uses RegionNotificationEndpoints version 2026-11-01.
 type RegionNotificationEndpointsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalRegionNotificationEndpointsClient
@@ -292,6 +292,7 @@ func NewRegionNotificationEndpointsRESTClient(ctx context.Context, opts ...optio
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -322,7 +323,7 @@ func (c *regionNotificationEndpointsRESTClient) setGoogleClientInfo(keyval ...st
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

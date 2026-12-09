@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -35,29 +35,34 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	HubService_ListHubs_FullMethodName          = "/google.cloud.networkconnectivity.v1.HubService/ListHubs"
-	HubService_GetHub_FullMethodName            = "/google.cloud.networkconnectivity.v1.HubService/GetHub"
-	HubService_CreateHub_FullMethodName         = "/google.cloud.networkconnectivity.v1.HubService/CreateHub"
-	HubService_UpdateHub_FullMethodName         = "/google.cloud.networkconnectivity.v1.HubService/UpdateHub"
-	HubService_DeleteHub_FullMethodName         = "/google.cloud.networkconnectivity.v1.HubService/DeleteHub"
-	HubService_ListHubSpokes_FullMethodName     = "/google.cloud.networkconnectivity.v1.HubService/ListHubSpokes"
-	HubService_QueryHubStatus_FullMethodName    = "/google.cloud.networkconnectivity.v1.HubService/QueryHubStatus"
-	HubService_ListSpokes_FullMethodName        = "/google.cloud.networkconnectivity.v1.HubService/ListSpokes"
-	HubService_GetSpoke_FullMethodName          = "/google.cloud.networkconnectivity.v1.HubService/GetSpoke"
-	HubService_CreateSpoke_FullMethodName       = "/google.cloud.networkconnectivity.v1.HubService/CreateSpoke"
-	HubService_UpdateSpoke_FullMethodName       = "/google.cloud.networkconnectivity.v1.HubService/UpdateSpoke"
-	HubService_RejectHubSpoke_FullMethodName    = "/google.cloud.networkconnectivity.v1.HubService/RejectHubSpoke"
-	HubService_AcceptHubSpoke_FullMethodName    = "/google.cloud.networkconnectivity.v1.HubService/AcceptHubSpoke"
-	HubService_AcceptSpokeUpdate_FullMethodName = "/google.cloud.networkconnectivity.v1.HubService/AcceptSpokeUpdate"
-	HubService_RejectSpokeUpdate_FullMethodName = "/google.cloud.networkconnectivity.v1.HubService/RejectSpokeUpdate"
-	HubService_DeleteSpoke_FullMethodName       = "/google.cloud.networkconnectivity.v1.HubService/DeleteSpoke"
-	HubService_GetRouteTable_FullMethodName     = "/google.cloud.networkconnectivity.v1.HubService/GetRouteTable"
-	HubService_GetRoute_FullMethodName          = "/google.cloud.networkconnectivity.v1.HubService/GetRoute"
-	HubService_ListRoutes_FullMethodName        = "/google.cloud.networkconnectivity.v1.HubService/ListRoutes"
-	HubService_ListRouteTables_FullMethodName   = "/google.cloud.networkconnectivity.v1.HubService/ListRouteTables"
-	HubService_GetGroup_FullMethodName          = "/google.cloud.networkconnectivity.v1.HubService/GetGroup"
-	HubService_ListGroups_FullMethodName        = "/google.cloud.networkconnectivity.v1.HubService/ListGroups"
-	HubService_UpdateGroup_FullMethodName       = "/google.cloud.networkconnectivity.v1.HubService/UpdateGroup"
+	HubService_ListHubs_FullMethodName                     = "/google.cloud.networkconnectivity.v1.HubService/ListHubs"
+	HubService_GetHub_FullMethodName                       = "/google.cloud.networkconnectivity.v1.HubService/GetHub"
+	HubService_CreateHub_FullMethodName                    = "/google.cloud.networkconnectivity.v1.HubService/CreateHub"
+	HubService_UpdateHub_FullMethodName                    = "/google.cloud.networkconnectivity.v1.HubService/UpdateHub"
+	HubService_DeleteHub_FullMethodName                    = "/google.cloud.networkconnectivity.v1.HubService/DeleteHub"
+	HubService_ListHubSpokes_FullMethodName                = "/google.cloud.networkconnectivity.v1.HubService/ListHubSpokes"
+	HubService_QueryHubStatus_FullMethodName               = "/google.cloud.networkconnectivity.v1.HubService/QueryHubStatus"
+	HubService_ListSpokes_FullMethodName                   = "/google.cloud.networkconnectivity.v1.HubService/ListSpokes"
+	HubService_GetSpoke_FullMethodName                     = "/google.cloud.networkconnectivity.v1.HubService/GetSpoke"
+	HubService_CreateSpoke_FullMethodName                  = "/google.cloud.networkconnectivity.v1.HubService/CreateSpoke"
+	HubService_UpdateSpoke_FullMethodName                  = "/google.cloud.networkconnectivity.v1.HubService/UpdateSpoke"
+	HubService_RejectHubSpoke_FullMethodName               = "/google.cloud.networkconnectivity.v1.HubService/RejectHubSpoke"
+	HubService_AcceptHubSpoke_FullMethodName               = "/google.cloud.networkconnectivity.v1.HubService/AcceptHubSpoke"
+	HubService_AcceptSpokeUpdate_FullMethodName            = "/google.cloud.networkconnectivity.v1.HubService/AcceptSpokeUpdate"
+	HubService_RejectSpokeUpdate_FullMethodName            = "/google.cloud.networkconnectivity.v1.HubService/RejectSpokeUpdate"
+	HubService_DeleteSpoke_FullMethodName                  = "/google.cloud.networkconnectivity.v1.HubService/DeleteSpoke"
+	HubService_GetRouteTable_FullMethodName                = "/google.cloud.networkconnectivity.v1.HubService/GetRouteTable"
+	HubService_GetRoute_FullMethodName                     = "/google.cloud.networkconnectivity.v1.HubService/GetRoute"
+	HubService_ListRoutes_FullMethodName                   = "/google.cloud.networkconnectivity.v1.HubService/ListRoutes"
+	HubService_ListRouteTables_FullMethodName              = "/google.cloud.networkconnectivity.v1.HubService/ListRouteTables"
+	HubService_GetGroup_FullMethodName                     = "/google.cloud.networkconnectivity.v1.HubService/GetGroup"
+	HubService_ListGroups_FullMethodName                   = "/google.cloud.networkconnectivity.v1.HubService/ListGroups"
+	HubService_UpdateGroup_FullMethodName                  = "/google.cloud.networkconnectivity.v1.HubService/UpdateGroup"
+	HubService_CreateGatewayAdvertisedRoute_FullMethodName = "/google.cloud.networkconnectivity.v1.HubService/CreateGatewayAdvertisedRoute"
+	HubService_GetGatewayAdvertisedRoute_FullMethodName    = "/google.cloud.networkconnectivity.v1.HubService/GetGatewayAdvertisedRoute"
+	HubService_ListGatewayAdvertisedRoutes_FullMethodName  = "/google.cloud.networkconnectivity.v1.HubService/ListGatewayAdvertisedRoutes"
+	HubService_UpdateGatewayAdvertisedRoute_FullMethodName = "/google.cloud.networkconnectivity.v1.HubService/UpdateGatewayAdvertisedRoute"
+	HubService_DeleteGatewayAdvertisedRoute_FullMethodName = "/google.cloud.networkconnectivity.v1.HubService/DeleteGatewayAdvertisedRoute"
 )
 
 // HubServiceClient is the client API for HubService service.
@@ -119,6 +124,16 @@ type HubServiceClient interface {
 	ListGroups(ctx context.Context, in *ListGroupsRequest, opts ...grpc.CallOption) (*ListGroupsResponse, error)
 	// Updates the parameters of a Network Connectivity Center group.
 	UpdateGroup(ctx context.Context, in *UpdateGroupRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Create a GatewayAdvertisedRoute
+	CreateGatewayAdvertisedRoute(ctx context.Context, in *CreateGatewayAdvertisedRouteRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Get a GatewayAdvertisedRoute
+	GetGatewayAdvertisedRoute(ctx context.Context, in *GetGatewayAdvertisedRouteRequest, opts ...grpc.CallOption) (*GatewayAdvertisedRoute, error)
+	// List GatewayAdvertisedRoutes
+	ListGatewayAdvertisedRoutes(ctx context.Context, in *ListGatewayAdvertisedRoutesRequest, opts ...grpc.CallOption) (*ListGatewayAdvertisedRoutesResponse, error)
+	// Update a GatewayAdvertisedRoute
+	UpdateGatewayAdvertisedRoute(ctx context.Context, in *UpdateGatewayAdvertisedRouteRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Delete a GatewayAdvertisedRoute
+	DeleteGatewayAdvertisedRoute(ctx context.Context, in *DeleteGatewayAdvertisedRouteRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 }
 
 type hubServiceClient struct {
@@ -336,6 +351,51 @@ func (c *hubServiceClient) UpdateGroup(ctx context.Context, in *UpdateGroupReque
 	return out, nil
 }
 
+func (c *hubServiceClient) CreateGatewayAdvertisedRoute(ctx context.Context, in *CreateGatewayAdvertisedRouteRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, HubService_CreateGatewayAdvertisedRoute_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *hubServiceClient) GetGatewayAdvertisedRoute(ctx context.Context, in *GetGatewayAdvertisedRouteRequest, opts ...grpc.CallOption) (*GatewayAdvertisedRoute, error) {
+	out := new(GatewayAdvertisedRoute)
+	err := c.cc.Invoke(ctx, HubService_GetGatewayAdvertisedRoute_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *hubServiceClient) ListGatewayAdvertisedRoutes(ctx context.Context, in *ListGatewayAdvertisedRoutesRequest, opts ...grpc.CallOption) (*ListGatewayAdvertisedRoutesResponse, error) {
+	out := new(ListGatewayAdvertisedRoutesResponse)
+	err := c.cc.Invoke(ctx, HubService_ListGatewayAdvertisedRoutes_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *hubServiceClient) UpdateGatewayAdvertisedRoute(ctx context.Context, in *UpdateGatewayAdvertisedRouteRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, HubService_UpdateGatewayAdvertisedRoute_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *hubServiceClient) DeleteGatewayAdvertisedRoute(ctx context.Context, in *DeleteGatewayAdvertisedRouteRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, HubService_DeleteGatewayAdvertisedRoute_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // HubServiceServer is the server API for HubService service.
 // All implementations should embed UnimplementedHubServiceServer
 // for forward compatibility
@@ -395,6 +455,16 @@ type HubServiceServer interface {
 	ListGroups(context.Context, *ListGroupsRequest) (*ListGroupsResponse, error)
 	// Updates the parameters of a Network Connectivity Center group.
 	UpdateGroup(context.Context, *UpdateGroupRequest) (*longrunningpb.Operation, error)
+	// Create a GatewayAdvertisedRoute
+	CreateGatewayAdvertisedRoute(context.Context, *CreateGatewayAdvertisedRouteRequest) (*longrunningpb.Operation, error)
+	// Get a GatewayAdvertisedRoute
+	GetGatewayAdvertisedRoute(context.Context, *GetGatewayAdvertisedRouteRequest) (*GatewayAdvertisedRoute, error)
+	// List GatewayAdvertisedRoutes
+	ListGatewayAdvertisedRoutes(context.Context, *ListGatewayAdvertisedRoutesRequest) (*ListGatewayAdvertisedRoutesResponse, error)
+	// Update a GatewayAdvertisedRoute
+	UpdateGatewayAdvertisedRoute(context.Context, *UpdateGatewayAdvertisedRouteRequest) (*longrunningpb.Operation, error)
+	// Delete a GatewayAdvertisedRoute
+	DeleteGatewayAdvertisedRoute(context.Context, *DeleteGatewayAdvertisedRouteRequest) (*longrunningpb.Operation, error)
 }
 
 // UnimplementedHubServiceServer should be embedded to have forward compatible implementations.
@@ -469,6 +539,21 @@ func (UnimplementedHubServiceServer) ListGroups(context.Context, *ListGroupsRequ
 }
 func (UnimplementedHubServiceServer) UpdateGroup(context.Context, *UpdateGroupRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateGroup not implemented")
+}
+func (UnimplementedHubServiceServer) CreateGatewayAdvertisedRoute(context.Context, *CreateGatewayAdvertisedRouteRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateGatewayAdvertisedRoute not implemented")
+}
+func (UnimplementedHubServiceServer) GetGatewayAdvertisedRoute(context.Context, *GetGatewayAdvertisedRouteRequest) (*GatewayAdvertisedRoute, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetGatewayAdvertisedRoute not implemented")
+}
+func (UnimplementedHubServiceServer) ListGatewayAdvertisedRoutes(context.Context, *ListGatewayAdvertisedRoutesRequest) (*ListGatewayAdvertisedRoutesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListGatewayAdvertisedRoutes not implemented")
+}
+func (UnimplementedHubServiceServer) UpdateGatewayAdvertisedRoute(context.Context, *UpdateGatewayAdvertisedRouteRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateGatewayAdvertisedRoute not implemented")
+}
+func (UnimplementedHubServiceServer) DeleteGatewayAdvertisedRoute(context.Context, *DeleteGatewayAdvertisedRouteRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteGatewayAdvertisedRoute not implemented")
 }
 
 // UnsafeHubServiceServer may be embedded to opt out of forward compatibility for this service.
@@ -896,6 +981,96 @@ func _HubService_UpdateGroup_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _HubService_CreateGatewayAdvertisedRoute_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateGatewayAdvertisedRouteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(HubServiceServer).CreateGatewayAdvertisedRoute(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: HubService_CreateGatewayAdvertisedRoute_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(HubServiceServer).CreateGatewayAdvertisedRoute(ctx, req.(*CreateGatewayAdvertisedRouteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _HubService_GetGatewayAdvertisedRoute_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGatewayAdvertisedRouteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(HubServiceServer).GetGatewayAdvertisedRoute(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: HubService_GetGatewayAdvertisedRoute_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(HubServiceServer).GetGatewayAdvertisedRoute(ctx, req.(*GetGatewayAdvertisedRouteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _HubService_ListGatewayAdvertisedRoutes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGatewayAdvertisedRoutesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(HubServiceServer).ListGatewayAdvertisedRoutes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: HubService_ListGatewayAdvertisedRoutes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(HubServiceServer).ListGatewayAdvertisedRoutes(ctx, req.(*ListGatewayAdvertisedRoutesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _HubService_UpdateGatewayAdvertisedRoute_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGatewayAdvertisedRouteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(HubServiceServer).UpdateGatewayAdvertisedRoute(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: HubService_UpdateGatewayAdvertisedRoute_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(HubServiceServer).UpdateGatewayAdvertisedRoute(ctx, req.(*UpdateGatewayAdvertisedRouteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _HubService_DeleteGatewayAdvertisedRoute_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteGatewayAdvertisedRouteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(HubServiceServer).DeleteGatewayAdvertisedRoute(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: HubService_DeleteGatewayAdvertisedRoute_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(HubServiceServer).DeleteGatewayAdvertisedRoute(ctx, req.(*DeleteGatewayAdvertisedRouteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // HubService_ServiceDesc is the grpc.ServiceDesc for HubService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -994,6 +1169,26 @@ var HubService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateGroup",
 			Handler:    _HubService_UpdateGroup_Handler,
+		},
+		{
+			MethodName: "CreateGatewayAdvertisedRoute",
+			Handler:    _HubService_CreateGatewayAdvertisedRoute_Handler,
+		},
+		{
+			MethodName: "GetGatewayAdvertisedRoute",
+			Handler:    _HubService_GetGatewayAdvertisedRoute_Handler,
+		},
+		{
+			MethodName: "ListGatewayAdvertisedRoutes",
+			Handler:    _HubService_ListGatewayAdvertisedRoutes_Handler,
+		},
+		{
+			MethodName: "UpdateGatewayAdvertisedRoute",
+			Handler:    _HubService_UpdateGatewayAdvertisedRoute_Handler,
+		},
+		{
+			MethodName: "DeleteGatewayAdvertisedRoute",
+			Handler:    _HubService_DeleteGatewayAdvertisedRoute_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

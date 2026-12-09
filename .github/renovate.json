@@ -7,7 +7,7 @@
     ],
     "semanticCommits": "disabled",
     "postUpdateOptions": [
-        "gomodTidy"
+        "gomodTidyAll"
     ],
     "commitMessagePrefix": "chore(all): ",
     "commitMessageAction": "update",

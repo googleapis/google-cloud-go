@@ -36,86 +36,88 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	DesignCenter_GetSpace_FullMethodName                                    = "/google.cloud.designcenter.v1.DesignCenter/GetSpace"
-	DesignCenter_ListSpaces_FullMethodName                                  = "/google.cloud.designcenter.v1.DesignCenter/ListSpaces"
-	DesignCenter_CreateSpace_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/CreateSpace"
-	DesignCenter_UpdateSpace_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/UpdateSpace"
-	DesignCenter_DeleteSpace_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/DeleteSpace"
-	DesignCenter_GetApplicationTemplate_FullMethodName                      = "/google.cloud.designcenter.v1.DesignCenter/GetApplicationTemplate"
-	DesignCenter_ListApplicationTemplates_FullMethodName                    = "/google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplates"
-	DesignCenter_CreateApplicationTemplate_FullMethodName                   = "/google.cloud.designcenter.v1.DesignCenter/CreateApplicationTemplate"
-	DesignCenter_UpdateApplicationTemplate_FullMethodName                   = "/google.cloud.designcenter.v1.DesignCenter/UpdateApplicationTemplate"
-	DesignCenter_ImportApplicationTemplate_FullMethodName                   = "/google.cloud.designcenter.v1.DesignCenter/ImportApplicationTemplate"
-	DesignCenter_DeleteApplicationTemplate_FullMethodName                   = "/google.cloud.designcenter.v1.DesignCenter/DeleteApplicationTemplate"
-	DesignCenter_CommitApplicationTemplate_FullMethodName                   = "/google.cloud.designcenter.v1.DesignCenter/CommitApplicationTemplate"
-	DesignCenter_SnapshotApplicationTemplate_FullMethodName                 = "/google.cloud.designcenter.v1.DesignCenter/SnapshotApplicationTemplate"
-	DesignCenter_GenerateApplicationTemplateIaC_FullMethodName              = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationTemplateIaC"
-	DesignCenter_ExportApplicationTemplateIaC_FullMethodName                = "/google.cloud.designcenter.v1.DesignCenter/ExportApplicationTemplateIaC"
-	DesignCenter_GenerateApplicationTemplateRevisionIaC_FullMethodName      = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationTemplateRevisionIaC"
-	DesignCenter_ExportApplicationTemplateRevisionIaC_FullMethodName        = "/google.cloud.designcenter.v1.DesignCenter/ExportApplicationTemplateRevisionIaC"
-	DesignCenter_GetComponent_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/GetComponent"
-	DesignCenter_ListComponents_FullMethodName                              = "/google.cloud.designcenter.v1.DesignCenter/ListComponents"
-	DesignCenter_CreateComponent_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/CreateComponent"
-	DesignCenter_UpdateComponent_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/UpdateComponent"
-	DesignCenter_DeleteComponent_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/DeleteComponent"
-	DesignCenter_GetConnection_FullMethodName                               = "/google.cloud.designcenter.v1.DesignCenter/GetConnection"
-	DesignCenter_ListConnections_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/ListConnections"
-	DesignCenter_CreateConnection_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/CreateConnection"
-	DesignCenter_UpdateConnection_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/UpdateConnection"
-	DesignCenter_DeleteConnection_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/DeleteConnection"
-	DesignCenter_GetApplicationTemplateRevision_FullMethodName              = "/google.cloud.designcenter.v1.DesignCenter/GetApplicationTemplateRevision"
-	DesignCenter_ListApplicationTemplateRevisions_FullMethodName            = "/google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplateRevisions"
-	DesignCenter_DeleteApplicationTemplateRevision_FullMethodName           = "/google.cloud.designcenter.v1.DesignCenter/DeleteApplicationTemplateRevision"
-	DesignCenter_GetCatalog_FullMethodName                                  = "/google.cloud.designcenter.v1.DesignCenter/GetCatalog"
-	DesignCenter_ListCatalogs_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/ListCatalogs"
-	DesignCenter_CreateCatalog_FullMethodName                               = "/google.cloud.designcenter.v1.DesignCenter/CreateCatalog"
-	DesignCenter_UpdateCatalog_FullMethodName                               = "/google.cloud.designcenter.v1.DesignCenter/UpdateCatalog"
-	DesignCenter_DeleteCatalog_FullMethodName                               = "/google.cloud.designcenter.v1.DesignCenter/DeleteCatalog"
-	DesignCenter_CreateCatalogTemplate_FullMethodName                       = "/google.cloud.designcenter.v1.DesignCenter/CreateCatalogTemplate"
-	DesignCenter_GetCatalogTemplate_FullMethodName                          = "/google.cloud.designcenter.v1.DesignCenter/GetCatalogTemplate"
-	DesignCenter_ListCatalogTemplates_FullMethodName                        = "/google.cloud.designcenter.v1.DesignCenter/ListCatalogTemplates"
-	DesignCenter_UpdateCatalogTemplate_FullMethodName                       = "/google.cloud.designcenter.v1.DesignCenter/UpdateCatalogTemplate"
-	DesignCenter_DeleteCatalogTemplate_FullMethodName                       = "/google.cloud.designcenter.v1.DesignCenter/DeleteCatalogTemplate"
-	DesignCenter_CreateShare_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/CreateShare"
-	DesignCenter_ListShares_FullMethodName                                  = "/google.cloud.designcenter.v1.DesignCenter/ListShares"
-	DesignCenter_GetShare_FullMethodName                                    = "/google.cloud.designcenter.v1.DesignCenter/GetShare"
-	DesignCenter_DeleteShare_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/DeleteShare"
-	DesignCenter_SyncShare_FullMethodName                                   = "/google.cloud.designcenter.v1.DesignCenter/SyncShare"
-	DesignCenter_GetSharedTemplate_FullMethodName                           = "/google.cloud.designcenter.v1.DesignCenter/GetSharedTemplate"
-	DesignCenter_ListSharedTemplates_FullMethodName                         = "/google.cloud.designcenter.v1.DesignCenter/ListSharedTemplates"
-	DesignCenter_GetSharedTemplateRevision_FullMethodName                   = "/google.cloud.designcenter.v1.DesignCenter/GetSharedTemplateRevision"
-	DesignCenter_ListSharedTemplateRevisions_FullMethodName                 = "/google.cloud.designcenter.v1.DesignCenter/ListSharedTemplateRevisions"
-	DesignCenter_CreateCatalogTemplateRevision_FullMethodName               = "/google.cloud.designcenter.v1.DesignCenter/CreateCatalogTemplateRevision"
-	DesignCenter_GetCatalogTemplateRevision_FullMethodName                  = "/google.cloud.designcenter.v1.DesignCenter/GetCatalogTemplateRevision"
-	DesignCenter_ListCatalogTemplateRevisions_FullMethodName                = "/google.cloud.designcenter.v1.DesignCenter/ListCatalogTemplateRevisions"
-	DesignCenter_DeleteCatalogTemplateRevision_FullMethodName               = "/google.cloud.designcenter.v1.DesignCenter/DeleteCatalogTemplateRevision"
-	DesignCenter_CreateApplication_FullMethodName                           = "/google.cloud.designcenter.v1.DesignCenter/CreateApplication"
-	DesignCenter_GetApplication_FullMethodName                              = "/google.cloud.designcenter.v1.DesignCenter/GetApplication"
-	DesignCenter_ListApplications_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/ListApplications"
-	DesignCenter_UpdateApplication_FullMethodName                           = "/google.cloud.designcenter.v1.DesignCenter/UpdateApplication"
-	DesignCenter_DeleteApplication_FullMethodName                           = "/google.cloud.designcenter.v1.DesignCenter/DeleteApplication"
-	DesignCenter_DeployApplication_FullMethodName                           = "/google.cloud.designcenter.v1.DesignCenter/DeployApplication"
-	DesignCenter_PreviewApplication_FullMethodName                          = "/google.cloud.designcenter.v1.DesignCenter/PreviewApplication"
-	DesignCenter_FetchApplicationAssessmentReport_FullMethodName            = "/google.cloud.designcenter.v1.DesignCenter/FetchApplicationAssessmentReport"
-	DesignCenter_GenerateApplicationAssessmentReport_FullMethodName         = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationAssessmentReport"
-	DesignCenter_GenerateApplicationTemplateAssessmentReport_FullMethodName = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationTemplateAssessmentReport"
-	DesignCenter_GenerateAssessmentReport_FullMethodName                    = "/google.cloud.designcenter.v1.DesignCenter/GenerateAssessmentReport"
-	DesignCenter_GenerateTerraformPlanAssessmentReport_FullMethodName       = "/google.cloud.designcenter.v1.DesignCenter/GenerateTerraformPlanAssessmentReport"
-	DesignCenter_GetPolicy_FullMethodName                                   = "/google.cloud.designcenter.v1.DesignCenter/GetPolicy"
-	DesignCenter_ListPolicies_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/ListPolicies"
-	DesignCenter_CreatePolicy_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/CreatePolicy"
-	DesignCenter_UpdatePolicy_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/UpdatePolicy"
-	DesignCenter_DeletePolicy_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/DeletePolicy"
-	DesignCenter_FetchFrameworks_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/FetchFrameworks"
-	DesignCenter_GenerateApplicationIaC_FullMethodName                      = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationIaC"
-	DesignCenter_ExportApplicationIaC_FullMethodName                        = "/google.cloud.designcenter.v1.DesignCenter/ExportApplicationIaC"
-	DesignCenter_ImportApplicationTemplateIaC_FullMethodName                = "/google.cloud.designcenter.v1.DesignCenter/ImportApplicationTemplateIaC"
-	DesignCenter_IngestApplicationTemplateIaC_FullMethodName                = "/google.cloud.designcenter.v1.DesignCenter/IngestApplicationTemplateIaC"
-	DesignCenter_ImportApplicationIaC_FullMethodName                        = "/google.cloud.designcenter.v1.DesignCenter/ImportApplicationIaC"
-	DesignCenter_RegisterAppHubApplicationResources_FullMethodName          = "/google.cloud.designcenter.v1.DesignCenter/RegisterAppHubApplicationResources"
-	DesignCenter_ListApplicationTemplateSystemRevisions_FullMethodName      = "/google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplateSystemRevisions"
-	DesignCenter_GetApplicationTemplateSystemRevision_FullMethodName        = "/google.cloud.designcenter.v1.DesignCenter/GetApplicationTemplateSystemRevision"
-	DesignCenter_RecommendIAMRoles_FullMethodName                           = "/google.cloud.designcenter.v1.DesignCenter/RecommendIAMRoles"
+	DesignCenter_GetSpace_FullMethodName                                     = "/google.cloud.designcenter.v1.DesignCenter/GetSpace"
+	DesignCenter_ListSpaces_FullMethodName                                   = "/google.cloud.designcenter.v1.DesignCenter/ListSpaces"
+	DesignCenter_CreateSpace_FullMethodName                                  = "/google.cloud.designcenter.v1.DesignCenter/CreateSpace"
+	DesignCenter_UpdateSpace_FullMethodName                                  = "/google.cloud.designcenter.v1.DesignCenter/UpdateSpace"
+	DesignCenter_DeleteSpace_FullMethodName                                  = "/google.cloud.designcenter.v1.DesignCenter/DeleteSpace"
+	DesignCenter_GetApplicationTemplate_FullMethodName                       = "/google.cloud.designcenter.v1.DesignCenter/GetApplicationTemplate"
+	DesignCenter_ListApplicationTemplates_FullMethodName                     = "/google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplates"
+	DesignCenter_CreateApplicationTemplate_FullMethodName                    = "/google.cloud.designcenter.v1.DesignCenter/CreateApplicationTemplate"
+	DesignCenter_UpdateApplicationTemplate_FullMethodName                    = "/google.cloud.designcenter.v1.DesignCenter/UpdateApplicationTemplate"
+	DesignCenter_ImportApplicationTemplate_FullMethodName                    = "/google.cloud.designcenter.v1.DesignCenter/ImportApplicationTemplate"
+	DesignCenter_DeleteApplicationTemplate_FullMethodName                    = "/google.cloud.designcenter.v1.DesignCenter/DeleteApplicationTemplate"
+	DesignCenter_CommitApplicationTemplate_FullMethodName                    = "/google.cloud.designcenter.v1.DesignCenter/CommitApplicationTemplate"
+	DesignCenter_SnapshotApplicationTemplate_FullMethodName                  = "/google.cloud.designcenter.v1.DesignCenter/SnapshotApplicationTemplate"
+	DesignCenter_GenerateApplicationTemplateIaC_FullMethodName               = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationTemplateIaC"
+	DesignCenter_ExportApplicationTemplateIaC_FullMethodName                 = "/google.cloud.designcenter.v1.DesignCenter/ExportApplicationTemplateIaC"
+	DesignCenter_GenerateApplicationTemplateRevisionIaC_FullMethodName       = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationTemplateRevisionIaC"
+	DesignCenter_ExportApplicationTemplateRevisionIaC_FullMethodName         = "/google.cloud.designcenter.v1.DesignCenter/ExportApplicationTemplateRevisionIaC"
+	DesignCenter_GetComponent_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/GetComponent"
+	DesignCenter_ListComponents_FullMethodName                               = "/google.cloud.designcenter.v1.DesignCenter/ListComponents"
+	DesignCenter_CreateComponent_FullMethodName                              = "/google.cloud.designcenter.v1.DesignCenter/CreateComponent"
+	DesignCenter_UpdateComponent_FullMethodName                              = "/google.cloud.designcenter.v1.DesignCenter/UpdateComponent"
+	DesignCenter_DeleteComponent_FullMethodName                              = "/google.cloud.designcenter.v1.DesignCenter/DeleteComponent"
+	DesignCenter_GetConnection_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/GetConnection"
+	DesignCenter_ListConnections_FullMethodName                              = "/google.cloud.designcenter.v1.DesignCenter/ListConnections"
+	DesignCenter_CreateConnection_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/CreateConnection"
+	DesignCenter_UpdateConnection_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/UpdateConnection"
+	DesignCenter_DeleteConnection_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/DeleteConnection"
+	DesignCenter_GetApplicationTemplateRevision_FullMethodName               = "/google.cloud.designcenter.v1.DesignCenter/GetApplicationTemplateRevision"
+	DesignCenter_ListApplicationTemplateRevisions_FullMethodName             = "/google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplateRevisions"
+	DesignCenter_DeleteApplicationTemplateRevision_FullMethodName            = "/google.cloud.designcenter.v1.DesignCenter/DeleteApplicationTemplateRevision"
+	DesignCenter_GetCatalog_FullMethodName                                   = "/google.cloud.designcenter.v1.DesignCenter/GetCatalog"
+	DesignCenter_ListCatalogs_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/ListCatalogs"
+	DesignCenter_CreateCatalog_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/CreateCatalog"
+	DesignCenter_UpdateCatalog_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/UpdateCatalog"
+	DesignCenter_DeleteCatalog_FullMethodName                                = "/google.cloud.designcenter.v1.DesignCenter/DeleteCatalog"
+	DesignCenter_CreateCatalogTemplate_FullMethodName                        = "/google.cloud.designcenter.v1.DesignCenter/CreateCatalogTemplate"
+	DesignCenter_GetCatalogTemplate_FullMethodName                           = "/google.cloud.designcenter.v1.DesignCenter/GetCatalogTemplate"
+	DesignCenter_ListCatalogTemplates_FullMethodName                         = "/google.cloud.designcenter.v1.DesignCenter/ListCatalogTemplates"
+	DesignCenter_UpdateCatalogTemplate_FullMethodName                        = "/google.cloud.designcenter.v1.DesignCenter/UpdateCatalogTemplate"
+	DesignCenter_DeleteCatalogTemplate_FullMethodName                        = "/google.cloud.designcenter.v1.DesignCenter/DeleteCatalogTemplate"
+	DesignCenter_CreateShare_FullMethodName                                  = "/google.cloud.designcenter.v1.DesignCenter/CreateShare"
+	DesignCenter_ListShares_FullMethodName                                   = "/google.cloud.designcenter.v1.DesignCenter/ListShares"
+	DesignCenter_GetShare_FullMethodName                                     = "/google.cloud.designcenter.v1.DesignCenter/GetShare"
+	DesignCenter_DeleteShare_FullMethodName                                  = "/google.cloud.designcenter.v1.DesignCenter/DeleteShare"
+	DesignCenter_SyncShare_FullMethodName                                    = "/google.cloud.designcenter.v1.DesignCenter/SyncShare"
+	DesignCenter_GetSharedTemplate_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/GetSharedTemplate"
+	DesignCenter_ListSharedTemplates_FullMethodName                          = "/google.cloud.designcenter.v1.DesignCenter/ListSharedTemplates"
+	DesignCenter_GetSharedTemplateRevision_FullMethodName                    = "/google.cloud.designcenter.v1.DesignCenter/GetSharedTemplateRevision"
+	DesignCenter_ListSharedTemplateRevisions_FullMethodName                  = "/google.cloud.designcenter.v1.DesignCenter/ListSharedTemplateRevisions"
+	DesignCenter_FetchSharedTemplateRevisionAssessmentReport_FullMethodName  = "/google.cloud.designcenter.v1.DesignCenter/FetchSharedTemplateRevisionAssessmentReport"
+	DesignCenter_CreateCatalogTemplateRevision_FullMethodName                = "/google.cloud.designcenter.v1.DesignCenter/CreateCatalogTemplateRevision"
+	DesignCenter_GetCatalogTemplateRevision_FullMethodName                   = "/google.cloud.designcenter.v1.DesignCenter/GetCatalogTemplateRevision"
+	DesignCenter_ListCatalogTemplateRevisions_FullMethodName                 = "/google.cloud.designcenter.v1.DesignCenter/ListCatalogTemplateRevisions"
+	DesignCenter_FetchCatalogTemplateRevisionAssessmentReport_FullMethodName = "/google.cloud.designcenter.v1.DesignCenter/FetchCatalogTemplateRevisionAssessmentReport"
+	DesignCenter_DeleteCatalogTemplateRevision_FullMethodName                = "/google.cloud.designcenter.v1.DesignCenter/DeleteCatalogTemplateRevision"
+	DesignCenter_CreateApplication_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/CreateApplication"
+	DesignCenter_GetApplication_FullMethodName                               = "/google.cloud.designcenter.v1.DesignCenter/GetApplication"
+	DesignCenter_ListApplications_FullMethodName                             = "/google.cloud.designcenter.v1.DesignCenter/ListApplications"
+	DesignCenter_UpdateApplication_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/UpdateApplication"
+	DesignCenter_DeleteApplication_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/DeleteApplication"
+	DesignCenter_DeployApplication_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/DeployApplication"
+	DesignCenter_PreviewApplication_FullMethodName                           = "/google.cloud.designcenter.v1.DesignCenter/PreviewApplication"
+	DesignCenter_FetchApplicationAssessmentReport_FullMethodName             = "/google.cloud.designcenter.v1.DesignCenter/FetchApplicationAssessmentReport"
+	DesignCenter_GenerateApplicationAssessmentReport_FullMethodName          = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationAssessmentReport"
+	DesignCenter_GenerateApplicationTemplateAssessmentReport_FullMethodName  = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationTemplateAssessmentReport"
+	DesignCenter_GenerateAssessmentReport_FullMethodName                     = "/google.cloud.designcenter.v1.DesignCenter/GenerateAssessmentReport"
+	DesignCenter_GenerateTerraformPlanAssessmentReport_FullMethodName        = "/google.cloud.designcenter.v1.DesignCenter/GenerateTerraformPlanAssessmentReport"
+	DesignCenter_GetPolicy_FullMethodName                                    = "/google.cloud.designcenter.v1.DesignCenter/GetPolicy"
+	DesignCenter_ListPolicies_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/ListPolicies"
+	DesignCenter_CreatePolicy_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/CreatePolicy"
+	DesignCenter_UpdatePolicy_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/UpdatePolicy"
+	DesignCenter_DeletePolicy_FullMethodName                                 = "/google.cloud.designcenter.v1.DesignCenter/DeletePolicy"
+	DesignCenter_FetchFrameworks_FullMethodName                              = "/google.cloud.designcenter.v1.DesignCenter/FetchFrameworks"
+	DesignCenter_GenerateApplicationIaC_FullMethodName                       = "/google.cloud.designcenter.v1.DesignCenter/GenerateApplicationIaC"
+	DesignCenter_ExportApplicationIaC_FullMethodName                         = "/google.cloud.designcenter.v1.DesignCenter/ExportApplicationIaC"
+	DesignCenter_ImportApplicationTemplateIaC_FullMethodName                 = "/google.cloud.designcenter.v1.DesignCenter/ImportApplicationTemplateIaC"
+	DesignCenter_IngestApplicationTemplateIaC_FullMethodName                 = "/google.cloud.designcenter.v1.DesignCenter/IngestApplicationTemplateIaC"
+	DesignCenter_ImportApplicationIaC_FullMethodName                         = "/google.cloud.designcenter.v1.DesignCenter/ImportApplicationIaC"
+	DesignCenter_RegisterAppHubApplicationResources_FullMethodName           = "/google.cloud.designcenter.v1.DesignCenter/RegisterAppHubApplicationResources"
+	DesignCenter_ListApplicationTemplateSystemRevisions_FullMethodName       = "/google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplateSystemRevisions"
+	DesignCenter_GetApplicationTemplateSystemRevision_FullMethodName         = "/google.cloud.designcenter.v1.DesignCenter/GetApplicationTemplateSystemRevision"
+	DesignCenter_RecommendIAMRoles_FullMethodName                            = "/google.cloud.designcenter.v1.DesignCenter/RecommendIAMRoles"
 )
 
 // DesignCenterClient is the client API for DesignCenter service.
@@ -231,12 +233,16 @@ type DesignCenterClient interface {
 	GetSharedTemplateRevision(ctx context.Context, in *GetSharedTemplateRevisionRequest, opts ...grpc.CallOption) (*SharedTemplateRevision, error)
 	// Lists shared template revisions in a given space.
 	ListSharedTemplateRevisions(ctx context.Context, in *ListSharedTemplateRevisionsRequest, opts ...grpc.CallOption) (*ListSharedTemplateRevisionsResponse, error)
+	// Fetches the assessment report of a shared template revision if present.
+	FetchSharedTemplateRevisionAssessmentReport(ctx context.Context, in *FetchSharedTemplateRevisionAssessmentReportRequest, opts ...grpc.CallOption) (*FetchSharedTemplateRevisionAssessmentReportResponse, error)
 	// Creates a template revision.
 	CreateCatalogTemplateRevision(ctx context.Context, in *CreateCatalogTemplateRevisionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Gets details about a template revision.
 	GetCatalogTemplateRevision(ctx context.Context, in *GetCatalogTemplateRevisionRequest, opts ...grpc.CallOption) (*CatalogTemplateRevision, error)
 	// Lists template revisions.
 	ListCatalogTemplateRevisions(ctx context.Context, in *ListCatalogTemplateRevisionsRequest, opts ...grpc.CallOption) (*ListCatalogTemplateRevisionsResponse, error)
+	// Fetches the assessment report of a catalog template revision if present.
+	FetchCatalogTemplateRevisionAssessmentReport(ctx context.Context, in *FetchCatalogTemplateRevisionAssessmentReportRequest, opts ...grpc.CallOption) (*FetchCatalogTemplateRevisionAssessmentReportResponse, error)
 	// Deletes a template revision.
 	DeleteCatalogTemplateRevision(ctx context.Context, in *DeleteCatalogTemplateRevisionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Creates an application.
@@ -760,6 +766,15 @@ func (c *designCenterClient) ListSharedTemplateRevisions(ctx context.Context, in
 	return out, nil
 }
 
+func (c *designCenterClient) FetchSharedTemplateRevisionAssessmentReport(ctx context.Context, in *FetchSharedTemplateRevisionAssessmentReportRequest, opts ...grpc.CallOption) (*FetchSharedTemplateRevisionAssessmentReportResponse, error) {
+	out := new(FetchSharedTemplateRevisionAssessmentReportResponse)
+	err := c.cc.Invoke(ctx, DesignCenter_FetchSharedTemplateRevisionAssessmentReport_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *designCenterClient) CreateCatalogTemplateRevision(ctx context.Context, in *CreateCatalogTemplateRevisionRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
 	out := new(longrunningpb.Operation)
 	err := c.cc.Invoke(ctx, DesignCenter_CreateCatalogTemplateRevision_FullMethodName, in, out, opts...)
@@ -781,6 +796,15 @@ func (c *designCenterClient) GetCatalogTemplateRevision(ctx context.Context, in 
 func (c *designCenterClient) ListCatalogTemplateRevisions(ctx context.Context, in *ListCatalogTemplateRevisionsRequest, opts ...grpc.CallOption) (*ListCatalogTemplateRevisionsResponse, error) {
 	out := new(ListCatalogTemplateRevisionsResponse)
 	err := c.cc.Invoke(ctx, DesignCenter_ListCatalogTemplateRevisions_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *designCenterClient) FetchCatalogTemplateRevisionAssessmentReport(ctx context.Context, in *FetchCatalogTemplateRevisionAssessmentReportRequest, opts ...grpc.CallOption) (*FetchCatalogTemplateRevisionAssessmentReportResponse, error) {
+	out := new(FetchCatalogTemplateRevisionAssessmentReportResponse)
+	err := c.cc.Invoke(ctx, DesignCenter_FetchCatalogTemplateRevisionAssessmentReport_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1153,12 +1177,16 @@ type DesignCenterServer interface {
 	GetSharedTemplateRevision(context.Context, *GetSharedTemplateRevisionRequest) (*SharedTemplateRevision, error)
 	// Lists shared template revisions in a given space.
 	ListSharedTemplateRevisions(context.Context, *ListSharedTemplateRevisionsRequest) (*ListSharedTemplateRevisionsResponse, error)
+	// Fetches the assessment report of a shared template revision if present.
+	FetchSharedTemplateRevisionAssessmentReport(context.Context, *FetchSharedTemplateRevisionAssessmentReportRequest) (*FetchSharedTemplateRevisionAssessmentReportResponse, error)
 	// Creates a template revision.
 	CreateCatalogTemplateRevision(context.Context, *CreateCatalogTemplateRevisionRequest) (*longrunningpb.Operation, error)
 	// Gets details about a template revision.
 	GetCatalogTemplateRevision(context.Context, *GetCatalogTemplateRevisionRequest) (*CatalogTemplateRevision, error)
 	// Lists template revisions.
 	ListCatalogTemplateRevisions(context.Context, *ListCatalogTemplateRevisionsRequest) (*ListCatalogTemplateRevisionsResponse, error)
+	// Fetches the assessment report of a catalog template revision if present.
+	FetchCatalogTemplateRevisionAssessmentReport(context.Context, *FetchCatalogTemplateRevisionAssessmentReportRequest) (*FetchCatalogTemplateRevisionAssessmentReportResponse, error)
 	// Deletes a template revision.
 	DeleteCatalogTemplateRevision(context.Context, *DeleteCatalogTemplateRevisionRequest) (*longrunningpb.Operation, error)
 	// Creates an application.
@@ -1384,6 +1412,9 @@ func (UnimplementedDesignCenterServer) GetSharedTemplateRevision(context.Context
 func (UnimplementedDesignCenterServer) ListSharedTemplateRevisions(context.Context, *ListSharedTemplateRevisionsRequest) (*ListSharedTemplateRevisionsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListSharedTemplateRevisions not implemented")
 }
+func (UnimplementedDesignCenterServer) FetchSharedTemplateRevisionAssessmentReport(context.Context, *FetchSharedTemplateRevisionAssessmentReportRequest) (*FetchSharedTemplateRevisionAssessmentReportResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method FetchSharedTemplateRevisionAssessmentReport not implemented")
+}
 func (UnimplementedDesignCenterServer) CreateCatalogTemplateRevision(context.Context, *CreateCatalogTemplateRevisionRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateCatalogTemplateRevision not implemented")
 }
@@ -1392,6 +1423,9 @@ func (UnimplementedDesignCenterServer) GetCatalogTemplateRevision(context.Contex
 }
 func (UnimplementedDesignCenterServer) ListCatalogTemplateRevisions(context.Context, *ListCatalogTemplateRevisionsRequest) (*ListCatalogTemplateRevisionsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListCatalogTemplateRevisions not implemented")
+}
+func (UnimplementedDesignCenterServer) FetchCatalogTemplateRevisionAssessmentReport(context.Context, *FetchCatalogTemplateRevisionAssessmentReportRequest) (*FetchCatalogTemplateRevisionAssessmentReportResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method FetchCatalogTemplateRevisionAssessmentReport not implemented")
 }
 func (UnimplementedDesignCenterServer) DeleteCatalogTemplateRevision(context.Context, *DeleteCatalogTemplateRevisionRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteCatalogTemplateRevision not implemented")
@@ -2371,6 +2405,24 @@ func _DesignCenter_ListSharedTemplateRevisions_Handler(srv interface{}, ctx cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DesignCenter_FetchSharedTemplateRevisionAssessmentReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FetchSharedTemplateRevisionAssessmentReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DesignCenterServer).FetchSharedTemplateRevisionAssessmentReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DesignCenter_FetchSharedTemplateRevisionAssessmentReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DesignCenterServer).FetchSharedTemplateRevisionAssessmentReport(ctx, req.(*FetchSharedTemplateRevisionAssessmentReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _DesignCenter_CreateCatalogTemplateRevision_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateCatalogTemplateRevisionRequest)
 	if err := dec(in); err != nil {
@@ -2421,6 +2473,24 @@ func _DesignCenter_ListCatalogTemplateRevisions_Handler(srv interface{}, ctx con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DesignCenterServer).ListCatalogTemplateRevisions(ctx, req.(*ListCatalogTemplateRevisionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DesignCenter_FetchCatalogTemplateRevisionAssessmentReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FetchCatalogTemplateRevisionAssessmentReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DesignCenterServer).FetchCatalogTemplateRevisionAssessmentReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DesignCenter_FetchCatalogTemplateRevisionAssessmentReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DesignCenterServer).FetchCatalogTemplateRevisionAssessmentReport(ctx, req.(*FetchCatalogTemplateRevisionAssessmentReportRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3133,6 +3203,10 @@ var DesignCenter_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _DesignCenter_ListSharedTemplateRevisions_Handler,
 		},
 		{
+			MethodName: "FetchSharedTemplateRevisionAssessmentReport",
+			Handler:    _DesignCenter_FetchSharedTemplateRevisionAssessmentReport_Handler,
+		},
+		{
 			MethodName: "CreateCatalogTemplateRevision",
 			Handler:    _DesignCenter_CreateCatalogTemplateRevision_Handler,
 		},
@@ -3143,6 +3217,10 @@ var DesignCenter_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListCatalogTemplateRevisions",
 			Handler:    _DesignCenter_ListCatalogTemplateRevisions_Handler,
+		},
+		{
+			MethodName: "FetchCatalogTemplateRevisionAssessmentReport",
+			Handler:    _DesignCenter_FetchCatalogTemplateRevisionAssessmentReport_Handler,
 		},
 		{
 			MethodName: "DeleteCatalogTemplateRevision",

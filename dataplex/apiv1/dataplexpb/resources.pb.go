@@ -2556,9 +2556,8 @@ type Asset_ResourceSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. Relative name of the cloud resource that contains the data
 	// that is being managed within a lake. For example:
-	//
-	//	`projects/{project_number}/buckets/{bucket_id}`
-	//	`projects/{project_number}/datasets/{dataset_id}`
+	//   `projects/{project_number}/buckets/{bucket_id}`
+	//   `projects/{project_number}/datasets/{dataset_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Immutable. Type of resource.
 	Type Asset_ResourceSpec_Type `protobuf:"varint,2,opt,name=type,proto3,enum=google.cloud.dataplex.v1.Asset_ResourceSpec_Type" json:"type,omitempty"`

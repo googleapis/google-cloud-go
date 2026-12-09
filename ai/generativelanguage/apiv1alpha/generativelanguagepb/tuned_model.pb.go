@@ -113,8 +113,8 @@ type TunedModel struct {
 	//
 	// Example:
 	//
-	//   - display_name = `Sentence Translator`
-	//   - name = `tunedModels/sentence-translator-u3b7m`
+	//  * display_name = `Sentence Translator`
+	//  * name = `tunedModels/sentence-translator-u3b7m`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The name to display for this model in user interfaces.
 	// The display name must be up to 40 characters including spaces.

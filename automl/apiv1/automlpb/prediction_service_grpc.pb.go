@@ -47,38 +47,38 @@ type PredictionServiceClient interface {
 	// returned in the response.
 	// Available for following ML scenarios, and their expected request payloads:
 	//
-	// # AutoML Vision Classification
+	// AutoML Vision Classification
 	//
 	// * An image in .JPEG, .GIF or .PNG format, image_bytes up to 30MB.
 	//
-	// # AutoML Vision Object Detection
+	// AutoML Vision Object Detection
 	//
 	// * An image in .JPEG, .GIF or .PNG format, image_bytes up to 30MB.
 	//
-	// # AutoML Natural Language Classification
+	// AutoML Natural Language Classification
 	//
 	// * A TextSnippet up to 60,000 characters, UTF-8 encoded or a document in
 	// .PDF, .TIF or .TIFF format with size upto 2MB.
 	//
-	// # AutoML Natural Language Entity Extraction
+	// AutoML Natural Language Entity Extraction
 	//
-	//   - A TextSnippet up to 10,000 characters, UTF-8 NFC encoded or a document
-	//     in .PDF, .TIF or .TIFF format with size upto 20MB.
+	// * A TextSnippet up to 10,000 characters, UTF-8 NFC encoded or a document
+	//  in .PDF, .TIF or .TIFF format with size upto 20MB.
 	//
-	// # AutoML Natural Language Sentiment Analysis
+	// AutoML Natural Language Sentiment Analysis
 	//
 	// * A TextSnippet up to 60,000 characters, UTF-8 encoded or a document in
 	// .PDF, .TIF or .TIFF format with size upto 2MB.
 	//
-	// # AutoML Translation
+	// AutoML Translation
 	//
 	// * A TextSnippet up to 25,000 characters, UTF-8 encoded.
 	//
-	// # AutoML Tables
+	// AutoML Tables
 	//
-	//   - A row with column values matching
-	//     the columns of the model, up to 5MB. Not available for FORECASTING
-	//     `prediction_type`.
+	// * A row with column values matching
+	//   the columns of the model, up to 5MB. Not available for FORECASTING
+	//   `prediction_type`.
 	Predict(ctx context.Context, in *PredictRequest, opts ...grpc.CallOption) (*PredictResponse, error)
 	// Perform a batch prediction. Unlike the online [Predict][google.cloud.automl.v1.PredictionService.Predict], batch
 	// prediction result won't be immediately available in the response. Instead,
@@ -132,38 +132,38 @@ type PredictionServiceServer interface {
 	// returned in the response.
 	// Available for following ML scenarios, and their expected request payloads:
 	//
-	// # AutoML Vision Classification
+	// AutoML Vision Classification
 	//
 	// * An image in .JPEG, .GIF or .PNG format, image_bytes up to 30MB.
 	//
-	// # AutoML Vision Object Detection
+	// AutoML Vision Object Detection
 	//
 	// * An image in .JPEG, .GIF or .PNG format, image_bytes up to 30MB.
 	//
-	// # AutoML Natural Language Classification
+	// AutoML Natural Language Classification
 	//
 	// * A TextSnippet up to 60,000 characters, UTF-8 encoded or a document in
 	// .PDF, .TIF or .TIFF format with size upto 2MB.
 	//
-	// # AutoML Natural Language Entity Extraction
+	// AutoML Natural Language Entity Extraction
 	//
-	//   - A TextSnippet up to 10,000 characters, UTF-8 NFC encoded or a document
-	//     in .PDF, .TIF or .TIFF format with size upto 20MB.
+	// * A TextSnippet up to 10,000 characters, UTF-8 NFC encoded or a document
+	//  in .PDF, .TIF or .TIFF format with size upto 20MB.
 	//
-	// # AutoML Natural Language Sentiment Analysis
+	// AutoML Natural Language Sentiment Analysis
 	//
 	// * A TextSnippet up to 60,000 characters, UTF-8 encoded or a document in
 	// .PDF, .TIF or .TIFF format with size upto 2MB.
 	//
-	// # AutoML Translation
+	// AutoML Translation
 	//
 	// * A TextSnippet up to 25,000 characters, UTF-8 encoded.
 	//
-	// # AutoML Tables
+	// AutoML Tables
 	//
-	//   - A row with column values matching
-	//     the columns of the model, up to 5MB. Not available for FORECASTING
-	//     `prediction_type`.
+	// * A row with column values matching
+	//   the columns of the model, up to 5MB. Not available for FORECASTING
+	//   `prediction_type`.
 	Predict(context.Context, *PredictRequest) (*PredictResponse, error)
 	// Perform a batch prediction. Unlike the online [Predict][google.cloud.automl.v1.PredictionService.Predict], batch
 	// prediction result won't be immediately available in the response. Instead,

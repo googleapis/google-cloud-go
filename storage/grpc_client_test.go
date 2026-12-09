@@ -18,12 +18,16 @@ import (
 	"bytes"
 	"context"
 	"crypto/md5"
+	"errors"
 	"fmt"
 	"hash/crc32"
 	"io"
 	"math/rand"
 	"reflect"
+	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -41,6 +45,7 @@ import (
 	"google.golang.org/grpc/mem"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/protoadapt"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -1158,6 +1163,10 @@ type fakeBidiReadObjectClient struct {
 	recvd bool
 }
 
+func (f *fakeBidiReadObjectClient) Context() context.Context {
+	return context.Background()
+}
+
 func (f *fakeBidiReadObjectClient) RecvMsg(m interface{}) error {
 	f.recvd = true
 	return io.EOF
@@ -1179,10 +1188,24 @@ func (f *fakeBidiReadObjectClient) CloseSend() error {
 type fakeReadObjectClient struct {
 	grpc.ClientStream
 	recvd bool
+	msgs  []mem.BufferSlice
+}
+
+func (f *fakeReadObjectClient) Context() context.Context {
+	return context.Background()
 }
 
 func (f *fakeReadObjectClient) RecvMsg(m interface{}) error {
 	f.recvd = true
+	if len(f.msgs) > 0 {
+		dst, ok := m.(*mem.BufferSlice)
+		if !ok {
+			return fmt.Errorf("unexpected RecvMsg target %T", m)
+		}
+		*dst = f.msgs[0]
+		f.msgs = f.msgs[1:]
+		return nil
+	}
 	return io.EOF
 }
 
@@ -1313,4 +1336,940 @@ func TestNewGRPCStorageClient_AuthTracingWithoutAuthentication(t *testing.T) {
 	if got := len(authCredentialsOptions(client.settings.clientOption)); got != 0 {
 		t.Errorf("got %d WithAuthCredentials options, want 0 with WithoutAuthentication", got)
 	}
+}
+
+type trackingBuffer struct {
+	mem.Buffer
+	frees *int
+}
+
+func (b *trackingBuffer) Free() {
+	*b.frees++
+	b.Buffer.Free()
+}
+
+type errWriter struct {
+	err error
+}
+
+func (w errWriter) Write([]byte) (int, error) {
+	return 0, w.err
+}
+
+type shortWriter struct {
+	limit int
+}
+
+func (w shortWriter) Write(p []byte) (int, error) {
+	if len(p) <= w.limit {
+		return len(p), nil
+	}
+	return w.limit, nil
+}
+
+func TestGRPCReader_WriteToErrorClearsCurrMsg(t *testing.T) {
+	wantErr := errors.New("downstream write failed")
+	data := []byte("hello world")
+
+	newTrackedBidiReader := func(b []byte) (*gRPCReader, *int) {
+		var frees int
+		buf := &trackingBuffer{Buffer: mem.SliceBuffer(b), frees: &frees}
+		r := &gRPCReader{
+			size:      int64(len(b)),
+			finalized: true,
+			stream:    &fakeBidiReadObjectClient{},
+			currMsg: &readResponseDecoder{
+				databufs: mem.BufferSlice{buf},
+				dataOffsets: map[int64]bufferSliceOffsets{
+					defaultReadID: {startBuf: 0, startOff: 0, currBuf: 0, currOff: 0, endBuf: 0, endOff: uint64(len(b))},
+				},
+			},
+			settings: &settings{},
+		}
+		return r, &frees
+	}
+
+	newTrackedReadObjectReader := func(b []byte) (*gRPCReadObjectReader, *int) {
+		var frees int
+		buf := &trackingBuffer{Buffer: mem.SliceBuffer(b), frees: &frees}
+		r := &gRPCReadObjectReader{
+			size:   int64(len(b)),
+			stream: &fakeReadObjectClient{},
+			currMsg: &readObjectResponseDecoder{
+				databufs: mem.BufferSlice{buf},
+				dataOffsets: bufferSliceOffsetsReadObject{
+					startBuf: 0, startOff: 0, currBuf: 0, currOff: 0, endBuf: 0, endOff: uint64(len(b)),
+				},
+			},
+			settings: &settings{},
+		}
+		return r, &frees
+	}
+
+	type readWriterTo interface {
+		io.Reader
+		io.WriterTo
+	}
+	assertStickyWriteErr := func(t *testing.T, r readWriterTo, currMsgCleared bool, frees *int, want error) {
+		t.Helper()
+		if !currMsgCleared {
+			t.Fatal("r.currMsg != nil after WriteTo error")
+		}
+		if *frees != 1 {
+			t.Fatalf("buffer Free count = %d, want 1", *frees)
+		}
+		// Subsequent Read and WriteTo must return the sticky write error and not double-free.
+		if _, err := r.Read(make([]byte, 8)); !errors.Is(err, want) {
+			t.Fatalf("subsequent Read() err = %v, want %v", err, want)
+		}
+		if _, err := r.WriteTo(io.Discard); !errors.Is(err, want) {
+			t.Fatalf("subsequent WriteTo() err = %v, want %v", err, want)
+		}
+		if *frees != 1 {
+			t.Fatalf("buffer Free count after subsequent calls = %d, want 1", *frees)
+		}
+	}
+
+	t.Run("bidi_reader", func(t *testing.T) {
+		r, frees := newTrackedBidiReader(data)
+		if _, err := r.WriteTo(errWriter{err: wantErr}); !errors.Is(err, wantErr) {
+			t.Fatalf("WriteTo() err = %v, want %v", err, wantErr)
+		}
+		assertStickyWriteErr(t, r, r.currMsg == nil, frees, wantErr)
+	})
+
+	t.Run("read_object_reader", func(t *testing.T) {
+		r, frees := newTrackedReadObjectReader(data)
+		if _, err := r.WriteTo(errWriter{err: wantErr}); !errors.Is(err, wantErr) {
+			t.Fatalf("WriteTo() err = %v, want %v", err, wantErr)
+		}
+		assertStickyWriteErr(t, r, r.currMsg == nil, frees, wantErr)
+	})
+
+	t.Run("read_object_reader_recv_msg", func(t *testing.T) {
+		var frees int
+		content := []byte("received via stream")
+		var inner []byte
+		inner = protowire.AppendTag(inner, checksummedDataContentFieldReadObject, protowire.BytesType)
+		inner = protowire.AppendBytes(inner, content)
+		var wire []byte
+		wire = protowire.AppendTag(wire, checksummedDataFieldReadObject, protowire.BytesType)
+		wire = protowire.AppendBytes(wire, inner)
+
+		buf := &trackingBuffer{Buffer: mem.SliceBuffer(wire), frees: &frees}
+		r := &gRPCReadObjectReader{
+			size:     int64(len(content)),
+			stream:   &fakeReadObjectClient{msgs: []mem.BufferSlice{{buf}}},
+			settings: &settings{},
+		}
+
+		if _, err := r.WriteTo(errWriter{err: wantErr}); !errors.Is(err, wantErr) {
+			t.Fatalf("WriteTo() err = %v, want %v", err, wantErr)
+		}
+		assertStickyWriteErr(t, r, r.currMsg == nil, &frees, wantErr)
+	})
+
+	t.Run("short_write_without_error", func(t *testing.T) {
+		for _, limit := range []int{0, 3} {
+			t.Run(fmt.Sprintf("limit=%d", limit), func(t *testing.T) {
+				bidiReader, bidiFrees := newTrackedBidiReader(data)
+				if n, err := bidiReader.WriteTo(shortWriter{limit: limit}); !errors.Is(err, io.ErrShortWrite) || n != int64(limit) {
+					t.Fatalf("bidi WriteTo(limit=%d) = (%d, %v), want (%d, io.ErrShortWrite)", limit, n, err, limit)
+				}
+				assertStickyWriteErr(t, bidiReader, bidiReader.currMsg == nil, bidiFrees, io.ErrShortWrite)
+
+				roReader, roFrees := newTrackedReadObjectReader(data)
+				if n, err := roReader.WriteTo(shortWriter{limit: limit}); !errors.Is(err, io.ErrShortWrite) || n != int64(limit) {
+					t.Fatalf("readObject WriteTo(limit=%d) = (%d, %v), want (%d, io.ErrShortWrite)", limit, n, err, limit)
+				}
+				assertStickyWriteErr(t, roReader, roReader.currMsg == nil, roFrees, io.ErrShortWrite)
+			})
+		}
+	})
+}
+
+func TestGRPCReader_ReadClearsCurrMsgWhenDone(t *testing.T) {
+	data := []byte("hello world")
+	goodCRC := crc32.Checksum(data, crc32cTable)
+	badCRC := goodCRC ^ 1
+
+	newTrackedBidiReader := func(size int64, wantCRC uint32) (*gRPCReader, *int) {
+		var frees int
+		buf := &trackingBuffer{Buffer: mem.SliceBuffer(data), frees: &frees}
+		r := &gRPCReader{
+			size:            size,
+			finalized:       true,
+			stream:          &fakeBidiReadObjectClient{},
+			wantChunkCRC:    wantCRC,
+			chunkCRCPresent: true,
+			currMsg: &readResponseDecoder{
+				databufs: mem.BufferSlice{buf},
+				dataOffsets: map[int64]bufferSliceOffsets{
+					defaultReadID: {startBuf: 0, startOff: 0, currBuf: 0, currOff: 0, endBuf: 0, endOff: uint64(len(data))},
+				},
+			},
+			settings: &settings{},
+		}
+		return r, &frees
+	}
+
+	newTrackedReadObjectReader := func(size int64, wantCRC uint32) (*gRPCReadObjectReader, *int) {
+		var frees int
+		buf := &trackingBuffer{Buffer: mem.SliceBuffer(data), frees: &frees}
+		r := &gRPCReadObjectReader{
+			size:            size,
+			stream:          &fakeReadObjectClient{},
+			wantChunkCRC:    wantCRC,
+			chunkCRCPresent: true,
+			currMsg: &readObjectResponseDecoder{
+				databufs: mem.BufferSlice{buf},
+				dataOffsets: bufferSliceOffsetsReadObject{
+					startBuf: 0, startOff: 0, currBuf: 0, currOff: 0, endBuf: 0, endOff: uint64(len(data)),
+				},
+			},
+			settings: &settings{},
+		}
+		return r, &frees
+	}
+
+	assertClearedAndEOF := func(t *testing.T, r io.Reader, currMsgCleared bool, frees *int) {
+		t.Helper()
+		if !currMsgCleared {
+			t.Fatal("r.currMsg != nil after Read finished message")
+		}
+		if *frees != 1 {
+			t.Fatalf("buffer Free count = %d, want 1", *frees)
+		}
+		// Subsequent Read must return io.EOF and not double-free the buffer.
+		if _, err := r.Read(make([]byte, len(data))); !errors.Is(err, io.EOF) {
+			t.Fatalf("subsequent Read() err = %v, want io.EOF", err)
+		}
+		if *frees != 1 {
+			t.Fatalf("buffer Free count after subsequent Read = %d, want 1", *frees)
+		}
+	}
+
+	t.Run("bidi_reader_success", func(t *testing.T) {
+		r, frees := newTrackedBidiReader(int64(len(data)), goodCRC)
+		out := make([]byte, len(data))
+		n, err := r.Read(out)
+		if err != nil || n != len(data) || !bytes.Equal(out, data) {
+			t.Fatalf("Read() = (%d, %q, %v), want (%d, %q, nil)", n, out[:n], err, len(data), data)
+		}
+		assertClearedAndEOF(t, r, r.currMsg == nil, frees)
+	})
+
+	t.Run("read_object_reader_success", func(t *testing.T) {
+		r, frees := newTrackedReadObjectReader(int64(len(data)), goodCRC)
+		out := make([]byte, len(data))
+		n, err := r.Read(out)
+		if err != nil || n != len(data) || !bytes.Equal(out, data) {
+			t.Fatalf("Read() = (%d, %q, %v), want (%d, %q, nil)", n, out[:n], err, len(data), data)
+		}
+		assertClearedAndEOF(t, r, r.currMsg == nil, frees)
+	})
+
+	t.Run("bidi_reader_chunk_crc_error", func(t *testing.T) {
+		r, frees := newTrackedBidiReader(int64(len(data))+1, badCRC)
+		out := make([]byte, len(data))
+		n, err := r.Read(out)
+		if !errors.Is(err, errChecksumMismatch) || n != len(data) {
+			t.Fatalf("Read() = (%d, %v), want (%d, errChecksumMismatch)", n, err, len(data))
+		}
+		assertClearedAndEOF(t, r, r.currMsg == nil, frees)
+	})
+
+	t.Run("read_object_reader_chunk_crc_error", func(t *testing.T) {
+		r, frees := newTrackedReadObjectReader(int64(len(data))+1, badCRC)
+		out := make([]byte, len(data))
+		n, err := r.Read(out)
+		if !errors.Is(err, errChecksumMismatch) || n != len(data) {
+			t.Fatalf("Read() = (%d, %v), want (%d, errChecksumMismatch)", n, err, len(data))
+		}
+		assertClearedAndEOF(t, r, r.currMsg == nil, frees)
+	})
+}
+
+func TestReadDecoders_ContentEndsAtBufferBoundary(t *testing.T) {
+	// Build a ChecksummedData wire payload where Crc32C precedes Content so Content
+	// terminates at the exact end of the final mem.BufferSlice (endBuf == len(databufs), endOff == 0).
+	buildChecksummedDataWire := func(content []byte, crc uint32) []byte {
+		var inner []byte
+		inner = protowire.AppendTag(inner, checksummedDataCRC32CField, protowire.Fixed32Type)
+		inner = protowire.AppendFixed32(inner, crc)
+		inner = protowire.AppendTag(inner, checksummedDataContentField, protowire.BytesType)
+		inner = protowire.AppendBytes(inner, content)
+		return inner
+	}
+
+	splitIntoTrackedBufs := func(raw []byte, chunkSize int, frees *int) mem.BufferSlice {
+		var slice mem.BufferSlice
+		for i := 0; i < len(raw); i += chunkSize {
+			end := min(i+chunkSize, len(raw))
+			chunk := append([]byte(nil), raw[i:end]...)
+			slice = append(slice, &trackingBuffer{Buffer: mem.SliceBuffer(chunk), frees: frees})
+		}
+		return slice
+	}
+
+	newDecodedReadObject := func(t *testing.T, wire []byte) (*readObjectResponseDecoder, *int, int) {
+		t.Helper()
+		var frees int
+		databufs := splitIntoTrackedBufs(wire, 4, &frees)
+		dec := &readObjectResponseDecoder{databufs: databufs}
+		if err := dec.readFullObjectResponse(); err != nil {
+			t.Fatalf("readFullObjectResponse: %v", err)
+		}
+		return dec, &frees, len(databufs)
+	}
+
+	newDecodedBidiReader := func(t *testing.T, wire []byte, size int64, wantCRC uint32, checkChunkCRC bool) (*gRPCReader, *int, int) {
+		t.Helper()
+		var frees int
+		databufs := splitIntoTrackedBufs(wire, 4, &frees)
+		dec := &readResponseDecoder{databufs: databufs}
+		if err := dec.readFullObjectResponse(); err != nil {
+			t.Fatalf("readFullObjectResponse: %v", err)
+		}
+		return &gRPCReader{
+			size:            size,
+			finalized:       checkChunkCRC,
+			stream:          &fakeBidiReadObjectClient{},
+			currMsg:         dec,
+			wantChunkCRC:    wantCRC,
+			chunkCRCPresent: checkChunkCRC,
+			settings:        &settings{},
+		}, &frees, len(databufs)
+	}
+
+	content := []byte("exact-boundary-payload")
+	wantCRC := crc32.Checksum(content, crc32cTable)
+
+	// ReadObjectResponse: field 1 = ChecksummedData.
+	var readObjWire []byte
+	readObjWire = protowire.AppendTag(readObjWire, checksummedDataFieldReadObject, protowire.BytesType)
+	readObjWire = protowire.AppendBytes(readObjWire, buildChecksummedDataWire(content, wantCRC))
+
+	// BidiReadObjectResponse: field 6 = ObjectRangeData { field 2 = ReadRange{read_id=1}, field 1 = ChecksummedData }.
+	var rrWire []byte
+	rrWire = protowire.AppendTag(rrWire, 3, protowire.VarintType) // ReadRange.read_id = field 3
+	rrWire = protowire.AppendVarint(rrWire, defaultReadID)
+	var ordWire []byte
+	ordWire = protowire.AppendTag(ordWire, readRangeField, protowire.BytesType)
+	ordWire = protowire.AppendBytes(ordWire, rrWire)
+	ordWire = protowire.AppendTag(ordWire, checksummedDataField, protowire.BytesType)
+	ordWire = protowire.AppendBytes(ordWire, buildChecksummedDataWire(content, wantCRC))
+	var bidiWire []byte
+	bidiWire = protowire.AppendTag(bidiWire, objectRangeDataField, protowire.BytesType)
+	bidiWire = protowire.AppendBytes(bidiWire, ordWire)
+
+	t.Run("readObjectResponseDecoder_Read", func(t *testing.T) {
+		dec, frees, wantFrees := newDecodedReadObject(t, readObjWire)
+		if dec.dataOffsets.endBuf != wantFrees || dec.dataOffsets.endOff != 0 {
+			t.Fatalf("unexpected end offsets: got (%d, %d), want (%d, 0)", dec.dataOffsets.endBuf, dec.dataOffsets.endOff, wantFrees)
+		}
+
+		var got []byte
+		var gotCRC uint32
+		buf := make([]byte, 3)
+		for i := 0; !dec.done; i++ {
+			if i > len(content)+1 {
+				t.Fatalf("readAndUpdateCRC did not finish after %d iterations", i)
+			}
+			n := dec.readAndUpdateCRC(buf, func(b []byte) { gotCRC = crc32.Update(gotCRC, crc32cTable, b) })
+			if n == 0 && !dec.done {
+				t.Fatal("readAndUpdateCRC returned 0 bytes with dec.done == false")
+			}
+			got = append(got, buf[:n]...)
+		}
+		if !bytes.Equal(got, content) {
+			t.Errorf("content = %q, want %q", got, content)
+		}
+		if gotCRC != wantCRC {
+			t.Errorf("crc = %d, want %d", gotCRC, wantCRC)
+		}
+		if *frees != wantFrees {
+			t.Errorf("buffer frees = %d, want %d", *frees, wantFrees)
+		}
+	})
+
+	t.Run("readObjectResponseDecoder_WriteTo", func(t *testing.T) {
+		dec, frees, wantFrees := newDecodedReadObject(t, readObjWire)
+
+		var out bytes.Buffer
+		var gotCRC uint32
+		n, err := dec.writeToAndUpdateCRC(&out, func(b []byte) { gotCRC = crc32.Update(gotCRC, crc32cTable, b) })
+		if err != nil {
+			t.Fatalf("writeToAndUpdateCRC: %v", err)
+		}
+		if n != int64(len(content)) || !bytes.Equal(out.Bytes(), content) {
+			t.Errorf("written = %d (%q), want %d (%q)", n, out.Bytes(), len(content), content)
+		}
+		if !dec.done {
+			t.Error("dec.done = false, want true")
+		}
+		if gotCRC != wantCRC {
+			t.Errorf("crc = %d, want %d", gotCRC, wantCRC)
+		}
+		if *frees != wantFrees {
+			t.Errorf("buffer frees = %d, want %d", *frees, wantFrees)
+		}
+	})
+
+	t.Run("readResponseDecoder_Read", func(t *testing.T) {
+		r, frees, wantFrees := newDecodedBidiReader(t, bidiWire, int64(len(content)), wantCRC, true)
+		off := r.currMsg.dataOffsets[defaultReadID]
+		if off.endBuf != wantFrees || off.endOff != 0 {
+			t.Fatalf("unexpected end offsets: got (%d, %d), want (%d, 0)", off.endBuf, off.endOff, wantFrees)
+		}
+
+		var got []byte
+		buf := make([]byte, 3)
+		for i := 0; i <= len(content)+1; i++ {
+			n, err := r.Read(buf)
+			got = append(got, buf[:n]...)
+			if errors.Is(err, io.EOF) {
+				break
+			}
+			if err != nil {
+				t.Fatalf("gRPCReader.Read: %v", err)
+			}
+			if n == 0 {
+				t.Fatal("gRPCReader.Read returned (0, nil)")
+			}
+			if i == len(content)+1 {
+				t.Fatalf("gRPCReader.Read did not reach EOF after %d iterations", i)
+			}
+		}
+		if !bytes.Equal(got, content) {
+			t.Errorf("content = %q, want %q", got, content)
+		}
+		if r.currMsg != nil {
+			t.Error("r.currMsg != nil after Read finished message")
+		}
+		if *frees != wantFrees {
+			t.Errorf("buffer frees = %d, want %d", *frees, wantFrees)
+		}
+	})
+
+	t.Run("readResponseDecoder_WriteTo", func(t *testing.T) {
+		r, frees, wantFrees := newDecodedBidiReader(t, bidiWire, int64(len(content)), wantCRC, true)
+
+		var out bytes.Buffer
+		n, err := r.WriteTo(&out)
+		if err != nil {
+			t.Fatalf("gRPCReader.WriteTo: %v", err)
+		}
+		if n != int64(len(content)) || !bytes.Equal(out.Bytes(), content) {
+			t.Errorf("written = %d (%q), want %d (%q)", n, out.Bytes(), len(content), content)
+		}
+		if r.currMsg != nil {
+			t.Error("r.currMsg != nil after WriteTo finished message")
+		}
+		if *frees != wantFrees {
+			t.Errorf("buffer frees = %d, want %d", *frees, wantFrees)
+		}
+	})
+
+	t.Run("empty_content_at_buffer_end", func(t *testing.T) {
+		var emptyReadObj []byte
+		emptyReadObj = protowire.AppendTag(emptyReadObj, checksummedDataFieldReadObject, protowire.BytesType)
+		emptyReadObj = protowire.AppendBytes(emptyReadObj, buildChecksummedDataWire(nil, 0))
+
+		var emptyORD []byte
+		emptyORD = protowire.AppendTag(emptyORD, readRangeField, protowire.BytesType)
+		emptyORD = protowire.AppendBytes(emptyORD, rrWire)
+		emptyORD = protowire.AppendTag(emptyORD, checksummedDataField, protowire.BytesType)
+		emptyORD = protowire.AppendBytes(emptyORD, buildChecksummedDataWire(nil, 0))
+		var emptyBidi []byte
+		emptyBidi = protowire.AppendTag(emptyBidi, objectRangeDataField, protowire.BytesType)
+		emptyBidi = protowire.AppendBytes(emptyBidi, emptyORD)
+
+		t.Run("readObjectResponseDecoder_Read", func(t *testing.T) {
+			dec, frees, wantFrees := newDecodedReadObject(t, emptyReadObj)
+			if n := dec.readAndUpdateCRC(make([]byte, 4), func([]byte) {}); n != 0 {
+				t.Errorf("readAndUpdateCRC = %d, want 0", n)
+			}
+			if !dec.done {
+				t.Error("dec.done = false, want true")
+			}
+			if *frees != wantFrees {
+				t.Errorf("buffer frees = %d, want %d", *frees, wantFrees)
+			}
+		})
+
+		t.Run("readObjectResponseDecoder_WriteTo", func(t *testing.T) {
+			dec, frees, wantFrees := newDecodedReadObject(t, emptyReadObj)
+			var out bytes.Buffer
+			if n, err := dec.writeToAndUpdateCRC(&out, func([]byte) {}); err != nil || n != 0 {
+				t.Errorf("writeToAndUpdateCRC = (%d, %v), want (0, nil)", n, err)
+			}
+			if !dec.done {
+				t.Error("dec.done = false, want true")
+			}
+			if *frees != wantFrees {
+				t.Errorf("buffer frees = %d, want %d", *frees, wantFrees)
+			}
+		})
+
+		t.Run("readResponseDecoder_Read", func(t *testing.T) {
+			r, frees, wantFrees := newDecodedBidiReader(t, emptyBidi, 1, 0, false)
+			if n, err := r.Read(make([]byte, 4)); err != nil || n != 0 {
+				t.Errorf("bidi Read = (%d, %v), want (0, nil)", n, err)
+			}
+			if r.currMsg != nil {
+				t.Error("r.currMsg != nil after empty content Read")
+			}
+			if *frees != wantFrees {
+				t.Errorf("bidi Read buffer frees = %d, want %d", *frees, wantFrees)
+			}
+		})
+
+		t.Run("readResponseDecoder_WriteTo", func(t *testing.T) {
+			r, frees, wantFrees := newDecodedBidiReader(t, emptyBidi, 1, 0, false)
+			var out bytes.Buffer
+			if n, err := r.WriteTo(&out); err != nil || n != 0 {
+				t.Errorf("bidi WriteTo = (%d, %v), want (0, nil)", n, err)
+			}
+			if r.currMsg != nil {
+				t.Error("r.currMsg != nil after empty content WriteTo")
+			}
+			if *frees != wantFrees {
+				t.Errorf("bidi WriteTo buffer frees = %d, want %d", *frees, wantFrees)
+			}
+		})
+
+		t.Run("empty_databufs", func(t *testing.T) {
+			// Empty databufs should mark done = true so callers never spin.
+			roRead := &readObjectResponseDecoder{}
+			if n := roRead.readAndUpdateCRC(make([]byte, 4), func([]byte) {}); n != 0 || !roRead.done {
+				t.Errorf("readObjectResponseDecoder.readAndUpdateCRC = (%d, done=%v), want (0, true)", n, roRead.done)
+			}
+			roWrite := &readObjectResponseDecoder{}
+			if n, err := roWrite.writeToAndUpdateCRC(io.Discard, func([]byte) {}); err != nil || n != 0 || !roWrite.done {
+				t.Errorf("readObjectResponseDecoder.writeToAndUpdateCRC = (%d, %v, done=%v), want (0, nil, true)", n, err, roWrite.done)
+			}
+
+			bidiRead := &readResponseDecoder{}
+			if n, found := bidiRead.readAndUpdateCRC(make([]byte, 4), defaultReadID, func([]byte) {}); n != 0 || found || !bidiRead.done {
+				t.Errorf("readResponseDecoder.readAndUpdateCRC = (%d, found=%v, done=%v), want (0, false, true)", n, found, bidiRead.done)
+			}
+			bidiWrite := &readResponseDecoder{}
+			if n, found, err := bidiWrite.writeToAndUpdateCRC(io.Discard, defaultReadID, func([]byte) {}); err != nil || n != 0 || found || !bidiWrite.done {
+				t.Errorf("readResponseDecoder.writeToAndUpdateCRC = (%d, found=%v, %v, done=%v), want (0, false, nil, true)", n, found, err, bidiWrite.done)
+			}
+		})
+	})
+}
+
+// TestGRPCReadReopenPinsGeneration checks that once a read learns the object
+// generation, streams opened later request that generation, and that a
+// generation set by the user is always used.
+func TestGRPCReadReopenPinsGeneration(t *testing.T) {
+	data := []byte("0123456789abcdef0123456789abcdef")
+
+	for _, tc := range []struct {
+		name string
+		bidi bool
+		// userGen is the generation set on the ObjectHandle, or 0 for none.
+		userGen int64
+		read    func(ctx context.Context, o *ObjectHandle) ([]byte, error)
+	}{
+		{
+			name: "ReadObject",
+			read: readObject,
+		},
+		{
+			name: "BidiReadObject",
+			bidi: true,
+			read: readObject,
+		},
+		{
+			name: "MultiRangeDownloader",
+			bidi: true,
+			read: readWithMRD,
+		},
+		{
+			name:    "ReadObjectUserGeneration",
+			userGen: 3,
+			read:    readObject,
+		},
+		{
+			name:    "BidiReadObjectUserGeneration",
+			bidi:    true,
+			userGen: 3,
+			read:    readObject,
+		},
+		{
+			name:    "MultiRangeDownloaderUserGeneration",
+			bidi:    true,
+			userGen: 3,
+			read:    readWithMRD,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &generationServer{data: data, failFirst: true}
+			client := newBufconnGRPCClient(t, srv)
+			client.tc.(*grpcStorageClient).config.grpcBidiReads = tc.bidi
+			client.SetRetry(WithBackoff(gax.Backoff{Initial: 10 * time.Millisecond}))
+
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+
+			o := client.Bucket("test-bucket").Object("test-object")
+			if tc.userGen != 0 {
+				o = o.Generation(tc.userGen)
+			}
+			got, err := tc.read(ctx, o)
+			if err != nil {
+				t.Fatalf("tc.read() = %v, want nil", err)
+			}
+			if !bytes.Equal(got, data) {
+				t.Errorf("tc.read() data = %q, want %q", got, data)
+			}
+
+			wantFirst, wantLater := int64(0), int64(reopenTestGeneration)
+			if tc.userGen != 0 {
+				wantFirst, wantLater = tc.userGen, tc.userGen
+			}
+			gens := srv.gotGenerations()
+			if len(gens) < 2 {
+				t.Fatalf("server saw %d streams, want >= 2", len(gens))
+			}
+			if gens[0] != wantFirst {
+				t.Errorf("stream 1 generation = %d, want %d", gens[0], wantFirst)
+			}
+			for i, gen := range gens[1:] {
+				if gen != wantLater {
+					t.Errorf("stream %d generation = %d, want %d", i+2, gen, wantLater)
+				}
+			}
+		})
+	}
+}
+
+// TestGRPCReadReopenNotFound checks that a NotFound error when opening or
+// reopening a read is reported as ErrObjectNotExist.
+func TestGRPCReadReopenNotFound(t *testing.T) {
+	data := []byte("0123456789abcdef0123456789abcdef")
+
+	for _, tc := range []struct {
+		name         string
+		bidi         bool
+		notFoundFrom int
+		read         func(ctx context.Context, o *ObjectHandle) ([]byte, error)
+	}{
+		{name: "ReadObject", notFoundFrom: 2, read: readObject},
+		{name: "BidiReadObject", bidi: true, notFoundFrom: 2, read: readObject},
+		{name: "MultiRangeDownloader", bidi: true, notFoundFrom: 2, read: readWithMRD},
+		{name: "MultiRangeDownloaderOpen", bidi: true, notFoundFrom: 1, read: readWithMRD},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &generationServer{
+				data:         data,
+				failFirst:    tc.notFoundFrom > 1,
+				notFoundFrom: tc.notFoundFrom,
+			}
+			client := newBufconnGRPCClient(t, srv)
+			client.tc.(*grpcStorageClient).config.grpcBidiReads = tc.bidi
+			client.SetRetry(WithBackoff(gax.Backoff{Initial: 10 * time.Millisecond}))
+
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+
+			_, err := tc.read(ctx, client.Bucket("test-bucket").Object("test-object"))
+			if !errors.Is(err, ErrObjectNotExist) {
+				t.Errorf("tc.read() = %v, want %v", err, ErrObjectNotExist)
+			}
+			if got := len(srv.gotGenerations()); got != tc.notFoundFrom {
+				t.Errorf("server saw %d streams, want %d", got, tc.notFoundFrom)
+			}
+		})
+	}
+}
+
+const reopenTestGeneration = 7
+
+// generationServer serves object reads and records the generation requested
+// by each stream. The object metadata always reports reopenTestGeneration.
+type generationServer struct {
+	storagepb.UnimplementedStorageServer
+	data []byte
+	// failFirst makes the first stream send only metadata and then fail
+	// with a retryable error.
+	failFirst bool
+	// notFoundFrom makes streams at or after this 1-based attempt fail with
+	// NotFound (0 never fails with NotFound).
+	notFoundFrom int
+
+	mu          sync.Mutex
+	generations []int64
+}
+
+// recordStream records the generation requested by a new stream and returns
+// the 1-based number of that stream.
+func (s *generationServer) recordStream(gen int64) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.generations = append(s.generations, gen)
+	return len(s.generations)
+}
+
+func (s *generationServer) gotGenerations() []int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.generations)
+}
+
+func (s *generationServer) metadata() *storagepb.Object {
+	return &storagepb.Object{Size: int64(len(s.data)), Generation: reopenTestGeneration}
+}
+
+func (s *generationServer) ReadObject(req *storagepb.ReadObjectRequest, stream storagepb.Storage_ReadObjectServer) error {
+	n := s.recordStream(req.GetGeneration())
+	if s.notFoundFrom > 0 && n >= s.notFoundFrom {
+		return status.Error(codes.NotFound, "object not found")
+	}
+	if n == 1 && s.failFirst {
+		if err := stream.Send(&storagepb.ReadObjectResponse{Metadata: s.metadata()}); err != nil {
+			return err
+		}
+		return status.Error(codes.Unavailable, "transient")
+	}
+	chunk := s.data[req.GetReadOffset():]
+	crc := crc32.Checksum(chunk, crc32cTable)
+	return stream.Send(&storagepb.ReadObjectResponse{
+		Metadata:        s.metadata(),
+		ChecksummedData: &storagepb.ChecksummedData{Content: chunk, Crc32C: &crc},
+		ContentRange:    &storagepb.ContentRange{Start: req.GetReadOffset(), End: int64(len(s.data)), CompleteLength: int64(len(s.data))},
+	})
+}
+
+func (s *generationServer) BidiReadObject(stream storagepb.Storage_BidiReadObjectServer) error {
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	n := s.recordStream(req.GetReadObjectSpec().GetGeneration())
+	if s.notFoundFrom > 0 && n >= s.notFoundFrom {
+		return status.Error(codes.NotFound, "object not found")
+	}
+	if err := stream.Send(&storagepb.BidiReadObjectResponse{
+		Metadata:   s.metadata(),
+		ReadHandle: &storagepb.BidiReadHandle{Handle: []byte("handle")},
+	}); err != nil {
+		return err
+	}
+	if n == 1 && s.failFirst {
+		// Wait for ranges from the MultiRangeDownloader before failing so
+		// that it has pending work to resend on the new stream.
+		if len(req.GetReadRanges()) == 0 {
+			if _, err := stream.Recv(); err != nil {
+				return err
+			}
+		}
+		return status.Error(codes.Unavailable, "transient")
+	}
+	for {
+		if err := sendBidiReadRanges(stream, s.data, req.GetReadRanges()); err != nil {
+			return err
+		}
+		req, err = stream.Recv()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+// readWithMRD reads all of an object's data with a MultiRangeDownloader.
+func readWithMRD(ctx context.Context, o *ObjectHandle) ([]byte, error) {
+	mrd, err := o.NewMultiRangeDownloader(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	var rangeErr error
+	mrd.Add(&buf, 0, mrd.Attrs.Size, func(_, _ int64, err error) {
+		rangeErr = err
+	})
+	mrd.Wait()
+	if err := mrd.Close(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), rangeErr
+}
+
+type sendEOFClientStream struct {
+	grpc.ClientStream
+	sendErr error
+}
+
+func (s *sendEOFClientStream) SendMsg(m any) error {
+	return s.sendErr
+}
+
+// sendEOFOnFirstStreamInterceptor returns a gRPC stream interceptor that makes
+// the first opened stream's SendMsg return io.EOF while delegating RecvMsg to
+// the real underlying ClientStream so callers exercise drainStreamSendEOF.
+func sendEOFOnFirstStreamInterceptor() grpc.StreamClientInterceptor {
+	var streams atomic.Int32
+	return func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+		cs, err := streamer(ctx, desc, cc, method, opts...)
+		if err != nil {
+			return nil, err
+		}
+		if streams.Add(1) == 1 {
+			return &sendEOFClientStream{ClientStream: cs, sendErr: io.EOF}, nil
+		}
+		return cs, nil
+	}
+}
+
+type bidiReadSendEOFRedirectServer struct {
+	storagepb.UnimplementedStorageServer
+	streams atomic.Int32
+	data    []byte
+}
+
+func (s *bidiReadSendEOFRedirectServer) BidiReadObject(stream storagepb.Storage_BidiReadObjectServer) error {
+	if s.streams.Add(1) == 1 {
+		st, err := status.New(codes.Aborted, "redirect").WithDetails(&storagepb.BidiReadObjectRedirectedError{
+			RoutingToken: proto.String("eof-redirect-token"),
+		})
+		if err != nil {
+			return err
+		}
+		return st.Err()
+	}
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	if got := req.GetReadObjectSpec().GetRoutingToken(); got != "eof-redirect-token" {
+		return status.Errorf(codes.InvalidArgument, "routing_token = %q, want %q", got, "eof-redirect-token")
+	}
+	if len(req.GetReadRanges()) > 0 {
+		return sendBidiReadRanges(stream, s.data, req.GetReadRanges())
+	}
+	if err := stream.Send(&storagepb.BidiReadObjectResponse{
+		Metadata: &storagepb.Object{Size: int64(len(s.data))},
+	}); err != nil {
+		return err
+	}
+	<-stream.Context().Done()
+	return stream.Context().Err()
+}
+
+func TestNewRangeReader_BidiReadSendEOFDrainsRedirect(t *testing.T) {
+	want := []byte("hello after send eof redirect")
+	srv := &bidiReadSendEOFRedirectServer{data: want}
+	client := newBufconnGRPCClient(t, srv,
+		option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(sendEOFOnFirstStreamInterceptor())),
+	)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+
+	r, err := client.Bucket("test-bucket").Object("test-object").NewRangeReader(ctx, 0, -1)
+	if err != nil {
+		t.Fatalf("NewRangeReader() error = %v, want nil after draining Send io.EOF redirect", err)
+	}
+	got, err := io.ReadAll(r)
+	if err != nil {
+		t.Fatalf("ReadAll() error = %v", err)
+	}
+	if err := r.Close(); err != nil {
+		t.Fatalf("Close() error = %v", err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Errorf("read data = %q, want %q", got, want)
+	}
+	if gotStreams := srv.streams.Load(); gotStreams != 2 {
+		t.Errorf("server saw %d streams, want 2", gotStreams)
+	}
+}
+
+type eofDrainMockStream struct {
+	grpc.ClientStream
+	sendErr    error
+	recvErrs   []error
+	recvBufs   [][]byte
+	recvCalls  int
+	bufferPool mem.BufferPool
+}
+
+func (m *eofDrainMockStream) SendMsg(any) error            { return m.sendErr }
+func (m *eofDrainMockStream) Header() (metadata.MD, error) { return nil, nil }
+func (m *eofDrainMockStream) Trailer() metadata.MD         { return nil }
+func (m *eofDrainMockStream) Context() context.Context     { return context.Background() }
+func (m *eofDrainMockStream) CloseSend() error             { return nil }
+
+func (m *eofDrainMockStream) RecvMsg(msg any) error {
+	idx := m.recvCalls
+	m.recvCalls++
+	if bufs, ok := msg.(*mem.BufferSlice); ok && idx < len(m.recvBufs) && m.recvBufs[idx] != nil {
+		b := m.bufferPool.Get(len(m.recvBufs[idx]))
+		copy(*b, m.recvBufs[idx])
+		*bufs = append(*bufs, mem.NewBuffer(b, m.bufferPool))
+	}
+	if idx < len(m.recvErrs) {
+		return m.recvErrs[idx]
+	}
+	return io.EOF
+}
+
+func TestDrainStreamSendEOF(t *testing.T) {
+	t.Run("non-EOF passthrough", func(t *testing.T) {
+		want := status.Error(codes.Unavailable, "boom")
+		inner := &eofDrainMockStream{recvErrs: []error{status.Error(codes.Internal, "should not be called")}}
+		if got := drainStreamSendEOF(inner, want, nil); got != want {
+			t.Fatalf("drainStreamSendEOF() = %v, want %v", got, want)
+		}
+		if inner.recvCalls != 0 {
+			t.Errorf("RecvMsg called %d times, want 0", inner.recvCalls)
+		}
+	})
+
+	t.Run("nil stream passthrough", func(t *testing.T) {
+		if got := drainStreamSendEOF(nil, io.EOF, nil); !errors.Is(got, io.EOF) {
+			t.Fatalf("drainStreamSendEOF(nil, io.EOF) = %v, want io.EOF", got)
+		}
+	})
+
+	t.Run("typed-nil BufferSlice does not panic", func(t *testing.T) {
+		wantErr := status.Error(codes.Unavailable, "closed")
+		inner := &eofDrainMockStream{recvErrs: []error{wantErr}}
+		var nilBufs *mem.BufferSlice
+		if got := drainStreamSendEOF(inner, io.EOF, nilBufs); status.Code(got) != codes.Unavailable {
+			t.Fatalf("drainStreamSendEOF() = %v, want codes.Unavailable", got)
+		}
+	})
+
+	t.Run("multi-message drain frees BufferSlice each iteration", func(t *testing.T) {
+		var pool testBufferPool
+		wantErr := status.Error(codes.PermissionDenied, "denied")
+		inner := &eofDrainMockStream{
+			recvErrs:   []error{nil, nil, wantErr},
+			recvBufs:   [][]byte{make([]byte, 4096), make([]byte, 4096), nil},
+			bufferPool: &pool,
+		}
+		var databufs mem.BufferSlice
+		got := drainStreamSendEOF(inner, io.EOF, &databufs)
+		if status.Code(got) != codes.PermissionDenied {
+			t.Fatalf("drainStreamSendEOF() = %v, want codes.PermissionDenied", got)
+		}
+		if inner.recvCalls != 3 {
+			t.Errorf("RecvMsg calls = %d, want 3", inner.recvCalls)
+		}
+		allocs, frees := pool.getAllocsAndFrees()
+		if frees != allocs || frees != 2*4096 {
+			t.Errorf("testBufferPool allocs=%d frees=%d, want both %d", allocs, frees, 2*4096)
+		}
+		if databufs != nil {
+			t.Errorf("databufs = %v, want nil after drain", databufs)
+		}
+	})
 }

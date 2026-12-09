@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.77.0-preview.1](https://github.com/googleapis/google-cloud-go/compare/compute/v1.75.0-preview.1...compute/v1.77.0-preview.1) (2026-12-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#20848](https://github.com/googleapis/google-cloud-go/issues/20848)) ([7437b30](https://github.com/googleapis/google-cloud-go/commit/7437b30bc59a2f6a30b5f101c91b496512fb84a4))
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
 ## [1.75.0-preview.1](https://github.com/googleapis/google-cloud-go/compare/compute/v1.72.0-preview.1...compute/v1.75.0-preview.1) (2026-10-29)
 
 

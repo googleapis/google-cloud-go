@@ -77,7 +77,7 @@ type internalRegionSnapshotSettingsClient interface {
 //
 // The RegionSnapshotSettings API.
 //
-// This client uses RegionSnapshotSettings version 2026-09-01.
+// This client uses RegionSnapshotSettings version 2026-11-01.
 type RegionSnapshotSettingsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalRegionSnapshotSettingsClient
@@ -216,6 +216,7 @@ func NewRegionSnapshotSettingsRESTClient(ctx context.Context, opts ...option.Cli
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -246,7 +247,7 @@ func (c *regionSnapshotSettingsRESTClient) setGoogleClientInfo(keyval ...string)
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

@@ -324,12 +324,9 @@ type EndpointMatcher_MetadataLabelMatcher struct {
 	//
 	// Supported values are:
 	// MATCH_ANY: At least one of the Labels specified in the
-	//
-	//	matcher should match the metadata presented by xDS client.
-	//
+	//   matcher should match the metadata presented by xDS client.
 	// MATCH_ALL: The metadata presented by the xDS client should
-	//
-	//	contain all of the labels specified here.
+	//   contain all of the labels specified here.
 	//
 	// The selection is determined based on the best match. For
 	// example, suppose there are three EndpointPolicy

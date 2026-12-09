@@ -800,10 +800,10 @@ type AllocationPolicy struct {
 	// template configured in the Batch job.
 	//
 	// Includes the following fields:
-	//   - email: The service account's email address. If not set, the default
-	//     Compute Engine service account is used.
-	//   - scopes: Additional OAuth scopes to grant the service account, beyond the
-	//     default cloud-platform scope. (list of strings)
+	//  * email: The service account's email address. If not set, the default
+	//  Compute Engine service account is used.
+	//  * scopes: Additional OAuth scopes to grant the service account, beyond the
+	//  default cloud-platform scope. (list of strings)
 	ServiceAccount *ServiceAccount `protobuf:"bytes,9,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Custom labels to apply to the job and all the Compute Engine resources
 	// that both are created by this allocation policy and support labels.
@@ -830,9 +830,13 @@ type AllocationPolicy struct {
 	// The tags identify valid sources or targets for network firewalls.
 	// Each tag must be 1-63 characters long, and comply with
 	// [RFC1035](https://www.ietf.org/rfc/rfc1035.txt).
-	Tags          []string `protobuf:"bytes,11,rep,name=tags,proto3" json:"tags,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Tags []string `protobuf:"bytes,11,rep,name=tags,proto3" json:"tags,omitempty"`
+	// Optional. The instance flexibility policy for the job. This configuration
+	// overrides the `instances` configuration. Only allowed in job level. Not
+	// allowed in task group level.
+	InstanceFlexibilityPolicy *AllocationPolicy_InstanceFlexibilityPolicy `protobuf:"bytes,12,opt,name=instance_flexibility_policy,json=instanceFlexibilityPolicy,proto3" json:"instance_flexibility_policy,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *AllocationPolicy) Reset() {
@@ -910,6 +914,13 @@ func (x *AllocationPolicy) GetPlacement() *AllocationPolicy_PlacementPolicy {
 func (x *AllocationPolicy) GetTags() []string {
 	if x != nil {
 		return x.Tags
+	}
+	return nil
+}
+
+func (x *AllocationPolicy) GetInstanceFlexibilityPolicy() *AllocationPolicy_InstanceFlexibilityPolicy {
+	if x != nil {
+		return x.InstanceFlexibilityPolicy
 	}
 	return nil
 }
@@ -1389,14 +1400,14 @@ type AllocationPolicy_LocationPolicy struct {
 	// The specified region or zones must be in the same region in
 	// which the job is created starting on the following dates:
 	//
-	//   - For projects that have successfully submitted before
-	//     July 31, 2026 at least one job that uses the
-	//     `allowedLocations[]` field with any region or zones
-	//     outside of the job's location, the changes are starting
-	//     on _June 30, 2027_.
+	// +  For projects that have successfully submitted before
+	//    July 31, 2026 at least one job that uses the
+	//    `allowedLocations[]` field with any region or zones
+	//    outside of the job's location, the changes are starting
+	//    on _June 30, 2027_.
 	//
-	//   - For all other projects, the changes are starting on
-	//     _July 31, 2026_.
+	// +  For all other projects, the changes are starting on
+	//    _July 31, 2026_.
 	//
 	// For example, for job `projects/123/locations/us-central1/jobs/jobid`,
 	// the specified region or zones must be in `us-central1`. Using a
@@ -1928,9 +1939,9 @@ type AllocationPolicy_InstancePolicyOrTemplate struct {
 	// Batch allows project-level SSH keys for a job's VMs only if all
 	// the following are true:
 	//
-	//   - This field is undefined or set to `false`.
-	//   - The job's VM instance template (if any) doesn't block project-level
-	//     SSH keys.
+	// + This field is undefined or set to `false`.
+	// + The job's VM instance template (if any) doesn't block project-level
+	//   SSH keys.
 	//
 	// Notably, you can override this behavior by manually updating a VM to
 	// block or allow project-level SSH keys. For more information about
@@ -2245,6 +2256,148 @@ func (x *AllocationPolicy_PlacementPolicy) GetMaxDistance() int64 {
 	return 0
 }
 
+// Allows creating VMs from multiple types of machines. Instance flexibility
+// configuration overrides instances configuration.
+type AllocationPolicy_InstanceFlexibilityPolicy struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Named instance selections configuring properties that the group
+	// will use when creating new VMs. The map key is a user-specified name for
+	// the instance selection. The key must be 1-63 characters long, and comply
+	// with [RFC1035](https://www.ietf.org/rfc/rfc1035.txt). Specifically, the
+	// key must consist of lowercase letters, numbers, and hyphens. The first
+	// character must be a lowercase letter, and the last character must be a
+	// lowercase letter or number.
+	// The maximum number of instance selections is 50. Exceeding this limit
+	// results in a validation error with code `INVALID_ARGUMENT`.
+	InstanceSelections map[string]*AllocationPolicy_InstanceSelection `protobuf:"bytes,1,rep,name=instance_selections,json=instanceSelections,proto3" json:"instance_selections,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *AllocationPolicy_InstanceFlexibilityPolicy) Reset() {
+	*x = AllocationPolicy_InstanceFlexibilityPolicy{}
+	mi := &file_google_cloud_batch_v1_job_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AllocationPolicy_InstanceFlexibilityPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AllocationPolicy_InstanceFlexibilityPolicy) ProtoMessage() {}
+
+func (x *AllocationPolicy_InstanceFlexibilityPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_batch_v1_job_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AllocationPolicy_InstanceFlexibilityPolicy.ProtoReflect.Descriptor instead.
+func (*AllocationPolicy_InstanceFlexibilityPolicy) Descriptor() ([]byte, []int) {
+	return file_google_cloud_batch_v1_job_proto_rawDescGZIP(), []int{4, 9}
+}
+
+func (x *AllocationPolicy_InstanceFlexibilityPolicy) GetInstanceSelections() map[string]*AllocationPolicy_InstanceSelection {
+	if x != nil {
+		return x.InstanceSelections
+	}
+	return nil
+}
+
+// Defines an instance selection for a given instance flexibility policy.
+type AllocationPolicy_InstanceSelection struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Compute Engine machine type IDs.
+	// Only the machine type ID is supported, such as `n1-standard-16`.
+	// Full or partial URLs are not accepted.
+	// The total maximum number of machine types across all instance selections
+	// is 200. Exceeding this limit results in a validation error with code
+	// `INVALID_ARGUMENT`.
+	MachineTypes []string `protobuf:"bytes,1,rep,name=machine_types,json=machineTypes,proto3" json:"machine_types,omitempty"`
+	// Optional. Indicates the preference of this instance selection. Lower
+	// number means higher preference. First try is to create a VM based on the
+	// machine-type with lowest rank and fallback to next rank based on
+	// availability. Machine types and instance selections with the same rank
+	// have the same preference.
+	Rank *int32 `protobuf:"varint,2,opt,name=rank,proto3,oneof" json:"rank,omitempty"`
+	// Optional. List of disks to be attached to instances created from this
+	// selection. They override the disks specified in the instance properties.
+	Disks []*AllocationPolicy_AttachedDisk `protobuf:"bytes,3,rep,name=disks,proto3" json:"disks,omitempty"`
+	// Optional. Boot disk to be created and attached to instances created from
+	// this selection. It overrides the boot disk specified in the instance
+	// properties.
+	// (e.g., overriding `boot` disk type to Hyperdisk for 4th-gen machine
+	// types)
+	BootDisk      *AllocationPolicy_Disk `protobuf:"bytes,4,opt,name=boot_disk,json=bootDisk,proto3" json:"boot_disk,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AllocationPolicy_InstanceSelection) Reset() {
+	*x = AllocationPolicy_InstanceSelection{}
+	mi := &file_google_cloud_batch_v1_job_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AllocationPolicy_InstanceSelection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AllocationPolicy_InstanceSelection) ProtoMessage() {}
+
+func (x *AllocationPolicy_InstanceSelection) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_batch_v1_job_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AllocationPolicy_InstanceSelection.ProtoReflect.Descriptor instead.
+func (*AllocationPolicy_InstanceSelection) Descriptor() ([]byte, []int) {
+	return file_google_cloud_batch_v1_job_proto_rawDescGZIP(), []int{4, 10}
+}
+
+func (x *AllocationPolicy_InstanceSelection) GetMachineTypes() []string {
+	if x != nil {
+		return x.MachineTypes
+	}
+	return nil
+}
+
+func (x *AllocationPolicy_InstanceSelection) GetRank() int32 {
+	if x != nil && x.Rank != nil {
+		return *x.Rank
+	}
+	return 0
+}
+
+func (x *AllocationPolicy_InstanceSelection) GetDisks() []*AllocationPolicy_AttachedDisk {
+	if x != nil {
+		return x.Disks
+	}
+	return nil
+}
+
+func (x *AllocationPolicy_InstanceSelection) GetBootDisk() *AllocationPolicy_Disk {
+	if x != nil {
+		return x.BootDisk
+	}
+	return nil
+}
+
 var File_google_cloud_batch_v1_job_proto protoreflect.FileDescriptor
 
 const file_google_cloud_batch_v1_job_proto_rawDesc = "" +
@@ -2323,7 +2476,7 @@ const file_google_cloud_batch_v1_job_proto_rawDesc = "" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11JOB_STATE_CHANGED\x10\x01\x12\x16\n" +
-	"\x12TASK_STATE_CHANGED\x10\x02\"\xdb\x14\n" +
+	"\x12TASK_STATE_CHANGED\x10\x02\"\xa5\x1a\n" +
 	"\x10AllocationPolicy\x12R\n" +
 	"\blocation\x18\x01 \x01(\v26.google.cloud.batch.v1.AllocationPolicy.LocationPolicyR\blocation\x12^\n" +
 	"\tinstances\x18\b \x03(\v2@.google.cloud.batch.v1.AllocationPolicy.InstancePolicyOrTemplateR\tinstances\x12N\n" +
@@ -2332,7 +2485,8 @@ const file_google_cloud_batch_v1_job_proto_rawDesc = "" +
 	"\anetwork\x18\a \x01(\v25.google.cloud.batch.v1.AllocationPolicy.NetworkPolicyR\anetwork\x12U\n" +
 	"\tplacement\x18\n" +
 	" \x01(\v27.google.cloud.batch.v1.AllocationPolicy.PlacementPolicyR\tplacement\x12\x18\n" +
-	"\x04tags\x18\v \x03(\tB\x04\xe2A\x01\x01R\x04tags\x1a=\n" +
+	"\x04tags\x18\v \x03(\tB\x04\xe2A\x01\x01R\x04tags\x12\x87\x01\n" +
+	"\x1binstance_flexibility_policy\x18\f \x01(\v2A.google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicyB\x04\xe2A\x01\x01R\x19instanceFlexibilityPolicy\x1a=\n" +
 	"\x0eLocationPolicy\x12+\n" +
 	"\x11allowed_locations\x18\x01 \x03(\tR\x10allowedLocations\x1a\x9f\x01\n" +
 	"\x04Disk\x12\x16\n" +
@@ -2386,7 +2540,18 @@ const file_google_cloud_batch_v1_job_proto_rawDesc = "" +
 	"\x12network_interfaces\x18\x01 \x03(\v28.google.cloud.batch.v1.AllocationPolicy.NetworkInterfaceR\x11networkInterfaces\x1aV\n" +
 	"\x0fPlacementPolicy\x12 \n" +
 	"\vcollocation\x18\x01 \x01(\tR\vcollocation\x12!\n" +
-	"\fmax_distance\x18\x02 \x01(\x03R\vmaxDistance\x1a9\n" +
+	"\fmax_distance\x18\x02 \x01(\x03R\vmaxDistance\x1a\xb1\x02\n" +
+	"\x19InstanceFlexibilityPolicy\x12\x90\x01\n" +
+	"\x13instance_selections\x18\x01 \x03(\v2Y.google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.InstanceSelectionsEntryB\x04\xe2A\x01\x02R\x12instanceSelections\x1a\x80\x01\n" +
+	"\x17InstanceSelectionsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12O\n" +
+	"\x05value\x18\x02 \x01(\v29.google.cloud.batch.v1.AllocationPolicy.InstanceSelectionR\x05value:\x028\x01\x1a\x89\x02\n" +
+	"\x11InstanceSelection\x12)\n" +
+	"\rmachine_types\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\fmachineTypes\x12\x1d\n" +
+	"\x04rank\x18\x02 \x01(\x05B\x04\xe2A\x01\x01H\x00R\x04rank\x88\x01\x01\x12P\n" +
+	"\x05disks\x18\x03 \x03(\v24.google.cloud.batch.v1.AllocationPolicy.AttachedDiskB\x04\xe2A\x01\x01R\x05disks\x12O\n" +
+	"\tboot_disk\x18\x04 \x01(\v2,.google.cloud.batch.v1.AllocationPolicy.DiskB\x04\xe2A\x01\x01R\bbootDiskB\a\n" +
+	"\x05_rank\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8b\x01\n" +
@@ -2434,91 +2599,99 @@ func file_google_cloud_batch_v1_job_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_batch_v1_job_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_google_cloud_batch_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_google_cloud_batch_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_google_cloud_batch_v1_job_proto_goTypes = []any{
-	(LogsPolicy_Destination)(0),                       // 0: google.cloud.batch.v1.LogsPolicy.Destination
-	(JobStatus_State)(0),                              // 1: google.cloud.batch.v1.JobStatus.State
-	(JobNotification_Type)(0),                         // 2: google.cloud.batch.v1.JobNotification.Type
-	(AllocationPolicy_ProvisioningModel)(0),           // 3: google.cloud.batch.v1.AllocationPolicy.ProvisioningModel
-	(AllocationPolicy_NetworkInterface_NicType)(0),    // 4: google.cloud.batch.v1.AllocationPolicy.NetworkInterface.NicType
-	(TaskGroup_SchedulingPolicy)(0),                   // 5: google.cloud.batch.v1.TaskGroup.SchedulingPolicy
-	(*Job)(nil),                                       // 6: google.cloud.batch.v1.Job
-	(*LogsPolicy)(nil),                                // 7: google.cloud.batch.v1.LogsPolicy
-	(*JobStatus)(nil),                                 // 8: google.cloud.batch.v1.JobStatus
-	(*JobNotification)(nil),                           // 9: google.cloud.batch.v1.JobNotification
-	(*AllocationPolicy)(nil),                          // 10: google.cloud.batch.v1.AllocationPolicy
-	(*TaskGroup)(nil),                                 // 11: google.cloud.batch.v1.TaskGroup
-	(*ServiceAccount)(nil),                            // 12: google.cloud.batch.v1.ServiceAccount
-	nil,                                               // 13: google.cloud.batch.v1.Job.LabelsEntry
-	(*LogsPolicy_CloudLoggingOption)(nil),             // 14: google.cloud.batch.v1.LogsPolicy.CloudLoggingOption
-	(*JobStatus_InstanceStatus)(nil),                  // 15: google.cloud.batch.v1.JobStatus.InstanceStatus
-	(*JobStatus_TaskGroupStatus)(nil),                 // 16: google.cloud.batch.v1.JobStatus.TaskGroupStatus
-	nil,                                               // 17: google.cloud.batch.v1.JobStatus.TaskGroupsEntry
-	nil,                                               // 18: google.cloud.batch.v1.JobStatus.TaskGroupStatus.CountsEntry
-	(*JobNotification_Message)(nil),                   // 19: google.cloud.batch.v1.JobNotification.Message
-	(*AllocationPolicy_LocationPolicy)(nil),           // 20: google.cloud.batch.v1.AllocationPolicy.LocationPolicy
-	(*AllocationPolicy_Disk)(nil),                     // 21: google.cloud.batch.v1.AllocationPolicy.Disk
-	(*AllocationPolicy_AttachedDisk)(nil),             // 22: google.cloud.batch.v1.AllocationPolicy.AttachedDisk
-	(*AllocationPolicy_Accelerator)(nil),              // 23: google.cloud.batch.v1.AllocationPolicy.Accelerator
-	(*AllocationPolicy_InstancePolicy)(nil),           // 24: google.cloud.batch.v1.AllocationPolicy.InstancePolicy
-	(*AllocationPolicy_InstancePolicyOrTemplate)(nil), // 25: google.cloud.batch.v1.AllocationPolicy.InstancePolicyOrTemplate
-	(*AllocationPolicy_NetworkInterface)(nil),         // 26: google.cloud.batch.v1.AllocationPolicy.NetworkInterface
-	(*AllocationPolicy_NetworkPolicy)(nil),            // 27: google.cloud.batch.v1.AllocationPolicy.NetworkPolicy
-	(*AllocationPolicy_PlacementPolicy)(nil),          // 28: google.cloud.batch.v1.AllocationPolicy.PlacementPolicy
-	nil,                                               // 29: google.cloud.batch.v1.AllocationPolicy.LabelsEntry
-	(*timestamppb.Timestamp)(nil),                     // 30: google.protobuf.Timestamp
-	(*StatusEvent)(nil),                               // 31: google.cloud.batch.v1.StatusEvent
-	(*durationpb.Duration)(nil),                       // 32: google.protobuf.Duration
-	(*TaskSpec)(nil),                                  // 33: google.cloud.batch.v1.TaskSpec
-	(*Environment)(nil),                               // 34: google.cloud.batch.v1.Environment
-	(TaskStatus_State)(0),                             // 35: google.cloud.batch.v1.TaskStatus.State
+	(LogsPolicy_Destination)(0),                        // 0: google.cloud.batch.v1.LogsPolicy.Destination
+	(JobStatus_State)(0),                               // 1: google.cloud.batch.v1.JobStatus.State
+	(JobNotification_Type)(0),                          // 2: google.cloud.batch.v1.JobNotification.Type
+	(AllocationPolicy_ProvisioningModel)(0),            // 3: google.cloud.batch.v1.AllocationPolicy.ProvisioningModel
+	(AllocationPolicy_NetworkInterface_NicType)(0),     // 4: google.cloud.batch.v1.AllocationPolicy.NetworkInterface.NicType
+	(TaskGroup_SchedulingPolicy)(0),                    // 5: google.cloud.batch.v1.TaskGroup.SchedulingPolicy
+	(*Job)(nil),                                        // 6: google.cloud.batch.v1.Job
+	(*LogsPolicy)(nil),                                 // 7: google.cloud.batch.v1.LogsPolicy
+	(*JobStatus)(nil),                                  // 8: google.cloud.batch.v1.JobStatus
+	(*JobNotification)(nil),                            // 9: google.cloud.batch.v1.JobNotification
+	(*AllocationPolicy)(nil),                           // 10: google.cloud.batch.v1.AllocationPolicy
+	(*TaskGroup)(nil),                                  // 11: google.cloud.batch.v1.TaskGroup
+	(*ServiceAccount)(nil),                             // 12: google.cloud.batch.v1.ServiceAccount
+	nil,                                                // 13: google.cloud.batch.v1.Job.LabelsEntry
+	(*LogsPolicy_CloudLoggingOption)(nil),              // 14: google.cloud.batch.v1.LogsPolicy.CloudLoggingOption
+	(*JobStatus_InstanceStatus)(nil),                   // 15: google.cloud.batch.v1.JobStatus.InstanceStatus
+	(*JobStatus_TaskGroupStatus)(nil),                  // 16: google.cloud.batch.v1.JobStatus.TaskGroupStatus
+	nil,                                                // 17: google.cloud.batch.v1.JobStatus.TaskGroupsEntry
+	nil,                                                // 18: google.cloud.batch.v1.JobStatus.TaskGroupStatus.CountsEntry
+	(*JobNotification_Message)(nil),                    // 19: google.cloud.batch.v1.JobNotification.Message
+	(*AllocationPolicy_LocationPolicy)(nil),            // 20: google.cloud.batch.v1.AllocationPolicy.LocationPolicy
+	(*AllocationPolicy_Disk)(nil),                      // 21: google.cloud.batch.v1.AllocationPolicy.Disk
+	(*AllocationPolicy_AttachedDisk)(nil),              // 22: google.cloud.batch.v1.AllocationPolicy.AttachedDisk
+	(*AllocationPolicy_Accelerator)(nil),               // 23: google.cloud.batch.v1.AllocationPolicy.Accelerator
+	(*AllocationPolicy_InstancePolicy)(nil),            // 24: google.cloud.batch.v1.AllocationPolicy.InstancePolicy
+	(*AllocationPolicy_InstancePolicyOrTemplate)(nil),  // 25: google.cloud.batch.v1.AllocationPolicy.InstancePolicyOrTemplate
+	(*AllocationPolicy_NetworkInterface)(nil),          // 26: google.cloud.batch.v1.AllocationPolicy.NetworkInterface
+	(*AllocationPolicy_NetworkPolicy)(nil),             // 27: google.cloud.batch.v1.AllocationPolicy.NetworkPolicy
+	(*AllocationPolicy_PlacementPolicy)(nil),           // 28: google.cloud.batch.v1.AllocationPolicy.PlacementPolicy
+	(*AllocationPolicy_InstanceFlexibilityPolicy)(nil), // 29: google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy
+	(*AllocationPolicy_InstanceSelection)(nil),         // 30: google.cloud.batch.v1.AllocationPolicy.InstanceSelection
+	nil,                           // 31: google.cloud.batch.v1.AllocationPolicy.LabelsEntry
+	nil,                           // 32: google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.InstanceSelectionsEntry
+	(*timestamppb.Timestamp)(nil), // 33: google.protobuf.Timestamp
+	(*StatusEvent)(nil),           // 34: google.cloud.batch.v1.StatusEvent
+	(*durationpb.Duration)(nil),   // 35: google.protobuf.Duration
+	(*TaskSpec)(nil),              // 36: google.cloud.batch.v1.TaskSpec
+	(*Environment)(nil),           // 37: google.cloud.batch.v1.Environment
+	(TaskStatus_State)(0),         // 38: google.cloud.batch.v1.TaskStatus.State
 }
 var file_google_cloud_batch_v1_job_proto_depIdxs = []int32{
 	11, // 0: google.cloud.batch.v1.Job.task_groups:type_name -> google.cloud.batch.v1.TaskGroup
 	10, // 1: google.cloud.batch.v1.Job.allocation_policy:type_name -> google.cloud.batch.v1.AllocationPolicy
 	13, // 2: google.cloud.batch.v1.Job.labels:type_name -> google.cloud.batch.v1.Job.LabelsEntry
 	8,  // 3: google.cloud.batch.v1.Job.status:type_name -> google.cloud.batch.v1.JobStatus
-	30, // 4: google.cloud.batch.v1.Job.create_time:type_name -> google.protobuf.Timestamp
-	30, // 5: google.cloud.batch.v1.Job.update_time:type_name -> google.protobuf.Timestamp
+	33, // 4: google.cloud.batch.v1.Job.create_time:type_name -> google.protobuf.Timestamp
+	33, // 5: google.cloud.batch.v1.Job.update_time:type_name -> google.protobuf.Timestamp
 	7,  // 6: google.cloud.batch.v1.Job.logs_policy:type_name -> google.cloud.batch.v1.LogsPolicy
 	9,  // 7: google.cloud.batch.v1.Job.notifications:type_name -> google.cloud.batch.v1.JobNotification
 	0,  // 8: google.cloud.batch.v1.LogsPolicy.destination:type_name -> google.cloud.batch.v1.LogsPolicy.Destination
 	14, // 9: google.cloud.batch.v1.LogsPolicy.cloud_logging_option:type_name -> google.cloud.batch.v1.LogsPolicy.CloudLoggingOption
 	1,  // 10: google.cloud.batch.v1.JobStatus.state:type_name -> google.cloud.batch.v1.JobStatus.State
-	31, // 11: google.cloud.batch.v1.JobStatus.status_events:type_name -> google.cloud.batch.v1.StatusEvent
+	34, // 11: google.cloud.batch.v1.JobStatus.status_events:type_name -> google.cloud.batch.v1.StatusEvent
 	17, // 12: google.cloud.batch.v1.JobStatus.task_groups:type_name -> google.cloud.batch.v1.JobStatus.TaskGroupsEntry
-	32, // 13: google.cloud.batch.v1.JobStatus.run_duration:type_name -> google.protobuf.Duration
+	35, // 13: google.cloud.batch.v1.JobStatus.run_duration:type_name -> google.protobuf.Duration
 	19, // 14: google.cloud.batch.v1.JobNotification.message:type_name -> google.cloud.batch.v1.JobNotification.Message
 	20, // 15: google.cloud.batch.v1.AllocationPolicy.location:type_name -> google.cloud.batch.v1.AllocationPolicy.LocationPolicy
 	25, // 16: google.cloud.batch.v1.AllocationPolicy.instances:type_name -> google.cloud.batch.v1.AllocationPolicy.InstancePolicyOrTemplate
 	12, // 17: google.cloud.batch.v1.AllocationPolicy.service_account:type_name -> google.cloud.batch.v1.ServiceAccount
-	29, // 18: google.cloud.batch.v1.AllocationPolicy.labels:type_name -> google.cloud.batch.v1.AllocationPolicy.LabelsEntry
+	31, // 18: google.cloud.batch.v1.AllocationPolicy.labels:type_name -> google.cloud.batch.v1.AllocationPolicy.LabelsEntry
 	27, // 19: google.cloud.batch.v1.AllocationPolicy.network:type_name -> google.cloud.batch.v1.AllocationPolicy.NetworkPolicy
 	28, // 20: google.cloud.batch.v1.AllocationPolicy.placement:type_name -> google.cloud.batch.v1.AllocationPolicy.PlacementPolicy
-	33, // 21: google.cloud.batch.v1.TaskGroup.task_spec:type_name -> google.cloud.batch.v1.TaskSpec
-	5,  // 22: google.cloud.batch.v1.TaskGroup.scheduling_policy:type_name -> google.cloud.batch.v1.TaskGroup.SchedulingPolicy
-	34, // 23: google.cloud.batch.v1.TaskGroup.task_environments:type_name -> google.cloud.batch.v1.Environment
-	3,  // 24: google.cloud.batch.v1.JobStatus.InstanceStatus.provisioning_model:type_name -> google.cloud.batch.v1.AllocationPolicy.ProvisioningModel
-	21, // 25: google.cloud.batch.v1.JobStatus.InstanceStatus.boot_disk:type_name -> google.cloud.batch.v1.AllocationPolicy.Disk
-	18, // 26: google.cloud.batch.v1.JobStatus.TaskGroupStatus.counts:type_name -> google.cloud.batch.v1.JobStatus.TaskGroupStatus.CountsEntry
-	15, // 27: google.cloud.batch.v1.JobStatus.TaskGroupStatus.instances:type_name -> google.cloud.batch.v1.JobStatus.InstanceStatus
-	16, // 28: google.cloud.batch.v1.JobStatus.TaskGroupsEntry.value:type_name -> google.cloud.batch.v1.JobStatus.TaskGroupStatus
-	2,  // 29: google.cloud.batch.v1.JobNotification.Message.type:type_name -> google.cloud.batch.v1.JobNotification.Type
-	1,  // 30: google.cloud.batch.v1.JobNotification.Message.new_job_state:type_name -> google.cloud.batch.v1.JobStatus.State
-	35, // 31: google.cloud.batch.v1.JobNotification.Message.new_task_state:type_name -> google.cloud.batch.v1.TaskStatus.State
-	21, // 32: google.cloud.batch.v1.AllocationPolicy.AttachedDisk.new_disk:type_name -> google.cloud.batch.v1.AllocationPolicy.Disk
-	3,  // 33: google.cloud.batch.v1.AllocationPolicy.InstancePolicy.provisioning_model:type_name -> google.cloud.batch.v1.AllocationPolicy.ProvisioningModel
-	23, // 34: google.cloud.batch.v1.AllocationPolicy.InstancePolicy.accelerators:type_name -> google.cloud.batch.v1.AllocationPolicy.Accelerator
-	21, // 35: google.cloud.batch.v1.AllocationPolicy.InstancePolicy.boot_disk:type_name -> google.cloud.batch.v1.AllocationPolicy.Disk
-	22, // 36: google.cloud.batch.v1.AllocationPolicy.InstancePolicy.disks:type_name -> google.cloud.batch.v1.AllocationPolicy.AttachedDisk
-	24, // 37: google.cloud.batch.v1.AllocationPolicy.InstancePolicyOrTemplate.policy:type_name -> google.cloud.batch.v1.AllocationPolicy.InstancePolicy
-	4,  // 38: google.cloud.batch.v1.AllocationPolicy.NetworkInterface.nic_type:type_name -> google.cloud.batch.v1.AllocationPolicy.NetworkInterface.NicType
-	26, // 39: google.cloud.batch.v1.AllocationPolicy.NetworkPolicy.network_interfaces:type_name -> google.cloud.batch.v1.AllocationPolicy.NetworkInterface
-	40, // [40:40] is the sub-list for method output_type
-	40, // [40:40] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	29, // 21: google.cloud.batch.v1.AllocationPolicy.instance_flexibility_policy:type_name -> google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy
+	36, // 22: google.cloud.batch.v1.TaskGroup.task_spec:type_name -> google.cloud.batch.v1.TaskSpec
+	5,  // 23: google.cloud.batch.v1.TaskGroup.scheduling_policy:type_name -> google.cloud.batch.v1.TaskGroup.SchedulingPolicy
+	37, // 24: google.cloud.batch.v1.TaskGroup.task_environments:type_name -> google.cloud.batch.v1.Environment
+	3,  // 25: google.cloud.batch.v1.JobStatus.InstanceStatus.provisioning_model:type_name -> google.cloud.batch.v1.AllocationPolicy.ProvisioningModel
+	21, // 26: google.cloud.batch.v1.JobStatus.InstanceStatus.boot_disk:type_name -> google.cloud.batch.v1.AllocationPolicy.Disk
+	18, // 27: google.cloud.batch.v1.JobStatus.TaskGroupStatus.counts:type_name -> google.cloud.batch.v1.JobStatus.TaskGroupStatus.CountsEntry
+	15, // 28: google.cloud.batch.v1.JobStatus.TaskGroupStatus.instances:type_name -> google.cloud.batch.v1.JobStatus.InstanceStatus
+	16, // 29: google.cloud.batch.v1.JobStatus.TaskGroupsEntry.value:type_name -> google.cloud.batch.v1.JobStatus.TaskGroupStatus
+	2,  // 30: google.cloud.batch.v1.JobNotification.Message.type:type_name -> google.cloud.batch.v1.JobNotification.Type
+	1,  // 31: google.cloud.batch.v1.JobNotification.Message.new_job_state:type_name -> google.cloud.batch.v1.JobStatus.State
+	38, // 32: google.cloud.batch.v1.JobNotification.Message.new_task_state:type_name -> google.cloud.batch.v1.TaskStatus.State
+	21, // 33: google.cloud.batch.v1.AllocationPolicy.AttachedDisk.new_disk:type_name -> google.cloud.batch.v1.AllocationPolicy.Disk
+	3,  // 34: google.cloud.batch.v1.AllocationPolicy.InstancePolicy.provisioning_model:type_name -> google.cloud.batch.v1.AllocationPolicy.ProvisioningModel
+	23, // 35: google.cloud.batch.v1.AllocationPolicy.InstancePolicy.accelerators:type_name -> google.cloud.batch.v1.AllocationPolicy.Accelerator
+	21, // 36: google.cloud.batch.v1.AllocationPolicy.InstancePolicy.boot_disk:type_name -> google.cloud.batch.v1.AllocationPolicy.Disk
+	22, // 37: google.cloud.batch.v1.AllocationPolicy.InstancePolicy.disks:type_name -> google.cloud.batch.v1.AllocationPolicy.AttachedDisk
+	24, // 38: google.cloud.batch.v1.AllocationPolicy.InstancePolicyOrTemplate.policy:type_name -> google.cloud.batch.v1.AllocationPolicy.InstancePolicy
+	4,  // 39: google.cloud.batch.v1.AllocationPolicy.NetworkInterface.nic_type:type_name -> google.cloud.batch.v1.AllocationPolicy.NetworkInterface.NicType
+	26, // 40: google.cloud.batch.v1.AllocationPolicy.NetworkPolicy.network_interfaces:type_name -> google.cloud.batch.v1.AllocationPolicy.NetworkInterface
+	32, // 41: google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.instance_selections:type_name -> google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.InstanceSelectionsEntry
+	22, // 42: google.cloud.batch.v1.AllocationPolicy.InstanceSelection.disks:type_name -> google.cloud.batch.v1.AllocationPolicy.AttachedDisk
+	21, // 43: google.cloud.batch.v1.AllocationPolicy.InstanceSelection.boot_disk:type_name -> google.cloud.batch.v1.AllocationPolicy.Disk
+	30, // 44: google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.InstanceSelectionsEntry.value:type_name -> google.cloud.batch.v1.AllocationPolicy.InstanceSelection
+	45, // [45:45] is the sub-list for method output_type
+	45, // [45:45] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_batch_v1_job_proto_init() }
@@ -2540,13 +2713,14 @@ func file_google_cloud_batch_v1_job_proto_init() {
 		(*AllocationPolicy_InstancePolicyOrTemplate_InstanceTemplate)(nil),
 	}
 	file_google_cloud_batch_v1_job_proto_msgTypes[20].OneofWrappers = []any{}
+	file_google_cloud_batch_v1_job_proto_msgTypes[24].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_batch_v1_job_proto_rawDesc), len(file_google_cloud_batch_v1_job_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   24,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

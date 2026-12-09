@@ -313,6 +313,7 @@ func NewInterconnectAttachmentsRESTClient(ctx context.Context, opts ...option.Cl
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {

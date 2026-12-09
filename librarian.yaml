@@ -12,19 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: go
-version: v0.52.0
+version: v0.55.0
 repo: googleapis/google-cloud-go
 sources:
   discovery:
     commit: 1c6496fb0cf9fa04a35e24e8af871c58298ae37e
     sha256: c3cd1ca564a28485970bdf348cac9bcde65d45792a5c2df1c179654d3ad8b877
   googleapis:
-    commit: 5adfa535e19786ded0e87ab1c4cf2bece46741bc
-    sha256: 0f5d946f0d20da47c4e05de6feb76497bbabaa16d9e0f2e346171ec5229ad496
+    commit: 7fc226ea1398cc6fc87ec859e796d169ac945f7b
+    sha256: 2506ab85f6ee37a4e282e340b5681bc6fc143f758e119b4d95762ea705fb6fe5
 tools:
   go:
     - name: github.com/googleapis/gapic-generator-go/cmd/protoc-gen-go_gapic
-      version: v0.66.1
+      version: v0.67.0
     - name: github.com/planetscale/vtprotobuf/cmd/protoc-gen-go-vtproto
       version: v0.6.1-0.20240319094008-0393e58bdf10
     - name: golang.org/x/tools/cmd/goimports
@@ -58,7 +58,7 @@ libraries:
     apis:
       - path: google/cloud/advisorynotifications/v1
   - name: agentidentity
-    version: 0.3.1
+    version: 0.4.0
     apis:
       - path: google/cloud/agentidentity/v1
       - path: google/cloud/agentidentity/v1beta
@@ -68,9 +68,14 @@ libraries:
     skip_generate: true
     skip_release: true
   - name: agentregistry
-    version: 0.4.1
+    version: 0.5.0
     apis:
       - path: google/cloud/agentregistry/v1
+    copyright_year: "2026"
+  - name: agentregistryendpoint
+    version: 0.1.0
+    apis:
+      - path: google/cloud/agentregistryendpoint/v1
     copyright_year: "2026"
   - name: ai
     version: 1.3.1
@@ -119,7 +124,7 @@ libraries:
     apis:
       - path: google/cloud/apigeeconnect/v1
   - name: apihub
-    version: 1.3.1
+    version: 1.4.0
     apis:
       - path: google/cloud/apihub/v1
   - name: apikeys
@@ -138,7 +143,7 @@ libraries:
     apis:
       - path: google/appengine/v1
   - name: apphub
-    version: 1.4.1
+    version: 1.5.0
     apis:
       - path: google/cloud/apphub/v1
   - name: appoptimize
@@ -193,7 +198,7 @@ libraries:
       - path: google/cloud/assuredworkloads/v1
       - path: google/cloud/assuredworkloads/v1beta1
   - name: auditmanager
-    version: 1.7.0
+    version: 1.8.0
     apis:
       - path: google/cloud/auditmanager/v1
   - name: auth
@@ -230,19 +235,11 @@ libraries:
     apis:
       - path: google/cloud/baremetalsolution/v2
   - name: batch
-    version: 1.24.1
+    version: 1.25.0
     apis:
       - path: google/cloud/batch/v1
     keep:
       - apiv1/iam_policy_client.go
-  - name: beyondcorp
-    version: 1.11.1
-    apis:
-      - path: google/cloud/beyondcorp/appconnections/v1
-      - path: google/cloud/beyondcorp/appconnectors/v1
-      - path: google/cloud/beyondcorp/appgateways/v1
-      - path: google/cloud/beyondcorp/clientconnectorservices/v1
-      - path: google/cloud/beyondcorp/clientgateways/v1
   - name: biglake
     version: 1.6.1
     apis:
@@ -388,7 +385,7 @@ libraries:
       - README.md
     skip_release: true
   - name: bigtable
-    version: 1.58.0
+    version: 1.59.0
     apis:
       - path: google/bigtable/v2
         go:
@@ -432,7 +429,7 @@ libraries:
     apis:
       - path: google/cloud/channel/v1
   - name: chat
-    version: 1.11.0
+    version: 1.12.0
     apis:
       - path: google/chat/v1
   - name: chronicle
@@ -510,9 +507,9 @@ libraries:
       - path: google/cloud/commerceproducer/v1beta
     copyright_year: "2026"
   - name: compute
-    version: 1.75.0
+    version: 1.76.0
     preview:
-      version: 1.75.0-preview.1
+      version: 1.77.0-preview.1
       apis:
         - path: google/cloud/compute/v1
     apis:
@@ -590,7 +587,7 @@ libraries:
             - F_mtls_hard_bound_tokens
             - F_open_telemetry_attributes
   - name: dataform
-    version: 1.9.0
+    version: 1.10.0
     apis:
       - path: google/cloud/dataform/v1
       - path: google/cloud/dataform/v1beta1
@@ -613,7 +610,7 @@ libraries:
     apis:
       - path: google/cloud/dataplex/v1
   - name: dataproc
-    version: 2.28.1
+    version: 2.29.0
     apis:
       - path: google/cloud/dataproc/v1
         go:
@@ -678,7 +675,7 @@ libraries:
       - path: google/cloud/dialogflow/cx/v3beta1
       - path: google/cloud/dialogflow/v2beta1
   - name: discoveryengine
-    version: 1.38.0
+    version: 1.39.0
     apis:
       - path: google/cloud/discoveryengine/v1
       - path: google/cloud/discoveryengine/v1beta
@@ -797,7 +794,7 @@ libraries:
     apis:
       - path: google/cloud/gkemulticloud/v1
   - name: gkerecommender
-    version: 1.2.1
+    version: 1.3.0
     apis:
       - path: google/cloud/gkerecommender/v1
   - name: grafeas
@@ -806,7 +803,7 @@ libraries:
       - README.md
       - internal/version.go
   - name: gsuiteaddons
-    version: 1.14.1
+    version: 1.15.0
     apis:
       - path: google/cloud/gsuiteaddons/v1
   - name: hypercomputecluster
@@ -1006,7 +1003,7 @@ libraries:
     apis:
       - path: google/cloud/netapp/v1
   - name: networkconnectivity
-    version: 1.30.1
+    version: 1.31.0
     apis:
       - path: google/cloud/networkconnectivity/v1
       - path: google/cloud/networkconnectivity/v1beta
@@ -1041,7 +1038,7 @@ libraries:
     apis:
       - path: google/cloud/optimization/v1
   - name: oracledatabase
-    version: 1.8.0
+    version: 1.9.0
     apis:
       - path: google/cloud/oracledatabase/v1
   - name: orchestration
@@ -1234,7 +1231,7 @@ libraries:
       - path: google/cloud/scheduler/v1
       - path: google/cloud/scheduler/v1beta1
   - name: secretmanager
-    version: 1.24.0
+    version: 1.25.0
     apis:
       - path: google/cloud/secretmanager/v1
         go:
@@ -1247,7 +1244,7 @@ libraries:
             - F_mtls_hard_bound_tokens
             - F_open_telemetry_attributes
   - name: securesourcemanager
-    version: 1.13.1
+    version: 1.14.0
     apis:
       - path: google/cloud/securesourcemanager/v1
   - name: security
@@ -1377,7 +1374,7 @@ libraries:
       - path: google/cloud/sql/v1beta4
     copyright_year: "2026"
   - name: storage
-    version: 1.71.0
+    version: 1.71.1
     apis:
       - path: google/storage/v2
         go:
@@ -1447,11 +1444,16 @@ libraries:
           import_path: trace/apiv1
           no_metadata: true
   - name: translate
-    version: 1.20.1
+    version: 1.20.2
     apis:
       - path: google/cloud/translate/v3
         go:
           proto_package: google.cloud.translation.v3
+  - name: universalledger
+    version: 0.1.0
+    apis:
+      - path: google/cloud/universalledger/v1
+    copyright_year: "2026"
   - name: vectorsearch
     version: 1.7.0
     apis:
