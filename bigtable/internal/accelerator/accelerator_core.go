@@ -198,6 +198,7 @@ type Channel struct {
 	closedClients map[clientKey]struct{}
 	closed        bool
 	closedCh      chan struct{}
+	closeWG       sync.WaitGroup
 }
 
 // NewChannel constructs a Channel scoped to project (and optionally instance
@@ -456,15 +457,15 @@ func (c *Channel) isClientClosed(key clientKey) bool {
 // session.Client without affecting other app profiles on the same instance.
 // Concurrent single-flight dials for the same key close their freshly-dialed
 // client before returning.
-func (c *Channel) closeClient(instanceID, appProfile string) error {
+func (c *Channel) closeClient(instanceID, appProfile string) {
 	if c == nil || instanceID == "" {
-		return nil
+		return
 	}
 	key := clientKey{instance: instanceID, appProfile: appProfile}
 	c.mu.Lock()
 	if c.closed || c.isClientClosedLocked(key) {
 		c.mu.Unlock()
-		return nil
+		return
 	}
 	if c.closedClients == nil {
 		c.closedClients = make(map[clientKey]struct{})
@@ -473,24 +474,67 @@ func (c *Channel) closeClient(instanceID, appProfile string) error {
 	sc := c.clients[key]
 	delete(c.clients, key)
 	delete(c.diverters, key)
+	c.closeWG.Add(1)
 	c.mu.Unlock()
 
+	var detached []*session.TableHandle
 	if c.sessionTables != nil && c.project != "" {
 		prefix := "projects/" + c.project + "/instances/" + instanceID + "/"
-		c.sessionTables.EvictMatching(func(k string) bool {
+		detached = c.sessionTables.DetachMatching(func(k string) bool {
 			if !strings.HasPrefix(k, prefix) {
 				return false
 			}
-			if appProfile == "" {
-				return !strings.ContainsRune(k, '\x00')
-			}
-			return strings.HasSuffix(k, "\x00"+appProfile)
+			_, ap, _ := strings.Cut(k, "\x00")
+			return ap == appProfile
 		})
 	}
-	if sc != nil {
-		return sc.Close()
+	go func() {
+		defer c.closeWG.Done()
+		for _, h := range detached {
+			_ = h.Close()
+		}
+		if sc != nil {
+			_ = sc.Close()
+		}
+	}()
+}
+
+// closeAsync marks the channel closed and detaches all cached clients
+// synchronously under c.mu, then tears down TableCache and session.Client
+// instances in a closeWG-tracked goroutine (joined by Close).
+func (c *Channel) closeAsync() {
+	if c == nil {
+		return
 	}
-	return nil
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return
+	}
+	c.closed = true
+	if c.closedCh != nil {
+		close(c.closedCh)
+	}
+	clients := make([]session.Client, 0, len(c.clients))
+	for _, sc := range c.clients {
+		if sc != nil {
+			clients = append(clients, sc)
+		}
+	}
+	c.clients = nil
+	c.diverters = nil
+	c.closeWG.Add(1)
+	c.mu.Unlock()
+
+	go func() {
+		defer c.closeWG.Done()
+		if c.sessionTables != nil {
+			c.sessionTables.Close()
+		}
+		for _, sc := range clients {
+			_ = sc.Close()
+		}
+	}()
 }
 
 // resolveAppProfile returns the effective app profile for an RPC, checking
@@ -702,6 +746,7 @@ func (c *Channel) Close() error {
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
+		c.closeWG.Wait()
 		return nil
 	}
 	c.closed = true
@@ -727,6 +772,7 @@ func (c *Channel) Close() error {
 			errs = append(errs, err)
 		}
 	}
+	c.closeWG.Wait()
 	return errors.Join(errs...)
 }
 

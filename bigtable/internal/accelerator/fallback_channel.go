@@ -110,13 +110,13 @@ func (fc *FallbackChannel) tripClient(instanceID, appProfile string) {
 			fc.trippedClients.Store(clientKey{instance: instanceID, appProfile: appProfile}, true)
 		}
 		if fc.session != nil {
-			_ = fc.session.Close()
+			fc.session.closeAsync()
 		}
 		return
 	}
 	fc.trippedClients.Store(clientKey{instance: instanceID, appProfile: appProfile}, true)
 	if fc.session != nil {
-		_ = fc.session.closeClient(instanceID, appProfile)
+		fc.session.closeClient(instanceID, appProfile)
 	}
 }
 
@@ -127,7 +127,9 @@ func (fc *FallbackChannel) shouldFallbackAfterTrip(ctx context.Context, instance
 	if ctx.Err() != nil || !fc.isClientTripped(instanceID, appProfile) {
 		return false
 	}
-	return errors.Is(err, session.ErrClientClosed) || status.Code(err) == codes.Unavailable
+	return errors.Is(err, session.ErrClientClosed) ||
+		errors.Is(err, btransport.ErrPoolClosed) ||
+		status.Code(err) == codes.Unavailable
 }
 
 func extractInstanceFromMutateRowReq(req *v2pb.MutateRowRequest) string {

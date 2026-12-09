@@ -89,6 +89,7 @@ type mockSessionClient struct {
 
 	closeCalled       int
 	closeErr          error
+	closeFn           func() error
 	diversionListener func(*v2pb.SessionClientConfiguration)
 	skipInitialLoad   bool
 }
@@ -135,6 +136,9 @@ func (m *mockSessionClient) AddSessionDiversionListener(fn func(*v2pb.SessionCli
 
 func (m *mockSessionClient) Close() error {
 	m.closeCalled++
+	if m.closeFn != nil {
+		return m.closeFn()
+	}
 	return m.closeErr
 }
 

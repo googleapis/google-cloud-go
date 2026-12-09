@@ -20,6 +20,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"cloud.google.com/go/bigtable"
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
@@ -988,6 +989,7 @@ func TestFallbackChannel_TripInstanceClosesSessionClient_Pinned(t *testing.T) {
 	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != nil {
 		t.Fatalf("Invoke: %v", err)
 	}
+	ch.closeWG.Wait()
 	if sc.closeCalled != 1 {
 		t.Errorf("session client closeCalled = %d, want 1", sc.closeCalled)
 	}
@@ -1078,9 +1080,8 @@ func TestFallbackChannel_TripClientClosesOnlyTrippedAppProfile(t *testing.T) {
 		t.Fatalf("trip Invoke: %v", err)
 	}
 	// Repeated closeClient calls for an already-tripped (instance, appProfile) are no-ops.
-	if err := ch.closeClient("inst-legacy", "ap1"); err != nil {
-		t.Fatalf("second closeClient: %v", err)
-	}
+	ch.closeClient("inst-legacy", "ap1")
+	ch.closeWG.Wait()
 
 	if clients["inst-legacy/ap1"].closeCalled != 1 {
 		t.Errorf("inst-legacy/ap1 closeCalled = %d, want 1", clients["inst-legacy/ap1"].closeCalled)
@@ -1178,6 +1179,7 @@ func TestFallbackChannel_TripClient_PinnedInstanceUnpinnedAppProfile(t *testing.
 	if fc.tripped.Load() {
 		t.Error("fc.tripped should stay false when appProfile is not pinned")
 	}
+	ch.closeWG.Wait()
 	if clients["ap-no-session"].closeCalled != 1 {
 		t.Errorf("ap-no-session closeCalled = %d, want 1", clients["ap-no-session"].closeCalled)
 	}
@@ -1256,47 +1258,105 @@ func TestFallbackChannel_TripClientClosesInFlightDial(t *testing.T) {
 }
 
 func TestFallbackChannel_ConcurrentTripFallsBackToClassic(t *testing.T) {
+	var sessionMutateErr atomic.Pointer[error]
+	errClosed := session.ErrClientClosed
+	sessionMutateErr.Store(&errClosed)
+	var tripOnMutate atomic.Bool
+	var fc *FallbackChannel
+
 	sc := &mockSessionClient{
 		table: &mockSessionTableAPI{
 			mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
-				return nil, session.ErrClientClosed
+				if tripOnMutate.Load() {
+					fc.tripClient(testInstance, "ap")
+				}
+				return nil, *sessionMutateErr.Load()
 			},
 		},
 	}
 	ch := newTestChannel(t, sc)
-	var classicCalls atomic.Int32
+	var classicApplyCalls, classicReadCalls atomic.Int32
 	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{
 		testTableName: &mockTableAPI{
 			applyFn: func(_ context.Context, _ string, _ *bigtable.Mutation, _ ...bigtable.ApplyOption) error {
-				classicCalls.Add(1)
+				classicApplyCalls.Add(1)
 				return nil
+			},
+			readRowFn: func(_ context.Context, _ string, _ ...bigtable.ReadOption) (bigtable.Row, error) {
+				classicReadCalls.Add(1)
+				return bigtable.Row{"cf": {{Column: "cf:q", Timestamp: 1, Value: []byte("v")}}}, nil
 			},
 		},
 	})
-	fc := newTestFallbackChannel(ch, cf)
+	fc = newTestFallbackChannel(ch, cf)
+	defer fc.Close()
 
-	// Without a trip, ErrClientClosed must propagate instead of falling back.
+	// Without a trip, ErrClientClosed and ErrPoolClosed must propagate instead of falling back.
 	req := &v2pb.MutateRowRequest{TableName: testTableName, RowKey: []byte("k")}
 	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != session.ErrClientClosed {
 		t.Fatalf("untripped Invoke err = %v, want ErrClientClosed", err)
 	}
-	if classicCalls.Load() != 0 {
-		t.Fatalf("classicCalls = %d, want 0", classicCalls.Load())
+	errPool := btransport.ErrPoolClosed
+	sessionMutateErr.Store(&errPool)
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != btransport.ErrPoolClosed {
+		t.Fatalf("untripped Invoke(ErrPoolClosed) err = %v, want ErrPoolClosed", err)
+	}
+	if classicApplyCalls.Load() != 0 {
+		t.Fatalf("classicApplyCalls = %d, want 0", classicApplyCalls.Load())
 	}
 
-	// Simulate a racing ReadRows RecvMsg whose inner stream observes ErrClientClosed after trip.
-	fc.tripClient(testInstance, "ap")
-	s := &fallbackReadRowsStream{
-		ctx: context.Background(),
-		fc:  fc,
-		inner: &mockClientStream{
-			recvFn: func(_ any) error { return session.ErrClientClosed },
-		},
-		req:  singleKeyReadReq("k"),
-		sent: true,
+	// Simulate concurrent trip during Invoke (session returns ErrPoolClosed after tripClient runs).
+	tripOnMutate.Store(true)
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != nil {
+		t.Fatalf("Invoke after concurrent trip (ErrPoolClosed): %v", err)
 	}
-	if err := s.RecvMsg(&v2pb.ReadRowsResponse{}); err != nil {
-		t.Fatalf("RecvMsg after concurrent trip: %v", err)
+	if classicApplyCalls.Load() != 1 {
+		t.Fatalf("classicApplyCalls after concurrent trip = %d, want 1", classicApplyCalls.Load())
+	}
+
+	// Simulate racing ReadRows RecvMsg observing ErrClientClosed and ErrPoolClosed after trip.
+	for _, tearErr := range []error{session.ErrClientClosed, btransport.ErrPoolClosed} {
+		beforeReads := classicReadCalls.Load()
+		s := &fallbackReadRowsStream{
+			ctx: context.Background(),
+			fc:  fc,
+			inner: &mockClientStream{
+				recvFn: func(_ any) error { return tearErr },
+			},
+			req:  singleKeyReadReq("k"),
+			sent: true,
+		}
+		resp := &v2pb.ReadRowsResponse{}
+		if err := s.RecvMsg(resp); err != nil {
+			t.Fatalf("RecvMsg after concurrent trip (%v): %v", tearErr, err)
+		}
+		if classicReadCalls.Load() != beforeReads+1 {
+			t.Fatalf("classicReadCalls after %v = %d, want %d", tearErr, classicReadCalls.Load(), beforeReads+1)
+		}
+		if len(resp.Chunks) == 0 {
+			t.Fatalf("RecvMsg after %v returned empty chunks, want classic row", tearErr)
+		}
+	}
+
+	// Simulate racing ReadRows SendMsg after trip: must clear inner and serve from classic.
+	beforeReads := classicReadCalls.Load()
+	sSend := &fallbackReadRowsStream{
+		ctx:   context.Background(),
+		fc:    fc,
+		inner: &mockClientStream{},
+	}
+	if err := sSend.SendMsg(singleKeyReadReq("k")); err != nil {
+		t.Fatalf("SendMsg after concurrent trip: %v", err)
+	}
+	if sSend.inner != nil {
+		t.Fatal("SendMsg after trip left inner stream non-nil")
+	}
+	resp := &v2pb.ReadRowsResponse{}
+	if err := sSend.RecvMsg(resp); err != nil {
+		t.Fatalf("RecvMsg after tripped SendMsg: %v", err)
+	}
+	if classicReadCalls.Load() != beforeReads+1 {
+		t.Fatalf("classicReadCalls after tripped SendMsg = %d, want %d", classicReadCalls.Load(), beforeReads+1)
 	}
 
 	// Cancelled caller context must still return the error, not fall back.
@@ -1304,5 +1364,84 @@ func TestFallbackChannel_ConcurrentTripFallsBackToClassic(t *testing.T) {
 	cancel()
 	if fc.shouldFallbackAfterTrip(cancelledCtx, testInstance, "ap", session.ErrClientClosed) {
 		t.Error("shouldFallbackAfterTrip returned true for cancelled context")
+	}
+	if fc.shouldFallbackAfterTrip(cancelledCtx, testInstance, "ap", btransport.ErrPoolClosed) {
+		t.Error("shouldFallbackAfterTrip returned true for cancelled context with ErrPoolClosed")
+	}
+}
+
+func TestFallbackChannel_TripClientDoesNotBlockOnSlowClose(t *testing.T) {
+	for _, pinned := range []bool{true, false} {
+		name := "unpinned"
+		if pinned {
+			name = "pinned"
+		}
+		t.Run(name, func(t *testing.T) {
+			closeStarted := make(chan struct{})
+			releaseClose := make(chan struct{})
+			var closeFinished atomic.Bool
+			sc := &mockSessionClient{
+				table: &mockSessionTableAPI{
+					mutateRowFn: func(_ context.Context, _ *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error) {
+						return nil, status.Error(codes.Unimplemented, "no sessions")
+					},
+				},
+				closeFn: func() error {
+					close(closeStarted)
+					<-releaseClose
+					closeFinished.Store(true)
+					return nil
+				},
+			}
+			orig := newSessionClient
+			newSessionClient = func(_ context.Context, _, _, _, _ string, _ ...option.ClientOption) (session.Client, error) {
+				return sc, nil
+			}
+			t.Cleanup(func() { newSessionClient = orig })
+
+			inst, ap := "", ""
+			if pinned {
+				inst, ap = testInstance, "ap"
+			}
+			ch, err := NewChannel(context.Background(), testProject, inst, ap, "")
+			if err != nil {
+				t.Fatalf("NewChannel: %v", err)
+			}
+			cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{
+				testTableName + "\x00ap": &mockTableAPI{
+					applyFn: func(_ context.Context, _ string, _ *bigtable.Mutation, _ ...bigtable.ApplyOption) error {
+						return nil
+					},
+				},
+			})
+			fc := newTestFallbackChannel(ch, cf)
+
+			// Tripping Invoke must fall back and return immediately without waiting for sc.Close().
+			req := &v2pb.MutateRowRequest{TableName: testTableName, AppProfileId: "ap", RowKey: []byte("k")}
+			if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{}); err != nil {
+				t.Fatalf("Invoke: %v", err)
+			}
+			<-closeStarted
+			if closeFinished.Load() {
+				t.Fatal("sc.Close() finished before releaseClose")
+			}
+
+			// FallbackChannel.Close() must wait for the background teardown goroutine to finish.
+			fcCloseDone := make(chan error, 1)
+			go func() { fcCloseDone <- fc.Close() }()
+			select {
+			case err := <-fcCloseDone:
+				t.Fatalf("fc.Close() returned before background sc.Close() completed: %v", err)
+			case <-time.After(20 * time.Millisecond):
+			}
+
+			close(releaseClose)
+			if err := <-fcCloseDone; err != nil {
+				t.Fatalf("fc.Close(): %v", err)
+			}
+			if !closeFinished.Load() {
+				t.Error("expected sc.Close() to have completed before fc.Close() returned")
+			}
+		})
 	}
 }

@@ -505,11 +505,12 @@ func (c *TableCache) sweepOnce() {
 	}
 }
 
-// EvictMatching removes and closes every cached handle whose key satisfies
-// match. Handles are detached under mu and closed outside the lock.
-func (c *TableCache) EvictMatching(match func(key string) bool) {
+// DetachMatching removes every cached handle whose key satisfies match,
+// marking each evicted under mu without closing them yet. Callers must call
+// Close() on each returned handle outside any lock.
+func (c *TableCache) DetachMatching(match func(key string) bool) []*TableHandle {
 	if c == nil || match == nil {
-		return
+		return nil
 	}
 	c.mu.Lock()
 	var evicted []*TableHandle
@@ -521,8 +522,13 @@ func (c *TableCache) EvictMatching(match func(key string) bool) {
 		}
 	}
 	c.mu.Unlock()
+	return evicted
+}
 
-	for _, h := range evicted {
+// EvictMatching removes and closes every cached handle whose key satisfies
+// match. Handles are detached under mu and closed outside the lock.
+func (c *TableCache) EvictMatching(match func(key string) bool) {
+	for _, h := range c.DetachMatching(match) {
 		_ = h.Close()
 	}
 }
