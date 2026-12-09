@@ -131,12 +131,12 @@ func TestDirectPathFallbackIgnoresOutcomesOfOtherGenerations(t *testing.T) {
 	skipDialectRerun(t)
 	f := newTestDirectPathFallback(t)
 	f.window.Store(&fallbackWindow{generation: 2, start: time.Now()})
-	f.record(0, true)
-	f.record(1, true)
+	f.record(0, codes.Unavailable)
+	f.record(1, codes.Unavailable)
 	if res := f.closeWindow(time.Now()); res.failures != 0 || res.switched {
 		t.Fatalf("stale outcomes counted: %+v", res)
 	}
-	f.record(2, true)
+	f.record(2, codes.Unavailable)
 	if res := f.closeWindow(time.Now()); res.failures != 1 || !res.switched {
 		t.Fatalf("current-generation outcome not counted: %+v", res)
 	}
@@ -176,13 +176,18 @@ func TestDirectPathFallbackWindowCloseLosesNoOutcome(t *testing.T) {
 			closed = append(closed, res)
 		}
 	}()
+	gen := f.current().generation
 	var wg sync.WaitGroup
 	for w := 0; w < writers; w++ {
 		wg.Add(1)
 		go func(w int) {
 			defer wg.Done()
 			for i := 0; i < perWriter; i++ {
-				f.record(0, (i+w)%10 == 0)
+				code := codes.OK
+				if (i+w)%10 == 0 {
+					code = codes.Unavailable
+				}
+				f.record(gen, code)
 			}
 		}(w)
 	}
@@ -380,13 +385,14 @@ func TestDirectPathFallbackProductionCloseLosesNoOutcome(t *testing.T) {
 			counted += f.closeWindow(time.Now()).successes
 		}
 	}()
+	gen := f.current().generation
 	var wg sync.WaitGroup
 	for w := 0; w < writers; w++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for i := 0; i < perWriter; i++ {
-				f.record(0, false)
+				f.record(gen, codes.OK)
 			}
 		}()
 	}

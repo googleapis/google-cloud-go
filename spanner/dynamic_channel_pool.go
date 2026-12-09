@@ -192,6 +192,11 @@ func newDynamicChannelPool(
 	}
 	if fallback != nil {
 		hooks.PenaltyEpoch = func() uint64 { return fallback.current().generation }
+		hooks.OnEntryDrain = func(e *dcpEntry) {
+			if slot, ok := e.Pool.(*channelSlot); ok {
+				slot.beginDrain()
+			}
+		}
 	}
 	if builtinMetrics != nil || fallback != nil {
 		hooks.OnClose = func() {

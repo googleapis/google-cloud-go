@@ -63,31 +63,33 @@ const (
 // lower it before creating clients.
 var directPathFallbackPeriod = 3 * time.Minute
 
-// Recovery probing defaults; tests override before creating clients.
+// Recovery probing defaults.
 var (
 	defaultDirectPathRecoveryConfig = directPathFallbackRecoveryConfig{
-		probeInterval:       1 * time.Minute,
-		probeRPCTimeout:     10 * time.Second,
-		minRecoveryProbes:   10,
-		minRecoveryDuration: 10 * time.Minute,
+		probeInterval:     1 * time.Minute,
+		maxProbeInterval:  15 * time.Minute,
+		probeRPCTimeout:   10 * time.Second,
+		minRecoveryProbes: 10,
 		probeJitter: func(d time.Duration) time.Duration {
 			if maxJitter := d / 4; maxJitter > 0 {
 				return rand.N(maxJitter)
 			}
 			return 0
 		},
-	}
-	// isDirectPathPeerFn verifies fail-closed that a probe RPC used DirectPath ALTS.
-	// DirectPath-over-Interconnect negotiates TLS rather than ALTS, so probes
-	// intentionally fail closed with NOT_DIRECTPATH and stay on CloudPath.
-	isDirectPathPeerFn = func(p *peer.Peer) bool {
-		if p == nil {
-			return false
-		}
-		_, isALTS := p.AuthInfo.(alts.AuthInfo)
-		return isALTS
+		isDirectPathPeer: isDirectPathALTSPeer,
 	}
 )
+
+// isDirectPathALTSPeer reports whether p negotiated DirectPath ALTS.
+// DirectPath-over-Interconnect negotiates TLS rather than ALTS, so any non-ALTS
+// peer is treated as non-DirectPath and the slot stays on CloudPath.
+func isDirectPathALTSPeer(p *peer.Peer) bool {
+	if p == nil {
+		return false
+	}
+	_, isALTS := p.AuthInfo.(alts.AuthInfo)
+	return isALTS
+}
 
 func isDirectPathFallbackRecoveryEnabled() bool {
 	enabled, _ := strconv.ParseBool(os.Getenv(directPathFallbackRecoveryEnv))
@@ -110,7 +112,7 @@ const (
 // directPathFallback.window, all fields except outcomes are immutable, so
 // concurrent RPCs can read generation, fallback, and start without locking.
 type fallbackWindow struct {
-	generation uint64 // increases on fallback
+	generation uint64 // increments on fallback and canary recovery
 	fallback   bool   // new attempts go to CloudPath
 	start      time.Time
 	// outcomes packs both counts so that one atomic operation reads or seals
@@ -128,14 +130,15 @@ type fallbackWindowResult struct {
 }
 
 // directPathFallback is the DirectPath to CloudPath switch shared by every
-// channelSlot of a channel pool. By default the switch is one way; when
-// recovery.enabled is true, slots independently probe DirectPath and recover.
+// channelSlot of a channel pool. By default the switch is one-way. When
+// recovery is enabled, slots probe DirectPath and recover through a single
+// canary slot first.
 type directPathFallback struct {
-	window  atomic.Pointer[fallbackWindow] // the only routing and counting state
+	window  atomic.Pointer[fallbackWindow] // pool-wide window (slots also track directGen when recovery is enabled)
 	closeMu sync.Mutex                     // serializes window closes and recovery resets
 	period  time.Duration
 
-	// dialCloud dials one connection; errNoCloudPath if the client has none.
+	// dialCloud dials one connection, returning errNoCloudPath if the client has none.
 	dialCloud func(context.Context) (gtransport.ConnPool, error)
 
 	// ctx bounds CloudPath dials, recovery probes, and the window loop.
@@ -154,8 +157,8 @@ type directPathFallback struct {
 	probeSession        atomic.Value // string
 	probingDisabled     atomic.Bool
 	recoveryVerifiedGen atomic.Uint64
-	// Guarded by closeMu; tracks the single canary slot testing an unverified
-	// post-recovery generation so another slot can take over if it closes.
+	// Guarded by closeMu. Tracks the canary slot testing an unverified
+	// post-recovery generation so another slot can take over if it drains or closes.
 	recoveryCanaryGen  uint64
 	recoveryCanarySlot *channelSlot
 
@@ -164,19 +167,27 @@ type directPathFallback struct {
 }
 
 type directPathFallbackRecoveryConfig struct {
-	probeMD             metadata.MD
-	enabled             bool
-	probeInterval       time.Duration
-	probeRPCTimeout     time.Duration
-	minRecoveryProbes   int
-	minRecoveryDuration time.Duration
-	probeJitter         func(time.Duration) time.Duration
+	probeMD           metadata.MD
+	enabled           bool
+	probeInterval     time.Duration
+	maxProbeInterval  time.Duration
+	probeRPCTimeout   time.Duration
+	minRecoveryProbes int
+	probeJitter       func(time.Duration) time.Duration
+	isDirectPathPeer  func(*peer.Peer) bool
+	meterProvider     metric.MeterProvider
 }
 
 // newDirectPathFallback returns the fallback state of a pool on DirectPath
 // and starts closing a window every period. The caller must call close. No
 // eef.* metrics are recorded if mp is nil or counter creation fails.
 func newDirectPathFallback(mp metric.MeterProvider, logger *log.Logger, dialCloud func(context.Context) (gtransport.ConnPool, error), period time.Duration, recovery directPathFallbackRecoveryConfig) *directPathFallback {
+	if recovery.enabled && recovery.isDirectPathPeer == nil {
+		recovery.isDirectPathPeer = isDirectPathALTSPeer
+	}
+	if recovery.meterProvider != nil {
+		mp = recovery.meterProvider
+	}
 	metrics, err := newDirectPathFallbackMetrics(mp, recovery.enabled)
 	if err != nil {
 		logf(logger, "spanner: DirectPath fallback metrics are disabled: %v", err)
@@ -195,13 +206,17 @@ func newDirectPathFallback(mp metric.MeterProvider, logger *log.Logger, dialClou
 	if recovery.enabled {
 		f.slots = make(map[*channelSlot]struct{})
 	}
-	f.window.Store(&fallbackWindow{start: time.Now()})
+	f.recoveryVerifiedGen.Store(1)
+	f.window.Store(&fallbackWindow{generation: 1, start: time.Now()})
 	go f.run()
 	return f
 }
 
 func (f *directPathFallback) run() {
 	defer close(f.done)
+	if f.period <= 0 {
+		return
+	}
 	t := time.NewTimer(f.period)
 	defer t.Stop()
 	for {
@@ -238,6 +253,18 @@ func (f *directPathFallback) current() *fallbackWindow {
 	return f.window.Load()
 }
 
+// isInCanary reports whether w is a post-recovery generation still waiting for
+// a codes.OK DirectPath RPC from the canary slot before remaining slots recover.
+func (f *directPathFallback) isInCanary(w *fallbackWindow) bool {
+	return !w.fallback && f.recovery.enabled && f.recoveryVerifiedGen.Load() < w.generation
+}
+
+// shouldDialCloudPath reports whether new slots should dial CloudPath rather
+// than DirectPath (true during both fallback and unverified canary recovery).
+func (f *directPathFallback) shouldDialCloudPath(w *fallbackWindow) bool {
+	return w.fallback || f.isInCanary(w)
+}
+
 func (f *directPathFallback) setProbeSession(sessionID string) {
 	if f != nil && f.recovery.enabled && sessionID != "" {
 		f.probeSession.Store(sessionID)
@@ -252,9 +279,10 @@ func (f *directPathFallback) registerSlot(s *channelSlot) {
 	f.slots[s] = struct{}{}
 	f.slotsMu.Unlock()
 
-	if w := f.current(); w.fallback {
+	w := f.current()
+	if w.fallback {
 		s.enterFallback(w.generation)
-	} else if w.generation > 1 && s.inFallback.Load() {
+	} else if w.generation > 1 && s.directGen.Load() != w.generation {
 		s.enterFallback(w.generation - 1)
 	}
 }
@@ -277,17 +305,17 @@ func (f *directPathFallback) unregisterSlot(s *channelSlot) {
 
 // tryRecoverSlot resets the shared window out of fallback on the first slot
 // recovery for fallbackGen. Once the first slot recovers as a canary, remaining
-// slots stay on CloudPath until at least one non-fallback DirectPath RPC
-// succeeds in the post-recovery generation. Returns allowed=false if a newer
+// slots stay on CloudPath until at least one DirectPath RPC succeeds with
+// codes.OK in the post-recovery generation. Returns allowed=false if a newer
 // fallback cycle started or the post-recovery generation is still unverified.
 // Callers may hold channelSlot.mu (closeMu is a leaf lock).
-func (f *directPathFallback) tryRecoverSlot(s *channelSlot, fallbackGen uint64) (allowed, reset bool) {
+func (f *directPathFallback) tryRecoverSlot(s *channelSlot, fallbackGen uint64) (allowed, reset bool, directGen uint64) {
 	f.closeMu.Lock()
 	defer f.closeMu.Unlock()
 	w := f.window.Load()
 	if w.fallback {
 		if w.generation != fallbackGen {
-			return false, false
+			return false, false, 0
 		}
 		nextGen := w.generation + 1
 		f.window.Store(&fallbackWindow{
@@ -297,29 +325,31 @@ func (f *directPathFallback) tryRecoverSlot(s *channelSlot, fallbackGen uint64) 
 		})
 		f.recoveryCanaryGen = nextGen
 		f.recoveryCanarySlot = s
-		return true, true
+		return true, true, nextGen
 	}
 	if w.generation != fallbackGen+1 {
-		return false, false
+		return false, false, 0
 	}
 	if f.recoveryVerifiedGen.Load() >= w.generation {
-		return true, false
+		return true, false, w.generation
 	}
 	if f.recoveryCanaryGen == w.generation {
-		return false, false
+		return false, false, 0
 	}
-	// The previous canary slot closed before any DirectPath RPC succeeded;
-	// promote this slot to test the post-recovery generation.
+	// The previous canary slot drained or closed before any DirectPath RPC
+	// succeeded, so promote this slot to test the post-recovery generation.
 	f.recoveryCanaryGen = w.generation
 	f.recoveryCanarySlot = s
-	return true, false
+	return true, false, w.generation
 }
 
 func (f *directPathFallback) finishSlotRecovery(reset bool) {
 	if reset {
+		// Do not run switch hooks here: clearing DCP error penalties pool-wide
+		// would wipe valid CloudPath penalties on unrecovered slots, and any
+		// stale penalty on a recovering slot expires within DCPErrorPenaltyDuration.
 		logf(f.logger, "spanner: DirectPath slot recovered; re-arming DirectPath fallback evaluation")
 		f.metrics.recordFallback(f.ctx, true)
-		f.runSwitchHooks()
 		return
 	}
 	logf(f.logger, "spanner: DirectPath slot recovered")
@@ -405,7 +435,7 @@ func (f *directPathFallback) dialWithBoundCtx(ctx context.Context, timeout time.
 	timer := time.AfterFunc(timeout, cancel)
 	conn, err := dial(dialCtx)
 	timedOut, callerDone := !timer.Stop(), !stop()
-	if err == nil && !timedOut && !callerDone {
+	if err == nil && !timedOut && !callerDone && f.ctx.Err() == nil {
 		return scopedConn{ConnPool: conn, cancel: cancel}, nil
 	}
 	cancel()
@@ -417,6 +447,8 @@ func (f *directPathFallback) dialWithBoundCtx(ctx context.Context, timeout time.
 		return nil, timeoutErr
 	case callerDone:
 		return nil, ctx.Err()
+	case f.ctx.Err() != nil:
+		return nil, f.ctx.Err()
 	}
 	return nil, err
 }
@@ -454,7 +486,7 @@ func (f *directPathFallback) recordSlotAttempt(ctx context.Context, w *fallbackW
 	}
 	f.metrics.recordCall(ctx, usedFallback, code)
 	if !usedFallback {
-		f.record(w.generation, isDirectPathFallbackFailure(code))
+		f.record(w.generation, code)
 	}
 }
 
@@ -469,9 +501,9 @@ func withoutFallbackAccounting(ctx context.Context) context.Context {
 // record counts one DirectPath outcome of an attempt sent under generation
 // gen, in the window that is current when the attempt finishes. It drops the
 // outcome if gen is no longer current.
-func (f *directPathFallback) record(gen uint64, failed bool) {
+func (f *directPathFallback) record(gen uint64, code codes.Code) {
 	delta := fallbackWindowSuccess
-	if failed {
+	if isDirectPathFallbackFailure(code) {
 		delta = fallbackWindowFailure
 	}
 	w := f.window.Load()
@@ -480,14 +512,14 @@ func (f *directPathFallback) record(gen uint64, failed bool) {
 			return
 		}
 		if w.outcomes.Add(delta)&fallbackWindowSealed == 0 {
-			if !failed && gen > 0 {
+			if code == codes.OK && gen > 1 {
 				f.markGenerationVerified(gen)
 			}
 			return
 		}
 		// The window was sealed first, so its decision did not see this
 		// outcome. The closer publishes the next window before it releases
-		// closeMu; count the outcome there.
+		// closeMu, so retry against the new window.
 		f.closeMu.Lock()
 		w = f.window.Load()
 		f.closeMu.Unlock()
@@ -510,7 +542,7 @@ func (f *directPathFallback) markGenerationVerified(gen uint64) {
 func (f *directPathFallback) closeWindow(now time.Time) fallbackWindowResult {
 	f.closeMu.Lock()
 	w := f.window.Load()
-	if w.fallback || (f.recovery.enabled && now.Before(w.start)) {
+	if w.fallback || (f.recovery.enabled && !now.After(w.start)) {
 		f.closeMu.Unlock()
 		return fallbackWindowResult{}
 	}

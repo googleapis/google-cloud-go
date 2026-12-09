@@ -246,8 +246,11 @@ type DCPHooks[C DCPClient] struct {
 	// entry if the number changed while the operation was in flight.
 	PenaltyEpoch func() uint64
 	// OnCallStart optionally runs when a call starts on an entry of a
-	// non-fixed pool, with the entry's in-flight call count including it.
-	OnCallStart func(ctx context.Context, load int32)
+	// non-fixed pool, with the entry and its in-flight call count including it.
+	OnCallStart func(ctx context.Context, e *DCPEntry[C], load int32)
+	// OnEntryDrain optionally runs when an entry transitions to draining during
+	// scale-down, before the idle drain grace period finishes.
+	OnEntryDrain func(e *DCPEntry[C])
 }
 
 // DynamicChannelPool owns the copy-on-write slice of DCP entries and the
@@ -274,7 +277,8 @@ type DynamicChannelPool[C DCPClient] struct {
 	primeNotReadyErr error
 	onClose          func()
 	penaltyEpoch     func() uint64
-	onCallStart      func(ctx context.Context, load int32)
+	onCallStart      func(ctx context.Context, e *DCPEntry[C], load int32)
+	onEntryDrain     func(e *DCPEntry[C])
 
 	rrIndex          atomic.Uint64
 	nextID           atomic.Uint64
@@ -419,6 +423,7 @@ func newEmptyDCP[C DCPClient](cfg DCPConfig, hooks DCPHooks[C]) *DynamicChannelP
 		onClose:             hooks.OnClose,
 		penaltyEpoch:        hooks.PenaltyEpoch,
 		onCallStart:         hooks.OnCallStart,
+		onEntryDrain:        hooks.OnEntryDrain,
 		DrainIdleFloor:      DCPDrainIdleFloor,
 	}
 }
@@ -1067,6 +1072,9 @@ func (p *DynamicChannelPool[C]) RemoveEntries(count int) {
 		p.Metrics.RecordScaleDown(p.Ctx, removed)
 	}
 	for e := range toDrain {
+		if p.onEntryDrain != nil {
+			p.onEntryDrain(e)
+		}
 		go p.WaitForDrainAndClose(e)
 	}
 }
@@ -1294,7 +1302,7 @@ func (p *DynamicChannelPool[C]) ClearStaleErrorPenalties() {
 
 func (p *DynamicChannelPool[C]) callStarted(ctx context.Context, e *DCPEntry[C]) {
 	if p.onCallStart != nil {
-		p.onCallStart(ctx, e.RPCLoad())
+		p.onCallStart(ctx, e, e.RPCLoad())
 	}
 }
 

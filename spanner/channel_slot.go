@@ -36,25 +36,31 @@ import (
 // ClientConn, ensuring callers do not retry it.
 var errChannelSlotClosed = spannerErrorf(codes.Canceled, "spanner: channel is closed")
 
+// errChannelSlotNoConn is returned if route() is called on a slot with neither
+// a DirectPath nor CloudPath connection available.
+var errChannelSlotNoConn = spannerErrorf(codes.Unavailable, "spanner: channel slot has no connection")
+
 // channelSlot is the connection of one channel pool entry. It pairs the
 // entry's direct connection with a CloudPath connection that it dials on
 // first use after the pool falls back. An attempt finishes on the side it was
-// sent on.
+// sent on. Once dialed, the CloudPath connection stays open for fast
+// re-fallback and is closed when the slot closes.
 type channelSlot struct {
 	direct     atomic.Pointer[slotConn] // nil for an entry created after fallback until dialed for recovery
 	dialDirect func(context.Context) (gtransport.ConnPool, error)
 	fallback   *directPathFallback // nil when fallback is off
 
-	mu      sync.Mutex
-	cloud   atomic.Pointer[slotConn]
-	dialing *cloudDial
-	closed  bool
+	mu       sync.Mutex
+	cloud    atomic.Pointer[slotConn]
+	dialing  *cloudDial
+	draining bool
+	closed   bool
 
-	// Recovery probing state.
-	inFallback             atomic.Bool
+	// Recovery probing state. directGen holds the pool generation for which this
+	// slot is authorized to route over DirectPath (0 while in fallback).
+	directGen              atomic.Uint64
 	fallbackGen            uint64
 	consecutiveProbes      int
-	probeStreakStart       time.Time
 	lastProbeFailureReason string
 	probeCancel            context.CancelFunc
 	probeWG                sync.WaitGroup
@@ -75,16 +81,30 @@ type cloudDial struct {
 }
 
 func newChannelSlot(direct gtransport.ConnPool, fallback *directPathFallback) *channelSlot {
+	var initialGen uint64
+	if fallback != nil {
+		if w := fallback.current(); !fallback.shouldDialCloudPath(w) {
+			initialGen = w.generation
+		}
+	}
+	return newChannelSlotWithGen(direct, fallback, initialGen)
+}
+
+func newChannelSlotWithGen(direct gtransport.ConnPool, fallback *directPathFallback, initialGen uint64) *channelSlot {
 	s := &channelSlot{fallback: fallback}
 	if direct != nil {
 		s.direct.Store(&slotConn{direct})
+	}
+	if initialGen > 0 {
+		s.directGen.Store(initialGen)
 	}
 	fallback.registerSlot(s)
 	return s
 }
 
 // newCloudPathSlot returns a slot with only a CloudPath connection, for
-// entries created after fallback. The slot closes cloud when closed.
+// entries created after fallback or during unverified canary recovery. The slot
+// closes cloud when closed.
 func newCloudPathSlot(cloud gtransport.ConnPool, fallback *directPathFallback, dialDirect func(context.Context) (gtransport.ConnPool, error), fallbackGen uint64) *channelSlot {
 	s := &channelSlot{
 		fallback:   fallback,
@@ -94,24 +114,29 @@ func newCloudPathSlot(cloud gtransport.ConnPool, fallback *directPathFallback, d
 		s.cloud.Store(&slotConn{cloud})
 	}
 	if fallback != nil && fallback.recovery.enabled {
-		// This slot has no DirectPath connection yet, so it starts in fallback
-		// and probes DirectPath even if another slot recovers before registration.
-		s.enterFallback(fallbackGen)
+		// Register before starting probes so unregisterSlot always observes this slot.
 		fallback.registerSlot(s)
+		s.enterFallback(fallbackGen)
 	}
 	return s
 }
 
-// dialChannelSlot dials a slot's connection. Once the pool has fallen back, it
-// dials CloudPath directly with cloudDialTimeout unless the client has no
-// separate CloudPath.
+// dialChannelSlot dials a slot's connection. Once the pool has fallen back (or
+// is in unverified canary recovery), it dials CloudPath directly with
+// cloudDialTimeout unless the client has no separate CloudPath.
 func dialChannelSlot(ctx context.Context, dial func(context.Context) (gtransport.ConnPool, error), fallback *directPathFallback, cloudDialTimeout time.Duration) (*channelSlot, error) {
+	var preDialGen uint64
 	if fallback != nil {
-		if w := fallback.current(); w.fallback {
+		w := fallback.current()
+		if fallback.shouldDialCloudPath(w) {
 			timeoutErr := spannerErrorf(codes.DeadlineExceeded, "spanner: CloudPath dial did not complete within %v", cloudDialTimeout)
 			cloud, err := fallback.dialWithBoundCtx(ctx, cloudDialTimeout, fallback.dialCloud, timeoutErr)
 			if err == nil {
-				return newCloudPathSlot(cloud, fallback, dial, w.generation), nil
+				fbGen := w.generation
+				if !w.fallback && fbGen > 1 {
+					fbGen--
+				}
+				return newCloudPathSlot(cloud, fallback, dial, fbGen), nil
 			}
 			if !errors.Is(err, errNoCloudPath) {
 				return nil, ToSpannerError(err)
@@ -119,28 +144,29 @@ func dialChannelSlot(ctx context.Context, dial func(context.Context) (gtransport
 			// Disable probing pool-wide before creating the slot so newChannelSlot
 			// never spawns a probe loop for a caller-supplied pool.
 			fallback.probingDisabled.Store(true)
+		} else {
+			preDialGen = w.generation
 		}
 	}
 	direct, err := dial(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return newChannelSlot(direct, fallback), nil
+	return newChannelSlotWithGen(direct, fallback, preDialGen), nil
 }
 
 // effectiveFallback returns the current fallback window and whether the slot
-// should route over CloudPath. Loading inFallback before window ensures a
-// caller that observes inFallback=false also observes the post-recovery window.
+// should route over CloudPath. Comparing directGen against w.generation avoids
+// ABA races across fallback/recovery cycles.
 func (s *channelSlot) effectiveFallback() (*fallbackWindow, bool) {
 	if s.fallback == nil {
 		return nil, false
 	}
-	inFallback := s.inFallback.Load()
 	w := s.fallback.current()
 	if !s.fallback.recovery.enabled || w.fallback {
 		return w, w.fallback
 	}
-	return w, inFallback
+	return w, s.directGen.Load() != w.generation
 }
 
 func (s *channelSlot) isInFallback() bool {
@@ -157,7 +183,7 @@ func (s *channelSlot) route(ctx context.Context) (gtransport.ConnPool, *fallback
 		if d := s.direct.Load(); d != nil {
 			return d.ConnPool, nil, false, nil
 		}
-		return nil, nil, false, nil
+		return nil, nil, false, errChannelSlotNoConn
 	}
 	if !inFallback {
 		if d := s.direct.Load(); d != nil {
@@ -169,19 +195,18 @@ func (s *channelSlot) route(ctx context.Context) (gtransport.ConnPool, *fallback
 }
 
 func (s *channelSlot) enterFallback(gen uint64) {
-	if s.fallback == nil || !s.fallback.recovery.enabled {
+	if s.fallback == nil || !s.fallback.recovery.enabled || gen == 0 {
 		return
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.closed || gen <= s.fallbackGen {
+	if s.closed || s.draining || gen <= s.fallbackGen {
 		return
 	}
 	s.fallbackGen = gen
 	s.consecutiveProbes = 0
-	s.probeStreakStart = time.Time{}
 	s.lastProbeFailureReason = ""
-	s.inFallback.Store(true)
+	s.directGen.Store(0)
 	if s.fallback.probingDisabled.Load() || s.fallback.ctx.Err() != nil || (s.direct.Load() == nil && s.dialDirect == nil) {
 		return
 	}
@@ -189,21 +214,44 @@ func (s *channelSlot) enterFallback(gen uint64) {
 		probeCtx, cancel := context.WithCancel(s.fallback.ctx)
 		s.probeCancel = cancel
 		s.probeWG.Add(1)
-		go s.probeLoop(probeCtx, cancel)
+		go s.probeLoop(probeCtx, cancel, gen)
 	}
 }
 
-func (s *channelSlot) probeLoop(ctx context.Context, cancel context.CancelFunc) {
+type probeOutcome int
+
+const (
+	probeOutcomeSkipped probeOutcome = iota
+	probeOutcomeSuccess
+	probeOutcomeNoSession
+	probeOutcomeFailure
+)
+
+func (s *channelSlot) probeLoop(ctx context.Context, cancel context.CancelFunc, startGen uint64) {
 	defer s.probeWG.Done()
 	defer cancel()
 
-	wait := s.fallback.recovery.probeInterval
+	baseInterval := s.fallback.recovery.probeInterval
+	if baseInterval <= 0 {
+		s.mu.Lock()
+		s.probeCancel = nil
+		s.mu.Unlock()
+		return
+	}
+	maxInterval := s.fallback.recovery.maxProbeInterval
+	if maxInterval < baseInterval {
+		maxInterval = baseInterval
+	}
+
+	wait := baseInterval
 	if j := s.fallback.recovery.probeJitter; j != nil {
 		wait += max(0, j(wait))
 	}
 	timer := time.NewTimer(wait)
 	defer timer.Stop()
 
+	backoff := baseInterval
+	lastGen := startGen
 	for {
 		select {
 		case <-ctx.Done():
@@ -212,62 +260,79 @@ func (s *channelSlot) probeLoop(ctx context.Context, cancel context.CancelFunc) 
 			s.mu.Unlock()
 			return
 		case <-timer.C:
-			s.probeOnce(ctx)
+			outcome := s.probeOnce(ctx)
 			s.mu.Lock()
-			if ctx.Err() != nil || s.closed || s.fallback.probingDisabled.Load() || !s.inFallback.Load() {
+			curGen := s.fallbackGen
+			done := ctx.Err() != nil || s.closed || s.draining || s.fallback.probingDisabled.Load() || s.directGen.Load() != 0
+			if done {
 				s.probeCancel = nil
 				s.mu.Unlock()
 				return
 			}
 			s.mu.Unlock()
-			timer.Reset(s.fallback.recovery.probeInterval)
+
+			switch {
+			case curGen != lastGen:
+				lastGen = curGen
+				backoff = baseInterval
+			case outcome == probeOutcomeSuccess || outcome == probeOutcomeNoSession:
+				backoff = baseInterval
+			case outcome == probeOutcomeFailure:
+				backoff = min(backoff*2, maxInterval)
+			}
+			timer.Reset(backoff)
 		}
 	}
 }
 
-func (s *channelSlot) probeOnce(ctx context.Context) {
+func (s *channelSlot) runGetSessionProbe(ctx context.Context, directConn gtransport.ConnPool, sid string) (peer.Peer, error) {
+	probeCtx := ctx
+	if len(s.fallback.recovery.probeMD) > 0 {
+		probeCtx = metadata.NewOutgoingContext(probeCtx, s.fallback.recovery.probeMD.Copy())
+	}
+	probeCtx = metadata.AppendToOutgoingContext(probeCtx, "x-goog-request-params", "name="+url.QueryEscape(sid))
+	probeCtx, cancel := context.WithTimeout(probeCtx, s.fallback.recovery.probeRPCTimeout)
+	defer cancel()
+	var p peer.Peer
+	_, err := spannerpb.NewSpannerClient(directConn).GetSession(probeCtx, &spannerpb.GetSessionRequest{Name: sid}, grpc.Peer(&p))
+	return p, err
+}
+
+func (s *channelSlot) probeOnce(ctx context.Context) probeOutcome {
 	s.mu.Lock()
-	if s.closed || s.fallback.probingDisabled.Load() || !s.inFallback.Load() {
+	if s.closed || s.draining || s.fallback.probingDisabled.Load() || s.directGen.Load() != 0 {
 		s.mu.Unlock()
-		return
+		return probeOutcomeSkipped
 	}
 	probeGen := s.fallbackGen
 	s.mu.Unlock()
 
-	probeStart := time.Now()
 	var reason string
+	noSession := false
 	if sid, _ := s.fallback.probeSession.Load().(string); sid == "" {
 		reason = codes.FailedPrecondition.String()
+		noSession = true
 	} else if directConn, err := s.directConnForProbe(ctx); err != nil {
 		reason = status.Code(err).String()
 	} else {
-		probeCtx := ctx
-		if len(s.fallback.recovery.probeMD) > 0 {
-			probeCtx = metadata.NewOutgoingContext(probeCtx, s.fallback.recovery.probeMD)
-		}
-		probeCtx = metadata.AppendToOutgoingContext(probeCtx, "x-goog-request-params", "name="+url.QueryEscape(sid))
-		probeCtx, cancel := context.WithTimeout(probeCtx, s.fallback.recovery.probeRPCTimeout)
-		var p peer.Peer
-		_, err := spannerpb.NewSpannerClient(directConn).GetSession(probeCtx, &spannerpb.GetSessionRequest{Name: sid}, grpc.Peer(&p))
-		cancel()
+		p, err := s.runGetSessionProbe(ctx, directConn, sid)
 		if err != nil {
 			reason = status.Code(err).String()
-		} else if !isDirectPathPeerFn(&p) {
+		} else if !s.fallback.recovery.isDirectPathPeer(&p) {
 			reason = directPathRecoveryProbeNotDirectPathReason
 		}
 	}
 	if ctx.Err() != nil {
-		return
+		return probeOutcomeSkipped
 	}
 
 	s.mu.Lock()
-	if ctx.Err() != nil || s.closed || s.fallback.probingDisabled.Load() || !s.inFallback.Load() || s.fallbackGen != probeGen {
+	if ctx.Err() != nil || s.closed || s.draining || s.fallback.probingDisabled.Load() || s.directGen.Load() != 0 || s.fallbackGen != probeGen {
 		s.mu.Unlock()
-		return
+		return probeOutcomeSkipped
 	}
 	if reason != "" {
 		s.consecutiveProbes = 0
-		s.probeStreakStart = time.Time{}
 		shouldLog := reason != s.lastProbeFailureReason
 		if shouldLog {
 			s.lastProbeFailureReason = reason
@@ -276,31 +341,31 @@ func (s *channelSlot) probeOnce(ctx context.Context) {
 		if shouldLog {
 			logf(s.fallback.logger, "spanner: DirectPath recovery probe failed (%s); staying on CloudPath", reason)
 		}
-		return
+		if noSession {
+			return probeOutcomeNoSession
+		}
+		return probeOutcomeFailure
 	}
 	s.lastProbeFailureReason = ""
 	s.consecutiveProbes++
-	if s.consecutiveProbes == 1 {
-		s.probeStreakStart = probeStart
-	}
-	if s.consecutiveProbes < s.fallback.recovery.minRecoveryProbes || probeStart.Sub(s.probeStreakStart) < s.fallback.recovery.minRecoveryDuration {
+	if s.consecutiveProbes < s.fallback.recovery.minRecoveryProbes {
 		s.mu.Unlock()
-		return
+		return probeOutcomeSuccess
 	}
 
-	// Hold s.mu across tryRecoverSlot (closeMu is a leaf lock) so a closing
-	// slot cannot reset the shared fallback window or become a dangling canary.
-	allowed, reset := s.fallback.tryRecoverSlot(s, s.fallbackGen)
+	// Hold s.mu across tryRecoverSlot (closeMu is a leaf lock) so a draining or
+	// closing slot cannot reset the shared fallback window or become a dangling canary.
+	allowed, reset, directGen := s.fallback.tryRecoverSlot(s, s.fallbackGen)
 	if !allowed {
 		s.mu.Unlock()
-		return
+		return probeOutcomeSuccess
 	}
 	s.consecutiveProbes = 0
-	s.probeStreakStart = time.Time{}
-	s.inFallback.Store(false)
+	s.directGen.Store(directGen)
 	s.mu.Unlock()
 
 	s.fallback.finishSlotRecovery(reset)
+	return probeOutcomeSuccess
 }
 
 func (s *channelSlot) directConnForProbe(ctx context.Context) (gtransport.ConnPool, error) {
@@ -316,15 +381,15 @@ func (s *channelSlot) directConnForProbe(ctx context.Context) (gtransport.ConnPo
 		return nil, err
 	}
 	s.mu.Lock()
-	closed, existing := s.closed, s.direct.Load()
-	if !closed && existing == nil {
+	closed, draining, existing := s.closed, s.draining, s.direct.Load()
+	if !closed && !draining && existing == nil {
 		s.direct.Store(&slotConn{wrapped})
 		s.mu.Unlock()
 		return wrapped, nil
 	}
 	s.mu.Unlock()
 	wrapped.Close()
-	if closed {
+	if closed || draining {
 		return nil, errChannelSlotClosed
 	}
 	return existing.ConnPool, nil
@@ -416,6 +481,22 @@ func (s *channelSlot) Conn() *grpc.ClientConn {
 }
 
 func (s *channelSlot) Num() int { return 1 }
+
+// beginDrain stops recovery probing and releases canary ownership as soon as
+// DCP begins draining the entry, before the idle drain grace period finishes.
+func (s *channelSlot) beginDrain() {
+	s.mu.Lock()
+	s.draining = true
+	probeCancel := s.probeCancel
+	s.probeCancel = nil
+	s.mu.Unlock()
+	if probeCancel != nil {
+		probeCancel()
+	}
+	if s.fallback != nil {
+		s.fallback.unregisterSlot(s)
+	}
+}
 
 // Close stops probing, unregisters the slot, closes both sides, and cancels a
 // CloudPath dial in progress.

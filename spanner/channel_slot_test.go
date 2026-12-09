@@ -120,7 +120,7 @@ func (d *countingDial) count() int {
 func forceDirectPathFallback(t *testing.T, f *directPathFallback) {
 	t.Helper()
 	f.closeWindow(time.Now())
-	f.record(f.current().generation, true)
+	f.record(f.current().generation, codes.Unavailable)
 	if res := f.closeWindow(time.Now()); !res.switched {
 		t.Fatalf("pool did not fall back: %+v", res)
 	}

@@ -92,10 +92,22 @@ func newChannelPoolBuiltinMetrics(logger *log.Logger, cfg channelPoolBuiltinMetr
 }
 
 func (m *channelPoolBuiltinMetrics) laneIndex() int {
-	if m.fallback != nil && m.fallback.current().fallback {
+	if m.fallback != nil && m.fallback.shouldDialCloudPath(m.fallback.current()) {
 		return 1
 	}
 	return 0
+}
+
+func (m *channelPoolBuiltinMetrics) laneIndexForEntry(e *dcpEntry) int {
+	if m.fallback != nil && e != nil {
+		if slot, ok := e.Pool.(*channelSlot); ok {
+			if slot.isInFallback() {
+				return 1
+			}
+			return 0
+		}
+	}
+	return m.laneIndex()
 }
 
 func (m *channelPoolBuiltinMetrics) registerChannelCount(p *dynamicChannelPool) {
@@ -127,9 +139,25 @@ func (m *channelPoolBuiltinMetrics) registerChannelCount(p *dynamicChannelPool) 
 	}
 	reg, err := m.meter.RegisterCallback(
 		func(ctx context.Context, o metric.Observer) error {
-			i := m.laneIndex()
-			o.ObserveInt64(channelCount, int64(p.Num()), activeAttrs[i])
-			o.ObserveInt64(channelCount, p.DrainingCount.Load(), drainingAttrs[i])
+			var active [2]int64
+			for _, e := range p.GetEntries() {
+				active[m.laneIndexForEntry(e)]++
+			}
+			draining := p.DrainingCount.Load()
+			drainingLane := m.laneIndex()
+			if active[0] == 0 && active[1] == 0 {
+				o.ObserveInt64(channelCount, 0, activeAttrs[drainingLane])
+				o.ObserveInt64(channelCount, draining, drainingAttrs[drainingLane])
+				return nil
+			}
+			for i := range 2 {
+				if active[i] > 0 {
+					o.ObserveInt64(channelCount, active[i], activeAttrs[i])
+				}
+				if i == drainingLane {
+					o.ObserveInt64(channelCount, draining, drainingAttrs[i])
+				}
+			}
 			return nil
 		},
 		channelCount,
@@ -162,11 +190,11 @@ func (m *channelPoolBuiltinMetrics) registerChannelLoad() {
 	}
 }
 
-func (m *channelPoolBuiltinMetrics) recordChannelLoad(ctx context.Context, load int32) {
+func (m *channelPoolBuiltinMetrics) recordChannelLoad(ctx context.Context, e *dcpEntry, load int32) {
 	if m == nil || m.channelLoad == nil {
 		return
 	}
-	m.channelLoad.Record(ctx, float64(load), m.channelLoadOpts[m.laneIndex()]...)
+	m.channelLoad.Record(ctx, float64(load), m.channelLoadOpts[m.laneIndexForEntry(e)]...)
 }
 
 func (m *channelPoolBuiltinMetrics) close() {

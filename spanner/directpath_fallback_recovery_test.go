@@ -31,9 +31,11 @@ import (
 	"cloud.google.com/go/spanner/internal"
 	. "cloud.google.com/go/spanner/internal/testutil"
 	"cloud.google.com/go/spanner/internal/transport"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
+	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -44,11 +46,10 @@ import (
 )
 
 const (
-	getSessionMethod    = "/google.spanner.v1.Spanner/GetSession"
-	recoveryTestDB      = "projects/p/instances/i/databases/d"
-	recoveryTestSess    = recoveryTestDB + "/sessions/s1"
-	recoveryProbeIntv   = 5 * time.Millisecond
-	recoveryProbeMinDur = 10 * time.Millisecond
+	getSessionMethod  = "/google.spanner.v1.Spanner/GetSession"
+	recoveryTestDB    = "projects/p/instances/i/databases/d"
+	recoveryTestSess  = recoveryTestDB + "/sessions/s1"
+	recoveryProbeIntv = 5 * time.Millisecond
 )
 
 // stubPool is an in-process ConnPool that counts calls and captures GetSession probe metadata.
@@ -94,20 +95,21 @@ func (p *stubPool) Invoke(ctx context.Context, method string, _, _ any, _ ...grp
 
 func setRecoveryTestPeerCheck(t *testing.T, fn func(*peer.Peer) bool) {
 	t.Helper()
-	old := isDirectPathPeerFn
-	isDirectPathPeerFn = fn
-	t.Cleanup(func() { isDirectPathPeerFn = old })
+	old := defaultDirectPathRecoveryConfig.isDirectPathPeer
+	defaultDirectPathRecoveryConfig.isDirectPathPeer = fn
+	t.Cleanup(func() { defaultDirectPathRecoveryConfig.isDirectPathPeer = old })
 }
 
-func newTestRecoveryFallback(t *testing.T, mp metric.MeterProvider, dialCloud func(context.Context) (gtransport.ConnPool, error), interval time.Duration, minProbes int, minDur time.Duration) *directPathFallback {
+func newTestRecoveryFallback(t *testing.T, mp metric.MeterProvider, dialCloud func(context.Context) (gtransport.ConnPool, error), interval time.Duration, minProbes int) *directPathFallback {
 	t.Helper()
 	f := newDirectPathFallback(mp, log.New(io.Discard, "", 0), dialCloud, time.Hour, directPathFallbackRecoveryConfig{
-		probeMD:             newDirectPathProbeMetadata(recoveryTestDB, false),
-		enabled:             true,
-		probeInterval:       interval,
-		probeRPCTimeout:     2 * time.Second,
-		minRecoveryProbes:   minProbes,
-		minRecoveryDuration: minDur,
+		probeMD:           newDirectPathProbeMetadata(recoveryTestDB, false),
+		enabled:           true,
+		probeInterval:     interval,
+		maxProbeInterval:  15 * time.Minute,
+		probeRPCTimeout:   2 * time.Second,
+		minRecoveryProbes: minProbes,
+		isDirectPathPeer:  defaultDirectPathRecoveryConfig.isDirectPathPeer,
 	})
 	f.setProbeSession(recoveryTestSess)
 	t.Cleanup(f.close)
@@ -190,6 +192,12 @@ func TestDirectPathFallbackRecoveryEnvGateAndPeriod(t *testing.T) {
 		}
 	}
 
+	t.Setenv(directPathFallbackRecoveryEnv, "true")
+	if got := newPoolFallback(true, recoveryTestDB, ClientConfig{}, transport.PoolConfig{}, []option.ClientOption{option.WithGRPCConn(new(grpc.ClientConn))}, func(gtransport.ConnPool) bool { return false }); got != nil {
+		got.close()
+		t.Fatal("newPoolFallback with WithGRPCConn returned non-nil fallback")
+	}
+
 	f := newDirectPathFallback(nil, log.New(io.Discard, "", 0), nil, time.Hour, directPathFallbackRecoveryConfig{})
 	t.Cleanup(f.close)
 	slot := newChannelSlot(nil, f)
@@ -213,7 +221,7 @@ func TestDirectPathFallbackRecoveryThresholdsAndJitter(t *testing.T) {
 		)
 		var jitterCalls, probeCalls atomic.Int32
 		var firstProbeAt atomic.Int64
-		f := newTestRecoveryFallback(t, nil, nil, interval, minProbes, 0)
+		f := newTestRecoveryFallback(t, nil, nil, interval, minProbes)
 		f.recovery.probeJitter = func(time.Duration) time.Duration {
 			jitterCalls.Add(1)
 			return jitter
@@ -241,48 +249,6 @@ func TestDirectPathFallbackRecoveryThresholdsAndJitter(t *testing.T) {
 			t.Fatalf("first probe delay = %v, want >= %v", delay, interval+jitter-5*time.Millisecond)
 		}
 	})
-
-	t.Run("duration boundary anchors at first passing probe and blocks until minDur elapses", func(t *testing.T) {
-		const minDur = time.Hour
-		f := newTestRecoveryFallback(t, nil, nil, time.Hour, 2, minDur)
-		direct, slot := newStubSlot(t, f)
-		forceDirectPathFallback(t, f)
-
-		slot.mu.Lock()
-		startBeforePass := slot.probeStreakStart
-		slot.mu.Unlock()
-		if !startBeforePass.IsZero() {
-			t.Fatalf("probeStreakStart after enterFallback = %v, want zero", startBeforePass)
-		}
-
-		direct.setErr(status.Error(codes.Unavailable, "still down"))
-		slot.probeOnce(context.Background())
-		slot.mu.Lock()
-		startAfterFail := slot.probeStreakStart
-		slot.mu.Unlock()
-		if !startAfterFail.IsZero() {
-			t.Fatalf("probeStreakStart after failure = %v, want zero", startAfterFail)
-		}
-
-		direct.setErr(nil)
-		for range 3 {
-			slot.probeOnce(context.Background())
-		}
-		if !slot.isInFallback() {
-			t.Fatal("slot recovered before minRecoveryDuration elapsed")
-		}
-		slot.mu.Lock()
-		if slot.probeStreakStart.IsZero() {
-			slot.mu.Unlock()
-			t.Fatal("probeStreakStart was not anchored on first passing probe")
-		}
-		slot.probeStreakStart = time.Now().Add(-minDur - time.Second)
-		slot.mu.Unlock()
-		slot.probeOnce(context.Background())
-		if slot.isInFallback() {
-			t.Fatal("slot did not recover once both minProbes and minRecoveryDuration were met")
-		}
-	})
 }
 
 func TestDirectPathFallbackRecoveryResetsPostRecoveryWindow(t *testing.T) {
@@ -298,13 +264,16 @@ func TestDirectPathFallbackRecoveryResetsPostRecoveryWindow(t *testing.T) {
 	f.addSwitchHook(func() {
 		reFallbackAt.CompareAndSwap(0, time.Now().UnixNano())
 	})
-	allowed, reset := f.tryRecoverSlot(nil, f.current().generation)
+	allowed, reset, _ := f.tryRecoverSlot(nil, f.current().generation)
 	recoveredAt := time.Now()
 	if !allowed || !reset || f.current().fallback {
 		t.Fatalf("tryRecoverSlot() = (%v, %v), fallback=%v; want (true, true), false", allowed, reset, f.current().fallback)
 	}
 
 	f.recordSlotAttempt(context.Background(), f.current(), false, status.Error(codes.Unavailable, "transient"))
+	if res := f.closeWindow(f.current().start); res.switched || f.current().fallback {
+		t.Fatalf("closeWindow at w.start switched: res=%+v fallback=%v", res, f.current().fallback)
+	}
 	if res := f.closeWindow(f.current().start.Add(-time.Millisecond)); res.switched || f.current().fallback {
 		t.Fatalf("closeWindow before w.start switched: res=%+v fallback=%v", res, f.current().fallback)
 	}
@@ -326,7 +295,7 @@ func TestDirectPathFallbackRecoveryProbeFailures(t *testing.T) {
 	var altsOK atomic.Bool
 	setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return altsOK.Load() })
 
-	f := newTestRecoveryFallback(t, nil, nil, time.Hour, 3, 0)
+	f := newTestRecoveryFallback(t, nil, nil, time.Hour, 3)
 	f.probeSession.Store("")
 	direct, slot := newStubSlot(t, f)
 
@@ -388,7 +357,7 @@ func TestDirectPathFallbackRecoveryProbeHeaders(t *testing.T) {
 			DisableRouteToLeader: disableLeader,
 			Logger:               log.New(io.Discard, "", 0),
 		}, transport.PoolConfig{}, nil, func(gtransport.ConnPool) bool { return false })
-		f.recovery.probeInterval, f.recovery.minRecoveryProbes, f.recovery.minRecoveryDuration = time.Hour, 1, 0
+		f.recovery.probeInterval, f.recovery.minRecoveryProbes = time.Hour, 1
 		f.setProbeSession(recoveryTestSess)
 		direct, slot := newStubSlot(t, f)
 		forceDirectPathFallback(t, f)
@@ -422,7 +391,7 @@ func TestDirectPathFallbackRecoveryMultiSlotAndReFallback(t *testing.T) {
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 	t.Cleanup(func() { provider.Shutdown(context.Background()) })
 	cloud := newStubPool()
-	f := newTestRecoveryFallback(t, provider, stubCloudDial(cloud), time.Hour, 3, 0)
+	f := newTestRecoveryFallback(t, provider, stubCloudDial(cloud), time.Hour, 3)
 
 	var switchHooks atomic.Int32
 	f.addSwitchHook(func() { switchHooks.Add(1) })
@@ -435,7 +404,7 @@ func TestDirectPathFallbackRecoveryMultiSlotAndReFallback(t *testing.T) {
 		slot2.probeOnce(context.Background())
 		slot1.probeOnce(context.Background())
 	}
-	if slot1.isInFallback() || f.current().fallback || !slot2.isInFallback() || switchHooks.Load() != 2 {
+	if slot1.isInFallback() || f.current().fallback || !slot2.isInFallback() || switchHooks.Load() != 1 {
 		t.Fatalf("partial recovery: slot1=%v slot2=%v window=%v hooks=%d",
 			slot1.isInFallback(), slot2.isInFallback(), f.current().fallback, switchHooks.Load())
 	}
@@ -465,31 +434,25 @@ func TestDirectPathFallbackRecoveryMultiSlotAndReFallback(t *testing.T) {
 	if !slot2.isInFallback() {
 		t.Fatal("slot2 recovered prematurely")
 	}
-	slot2.mu.Lock()
-	streakStartBefore := slot2.probeStreakStart
-	slot2.mu.Unlock()
-	if streakStartBefore.IsZero() {
-		t.Fatal("slot2 probeStreakStart was not anchored before re-fallback")
-	}
 
-	f.closeWindow(time.Now())
+	f.closeWindow(f.current().start.Add(time.Millisecond))
 	direct1.setErr(status.Error(codes.Unavailable, "outage 2"))
 	if err := slot1.Invoke(context.Background(), createSessionMethod, nil, nil); status.Code(err) != codes.Unavailable {
 		t.Fatalf("slot1 Invoke() err = %v, want Unavailable", err)
 	}
-	if res := f.closeWindow(time.Now()); !res.switched || !slot1.isInFallback() || !slot2.isInFallback() {
+	if res := f.closeWindow(f.current().start.Add(time.Millisecond)); !res.switched || !slot1.isInFallback() || !slot2.isInFallback() {
 		t.Fatalf("second fallback failed: res=%+v slot1=%v slot2=%v", res, slot1.isInFallback(), slot2.isInFallback())
 	}
 
 	slot2.mu.Lock()
-	gotConsec, gotStart, gotGen := slot2.consecutiveProbes, slot2.probeStreakStart, slot2.fallbackGen
+	gotConsec, gotGen := slot2.consecutiveProbes, slot2.fallbackGen
 	slot2.mu.Unlock()
-	if gotConsec != 0 || !gotStart.IsZero() || gotGen != f.current().generation {
-		t.Fatalf("slot2 after re-fallback = (%d, %v, gen=%d), want (0, zero, gen=%d)",
-			gotConsec, gotStart, gotGen, f.current().generation)
+	if gotConsec != 0 || gotGen != f.current().generation {
+		t.Fatalf("slot2 after re-fallback = (%d, gen=%d), want (0, gen=%d)",
+			gotConsec, gotGen, f.current().generation)
 	}
-	if allowed, reset := f.tryRecoverSlot(nil, 1); allowed || reset || !f.current().fallback {
-		t.Fatalf("tryRecoverSlot(nil, 1) = (%v, %v), fallback=%v; want (false, false), true", allowed, reset, f.current().fallback)
+	if allowed, reset, _ := f.tryRecoverSlot(nil, 2); allowed || reset || !f.current().fallback {
+		t.Fatalf("tryRecoverSlot(nil, 2) = (%v, %v), fallback=%v; want (false, false), true", allowed, reset, f.current().fallback)
 	}
 
 	slot2.probeOnce(context.Background())
@@ -538,7 +501,7 @@ func TestDirectPathFallbackRecoveryCanaryGate(t *testing.T) {
 
 	t.Run("holds remaining slots until canary DirectPath RPC succeeds without resetting streak", func(t *testing.T) {
 		cloud := newStubPool()
-		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 3, 0)
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 3)
 		direct1, slot1 := newStubSlot(t, f)
 		_, slot2 := newStubSlot(t, f)
 		_, slot3 := newStubSlot(t, f)
@@ -572,10 +535,10 @@ func TestDirectPathFallbackRecoveryCanaryGate(t *testing.T) {
 			t.Fatal("slot2 recovered while canary gen 2 had zero DirectPath successes")
 		}
 		slot2.mu.Lock()
-		gotConsec, gotStart := slot2.consecutiveProbes, slot2.probeStreakStart
+		gotConsec := slot2.consecutiveProbes
 		slot2.mu.Unlock()
-		if gotConsec < 3 || gotStart.IsZero() {
-			t.Fatalf("slot2 streak was reset while waiting for canary: consecutiveProbes=%d start=%v", gotConsec, gotStart)
+		if gotConsec < 3 {
+			t.Fatalf("slot2 streak was reset while waiting for canary: consecutiveProbes=%d", gotConsec)
 		}
 		stubInvoke(t, slot2)
 		if cloud.calls.Load() != 1 {
@@ -595,7 +558,7 @@ func TestDirectPathFallbackRecoveryCanaryGate(t *testing.T) {
 			t.Fatal("slot2 did not recover on next probe after canary DirectPath success")
 		}
 
-		if res := f.closeWindow(time.Now()); res.switched {
+		if res := f.closeWindow(f.current().start.Add(time.Millisecond)); res.switched {
 			t.Fatalf("unexpected switch on verified window rollover: %+v", res)
 		}
 		for range 3 {
@@ -608,7 +571,7 @@ func TestDirectPathFallbackRecoveryCanaryGate(t *testing.T) {
 
 	t.Run("re-fallback before canary success never routes remaining slots to DirectPath", func(t *testing.T) {
 		cloud := newStubPool()
-		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 3, 0)
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 3)
 		direct1, slot1 := newStubSlot(t, f)
 		direct2, slot2 := newStubSlot(t, f)
 
@@ -648,7 +611,7 @@ func TestDirectPathFallbackRecoveryCanaryGate(t *testing.T) {
 		if err := slot1.Invoke(context.Background(), createSessionMethod, nil, nil); status.Code(err) != codes.Unavailable {
 			t.Fatalf("slot1 Invoke() err = %v, want Unavailable", err)
 		}
-		if res := f.closeWindow(time.Now()); !res.switched || !slot1.isInFallback() || !slot2.isInFallback() {
+		if res := f.closeWindow(f.current().start.Add(time.Millisecond)); !res.switched || !slot1.isInFallback() || !slot2.isInFallback() {
 			t.Fatalf("re-fallback failed: res=%+v slot1=%v slot2=%v", res, slot1.isInFallback(), slot2.isInFallback())
 		}
 		if slot2DirectDataCalls.Load() != 0 {
@@ -658,7 +621,7 @@ func TestDirectPathFallbackRecoveryCanaryGate(t *testing.T) {
 
 	t.Run("closing unverified canary promotes next slot without deadlock", func(t *testing.T) {
 		cloud := newStubPool()
-		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 2, 0)
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 2)
 		_, slot1 := newStubSlot(t, f)
 		_, slot2 := newStubSlot(t, f)
 		_, slot3 := newStubSlot(t, f)
@@ -691,6 +654,141 @@ func TestDirectPathFallbackRecoveryCanaryGate(t *testing.T) {
 			t.Fatal("slot3 did not recover after replacement canary DirectPath success")
 		}
 	})
+
+	t.Run("non-OK non-fallback errors do not unlock canary gate", func(t *testing.T) {
+		cloud := newStubPool()
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 2)
+		direct1, slot1 := newStubSlot(t, f)
+		_, slot2 := newStubSlot(t, f)
+
+		forceDirectPathFallback(t, f)
+		slot1.probeOnce(context.Background())
+		slot1.probeOnce(context.Background())
+		if slot1.isInFallback() || !f.isInCanary(f.current()) {
+			t.Fatalf("slot1 did not enter canary: inFallback=%v isInCanary=%v", slot1.isInFallback(), f.isInCanary(f.current()))
+		}
+
+		for _, code := range []codes.Code{codes.Internal, codes.PermissionDenied, codes.Unknown, codes.Canceled} {
+			direct1.setErr(status.Error(code, "non-ok"))
+			_ = slot1.Invoke(context.Background(), createSessionMethod, nil, nil)
+			if !f.isInCanary(f.current()) {
+				t.Fatalf("error code %v unlocked canary gate", code)
+			}
+			slot2.probeOnce(context.Background())
+			slot2.probeOnce(context.Background())
+			if !slot2.isInFallback() {
+				t.Fatalf("slot2 recovered after non-OK canary error %v", code)
+			}
+		}
+
+		direct1.setErr(nil)
+		stubInvoke(t, slot1)
+		if f.isInCanary(f.current()) {
+			t.Fatal("codes.OK on canary did not verify generation")
+		}
+		slot2.probeOnce(context.Background())
+		if slot2.isInFallback() {
+			t.Fatal("slot2 did not recover after canary verified with codes.OK")
+		}
+	})
+
+	t.Run("scale-up during unverified canary dials CloudPath and recovers", func(t *testing.T) {
+		cloud := newStubPool()
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 2)
+		_, slot1 := newStubSlot(t, f)
+		forceDirectPathFallback(t, f)
+
+		slot1.probeOnce(context.Background())
+		slot1.probeOnce(context.Background())
+		if !f.isInCanary(f.current()) {
+			t.Fatal("expected pool to be in canary state")
+		}
+
+		var directDials atomic.Int32
+		scaledDirect := newStubPool()
+		scaledSlot, err := dialChannelSlot(context.Background(), func(context.Context) (gtransport.ConnPool, error) {
+			directDials.Add(1)
+			return scaledDirect, nil
+		}, f, time.Second)
+		if err != nil {
+			t.Fatalf("dialChannelSlot during canary failed: %v", err)
+		}
+		t.Cleanup(func() { scaledSlot.Close() })
+		if directDials.Load() != 0 || !scaledSlot.isInFallback() {
+			t.Fatalf("slot dialed during canary bypassed canary gate: directDials=%d inFallback=%v", directDials.Load(), scaledSlot.isInFallback())
+		}
+
+		stubInvoke(t, slot1)
+		scaledSlot.probeOnce(context.Background())
+		scaledSlot.probeOnce(context.Background())
+		if scaledSlot.isInFallback() || directDials.Load() != 1 {
+			t.Fatalf("slot dialed during canary failed to recover: inFallback=%v directDials=%d", scaledSlot.isInFallback(), directDials.Load())
+		}
+	})
+
+	t.Run("draining unverified canary promotes next slot immediately before Close", func(t *testing.T) {
+		cloud := newStubPool()
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 2)
+		_, slot1 := newStubSlot(t, f)
+		_, slot2 := newStubSlot(t, f)
+
+		forceDirectPathFallback(t, f)
+		slot1.probeOnce(context.Background())
+		slot1.probeOnce(context.Background())
+		if !f.isInCanary(f.current()) || !slot2.isInFallback() {
+			t.Fatal("expected slot1 to hold unverified canary while slot2 stays in fallback")
+		}
+
+		slot1.beginDrain()
+		slot2.probeOnce(context.Background())
+		slot2.probeOnce(context.Background())
+		if slot2.isInFallback() {
+			t.Fatal("slot2 was not promoted to canary after slot1 began draining")
+		}
+	})
+
+	t.Run("channel_pool built-in metrics report per-slot lane during canary", func(t *testing.T) {
+		cloud := newStubPool()
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 2)
+		p, _ := newDCPRefTestPool(t, 2)
+		entries := p.GetEntries()
+		_, slot1 := newStubSlot(t, f)
+		_, slot2 := newStubSlot(t, f)
+		entries[0].Pool = slot1
+		entries[1].Pool = slot2
+
+		reader, mp := newDCPManualReader()
+		m := newPoolBuiltinMetricsForTest(t, p, channelPoolBuiltinMetricsConfig{meterProvider: mp, lane: laneDirectPath}, f)
+
+		forceDirectPathFallback(t, f)
+		slot1.probeOnce(context.Background())
+		slot1.probeOnce(context.Background())
+		m.recordChannelLoad(context.Background(), entries[0], 2)
+		m.recordChannelLoad(context.Background(), entries[1], 5)
+
+		rm := collectDCPMetrics(t, reader)
+		countMetric := requireDCPMetric(t, rm, channelCountMetricName).Data.(metricdata.Sum[int64])
+		activeByLane := map[string]int64{}
+		for _, dp := range countMetric.DataPoints {
+			state, _ := dp.Attributes.Value(attribute.Key(metricLabelKeyState))
+			if state.AsString() == channelStateActive {
+				lane, _ := dp.Attributes.Value(attribute.Key(metricLabelKeyLane))
+				activeByLane[lane.AsString()] = dp.Value
+			}
+		}
+		if activeByLane[laneDirectPath] != 1 || activeByLane[laneCloudPath] != 1 {
+			t.Fatalf("per-lane active channel_count mismatch: %v, want directpath=1 cloudpath=1", activeByLane)
+		}
+		hist := requireDCPMetric(t, rm, channelLoadMetricName).Data.(metricdata.Histogram[float64])
+		loadSums := map[string]float64{}
+		for _, dp := range hist.DataPoints {
+			lane, _ := dp.Attributes.Value(attribute.Key(metricLabelKeyLane))
+			loadSums[lane.AsString()] += dp.Sum
+		}
+		if loadSums[laneDirectPath] != 2 || loadSums[laneCloudPath] != 5 {
+			t.Fatalf("per-lane channel_load sums = %v, want directpath=2 cloudpath=5", loadSums)
+		}
+	})
 }
 
 func TestDirectPathFallbackRecoverySlotEdgeCases(t *testing.T) {
@@ -699,7 +797,7 @@ func TestDirectPathFallbackRecoverySlotEdgeCases(t *testing.T) {
 
 	t.Run("DCP scale-up CloudPath-only slot lazily dials DirectPath and recovers", func(t *testing.T) {
 		direct, cloud := newStubPool(), newStubPool()
-		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 1, 0)
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 1)
 		forceDirectPathFallback(t, f)
 
 		noDialer := newCloudPathSlot(nil, f, nil, f.current().generation)
@@ -760,7 +858,7 @@ func TestDirectPathFallbackRecoverySlotEdgeCases(t *testing.T) {
 		noCloudDial := func(context.Context) (gtransport.ConnPool, error) {
 			return nil, errNoCloudPath
 		}
-		f := newTestRecoveryFallback(t, nil, noCloudDial, time.Hour, 3, 0)
+		f := newTestRecoveryFallback(t, nil, noCloudDial, time.Hour, 3)
 		direct1, slot1 := newStubSlot(t, f)
 		direct2, slot2 := newStubSlot(t, f)
 		forceDirectPathFallback(t, f)
@@ -775,7 +873,7 @@ func TestDirectPathFallbackRecoverySlotEdgeCases(t *testing.T) {
 			t.Fatalf("unexpected probe calls after errNoCloudPath: direct1=%d direct2=%d", direct1.calls.Load(), direct2.calls.Load())
 		}
 
-		f2 := newTestRecoveryFallback(t, nil, noCloudDial, time.Hour, 3, 0)
+		f2 := newTestRecoveryFallback(t, nil, noCloudDial, time.Hour, 3)
 		forceDirectPathFallback(t, f2)
 		direct3 := newStubPool()
 		slot3, err := dialChannelSlot(context.Background(), func(context.Context) (gtransport.ConnPool, error) {
@@ -792,126 +890,12 @@ func TestDirectPathFallbackRecoverySlotEdgeCases(t *testing.T) {
 	})
 }
 
-func TestDirectPathFallbackRecoveryEndToEndFixedAndDCPClients(t *testing.T) {
-	skipDialectRerun(t)
-	setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return true })
-	oldCfg := defaultDirectPathRecoveryConfig
-	defaultDirectPathRecoveryConfig = directPathFallbackRecoveryConfig{
-		probeInterval:       recoveryProbeIntv,
-		probeRPCTimeout:     2 * time.Second,
-		minRecoveryProbes:   3,
-		minRecoveryDuration: recoveryProbeMinDur,
-	}
-	t.Cleanup(func() { defaultDirectPathRecoveryConfig = oldCfg })
-
-	for _, dynamic := range []bool{false, true} {
-		t.Run(fmt.Sprintf("dynamic=%v", dynamic), func(t *testing.T) {
-			enableDirectPathForTest(t)
-			t.Setenv(directPathFallbackRecoveryEnv, "true")
-
-			paths := newSharedBackendPaths(t)
-			config := ClientConfig{NumChannels: 2}
-			if dynamic {
-				config.DynamicChannelPoolConfig = dcpFallbackTestConfig()
-			}
-			client := newDirectPathFallbackTestClient(t, config, paths.opts...)
-			p := client.sc.dynamicPool
-			f := poolFallback(p)
-			if f == nil || !f.recovery.enabled || (!dynamic && p.PrimeSessionID() != "") {
-				t.Fatalf("unexpected setup (dynamic=%v): fallback=%v prime=%q", dynamic, f != nil, p.PrimeSessionID())
-			}
-			if sid, _ := f.probeSession.Load().(string); sid == "" {
-				t.Fatal("probe session ID was not set on client startup")
-			}
-
-			var wg sync.WaitGroup
-			ctx, cancel := context.WithCancel(context.Background())
-			defer wg.Wait()
-			defer cancel()
-			var opErr atomic.Pointer[error]
-			for range 4 {
-				wg.Add(1)
-				go func() {
-					defer wg.Done()
-					for ctx.Err() == nil {
-						if _, err := client.ReadWriteTransaction(ctx, func(txCtx context.Context, tx *ReadWriteTransaction) error {
-							_, err := tx.Update(txCtx, NewStatement(UpdateBarSetFoo))
-							return err
-						}); err != nil && ctx.Err() == nil {
-							opErr.CompareAndSwap(nil, &err)
-							return
-						}
-					}
-				}()
-			}
-
-			for range 2 {
-				forceDirectPathFallbackUnderLoad(t, f)
-				waitFor(t, func() error {
-					if f.current().fallback {
-						return errors.New("shared window still in fallback")
-					}
-					for _, e := range p.GetEntries() {
-						if e.Pool.(*channelSlot).isInFallback() {
-							return fmt.Errorf("entry %d still in fallback", e.ID)
-						}
-					}
-					return nil
-				})
-			}
-
-			cancel()
-			wg.Wait()
-			if errPtr := opErr.Load(); errPtr != nil {
-				t.Fatalf("concurrent transaction failed during fallback/recovery flapping: %v", *errPtr)
-			}
-			directBefore, cloudBefore := paths.direct.count(executeStreamingSQLMethod), paths.cloud.count(executeStreamingSQLMethod)
-			queryFooFromBar(t, client)
-			if paths.direct.count(executeStreamingSQLMethod) != directBefore+1 || paths.cloud.count(executeStreamingSQLMethod) != cloudBefore {
-				t.Fatalf("post-recovery query counts: direct=%d cloud=%d", paths.direct.count(executeStreamingSQLMethod), paths.cloud.count(executeStreamingSQLMethod))
-			}
-
-			directRecBefore, cloudRecBefore := len(paths.direct.recorded()), len(paths.cloud.recorded())
-			if _, err := client.ReadWriteTransaction(context.Background(), func(txCtx context.Context, tx *ReadWriteTransaction) error {
-				if _, err := tx.Update(txCtx, NewStatement(UpdateBarSetFoo)); err != nil {
-					return err
-				}
-				_, err := tx.Update(txCtx, NewStatement(UpdateBarSetFoo))
-				return err
-			}); err != nil {
-				t.Fatalf("post-recovery ReadWriteTransaction() failed: %v", err)
-			}
-			if got := paths.cloud.recorded()[cloudRecBefore:]; len(got) != 0 {
-				t.Fatalf("post-recovery transaction sent %d RPCs to CloudPath, want 0: %+v", len(got), got)
-			}
-			var txRPCs []frontDoorRPC
-			for _, rpc := range paths.direct.recorded()[directRecBefore:] {
-				if rpc.method == executeSQLMethod || rpc.method == commitMethod {
-					txRPCs = append(txRPCs, rpc)
-				}
-			}
-			if len(txRPCs) != 3 {
-				t.Fatalf("post-recovery DirectPath transaction RPCs = %+v, want 2 ExecuteSql + 1 Commit", txRPCs)
-			}
-			slotID := txRPCs[0].channelID
-			if slotID == 0 {
-				t.Fatalf("post-recovery transaction reported channelID 0: %+v", txRPCs)
-			}
-			for _, rpc := range txRPCs[1:] {
-				if rpc.channelID != slotID {
-					t.Fatalf("post-recovery transaction hopped channels: %s used %d, want %d (%+v)", rpc.method, rpc.channelID, slotID, txRPCs)
-				}
-			}
-		})
-	}
-}
-
 func TestDirectPathFallbackRecoveryCloseRaces(t *testing.T) {
 	skipDialectRerun(t)
 	setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return true })
 
 	t.Run("close during blocked GetSession probe", func(t *testing.T) {
-		f := newTestRecoveryFallback(t, nil, nil, recoveryProbeIntv, 3, time.Second)
+		f := newTestRecoveryFallback(t, nil, nil, recoveryProbeIntv, 3)
 		direct, slot := newStubSlot(t, f)
 		started := make(chan struct{}, 1)
 		block := blockUntilDone(started)
@@ -921,7 +905,7 @@ func TestDirectPathFallbackRecoveryCloseRaces(t *testing.T) {
 	})
 
 	t.Run("close during blocked lazy direct dial", func(t *testing.T) {
-		f := newTestRecoveryFallback(t, nil, stubCloudDial(newStubPool()), recoveryProbeIntv, 3, time.Second)
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(newStubPool()), recoveryProbeIntv, 3)
 		forceDirectPathFallback(t, f)
 
 		started := make(chan struct{}, 1)
@@ -937,7 +921,7 @@ func TestDirectPathFallbackRecoveryCloseRaces(t *testing.T) {
 	})
 
 	t.Run("closing slot racing with final probe cannot clear shared fallback window", func(t *testing.T) {
-		f := newTestRecoveryFallback(t, nil, nil, time.Hour, 1, 0)
+		f := newTestRecoveryFallback(t, nil, nil, time.Hour, 1)
 		direct, slot := newStubSlot(t, f)
 		inRPC, releaseRPC := make(chan struct{}, 1), make(chan struct{})
 		direct.setInvoke(func(context.Context, string) error {
@@ -968,7 +952,7 @@ func TestDirectPathFallbackRecoveryCloseRaces(t *testing.T) {
 
 	t.Run("CloudPath-only slot created after fallback.close() stays in fallback without nil panic", func(t *testing.T) {
 		cloud := newStubPool()
-		f := newTestRecoveryFallback(t, nil, nil, recoveryProbeIntv, 3, time.Second)
+		f := newTestRecoveryFallback(t, nil, nil, recoveryProbeIntv, 3)
 		forceDirectPathFallback(t, f)
 		gen := f.current().generation
 		f.close()
@@ -994,10 +978,9 @@ func TestDirectPathFallbackRecoveryRejectsNonALTSPeer(t *testing.T) {
 
 	oldCfg := defaultDirectPathRecoveryConfig
 	defaultDirectPathRecoveryConfig = directPathFallbackRecoveryConfig{
-		probeInterval:       time.Hour,
-		probeRPCTimeout:     2 * time.Second,
-		minRecoveryProbes:   1,
-		minRecoveryDuration: 0,
+		probeInterval:     time.Hour,
+		probeRPCTimeout:   2 * time.Second,
+		minRecoveryProbes: 1,
 	}
 	t.Cleanup(func() { defaultDirectPathRecoveryConfig = oldCfg })
 
@@ -1021,7 +1004,7 @@ func TestDirectPathFallbackRecoveryStaleInFlightProbeDiscarded(t *testing.T) {
 	skipDialectRerun(t)
 	setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return true })
 
-	f := newTestRecoveryFallback(t, nil, nil, time.Hour, 1, 0)
+	f := newTestRecoveryFallback(t, nil, nil, time.Hour, 1)
 	_, slot1 := newStubSlot(t, f)
 	direct2, slot2 := newStubSlot(t, f)
 	forceDirectPathFallback(t, f)
@@ -1060,11 +1043,10 @@ func TestDirectPathFallbackRecoveryLogsProbeFailureOnTransition(t *testing.T) {
 
 	var buf bytes.Buffer
 	f := newDirectPathFallback(nil, log.New(&buf, "", 0), nil, time.Hour, directPathFallbackRecoveryConfig{
-		enabled:             true,
-		probeInterval:       time.Hour,
-		probeRPCTimeout:     time.Second,
-		minRecoveryProbes:   2,
-		minRecoveryDuration: 0,
+		enabled:           true,
+		probeInterval:     time.Hour,
+		probeRPCTimeout:   time.Second,
+		minRecoveryProbes: 2,
 	})
 	t.Cleanup(f.close)
 	f.setProbeSession(recoveryTestSess)
@@ -1100,15 +1082,441 @@ type fakeALTSAuthInfo struct {
 
 func (fakeALTSAuthInfo) AuthType() string { return "alts" }
 
-func TestIsDirectPathPeerFn(t *testing.T) {
+func TestIsDirectPathALTSPeer(t *testing.T) {
 	skipDialectRerun(t)
-	if isDirectPathPeerFn(nil) {
+	if isDirectPathALTSPeer(nil) {
 		t.Fatal("expected nil peer to return false")
 	}
-	if isDirectPathPeerFn(&peer.Peer{}) {
+	if isDirectPathALTSPeer(&peer.Peer{}) {
 		t.Fatal("expected peer without AuthInfo to return false")
 	}
-	if !isDirectPathPeerFn(&peer.Peer{AuthInfo: fakeALTSAuthInfo{}}) {
+	if !isDirectPathALTSPeer(&peer.Peer{AuthInfo: fakeALTSAuthInfo{}}) {
 		t.Fatal("expected peer with alts.AuthInfo to return true")
 	}
+}
+
+func TestDirectPathFallbackRecoveryRealOutageAndHealingE2E(t *testing.T) {
+	skipDialectRerun(t)
+	oldPeriod := directPathFallbackPeriod
+	directPathFallbackPeriod = 50 * time.Millisecond
+	t.Cleanup(func() { directPathFallbackPeriod = oldPeriod })
+
+	oldCfg := defaultDirectPathRecoveryConfig
+	defaultDirectPathRecoveryConfig = directPathFallbackRecoveryConfig{
+		probeInterval:     10 * time.Millisecond,
+		maxProbeInterval:  40 * time.Millisecond,
+		probeRPCTimeout:   2 * time.Second,
+		minRecoveryProbes: 3,
+		isDirectPathPeer:  func(*peer.Peer) bool { return true },
+	}
+	t.Cleanup(func() { defaultDirectPathRecoveryConfig = oldCfg })
+
+	for _, dynamic := range []bool{false, true} {
+		t.Run(fmt.Sprintf("dynamic=%v", dynamic), func(t *testing.T) {
+			enableDirectPathForTest(t)
+			t.Setenv(directPathFallbackRecoveryEnv, "true")
+
+			reader := sdkmetric.NewManualReader()
+			mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+			t.Cleanup(func() { mp.Shutdown(context.Background()) })
+			defaultDirectPathRecoveryConfig.meterProvider = mp
+
+			paths := newSharedBackendPaths(t)
+			addSelect1Result(paths.backend)
+			cfg := ClientConfig{
+				NumChannels: 2,
+			}
+			if dynamic {
+				dcpCfg := dcpFallbackTestConfig()
+				dcpCfg.DCPInitialChannels = 2
+				dcpCfg.DCPMinChannels = 2
+				dcpCfg.DCPMaxChannels = 3
+				cfg.DynamicChannelPoolConfig = dcpCfg
+			}
+			client := newDirectPathFallbackTestClient(t, cfg, paths.opts...)
+			p := client.sc.dynamicPool
+			f := poolFallback(p)
+
+			// Healthy DirectPath baseline: both unary and streaming hit DirectPath.
+			queryFooFromBar(t, client)
+			if _, err := client.ReadWriteTransaction(context.Background(), func(ctx context.Context, tx *ReadWriteTransaction) error {
+				_, err := tx.Update(ctx, NewStatement(UpdateBarSetFoo))
+				return err
+			}); err != nil {
+				t.Fatalf("baseline ReadWriteTransaction failed: %v", err)
+			}
+			if paths.direct.count(executeStreamingSQLMethod) == 0 || paths.cloud.count(executeStreamingSQLMethod) != 0 {
+				t.Fatalf("baseline routing mismatch: direct=%d cloud=%d", paths.direct.count(executeStreamingSQLMethod), paths.cloud.count(executeStreamingSQLMethod))
+			}
+
+			// Inject a real DirectPath outage (unary + streaming + GetSession probes).
+			paths.direct.setOutage(status.Error(codes.Unavailable, "directpath outage"))
+			waitFor(t, func() error {
+				if f.current().fallback {
+					return nil
+				}
+				// Trigger failing DirectPath RPCs so the evaluation window trips naturally.
+				ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+				defer cancel()
+				iter := client.Single().Query(ctx, NewStatement(SelectFooFromBar))
+				_, _ = iter.Next()
+				iter.Stop()
+				return errors.New("waiting for natural fallback")
+			})
+
+			// Traffic must now shift to CloudPath for both streaming and unary RPCs.
+			cloudStreamBefore := paths.cloud.count(executeStreamingSQLMethod)
+			cloudUnaryBefore := paths.cloud.count(executeSQLMethod)
+			queryFooFromBar(t, client)
+			if _, err := client.ReadWriteTransaction(context.Background(), func(ctx context.Context, tx *ReadWriteTransaction) error {
+				_, err := tx.Update(ctx, NewStatement(UpdateBarSetFoo))
+				return err
+			}); err != nil {
+				t.Fatalf("fallback ReadWriteTransaction failed: %v", err)
+			}
+			if paths.cloud.count(executeStreamingSQLMethod) <= cloudStreamBefore || paths.cloud.count(executeSQLMethod) <= cloudUnaryBefore {
+				t.Fatalf("traffic did not shift to CloudPath: stream=%d->%d unary=%d->%d",
+					cloudStreamBefore, paths.cloud.count(executeStreamingSQLMethod),
+					cloudUnaryBefore, paths.cloud.count(executeSQLMethod))
+			}
+
+			// For DCP, scale up during fallback and verify the new slot dials CloudPath.
+			if dynamic {
+				cloudDialsBefore := paths.cloudDials.Load()
+				addPrimedDCPEntry(t, client)
+				if p.Num() != 3 || paths.cloudDials.Load() <= cloudDialsBefore {
+					t.Fatalf("DCP scale-up during fallback: num=%d cloudDials=%d->%d", p.Num(), cloudDialsBefore, paths.cloudDials.Load())
+				}
+			}
+
+			// Heal DirectPath; probes should pass, canary should verify on real traffic, and all slots recover.
+			paths.direct.setOutage(nil)
+			waitFor(t, func() error {
+				// Drive real traffic so the canary slot receives a codes.OK RPC.
+				queryFooFromBar(t, client)
+				if f.current().fallback || f.isInCanary(f.current()) {
+					return errors.New("waiting for canary verification")
+				}
+				for _, e := range p.GetEntries() {
+					if e.Pool.(*channelSlot).isInFallback() {
+						return fmt.Errorf("entry %d still in fallback", e.ID)
+					}
+				}
+				return nil
+			})
+
+			// Post-recovery traffic (both unary and streaming) must return to DirectPath
+			// and preserve transaction channel affinity with non-zero channel IDs.
+			directStreamBefore := paths.direct.count(executeStreamingSQLMethod)
+			directRecBefore := len(paths.direct.recorded())
+			cloudStreamAfter := paths.cloud.count(executeStreamingSQLMethod)
+			cloudRecBefore := len(paths.cloud.recorded())
+			queryFooFromBar(t, client)
+			if _, err := client.ReadWriteTransaction(context.Background(), func(ctx context.Context, tx *ReadWriteTransaction) error {
+				if _, err := tx.Update(ctx, NewStatement(UpdateBarSetFoo)); err != nil {
+					return err
+				}
+				_, err := tx.Update(ctx, NewStatement(UpdateBarSetFoo))
+				return err
+			}); err != nil {
+				t.Fatalf("post-recovery ReadWriteTransaction failed: %v", err)
+			}
+			if paths.direct.count(executeStreamingSQLMethod) <= directStreamBefore {
+				t.Fatalf("post-recovery streaming query did not return to DirectPath")
+			}
+			if paths.cloud.count(executeStreamingSQLMethod) != cloudStreamAfter || len(paths.cloud.recorded()) != cloudRecBefore {
+				t.Fatalf("post-recovery traffic leaked to CloudPath")
+			}
+			var txRPCs []frontDoorRPC
+			for _, rpc := range paths.direct.recorded()[directRecBefore:] {
+				if rpc.method == executeSQLMethod || rpc.method == commitMethod {
+					txRPCs = append(txRPCs, rpc)
+				}
+			}
+			if len(txRPCs) != 3 || txRPCs[0].channelID == 0 {
+				t.Fatalf("post-recovery DirectPath tx RPCs = %+v, want 3 RPCs with non-zero channelID", txRPCs)
+			}
+			for _, rpc := range txRPCs[1:] {
+				if rpc.channelID != txRPCs[0].channelID {
+					t.Fatalf("post-recovery transaction hopped channels: %s used %d, want %d", rpc.method, rpc.channelID, txRPCs[0].channelID)
+				}
+			}
+
+			// Verify E2E eef.fallback_count metrics recorded both primary->fallback and fallback->primary.
+			var rm metricdata.ResourceMetrics
+			if err := reader.Collect(context.Background(), &rm); err != nil {
+				t.Fatalf("Collect() failed: %v", err)
+			}
+			if got := fallbackCountValue(rm, directPathFallbackPrimaryChannelName, directPathFallbackFallbackChannelName); got != 1 {
+				t.Fatalf("eef.fallback_count primary->fallback = %d, want 1", got)
+			}
+			if got := fallbackCountValue(rm, directPathFallbackFallbackChannelName, directPathFallbackPrimaryChannelName); got != 1 {
+				t.Fatalf("eef.fallback_count fallback->primary = %d, want 1", got)
+			}
+		})
+	}
+}
+
+func TestDirectPathFallbackRecoveryBackoffAndEdgeCases(t *testing.T) {
+	skipDialectRerun(t)
+
+	t.Run("default threshold recovers on 10th consecutive probe", func(t *testing.T) {
+		if defaultDirectPathRecoveryConfig.minRecoveryProbes != 10 {
+			t.Fatalf("minRecoveryProbes = %d, want 10", defaultDirectPathRecoveryConfig.minRecoveryProbes)
+		}
+		setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return true })
+		f := newTestRecoveryFallback(t, nil, nil, time.Hour, 10)
+		_, slot := newStubSlot(t, f)
+		forceDirectPathFallback(t, f)
+
+		for range 9 {
+			slot.probeOnce(context.Background())
+		}
+		if !slot.isInFallback() {
+			t.Fatal("recovered before 10th probe")
+		}
+		slot.probeOnce(context.Background())
+		if slot.isInFallback() {
+			t.Fatal("did not recover on 10th probe")
+		}
+	})
+
+	t.Run("exponential backoff on failures and NOT_DIRECTPATH, skipped on no-session, reset on success", func(t *testing.T) {
+		var altsOK atomic.Bool
+		setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return altsOK.Load() })
+		f := newDirectPathFallback(nil, log.New(io.Discard, "", 0), nil, time.Hour, directPathFallbackRecoveryConfig{
+			probeMD:           newDirectPathProbeMetadata(recoveryTestDB, false),
+			enabled:           true,
+			probeInterval:     15 * time.Millisecond,
+			maxProbeInterval:  45 * time.Millisecond,
+			probeRPCTimeout:   time.Second,
+			minRecoveryProbes: 2,
+			isDirectPathPeer:  func(*peer.Peer) bool { return altsOK.Load() },
+		})
+		t.Cleanup(f.close)
+		direct, slot := newStubSlot(t, f)
+
+		var timesMu sync.Mutex
+		var probeTimes []time.Time
+		direct.setInvoke(func(context.Context, string) error {
+			timesMu.Lock()
+			probeTimes = append(probeTimes, time.Now())
+			timesMu.Unlock()
+			return nil // fails ALTS check -> NOT_DIRECTPATH
+		})
+
+		forceDirectPathFallback(t, f)
+		// Before a multiplexed session is available, probes return probeOutcomeNoSession
+		// and do not back off.
+		if outcome := slot.probeOnce(context.Background()); outcome != probeOutcomeNoSession {
+			t.Fatalf("probeOnce without session = %v, want probeOutcomeNoSession", outcome)
+		}
+		f.setProbeSession(recoveryTestSess)
+
+		waitFor(t, func() error {
+			timesMu.Lock()
+			n := len(probeTimes)
+			timesMu.Unlock()
+			if n < 4 {
+				return errors.New("waiting for backed-off probes")
+			}
+			return nil
+		})
+		timesMu.Lock()
+		d1 := probeTimes[1].Sub(probeTimes[0])
+		d3 := probeTimes[3].Sub(probeTimes[2])
+		timesMu.Unlock()
+		if d3 <= d1 || d3 < 30*time.Millisecond {
+			t.Fatalf("expected exponential backoff toward 45ms cap, got initial=%v capped=%v", d1, d3)
+		}
+
+		// Once ALTS succeeds, backoff resets and slot recovers.
+		altsOK.Store(true)
+		waitFor(t, func() error {
+			if slot.isInFallback() {
+				return errors.New("waiting for recovery after ALTS heals")
+			}
+			return nil
+		})
+	})
+
+	t.Run("multiplexed session refresh recovers after NotFound", func(t *testing.T) {
+		setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return true })
+		f := newTestRecoveryFallback(t, nil, nil, time.Hour, 2)
+		direct, slot := newStubSlot(t, f)
+		newSess := recoveryTestDB + "/sessions/s2"
+		direct.setInvoke(func(ctx context.Context, _ string) error {
+			md, _ := metadata.FromOutgoingContext(ctx)
+			if vals := md.Get("x-goog-request-params"); len(vals) == 1 && vals[0] == "name="+url.QueryEscape(newSess) {
+				return nil
+			}
+			return status.Error(codes.NotFound, "session expired")
+		})
+
+		forceDirectPathFallback(t, f)
+		slot.probeOnce(context.Background())
+		if !slot.isInFallback() {
+			t.Fatal("slot recovered while session returned NotFound")
+		}
+		f.setProbeSession(newSess)
+		slot.probeOnce(context.Background())
+		slot.probeOnce(context.Background())
+		if slot.isInFallback() {
+			t.Fatal("slot did not recover after multiplexed session refresh")
+		}
+	})
+
+	t.Run("dialWithBoundCtx closes conn if fallback ctx is canceled concurrently", func(t *testing.T) {
+		f := newTestRecoveryFallback(t, nil, nil, time.Hour, 2)
+		dialed := &closeCountingPool{}
+		f.close()
+		conn, err := f.dialWithBoundCtx(context.Background(), time.Second, func(context.Context) (gtransport.ConnPool, error) {
+			return dialed, nil
+		}, errors.New("timeout"))
+		if conn != nil || !errors.Is(err, context.Canceled) {
+			t.Fatalf("dialWithBoundCtx after f.close = (%v, %v), want (nil, context.Canceled)", conn, err)
+		}
+		if dialed.closes.Load() != 1 {
+			t.Fatalf("dialed conn closes = %d, want 1", dialed.closes.Load())
+		}
+	})
+
+	t.Run("route returns explicit error when both direct and fallback are nil", func(t *testing.T) {
+		slot := newChannelSlot(nil, nil)
+		_, _, _, err := slot.route(context.Background())
+		if !errors.Is(err, errChannelSlotNoConn) {
+			t.Fatalf("route() err = %v, want %v", err, errChannelSlotNoConn)
+		}
+	})
+
+	t.Run("non-positive period and probeInterval exit cleanly without spinning", func(t *testing.T) {
+		f := newDirectPathFallback(nil, log.New(io.Discard, "", 0), nil, 0, directPathFallbackRecoveryConfig{
+			enabled:       true,
+			probeInterval: 0,
+		})
+		t.Cleanup(f.close)
+		_, slot := newStubSlot(t, f)
+		forceDirectPathFallback(t, f)
+		waitFor(t, func() error {
+			if hasProbeLoop(slot) {
+				return errors.New("probeLoop still running with zero interval")
+			}
+			return nil
+		})
+	})
+
+	t.Run("probeRPCTimeout cancels hung GetSession probe", func(t *testing.T) {
+		setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return true })
+		f := newDirectPathFallback(nil, log.New(io.Discard, "", 0), nil, time.Hour, directPathFallbackRecoveryConfig{
+			enabled:           true,
+			probeInterval:     time.Hour,
+			probeRPCTimeout:   30 * time.Millisecond,
+			minRecoveryProbes: 1,
+			isDirectPathPeer:  func(*peer.Peer) bool { return true },
+		})
+		t.Cleanup(f.close)
+		f.setProbeSession(recoveryTestSess)
+		direct, slot := newStubSlot(t, f)
+		direct.setInvoke(func(ctx context.Context, _ string) error {
+			<-ctx.Done()
+			return status.FromContextError(ctx.Err()).Err()
+		})
+		forceDirectPathFallback(t, f)
+		outcome := slot.probeOnce(context.Background())
+		if outcome != probeOutcomeFailure || !slot.isInFallback() {
+			t.Fatalf("timed-out probe outcome = %v, inFallback=%v; want failure, true", outcome, slot.isInFallback())
+		}
+	})
+
+	t.Run("post-recovery registration of CloudPath-only slot still probes and recovers", func(t *testing.T) {
+		setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return true })
+		cloud := newStubPool()
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 2)
+		_, slot1 := newStubSlot(t, f)
+		forceDirectPathFallback(t, f)
+		slot1.probeOnce(context.Background())
+		slot1.probeOnce(context.Background())
+		stubInvoke(t, slot1) // canary verified -> direct (gen 3)
+
+		// CloudPath-only slot registers after canary->direct already completed.
+		lateDirect := newStubPool()
+		lateSlot := newCloudPathSlot(cloud, f, func(context.Context) (gtransport.ConnPool, error) {
+			return lateDirect, nil
+		}, 2)
+		t.Cleanup(func() { lateSlot.Close() })
+		if !lateSlot.isInFallback() {
+			t.Fatal("late CloudPath-only slot should start in fallback")
+		}
+		lateSlot.probeOnce(context.Background())
+		lateSlot.probeOnce(context.Background())
+		if lateSlot.isInFallback() {
+			t.Fatal("late CloudPath-only slot did not recover")
+		}
+	})
+
+	t.Run("stale directGen stays on CloudPath across newer canary and direct generations", func(t *testing.T) {
+		setRecoveryTestPeerCheck(t, func(*peer.Peer) bool { return true })
+		cloud := newStubPool()
+		f := newTestRecoveryFallback(t, nil, stubCloudDial(cloud), time.Hour, 1)
+		_, slot1 := newStubSlot(t, f)
+		_, slot2 := newStubSlot(t, f)
+
+		forceDirectPathFallback(t, f)
+		slot1.probeOnce(context.Background()) // gen 3 canary
+		// Simulate stale directGen from gen 1 on slot2: must still route over CloudPath.
+		slot2.directGen.Store(1)
+		if !slot2.isInFallback() {
+			t.Fatal("slot2 with stale directGen=1 routed to DirectPath in gen 3")
+		}
+		// Stale fallbackGen during non-fallback window must be rejected.
+		if allowed, reset, gen := f.tryRecoverSlot(slot2, 1); allowed || reset || gen != 0 {
+			t.Fatalf("tryRecoverSlot with stale fallbackGen = (%v, %v, %d), want (false, false, 0)", allowed, reset, gen)
+		}
+	})
+
+	t.Run("dialWithBoundCtx closes conn on timeout and caller cancellation", func(t *testing.T) {
+		f := newTestRecoveryFallback(t, nil, nil, time.Hour, 1)
+		timeoutErr := errors.New("dial timeout")
+
+		dialed1 := &closeCountingPool{}
+		conn, err := f.dialWithBoundCtx(context.Background(), 5*time.Millisecond, func(ctx context.Context) (gtransport.ConnPool, error) {
+			<-ctx.Done()
+			return dialed1, nil
+		}, timeoutErr)
+		if conn != nil || !errors.Is(err, timeoutErr) || dialed1.closes.Load() != 1 {
+			t.Fatalf("timeout case: conn=%v err=%v closes=%d", conn, err, dialed1.closes.Load())
+		}
+
+		callerCtx, cancel := context.WithCancel(context.Background())
+		cancel()
+		dialed2 := &closeCountingPool{}
+		conn, err = f.dialWithBoundCtx(callerCtx, time.Second, func(context.Context) (gtransport.ConnPool, error) {
+			return dialed2, nil
+		}, timeoutErr)
+		if conn != nil || !errors.Is(err, context.Canceled) || dialed2.closes.Load() != 1 {
+			t.Fatalf("caller cancel case: conn=%v err=%v closes=%d", conn, err, dialed2.closes.Load())
+		}
+	})
+}
+
+func fallbackCountValue(rm metricdata.ResourceMetrics, from, to string) int64 {
+	for _, sm := range rm.ScopeMetrics {
+		for _, m := range sm.Metrics {
+			if m.Name != metricNameEEFFallbackCount {
+				continue
+			}
+			sum, ok := m.Data.(metricdata.Sum[int64])
+			if !ok {
+				continue
+			}
+			for _, dp := range sum.DataPoints {
+				fVal, _ := dp.Attributes.Value(attribute.Key(metricLabelKeyFromChannelName))
+				tVal, _ := dp.Attributes.Value(attribute.Key(metricLabelKeyToChannelName))
+				if fVal.AsString() == from && tVal.AsString() == to {
+					return dp.Value
+				}
+			}
+		}
+	}
+	return 0
 }
