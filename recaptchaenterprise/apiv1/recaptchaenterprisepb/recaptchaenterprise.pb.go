@@ -6626,9 +6626,9 @@ type AssessmentEnvironment struct {
 	// request. This can be the link to the client module's project. Examples
 	// include:
 	//
-	//	-
-	//	"github.com/GoogleCloudPlatform/recaptcha-enterprise-google-tag-manager"
-	//	- "wordpress.org/plugins/recaptcha-something"
+	//   -
+	//   "github.com/GoogleCloudPlatform/recaptcha-enterprise-google-tag-manager"
+	//   - "wordpress.org/plugins/recaptcha-something"
 	Client string `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
 	// Optional. The version of the client module. For example, "1.0.0".
 	Version       string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`

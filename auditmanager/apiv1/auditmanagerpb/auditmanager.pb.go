@@ -785,13 +785,13 @@ type EnrollResourceRequest struct {
 	// and destination checks) and skips the apply phase.
 	//
 	// Use this field for the following purposes:
-	//   - **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
-	//     dry-run mutations (e.g., `terraform plan`) without creating real
-	//     resources or incurring costs.
-	//   - **User Interface Validation**: Enable real-time form and permission
-	//     validation in custom UIs before submitting requests.
-	//   - **CI/CD & Automation**: Test your scripts, permissions, and parameters
-	//     safely without consuming resource quotas.
+	// * **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
+	//   dry-run mutations (e.g., `terraform plan`) without creating real
+	//   resources or incurring costs.
+	// * **User Interface Validation**: Enable real-time form and permission
+	//   validation in custom UIs before submitting requests.
+	// * **CI/CD & Automation**: Test your scripts, permissions, and parameters
+	//   safely without consuming resource quotas.
 	ValidateOnly  bool `protobuf:"varint,4,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -877,13 +877,13 @@ type GenerateAuditScopeReportRequest struct {
 	// phase.
 	//
 	// Use this field for the following purposes:
-	//   - **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
-	//     dry-run mutations (e.g., `terraform plan`) without creating real
-	//     resources or incurring costs.
-	//   - **User Interface Validation**: Enable real-time form and permission
-	//     validation in custom UIs before submitting requests.
-	//   - **CI/CD & Automation**: Test your scripts, permissions, and parameters
-	//     safely without consuming resource quotas.
+	// * **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
+	//   dry-run mutations (e.g., `terraform plan`) without creating real
+	//   resources or incurring costs.
+	// * **User Interface Validation**: Enable real-time form and permission
+	//   validation in custom UIs before submitting requests.
+	// * **CI/CD & Automation**: Test your scripts, permissions, and parameters
+	//   safely without consuming resource quotas.
 	ValidateOnly bool `protobuf:"varint,6,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
 	// Optional. Maps dynamic parameter overrides by Cloud Control resource name
 	// at execution time. For example,
@@ -1005,14 +1005,14 @@ type GenerateAuditReportRequest struct {
 	// framework existence, scope, and IAM checks) and skips the apply phase.
 	//
 	// Use this field for the following purposes:
-	//   - **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
-	//     dry-run mutations (e.g., `terraform plan`) without creating real
-	//     resources or incurring costs.
-	//   - **User Interface Validation**: Enable real-time form and permission
-	//     validation in custom UIs before submitting requests.
-	//   - **CI/CD & Automation**: Test your scripts, permissions, and parameters
-	//     safely without triggering expensive Long-Running Operations (LROs) or
-	//     consuming resource quotas.
+	// * **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
+	//   dry-run mutations (e.g., `terraform plan`) without creating real
+	//   resources or incurring costs.
+	// * **User Interface Validation**: Enable real-time form and permission
+	//   validation in custom UIs before submitting requests.
+	// * **CI/CD & Automation**: Test your scripts, permissions, and parameters
+	//   safely without triggering expensive Long-Running Operations (LROs) or
+	//   consuming resource quotas.
 	ValidateOnly bool `protobuf:"varint,8,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
 	// Optional. Formats in which to export the audit report, in addition to the
 	// ODF report. Each format can be listed only once.
@@ -2678,13 +2678,13 @@ type CreateAuditScheduleRequest struct {
 	// framework existence, scope, and IAM checks) and skips the apply phase.
 	//
 	// Use this field for the following purposes:
-	//   - **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
-	//     dry-run mutations (e.g., `terraform plan`) without creating real
-	//     resources or incurring costs.
-	//   - **User Interface Validation**: Enable real-time form and permission
-	//     validation in custom UIs before submitting requests.
-	//   - **CI/CD & Automation**: Test your scripts, permissions, and parameters
-	//     safely without consuming resource quotas.
+	// * **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
+	//   dry-run mutations (e.g., `terraform plan`) without creating real
+	//   resources or incurring costs.
+	// * **User Interface Validation**: Enable real-time form and permission
+	//   validation in custom UIs before submitting requests.
+	// * **CI/CD & Automation**: Test your scripts, permissions, and parameters
+	//   safely without consuming resource quotas.
 	ValidateOnly  bool `protobuf:"varint,4,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2762,13 +2762,13 @@ type UpdateAuditScheduleRequest struct {
 	// phase.
 	//
 	// Use this field for the following purposes:
-	//   - **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
-	//     dry-run mutations (e.g., `terraform plan`) without creating real
-	//     resources or incurring costs.
-	//   - **User Interface Validation**: Enable real-time form and permission
-	//     validation in custom UIs before submitting requests.
-	//   - **CI/CD & Automation**: Test your scripts, permissions, and parameters
-	//     safely without consuming resource quotas.
+	// * **Infrastructure as Code (IaC)**: Allow tools like Terraform to run
+	//   dry-run mutations (e.g., `terraform plan`) without creating real
+	//   resources or incurring costs.
+	// * **User Interface Validation**: Enable real-time form and permission
+	//   validation in custom UIs before submitting requests.
+	// * **CI/CD & Automation**: Test your scripts, permissions, and parameters
+	//   safely without consuming resource quotas.
 	ValidateOnly  bool `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

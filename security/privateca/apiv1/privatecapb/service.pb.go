@@ -237,10 +237,10 @@ type ListCertificatesRequest struct {
 	// format `projects/*/locations/*/caPools/*`. The parent resource name can be
 	// in one of two forms:
 	//
-	//  1. **Specific CA Pool:** To list certificates within a single CA Pool:
+	// 1.  **Specific CA Pool:** To list certificates within a single CA Pool:
 	//     `projects/*/locations/*/caPools/*`
 	//
-	//  2. **All CA Pools in a Location:** To list certificates across *all* CA
+	// 2.  **All CA Pools in a Location:** To list certificates across *all* CA
 	//     Pools in a given project and location, use the wildcard character (`-`)
 	//     in place of the CA Pool ID.
 	//     Example: `projects/*/locations/*/caPools/-`

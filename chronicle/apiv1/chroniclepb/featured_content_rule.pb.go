@@ -347,27 +347,26 @@ type ListFeaturedContentRulesRequest struct {
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Optional. Only the following filters are allowed:
 	// Under HAS operator: Filtering through category names:
-	//   - Singular: `category_name:"<category_name>"`
-	//   - Multiple: `category_name:"<category_name1>" OR
-	//     category_name:"<category_name2>"`
-	//     -- You can only use OR operator between multiple category_name filters.
+	//  - Singular: `category_name:"<category_name>"`
+	//  - Multiple: `category_name:"<category_name1>" OR
+	//               category_name:"<category_name2>"`
+	//    -- You can only use OR operator between multiple category_name filters.
 	//
 	// Filtering through policy names:
-	//   - Singular: `policy_name:"<policy_name>"`
-	//   - Multiple: `policy_name:"<policy_name1>" OR
-	//     policy_name:"<policy_name2>"`
-	//     -- You can only use OR operator between multiple policy_name filters.
+	//  - Singular: `policy_name:"<policy_name>"`
+	//  - Multiple: `policy_name:"<policy_name1>" OR
+	//               policy_name:"<policy_name2>"`
+	//    -- You can only use OR operator between multiple policy_name filters.
 	//
 	// Filtering through rule IDs:
-	//   - Singular: `rule_id:"ur_<id>"`
-	//   - Multiple: `rule_id:"ur_<rule_id1>" OR rule_id:"ur_<rule_id2>"`
-	//     -- You can only use OR operator between multiple rule_id filters.
+	//  - Singular: `rule_id:"ur_<id>"`
+	//  - Multiple: `rule_id:"ur_<rule_id1>" OR rule_id:"ur_<rule_id2>"`
+	//    -- You can only use OR operator between multiple rule_id filters.
 	//
 	// Filtering through rule precision: `rule_precision:"<rule_precision>"`
-	//
-	//	-- Rule precision values can be "Precise" or "Broad". If something else
-	//	   is passed, the rule precision will default to "Unknown". You can only
-	//	   filter by one rule precision value.
+	//  -- Rule precision values can be "Precise" or "Broad". If something else
+	//     is passed, the rule precision will default to "Unknown". You can only
+	//     filter by one rule precision value.
 	//
 	// Under MATCHES_REGEXP operator: Search through rule name or description
 	// (behaves like a string contains): This search is case-insensitive and
@@ -381,10 +380,9 @@ type ListFeaturedContentRulesRequest struct {
 	// Ex 2: Since category_name and policy_name are repeated fields, we can also
 	// use multiple values for each:
 	// `(category_name:"<category_name1>" OR category_name:"<category_name2>")
-	//
-	//	AND policy_name:"<policy_name>"`
-	//	-- Note that the AND operator has higher precedence than the OR operator.
-	//	   Additionally, parentheses must be used to create a valid filter.
+	//  AND policy_name:"<policy_name>"`
+	//  -- Note that the AND operator has higher precedence than the OR operator.
+	//     Additionally, parentheses must be used to create a valid filter.
 	//
 	// Requests using filter comparators other than HAS(:) or MATCHES_REGEXP(=~)
 	// will result in an InvalidArgument error.

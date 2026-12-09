@@ -105,19 +105,19 @@ const (
 	// Replace existing data with imported data.
 	// If an app with the same `app_id` already exists, its content will be
 	// updated based on the imported app.
-	//   - Resources (App, Agents, Tools, Examples, Guardrails, Toolsets) in the
-	//     imported app that have the same display name as existing resources
-	//     will overwrite the existing ones.
-	//   - Imported resources with new display names will be created.
-	//   - Existing resources that do not have a matching display name in the
-	//     imported app will remain untouched.
+	// - Resources (App, Agents, Tools, Examples, Guardrails, Toolsets) in the
+	//   imported app that have the same display name as existing resources
+	//   will overwrite the existing ones.
+	// - Imported resources with new display names will be created.
+	// - Existing resources that do not have a matching display name in the
+	//   imported app will remain untouched.
 	ImportAppRequest_ImportOptions_REPLACE ImportAppRequest_ImportOptions_ConflictResolutionStrategy = 1
 	// Overwrite existing data with imported data.
 	// If an app with the same `app_id` already exists, its content will be
 	// overwritten with the imported app.
-	//   - Existing resources (Agents, Tools, Examples, Guardrails, Toolsets) in
-	//     the app will be deleted.
-	//   - Imported resources will be created as new resources.
+	// - Existing resources (Agents, Tools, Examples, Guardrails, Toolsets) in
+	//   the app will be deleted.
+	// - Imported resources will be created as new resources.
 	ImportAppRequest_ImportOptions_OVERWRITE ImportAppRequest_ImportOptions_ConflictResolutionStrategy = 2
 )
 

@@ -225,8 +225,7 @@ type CreateSSHKeyRequest struct {
 	// of the key's resource name.
 	//
 	// This value must match the regex:
-	//
-	//	[a-zA-Z0-9@.\-_]{1,64}
+	//   [a-zA-Z0-9@.\-_]{1,64}
 	SshKeyId      string `protobuf:"bytes,3,opt,name=ssh_key_id,json=sshKeyId,proto3" json:"ssh_key_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

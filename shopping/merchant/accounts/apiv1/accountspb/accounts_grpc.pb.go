@@ -61,14 +61,14 @@ type AccountsServiceClient interface {
 	// validating API integrations or new feature behavior.
 	//
 	// Key characteristics and limitations of test accounts:
-	//   - Immutable Type: A test account cannot be converted into a regular
-	//     (live) Merchant Center account. Likewise, a regular account cannot be
-	//     converted into a test account.
-	//   - Non-Serving Products: Any products, offers, or data created within a
-	//     test account will not be published or made visible to end-users on any
-	//     Google surfaces. They are strictly for testing environments.
-	//   - Separate Environment: Test accounts operate in a sandbox-like manner,
-	//     isolated from live serving and real user traffic.
+	// - Immutable Type: A test account cannot be converted into a regular
+	//   (live) Merchant Center account. Likewise, a regular account cannot be
+	//   converted into a test account.
+	// - Non-Serving Products: Any products, offers, or data created within a
+	//   test account will not be published or made visible to end-users on any
+	//   Google surfaces. They are strictly for testing environments.
+	// - Separate Environment: Test accounts operate in a sandbox-like manner,
+	//   isolated from live serving and real user traffic.
 	CreateTestAccount(ctx context.Context, in *CreateTestAccountRequest, opts ...grpc.CallOption) (*Account, error)
 	// Deletes the specified account regardless of its type: standalone, advanced
 	// account or sub-account. Deleting an advanced account leads to the deletion
@@ -185,14 +185,14 @@ type AccountsServiceServer interface {
 	// validating API integrations or new feature behavior.
 	//
 	// Key characteristics and limitations of test accounts:
-	//   - Immutable Type: A test account cannot be converted into a regular
-	//     (live) Merchant Center account. Likewise, a regular account cannot be
-	//     converted into a test account.
-	//   - Non-Serving Products: Any products, offers, or data created within a
-	//     test account will not be published or made visible to end-users on any
-	//     Google surfaces. They are strictly for testing environments.
-	//   - Separate Environment: Test accounts operate in a sandbox-like manner,
-	//     isolated from live serving and real user traffic.
+	// - Immutable Type: A test account cannot be converted into a regular
+	//   (live) Merchant Center account. Likewise, a regular account cannot be
+	//   converted into a test account.
+	// - Non-Serving Products: Any products, offers, or data created within a
+	//   test account will not be published or made visible to end-users on any
+	//   Google surfaces. They are strictly for testing environments.
+	// - Separate Environment: Test accounts operate in a sandbox-like manner,
+	//   isolated from live serving and real user traffic.
 	CreateTestAccount(context.Context, *CreateTestAccountRequest) (*Account, error)
 	// Deletes the specified account regardless of its type: standalone, advanced
 	// account or sub-account. Deleting an advanced account leads to the deletion

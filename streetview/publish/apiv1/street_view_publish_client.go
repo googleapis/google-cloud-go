@@ -770,7 +770,11 @@ func NewStreetViewPublishClient(ctx context.Context, opts ...option.ClientOption
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -944,6 +948,7 @@ func NewStreetViewPublishRESTClient(ctx context.Context, opts ...option.ClientOp
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1506,7 +1511,7 @@ func (c *streetViewPublishRESTClient) GetPhoto(ctx context.Context, req *publish
 	if req.GetLanguageCode() != "" {
 		params.Add("languageCode", fmt.Sprintf("%v", req.GetLanguageCode()))
 	}
-	params.Add("view", fmt.Sprintf("%v", req.GetView()))
+	params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 
 	baseUrl.RawQuery = params.Encode()
 
@@ -1584,7 +1589,7 @@ func (c *streetViewPublishRESTClient) BatchGetPhotos(ctx context.Context, req *p
 			params.Add("photoIds", fmt.Sprintf("%v", item))
 		}
 	}
-	params.Add("view", fmt.Sprintf("%v", req.GetView()))
+	params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 
 	baseUrl.RawQuery = params.Encode()
 
@@ -1665,7 +1670,7 @@ func (c *streetViewPublishRESTClient) ListPhotos(ctx context.Context, req *publi
 		if req.GetPageToken() != "" {
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 
 		baseUrl.RawQuery = params.Encode()
 
@@ -2124,7 +2129,7 @@ func (c *streetViewPublishRESTClient) CreatePhotoSequence(ctx context.Context, r
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
-	params.Add("inputType", fmt.Sprintf("%v", req.GetInputType()))
+	params.Add("inputType", fmt.Sprintf("%v", int32(req.GetInputType())))
 
 	baseUrl.RawQuery = params.Encode()
 
@@ -2216,7 +2221,7 @@ func (c *streetViewPublishRESTClient) GetPhotoSequence(ctx context.Context, req 
 		params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

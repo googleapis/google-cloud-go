@@ -143,11 +143,11 @@ type ReservationServiceClient interface {
 	//
 	// Example:
 	//
-	//   - The organization `organizationA` contains two projects, `project1`
-	//     and `project2`.
-	//   - Assignments for all three entities (`organizationA`, `project1`, and
-	//     `project2`) could all be created and mapped to the same or different
-	//     reservations.
+	// * The organization `organizationA` contains two projects, `project1`
+	//   and `project2`.
+	// * Assignments for all three entities (`organizationA`, `project1`, and
+	//   `project2`) could all be created and mapped to the same or different
+	//   reservations.
 	//
 	// "None" assignments represent an absence of the assignment. Projects
 	// assigned to None use on-demand pricing. To create a "None" assignment, use
@@ -167,12 +167,12 @@ type ReservationServiceClient interface {
 	//
 	// Example:
 	//
-	//   - Organization `organizationA` contains two projects, `project1` and
-	//     `project2`.
-	//   - Reservation `res1` exists and was created previously.
-	//   - CreateAssignment was used previously to define the following
-	//     associations between entities and reservations: `<organizationA, res1>`
-	//     and `<project1, res1>`
+	// * Organization `organizationA` contains two projects, `project1` and
+	//   `project2`.
+	// * Reservation `res1` exists and was created previously.
+	// * CreateAssignment was used previously to define the following
+	//   associations between entities and reservations: `<organizationA, res1>`
+	//   and `<project1, res1>`
 	//
 	// In this example, ListAssignments will just return the above two assignments
 	// for reservation `res1`, and no expansion/merge will happen.
@@ -187,12 +187,12 @@ type ReservationServiceClient interface {
 	//
 	// Example:
 	//
-	//   - Organization `organizationA` contains two projects, `project1` and
-	//     `project2`.
-	//   - Reservation `res1` exists and was created previously.
-	//   - CreateAssignment was used previously to define the following
-	//     associations between entities and reservations: `<organizationA, res1>`
-	//     and `<project1, res1>`
+	// * Organization `organizationA` contains two projects, `project1` and
+	//   `project2`.
+	// * Reservation `res1` exists and was created previously.
+	// * CreateAssignment was used previously to define the following
+	//   associations between entities and reservations: `<organizationA, res1>`
+	//   and `<project1, res1>`
 	//
 	// In this example, deletion of the `<organizationA, res1>` assignment won't
 	// affect the other assignment `<project1, res1>`. After said deletion,
@@ -203,10 +203,10 @@ type ReservationServiceClient interface {
 	// Deprecated: Looks up assignments for a specified resource for a particular
 	// region. If the request is about a project:
 	//
-	//  1. Assignments created on the project will be returned if they exist.
-	//  2. Otherwise assignments created on the closest ancestor will be
-	//     returned.
-	//  3. Assignments for different JobTypes will all be returned.
+	// 1. Assignments created on the project will be returned if they exist.
+	// 2. Otherwise assignments created on the closest ancestor will be
+	//    returned.
+	// 3. Assignments for different JobTypes will all be returned.
 	//
 	// The same logic applies if the request is about a folder.
 	//
@@ -216,10 +216,10 @@ type ReservationServiceClient interface {
 	// Comparing to ListAssignments, there are some behavior
 	// differences:
 	//
-	//  1. permission on the assignee will be verified in this API.
-	//  2. Hierarchy lookup (project->folder->organization) happens in this API.
-	//  3. Parent here is `projects/*/locations/*`, instead of
-	//     `projects/*/locations/*reservations/*`.
+	// 1. permission on the assignee will be verified in this API.
+	// 2. Hierarchy lookup (project->folder->organization) happens in this API.
+	// 3. Parent here is `projects/*/locations/*`, instead of
+	//    `projects/*/locations/*reservations/*`.
 	//
 	// **Note** "-" cannot be used for projects
 	// nor locations.
@@ -227,10 +227,10 @@ type ReservationServiceClient interface {
 	// Looks up assignments for a specified resource for a particular region.
 	// If the request is about a project:
 	//
-	//  1. Assignments created on the project will be returned if they exist.
-	//  2. Otherwise assignments created on the closest ancestor will be
-	//     returned.
-	//  3. Assignments for different JobTypes will all be returned.
+	// 1. Assignments created on the project will be returned if they exist.
+	// 2. Otherwise assignments created on the closest ancestor will be
+	//    returned.
+	// 3. Assignments for different JobTypes will all be returned.
 	//
 	// The same logic applies if the request is about a folder.
 	//
@@ -240,10 +240,10 @@ type ReservationServiceClient interface {
 	// Comparing to ListAssignments, there are some behavior
 	// differences:
 	//
-	//  1. permission on the assignee will be verified in this API.
-	//  2. Hierarchy lookup (project->folder->organization) happens in this API.
-	//  3. Parent here is `projects/*/locations/*`, instead of
-	//     `projects/*/locations/*reservations/*`.
+	// 1. permission on the assignee will be verified in this API.
+	// 2. Hierarchy lookup (project->folder->organization) happens in this API.
+	// 3. Parent here is `projects/*/locations/*`, instead of
+	//    `projects/*/locations/*reservations/*`.
 	SearchAllAssignments(ctx context.Context, in *SearchAllAssignmentsRequest, opts ...grpc.CallOption) (*SearchAllAssignmentsResponse, error)
 	// Moves an assignment under a new reservation.
 	//
@@ -269,9 +269,9 @@ type ReservationServiceClient interface {
 	// Gets the access control policy for a resource.
 	// May return:
 	//
-	//   - A`NOT_FOUND` error if the resource doesn't exist or you don't have the
-	//     permission to view it.
-	//   - An empty policy if the resource exists but doesn't have a set policy.
+	// * A`NOT_FOUND` error if the resource doesn't exist or you don't have the
+	//   permission to view it.
+	// * An empty policy if the resource exists but doesn't have a set policy.
 	//
 	// Supported resources are:
 	// - Reservations
@@ -669,11 +669,11 @@ type ReservationServiceServer interface {
 	//
 	// Example:
 	//
-	//   - The organization `organizationA` contains two projects, `project1`
-	//     and `project2`.
-	//   - Assignments for all three entities (`organizationA`, `project1`, and
-	//     `project2`) could all be created and mapped to the same or different
-	//     reservations.
+	// * The organization `organizationA` contains two projects, `project1`
+	//   and `project2`.
+	// * Assignments for all three entities (`organizationA`, `project1`, and
+	//   `project2`) could all be created and mapped to the same or different
+	//   reservations.
 	//
 	// "None" assignments represent an absence of the assignment. Projects
 	// assigned to None use on-demand pricing. To create a "None" assignment, use
@@ -693,12 +693,12 @@ type ReservationServiceServer interface {
 	//
 	// Example:
 	//
-	//   - Organization `organizationA` contains two projects, `project1` and
-	//     `project2`.
-	//   - Reservation `res1` exists and was created previously.
-	//   - CreateAssignment was used previously to define the following
-	//     associations between entities and reservations: `<organizationA, res1>`
-	//     and `<project1, res1>`
+	// * Organization `organizationA` contains two projects, `project1` and
+	//   `project2`.
+	// * Reservation `res1` exists and was created previously.
+	// * CreateAssignment was used previously to define the following
+	//   associations between entities and reservations: `<organizationA, res1>`
+	//   and `<project1, res1>`
 	//
 	// In this example, ListAssignments will just return the above two assignments
 	// for reservation `res1`, and no expansion/merge will happen.
@@ -713,12 +713,12 @@ type ReservationServiceServer interface {
 	//
 	// Example:
 	//
-	//   - Organization `organizationA` contains two projects, `project1` and
-	//     `project2`.
-	//   - Reservation `res1` exists and was created previously.
-	//   - CreateAssignment was used previously to define the following
-	//     associations between entities and reservations: `<organizationA, res1>`
-	//     and `<project1, res1>`
+	// * Organization `organizationA` contains two projects, `project1` and
+	//   `project2`.
+	// * Reservation `res1` exists and was created previously.
+	// * CreateAssignment was used previously to define the following
+	//   associations between entities and reservations: `<organizationA, res1>`
+	//   and `<project1, res1>`
 	//
 	// In this example, deletion of the `<organizationA, res1>` assignment won't
 	// affect the other assignment `<project1, res1>`. After said deletion,
@@ -729,10 +729,10 @@ type ReservationServiceServer interface {
 	// Deprecated: Looks up assignments for a specified resource for a particular
 	// region. If the request is about a project:
 	//
-	//  1. Assignments created on the project will be returned if they exist.
-	//  2. Otherwise assignments created on the closest ancestor will be
-	//     returned.
-	//  3. Assignments for different JobTypes will all be returned.
+	// 1. Assignments created on the project will be returned if they exist.
+	// 2. Otherwise assignments created on the closest ancestor will be
+	//    returned.
+	// 3. Assignments for different JobTypes will all be returned.
 	//
 	// The same logic applies if the request is about a folder.
 	//
@@ -742,10 +742,10 @@ type ReservationServiceServer interface {
 	// Comparing to ListAssignments, there are some behavior
 	// differences:
 	//
-	//  1. permission on the assignee will be verified in this API.
-	//  2. Hierarchy lookup (project->folder->organization) happens in this API.
-	//  3. Parent here is `projects/*/locations/*`, instead of
-	//     `projects/*/locations/*reservations/*`.
+	// 1. permission on the assignee will be verified in this API.
+	// 2. Hierarchy lookup (project->folder->organization) happens in this API.
+	// 3. Parent here is `projects/*/locations/*`, instead of
+	//    `projects/*/locations/*reservations/*`.
 	//
 	// **Note** "-" cannot be used for projects
 	// nor locations.
@@ -753,10 +753,10 @@ type ReservationServiceServer interface {
 	// Looks up assignments for a specified resource for a particular region.
 	// If the request is about a project:
 	//
-	//  1. Assignments created on the project will be returned if they exist.
-	//  2. Otherwise assignments created on the closest ancestor will be
-	//     returned.
-	//  3. Assignments for different JobTypes will all be returned.
+	// 1. Assignments created on the project will be returned if they exist.
+	// 2. Otherwise assignments created on the closest ancestor will be
+	//    returned.
+	// 3. Assignments for different JobTypes will all be returned.
 	//
 	// The same logic applies if the request is about a folder.
 	//
@@ -766,10 +766,10 @@ type ReservationServiceServer interface {
 	// Comparing to ListAssignments, there are some behavior
 	// differences:
 	//
-	//  1. permission on the assignee will be verified in this API.
-	//  2. Hierarchy lookup (project->folder->organization) happens in this API.
-	//  3. Parent here is `projects/*/locations/*`, instead of
-	//     `projects/*/locations/*reservations/*`.
+	// 1. permission on the assignee will be verified in this API.
+	// 2. Hierarchy lookup (project->folder->organization) happens in this API.
+	// 3. Parent here is `projects/*/locations/*`, instead of
+	//    `projects/*/locations/*reservations/*`.
 	SearchAllAssignments(context.Context, *SearchAllAssignmentsRequest) (*SearchAllAssignmentsResponse, error)
 	// Moves an assignment under a new reservation.
 	//
@@ -795,9 +795,9 @@ type ReservationServiceServer interface {
 	// Gets the access control policy for a resource.
 	// May return:
 	//
-	//   - A`NOT_FOUND` error if the resource doesn't exist or you don't have the
-	//     permission to view it.
-	//   - An empty policy if the resource exists but doesn't have a set policy.
+	// * A`NOT_FOUND` error if the resource doesn't exist or you don't have the
+	//   permission to view it.
+	// * An empty policy if the resource exists but doesn't have a set policy.
 	//
 	// Supported resources are:
 	// - Reservations

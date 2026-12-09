@@ -287,6 +287,7 @@ type AccessPolicyRule struct {
 	// Identity customer ID. For example,
 	// `principalSet://goog/cloudIdentityCustomerId/C01Abc35`.
 	//
+	//
 	// If an identifier that was previously set on a policy is soft deleted, then
 	// calls to read that policy will return the identifier with a deleted
 	// prefix. Users cannot set identifiers with this syntax.
@@ -322,27 +323,26 @@ type AccessPolicyRule struct {
 	// service that they are relevant to. For example:
 	//
 	// ```
-	//
-	//	"conditions": {
-	//	 "iam.googleapis.com": {
-	//	  "expression": <cel expression>
-	//	 }
-	//	}
-	//
+	// "conditions": {
+	//  "iam.googleapis.com": {
+	//   "expression": <cel expression>
+	//  }
+	// }
 	// ```
 	//
 	// Each rule is evaluated independently. If this rule does not apply
 	// to a request, other rules might still apply.
 	// Currently supported keys are as follows:
 	//
-	//   - `eventarc.googleapis.com`: Can use `CEL` functions that evaluate
-	//     resource fields.
 	//
-	//   - `iam.googleapis.com`: Can use `CEL` functions that evaluate
-	//     [resource
-	//     tags](https://cloud.google.com/iam/help/conditions/resource-tags) and
-	//     combine them using boolean and logical operators. Other functions and
-	//     operators are not supported.
+	// * `eventarc.googleapis.com`: Can use `CEL` functions that evaluate
+	//   resource fields.
+	//
+	// * `iam.googleapis.com`: Can use `CEL` functions that evaluate
+	//   [resource
+	//   tags](https://cloud.google.com/iam/help/conditions/resource-tags) and
+	//   combine them using boolean and logical operators. Other functions and
+	//   operators are not supported.
 	Conditions    map[string]*expr.Expr `protobuf:"bytes,9,rep,name=conditions,proto3" json:"conditions,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

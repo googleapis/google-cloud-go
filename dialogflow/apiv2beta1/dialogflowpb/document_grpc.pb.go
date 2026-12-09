@@ -92,8 +92,8 @@ type DocumentsClient interface {
 	//
 	// - `metadata`:
 	// [KnowledgeOperationMetadata][google.cloud.dialogflow.v2beta1.KnowledgeOperationMetadata]
-	//   - `response`: An [Empty
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
+	// - `response`: An [Empty
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
 	//
 	// Note: The `projects.agent.knowledgeBases.documents` resource is deprecated;
 	// only use `projects.knowledgeBases.documents`.
@@ -251,8 +251,8 @@ type DocumentsServer interface {
 	//
 	// - `metadata`:
 	// [KnowledgeOperationMetadata][google.cloud.dialogflow.v2beta1.KnowledgeOperationMetadata]
-	//   - `response`: An [Empty
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
+	// - `response`: An [Empty
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
 	//
 	// Note: The `projects.agent.knowledgeBases.documents` resource is deprecated;
 	// only use `projects.knowledgeBases.documents`.

@@ -129,24 +129,24 @@ type ListNamespacesRequest struct {
 	// General `filter` string syntax:
 	// `<field> <operator> <value> (<logical connector>)`
 	//
-	//   - `<field>` can be `name` or `labels.<key>` for map field
-	//   - `<operator>` can be `<`, `>`, `<=`, `>=`, `!=`, `=`, `:`. Of which `:`
+	// *   `<field>` can be `name` or `labels.<key>` for map field
+	// *   `<operator>` can be `<`, `>`, `<=`, `>=`, `!=`, `=`, `:`. Of which `:`
 	//     means `HAS`, and is roughly the same as `=`
-	//   - `<value>` must be the same data type as field
-	//   - `<logical connector>` can be `AND`, `OR`, `NOT`
+	// *   `<value>` must be the same data type as field
+	// *   `<logical connector>` can be `AND`, `OR`, `NOT`
 	//
 	// Examples of valid filters:
 	//
-	//   - `labels.owner` returns namespaces that have a label with the key
+	// *   `labels.owner` returns namespaces that have a label with the key
 	//     `owner`, this is the same as `labels:owner`
-	//   - `labels.owner=sd` returns namespaces that have key/value
+	// *   `labels.owner=sd` returns namespaces that have key/value
 	//     `owner=sd`
-	//   - `name>projects/my-project/locations/us-east1/namespaces/namespace-c`
+	// *   `name>projects/my-project/locations/us-east1/namespaces/namespace-c`
 	//     returns namespaces that have name that is alphabetically later than the
 	//     string, so "namespace-e" is returned but "namespace-a" is not
-	//   - `labels.owner!=sd AND labels.foo=bar` returns namespaces that have
+	// *   `labels.owner!=sd AND labels.foo=bar` returns namespaces that have
 	//     `owner` in label key but value is not `sd` AND have key/value `foo=bar`
-	//   - `doesnotexist.foo=bar` returns an empty list. Note that namespace
+	// *   `doesnotexist.foo=bar` returns an empty list. Note that namespace
 	//     doesn't have a field called "doesnotexist". Since the filter does not
 	//     match any namespaces, it returns no results
 	//
@@ -157,8 +157,8 @@ type ListNamespacesRequest struct {
 	//
 	// General `order_by` string syntax: `<field> (<asc|desc>) (,)`
 	//
-	//   - `<field>` allows value: `name`
-	//   - `<asc|desc>` ascending or descending order by `<field>`. If this is
+	// *   `<field>` allows value: `name`
+	// *   `<asc|desc>` ascending or descending order by `<field>`. If this is
 	//     left blank, `asc` is used
 	//
 	// Note that an empty `order_by` string results in default order, which is
@@ -528,28 +528,26 @@ type ListServicesRequest struct {
 	// General `filter` string syntax:
 	// `<field> <operator> <value> (<logical connector>)`
 	//
-	//   - `<field>` can be `name` or `annotations.<key>` for map field
-	//   - `<operator>` can be `<`, `>`, `<=`, `>=`, `!=`, `=`, `:`. Of which `:`
+	// *   `<field>` can be `name` or `annotations.<key>` for map field
+	// *   `<operator>` can be `<`, `>`, `<=`, `>=`, `!=`, `=`, `:`. Of which `:`
 	//     means `HAS`, and is roughly the same as `=`
-	//   - `<value>` must be the same data type as field
-	//   - `<logical connector>` can be `AND`, `OR`, `NOT`
+	// *   `<value>` must be the same data type as field
+	// *   `<logical connector>` can be `AND`, `OR`, `NOT`
 	//
 	// Examples of valid filters:
 	//
-	//   - `annotations.owner` returns services that have a annotation with the
+	// *   `annotations.owner` returns services that have a annotation with the
 	//     key `owner`, this is the same as `annotations:owner`
-	//   - `annotations.protocol=gRPC` returns services that have key/value
+	// *   `annotations.protocol=gRPC` returns services that have key/value
 	//     `protocol=gRPC`
-	//
 	// *
 	// `name>projects/my-project/locations/us-east1/namespaces/my-namespace/services/service-c`
-	//
-	//	returns services that have name that is alphabetically later than the
-	//	string, so "service-e" is returned but "service-a" is not
-	//   - `annotations.owner!=sd AND annotations.foo=bar` returns services that
+	//     returns services that have name that is alphabetically later than the
+	//     string, so "service-e" is returned but "service-a" is not
+	// *   `annotations.owner!=sd AND annotations.foo=bar` returns services that
 	//     have `owner` in annotation key but value is not `sd` AND have
 	//     key/value `foo=bar`
-	//   - `doesnotexist.foo=bar` returns an empty list. Note that service
+	// *   `doesnotexist.foo=bar` returns an empty list. Note that service
 	//     doesn't have a field called "doesnotexist". Since the filter does not
 	//     match any services, it returns no results
 	//
@@ -560,8 +558,8 @@ type ListServicesRequest struct {
 	//
 	// General `order_by` string syntax: `<field> (<asc|desc>) (,)`
 	//
-	//   - `<field>` allows value: `name`
-	//   - `<asc|desc>` ascending or descending order by `<field>`. If this is
+	// *   `<field>` allows value: `name`
+	// *   `<asc|desc>` ascending or descending order by `<field>`. If this is
 	//     left blank, `asc` is used
 	//
 	// Note that an empty `order_by` string results in default order, which is
@@ -933,31 +931,29 @@ type ListEndpointsRequest struct {
 	// General `filter` string syntax:
 	// `<field> <operator> <value> (<logical connector>)`
 	//
-	//   - `<field>` can be `name`, `address`, `port`, or `annotations.<key>` for
-	//     map field
-	//   - `<operator>` can be `<`, `>`, `<=`, `>=`, `!=`, `=`, `:`. Of which `:`
+	// *   `<field>` can be `name`, `address`, `port`, or `annotations.<key>` for
+	//      map field
+	// *   `<operator>` can be `<`, `>`, `<=`, `>=`, `!=`, `=`, `:`. Of which `:`
 	//     means `HAS`, and is roughly the same as `=`
-	//   - `<value>` must be the same data type as field
-	//   - `<logical connector>` can be `AND`, `OR`, `NOT`
+	// *   `<value>` must be the same data type as field
+	// *   `<logical connector>` can be `AND`, `OR`, `NOT`
 	//
 	// Examples of valid filters:
 	//
-	//   - `annotations.owner` returns endpoints that have a annotation with the
+	// *   `annotations.owner` returns endpoints that have a annotation with the
 	//     key `owner`, this is the same as `annotations:owner`
-	//   - `annotations.protocol=gRPC` returns endpoints that have key/value
+	// *   `annotations.protocol=gRPC` returns endpoints that have key/value
 	//     `protocol=gRPC`
-	//   - `address=192.108.1.105` returns endpoints that have this address
-	//   - `port>8080` returns endpoints that have port number larger than 8080
-	//
+	// *   `address=192.108.1.105` returns endpoints that have this address
+	// *   `port>8080` returns endpoints that have port number larger than 8080
 	// *
 	// `name>projects/my-project/locations/us-east1/namespaces/my-namespace/services/my-service/endpoints/endpoint-c`
-	//
-	//	returns endpoints that have name that is alphabetically later than the
-	//	string, so "endpoint-e" is returned but "endpoint-a" is not
-	//   - `annotations.owner!=sd AND annotations.foo=bar` returns endpoints that
+	//     returns endpoints that have name that is alphabetically later than the
+	//     string, so "endpoint-e" is returned but "endpoint-a" is not
+	// *   `annotations.owner!=sd AND annotations.foo=bar` returns endpoints that
 	//     have `owner` in annotation key but value is not `sd` AND have
 	//     key/value `foo=bar`
-	//   - `doesnotexist.foo=bar` returns an empty list. Note that endpoint
+	// *   `doesnotexist.foo=bar` returns an empty list. Note that endpoint
 	//     doesn't have a field called "doesnotexist". Since the filter does not
 	//     match any endpoints, it returns no results
 	//
@@ -968,8 +964,8 @@ type ListEndpointsRequest struct {
 	//
 	// General `order_by` string syntax: `<field> (<asc|desc>) (,)`
 	//
-	//   - `<field>` allows values: `name`, `address`, `port`
-	//   - `<asc|desc>` ascending or descending order by `<field>`. If this is
+	// *   `<field>` allows values: `name`, `address`, `port`
+	// *   `<asc|desc>` ascending or descending order by `<field>`. If this is
 	//     left blank, `asc` is used
 	//
 	// Note that an empty `order_by` string results in default order, which is

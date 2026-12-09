@@ -336,10 +336,9 @@ type InternalRange struct {
 	// internal range. The network cannot be deleted if there are any reserved
 	// internal ranges referring to it. Legacy networks are not supported. For
 	// example:
-	//
-	//	https://www.googleapis.com/compute/v1/projects/{project}/locations/global/networks/{network}
-	//	projects/{project}/locations/global/networks/{network}
-	//	{network}
+	//   https://www.googleapis.com/compute/v1/projects/{project}/locations/global/networks/{network}
+	//   projects/{project}/locations/global/networks/{network}
+	//   {network}
 	Network string `protobuf:"bytes,7,opt,name=network,proto3" json:"network,omitempty"`
 	// Optional. The type of usage set for this InternalRange.
 	Usage InternalRange_Usage `protobuf:"varint,8,opt,name=usage,proto3,enum=google.cloud.networkconnectivity.v1.InternalRange_Usage" json:"usage,omitempty"`
@@ -971,14 +970,12 @@ type InternalRange_Migration struct {
 	// Immutable. Resource path as an URI of the source resource, for example a
 	// subnet. The project for the source resource should match the project for
 	// the InternalRange. An example:
-	//
-	//	/projects/{project}/regions/{region}/subnetworks/{subnet}
+	//   /projects/{project}/regions/{region}/subnetworks/{subnet}
 	Source string `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
 	// Immutable. Resource path of the target resource. The target project can
 	// be different, as in the cases when migrating to peer networks. For
 	// example:
-	//
-	//	/projects/{project}/regions/{region}/subnetworks/{subnet}
+	//   /projects/{project}/regions/{region}/subnetworks/{subnet}
 	Target        string `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -210,12 +210,12 @@ type ListConversationsRequest struct {
 	// expect an [RFC-3339][https://datatracker.ietf.org/doc/html/rfc3339]
 	// formatted string (e.g. 2012-04-21T11:30:00-04:00). UTC offsets are
 	// supported. Some examples:
-	//  1. By create time:
-	//     create_time > "2022-04-21T11:30:00-04:00"
-	//  2. By intent display name:
-	//     intents.display_name : "billing"
-	//  3. By end interaction signal:
-	//     metrics.has_end_interaction = true
+	//   1. By create time:
+	//        create_time > "2022-04-21T11:30:00-04:00"
+	//   2. By intent display name:
+	//        intents.display_name : "billing"
+	//   3. By end interaction signal:
+	//        metrics.has_end_interaction = true
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of items to return in a single page. By
 	// default 100 and at most 1000.

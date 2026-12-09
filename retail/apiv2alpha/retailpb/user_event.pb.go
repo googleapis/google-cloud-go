@@ -45,15 +45,15 @@ type UserEvent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. User event type. Allowed values are:
 	//
-	//   - `add-to-cart`: Products being added to cart.
-	//   - `remove-from-cart`: Products being removed from cart.
-	//   - `category-page-view`: Special pages such as sale or promotion pages
-	//     viewed.
-	//   - `detail-page-view`: Products detail page viewed.
-	//   - `home-page-view`: Homepage viewed.
-	//   - `purchase-complete`: User finishing a purchase.
-	//   - `search`: Product search.
-	//   - `shopping-cart-page-view`: User viewing a shopping cart.
+	// * `add-to-cart`: Products being added to cart.
+	// * `remove-from-cart`: Products being removed from cart.
+	// * `category-page-view`: Special pages such as sale or promotion pages
+	//   viewed.
+	// * `detail-page-view`: Products detail page viewed.
+	// * `home-page-view`: Homepage viewed.
+	// * `purchase-complete`: User finishing a purchase.
+	// * `search`: Product search.
+	// * `shopping-cart-page-view`: User viewing a shopping cart.
 	EventType string `protobuf:"bytes,1,opt,name=event_type,json=eventType,proto3" json:"event_type,omitempty"`
 	// Required. A unique identifier for tracking visitors.
 	//
@@ -148,12 +148,12 @@ type UserEvent struct {
 	// This field needs to pass all below criteria, otherwise an INVALID_ARGUMENT
 	// error is returned:
 	//
-	//   - The key must be a UTF-8 encoded string with a length limit of 5,000
-	//     characters.
-	//   - For text attributes, at most 400 values are allowed. Empty values are not
-	//     allowed. Each value must be a UTF-8 encoded string with a length limit of
-	//     256 characters.
-	//   - For number attributes, at most 400 values are allowed.
+	// * The key must be a UTF-8 encoded string with a length limit of 5,000
+	//   characters.
+	// * For text attributes, at most 400 values are allowed. Empty values are not
+	//   allowed. Each value must be a UTF-8 encoded string with a length limit of
+	//   256 characters.
+	// * For number attributes, at most 400 values are allowed.
 	//
 	// For product recommendations, an example of extra user information is
 	// traffic_channel, which is how a user arrives at the site. Users can arrive

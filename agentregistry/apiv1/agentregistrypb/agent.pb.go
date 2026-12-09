@@ -177,14 +177,14 @@ type Agent struct {
 	// Output only. Attributes of the Agent.
 	// Valid values:
 	//
-	//   - `agentregistry.googleapis.com/system/Framework`: {"framework":
-	//     "google-adk"} - the agent framework used to develop the Agent. Example
-	//     values: "google-adk", "langchain", "custom".
-	//   - `agentregistry.googleapis.com/system/RuntimeIdentity`: {"principal":
-	//     "principal://..."} - the runtime identity associated with the Agent.
-	//   - `agentregistry.googleapis.com/system/RuntimeReference`: {"uri": "//..."}
-	//   - the URI of the underlying resource hosting the Agent, for
-	//     example, the Reasoning Engine URI.
+	//  * `agentregistry.googleapis.com/system/Framework`: {"framework":
+	//  "google-adk"} - the agent framework used to develop the Agent. Example
+	//  values: "google-adk", "langchain", "custom".
+	//  * `agentregistry.googleapis.com/system/RuntimeIdentity`: {"principal":
+	//  "principal://..."} - the runtime identity associated with the Agent.
+	//  * `agentregistry.googleapis.com/system/RuntimeReference`: {"uri": "//..."}
+	//  - the URI of the underlying resource hosting the Agent, for
+	//  example, the Reasoning Engine URI.
 	Attributes map[string]*structpb.Struct `protobuf:"bytes,13,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. Full Agent Card payload, when available.
 	Card          *Agent_Card `protobuf:"bytes,14,opt,name=card,proto3" json:"card,omitempty"`

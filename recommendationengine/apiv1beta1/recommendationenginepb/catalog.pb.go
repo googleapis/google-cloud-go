@@ -117,10 +117,10 @@ type CatalogItem struct {
 	// ["Sports & Fitness" -> "Athletic Clothing" -> "Shoes"], it could be
 	// represented as:
 	//
-	//	"categoryHierarchies": [
-	//	  { "categories": ["Shoes & Accessories", "Shoes"]},
-	//	  { "categories": ["Sports & Fitness", "Athletic Clothing", "Shoes"] }
-	//	]
+	//      "categoryHierarchies": [
+	//        { "categories": ["Shoes & Accessories", "Shoes"]},
+	//        { "categories": ["Sports & Fitness", "Athletic Clothing", "Shoes"] }
+	//      ]
 	CategoryHierarchies []*CatalogItem_CategoryHierarchy `protobuf:"bytes,2,rep,name=category_hierarchies,json=categoryHierarchies,proto3" json:"category_hierarchies,omitempty"`
 	// Required. Catalog item title. UTF-8 encoded string with a length limit of 1
 	// KiB.

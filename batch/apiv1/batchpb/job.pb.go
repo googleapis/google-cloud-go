@@ -800,10 +800,10 @@ type AllocationPolicy struct {
 	// template configured in the Batch job.
 	//
 	// Includes the following fields:
-	//   - email: The service account's email address. If not set, the default
-	//     Compute Engine service account is used.
-	//   - scopes: Additional OAuth scopes to grant the service account, beyond the
-	//     default cloud-platform scope. (list of strings)
+	//  * email: The service account's email address. If not set, the default
+	//  Compute Engine service account is used.
+	//  * scopes: Additional OAuth scopes to grant the service account, beyond the
+	//  default cloud-platform scope. (list of strings)
 	ServiceAccount *ServiceAccount `protobuf:"bytes,9,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Custom labels to apply to the job and all the Compute Engine resources
 	// that both are created by this allocation policy and support labels.
@@ -1400,14 +1400,14 @@ type AllocationPolicy_LocationPolicy struct {
 	// The specified region or zones must be in the same region in
 	// which the job is created starting on the following dates:
 	//
-	//   - For projects that have successfully submitted before
-	//     July 31, 2026 at least one job that uses the
-	//     `allowedLocations[]` field with any region or zones
-	//     outside of the job's location, the changes are starting
-	//     on _June 30, 2027_.
+	// +  For projects that have successfully submitted before
+	//    July 31, 2026 at least one job that uses the
+	//    `allowedLocations[]` field with any region or zones
+	//    outside of the job's location, the changes are starting
+	//    on _June 30, 2027_.
 	//
-	//   - For all other projects, the changes are starting on
-	//     _July 31, 2026_.
+	// +  For all other projects, the changes are starting on
+	//    _July 31, 2026_.
 	//
 	// For example, for job `projects/123/locations/us-central1/jobs/jobid`,
 	// the specified region or zones must be in `us-central1`. Using a
@@ -1939,9 +1939,9 @@ type AllocationPolicy_InstancePolicyOrTemplate struct {
 	// Batch allows project-level SSH keys for a job's VMs only if all
 	// the following are true:
 	//
-	//   - This field is undefined or set to `false`.
-	//   - The job's VM instance template (if any) doesn't block project-level
-	//     SSH keys.
+	// + This field is undefined or set to `false`.
+	// + The job's VM instance template (if any) doesn't block project-level
+	//   SSH keys.
 	//
 	// Notably, you can override this behavior by manually updating a VM to
 	// block or allow project-level SSH keys. For more information about
@@ -2326,7 +2326,16 @@ type AllocationPolicy_InstanceSelection struct {
 	// machine-type with lowest rank and fallback to next rank based on
 	// availability. Machine types and instance selections with the same rank
 	// have the same preference.
-	Rank          *int32 `protobuf:"varint,2,opt,name=rank,proto3,oneof" json:"rank,omitempty"`
+	Rank *int32 `protobuf:"varint,2,opt,name=rank,proto3,oneof" json:"rank,omitempty"`
+	// Optional. List of disks to be attached to instances created from this
+	// selection. They override the disks specified in the instance properties.
+	Disks []*AllocationPolicy_AttachedDisk `protobuf:"bytes,3,rep,name=disks,proto3" json:"disks,omitempty"`
+	// Optional. Boot disk to be created and attached to instances created from
+	// this selection. It overrides the boot disk specified in the instance
+	// properties.
+	// (e.g., overriding `boot` disk type to Hyperdisk for 4th-gen machine
+	// types)
+	BootDisk      *AllocationPolicy_Disk `protobuf:"bytes,4,opt,name=boot_disk,json=bootDisk,proto3" json:"boot_disk,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2373,6 +2382,20 @@ func (x *AllocationPolicy_InstanceSelection) GetRank() int32 {
 		return *x.Rank
 	}
 	return 0
+}
+
+func (x *AllocationPolicy_InstanceSelection) GetDisks() []*AllocationPolicy_AttachedDisk {
+	if x != nil {
+		return x.Disks
+	}
+	return nil
+}
+
+func (x *AllocationPolicy_InstanceSelection) GetBootDisk() *AllocationPolicy_Disk {
+	if x != nil {
+		return x.BootDisk
+	}
+	return nil
 }
 
 var File_google_cloud_batch_v1_job_proto protoreflect.FileDescriptor
@@ -2453,7 +2476,7 @@ const file_google_cloud_batch_v1_job_proto_rawDesc = "" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11JOB_STATE_CHANGED\x10\x01\x12\x16\n" +
-	"\x12TASK_STATE_CHANGED\x10\x02\"\x81\x19\n" +
+	"\x12TASK_STATE_CHANGED\x10\x02\"\xa5\x1a\n" +
 	"\x10AllocationPolicy\x12R\n" +
 	"\blocation\x18\x01 \x01(\v26.google.cloud.batch.v1.AllocationPolicy.LocationPolicyR\blocation\x12^\n" +
 	"\tinstances\x18\b \x03(\v2@.google.cloud.batch.v1.AllocationPolicy.InstancePolicyOrTemplateR\tinstances\x12N\n" +
@@ -2522,10 +2545,12 @@ const file_google_cloud_batch_v1_job_proto_rawDesc = "" +
 	"\x13instance_selections\x18\x01 \x03(\v2Y.google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.InstanceSelectionsEntryB\x04\xe2A\x01\x02R\x12instanceSelections\x1a\x80\x01\n" +
 	"\x17InstanceSelectionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12O\n" +
-	"\x05value\x18\x02 \x01(\v29.google.cloud.batch.v1.AllocationPolicy.InstanceSelectionR\x05value:\x028\x01\x1af\n" +
+	"\x05value\x18\x02 \x01(\v29.google.cloud.batch.v1.AllocationPolicy.InstanceSelectionR\x05value:\x028\x01\x1a\x89\x02\n" +
 	"\x11InstanceSelection\x12)\n" +
 	"\rmachine_types\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\fmachineTypes\x12\x1d\n" +
-	"\x04rank\x18\x02 \x01(\x05B\x04\xe2A\x01\x01H\x00R\x04rank\x88\x01\x01B\a\n" +
+	"\x04rank\x18\x02 \x01(\x05B\x04\xe2A\x01\x01H\x00R\x04rank\x88\x01\x01\x12P\n" +
+	"\x05disks\x18\x03 \x03(\v24.google.cloud.batch.v1.AllocationPolicy.AttachedDiskB\x04\xe2A\x01\x01R\x05disks\x12O\n" +
+	"\tboot_disk\x18\x04 \x01(\v2,.google.cloud.batch.v1.AllocationPolicy.DiskB\x04\xe2A\x01\x01R\bbootDiskB\a\n" +
 	"\x05_rank\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -2659,12 +2684,14 @@ var file_google_cloud_batch_v1_job_proto_depIdxs = []int32{
 	4,  // 39: google.cloud.batch.v1.AllocationPolicy.NetworkInterface.nic_type:type_name -> google.cloud.batch.v1.AllocationPolicy.NetworkInterface.NicType
 	26, // 40: google.cloud.batch.v1.AllocationPolicy.NetworkPolicy.network_interfaces:type_name -> google.cloud.batch.v1.AllocationPolicy.NetworkInterface
 	32, // 41: google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.instance_selections:type_name -> google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.InstanceSelectionsEntry
-	30, // 42: google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.InstanceSelectionsEntry.value:type_name -> google.cloud.batch.v1.AllocationPolicy.InstanceSelection
-	43, // [43:43] is the sub-list for method output_type
-	43, // [43:43] is the sub-list for method input_type
-	43, // [43:43] is the sub-list for extension type_name
-	43, // [43:43] is the sub-list for extension extendee
-	0,  // [0:43] is the sub-list for field type_name
+	22, // 42: google.cloud.batch.v1.AllocationPolicy.InstanceSelection.disks:type_name -> google.cloud.batch.v1.AllocationPolicy.AttachedDisk
+	21, // 43: google.cloud.batch.v1.AllocationPolicy.InstanceSelection.boot_disk:type_name -> google.cloud.batch.v1.AllocationPolicy.Disk
+	30, // 44: google.cloud.batch.v1.AllocationPolicy.InstanceFlexibilityPolicy.InstanceSelectionsEntry.value:type_name -> google.cloud.batch.v1.AllocationPolicy.InstanceSelection
+	45, // [45:45] is the sub-list for method output_type
+	45, // [45:45] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_batch_v1_job_proto_init() }

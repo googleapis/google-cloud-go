@@ -471,7 +471,11 @@ func NewUsageClient(ctx context.Context, opts ...option.ClientOption) (*UsageCli
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -621,6 +625,7 @@ func NewUsageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Usag
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -961,7 +966,7 @@ func (c *usageRESTClient) QueryReservations(ctx context.Context, req *capacitypl
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetAggregationMethod() != 0 {
-		params.Add("aggregationMethod", fmt.Sprintf("%v", req.GetAggregationMethod()))
+		params.Add("aggregationMethod", fmt.Sprintf("%v", int32(req.GetAggregationMethod())))
 	}
 	params.Add("cloudResourceType", fmt.Sprintf("%v", req.GetCloudResourceType()))
 	if req.GetEndDate().GetDay() != 0 {
@@ -980,7 +985,7 @@ func (c *usageRESTClient) QueryReservations(ctx context.Context, req *capacitypl
 		params.Add("includeUnapprovedReservations", fmt.Sprintf("%v", req.GetIncludeUnapprovedReservations()))
 	}
 	if req.GetLocationLevel() != 0 {
-		params.Add("locationLevel", fmt.Sprintf("%v", req.GetLocationLevel()))
+		params.Add("locationLevel", fmt.Sprintf("%v", int32(req.GetLocationLevel())))
 	}
 	if req.GetMachineFamily() != "" {
 		params.Add("machineFamily", fmt.Sprintf("%v", req.GetMachineFamily()))
@@ -1022,12 +1027,12 @@ func (c *usageRESTClient) QueryReservations(ctx context.Context, req *capacitypl
 		params.Add("machineShape.minCpuPlatform", fmt.Sprintf("%v", req.GetMachineShape().GetMinCpuPlatform()))
 	}
 	if req.GetOwnershipType() != 0 {
-		params.Add("ownershipType", fmt.Sprintf("%v", req.GetOwnershipType()))
+		params.Add("ownershipType", fmt.Sprintf("%v", int32(req.GetOwnershipType())))
 	}
-	params.Add("reservationDataLevel", fmt.Sprintf("%v", req.GetReservationDataLevel()))
-	params.Add("reservationType", fmt.Sprintf("%v", req.GetReservationType()))
+	params.Add("reservationDataLevel", fmt.Sprintf("%v", int32(req.GetReservationDataLevel())))
+	params.Add("reservationType", fmt.Sprintf("%v", int32(req.GetReservationType())))
 	if req.GetShareType() != 0 {
-		params.Add("shareType", fmt.Sprintf("%v", req.GetShareType()))
+		params.Add("shareType", fmt.Sprintf("%v", int32(req.GetShareType())))
 	}
 	if req.GetStartDate().GetDay() != 0 {
 		params.Add("startDate.day", fmt.Sprintf("%v", req.GetStartDate().GetDay()))

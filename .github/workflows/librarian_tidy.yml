@@ -21,7 +21,7 @@ jobs:
             librarian:
               - 'librarian.yaml'
       # Pin action to match librarian.yaml so its go.mod pins the Go toolchain version.
-      - uses: googleapis/librarian@7feec997824e2136c7452b7cdbe64890a9d8654b # v0.54.0
+      - uses: googleapis/librarian@c5f9ca8f43c6a41b63a1092bc0d1fa61c90f0d8f # v0.55.0
 
       - name: Run librarian tidy
         if: steps.changes.outputs.librarian == 'true'

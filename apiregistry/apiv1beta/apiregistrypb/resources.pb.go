@@ -172,14 +172,14 @@ type McpTool struct {
 	// from the open-source MCP spec. These include:
 	//   - title: A human-readable title for the tool, useful for UI display.
 	//   - readOnlyHint: If true, indicates the tool does not modify its
-	//     environment.
+	//   environment.
 	//   - destructiveHint: If true, the tool may perform destructive updates
-	//     (only meaningful when readOnlyHint is false).
+	//   (only meaningful when readOnlyHint is false).
 	//   - idempotentHint: If true, calling the tool repeatedly with the same
-	//     arguments has no additional effect (only meaningful when readOnlyHint is
-	//     false).
+	//   arguments has no additional effect (only meaningful when readOnlyHint is
+	//   false).
 	//   - openWorldHint: If true, the tool may interact with an "open world" of
-	//     external entities.
+	//   external entities.
 	Annotations   *structpb.Struct `protobuf:"bytes,7,opt,name=annotations,proto3" json:"annotations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

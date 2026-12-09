@@ -1265,19 +1265,51 @@ func (sl StructLiteral) addSQL(sb *strings.Builder) {
 func (id ID) SQL() string { return buildSQL(id) }
 func (id ID) addSQL(sb *strings.Builder) {
 	// https://cloud.google.com/spanner/docs/lexical#identifiers
-
-	// TODO: If there are non-letters/numbers/underscores then this also needs quoting.
-
-	// Naming Convention: Must be enclosed in backticks (`) if it's a reserved keyword or contains a hyphen.
-	if IsKeyword(string(id)) || strings.Contains(string(id), "-") {
-		// TODO: Escaping may be needed here.
-		sb.WriteString("`")
-		sb.WriteString(string(id))
-		sb.WriteString("`")
+	s := string(id)
+	// An empty name has no valid quoted form, so it prints as nothing.
+	if s == "" || isPlainIdentifier(s) && !IsKeyword(s) {
+		sb.WriteString(s)
 		return
 	}
 
-	sb.WriteString(string(id))
+	// The whole name is quoted, so a dot stays part of the name; only PathExp
+	// separates its parts. Bytes are copied one at a time, so every input byte
+	// survives even when the name is not valid UTF-8.
+	sb.WriteByte('`')
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; c {
+		case '`', '\\':
+			sb.WriteByte('\\')
+			sb.WriteByte(c)
+		case '\n':
+			sb.WriteString(`\n`)
+		case '\r':
+			sb.WriteString(`\r`)
+		case '\t':
+			sb.WriteString(`\t`)
+		default:
+			if c < 0x20 || c == 0x7f {
+				fmt.Fprintf(sb, `\x%02x`, c)
+			} else {
+				sb.WriteByte(c)
+			}
+		}
+	}
+	sb.WriteByte('`')
+}
+
+// isPlainIdentifier reports whether s has the form of an unquoted identifier.
+// It does not check for keywords, which need backticks even in this form.
+func isPlainIdentifier(s string) bool {
+	if s == "" || !isInitialIdentifierChar(s[0]) {
+		return false
+	}
+	for i := 1; i < len(s); i++ {
+		if !isIdentifierChar(s[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 func (p Param) SQL() string { return buildSQL(p) }

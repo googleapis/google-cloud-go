@@ -658,8 +658,8 @@ type Job struct {
 	//
 	// Google Cloud Storage:
 	//
-	//	storage.googleapis.com/{bucket}/{object}
-	//	bucket.storage.googleapis.com/{object}
+	//    storage.googleapis.com/{bucket}/{object}
+	//    bucket.storage.googleapis.com/{object}
 	TempFiles []string `protobuf:"bytes,16,rep,name=temp_files,json=tempFiles,proto3" json:"temp_files,omitempty"`
 	// User-defined labels for this job.
 	//

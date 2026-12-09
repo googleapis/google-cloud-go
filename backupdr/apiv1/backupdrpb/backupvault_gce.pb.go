@@ -1131,9 +1131,8 @@ type ComputeInstanceBackupProperties struct {
 	KeyRevocationActionType *KeyRevocationActionType `protobuf:"varint,12,opt,name=key_revocation_action_type,json=keyRevocationActionType,proto3,enum=google.cloud.backupdr.v1.KeyRevocationActionType,oneof" json:"key_revocation_action_type,omitempty"`
 	// The source instance used to create this backup. This can be a partial or
 	// full URL to the resource. For example, the following are valid values:
-	//
-	//	-https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
-	//	-projects/project/zones/zone/instances/instance
+	//   -https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
+	//   -projects/project/zones/zone/instances/instance
 	SourceInstance *string `protobuf:"bytes,13,opt,name=source_instance,json=sourceInstance,proto3,oneof" json:"source_instance,omitempty"`
 	// Labels to apply to instances that are created from these properties.
 	Labels        map[string]string `protobuf:"bytes,14,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`

@@ -1821,9 +1821,9 @@ type BackendServicesClient interface {
 	//
 	// Example request body:
 	//
-	//	{
-	//	  "group": "/zones/us-east1-b/instanceGroups/lb-backend-example"
-	//	}
+	// {
+	//   "group": "/zones/us-east1-b/instanceGroups/lb-backend-example"
+	// }
 	GetHealth(ctx context.Context, in *GetHealthBackendServiceRequest, opts ...grpc.CallOption) (*BackendServiceGroupHealth, error)
 	// Gets the access control policy for a resource. May be empty if no such
 	// policy or resource exists.
@@ -2051,9 +2051,9 @@ type BackendServicesServer interface {
 	//
 	// Example request body:
 	//
-	//	{
-	//	  "group": "/zones/us-east1-b/instanceGroups/lb-backend-example"
-	//	}
+	// {
+	//   "group": "/zones/us-east1-b/instanceGroups/lb-backend-example"
+	// }
 	GetHealth(context.Context, *GetHealthBackendServiceRequest) (*BackendServiceGroupHealth, error)
 	// Gets the access control policy for a resource. May be empty if no such
 	// policy or resource exists.
@@ -6807,17 +6807,17 @@ type GlobalNetworkEndpointGroupsClient interface {
 	//
 	// Note: Use the following APIs to manage network endpoint groups:
 	//
-	//	-
-	//	To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
-	//	NEGs): zonal
-	//	API
-	//	-
-	//	To manage NEGs with regional scope (such as regional internet NEGs,
-	//	serverless NEGs, Private Service Connect NEGs): regional
-	//	API
-	//	-
-	//	To manage NEGs with global scope (such as global internet NEGs):global
-	//	API
+	//    -
+	//    To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
+	//    NEGs): zonal
+	//    API
+	//    -
+	//    To manage NEGs with regional scope (such as regional internet NEGs,
+	//    serverless NEGs, Private Service Connect NEGs): regional
+	//    API
+	//    -
+	//    To manage NEGs with global scope (such as global internet NEGs):global
+	//    API
 	Insert(ctx context.Context, in *InsertGlobalNetworkEndpointGroupRequest, opts ...grpc.CallOption) (*Operation, error)
 	// Retrieves the list of network endpoint groups that are located in the
 	// specified project.
@@ -6915,17 +6915,17 @@ type GlobalNetworkEndpointGroupsServer interface {
 	//
 	// Note: Use the following APIs to manage network endpoint groups:
 	//
-	//	-
-	//	To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
-	//	NEGs): zonal
-	//	API
-	//	-
-	//	To manage NEGs with regional scope (such as regional internet NEGs,
-	//	serverless NEGs, Private Service Connect NEGs): regional
-	//	API
-	//	-
-	//	To manage NEGs with global scope (such as global internet NEGs):global
-	//	API
+	//    -
+	//    To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
+	//    NEGs): zonal
+	//    API
+	//    -
+	//    To manage NEGs with regional scope (such as regional internet NEGs,
+	//    serverless NEGs, Private Service Connect NEGs): regional
+	//    API
+	//    -
+	//    To manage NEGs with global scope (such as global internet NEGs):global
+	//    API
 	Insert(context.Context, *InsertGlobalNetworkEndpointGroupRequest) (*Operation, error)
 	// Retrieves the list of network endpoint groups that are located in the
 	// specified project.
@@ -7170,10 +7170,11 @@ type GlobalOperationsClient interface {
 	//
 	// This method is called on a best-effort basis. Specifically:
 	//
-	//   - In uncommon cases, when the server is overloaded, the request might
+	//
+	//     - In uncommon cases, when the server is overloaded, the request might
 	//     return before the default deadline is reached, or might return after zero
 	//     seconds.
-	//   - If the default deadline is reached, there is no guarantee that the
+	//    - If the default deadline is reached, there is no guarantee that the
 	//     operation is actually done when the method returns. Be prepared to retry
 	//     if the operation is not `DONE`.
 	Wait(ctx context.Context, in *WaitGlobalOperationRequest, opts ...grpc.CallOption) (*Operation, error)
@@ -7257,10 +7258,11 @@ type GlobalOperationsServer interface {
 	//
 	// This method is called on a best-effort basis. Specifically:
 	//
-	//   - In uncommon cases, when the server is overloaded, the request might
+	//
+	//     - In uncommon cases, when the server is overloaded, the request might
 	//     return before the default deadline is reached, or might return after zero
 	//     seconds.
-	//   - If the default deadline is reached, there is no guarantee that the
+	//    - If the default deadline is reached, there is no guarantee that the
 	//     operation is actually done when the method returns. Be prepared to retry
 	//     if the operation is not `DONE`.
 	Wait(context.Context, *WaitGlobalOperationRequest) (*Operation, error)
@@ -16998,32 +17000,24 @@ const (
 type LicenseCodesClient interface {
 	// Return a specified license code. License codes are mirrored across
 	// all projects that have permissions to read the License Code.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Get(ctx context.Context, in *GetLicenseCodeRequest, opts ...grpc.CallOption) (*LicenseCode, error)
 	// Gets the access control policy for a resource. May be empty if no such
 	// policy or resource exists.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	GetIamPolicy(ctx context.Context, in *GetIamPolicyLicenseCodeRequest, opts ...grpc.CallOption) (*Policy, error)
 	// Sets the access control policy on the specified resource.
 	// Replaces any existing policy.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	SetIamPolicy(ctx context.Context, in *SetIamPolicyLicenseCodeRequest, opts ...grpc.CallOption) (*Policy, error)
 	// Returns permissions that a caller has on the specified resource.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	TestIamPermissions(ctx context.Context, in *TestIamPermissionsLicenseCodeRequest, opts ...grpc.CallOption) (*TestPermissionsResponse, error)
@@ -17079,32 +17073,24 @@ func (c *licenseCodesClient) TestIamPermissions(ctx context.Context, in *TestIam
 type LicenseCodesServer interface {
 	// Return a specified license code. License codes are mirrored across
 	// all projects that have permissions to read the License Code.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Get(context.Context, *GetLicenseCodeRequest) (*LicenseCode, error)
 	// Gets the access control policy for a resource. May be empty if no such
 	// policy or resource exists.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	GetIamPolicy(context.Context, *GetIamPolicyLicenseCodeRequest) (*Policy, error)
 	// Sets the access control policy on the specified resource.
 	// Replaces any existing policy.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	SetIamPolicy(context.Context, *SetIamPolicyLicenseCodeRequest) (*Policy, error)
 	// Returns permissions that a caller has on the specified resource.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	TestIamPermissions(context.Context, *TestIamPermissionsLicenseCodeRequest) (*TestPermissionsResponse, error)
@@ -17254,31 +17240,23 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type LicensesClient interface {
 	// Deletes the specified license.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Delete(ctx context.Context, in *DeleteLicenseRequest, opts ...grpc.CallOption) (*Operation, error)
 	// Returns the specified License resource.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Get(ctx context.Context, in *GetLicenseRequest, opts ...grpc.CallOption) (*License, error)
 	// Gets the access control policy for a resource. May be empty if no such
 	// policy or resource exists.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	GetIamPolicy(ctx context.Context, in *GetIamPolicyLicenseRequest, opts ...grpc.CallOption) (*Policy, error)
 	// Create a License resource in the specified project.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Insert(ctx context.Context, in *InsertLicenseRequest, opts ...grpc.CallOption) (*Operation, error)
@@ -17288,31 +17266,23 @@ type LicensesClient interface {
 	// to publicly-available images, like Debian 9. If you want to get a list of
 	// publicly-available licenses, use this method to make a request to the
 	// respective image project, such as debian-cloud orwindows-cloud.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	List(ctx context.Context, in *ListLicensesRequest, opts ...grpc.CallOption) (*LicensesListResponse, error)
 	// Sets the access control policy on the specified resource.
 	// Replaces any existing policy.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	SetIamPolicy(ctx context.Context, in *SetIamPolicyLicenseRequest, opts ...grpc.CallOption) (*Policy, error)
 	// Returns permissions that a caller has on the specified resource.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	TestIamPermissions(ctx context.Context, in *TestIamPermissionsLicenseRequest, opts ...grpc.CallOption) (*TestPermissionsResponse, error)
 	// Updates a License resource in the specified project.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Update(ctx context.Context, in *UpdateLicenseRequest, opts ...grpc.CallOption) (*Operation, error)
@@ -17403,31 +17373,23 @@ func (c *licensesClient) Update(ctx context.Context, in *UpdateLicenseRequest, o
 // for forward compatibility
 type LicensesServer interface {
 	// Deletes the specified license.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Delete(context.Context, *DeleteLicenseRequest) (*Operation, error)
 	// Returns the specified License resource.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Get(context.Context, *GetLicenseRequest) (*License, error)
 	// Gets the access control policy for a resource. May be empty if no such
 	// policy or resource exists.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	GetIamPolicy(context.Context, *GetIamPolicyLicenseRequest) (*Policy, error)
 	// Create a License resource in the specified project.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Insert(context.Context, *InsertLicenseRequest) (*Operation, error)
@@ -17437,31 +17399,23 @@ type LicensesServer interface {
 	// to publicly-available images, like Debian 9. If you want to get a list of
 	// publicly-available licenses, use this method to make a request to the
 	// respective image project, such as debian-cloud orwindows-cloud.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	List(context.Context, *ListLicensesRequest) (*LicensesListResponse, error)
 	// Sets the access control policy on the specified resource.
 	// Replaces any existing policy.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	SetIamPolicy(context.Context, *SetIamPolicyLicenseRequest) (*Policy, error)
 	// Returns permissions that a caller has on the specified resource.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	TestIamPermissions(context.Context, *TestIamPermissionsLicenseRequest) (*TestPermissionsResponse, error)
 	// Updates a License resource in the specified project.
-	//
-	//	*Caution* This resource is intended
-	//
+	//  *Caution* This resource is intended
 	// for use only by third-party partners who are creatingCloud Marketplace
 	// images.
 	Update(context.Context, *UpdateLicenseRequest) (*Operation, error)
@@ -19097,17 +19051,17 @@ type NetworkEndpointGroupsClient interface {
 	//
 	// Note: Use the following APIs to manage network endpoint groups:
 	//
-	//	-
-	//	To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
-	//	NEGs): zonal
-	//	API
-	//	-
-	//	To manage NEGs with regional scope (such as regional internet NEGs,
-	//	serverless NEGs, Private Service Connect NEGs): regional
-	//	API
-	//	-
-	//	To manage NEGs with global scope (such as global internet NEGs):global
-	//	API
+	//    -
+	//    To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
+	//    NEGs): zonal
+	//    API
+	//    -
+	//    To manage NEGs with regional scope (such as regional internet NEGs,
+	//    serverless NEGs, Private Service Connect NEGs): regional
+	//    API
+	//    -
+	//    To manage NEGs with global scope (such as global internet NEGs):global
+	//    API
 	Insert(ctx context.Context, in *InsertNetworkEndpointGroupRequest, opts ...grpc.CallOption) (*Operation, error)
 	// Retrieves the list of network endpoint groups that are located in the
 	// specified project and zone.
@@ -19233,17 +19187,17 @@ type NetworkEndpointGroupsServer interface {
 	//
 	// Note: Use the following APIs to manage network endpoint groups:
 	//
-	//	-
-	//	To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
-	//	NEGs): zonal
-	//	API
-	//	-
-	//	To manage NEGs with regional scope (such as regional internet NEGs,
-	//	serverless NEGs, Private Service Connect NEGs): regional
-	//	API
-	//	-
-	//	To manage NEGs with global scope (such as global internet NEGs):global
-	//	API
+	//    -
+	//    To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
+	//    NEGs): zonal
+	//    API
+	//    -
+	//    To manage NEGs with regional scope (such as regional internet NEGs,
+	//    serverless NEGs, Private Service Connect NEGs): regional
+	//    API
+	//    -
+	//    To manage NEGs with global scope (such as global internet NEGs):global
+	//    API
 	Insert(context.Context, *InsertNetworkEndpointGroupRequest) (*Operation, error)
 	// Retrieves the list of network endpoint groups that are located in the
 	// specified project and zone.
@@ -23812,10 +23766,8 @@ type ProjectsClient interface {
 	// Moves an instance and its attached persistent disks from one zone to
 	// another.
 	// *Note*: Moving VMs or disks by using this method might
-	//
-	//	cause unexpected behavior. For more information, see the [known
-	//	issue](/compute/docs/troubleshooting/known-issues#moving_vms_or_disks_using_the_moveinstance_api_or_the_causes_unexpected_behavior).
-	//
+	//  cause unexpected behavior. For more information, see the [known
+	//  issue](/compute/docs/troubleshooting/known-issues#moving_vms_or_disks_using_the_moveinstance_api_or_the_causes_unexpected_behavior).
 	// [Deprecated] This method is deprecated. See [moving instance across
 	// zones](/compute/docs/instances/moving-instance-across-zones) instead.
 	MoveInstance(ctx context.Context, in *MoveInstanceProjectRequest, opts ...grpc.CallOption) (*Operation, error)
@@ -24022,10 +23974,8 @@ type ProjectsServer interface {
 	// Moves an instance and its attached persistent disks from one zone to
 	// another.
 	// *Note*: Moving VMs or disks by using this method might
-	//
-	//	cause unexpected behavior. For more information, see the [known
-	//	issue](/compute/docs/troubleshooting/known-issues#moving_vms_or_disks_using_the_moveinstance_api_or_the_causes_unexpected_behavior).
-	//
+	//  cause unexpected behavior. For more information, see the [known
+	//  issue](/compute/docs/troubleshooting/known-issues#moving_vms_or_disks_using_the_moveinstance_api_or_the_causes_unexpected_behavior).
 	// [Deprecated] This method is deprecated. See [moving instance across
 	// zones](/compute/docs/instances/moving-instance-across-zones) instead.
 	MoveInstance(context.Context, *MoveInstanceProjectRequest) (*Operation, error)
@@ -32263,17 +32213,17 @@ type RegionNetworkEndpointGroupsClient interface {
 	//
 	// Note: Use the following APIs to manage network endpoint groups:
 	//
-	//	-
-	//	To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
-	//	NEGs): zonal
-	//	API
-	//	-
-	//	To manage NEGs with regional scope (such as regional internet NEGs,
-	//	serverless NEGs, Private Service Connect NEGs): regional
-	//	API
-	//	-
-	//	To manage NEGs with global scope (such as global internet NEGs):global
-	//	API
+	//    -
+	//    To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
+	//    NEGs): zonal
+	//    API
+	//    -
+	//    To manage NEGs with regional scope (such as regional internet NEGs,
+	//    serverless NEGs, Private Service Connect NEGs): regional
+	//    API
+	//    -
+	//    To manage NEGs with global scope (such as global internet NEGs):global
+	//    API
 	Insert(ctx context.Context, in *InsertRegionNetworkEndpointGroupRequest, opts ...grpc.CallOption) (*Operation, error)
 	// Retrieves the list of regional network endpoint groups available to the
 	// specified project in the given region.
@@ -32371,17 +32321,17 @@ type RegionNetworkEndpointGroupsServer interface {
 	//
 	// Note: Use the following APIs to manage network endpoint groups:
 	//
-	//	-
-	//	To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
-	//	NEGs): zonal
-	//	API
-	//	-
-	//	To manage NEGs with regional scope (such as regional internet NEGs,
-	//	serverless NEGs, Private Service Connect NEGs): regional
-	//	API
-	//	-
-	//	To manage NEGs with global scope (such as global internet NEGs):global
-	//	API
+	//    -
+	//    To manage NEGs with zonal scope (such as zonal NEGs, hybrid connectivity
+	//    NEGs): zonal
+	//    API
+	//    -
+	//    To manage NEGs with regional scope (such as regional internet NEGs,
+	//    serverless NEGs, Private Service Connect NEGs): regional
+	//    API
+	//    -
+	//    To manage NEGs with global scope (such as global internet NEGs):global
+	//    API
 	Insert(context.Context, *InsertRegionNetworkEndpointGroupRequest) (*Operation, error)
 	// Retrieves the list of regional network endpoint groups available to the
 	// specified project in the given region.
@@ -33668,10 +33618,11 @@ type RegionOperationsClient interface {
 	//
 	// This method is called on a best-effort basis. Specifically:
 	//
-	//   - In uncommon cases, when the server is overloaded, the request might
+	//
+	//     - In uncommon cases, when the server is overloaded, the request might
 	//     return before the default deadline is reached, or might return after zero
 	//     seconds.
-	//   - If the default deadline is reached, there is no guarantee that the
+	//    - If the default deadline is reached, there is no guarantee that the
 	//     operation is actually done when the method returns. Be prepared to retry
 	//     if the operation is not `DONE`.
 	Wait(ctx context.Context, in *WaitRegionOperationRequest, opts ...grpc.CallOption) (*Operation, error)
@@ -33741,10 +33692,11 @@ type RegionOperationsServer interface {
 	//
 	// This method is called on a best-effort basis. Specifically:
 	//
-	//   - In uncommon cases, when the server is overloaded, the request might
+	//
+	//     - In uncommon cases, when the server is overloaded, the request might
 	//     return before the default deadline is reached, or might return after zero
 	//     seconds.
-	//   - If the default deadline is reached, there is no guarantee that the
+	//    - If the default deadline is reached, there is no guarantee that the
 	//     operation is actually done when the method returns. Be prepared to retry
 	//     if the operation is not `DONE`.
 	Wait(context.Context, *WaitRegionOperationRequest) (*Operation, error)
@@ -48611,10 +48563,11 @@ type ZoneOperationsClient interface {
 	//
 	// This method is called on a best-effort basis. Specifically:
 	//
-	//   - In uncommon cases, when the server is overloaded, the request might
+	//
+	//     - In uncommon cases, when the server is overloaded, the request might
 	//     return before the default deadline is reached, or might return after zero
 	//     seconds.
-	//   - If the default deadline is reached, there is no guarantee that the
+	//    - If the default deadline is reached, there is no guarantee that the
 	//     operation is actually done when the method returns. Be prepared to retry
 	//     if the operation is not `DONE`.
 	Wait(ctx context.Context, in *WaitZoneOperationRequest, opts ...grpc.CallOption) (*Operation, error)
@@ -48683,10 +48636,11 @@ type ZoneOperationsServer interface {
 	//
 	// This method is called on a best-effort basis. Specifically:
 	//
-	//   - In uncommon cases, when the server is overloaded, the request might
+	//
+	//     - In uncommon cases, when the server is overloaded, the request might
 	//     return before the default deadline is reached, or might return after zero
 	//     seconds.
-	//   - If the default deadline is reached, there is no guarantee that the
+	//    - If the default deadline is reached, there is no guarantee that the
 	//     operation is actually done when the method returns. Be prepared to retry
 	//     if the operation is not `DONE`.
 	Wait(context.Context, *WaitZoneOperationRequest) (*Operation, error)

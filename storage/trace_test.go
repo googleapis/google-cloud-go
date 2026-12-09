@@ -47,9 +47,11 @@ import (
 	otcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/sdk/instrumentation"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/googleapi"
+	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
@@ -60,6 +62,8 @@ import (
 	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func TestStorageTraceStartEndSpan(t *testing.T) {
@@ -961,7 +965,7 @@ func TestStorageURIAttribute(t *testing.T) {
 // attrs and whether it is present.
 func retryAttemptNumber(attrs []attribute.KeyValue) (int64, bool) {
 	for _, a := range attrs {
-		if a.Key == "gcp.client.retry.attempt_number" {
+		if a.Key == retryAttemptNumberAttr {
 			return a.Value.AsInt64(), true
 		}
 	}
@@ -1169,6 +1173,11 @@ func (s *retryAttemptTestServer) ReadObject(req *storagepb.ReadObjectRequest, st
 // StartResumableWrite starts a resumable upload.
 func (s *retryAttemptTestServer) StartResumableWrite(context.Context, *storagepb.StartResumableWriteRequest) (*storagepb.StartResumableWriteResponse, error) {
 	return &storagepb.StartResumableWriteResponse{UploadId: "upload"}, nil
+}
+
+// ListObjects returns an empty list of objects.
+func (s *retryAttemptTestServer) ListObjects(context.Context, *storagepb.ListObjectsRequest) (*storagepb.ListObjectsResponse, error) {
+	return &storagepb.ListObjectsResponse{}, nil
 }
 
 // BidiWriteObject receives messages, acknowledging flushes, until the write is
@@ -1756,6 +1765,11 @@ func TestWriterTraceWriteModeEmulated(t *testing.T) {
 			wantAttrs: []attribute.KeyValue{
 				attribute.String("gcp.storage.write.mode", "appendable"),
 			},
+			// Appendable uploads always use an upload session, so even a
+			// single chunk smaller than the default ChunkSize is traced.
+			wantChunks: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 1024},
+			},
 			grpcOnly: true,
 		},
 		{
@@ -2054,9 +2068,17 @@ type uploadChunkSpanInfo struct {
 // Object.Writer span and that no other span carries chunk attributes.
 func extractAndVerifyUploadChunkSpans(t *testing.T, spans tracetest.SpanStubs) []uploadChunkSpanInfo {
 	t.Helper()
+	return extractAndVerifyUploadChunkSpansWithParent(t, spans, "Object.Writer")
+}
+
+// extractAndVerifyUploadChunkSpansWithParent is like
+// extractAndVerifyUploadChunkSpans, but verifies that each Storage.UploadChunk
+// span is a child of the span named parentName.
+func extractAndVerifyUploadChunkSpansWithParent(t *testing.T, spans tracetest.SpanStubs, parentName string) []uploadChunkSpanInfo {
+	t.Helper()
 	var writer *tracetest.SpanStub
 	for i := range spans {
-		if spans[i].Name == appendPackageName("Object.Writer") {
+		if spans[i].Name == appendPackageName(parentName) {
 			writer = &spans[i]
 		}
 	}
@@ -2064,10 +2086,10 @@ func extractAndVerifyUploadChunkSpans(t *testing.T, spans tracetest.SpanStubs) [
 	for _, s := range spans {
 		if s.Name == appendPackageName(uploadChunkSpanName) {
 			if writer == nil {
-				t.Fatalf("got %s span without an Object.Writer span", uploadChunkSpanName)
+				t.Fatalf("got %s span without an %s span", uploadChunkSpanName, parentName)
 			}
 			if gotID, wantID := s.Parent.SpanID(), writer.SpanContext.SpanID(); gotID != wantID {
-				t.Errorf("%s span parent = %v, want Object.Writer span %v", uploadChunkSpanName, gotID, wantID)
+				t.Errorf("%s span parent = %v, want %s span %v", uploadChunkSpanName, gotID, parentName, wantID)
 			}
 			info := uploadChunkSpanInfo{Number: -1, Offset: -1, SizeBytes: -1, Failed: s.Status.Code == otcodes.Error}
 			for _, a := range s.Attributes {
@@ -2273,6 +2295,617 @@ func TestWriterUploadChunkSpans(t *testing.T) {
 			}
 		})
 	}
+}
+
+// appendChunkTraceTestServer is a fake appendable BidiWriteObject server that
+// sends the initial object on stream open and PersistedSize acks on flushes.
+type appendChunkTraceTestServer struct {
+	storagepb.UnimplementedStorageServer
+	failAt      int64 // Fail once with Unavailable when data ends past failAt.
+	holdFlushes int   // Hold acks of the first holdFlushes flushes until release closes.
+	gotFlushes  chan struct{}
+	release     chan struct{}
+
+	mu        sync.Mutex
+	persisted int64
+	failed    bool
+}
+
+func (s *appendChunkTraceTestServer) object() *storagepb.Object {
+	return &storagepb.Object{Bucket: "projects/_/buckets/bucket", Name: "object", Generation: 1, Size: s.persisted}
+}
+
+func (s *appendChunkTraceTestServer) BidiWriteObject(stream storagepb.Storage_BidiWriteObjectServer) error {
+	first := true
+	var held []int64
+	for {
+		req, err := stream.Recv()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		n := int64(len(req.GetChecksummedData().GetContent()))
+		size := req.GetWriteOffset() + n
+
+		s.mu.Lock()
+		if s.failAt > 0 && !s.failed && size > s.failAt {
+			s.failed = true
+			s.mu.Unlock()
+			return status.Error(codes.Unavailable, "injected stream failure")
+		}
+		if first {
+			first = false
+			obj := s.object()
+			s.mu.Unlock()
+			if err := stream.Send(&storagepb.BidiWriteObjectResponse{
+				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{Resource: obj},
+				WriteHandle: &storagepb.BidiWriteHandle{Handle: []byte("write-handle")},
+			}); err != nil {
+				return err
+			}
+			s.mu.Lock()
+		}
+		flush := req.GetFlush() || req.GetFinishWrite()
+		if flush && size > s.persisted {
+			s.persisted = size
+		}
+		persisted := s.persisted
+		obj := s.object()
+		s.mu.Unlock()
+
+		switch {
+		case req.GetFinishWrite():
+			obj.FinalizeTime = timestamppb.Now()
+			return stream.Send(&storagepb.BidiWriteObjectResponse{
+				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{Resource: obj},
+			})
+		case !flush:
+			continue
+		case s.holdFlushes > 0:
+			held = append(held, persisted)
+			if len(held) < s.holdFlushes {
+				continue
+			}
+			s.holdFlushes = 0
+			close(s.gotFlushes)
+			select {
+			case <-s.release:
+			case <-stream.Context().Done():
+				return stream.Context().Err()
+			}
+		default:
+			held = append(held, persisted)
+		}
+		for _, p := range held {
+			if err := stream.Send(&storagepb.BidiWriteObjectResponse{
+				WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: p},
+			}); err != nil {
+				return err
+			}
+		}
+		held = nil
+	}
+}
+
+// newAppendChunkTraceTestClient starts srv and returns a gRPC client for it
+// with dev tracing enabled, and an exporter of the client's spans.
+func newAppendChunkTraceTestClient(t *testing.T, srv *appendChunkTraceTestServer, opts ...option.ClientOption) (*Client, *testutil.OpenTelemetryTestExporter) {
+	t.Helper()
+	te := testutil.NewOpenTelemetryTestExporter()
+	t.Cleanup(func() { te.Unregister(context.Background()) })
+	t.Setenv(storageOtelTracingDevVar, "true")
+	t.Setenv(storageBucketMetadataDisabledVar, "true")
+
+	startFakeStorageServer(t, srv)
+	client, err := NewGRPCClient(t.Context(), opts...)
+	if err != nil {
+		t.Fatalf("NewGRPCClient: %v", err)
+	}
+	t.Cleanup(func() { client.Close() })
+	client.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond}))
+	return client, te
+}
+
+// newTestAppendableWriter opens an appendable Writer for "bucket"/"object",
+// taking over generation 1 when takeoverOffset > 0.
+func newTestAppendableWriter(t *testing.T, client *Client, takeoverOffset int64, opts AppendableWriterOpts) *Writer {
+	t.Helper()
+	opts.DisableAutoChecksum = true
+	obj := client.Bucket("bucket").Object("object")
+	if takeoverOffset > 0 {
+		w, off, err := obj.Generation(1).NewWriterFromAppendableObject(t.Context(), &opts)
+		if err != nil {
+			t.Fatalf("NewWriterFromAppendableObject: %v", err)
+		}
+		if off != takeoverOffset {
+			t.Fatalf("takeover offset = %d, want %d", off, takeoverOffset)
+		}
+		return w
+	}
+	w := obj.NewWriter(t.Context())
+	w.Append = true
+	opts.apply(w)
+	return w
+}
+
+func TestAppendableWriterUploadChunkSpans(t *testing.T) {
+	const kib = 1024
+	const mib = 1024 * kib
+	testCases := []struct {
+		name            string
+		chunkSize       int
+		payloadSize     int
+		finalizeOnClose bool
+		// takeoverOffset, if positive, is the size of an existing
+		// unfinalized object that the Writer takes over.
+		takeoverOffset int64
+		// failAt, if positive, fails the stream once with
+		// codes.Unavailable when a request's data ends past failAt.
+		failAt int64
+		want   []uploadChunkSpanInfo
+	}{
+		{
+			name:            "multiple_chunks",
+			chunkSize:       256 * kib,
+			payloadSize:     mib,
+			finalizeOnClose: true,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 256 * kib},
+				{Number: 2, Offset: 256 * kib, SizeBytes: 256 * kib},
+				{Number: 3, Offset: 512 * kib, SizeBytes: 256 * kib},
+				{Number: 4, Offset: 768 * kib, SizeBytes: 256 * kib},
+			},
+		},
+		{
+			name:        "final_partial_chunk_without_finalizing",
+			chunkSize:   256 * kib,
+			payloadSize: mib + 100*kib,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 256 * kib},
+				{Number: 2, Offset: 256 * kib, SizeBytes: 256 * kib},
+				{Number: 3, Offset: 512 * kib, SizeBytes: 256 * kib},
+				{Number: 4, Offset: 768 * kib, SizeBytes: 256 * kib},
+				{Number: 5, Offset: mib, SizeBytes: 100 * kib},
+			},
+		},
+		{
+			// Unlike a resumable upload, an appendable upload that fits in
+			// one chunk still uses an upload session, so its chunk is traced.
+			name:            "payload_smaller_than_one_chunk",
+			chunkSize:       256 * kib,
+			payloadSize:     100 * kib,
+			finalizeOnClose: true,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 100 * kib},
+			},
+		},
+		{
+			name:            "zero_chunk_size",
+			chunkSize:       0,
+			payloadSize:     mib,
+			finalizeOnClose: true,
+		},
+		{
+			// Chunks start at the takeover offset, so numbering follows the
+			// object offset of each chunk.
+			name:            "takeover",
+			chunkSize:       256 * kib,
+			payloadSize:     600 * kib,
+			finalizeOnClose: true,
+			takeoverOffset:  100 * kib,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 100 * kib, SizeBytes: 256 * kib},
+				{Number: 2, Offset: 356 * kib, SizeBytes: 256 * kib},
+				{Number: 3, Offset: 612 * kib, SizeBytes: 88 * kib},
+			},
+		},
+		{
+			// Stream fails mid-chunk 3 before ack, then retries on a new stream.
+			name:            "retry_failed_chunk",
+			chunkSize:       256 * kib,
+			payloadSize:     mib,
+			finalizeOnClose: true,
+			failAt:          600 * kib,
+			want: []uploadChunkSpanInfo{
+				{Number: 1, Offset: 0, SizeBytes: 256 * kib},
+				{Number: 2, Offset: 256 * kib, SizeBytes: 256 * kib},
+				{Number: 3, Offset: 512 * kib, SizeBytes: 256 * kib, Failed: true, ErrorType: "UNAVAILABLE"},
+				{Number: 3, Offset: 512 * kib, SizeBytes: 256 * kib},
+				{Number: 4, Offset: 768 * kib, SizeBytes: 256 * kib},
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &appendChunkTraceTestServer{persisted: tc.takeoverOffset, failAt: tc.failAt}
+			client, te := newAppendChunkTraceTestClient(t, srv)
+
+			parentName := "Object.Writer"
+			if tc.takeoverOffset > 0 {
+				parentName = "Object.WriterFromAppendableObject"
+			}
+			w := newTestAppendableWriter(t, client, tc.takeoverOffset, AppendableWriterOpts{
+				ChunkSize:       tc.chunkSize,
+				FinalizeOnClose: tc.finalizeOnClose,
+			})
+			if _, err := w.Write(make([]byte, tc.payloadSize)); err != nil {
+				t.Fatalf("Write: %v", err)
+			}
+			if err := w.Close(); err != nil {
+				t.Fatalf("Close: %v", err)
+			}
+
+			// Chunk 4 can be in flight when the stream fails, so it may
+			// also fail before the retry.
+			got := slices.DeleteFunc(extractAndVerifyUploadChunkSpansWithParent(t, te.Spans(), parentName), func(s uploadChunkSpanInfo) bool {
+				return tc.failAt > 0 && s.Failed && s.Number == 4
+			})
+			if diff := cmp.Diff(tc.want, got); diff != "" {
+				t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+			}
+			if tc.failAt > 0 {
+				srv.mu.Lock()
+				failed := srv.failed
+				srv.mu.Unlock()
+				if !failed {
+					t.Error("server did not inject the stream failure")
+				}
+			}
+		})
+	}
+}
+
+// resourceSeenStream closes seen once an object Resource response is received
+// (after client stats handlers have processed it).
+type resourceSeenStream struct {
+	grpc.ClientStream
+	once *sync.Once
+	seen chan struct{}
+}
+
+func (s *resourceSeenStream) RecvMsg(m any) error {
+	err := s.ClientStream.RecvMsg(m)
+	if resp, ok := m.(*storagepb.BidiWriteObjectResponse); ok && err == nil && resp.GetResource() != nil {
+		s.once.Do(func() { close(s.seen) })
+	}
+	return err
+}
+
+func TestAppendableWriterUploadChunkSpansHeldAcks(t *testing.T) {
+	const chunk = googleapi.MinUploadChunkSize
+	for _, takeoverOffset := range []int64{0, 100 * 1024} {
+		t.Run(fmt.Sprintf("takeover_offset_%d", takeoverOffset), func(t *testing.T) {
+			srv := &appendChunkTraceTestServer{
+				persisted:   takeoverOffset,
+				holdFlushes: 2,
+				gotFlushes:  make(chan struct{}),
+				release:     make(chan struct{}),
+			}
+			var once sync.Once
+			resourceSeen := make(chan struct{})
+			interceptor := grpc.WithStreamInterceptor(func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+				cs, err := streamer(ctx, desc, cc, method, opts...)
+				if err != nil {
+					return nil, err
+				}
+				return &resourceSeenStream{ClientStream: cs, once: &once, seen: resourceSeen}, nil
+			})
+			client, te := newAppendChunkTraceTestClient(t, srv, option.WithGRPCDialOption(interceptor))
+			w := newTestAppendableWriter(t, client, takeoverOffset, AppendableWriterOpts{
+				ChunkSize:       chunk,
+				FinalizeOnClose: true,
+			})
+			const payloadSize = 4 * chunk
+			writeErr := make(chan error, 1)
+			go func() {
+				_, err := w.Write(make([]byte, payloadSize))
+				writeErr <- err
+			}()
+
+			// The server has sent the object but holds its acks of the first
+			// two chunks, so no chunk span may end yet.
+			for _, ch := range []<-chan struct{}{srv.gotFlushes, resourceSeen} {
+				select {
+				case <-ch:
+				case err := <-writeErr:
+					t.Fatalf("Write returned before acks were released: %v", err)
+				}
+			}
+			if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 0 {
+				t.Errorf("while acks are held: got %d ended %s spans, want 0", got, uploadChunkSpanName)
+			}
+			close(srv.release)
+			if err := <-writeErr; err != nil {
+				t.Fatalf("Write: %v", err)
+			}
+			if err := w.Close(); err != nil {
+				t.Fatalf("Close: %v", err)
+			}
+			if got, want := len(findSpans(te.Spans(), uploadChunkSpanName)), 4; got != want {
+				t.Errorf("after Close: got %d ended %s spans, want %d", got, uploadChunkSpanName, want)
+			}
+		})
+	}
+}
+
+func TestAppendableWriterUploadChunkSpansEmptyFlush(t *testing.T) {
+	const mib = 1024 * 1024
+	// 2 MiB < 4 MiB ChunkSize stays unflushed on Write, so Flush sends a 0-byte flush.
+	client, te := newAppendChunkTraceTestClient(t, &appendChunkTraceTestServer{})
+	w := newTestAppendableWriter(t, client, 0, AppendableWriterOpts{ChunkSize: 4 * mib})
+	if _, err := w.Write(make([]byte, 2*mib)); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+	if _, err := w.Flush(); err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+	if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 1 {
+		t.Errorf("after Flush: got %d ended %s spans, want 1", got, uploadChunkSpanName)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	want := []uploadChunkSpanInfo{{Number: 1, Offset: 0, SizeBytes: 2 * mib}}
+	if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+		t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+	}
+}
+
+func TestAppendableWriterUploadChunkSpansMidChunkFlush(t *testing.T) {
+	const kib = 1024
+	// Chunks starting in the same chunkSize window share a chunk number.
+	client, te := newAppendChunkTraceTestClient(t, &appendChunkTraceTestServer{})
+	w := newTestAppendableWriter(t, client, 0, AppendableWriterOpts{
+		ChunkSize:       256 * kib,
+		FinalizeOnClose: true,
+	})
+	if _, err := w.Write(make([]byte, 100*kib)); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+	if _, err := w.Flush(); err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+	if _, err := w.Write(make([]byte, 300*kib)); err != nil {
+		t.Fatalf("Write: %v", err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	want := []uploadChunkSpanInfo{
+		{Number: 1, Offset: 0, SizeBytes: 100 * kib},
+		{Number: 1, Offset: 100 * kib, SizeBytes: 256 * kib},
+		{Number: 2, Offset: 356 * kib, SizeBytes: 44 * kib},
+	}
+	if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+		t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+	}
+}
+
+func newTestGRPCUploadChunkTracker(t *testing.T, chunkSize int64) (*grpcUploadChunkTracker, *testutil.OpenTelemetryTestExporter) {
+	t.Helper()
+	te := testutil.NewOpenTelemetryTestExporter()
+	t.Cleanup(func() { te.Unregister(context.Background()) })
+	t.Setenv(storageOtelTracingDevVar, "true")
+	ctx, _ := startSpan(t.Context(), "Object.Writer")
+	return &grpcUploadChunkTracker{parentCtx: ctx, chunkSize: chunkSize}, te
+}
+
+func TestGRPCUploadChunkTrackerResourceAck(t *testing.T) {
+	const chunk = googleapi.MinUploadChunkSize
+	data := func(offset int64) *storagepb.BidiWriteObjectRequest {
+		return &storagepb.BidiWriteObjectRequest{
+			WriteOffset: offset,
+			Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+				ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, chunk)},
+			},
+			Flush: true,
+		}
+	}
+	resource := func(size int64, finalized bool) *storagepb.BidiWriteObjectResponse {
+		obj := &storagepb.Object{Size: size}
+		if finalized {
+			obj.FinalizeTime = timestamppb.Now()
+		}
+		return &storagepb.BidiWriteObjectResponse{
+			WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{Resource: obj},
+		}
+	}
+	testCases := []struct {
+		name  string
+		first *storagepb.BidiWriteObjectRequest
+		// resp is the first response while two chunks are in flight.
+		resp *storagepb.BidiWriteObjectResponse
+		// wantEnded is the number of chunk spans that resp ends.
+		wantEnded int
+	}{
+		{
+			// The object of an unfinalized appendable upload covers only
+			// the bytes persisted so far.
+			name: "appendable_unfinalized_mid_stream",
+			first: &storagepb.BidiWriteObjectRequest{
+				FirstMessage: &storagepb.BidiWriteObjectRequest_WriteObjectSpec{
+					WriteObjectSpec: &storagepb.WriteObjectSpec{Appendable: proto.Bool(true)},
+				},
+			},
+			resp:      resource(chunk, false),
+			wantEnded: 1,
+		},
+		{
+			name: "appendable_takeover_unfinalized_mid_stream",
+			first: &storagepb.BidiWriteObjectRequest{
+				FirstMessage: &storagepb.BidiWriteObjectRequest_AppendObjectSpec{
+					AppendObjectSpec: &storagepb.AppendObjectSpec{Generation: 1},
+				},
+			},
+			resp:      resource(chunk, false),
+			wantEnded: 1,
+		},
+		{
+			name: "appendable_finalized",
+			first: &storagepb.BidiWriteObjectRequest{
+				FirstMessage: &storagepb.BidiWriteObjectRequest_WriteObjectSpec{
+					WriteObjectSpec: &storagepb.WriteObjectSpec{Appendable: proto.Bool(true)},
+				},
+			},
+			resp:      resource(2*chunk, true),
+			wantEnded: 2,
+		},
+		{
+			// A resumable upload returns the object only once it is
+			// finalized, when its size covers every chunk.
+			name: "resumable",
+			first: &storagepb.BidiWriteObjectRequest{
+				FirstMessage: &storagepb.BidiWriteObjectRequest_UploadId{UploadId: "upload-id"},
+			},
+			resp:      resource(2*chunk, false),
+			wantEnded: 2,
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+			first := data(0)
+			proto.Merge(first, tc.first)
+			ct.onRequest(first)
+			ct.onRequest(data(chunk))
+			ct.onResponse(tc.resp)
+			if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != tc.wantEnded {
+				t.Errorf("after first ack: got %d ended %s spans, want %d", got, uploadChunkSpanName, tc.wantEnded)
+			}
+			ct.onResponse(resource(2*chunk, false))
+			if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 2 {
+				t.Errorf("after second ack: got %d ended %s spans, want 2", got, uploadChunkSpanName)
+			}
+		})
+	}
+
+	t.Run("resource_before_first_request", func(t *testing.T) {
+		// The object's size confirms only the chunks it covers, even when
+		// it arrives before the chunks are sent.
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onResponse(resource(chunk, false))
+		for i := range int64(3) {
+			ct.onRequest(data(i * chunk))
+		}
+		if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 1 {
+			t.Errorf("got %d ended %s spans, want 1", got, uploadChunkSpanName)
+		}
+	})
+}
+
+func TestGRPCUploadChunkTrackerEmptyFlush(t *testing.T) {
+	ct, te := newTestGRPCUploadChunkTracker(t, googleapi.MinUploadChunkSize)
+	ct.onRequest(&storagepb.BidiWriteObjectRequest{
+		FirstMessage: &storagepb.BidiWriteObjectRequest_WriteObjectSpec{
+			WriteObjectSpec: &storagepb.WriteObjectSpec{Appendable: proto.Bool(true)},
+		},
+		Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+			ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, 100)},
+		},
+	})
+	ct.onRequest(&storagepb.BidiWriteObjectRequest{WriteOffset: 100, Flush: true})
+	if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 0 {
+		t.Errorf("before ack: got %d ended %s spans, want 0", got, uploadChunkSpanName)
+	}
+	ct.onResponse(&storagepb.BidiWriteObjectResponse{
+		WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: 100},
+	})
+	if got := len(findSpans(te.Spans(), uploadChunkSpanName)); got != 1 {
+		t.Errorf("after ack: got %d ended %s spans, want 1", got, uploadChunkSpanName)
+	}
+}
+
+func TestGRPCUploadChunkTrackerEndBeforeRequest(t *testing.T) {
+	const chunk = googleapi.MinUploadChunkSize
+	const partial = 100 * 1024
+	streamErr := status.Error(codes.Unavailable, "stream closed")
+	req := func(offset, size int64, flush bool) *storagepb.BidiWriteObjectRequest {
+		return &storagepb.BidiWriteObjectRequest{
+			WriteOffset: offset,
+			Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+				ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, size)},
+			},
+			Flush: flush,
+		}
+	}
+
+	t.Run("after_mid_chunk_flush", func(t *testing.T) {
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onRequest(req(0, partial, true))
+		ct.onResponse(&storagepb.BidiWriteObjectResponse{
+			WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: partial},
+		})
+		// onEnd races ahead of the next chunk, which still falls in chunk window 1.
+		ct.onEnd(streamErr)
+		ct.onRequest(req(partial, chunk, true))
+		endSpan(ct.parentCtx, nil)
+
+		want := []uploadChunkSpanInfo{
+			{Number: 1, Offset: 0, SizeBytes: partial},
+			{Number: 1, Offset: partial, SizeBytes: chunk, Failed: true, ErrorType: "UNAVAILABLE"},
+		}
+		if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+		}
+	})
+
+	t.Run("continuation_of_unflushed_chunk", func(t *testing.T) {
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onRequest(req(0, partial, false))
+		// onEnd finishes chunk 1 before its flushing continuation arrives.
+		ct.onEnd(streamErr)
+		ct.onRequest(req(partial, chunk-partial, true))
+		ct.onRequest(req(chunk, chunk, true))
+		endSpan(ct.parentCtx, nil)
+
+		want := []uploadChunkSpanInfo{
+			{Number: 1, Offset: 0, SizeBytes: partial, Failed: true, ErrorType: "UNAVAILABLE"},
+			{Number: 2, Offset: chunk, SizeBytes: chunk, Failed: true, ErrorType: "UNAVAILABLE"},
+		}
+		if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+		}
+	})
+
+	t.Run("after_empty_flush", func(t *testing.T) {
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onRequest(req(0, partial, false))
+		ct.onRequest(&storagepb.BidiWriteObjectRequest{WriteOffset: partial, Flush: true})
+		ct.onResponse(&storagepb.BidiWriteObjectResponse{
+			WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: partial},
+		})
+		ct.onEnd(streamErr)
+		ct.onRequest(req(partial, chunk, true))
+		endSpan(ct.parentCtx, nil)
+
+		want := []uploadChunkSpanInfo{
+			{Number: 1, Offset: 0, SizeBytes: partial},
+			{Number: 1, Offset: partial, SizeBytes: chunk, Failed: true, ErrorType: "UNAVAILABLE"},
+		}
+		if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+		}
+	})
+
+	t.Run("confirmed_before_end", func(t *testing.T) {
+		ct, te := newTestGRPCUploadChunkTracker(t, chunk)
+		ct.onResponse(&storagepb.BidiWriteObjectResponse{
+			WriteStatus: &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: partial},
+		})
+		ct.onEnd(streamErr)
+		ct.onRequest(req(0, partial, true))
+		endSpan(ct.parentCtx, nil)
+
+		want := []uploadChunkSpanInfo{
+			{Number: 1, Offset: 0, SizeBytes: partial},
+		}
+		if diff := cmp.Diff(want, extractAndVerifyUploadChunkSpans(t, te.Spans())); diff != "" {
+			t.Errorf("%s spans mismatch (-want +got):\n%s", uploadChunkSpanName, diff)
+		}
+	})
 }
 
 func newHTTPChunkTraceTestServer(t *testing.T, failOffset int64, failStatus int) *httptest.Server {
@@ -3613,5 +4246,357 @@ func TestReaderSpanMidStreamReopen(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+type attemptSpanAttrs struct {
+	Attempt  int64
+	ID       string
+	Location string
+}
+
+func spanAttemptAttrs(attrs []attribute.KeyValue) attemptSpanAttrs {
+	var got attemptSpanAttrs
+	got.Attempt, _ = retryAttemptNumber(attrs)
+	for _, a := range attrs {
+		switch a.Key {
+		case "gcp.resource.destination.id":
+			got.ID = a.Value.AsString()
+		case "gcp.resource.destination.location":
+			got.Location = a.Value.AsString()
+		}
+	}
+	return got
+}
+
+func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
+	const (
+		bucket = "bucket"
+		chunk  = googleapi.MinUploadChunkSize
+	)
+	meta := bucketMetadata{resource: "projects/123/buckets/" + bucket, location: "us-east1"}
+	dest := attemptSpanAttrs{ID: storageResourceNamePrefix + meta.resource, Location: meta.location}
+	attempt := func(n int64) attemptSpanAttrs {
+		return attemptSpanAttrs{Attempt: n, ID: dest.ID, Location: dest.Location}
+	}
+
+	grpcClient := func(failures int) func(*testing.T) *Client {
+		return func(t *testing.T) *Client {
+			t.Helper()
+			startFakeStorageServer(t, &retryAttemptTestServer{failures: failures})
+			c, err := NewGRPCClient(t.Context())
+			if err != nil {
+				t.Fatalf("NewGRPCClient: %v", err)
+			}
+			return c
+		}
+	}
+	httpClient := func(withOTel bool, responses ...*http.Response) func(*testing.T) *Client {
+		return func(t *testing.T) *Client {
+			t.Helper()
+			mock := &mockTransport{}
+			for _, r := range responses {
+				if r == nil {
+					mock.addResult(nil, io.ErrUnexpectedEOF)
+				} else {
+					mock.addResult(r, nil)
+				}
+			}
+			var rt http.RoundTripper = mock
+			if withOTel {
+				rt = otelhttp.NewTransport(mock)
+			}
+			c, err := NewClient(t.Context(), option.WithHTTPClient(&http.Client{Transport: rt}))
+			if err != nil {
+				t.Fatalf("NewClient: %v", err)
+			}
+			return c
+		}
+	}
+	jsonResp := func(body string) *http.Response {
+		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: bodyReader(body)}
+	}
+	err503 := func() *http.Response { return &http.Response{StatusCode: 503, Body: bodyReader("")} }
+	session := func() *http.Response {
+		return &http.Response{StatusCode: 200, Header: http.Header{"Location": {"https://example.com/upload?uploadType=resumable&upload_id=abc"}}, Body: bodyReader("")}
+	}
+	incomplete := func() *http.Response {
+		return &http.Response{StatusCode: 200, Header: http.Header{"X-Http-Status-Code-Override": {"308"}}, Body: bodyReader("")}
+	}
+	writtenObject := func(size int) *http.Response {
+		return jsonResp(fmt.Sprintf(`{"bucket":%q,"name":"object","size":"%d"}`, bucket, size))
+	}
+
+	getBucket := func(t *testing.T, c *Client) {
+		t.Helper()
+		if _, err := c.Bucket(bucket).Attrs(t.Context()); err != nil {
+			t.Fatalf("Bucket.Attrs: %v", err)
+		}
+	}
+	listObjects := func(t *testing.T, c *Client) {
+		t.Helper()
+		if _, err := c.Bucket(bucket).Objects(t.Context(), nil).Next(); !errors.Is(err, iterator.Done) {
+			t.Fatalf("ObjectIterator.Next = %v, want iterator.Done", err)
+		}
+	}
+	writeObj := func(chunkSize, size int) func(*testing.T, *Client) {
+		return func(t *testing.T, c *Client) {
+			t.Helper()
+			w := c.Bucket(bucket).Object("object").NewWriter(t.Context())
+			w.ChunkSize = chunkSize
+			w.DisableAutoChecksum = true
+			if _, err := w.Write(make([]byte, size)); err != nil {
+				t.Fatalf("Write: %v", err)
+			}
+			if err := w.Close(); err != nil {
+				t.Fatalf("Close: %v", err)
+			}
+		}
+	}
+
+	for _, tc := range []struct {
+		name              string
+		disableDevTracing bool
+		client            func(*testing.T) *Client
+		run               func(*testing.T, *Client)
+		storageSpan       string
+		wantAttempts      []attemptSpanAttrs
+	}{
+		{
+			name:         "grpc_bucket_attrs_retried",
+			client:       grpcClient(1),
+			run:          getBucket,
+			storageSpan:  "Bucket.Attrs",
+			wantAttempts: []attemptSpanAttrs{attempt(1), attempt(2)},
+		},
+		{
+			name:         "grpc_bucket_objects",
+			client:       grpcClient(0),
+			run:          listObjects,
+			storageSpan:  "grpcStorageClient.ObjectsListCall",
+			wantAttempts: []attemptSpanAttrs{attempt(1)},
+		},
+		{
+			// Without otelhttp, resp.Request carries the operation span, which must stay unnumbered.
+			name:        "http_without_otelhttp",
+			client:      httpClient(false, jsonResp(`{"name":"bucket"}`)),
+			run:         getBucket,
+			storageSpan: "Bucket.Attrs",
+		},
+		{
+			// Failed transport attempts with nil resp end inside otelhttp before tagging.
+			name:         "http_transport_error",
+			client:       httpClient(true, nil, jsonResp(`{"name":"bucket"}`)),
+			run:          getBucket,
+			storageSpan:  "Bucket.Attrs",
+			wantAttempts: []attemptSpanAttrs{{}, attempt(2)},
+		},
+		{
+			name:         "http_bucket_objects_retried",
+			client:       httpClient(true, err503(), jsonResp(`{"kind":"storage#objects"}`)),
+			run:          listObjects,
+			storageSpan:  "httpStorageClient.ObjectsListCall",
+			wantAttempts: []attemptSpanAttrs{attempt(1), attempt(2)},
+		},
+		{
+			// Non-idempotent oneshot upload omits gccl-attempt-count and falls back to 1.
+			name:         "http_oneshot_write",
+			client:       httpClient(true, writtenObject(100)),
+			run:          writeObj(0, 100),
+			storageSpan:  "Object.Writer",
+			wantAttempts: []attemptSpanAttrs{attempt(1)},
+		},
+		{
+			// Non-idempotent session request falls back to 1; chunks read gccl-attempt-count.
+			name:         "http_resumable_write_chunk_retried",
+			client:       httpClient(true, session(), err503(), incomplete(), writtenObject(2*chunk)),
+			run:          writeObj(chunk, 2*chunk),
+			storageSpan:  "Object.Writer",
+			wantAttempts: []attemptSpanAttrs{attempt(1), attempt(1), attempt(1), attempt(2)},
+		},
+		{
+			name:              "http_dev_tracing_disabled",
+			disableDevTracing: true,
+			client:            httpClient(true, err503(), jsonResp(`{"kind":"storage#objects"}`)),
+			run:               listObjects,
+			wantAttempts:      []attemptSpanAttrs{{}, {}},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			te := testutil.NewOpenTelemetryTestExporter()
+			t.Cleanup(func() { te.Unregister(context.Background()) })
+			t.Setenv(storageOtelTracingDevVar, strconv.FormatBool(!tc.disableDevTracing))
+			t.Setenv(storageBucketMetadataDisabledVar, "false")
+
+			c := tc.client(t)
+			t.Cleanup(func() { c.Close() })
+			c.SetRetry(WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond}))
+			c.bucketMetadataCache.put(bucket, meta)
+			tc.run(t, c)
+
+			spans := te.Spans()
+			var gotAttempts []attemptSpanAttrs
+			for _, s := range spans {
+				if strings.HasPrefix(s.InstrumentationScope.Name, "go.opentelemetry.io/contrib/instrumentation/") {
+					gotAttempts = append(gotAttempts, spanAttemptAttrs(s.Attributes))
+					continue
+				}
+				if n, ok := retryAttemptNumber(s.Attributes); ok {
+					t.Errorf("storage span %s has %s = %d, want absent", s.Name, retryAttemptNumberAttr, n)
+				}
+			}
+			slices.SortFunc(gotAttempts, func(a, b attemptSpanAttrs) int { return int(a.Attempt - b.Attempt) })
+			if diff := cmp.Diff(tc.wantAttempts, gotAttempts); diff != "" {
+				t.Errorf("attempt span attributes mismatch (-want +got):\n%s", diff)
+			}
+			if tc.storageSpan == "" {
+				return
+			}
+			storageSpans := findSpans(spans, tc.storageSpan)
+			if len(storageSpans) == 0 {
+				t.Errorf("%s span not found", tc.storageSpan)
+			}
+			for _, s := range storageSpans {
+				if got := spanAttemptAttrs(s.Attributes); got != dest {
+					t.Errorf("%s span attributes = %+v, want %+v", tc.storageSpan, got, dest)
+				}
+			}
+		})
+	}
+}
+
+func TestAttemptCountFromHeader(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		values []string
+		want   int
+	}{
+		{name: "no_attempt_count", values: []string{"gl-go/1.25 gccl-invocation-id/abc"}},
+		{name: "attempt_count", values: []string{"gccl-invocation-id/abc gccl-attempt-count/3 gl-go/1.25"}, want: 3},
+		{name: "not_a_number", values: []string{"gccl-attempt-count/x"}},
+		{name: "zero", values: []string{"gccl-attempt-count/0"}},
+		{name: "multiple_header_values", values: []string{"gl-go/1.25", "gccl-invocation-id/abc gccl-attempt-count/2"}, want: 2},
+		{name: "token_mid_field", values: []string{"x-gccl-attempt-count/4"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := http.Header{}
+			for _, v := range tc.values {
+				h.Add(xGoogHeaderKey, v)
+			}
+			if got := attemptCountFromHeader(h); got != tc.want {
+				t.Errorf("attemptCountFromHeader(%q) = %d, want %d", tc.values, got, tc.want)
+			}
+		})
+	}
+}
+
+// listPagesTransport serves two object pages, a concurrent bucket metadata
+// response, and a 404 on the third object list call.
+type listPagesTransport struct {
+	mu    sync.Mutex
+	pages int
+}
+
+func (rt *listPagesTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	status, body := 200, `{"name":"bucket","location":"US-EAST1","locationType":"region","projectNumber":"123"}`
+	if strings.HasSuffix(req.URL.Path, "/o") {
+		rt.pages++
+		switch rt.pages {
+		case 1:
+			body = `{"kind":"storage#objects","items":[{"bucket":"bucket","name":"object"}],"nextPageToken":"page2"}`
+		case 2:
+			body = `{"kind":"storage#objects"}`
+		default:
+			status, body = 404, `{"error":{"code":404,"message":"bucket not found"}}`
+		}
+	}
+	return &http.Response{
+		StatusCode: status,
+		Header:     http.Header{"Content-Type": {"application/json"}},
+		Body:       bodyReader(body),
+		Request:    req,
+	}, nil
+}
+
+func TestBucketObjectsColdCacheDestination(t *testing.T) {
+	const bucket = "bucket"
+	ctx := t.Context()
+	t.Setenv(storageOtelTracingDevVar, "true")
+	t.Setenv(storageBucketMetadataDisabledVar, "false")
+	te := testutil.NewOpenTelemetryTestExporter()
+	t.Cleanup(func() { te.Unregister(context.Background()) })
+	mr := sdkmetric.NewManualReader()
+	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+	t.Cleanup(func() { mp.Shutdown(context.Background()) })
+
+	c, err := NewClient(ctx,
+		option.WithHTTPClient(&http.Client{Transport: &listPagesTransport{}}),
+		withOtelMetrics(),
+		withMeterProvider(mp),
+	)
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	t.Cleanup(func() { c.Close() })
+	done := make(chan struct{}, 1)
+	c.bucketMetadataCache.fetchDone = done
+
+	it := c.Bucket(bucket).Objects(ctx, nil)
+	if _, err := it.Next(); err != nil {
+		t.Fatalf("first ObjectIterator.Next: %v", err)
+	}
+	select {
+	case <-done:
+	case <-time.After(fetchBackgroundTimeout):
+		t.Fatal("timeout waiting for fetchBackground completion")
+	}
+	if _, err := it.Next(); !errors.Is(err, iterator.Done) {
+		t.Fatalf("second ObjectIterator.Next = %v, want iterator.Done", err)
+	}
+
+	// Page 1 records the placeholder; page 2 records the resolved metadata.
+	want := []attemptSpanAttrs{
+		{ID: storageResourceNamePrefix + "projects/_/buckets/" + bucket, Location: "global"},
+		{ID: storageResourceNamePrefix + "projects/123/buckets/" + bucket, Location: "us-east1"},
+	}
+	listSpans := findSpans(te.Spans(), "httpStorageClient.ObjectsListCall")
+	if len(listSpans) != len(want) {
+		t.Fatalf("got %d ObjectsListCall spans, want %d", len(listSpans), len(want))
+	}
+	for i, ls := range listSpans {
+		if got := spanAttemptAttrs(ls.Attributes); got != want[i] {
+			t.Errorf("page %d ObjectsListCall span attributes = %+v, want %+v", i+1, got, want[i])
+		}
+	}
+
+	// Background metadata fetch must not count toward ListObjects attempts.
+	var rm metricdata.ResourceMetrics
+	if err := mr.Collect(ctx, &rm); err != nil {
+		t.Fatalf("Collect: %v", err)
+	}
+	var listAttempts int64
+	for _, sm := range rm.ScopeMetrics {
+		for _, m := range sm.Metrics {
+			if sum, ok := m.Data.(metricdata.Sum[int64]); ok && m.Name == "gcp.storage.client.attempts" {
+				for _, dp := range sum.DataPoints {
+					if v, ok := dp.Attributes.Value(storageOperationAttr); ok && v.AsString() == "ListObjects" {
+						listAttempts += dp.Value
+					}
+				}
+			}
+		}
+	}
+	if want := int64(len(listSpans)); listAttempts != want {
+		t.Errorf("gcp.storage.client.attempts{%s=ListObjects} = %d, want %d", storageOperationAttr, listAttempts, want)
+	}
+
+	// A subsequent 404 list call evicts the bucket from the cache.
+	if _, err := c.Bucket(bucket).Objects(ctx, nil).Next(); !errors.Is(err, ErrBucketNotExist) {
+		t.Fatalf("ObjectIterator.Next = %v, want %v", err, ErrBucketNotExist)
+	}
+	if _, found := c.bucketMetadataCache.get(bucket); found {
+		t.Error("bucket remains in cache after a not-found list; want it evicted")
 	}
 }

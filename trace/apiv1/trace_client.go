@@ -646,7 +646,7 @@ func (c *restClient) ListTraces(ctx context.Context, req *tracepb.ListTracesRequ
 			params.Add("startTime", string(field[1:len(field)-1]))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()

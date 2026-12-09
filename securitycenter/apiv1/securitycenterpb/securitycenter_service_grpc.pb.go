@@ -215,6 +215,7 @@ type SecurityCenterClient interface {
 	UpdateFinding(ctx context.Context, in *UpdateFindingRequest, opts ...grpc.CallOption) (*Finding, error)
 	// Updates a mute config.
 	UpdateMuteConfig(ctx context.Context, in *UpdateMuteConfigRequest, opts ...grpc.CallOption) (*MuteConfig, error)
+	//
 	// Updates a notification config. The following update
 	// fields are allowed: description, pubsub_topic, streaming_config.filter
 	UpdateNotificationConfig(ctx context.Context, in *UpdateNotificationConfigRequest, opts ...grpc.CallOption) (*NotificationConfig, error)
@@ -984,6 +985,7 @@ type SecurityCenterServer interface {
 	UpdateFinding(context.Context, *UpdateFindingRequest) (*Finding, error)
 	// Updates a mute config.
 	UpdateMuteConfig(context.Context, *UpdateMuteConfigRequest) (*MuteConfig, error)
+	//
 	// Updates a notification config. The following update
 	// fields are allowed: description, pubsub_topic, streaming_config.filter
 	UpdateNotificationConfig(context.Context, *UpdateNotificationConfigRequest) (*NotificationConfig, error)

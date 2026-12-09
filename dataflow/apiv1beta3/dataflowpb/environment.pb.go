@@ -574,8 +574,8 @@ type Environment struct {
 	//
 	// Google Cloud Storage:
 	//
-	//	storage.googleapis.com/{bucket}/{object}
-	//	bucket.storage.googleapis.com/{object}
+	//   storage.googleapis.com/{bucket}/{object}
+	//   bucket.storage.googleapis.com/{object}
 	TempStoragePrefix string `protobuf:"bytes,1,opt,name=temp_storage_prefix,json=tempStoragePrefix,proto3" json:"temp_storage_prefix,omitempty"`
 	// The type of cluster manager API to use.  If unknown or
 	// unspecified, the service will attempt to choose a reasonable
@@ -595,8 +595,7 @@ type Environment struct {
 	// data at rest, AKA a Customer Managed Encryption Key (CMEK).
 	//
 	// Format:
-	//
-	//	projects/PROJECT_ID/locations/LOCATION/keyRings/KEY_RING/cryptoKeys/KEY
+	//   projects/PROJECT_ID/locations/LOCATION/keyRings/KEY_RING/cryptoKeys/KEY
 	ServiceKmsKeyName string `protobuf:"bytes,12,opt,name=service_kms_key_name,json=serviceKmsKeyName,proto3" json:"service_kms_key_name,omitempty"`
 	// The worker pools. At least one "harness" worker pool must be
 	// specified in order for the job to have workers.
@@ -612,8 +611,7 @@ type Environment struct {
 	// The supported resource type is:
 	//
 	// Google BigQuery:
-	//
-	//	bigquery.googleapis.com/{dataset}
+	//   bigquery.googleapis.com/{dataset}
 	Dataset string `protobuf:"bytes,7,opt,name=dataset,proto3" json:"dataset,omitempty"`
 	// The Cloud Dataflow SDK pipeline options specified by the user. These
 	// options are passed through the service and are used to recreate the
@@ -847,8 +845,8 @@ type Package struct {
 	//
 	// Google Cloud Storage:
 	//
-	//	storage.googleapis.com/{bucket}
-	//	bucket.storage.googleapis.com/
+	//   storage.googleapis.com/{bucket}
+	//   bucket.storage.googleapis.com/
 	Location string `protobuf:"bytes,2,opt,name=location,proto3" json:"location,omitempty"`
 	// Optional. The hex-encoded SHA256 checksum of the package.
 	// If the checksum is provided, the worker will verify the checksum of the
@@ -1022,8 +1020,8 @@ type WorkerSettings struct {
 	//
 	// Google Cloud Storage:
 	//
-	//	storage.googleapis.com/{bucket}/{object}
-	//	bucket.storage.googleapis.com/{object}
+	//   storage.googleapis.com/{bucket}/{object}
+	//   bucket.storage.googleapis.com/{object}
 	TempStoragePrefix string `protobuf:"bytes,6,opt,name=temp_storage_prefix,json=tempStoragePrefix,proto3" json:"temp_storage_prefix,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
@@ -1142,9 +1140,8 @@ type TaskRunnerSettings struct {
 	// The supported resource type is:
 	//
 	// Google Cloud Storage:
-	//
-	//	storage.googleapis.com/{bucket}/{object}
-	//	bucket.storage.googleapis.com/{object}
+	//   storage.googleapis.com/{bucket}/{object}
+	//   bucket.storage.googleapis.com/{object}
 	LogUploadLocation string `protobuf:"bytes,11,opt,name=log_upload_location,json=logUploadLocation,proto3" json:"log_upload_location,omitempty"`
 	// The directory on the VM to store logs.
 	LogDir string `protobuf:"bytes,12,opt,name=log_dir,json=logDir,proto3" json:"log_dir,omitempty"`
@@ -1154,9 +1151,8 @@ type TaskRunnerSettings struct {
 	// The supported resource type is:
 	//
 	// Google Cloud Storage:
-	//
-	//	storage.googleapis.com/{bucket}/{object}
-	//	bucket.storage.googleapis.com/{object}
+	//   storage.googleapis.com/{bucket}/{object}
+	//   bucket.storage.googleapis.com/{object}
 	TempStoragePrefix string `protobuf:"bytes,13,opt,name=temp_storage_prefix,json=tempStoragePrefix,proto3" json:"temp_storage_prefix,omitempty"`
 	// The command to launch the worker harness.
 	HarnessCommand string `protobuf:"bytes,14,opt,name=harness_command,json=harnessCommand,proto3" json:"harness_command,omitempty"`

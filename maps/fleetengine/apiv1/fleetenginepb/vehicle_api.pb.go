@@ -775,15 +775,13 @@ type SearchVehiclesRequest struct {
 	// (required_attributes[0] AND required_attributes[1] AND ...)
 	// AND
 	// (
-	//
-	//	(required_one_of_attribute_sets[0][0] AND
-	//	required_one_of_attribute_sets[0][1] AND
-	//	...)
-	//	OR
-	//	(required_one_of_attribute_sets[1][0] AND
-	//	required_one_of_attribute_sets[1][1] AND
-	//	...)
-	//
+	//   (required_one_of_attribute_sets[0][0] AND
+	//   required_one_of_attribute_sets[0][1] AND
+	//   ...)
+	//   OR
+	//   (required_one_of_attribute_sets[1][0] AND
+	//   required_one_of_attribute_sets[1][1] AND
+	//   ...)
 	// )
 	// ```
 	//
@@ -1116,15 +1114,13 @@ type ListVehiclesRequest struct {
 	// (required_attributes[0] AND required_attributes[1] AND ...)
 	// AND
 	// (
-	//
-	//	(required_one_of_attribute_sets[0][0] AND
-	//	required_one_of_attribute_sets[0][1] AND
-	//	...)
-	//	OR
-	//	(required_one_of_attribute_sets[1][0] AND
-	//	required_one_of_attribute_sets[1][1] AND
-	//	...)
-	//
+	//   (required_one_of_attribute_sets[0][0] AND
+	//   required_one_of_attribute_sets[0][1] AND
+	//   ...)
+	//   OR
+	//   (required_one_of_attribute_sets[1][0] AND
+	//   required_one_of_attribute_sets[1][1] AND
+	//   ...)
 	// )
 	// ```
 	//

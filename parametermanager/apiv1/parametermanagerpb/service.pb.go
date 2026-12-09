@@ -296,10 +296,8 @@ type Parameter struct {
 	//
 	// For example, a single resource can have the following tags:
 	// ```
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing",
-	//
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing",
 	// ```
 	// Tags are used to organize and group resources.
 	//

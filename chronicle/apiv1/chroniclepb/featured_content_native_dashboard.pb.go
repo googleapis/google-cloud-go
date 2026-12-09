@@ -186,10 +186,10 @@ type ListFeaturedContentNativeDashboardsRequest struct {
 	//
 	// Examples:
 	//
-	//   - `"test"`: Matches featured content where either the name or description
+	// *   `"test"`: Matches featured content where either the name or description
 	//     contains "test" as a substring.
-	//   - `name="test"`: Matches featured content where the name contains "test".
-	//   - `content_metadata.description="test"`: Matches featured content where
+	// *   `name="test"`: Matches featured content where the name contains "test".
+	// *   `content_metadata.description="test"`: Matches featured content where
 	//     the description contains "test".
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
