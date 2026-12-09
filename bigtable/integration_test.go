@@ -354,7 +354,7 @@ func TestIntegration_Aggregates(t *testing.T) {
 	// Merge 5, which translates in the backend to adding 5 for sum column families.
 	mut2 := NewMutation()
 	mut2.MergeBytesToCell(family, column, 1000, binary.BigEndian.AppendUint64([]byte{}, 5))
-	if err := table.Apply(ctx, key, mut); err != nil {
+	if err := table.Apply(ctx, key, mut2); err != nil {
 		t.Fatalf("Mutating row %q: %v", key, err)
 	}
 	row, err = table.ReadRow(ctx, key)
