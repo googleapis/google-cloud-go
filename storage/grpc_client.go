@@ -1549,12 +1549,12 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 
 	finalized := obj.GetFinalizeTime() != nil
 	negativeOffset := params.offset < 0
-	if !finalized && negativeOffset {
+	if obj != nil && !finalized && negativeOffset {
 		// Fix the offset and length of a negative-offset read at time of first
 		// response to ensure data integrity. Clamp to 0 when |offset| > size so
 		// params.offset does not remain negative and double-add size below.
-		params.offset = max(obj.Size+params.offset, 0)
-		params.length = obj.Size - params.offset
+		params.offset = max(size+params.offset, 0)
+		params.length = size - params.offset
 	}
 
 	startOffset := params.offset
@@ -1628,7 +1628,7 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 			checkCRC:        checkCRC,
 			disableCRCCheck: params.disableCRCCheck,
 			finalized:       finalized,
-			negativeOffset:  negativeOffset,
+			negativeOffset:  obj != nil && negativeOffset,
 			explicitLength:  params.length > 0,
 			rangeEnd:        hasRangeEnd(msg),
 		},
@@ -2069,7 +2069,7 @@ func (r *gRPCReader) recv() error {
 	if err != nil {
 		return err
 	}
-	r.rangeEnd = hasRangeEnd(r.currMsg.msg)
+	r.rangeEnd = r.rangeEnd || hasRangeEnd(r.currMsg.msg)
 	return nil
 }
 
@@ -2606,9 +2606,14 @@ func (d *readResponseDecoder) readFullObjectResponse() error {
 // reopenStream "closes" the existing stream and attempts to reopen a stream and
 // sets the Reader's stream and cancelStream properties in the process.
 func (r *gRPCReader) reopenStream() error {
-	// Close existing stream without draining since we are reopening after an error.
+	// Cancel and reset the existing stream without draining since we are
+	// reopening after an error.
+	if r.cancel != nil {
+		r.cancel()
+	}
+	r.stream = nil
+	r.currMsg = nil
 	r.rangeEnd = false
-	r.Close()
 
 	res, cancel, err := r.reopen(r.seen)
 	if err != nil {
