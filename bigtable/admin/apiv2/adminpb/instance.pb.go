@@ -540,12 +540,12 @@ type Instance struct {
 	// deployment strategies. They can be used to filter resources and aggregate
 	// metrics.
 	//
-	//   - Label keys must be between 1 and 63 characters long and must conform to
-	//     the regular expression: `[\p{Ll}\p{Lo}][\p{Ll}\p{Lo}\p{N}_-]{0,62}`.
-	//   - Label values must be between 0 and 63 characters long and must conform to
-	//     the regular expression: `[\p{Ll}\p{Lo}\p{N}_-]{0,63}`.
-	//   - No more than 64 labels can be associated with a given resource.
-	//   - Keys and values must both be under 128 bytes.
+	// * Label keys must be between 1 and 63 characters long and must conform to
+	//   the regular expression: `[\p{Ll}\p{Lo}][\p{Ll}\p{Lo}\p{N}_-]{0,62}`.
+	// * Label values must be between 0 and 63 characters long and must conform to
+	//   the regular expression: `[\p{Ll}\p{Lo}\p{N}_-]{0,63}`.
+	// * No more than 64 labels can be associated with a given resource.
+	// * Keys and values must both be under 128 bytes.
 	Labels map[string]string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. A commit timestamp representing when this Instance was
 	// created. For instances created before this field was added (August 2021),
@@ -1577,12 +1577,11 @@ type Cluster_EncryptionConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Describes the Cloud KMS encryption key that will be used to protect the
 	// destination Bigtable cluster. The requirements for this key are:
-	//  1. The Cloud Bigtable service account associated with the project that
-	//     contains this cluster must be granted the
-	//     `cloudkms.cryptoKeyEncrypterDecrypter` role on the CMEK key.
-	//  2. Only regional keys can be used and the region of the CMEK key must
-	//     match the region of the cluster.
-	//
+	//  1) The Cloud Bigtable service account associated with the project that
+	//  contains this cluster must be granted the
+	//  `cloudkms.cryptoKeyEncrypterDecrypter` role on the CMEK key.
+	//  2) Only regional keys can be used and the region of the CMEK key must
+	//  match the region of the cluster.
 	// Values are of the form
 	// `projects/{project}/locations/{location}/keyRings/{keyring}/cryptoKeys/{key}`
 	KmsKeyName    string `protobuf:"bytes,1,opt,name=kms_key_name,json=kmsKeyName,proto3" json:"kms_key_name,omitempty"`

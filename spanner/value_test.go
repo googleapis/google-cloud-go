@@ -36,6 +36,7 @@ import (
 	pb "cloud.google.com/go/spanner/testdata/protos"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/uuid"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/testing/protocmp"
@@ -3616,6 +3617,28 @@ func TestScanNullNumeric(t *testing.T) {
 		want := NullNumeric{Numeric: *r, Valid: true}
 		if g, w := n, want; !reflect.DeepEqual(g, w) {
 			t.Fatalf("value mismatch\n Got: %v\nWant: %v", g, w)
+		}
+	}
+}
+
+func TestScanNullNumericRedactsInvalidString(t *testing.T) {
+	t.Parallel()
+
+	const secret = "SECRET-CELL-TOKEN-987654321"
+	for _, val := range []any{secret, stringPointer(secret)} {
+		var nn NullNumeric
+		err := nn.Scan(val)
+		if err == nil {
+			t.Fatalf("NullNumeric.Scan(%T) returned nil error", val)
+		}
+		if got := ErrCode(err); got != codes.FailedPrecondition {
+			t.Errorf("ErrCode(err) = %v, want FailedPrecondition", got)
+		}
+		if strings.Contains(err.Error(), secret) {
+			t.Errorf("NullNumeric.Scan(%T) leaked secret %q: %s", val, secret, err.Error())
+		}
+		if !strings.Contains(err.Error(), "unexpected string value for numeric number") {
+			t.Errorf("NullNumeric.Scan(%T) error %q missing expected message", val, err.Error())
 		}
 	}
 }

@@ -28,12 +28,14 @@ import (
 
 	"cloud.google.com/go/spanner/apiv1/spannerpb"
 	"cloud.google.com/go/spanner/internal/requestid"
+	"github.com/googleapis/gax-go/v2"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/metric/noop"
 	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/encoding/gzip"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/stats"
@@ -374,6 +376,66 @@ func TestDialStaticPoolFallbackPoolAndRequestIDInjection(t *testing.T) {
 	}
 }
 
+type testSingleConnPool struct {
+	*grpc.ClientConn
+}
+
+func (p testSingleConnPool) Conn() *grpc.ClientConn { return p.ClientConn }
+func (p testSingleConnPool) Num() int               { return 1 }
+
+func TestHasCustomConnection(t *testing.T) {
+	t.Parallel()
+
+	conn, err := grpc.NewClient("passthrough:///unused", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatalf("grpc.NewClient() unexpected error: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = conn.Close()
+	})
+
+	tests := []struct {
+		name string
+		opts []option.ClientOption
+		want bool
+	}{
+		{
+			name: "no options",
+			opts: nil,
+			want: false,
+		},
+		{
+			name: "nil option with endpoint",
+			opts: []option.ClientOption{nil, option.WithEndpoint("localhost:443")},
+			want: false,
+		},
+		{
+			name: "WithGRPCConn non-nil",
+			opts: []option.ClientOption{option.WithGRPCConn(conn)},
+			want: true,
+		},
+		{
+			name: "WithGRPCConn nil",
+			opts: []option.ClientOption{option.WithGRPCConn(nil)},
+			want: false,
+		},
+		{
+			name: "WithConnPool non-nil",
+			opts: []option.ClientOption{gtransport.WithConnPool(testSingleConnPool{ClientConn: conn})},
+			want: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if w, g := tt.want, HasCustomConnection(tt.opts); w != g {
+				t.Errorf("HasCustomConnection() mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+		})
+	}
+}
+
 func TestPlainTextClientOptions(t *testing.T) {
 	t.Parallel()
 	addr := startTestSpannerServer(t, &headerCapturingSpannerServer{})
@@ -708,5 +770,27 @@ func TestCreateFallbackConnPool_StartupContextOnly(t *testing.T) {
 	defer raw.Close()
 	if _, err := raw.ExecuteSql(context.Background(), &spannerpb.ExecuteSqlRequest{Sql: "SELECT 1"}); err != nil {
 		t.Fatalf("ExecuteSql after startup ctx cancel failed: %v", err)
+	}
+}
+
+func TestAppendGRPCCallOption(t *testing.T) {
+	t.Parallel()
+
+	base := make([]grpc.CallOption, 1, 3)
+	base[0] = grpc.WaitForReady(true)
+	sent := grpc.MaxCallRecvMsgSize(1024)
+
+	cs := &gax.CallSettings{GRPC: base}
+	AppendGRPCCallOption(nil).Resolve(cs)
+	if len(cs.GRPC) != 1 {
+		t.Fatalf("nil option changed GRPC len: got %d, want 1", len(cs.GRPC))
+	}
+
+	AppendGRPCCallOption(sent).Resolve(cs)
+	if len(cs.GRPC) != 2 || cs.GRPC[0] != base[0] || cs.GRPC[1] != sent {
+		t.Fatalf("resolved GRPC options = %v, want [%v %v]", cs.GRPC, base[0], sent)
+	}
+	if base[:2][1] != nil {
+		t.Fatal("AppendGRPCCallOption mutated caller's backing slice capacity")
 	}
 }

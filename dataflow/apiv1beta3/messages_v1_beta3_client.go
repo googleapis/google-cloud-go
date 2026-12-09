@@ -480,7 +480,7 @@ func (c *messagesV1Beta3RESTClient) ListJobMessages(ctx context.Context, req *da
 			params.Add("endTime", string(field[1:len(field)-1]))
 		}
 		if req.GetMinimumImportance() != 0 {
-			params.Add("minimumImportance", fmt.Sprintf("%v", req.GetMinimumImportance()))
+			params.Add("minimumImportance", fmt.Sprintf("%v", int32(req.GetMinimumImportance())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))

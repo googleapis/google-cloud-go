@@ -767,3 +767,200 @@ func TestFallbackChannel_DiverterMapInconsistencyRecordsDebugTagAndRoutesToClass
 }
 
 // testTableName and newClassicFallbackWithMock are defined in fallback_test.go.
+
+func TestExtractInstance_MatchesAdapterPrecedence(t *testing.T) {
+	t.Run("MutateRow_AuthorizedViewWinsOverTableName", func(t *testing.T) {
+		req := &v2pb.MutateRowRequest{
+			TableName:          "not-a-valid-resource",
+			AuthorizedViewName: "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+		}
+		if got := extractInstanceFromMutateRowReq(req); got != "av-inst" {
+			t.Errorf("extractInstanceFromMutateRowReq = %q, want %q", got, "av-inst")
+		}
+	})
+
+	t.Run("ReadRows_MaterializedViewWinsOverAuthorizedViewAndTable", func(t *testing.T) {
+		req := &v2pb.ReadRowsRequest{
+			TableName:            "not-a-valid-resource",
+			AuthorizedViewName:   "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+			MaterializedViewName: "projects/p/instances/mv-inst/materializedViews/mv",
+		}
+		if got := extractInstanceFromReadRowsReq(req); got != "mv-inst" {
+			t.Errorf("extractInstanceFromReadRowsReq = %q, want %q", got, "mv-inst")
+		}
+	})
+
+	t.Run("ReadRows_AuthorizedViewWinsOverTable", func(t *testing.T) {
+		req := &v2pb.ReadRowsRequest{
+			TableName:          "not-a-valid-resource",
+			AuthorizedViewName: "projects/p/instances/av-inst/tables/t/authorizedViews/av",
+		}
+		if got := extractInstanceFromReadRowsReq(req); got != "av-inst" {
+			t.Errorf("extractInstanceFromReadRowsReq = %q, want %q", got, "av-inst")
+		}
+	})
+
+	t.Run("NilRequestsReturnEmpty", func(t *testing.T) {
+		if got := extractInstanceFromMutateRowReq(nil); got != "" {
+			t.Errorf("extractInstanceFromMutateRowReq(nil) = %q, want empty", got)
+		}
+		if got := extractInstanceFromReadRowsReq(nil); got != "" {
+			t.Errorf("extractInstanceFromReadRowsReq(nil) = %q, want empty", got)
+		}
+	})
+}
+
+func TestFallbackChannel_InvalidResourceDoesNotDialSessionClient(t *testing.T) {
+	origSession := newSessionClient
+	dialCalls := 0
+	newSessionClient = func(
+		_ context.Context,
+		_, _, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		dialCalls++
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	t.Cleanup(func() { newSessionClient = origSession })
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	defer ch.Close()
+
+	cf := newClassicFallbackWithMock(map[string]bigtable.TableAPI{})
+	fc := newTestFallbackChannel(ch, cf)
+
+	badTableNames := []string{
+		"",
+		"projects/other-p/instances/i/tables/t",
+		"projects/p/instances/i/tables/",
+		"projects/p/instances//tables/t",
+	}
+
+	for _, name := range badTableNames {
+		req := &v2pb.MutateRowRequest{TableName: name, RowKey: []byte("k")}
+		err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, req, &v2pb.MutateRowResponse{})
+		if status.Code(err) != codes.InvalidArgument {
+			t.Errorf("MutateRow(%q) code = %v, want InvalidArgument (err=%v)", name, status.Code(err), err)
+		}
+
+		stream, err := fc.NewStream(context.Background(), &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+		if err != nil {
+			t.Fatalf("NewStream(%q): %v", name, err)
+		}
+		readReq := &v2pb.ReadRowsRequest{
+			TableName: name,
+			Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k")}},
+		}
+		err = stream.SendMsg(readReq)
+		if status.Code(err) != codes.InvalidArgument {
+			t.Errorf("ReadRows.SendMsg(%q) code = %v, want InvalidArgument (err=%v)", name, status.Code(err), err)
+		}
+	}
+
+	if dialCalls != 0 {
+		t.Errorf("newSessionClient called %d times for invalid/out-of-scope requests, want 0", dialCalls)
+	}
+}
+
+func TestFallbackChannel_CancelledOrClosedDoesNotFallThroughToClassic(t *testing.T) {
+	origSession := newSessionClient
+	origClassic := newClassicClient
+	dialStarted := make(chan struct{})
+	releaseDial := make(chan struct{})
+	newSessionClient = func(
+		_ context.Context,
+		_, _, _, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		close(dialStarted)
+		<-releaseDial
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	classicDialCalls := 0
+	newClassicClient = func(
+		_ context.Context,
+		_, _ string,
+		_ bigtable.ClientConfig,
+		_ ...option.ClientOption,
+	) (classicClient, error) {
+		classicDialCalls++
+		return &mockClassicClient{}, nil
+	}
+	t.Cleanup(func() {
+		newSessionClient = origSession
+		newClassicClient = origClassic
+	})
+
+	ch, err := NewChannel(context.Background(), "p", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	cf, err := newClassicFallback(context.Background(), "p", "", "")
+	if err != nil {
+		t.Fatalf("newClassicFallback: %v", err)
+	}
+	fc := newTestFallbackChannel(ch, cf)
+
+	dialDone := make(chan struct{})
+	defer func() {
+		close(releaseDial)
+		<-dialDone
+		_ = fc.Close()
+	}()
+
+	go func() {
+		defer close(dialDone)
+		_, _ = ch.getOrCreateSessionClient(context.Background(), "i", "")
+	}()
+	<-dialStarted
+
+	var tagBefore int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			tagBefore = snap.Count
+		}
+	}
+
+	// Cancelled ctx on MutateRow and ReadRows must return Canceled without dialing classic.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	mutReq := &v2pb.MutateRowRequest{TableName: testTableName, RowKey: []byte("k")}
+	if err := fc.Invoke(ctx, v2pb.Bigtable_MutateRow_FullMethodName, mutReq, &v2pb.MutateRowResponse{}); status.Code(err) != codes.Canceled {
+		t.Errorf("Invoke(cancelled ctx) code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	stream, err := fc.NewStream(ctx, &grpc.StreamDesc{}, v2pb.Bigtable_ReadRows_FullMethodName)
+	if err != nil {
+		t.Fatalf("NewStream: %v", err)
+	}
+	readReq := &v2pb.ReadRowsRequest{
+		TableName: testTableName,
+		Rows:      &v2pb.RowSet{RowKeys: [][]byte{[]byte("k")}},
+	}
+	if err := stream.SendMsg(readReq); status.Code(err) != codes.Canceled {
+		t.Errorf("SendMsg(cancelled ctx) code = %v, want Canceled (err=%v)", status.Code(err), err)
+	}
+
+	// Closing session channel must return Unavailable without dialing classic.
+	_ = ch.Close()
+	if err := fc.Invoke(context.Background(), v2pb.Bigtable_MutateRow_FullMethodName, mutReq, &v2pb.MutateRowResponse{}); status.Code(err) != codes.Unavailable {
+		t.Errorf("Invoke(closed session) code = %v, want Unavailable (err=%v)", status.Code(err), err)
+	}
+
+	if classicDialCalls != 0 {
+		t.Errorf("newClassicClient called %d times on cancelled/closed session waiter, want 0", classicDialCalls)
+	}
+	var tagAfter int64
+	for _, snap := range btransport.DebugTags() {
+		if snap.Name == btransport.TagAcceleratorSessionDiverterError {
+			tagAfter = snap.Count
+		}
+	}
+	if tagAfter != tagBefore {
+		t.Errorf("TagAcceleratorSessionDiverterError incremented on cancel/close: before=%d after=%d", tagBefore, tagAfter)
+	}
+}

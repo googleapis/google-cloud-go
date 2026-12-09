@@ -41,6 +41,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func TestGetObjectChecksums(t *testing.T) {
@@ -319,15 +320,13 @@ func (m *mockSender) connect(ctx context.Context, cs gRPCBufSenderChans, opts ..
 			if req.flush || respondToAllData {
 				completionWg.Add(1)
 				// Send completions asynchronously to avoid blocking the request loop.
-				go func(offset int64) {
+				go func(c gRPCBidiWriteCompletion) {
 					defer completionWg.Done()
 					select {
-					case cs.completions <- gRPCBidiWriteCompletion{
-						flushOffset: offset,
-					}:
+					case cs.completions <- c:
 					case <-ctx.Done():
 					}
-				}(req.offset + int64(len(req.buf)))
+				}(ackFor(req))
 			}
 		}
 	}()
@@ -335,6 +334,16 @@ func (m *mockSender) connect(ctx context.Context, cs gRPCBufSenderChans, opts ..
 
 func (m *mockSender) err() error             { return m.errResult }
 func (m *mockSender) canResumeSession() bool { return false }
+
+// ackFor returns the completion GCS sends for request r, which includes the
+// object once a finalizing write is persisted.
+func ackFor(r gRPCBidiWriteRequest) gRPCBidiWriteCompletion {
+	c := gRPCBidiWriteCompletion{flushOffset: r.offset + int64(len(r.buf))}
+	if r.finishWrite {
+		c.resource = &storagepb.Object{Size: c.flushOffset}
+	}
+	return c
+}
 
 // filterDataRequests returns only requests containing data, ignoring protocol overhead.
 func filterDataRequests(reqs []gRPCBidiWriteRequest) []gRPCBidiWriteRequest {
@@ -2205,7 +2214,7 @@ type slowAckSender struct {
 }
 
 func (s *slowAckSender) connect(ctx context.Context, cs gRPCBufSenderChans, opts ...gax.CallOption) {
-	flushed := make(chan int64, 64)
+	flushed := make(chan gRPCBidiWriteCompletion, 64)
 	go func() {
 		defer close(flushed)
 		for {
@@ -2220,14 +2229,14 @@ func (s *slowAckSender) connect(ctx context.Context, cs gRPCBufSenderChans, opts
 					cs.requestAcks <- struct{}{}
 				}
 				if r.flush {
-					flushed <- r.offset + int64(len(r.buf))
+					flushed <- ackFor(r)
 				}
 			}
 		}
 	}()
 	go func() {
 		defer close(cs.completions)
-		for off := range flushed {
+		for c := range flushed {
 			select {
 			case <-time.After(s.ackDelay):
 			case <-ctx.Done():
@@ -2235,7 +2244,7 @@ func (s *slowAckSender) connect(ctx context.Context, cs gRPCBufSenderChans, opts
 				return
 			}
 			select {
-			case cs.completions <- gRPCBidiWriteCompletion{flushOffset: off}:
+			case cs.completions <- c:
 			case <-ctx.Done():
 				s.errResult = ctx.Err()
 				return
@@ -2272,6 +2281,7 @@ func TestGRPCWriter_ChunkTransferTimeout_ProgressAdvancesTimer(t *testing.T) {
 				close(allAcked)
 			}
 		},
+		setObj: func(*ObjectAttrs) {},
 	}
 
 	errCh := make(chan error, 1)
@@ -2320,6 +2330,7 @@ func TestGRPCWriter_ChunkTransferTimeout_PausedOnIdle(t *testing.T) {
 				close(acked)
 			}
 		},
+		setObj: func(*ObjectAttrs) {},
 	}
 
 	errCh := make(chan error, 1)
@@ -2389,7 +2400,7 @@ func (s *flushOnlyAckSender) connect(ctx context.Context, cs gRPCBufSenderChans,
 					continue
 				}
 				select {
-				case cs.completions <- gRPCBidiWriteCompletion{flushOffset: r.offset + int64(len(r.buf))}:
+				case cs.completions <- ackFor(r):
 				case <-ctx.Done():
 					setErr()
 					return
@@ -2800,9 +2811,7 @@ func (s *scriptedStallSender) connect(ctx context.Context, cs gRPCBufSenderChans
 					}
 				}
 				select {
-				case cs.completions <- gRPCBidiWriteCompletion{
-					flushOffset: r.offset + int64(len(r.buf)),
-				}:
+				case cs.completions <- ackFor(r):
 				case <-ctx.Done():
 					s.mu.Lock()
 					s.errResult = ctx.Err()
@@ -2845,6 +2854,236 @@ func (f *funcSender) err() error {
 }
 
 func (f *funcSender) canResumeSession() bool { return false }
+
+// closedStreamSender ends every stream cleanly as soon as it connects.
+type closedStreamSender struct{}
+
+func (closedStreamSender) connect(ctx context.Context, cs gRPCBufSenderChans, opts ...gax.CallOption) {
+	close(cs.completions)
+}
+func (closedStreamSender) err() error             { return nil }
+func (closedStreamSender) canResumeSession() bool { return false }
+
+func TestGRPCWriter_CloseRequiresFinalAck(t *testing.T) {
+	const size = 50
+	obj := &storagepb.Object{Name: "obj", Size: size}
+	finalizedObj := &storagepb.Object{Name: "obj", Size: size, FinalizeTime: timestamppb.Now()}
+	tests := []struct {
+		name            string
+		append          bool
+		finalizeOnClose bool
+		// writeSize is the size of the Write; it defaults to size unless
+		// noWrite is set.
+		writeSize int
+		noWrite   bool
+		// endAt makes the sender end the stream cleanly without reading
+		// further requests: on "connect", or once writeLoop has received
+		// the "write" or "close" command.
+		endAt       string
+		streamErr   error
+		completions []gRPCBidiWriteCompletion
+		wantErr     bool
+	}{
+		{
+			name:    "stream ends on connect",
+			endAt:   "connect",
+			wantErr: true,
+		},
+		{
+			name:      "stream ends during write",
+			writeSize: 100,
+			endAt:     "write",
+			wantErr:   true,
+		},
+		{
+			name:    "stream ends before final request is read",
+			endAt:   "close",
+			wantErr: true,
+		},
+		{
+			name:      "stream ends with io.EOF without ack",
+			streamErr: io.EOF,
+			wantErr:   true,
+		},
+		{
+			name:    "zero-byte upload without ack",
+			noWrite: true,
+			wantErr: true,
+		},
+		{
+			name:        "zero-byte upload with object",
+			noWrite:     true,
+			completions: []gRPCBidiWriteCompletion{{resource: &storagepb.Object{Name: "obj"}}},
+		},
+		{
+			name:        "partial ack",
+			completions: []gRPCBidiWriteCompletion{{flushOffset: size - 1}},
+			wantErr:     true,
+		},
+		{
+			name:        "ack without object",
+			completions: []gRPCBidiWriteCompletion{{flushOffset: size}},
+			wantErr:     true,
+		},
+		{
+			name:        "ack with object",
+			completions: []gRPCBidiWriteCompletion{{flushOffset: size, resource: obj}},
+		},
+		{
+			name:        "unfinalized append ack without object",
+			append:      true,
+			completions: []gRPCBidiWriteCompletion{{flushOffset: size}},
+		},
+		{
+			name:            "finalized append ack without object",
+			append:          true,
+			finalizeOnClose: true,
+			completions:     []gRPCBidiWriteCompletion{{flushOffset: size}},
+			wantErr:         true,
+		},
+		{
+			name:            "finalized append ack with unfinalized object",
+			append:          true,
+			finalizeOnClose: true,
+			completions:     []gRPCBidiWriteCompletion{{flushOffset: size, resource: obj}},
+			wantErr:         true,
+		},
+		{
+			name:            "finalized append ack with finalized object",
+			append:          true,
+			finalizeOnClose: true,
+			completions:     []gRPCBidiWriteCompletion{{flushOffset: size, resource: finalizedObj}},
+		},
+		{
+			name:            "finalized append ack with finalized object without size",
+			append:          true,
+			finalizeOnClose: true,
+			completions: []gRPCBidiWriteCompletion{{resource: &storagepb.Object{
+				Name:         "obj",
+				FinalizeTime: timestamppb.Now(),
+			}}},
+		},
+		{
+			name:            "finalized append ack with finalized object and truncated size",
+			append:          true,
+			finalizeOnClose: true,
+			completions: []gRPCBidiWriteCompletion{{
+				flushOffset: size - 1,
+				resource:    &storagepb.Object{Name: "obj", Size: size - 1, FinalizeTime: timestamppb.Now()},
+			}},
+			wantErr: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			// release ends the stream for the command named by tc.endAt.
+			release := make(chan struct{})
+			var sender gRPCBidiWriteBufferSender = &funcSender{connectFn: func(ctx context.Context, cs gRPCBufSenderChans) error {
+				if tc.endAt != "" {
+					<-release
+					return tc.streamErr
+				}
+				// Answer the final request with tc.completions, then end the
+				// stream cleanly.
+				for req := range cs.requests {
+					if req.requestAck {
+						cs.requestAcks <- struct{}{}
+					}
+					if !req.finishWrite {
+						continue
+					}
+					for _, c := range tc.completions {
+						select {
+						case cs.completions <- c:
+						case <-ctx.Done():
+							return ctx.Err()
+						}
+					}
+				}
+				return tc.streamErr
+			}}
+			if tc.endAt == "connect" {
+				sender = closedStreamSender{}
+			}
+			var gotObj *ObjectAttrs
+			// Unbuffered channels fix the order of events: once writeLoop
+			// receives a command, the next thing it waits on is delivering
+			// that command's request.
+			w := &gRPCWriter{
+				append:           tc.append,
+				finalizeOnClose:  tc.finalizeOnClose,
+				streamSender:     sender,
+				settings:         &settings{},
+				buf:              make([]byte, 0, 200),
+				chunkSize:        200,
+				writeQuantum:     100,
+				awaitingFirstAck: true,
+				sendableUnits:    0,
+				writesChan:       make(chan gRPCWriterCommand),
+				setSize:          func(int64) {},
+				progress:         func(int64) {},
+				setObj:           func(o *ObjectAttrs) { gotObj = o },
+			}
+
+			var err error
+			loopDone := make(chan struct{})
+			go func() {
+				defer close(loopDone)
+				err = w.writeLoop(t.Context())
+			}()
+			// step hands cmd to writeLoop and reports whether it was taken.
+			step := func(name string, cmd gRPCWriterCommand) bool {
+				select {
+				case w.writesChan <- cmd:
+				case <-loopDone:
+					return false
+				}
+				if tc.endAt == name {
+					close(release)
+				}
+				return true
+			}
+			if !tc.noWrite {
+				writeSize := tc.writeSize
+				if writeSize == 0 {
+					writeSize = size
+				}
+				done := make(chan struct{})
+				if step("write", &gRPCWriterCommandWrite{p: make([]byte, writeSize), done: done}) {
+					select {
+					case <-done:
+					case <-loopDone:
+					}
+				}
+			}
+			step("close", &gRPCWriterCommandClose{})
+			<-loopDone
+
+			sentObj := slices.ContainsFunc(tc.completions, func(c gRPCBidiWriteCompletion) bool { return c.resource != nil })
+			if tc.wantErr {
+				if !errors.Is(err, io.ErrUnexpectedEOF) {
+					t.Fatalf("writeLoop() error = %v, wantErr %v", err, io.ErrUnexpectedEOF)
+				}
+				// Only an object returned by GCS may set the attrs.
+				if gotObj != nil && !sentObj {
+					t.Errorf("writeLoop() failed but set object attrs %+v", gotObj)
+				}
+				// The interrupted command must stay current so that a retry
+				// completes it.
+				if tc.endAt == "write" && w.currentCommand == nil {
+					t.Error("writeLoop() dropped the interrupted command")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("writeLoop() error = %v, wantErr nil", err)
+			}
+			if sentObj && gotObj == nil {
+				t.Error("writeLoop() succeeded without setting object attrs")
+			}
+		})
+	}
+}
 
 func TestGRPCWriter_TwoLayerStallAndRetryDeadline(t *testing.T) {
 	t.Run("StallDetectedAndRecovered", func(t *testing.T) {
@@ -2981,7 +3220,7 @@ func TestGRPCWriter_TwoLayerStallAndRetryDeadline(t *testing.T) {
 							return ctx.Err()
 						}
 						select {
-						case cs.completions <- gRPCBidiWriteCompletion{flushOffset: endOffset}:
+						case cs.completions <- ackFor(r):
 							if endOffset == 100 {
 								chunk1Once.Do(func() { close(chunk1Acked) })
 							}
@@ -3174,8 +3413,23 @@ type adaptiveRotationStorageServer struct {
 	// client half-closes stream n.
 	halfCloseErr map[int]error
 
+	// endStreamAt[n] makes stream n end cleanly, without persisting or
+	// acking it, once it has received a message ending at or past the given
+	// offset.
+	endStreamAt map[int]int64
+
+	// dropFinalAck makes the server finalize the object on finish_write but
+	// end the stream without returning it, as if the ack was lost.
+	dropFinalAck bool
+	// finalizedSize, if set, is the size the object finalized under
+	// dropFinalAck reports, regardless of the bytes received.
+	finalizedSize int64
+
 	// queryStatusExtra is added to the persisted size QueryWriteStatus reports.
 	queryStatusExtra int64
+
+	// streamErr[n] is returned immediately when the server accepts stream n.
+	streamErr map[int]error
 
 	mu               sync.Mutex
 	startCalls       int
@@ -3183,6 +3437,7 @@ type adaptiveRotationStorageServer struct {
 	bidiStreams      int
 	persistedSize    int64
 	receivedOffsets  []int64
+	finalized        *storagepb.Object
 }
 
 const testUploadID = "upload-adaptive-1"
@@ -3198,6 +3453,11 @@ func (s *adaptiveRotationStorageServer) QueryWriteStatus(ctx context.Context, re
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.queryStatusCalls++
+	if s.finalized != nil {
+		return &storagepb.QueryWriteStatusResponse{
+			WriteStatus: &storagepb.QueryWriteStatusResponse_Resource{Resource: s.finalized},
+		}, nil
+	}
 	return &storagepb.QueryWriteStatusResponse{
 		WriteStatus: &storagepb.QueryWriteStatusResponse_PersistedSize{
 			PersistedSize: s.persistedSize + s.queryStatusExtra,
@@ -3212,8 +3472,13 @@ func (s *adaptiveRotationStorageServer) BidiWriteObject(stream storagepb.Storage
 	flushDelay := s.flushDelay[streamNum]
 	recvDelay := s.recvDelay[streamNum]
 	stallAt, hasStall := s.stallStreamAt[streamNum]
+	endAt, hasEnd := s.endStreamAt[streamNum]
 	halfCloseErr := s.halfCloseErr[streamNum]
+	streamErr := s.streamErr[streamNum]
 	s.mu.Unlock()
+	if streamErr != nil {
+		return streamErr
+	}
 
 	sleepOrCancel := func(d time.Duration) error {
 		select {
@@ -3278,6 +3543,9 @@ func (s *adaptiveRotationStorageServer) BidiWriteObject(stream storagepb.Storage
 			<-stream.Context().Done()
 			return stream.Context().Err()
 		}
+		if hasEnd && size >= endAt {
+			return nil
+		}
 
 		if req.GetFlush() {
 			flushes++
@@ -3299,10 +3567,18 @@ func (s *adaptiveRotationStorageServer) BidiWriteObject(stream storagepb.Storage
 		}
 
 		if req.GetFinishWrite() {
+			obj := &storagepb.Object{Bucket: "b", Name: "obj", Size: size}
+			if s.dropFinalAck {
+				if s.finalizedSize != 0 {
+					obj.Size = s.finalizedSize
+				}
+				s.mu.Lock()
+				s.finalized = obj
+				s.mu.Unlock()
+				return nil
+			}
 			return stream.Send(&storagepb.BidiWriteObjectResponse{
-				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{
-					Resource: &storagepb.Object{Bucket: "b", Name: "obj", Size: size},
-				},
+				WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{Resource: obj},
 			})
 		}
 		if req.GetStateLookup() {
@@ -3321,19 +3597,27 @@ type rotationUploadOpts struct {
 	thresholdFloor time.Duration
 	chunkSize      int
 	writeQuantum   int
+	writeSize      int
 	chunks         int
 	// waitPerChunk makes the producer wait for each chunk's ack before
 	// writing the next, i.e. no pipelining.
 	waitPerChunk bool
 	// flushAfterChunk issues an explicit Flush after the given chunk (1-based).
 	flushAfterChunk int
+	retryOpts       []RetryOption
 	dialOpts        []grpc.DialOption
 	serverOpts      []grpc.ServerOption
+	setObj          func(*ObjectAttrs)
 }
 
 // runRotationUpload drives a gRPCWriter through run()/writeLoop against srv
 // and returns the upload's error.
 func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts rotationUploadOpts) error {
+	t.Helper()
+	return runRotationUploadWithContext(t, context.Background(), srv, opts)
+}
+
+func runRotationUploadWithContext(t *testing.T, ctx context.Context, srv *adaptiveRotationStorageServer, opts rotationUploadOpts) error {
 	t.Helper()
 	if opts.chunkSize == 0 {
 		opts.chunkSize = 100
@@ -3341,7 +3625,12 @@ func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts ro
 	if opts.writeQuantum == 0 {
 		opts.writeQuantum = opts.chunkSize
 	}
-	ctx := context.Background()
+	if opts.writeSize == 0 {
+		opts.writeSize = opts.chunkSize
+	}
+	if opts.setObj == nil {
+		opts.setObj = func(*ObjectAttrs) {}
+	}
 	lis, err := net.Listen("tcp", "localhost:0")
 	if err != nil {
 		t.Fatalf("net.Listen: %v", err)
@@ -3386,12 +3675,15 @@ func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts ro
 		writesChan:       make(chan gRPCWriterCommand, 4),
 		setSize:          func(int64) {},
 		progress:         progress.report,
-		setObj:           func(*ObjectAttrs) {},
+		setObj:           opts.setObj,
 	}
 	sender := w.newGRPCResumableBidiWriteBufferSender()
 	if opts.thresholdFloor > 0 && sender.chunkDelay != nil {
 		sender.chunkDelay.minDelay = opts.thresholdFloor
 		sender.chunkDelay.value = opts.thresholdFloor
+	}
+	for _, ro := range opts.retryOpts {
+		ro.apply(w.settings.retry)
 	}
 	w.streamSender = sender
 
@@ -3409,7 +3701,7 @@ func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts ro
 		}
 		for i := 0; i < opts.chunks; i++ {
 			done := make(chan struct{})
-			if !send(&gRPCWriterCommandWrite{p: make([]byte, opts.chunkSize), done: done}) {
+			if !send(&gRPCWriterCommandWrite{p: make([]byte, opts.writeSize), done: done}) {
 				return
 			}
 			select {
@@ -3422,7 +3714,7 @@ func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts ro
 				if !send(&gRPCWriterCommandFlush{done: flushDone}) {
 					return
 				}
-				wantFlushOffset := int64((i + 1) * opts.chunkSize)
+				wantFlushOffset := int64((i + 1) * opts.writeSize)
 				select {
 				case gotOffset := <-flushDone:
 					if gotOffset != wantFlushOffset {
@@ -3434,7 +3726,7 @@ func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts ro
 				}
 			}
 			if opts.waitPerChunk {
-				if wErr := progress.waitForErr(int64((i+1)*opts.chunkSize), runDone); wErr != nil {
+				if wErr := progress.waitForErr(int64((i+1)*opts.writeSize), runDone); wErr != nil {
 					producerErrCh <- wErr
 					send(&gRPCWriterCommandClose{err: wErr})
 					return
@@ -3458,7 +3750,12 @@ func runRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts ro
 // mustRunRotationUpload is runRotationUpload for cases that must succeed.
 func mustRunRotationUpload(t *testing.T, srv *adaptiveRotationStorageServer, opts rotationUploadOpts) {
 	t.Helper()
-	if err := runRotationUpload(t, srv, opts); err != nil {
+	mustRunRotationUploadWithContext(t, context.Background(), srv, opts)
+}
+
+func mustRunRotationUploadWithContext(t *testing.T, ctx context.Context, srv *adaptiveRotationStorageServer, opts rotationUploadOpts) {
+	t.Helper()
+	if err := runRotationUploadWithContext(t, ctx, srv, opts); err != nil {
 		t.Fatalf("upload failed: %v", err)
 	}
 }
@@ -3513,6 +3810,86 @@ func failBidiOpen(n int, code codes.Code) grpc.DialOption {
 // above any threshold floor these tests use and far below their stall
 // timeouts, so a delayed ack rotates without tripping the watchdog.
 const slowAck = 150 * time.Millisecond
+
+func TestGRPCWriter_RetryAfterLostFinalAck(t *testing.T) {
+	// The first attempt finalizes the object but the stream ends before the
+	// object is returned. The retry must learn of the finalized object from
+	// QueryWriteStatus without opening another BidiWriteObject stream.
+	srv := &adaptiveRotationStorageServer{dropFinalAck: true}
+	var gotObj *ObjectAttrs
+	mustRunRotationUpload(t, srv, rotationUploadOpts{
+		chunks: 2,
+		setObj: func(o *ObjectAttrs) { gotObj = o },
+	})
+	if gotObj == nil || gotObj.Size != 200 {
+		t.Errorf("object attrs = %+v, want Size 200", gotObj)
+	}
+	assertRotationCalls(t, srv, 1, 1)
+	assertReceivedOffsets(t, srv, []int64{0, 100, 200})
+}
+
+func TestGRPCWriter_RetryAfterLostFinalAck_SizeMismatch(t *testing.T) {
+	retryAll := []RetryOption{
+		WithErrorFunc(func(err error) bool { return err != nil }),
+		WithMaxAttempts(3),
+	}
+	tests := []struct {
+		name          string
+		finalizedSize int64
+		opts          rotationUploadOpts
+		wantErr       error
+	}{
+		{
+			name:          "smaller finalized size with unacked buffer",
+			finalizedSize: 100,
+			opts: rotationUploadOpts{
+				chunks:       1,
+				chunkSize:    200,
+				writeQuantum: 100,
+				writeSize:    150,
+				retryOpts:    retryAll,
+			},
+			wantErr: errFinalizedSizeMismatch,
+		},
+		{
+			name:          "larger finalized size",
+			finalizedSize: 300,
+			opts:          rotationUploadOpts{chunks: 2, retryOpts: retryAll},
+			wantErr:       errInvalidPersistedSize,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := &adaptiveRotationStorageServer{
+				dropFinalAck:  true,
+				finalizedSize: tc.finalizedSize,
+			}
+			err := runRotationUpload(t, srv, tc.opts)
+			if !errors.Is(err, tc.wantErr) {
+				t.Fatalf("upload error = %v, want %v", err, tc.wantErr)
+			}
+			assertRotationCalls(t, srv, 1, 1)
+		})
+	}
+}
+
+func TestGRPCWriter_RetryAfterCleanStreamEnd(t *testing.T) {
+	// Stream 1 ends cleanly after receiving chunk 2 without acking it. The
+	// retry must resume from the persisted offset, resend chunk 2 and
+	// finish the upload.
+	srv := &adaptiveRotationStorageServer{endStreamAt: map[int]int64{1: 200}}
+	var gotObj *ObjectAttrs
+	mustRunRotationUpload(t, srv, rotationUploadOpts{
+		chunks:       3,
+		waitPerChunk: true,
+		setObj:       func(o *ObjectAttrs) { gotObj = o },
+	})
+	if gotObj == nil || gotObj.Size != 300 {
+		t.Errorf("object attrs = %+v, want Size 300", gotObj)
+	}
+	assertRotationCalls(t, srv, 1, 2)
+	assertReceivedOffsets(t, srv, []int64{0, 100, 100, 200, 300})
+}
 
 func TestGRPCResumableBidiWriteBufferSender_AdaptiveStreamRotation(t *testing.T) {
 	t.Run("FastChunks_SingleStream", func(t *testing.T) {
@@ -3769,8 +4146,13 @@ func flushAckingSender(extra int64) *funcSender {
 				if !r.flush {
 					continue
 				}
+				c := ackFor(r)
+				c.flushOffset += extra
+				if c.resource != nil {
+					c.resource.Size = c.flushOffset
+				}
 				select {
-				case cs.completions <- gRPCBidiWriteCompletion{flushOffset: r.offset + int64(len(r.buf)) + extra}:
+				case cs.completions <- c:
 				case <-ctx.Done():
 					return ctx.Err()
 				}
@@ -3886,7 +4268,7 @@ func TestGRPCWriter_PersistedSizeBeyondSentData(t *testing.T) {
 	})
 }
 
-func TestGRPCWriter_InvalidPersistedSizeNotRetried(t *testing.T) {
+func TestGRPCWriter_TerminalWriteErrorsNotRetried(t *testing.T) {
 	invalidErr := fmt.Errorf("%w: persisted 1000, sent 100", errInvalidPersistedSize)
 	for _, tc := range []struct {
 		name         string
@@ -3894,11 +4276,14 @@ func TestGRPCWriter_InvalidPersistedSizeNotRetried(t *testing.T) {
 		forceOneShot bool
 		append       bool
 		firstErr     error
+		wantErr      error
 	}{
-		{name: "resumable_retry_always", policy: RetryAlways, firstErr: invalidErr},
-		{name: "resumable_retry_idempotent", policy: RetryIdempotent, firstErr: invalidErr},
-		{name: "oneshot_retry_always", policy: RetryAlways, forceOneShot: true, firstErr: invalidErr},
-		{name: "append_retry_never_redirect", policy: RetryNever, append: true, firstErr: errors.Join(invalidErr, bidiWriteObjectRedirectionError{})},
+		{name: "resumable_retry_always", policy: RetryAlways, firstErr: invalidErr, wantErr: errInvalidPersistedSize},
+		{name: "resumable_retry_idempotent", policy: RetryIdempotent, firstErr: invalidErr, wantErr: errInvalidPersistedSize},
+		{name: "oneshot_retry_always", policy: RetryAlways, forceOneShot: true, firstErr: invalidErr, wantErr: errInvalidPersistedSize},
+		{name: "append_retry_never_redirect", policy: RetryNever, append: true, firstErr: errors.Join(invalidErr, bidiWriteObjectRedirectionError{}), wantErr: errInvalidPersistedSize},
+		{name: "finalized_size_mismatch", policy: RetryAlways, firstErr: errFinalizedSizeMismatch, wantErr: errFinalizedSizeMismatch},
+		{name: "upload_already_finalized", policy: RetryAlways, firstErr: errUploadAlreadyFinalized, wantErr: errUploadAlreadyFinalized},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			retryCfg := &retryConfig{backoff: &gax.Backoff{Initial: time.Millisecond}}
@@ -3918,8 +4303,8 @@ func TestGRPCWriter_InvalidPersistedSizeNotRetried(t *testing.T) {
 				}
 				return nil
 			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"))
-			if !errors.Is(err, errInvalidPersistedSize) {
-				t.Errorf("run() error = %v, want %v", err, errInvalidPersistedSize)
+			if !errors.Is(err, tc.wantErr) {
+				t.Errorf("run() error = %v, want %v", err, tc.wantErr)
 			}
 			if calls != 1 {
 				t.Errorf("run() attempts = %d, want 1", calls)
@@ -4197,15 +4582,23 @@ func (s *syncCloseAppendSender) canResumeSession() bool { return s.hasHandle }
 func (s *syncCloseAppendSender) hasWriteHandle() bool   { return s.hasHandle }
 func (s *syncCloseAppendSender) clearRoutingToken()     { s.tokenCleared.Store(true) }
 
+type appendFuncSender struct {
+	*funcSender
+}
+
+func (s *appendFuncSender) hasWriteHandle() bool { return true }
+func (s *appendFuncSender) clearRoutingToken()   {}
+
 func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 	idleErr := idleEvictedError(t)
+	unavailableErr := status.Error(codes.Unavailable, "transient")
 
 	t.Run("handleIdleStreamEnd_guards_and_cancellation", func(t *testing.T) {
 		tests := []struct {
-			name                                           string
-			cancelCtx, cancelAttempt                       bool
-			awaitingFirstAck, flushOutstanding, hasCommand bool
-			streamErr, wantErr                             error
+			name                                                           string
+			cancelCtx, cancelAttempt                                       bool
+			awaitingFirstAck, flushOutstanding, unackedQuantum, hasCommand bool
+			streamErr, wantErr                                             error
 		}{
 			{name: "ctx_canceled_with_nil_error", cancelCtx: true, streamErr: nil, wantErr: context.Canceled},
 			{name: "ctx_canceled_with_idle_error", cancelCtx: true, streamErr: idleErr, wantErr: context.Canceled},
@@ -4213,7 +4606,10 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 			{name: "awaiting_first_ack_blocks_dormancy", awaitingFirstAck: true, streamErr: idleErr, wantErr: idleErr},
 			{name: "flush_outstanding_blocks_dormancy", flushOutstanding: true, streamErr: idleErr, wantErr: idleErr},
 			{name: "current_command_blocks_dormancy", hasCommand: true, streamErr: idleErr, wantErr: idleErr},
-			{name: "nil_error_when_dormancy_skipped_returns_sentinel", hasCommand: true, streamErr: nil, wantErr: errUnexpectedNilWriteLoop},
+			{name: "nil_error_when_dormancy_skipped_returns_unexpected_eof", hasCommand: true, streamErr: nil, wantErr: io.ErrUnexpectedEOF},
+			{name: "unacked_quantum_unavailable_skips_dormancy", unackedQuantum: true, streamErr: unavailableErr, wantErr: unavailableErr},
+			{name: "unacked_quantum_redirect_skips_dormancy", unackedQuantum: true, streamErr: bidiWriteObjectRedirectionError{}, wantErr: bidiWriteObjectRedirectionError{}},
+			{name: "unacked_quantum_clean_eof_skips_dormancy", unackedQuantum: true, streamErr: nil, wantErr: io.ErrUnexpectedEOF},
 		}
 		for _, tc := range tests {
 			t.Run(tc.name, func(t *testing.T) {
@@ -4235,11 +4631,14 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 				if tc.flushOutstanding {
 					w.buf, w.bufUnsentIdx = make([]byte, 8), 8
 				}
+				if tc.unackedQuantum {
+					w.buf, w.bufUnsentIdx = make([]byte, 6, 8), 4
+				}
 				if tc.hasCommand {
 					w.currentCommand = &gRPCWriterCommandFlush{done: make(chan int64, 1)}
 				}
-				if got := w.handleIdleStreamEnd(ctx, attemptCtx); !errors.Is(got, tc.wantErr) || w.dormant.Load() {
-					t.Errorf("handleIdleStreamEnd() = (%v, dormant=%v), want (%v, false)", got, w.dormant.Load(), tc.wantErr)
+				if got := w.handleIdleStreamEnd(ctx, attemptCtx); !errors.Is(got, tc.wantErr) || w.dormant.Load() || w.idleRetryCandidate {
+					t.Errorf("handleIdleStreamEnd() = (%v, dormant=%v, idleRetryCandidate=%v), want (%v, false, false)", got, w.dormant.Load(), w.idleRetryCandidate, tc.wantErr)
 				}
 			})
 		}
@@ -4254,7 +4653,7 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 			wantErr     error
 		}{
 			{name: "idle_eviction_parks_and_clears_watchdog", hasHandle: true, streamErr: idleErr, wantDormant: true},
-			{name: "clean_eof_without_handle_returns_sentinel", hasHandle: false, streamErr: nil, wantErr: errUnexpectedNilWriteLoop},
+			{name: "clean_eof_without_handle_returns_unexpected_eof", hasHandle: false, streamErr: nil, wantErr: io.ErrUnexpectedEOF},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				w := &gRPCWriter{
@@ -4342,19 +4741,39 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 		}
 	})
 
-	t.Run("mid_flush_clean_eof_returns_sentinel", func(t *testing.T) {
+	t.Run("mid_flush_clean_eof_returns_unexpected_eof", func(t *testing.T) {
+		flushCmd := &gRPCWriterCommandFlush{done: make(chan int64, 1)}
 		w := &gRPCWriter{
 			preRunCtx: t.Context(), settings: &settings{}, append: true, flushSupported: true,
 			chunkSize: 8, writeQuantum: 4, sendableUnits: 2, buf: []byte("ab"),
-			streamSender: &funcSender{connectFn: func(_ context.Context, cs gRPCBufSenderChans) error {
+			streamSender: &appendFuncSender{funcSender: &funcSender{connectFn: func(_ context.Context, cs gRPCBufSenderChans) error {
 				<-cs.requests
 				return nil
-			}},
-			currentCommand: &gRPCWriterCommandFlush{done: make(chan int64, 1)},
+			}}},
+			currentCommand: flushCmd,
 			writesChan:     make(chan gRPCWriterCommand, 1), donec: make(chan struct{}),
 		}
-		if err := w.writeLoop(t.Context()); !errors.Is(err, errUnexpectedNilWriteLoop) || w.dormant.Load() {
-			t.Errorf("writeLoop() = (%v, dormant=%v), want (%v, false)", err, w.dormant.Load(), errUnexpectedNilWriteLoop)
+		if err := w.writeLoop(t.Context()); !errors.Is(err, io.ErrUnexpectedEOF) || w.dormant.Load() || w.currentCommand != flushCmd {
+			t.Errorf("writeLoop() = (%v, dormant=%v, cmd=%v), want (%v, false, flushCmd)", err, w.dormant.Load(), w.currentCommand, io.ErrUnexpectedEOF)
+		}
+	})
+
+	t.Run("empty_flush_out_of_range_offset_returns_invalid_persisted_size", func(t *testing.T) {
+		flushCmd := &gRPCWriterCommandFlush{done: make(chan int64, 1), waitForAck: true}
+		w := &gRPCWriter{
+			preRunCtx: t.Context(), settings: &settings{}, append: true, flushSupported: true,
+			chunkSize: 8, writeQuantum: 4, sendableUnits: 2, bufBaseOffset: 6, maxSentOffset: 6,
+			streamSender: &appendFuncSender{funcSender: &funcSender{connectFn: func(ctx context.Context, cs gRPCBufSenderChans) error {
+				<-cs.requests
+				cs.completions <- gRPCBidiWriteCompletion{flushOffset: 99}
+				<-ctx.Done()
+				return ctx.Err()
+			}}},
+			currentCommand: flushCmd,
+			writesChan:     make(chan gRPCWriterCommand, 1), donec: make(chan struct{}),
+		}
+		if err := w.writeLoop(t.Context()); !errors.Is(err, errInvalidPersistedSize) || len(flushCmd.done) != 0 {
+			t.Errorf("writeLoop() = (%v, flushDone=%d), want (%v, 0)", err, len(flushCmd.done), errInvalidPersistedSize)
 		}
 	})
 
@@ -4383,8 +4802,10 @@ type appendIdleEvictServer struct {
 	streams atomic.Int32
 	// evictStream is the 1-based stream to evict when evictCh closes; it defaults to 1.
 	evictStream int32
-	evictCh     <-chan struct{}
-	evictErr    error
+	// evictAll evicts every stream after its first flush once evictCh closes.
+	evictAll bool
+	evictCh  <-chan struct{}
+	evictErr error
 	// streamErrs maps a 1-based stream number to an error returned immediately on open.
 	streamErrs map[int32]error
 	// omitResourceOnStream returns PersistedSize instead of Resource on the given 1-based stream.
@@ -4440,7 +4861,7 @@ func (s *appendIdleEvictServer) BidiWriteObject(stream storagepb.Storage_BidiWri
 	first, flushedOnce := true, false
 	for {
 		var evict <-chan struct{}
-		if streamNum == evictTarget && flushedOnce {
+		if (streamNum == evictTarget || s.evictAll) && flushedOnce {
 			evict = s.evictCh
 		}
 		var res recvMsg
@@ -4480,10 +4901,12 @@ func (s *appendIdleEvictServer) BidiWriteObject(stream storagepb.Storage_BidiWri
 			continue
 		}
 		flushedOnce = true
+		resObj := &storagepb.Object{Bucket: "projects/_/buckets/b", Name: "obj", Generation: 1, Size: int64(curLen)}
+		if req.GetFinishWrite() {
+			resObj.FinalizeTime = timestamppb.Now()
+		}
 		resp := &storagepb.BidiWriteObjectResponse{
-			WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{
-				Resource: &storagepb.Object{Bucket: "projects/_/buckets/b", Name: "obj", Generation: 1, Size: int64(curLen)},
-			},
+			WriteStatus: &storagepb.BidiWriteObjectResponse_Resource{Resource: resObj},
 		}
 		if s.omitResourceOnStream == streamNum {
 			resp.WriteStatus = &storagepb.BidiWriteObjectResponse_PersistedSize{PersistedSize: int64(curLen)}
@@ -4602,7 +5025,7 @@ func TestGRPCWriter_AppendIdleEviction_Reopen(t *testing.T) {
 			evictErr: status.Error(codes.Unavailable, "transient"),
 			retryOpts: []RetryOption{WithMaxAttempts(3), WithErrorFuncWithContext(func(err error, rc *RetryContext) bool {
 				errFuncCalls.Add(1)
-				return rc != nil && rc.Attempt == 1 && rc.Operation == "WriteObject" && rc.Bucket == "b" && rc.Object == "obj" && ShouldRetry(err)
+				return rc != nil && rc.Attempt == 1 && rc.InvocationID != "" && rc.Operation == "WriteObject" && rc.Bucket == "b" && rc.Object == "obj" && ShouldRetry(err)
 			})},
 			writeAfterEviction: "world",
 			wantContent:        "hello world",
@@ -4746,6 +5169,32 @@ func TestGRPCWriter_AppendTakeoverIdleEviction(t *testing.T) {
 			t.Fatalf("Flush() = (code=%v, err=%v, streams=%d), want (FailedPrecondition, 2)", status.Code(err), err, srv.streams.Load())
 		}
 	})
+
+	t.Run("empty_flush_without_resource_populates_attrs_and_stays_dormant", func(t *testing.T) {
+		evictCh := make(chan struct{})
+		srv := &appendIdleEvictServer{
+			evictCh: evictCh, evictErr: idleErr, evictAll: true, omitResourceOnStream: 1, buf: []byte("hello "),
+		}
+		w, off, err := newTakeover(t, srv, false)
+		if err != nil || off != 6 {
+			t.Fatalf("NewWriterFromAppendableObject() = (%d, %v), want (6, nil)", off, err)
+		}
+		close(evictCh)
+		waitForDormant(ctx, t, w)
+		if w.Attrs() != nil {
+			t.Fatalf("w.Attrs() before Flush = %+v, want nil", w.Attrs())
+		}
+		if off, err := w.Flush(); err != nil || off != 6 || srv.streams.Load() != 2 || w.Attrs() == nil || w.Attrs().Size != 6 {
+			t.Fatalf("first Flush() = (off=%d, err=%v, streams=%d, attrs=%+v), want (6, nil, 2, size=6)", off, err, srv.streams.Load(), w.Attrs())
+		}
+		waitForDormant(ctx, t, w)
+		if off, err := w.Flush(); err != nil || off != 6 || srv.streams.Load() != 2 || !w.iw.(*gRPCWriter).dormant.Load() {
+			t.Fatalf("second Flush() = (off=%d, err=%v, streams=%d, dormant=%v), want (6, nil, 2, true)", off, err, srv.streams.Load(), w.iw.(*gRPCWriter).dormant.Load())
+		}
+		if err := w.Close(); err != nil || srv.streams.Load() != 2 {
+			t.Fatalf("Close() = (%v, streams=%d), want (nil, 2)", err, srv.streams.Load())
+		}
+	})
 }
 
 func TestGRPCWriter_AppendIdleEviction_DormantClose(t *testing.T) {
@@ -4864,8 +5313,10 @@ func TestGRPCWriter_AppendIdleEviction_Errors(t *testing.T) {
 				if err := w.Close(); status.Code(err) != tc.wantCode || srv.streams.Load() != 1 {
 					t.Fatalf("post-eviction = (code=%v err=%v streams=%d), want (code=%v streams=1)", status.Code(err), err, srv.streams.Load(), tc.wantCode)
 				}
-				if tc.wantErrFuncCall && errFuncCalls.Load() == 0 {
-					t.Errorf("custom ErrorFunc was not called on idle Unavailable error")
+				if tc.wantErrFuncCall && errFuncCalls.Load() != 1 {
+					t.Errorf("custom ErrorFunc calls = %d, want 1", errFuncCalls.Load())
+				} else if !tc.wantErrFuncCall && errFuncCalls.Load() != 0 {
+					t.Errorf("custom ErrorFunc calls = %d, want 0", errFuncCalls.Load())
 				}
 			})
 		}

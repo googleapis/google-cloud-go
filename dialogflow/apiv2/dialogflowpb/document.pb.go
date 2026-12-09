@@ -497,7 +497,7 @@ type ListDocumentsRequest struct {
 	// The filter expression used to filter documents returned by the list method.
 	// The expression has the following syntax:
 	//
-	//	<field> <operator> <value> [AND <field> <operator> <value>] ...
+	//   <field> <operator> <value> [AND <field> <operator> <value>] ...
 	//
 	// The following fields and operators are supported:
 	//
@@ -507,11 +507,11 @@ type ListDocumentsRequest struct {
 	//
 	// Examples:
 	//
-	//   - "knowledge_types:FAQ" matches documents with FAQ knowledge type.
-	//   - "display_name:customer" matches documents whose display name contains
-	//     "customer".
-	//   - "state=ACTIVE" matches documents with ACTIVE state.
-	//   - "knowledge_types:FAQ AND state=ACTIVE" matches all active FAQ documents.
+	// * "knowledge_types:FAQ" matches documents with FAQ knowledge type.
+	// * "display_name:customer" matches documents whose display name contains
+	//   "customer".
+	// * "state=ACTIVE" matches documents with ACTIVE state.
+	// * "knowledge_types:FAQ AND state=ACTIVE" matches all active FAQ documents.
 	//
 	// For more information about filtering, see
 	// [API Filtering](https://aip.dev/160).

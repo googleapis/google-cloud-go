@@ -753,8 +753,8 @@ type Filter struct {
 	// An object containing a single `"key": value` pair. Example: `{ "name":
 	// "wrench" }`.
 	//
-	//	_Currently, multiple entries or multiple values per entry are not
-	//	allowed._
+	//  _Currently, multiple entries or multiple values per entry are not
+	//  allowed._
 	Labels map[string]*structpb.ListValue `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Multiple options to choose the budget's time period, specifying that only
 	// usage that occurs during this time period should be included in the budget.

@@ -39,13 +39,12 @@ import (
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/alts"
 	"google.golang.org/grpc/experimental/stats"
-	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/stats/opentelemetry"
 	"google.golang.org/grpc/status"
 
 	"cloud.google.com/go/spanner/internal"
+	"cloud.google.com/go/spanner/internal/transport"
 )
 
 const (
@@ -308,28 +307,6 @@ func isDefaultSpannerEndpoint(endpoint, universeDomain string) bool {
 	return strings.EqualFold(host, "spanner."+universeDomain)
 }
 
-// hasCustomConnPool reports whether opts configure a non-nil gtransport.WithConnPool.
-// Because internaloption.UnsafeResolver does not expose DialSettings.GRPCConnPool,
-// it probes gtransport.DialPool with a sentinel WithGRPCConn and SkipDialSettingsValidation:
-// if a custom ConnPool is set (including via wrapped options), DialPool returns it
-// immediately before inspecting GRPCConn; otherwise DialPool returns a singleConnPool
-// wrapping probeConn without dialing any network endpoint.
-func hasCustomConnPool(opts []option.ClientOption) bool {
-	probeConn := new(grpc.ClientConn)
-	probeOpts := make([]option.ClientOption, 0, len(opts)+3)
-	probeOpts = append(probeOpts, opts...)
-	probeOpts = append(probeOpts,
-		option.WithGRPCConn(probeConn),
-		option.WithHTTPClient(nil),
-		internaloption.SkipDialSettingsValidation(),
-	)
-	pool, err := gtransport.DialPool(context.Background(), probeOpts...)
-	if err != nil {
-		return true
-	}
-	return pool == nil || pool.Conn() != probeConn
-}
-
 // shouldEnableDefaultMonitoringExporter reports whether the default Cloud
 // Monitoring exporter should be constructed for opts. Export stays enabled
 // when SPANNER_MONITORING_HOST is set or when no custom gRPC connection or
@@ -346,8 +323,11 @@ func shouldEnableDefaultMonitoringExporter(opts ...option.ClientOption) bool {
 			filtered = append(filtered, opt)
 		}
 	}
+	if transport.HasCustomConnection(filtered) {
+		return false
+	}
 	res, err := internaloption.NewUnsafeResolver(filtered...)
-	if err != nil || res.ResolvedGRPCConnIsCustom() || hasCustomConnPool(filtered) {
+	if err != nil {
 		return false
 	}
 	universeDomain := res.ResolvedUniverseDomain()
@@ -749,8 +729,8 @@ type attemptTracer struct {
 	startTime time.Time // The start time of the attempt.
 	status    string    // The gRPC status code of the attempt.
 
-	directPathUsed      bool // Indicates if DirectPath was used for the attempt.
-	serverTimingMetrics map[string]time.Duration
+	directPathUsed bool // Indicates if DirectPath was used for the attempt.
+	serverTiming   transport.ServerTiming
 
 	// rpcStarted indicates if the streaming RPC of the attempt reached the
 	// metrics stream interceptor.
@@ -784,16 +764,11 @@ func (o *opTracer) incrementAttemptCount() {
 
 // setDirectPathUsed sets whether DirectPath was used for the attempt.
 func (a *attemptTracer) setDirectPathUsed(ctx context.Context) {
-	peerInfo, ok := peer.FromContext(ctx)
-	if ok {
-		if _, isALTS := peerInfo.AuthInfo.(alts.AuthInfo); isALTS {
-			a.directPathUsed = true
-		}
-	}
+	a.directPathUsed = transport.IsDirectPathUsed(ctx)
 }
 
-func (a *attemptTracer) setServerTimingMetrics(metrics map[string]time.Duration) {
-	a.serverTimingMetrics = metrics
+func (a *attemptTracer) setServerTiming(st transport.ServerTiming) {
+	a.serverTiming = st
 }
 
 // setDirectPathEnabled sets whether DirectPath is enabled for the operation.
@@ -941,14 +916,14 @@ func recordAttemptCompletion(mt *builtinMetricsTracer) {
 	}
 	// capture AFE metrics only if direct-path is enabled and used in current attempt
 	if mt.currOp.currAttempt.directPathUsed {
-		if dur, ok := mt.currOp.currAttempt.serverTimingMetrics[afeTimingHeader]; ok {
-			mt.recordAFELatency(dur)
+		if mt.currOp.currAttempt.serverTiming.HasAFELatency {
+			mt.recordAFELatency(mt.currOp.currAttempt.serverTiming.AFELatency())
 		} else {
 			mt.recordAFEError()
 		}
 	} else {
-		if dur, ok := mt.currOp.currAttempt.serverTimingMetrics[gfeTimingHeader]; ok {
-			mt.recordGFELatency(dur)
+		if mt.currOp.currAttempt.serverTiming.HasGFELatency {
+			mt.recordGFELatency(mt.currOp.currAttempt.serverTiming.GFELatency())
 		} else {
 			mt.recordGFEError()
 		}

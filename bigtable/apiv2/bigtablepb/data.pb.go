@@ -1554,47 +1554,47 @@ type RowFilter_Sink struct {
 	// the output of the read rather than to any parent filter. Consider the
 	// following example:
 	//
-	//	Chain(
-	//	  FamilyRegex("A"),
-	//	  Interleave(
-	//	    All(),
-	//	    Chain(Label("foo"), Sink())
-	//	  ),
-	//	  QualifierRegex("B")
-	//	)
+	//     Chain(
+	//       FamilyRegex("A"),
+	//       Interleave(
+	//         All(),
+	//         Chain(Label("foo"), Sink())
+	//       ),
+	//       QualifierRegex("B")
+	//     )
 	//
-	//	                    A,A,1,w
-	//	                    A,B,2,x
-	//	                    B,B,4,z
-	//	                       |
-	//	                FamilyRegex("A")
-	//	                       |
-	//	                    A,A,1,w
-	//	                    A,B,2,x
-	//	                       |
-	//	          +------------+-------------+
-	//	          |                          |
-	//	        All()                    Label(foo)
-	//	          |                          |
-	//	       A,A,1,w              A,A,1,w,labels:[foo]
-	//	       A,B,2,x              A,B,2,x,labels:[foo]
-	//	          |                          |
-	//	          |                        Sink() --------------+
-	//	          |                          |                  |
-	//	          +------------+      x------+          A,A,1,w,labels:[foo]
-	//	                       |                        A,B,2,x,labels:[foo]
-	//	                    A,A,1,w                             |
-	//	                    A,B,2,x                             |
-	//	                       |                                |
-	//	               QualifierRegex("B")                      |
-	//	                       |                                |
-	//	                    A,B,2,x                             |
-	//	                       |                                |
-	//	                       +--------------------------------+
-	//	                       |
-	//	                    A,A,1,w,labels:[foo]
-	//	                    A,B,2,x,labels:[foo]  // could be switched
-	//	                    A,B,2,x               // could be switched
+	//                         A,A,1,w
+	//                         A,B,2,x
+	//                         B,B,4,z
+	//                            |
+	//                     FamilyRegex("A")
+	//                            |
+	//                         A,A,1,w
+	//                         A,B,2,x
+	//                            |
+	//               +------------+-------------+
+	//               |                          |
+	//             All()                    Label(foo)
+	//               |                          |
+	//            A,A,1,w              A,A,1,w,labels:[foo]
+	//            A,B,2,x              A,B,2,x,labels:[foo]
+	//               |                          |
+	//               |                        Sink() --------------+
+	//               |                          |                  |
+	//               +------------+      x------+          A,A,1,w,labels:[foo]
+	//                            |                        A,B,2,x,labels:[foo]
+	//                         A,A,1,w                             |
+	//                         A,B,2,x                             |
+	//                            |                                |
+	//                    QualifierRegex("B")                      |
+	//                            |                                |
+	//                         A,B,2,x                             |
+	//                            |                                |
+	//                            +--------------------------------+
+	//                            |
+	//                         A,A,1,w,labels:[foo]
+	//                         A,B,2,x,labels:[foo]  // could be switched
+	//                         A,B,2,x               // could be switched
 	//
 	// Despite being excluded by the qualifier filter, a copy of every cell
 	// that reaches the sink is present in the final result.
@@ -2832,23 +2832,23 @@ type RowFilter_Interleave struct {
 	// they will all appear in the output row in an unspecified mutual order.
 	// Consider the following example, with three filters:
 	//
-	//	                             input row
-	//	                                 |
-	//	       -----------------------------------------------------
-	//	       |                         |                         |
-	//	      f(0)                      f(1)                      f(2)
-	//	       |                         |                         |
-	//	1: foo,bar,10,x             foo,bar,10,z              far,bar,7,a
-	//	2: foo,blah,11,z            far,blah,5,x              far,blah,5,x
-	//	       |                         |                         |
-	//	       -----------------------------------------------------
-	//	                                 |
-	//	1:                      foo,bar,10,z   // could have switched with #2
-	//	2:                      foo,bar,10,x   // could have switched with #1
-	//	3:                      foo,blah,11,z
-	//	4:                      far,bar,7,a
-	//	5:                      far,blah,5,x   // identical to #6
-	//	6:                      far,blah,5,x   // identical to #5
+	//                                  input row
+	//                                      |
+	//            -----------------------------------------------------
+	//            |                         |                         |
+	//           f(0)                      f(1)                      f(2)
+	//            |                         |                         |
+	//     1: foo,bar,10,x             foo,bar,10,z              far,bar,7,a
+	//     2: foo,blah,11,z            far,blah,5,x              far,blah,5,x
+	//            |                         |                         |
+	//            -----------------------------------------------------
+	//                                      |
+	//     1:                      foo,bar,10,z   // could have switched with #2
+	//     2:                      foo,bar,10,x   // could have switched with #1
+	//     3:                      foo,blah,11,z
+	//     4:                      far,bar,7,a
+	//     5:                      far,blah,5,x   // identical to #6
+	//     6:                      far,blah,5,x   // identical to #5
 	//
 	// All interleaved filters are executed atomically.
 	Filters       []*RowFilter `protobuf:"bytes,1,rep,name=filters,proto3" json:"filters,omitempty"`

@@ -454,17 +454,17 @@ type CloudFunction struct {
 	// CryptoKey Encrypter/Decrypter (roles/cloudkms.cryptoKeyEncrypterDecrypter)'
 	// on the Key/KeyRing/Project/Organization (least access preferred).
 	//
-	//  1. Google Cloud Functions service account
-	//     (service-{project_number}@gcf-admin-robot.iam.gserviceaccount.com) -
-	//     Required to protect the function's image.
-	//  2. Google Storage service account
-	//     (service-{project_number}@gs-project-accounts.iam.gserviceaccount.com) -
-	//     Required to protect the function's source code.
-	//     If this service account does not exist, deploying a function without a
-	//     KMS key or retrieving the service agent name provisions it. For more
-	//     information, see
-	//     https://cloud.google.com/storage/docs/projects#service-agents and
-	//     https://cloud.google.com/storage/docs/getting-service-agent#gsutil.
+	// 1. Google Cloud Functions service account
+	//    (service-{project_number}@gcf-admin-robot.iam.gserviceaccount.com) -
+	//    Required to protect the function's image.
+	// 2. Google Storage service account
+	//    (service-{project_number}@gs-project-accounts.iam.gserviceaccount.com) -
+	//    Required to protect the function's source code.
+	//    If this service account does not exist, deploying a function without a
+	//    KMS key or retrieving the service agent name provisions it. For more
+	//    information, see
+	//    https://cloud.google.com/storage/docs/projects#service-agents and
+	//    https://cloud.google.com/storage/docs/getting-service-agent#gsutil.
 	//
 	// Google Cloud Functions delegates access to service agents to protect
 	// function resources in internal projects that are not accessible by the
@@ -1060,13 +1060,12 @@ type EventTrigger struct {
 	// Event types match pattern `providers/*/eventTypes/*.*`.
 	// The pattern contains:
 	//
-	//  1. namespace: For example, `cloud.storage` and
-	//     `google.firebase.analytics`.
-	//  2. resource type: The type of resource on which event occurs. For
-	//     example, the Google Cloud Storage API includes the type `object`.
-	//  3. action: The action that generates the event. For example, action for
-	//     a Google Cloud Storage Object is 'change'.
-	//
+	// 1. namespace: For example, `cloud.storage` and
+	//    `google.firebase.analytics`.
+	// 2. resource type: The type of resource on which event occurs. For
+	//    example, the Google Cloud Storage API includes the type `object`.
+	// 3. action: The action that generates the event. For example, action for
+	//    a Google Cloud Storage Object is 'change'.
 	// These parts are lower case.
 	EventType string `protobuf:"bytes,1,opt,name=event_type,json=eventType,proto3" json:"event_type,omitempty"`
 	// Required. The resource(s) from which to observe events, for example,
@@ -1075,13 +1074,13 @@ type EventTrigger struct {
 	// Not all syntactically correct values are accepted by all services. For
 	// example:
 	//
-	//  1. The authorization model must support it. Google Cloud Functions
-	//     only allows EventTriggers to be deployed that observe resources in the
-	//     same project as the `CloudFunction`.
-	//  2. The resource type must match the pattern expected for an
-	//     `event_type`. For example, an `EventTrigger` that has an
-	//     `event_type` of "google.pubsub.topic.publish" should have a resource
-	//     that matches Google Cloud Pub/Sub topics.
+	// 1. The authorization model must support it. Google Cloud Functions
+	//    only allows EventTriggers to be deployed that observe resources in the
+	//    same project as the `CloudFunction`.
+	// 2. The resource type must match the pattern expected for an
+	//    `event_type`. For example, an `EventTrigger` that has an
+	//    `event_type` of "google.pubsub.topic.publish" should have a resource
+	//    that matches Google Cloud Pub/Sub topics.
 	//
 	// Additionally, some services may support short names when creating an
 	// `EventTrigger`. These will always be returned in the normalized "long"

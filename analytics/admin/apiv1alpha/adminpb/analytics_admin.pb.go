@@ -10463,21 +10463,21 @@ type ListReportingDataAnnotationsRequest struct {
 	//
 	// Supported fields are:
 	//
-	//   - 'name'
-	//   - `title`
-	//   - `description`
-	//   - `annotation_date`
-	//   - `annotation_date_range`
-	//   - `color`
+	//   * 'name'
+	//   * `title`
+	//   * `description`
+	//   * `annotation_date`
+	//   * `annotation_date_range`
+	//   * `color`
 	//
 	// Additionally, this API provides the following helper functions:
 	//
-	//   - annotation_duration() : the duration that this annotation marks,
-	//     [durations](https://github.com/protocolbuffers/protobuf/blob/main/src/google/protobuf/duration.proto).
-	//     expect a numeric representation of seconds followed by an `s` suffix.
-	//   - is_annotation_in_range(start_date, end_date)  : if the annotation is in
-	//     the range specified by the `start_date` and `end_date`. The dates are in
-	//     ISO-8601 format, for example `2031-06-28`.
+	//   * annotation_duration() : the duration that this annotation marks,
+	//   [durations](https://github.com/protocolbuffers/protobuf/blob/main/src/google/protobuf/duration.proto).
+	//   expect a numeric representation of seconds followed by an `s` suffix.
+	//   * is_annotation_in_range(start_date, end_date)  : if the annotation is in
+	//   the range specified by the `start_date` and `end_date`. The dates are in
+	//   ISO-8601 format, for example `2031-06-28`.
 	//
 	// Supported operations:
 	//
@@ -10498,10 +10498,10 @@ type ListReportingDataAnnotationsRequest struct {
 	//
 	// Examples:
 	//
-	//  1. `title="Holiday Sale"`
-	//  2. `description=~"[Bb]ig [Gg]ame.*[Ss]ale"`
-	//  3. `is_annotation_in_range("2025-12-25", "2026-01-16") = true`
-	//  4. `annotation_duration() >= 172800s AND title:BOGO`
+	//   1. `title="Holiday Sale"`
+	//   2. `description=~"[Bb]ig [Gg]ame.*[Ss]ale"`
+	//   3. `is_annotation_in_range("2025-12-25", "2026-01-16") = true`
+	//   4. `annotation_duration() >= 172800s AND title:BOGO`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of resources to return. The service may return
 	// fewer than this value, even if there are additional pages. If unspecified,

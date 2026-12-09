@@ -33,6 +33,7 @@ import (
 	"google.golang.org/api/googleapi"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 )
@@ -63,8 +64,13 @@ var errInvalidPersistedSize = errors.New("storage: server reported persisted siz
 // errWritesChanClosed is returned if the internal command channel closes unexpectedly.
 var errWritesChanClosed = errors.New("storage.Writer: unexpectedly closed w.writesChan")
 
-// errUnexpectedNilWriteLoop is returned when a write loop exits without an error or shutdown command.
-var errUnexpectedNilWriteLoop = errors.New("storage.Writer: unexpected nil error from write loop")
+// errFinalizedSizeMismatch is returned when GCS finalized a resumable upload
+// with a size different from the total bytes written.
+var errFinalizedSizeMismatch = errors.New("storage.Writer: upload was finalized with a different size than was written")
+
+// errUploadAlreadyFinalized is returned when the writer tries to send data
+// after QueryWriteStatus reported that the upload was already finalized.
+var errUploadAlreadyFinalized = errors.New("storage.Writer: upload already finalized")
 
 // RPCs a gRPC read or write stall can occur in. They name the stage in
 // stallTimeoutError and the rpc.method attribute of the stall metric.
@@ -217,6 +223,10 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 	if params.append && params.appendGen >= 0 && params.setTakeoverOffset == nil {
 		return nil, errors.New("storage: no way to report offset for appendable takeover")
 	}
+	if params.append && params.chunkSize > 0 {
+		// Appendable uploads always use a session; attach before gatherFirstBuffer can set forceOneShot.
+		ctx = withUploadChunkSize(ctx, chunkSize)
+	}
 
 	w := &gRPCWriter{
 		preRunCtx: ctx,
@@ -289,6 +299,8 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 			if !w.dormant.Load() {
 				break
 			}
+			w.streamResult = nil
+			w.lastErr = nil
 			done, err := w.waitWhileDormant()
 			w.dormant.Store(false)
 			if done {
@@ -350,9 +362,15 @@ type gRPCWriter struct {
 	awaitingFirstAck bool
 	// hasResource is true once GCS has returned Object metadata on this writer.
 	hasResource bool
-	// dormant is set by writeLoop when an idle append stream ends safely so
-	// OpenWriter parks outside run() until the next Write, Flush, or Close.
+	// dormant is set when an idle append stream ends safely so OpenWriter parks
+	// outside run() until the next Write, Flush, or Close.
 	dormant atomic.Bool
+	// idleRetryCandidate is set when writeLoop returns a non-eviction idle
+	// stream error so writerRetryConfig can park dormant if retryable.
+	idleRetryCandidate bool
+	// finalizedSize holds the size of the object resource returned by GCS for a
+	// non-appendable upload in this attempt, or nil if none has been returned.
+	finalizedSize *int64
 	// maxSentOffset is the highest object offset handed to streamSender. The
 	// service cannot have persisted more than this.
 	maxSentOffset int64
@@ -554,16 +572,29 @@ func (w *gRPCWriter) isActive() bool {
 }
 
 func (w *gRPCWriter) handleCompletion(c gRPCBidiWriteCompletion) {
+	w.applyCompletion(c)
+}
+
+// applyCompletion processes a stream completion and reports whether it was
+// accepted (false if flushOffset was out of range).
+func (w *gRPCWriter) applyCompletion(c gRPCBidiWriteCompletion) bool {
 	if c.flushOffset < 0 || c.flushOffset > w.maxSentOffset {
 		// Applying this offset would move the buffer outside the data that was sent.
 		if w.cancelAttempt != nil {
 			w.cancelAttempt(fmt.Errorf("%w: persisted %d, sent %d", errInvalidPersistedSize, c.flushOffset, w.maxSentOffset))
 		}
-		return
+		return false
 	}
 	if c.resource != nil {
 		w.hasResource = true
 		w.setObj(newObjectFromProto(c.resource))
+		if !w.append {
+			size := c.resource.GetSize()
+			w.finalizedSize = &size
+			if *w.finalizedSize != w.bufBaseOffset+int64(len(w.buf)) {
+				return true
+			}
+		}
 	}
 
 	// prevConfirmed is the highest offset GCS had confirmed before this
@@ -571,7 +602,7 @@ func (w *gRPCWriter) handleCompletion(c gRPCBidiWriteCompletion) {
 	prevConfirmed := w.bufBaseOffset + int64(w.bufFlushedIdx)
 	if !w.awaitingFirstAck && c.flushOffset <= prevConfirmed {
 		// Already handled this completion.
-		return
+		return true
 	}
 	w.awaitingFirstAck = false
 
@@ -600,6 +631,7 @@ func (w *gRPCWriter) handleCompletion(c gRPCBidiWriteCompletion) {
 	if progressed && w.watchdog != nil {
 		w.watchdog.reset()
 	}
+	return true
 }
 
 // Gather write commands before starting the actual write. Returns nil if the
@@ -676,18 +708,21 @@ func isIdleStreamEvictedError(err error) bool {
 	return !hasErrorInfo && strings.Contains(st.Message(), "Idle stream has been closed")
 }
 
-// streamFailureErr returns the sender's error, or errUnexpectedNilWriteLoop if
-// completions closed cleanly while an operation was still in progress.
-func (w *gRPCWriter) streamFailureErr() error {
-	if err := w.streamSender.err(); err != nil {
-		return err
+// parkDormant records that an idle appendable stream ended safely so OpenWriter
+// parks outside run() until the next Write, Flush, or Close.
+func (w *gRPCWriter) parkDormant(sender appendIdleReopenSender, err error) {
+	if !errors.Is(err, bidiWriteObjectRedirectionError{}) {
+		sender.clearRoutingToken()
 	}
-	return errUnexpectedNilWriteLoop
+	w.bufUnsentIdx = w.bufFlushedIdx
+	w.budget.reset()
+	w.dormant.Store(true)
 }
 
-// handleIdleStreamEnd parks an idle, resumable appendable writer dormant on an
-// eligible stream close and remaps nil or idle-eviction errors to ctx.Err() if
-// ctx has already ended.
+// handleIdleStreamEnd parks an idle, resumable appendable writer dormant on
+// clean EOF, idle eviction, or idle redirect, defers other idle errors to
+// writerRetryConfig() so custom retry hooks run once with run()'s RetryContext,
+// and remaps nil or idle-eviction errors to ctx.Err() if ctx has already ended.
 func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error {
 	err := w.streamSender.err()
 	if ctx.Err() != nil {
@@ -699,43 +734,19 @@ func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error 
 	sender, ok := w.streamSender.(appendIdleReopenSender)
 	if !w.append || attemptCtx.Err() != nil ||
 		w.currentCommand != nil || w.awaitingFirstAck || w.flushOutstanding() ||
-		!ok || !sender.hasWriteHandle() || !w.isDormantEligibleError(err) {
-		return w.streamFailureErr()
+		!ok || !sender.hasWriteHandle() {
+		return w.streamEndErr()
 	}
-	if !errors.Is(err, bidiWriteObjectRedirectionError{}) {
-		sender.clearRoutingToken()
+	hasUnackedQuantum := w.bufUnsentIdx > w.bufFlushedIdx
+	if isIdleStreamEvictedError(err) || (!hasUnackedQuantum && (err == nil || errors.Is(err, io.EOF) || errors.Is(err, bidiWriteObjectRedirectionError{}))) {
+		w.parkDormant(sender, err)
+		return nil
 	}
-	w.bufUnsentIdx = w.bufFlushedIdx
-	w.budget.reset()
-	w.dormant.Store(true)
-	return nil
-}
-
-// isDormantEligibleError reports whether an idle stream error should park the
-// writer dormant. Clean EOF (nil), idle-eviction, and redirect errors always
-// return true; other errors park when retries are enabled and runShouldRetry
-// accepts the error.
-func (w *gRPCWriter) isDormantEligibleError(err error) bool {
-	if err == nil || isIdleStreamEvictedError(err) || errors.Is(err, bidiWriteObjectRedirectionError{}) {
-		return true
+	if hasUnackedQuantum {
+		return w.streamEndErr()
 	}
-	var r *retryConfig
-	if w.settings != nil {
-		r = w.settings.retry
-	}
-	if r != nil && (r.policy == RetryNever || (r.maxAttempts != nil && *r.maxAttempts <= 1)) {
-		return false
-	}
-	var objName string
-	if w.attrs != nil {
-		objName = w.attrs.Name
-	}
-	return r.runShouldRetry(err, &RetryContext{
-		Attempt:   1,
-		Operation: "WriteObject",
-		Bucket:    w.bucket,
-		Object:    objName,
-	})
+	w.idleRetryCandidate = true
+	return err
 }
 
 // waitWhileDormant parks an idle appendable writer outside run() until a
@@ -800,6 +811,8 @@ func (w *gRPCWriter) writeLoop(ctx context.Context) (retErr error) {
 	} else {
 		w.budget.stop()
 	}
+	w.finalizedSize = nil
+	w.idleRetryCandidate = false
 	// Allow each request in w.buf to be sent and result in a completion without
 	// blocking.
 	requests := make(chan gRPCBidiWriteRequest, w.sendableUnits)
@@ -883,18 +896,20 @@ Loop:
 		w.bufFlushedIdx = 0
 	}
 
-	// Send any full quantum in w.buf, possibly including a flush
-	sentOffset, ok := w.sendBufferToTarget(chcs, w.buf, w.bufBaseOffset, cap(w.buf),
-		w.handleCompletion)
-	if !ok {
-		return w.streamFailureErr()
-	}
-	w.bufUnsentIdx = int(sentOffset - w.bufBaseOffset)
-	// We may have observed a completion that is after all of w.buf if we also
-	// have a write command in w.currentCommand which sent a flush, but failed
-	// before the completion could be delivered.
-	if w.bufUnsentIdx < 0 {
-		w.bufUnsentIdx = 0
+	if w.finalizedSize == nil {
+		// Send any full quantum in w.buf, possibly including a flush
+		sentOffset, ok := w.sendBufferToTarget(chcs, w.buf, w.bufBaseOffset, cap(w.buf),
+			w.handleCompletion)
+		if !ok {
+			return w.streamEndErr()
+		}
+		w.bufUnsentIdx = int(sentOffset - w.bufBaseOffset)
+		// We may have observed a completion that is after all of w.buf if we also
+		// have a write command in w.currentCommand which sent a flush, but failed
+		// before the completion could be delivered.
+		if w.bufUnsentIdx < 0 {
+			w.bufUnsentIdx = 0
+		}
 	}
 
 	err := func() error {
@@ -941,7 +956,7 @@ Loop:
 		return nil
 	}
 	if err == nil {
-		err = errUnexpectedNilWriteLoop
+		err = w.streamEndErr()
 	}
 	var closeErr *gRPCWriterCommandClose
 	if !errors.As(err, &closeErr) {
@@ -950,7 +965,25 @@ Loop:
 	}
 
 	finalOffset := int64(-1)
-	if closeErr.err == nil {
+	// committed is true if an earlier attempt already finalized the upload
+	// and only its ack was lost, so QueryWriteStatus returned the object.
+	var committed bool
+	shutdownErr := closeErr.err
+	if shutdownErr == nil {
+		finalOffset = w.bufBaseOffset + int64(len(w.buf))
+		if w.finalizedSize != nil {
+			if *w.finalizedSize != finalOffset {
+				shutdownErr = errFinalizedSizeMismatch
+			} else {
+				committed = true
+			}
+		}
+	}
+	if shutdownErr != nil || committed {
+		// Unclean shutdown, or nothing left to send. Cancel the context so we
+		// clean up expeditiously.
+		attemptCancel(nil)
+	} else {
 		// Clean shutdown. Send any remaining tail.
 		w.budget.start()
 		if w.watchdog != nil {
@@ -963,30 +996,55 @@ Loop:
 			flush:       true,
 			finishWrite: true,
 		}
-		finalOffset = req.offset + int64(len(req.buf))
 		if !chcs.deliverRequestUnlessCompleted(req, w.handleCompletion) {
-			return w.streamFailureErr()
+			return w.streamEndErr()
 		}
 		w.maxSentOffset = max(w.maxSentOffset, finalOffset)
-	} else {
-		// Unclean shutdown. Cancel the context so we clean up expeditiously.
-		attemptCancel(nil)
 	}
 
 	close(requests)
 	finalizes := !w.append || w.finalizeOnClose
+	var finalAcked bool
 	for c := range completions {
 		w.handleCompletion(c)
 		// Once every byte is acknowledged and, if the close finalizes, the
-		// object has been returned, only stream teardown remains.
-		if w.watchdog != nil && c.flushOffset >= finalOffset && (c.resource != nil || !finalizes) {
-			w.watchdog.pause()
+		// finalized object has been returned, only stream teardown remains.
+		hasFinalObj := c.resource != nil && (!w.append || c.resource.GetFinalizeTime() != nil)
+		acked := c.flushOffset >= finalOffset && (!finalizes || hasFinalObj)
+		// Older storage-testbench images omit Size (reporting 0) on the first
+		// finalizing appendable response; non-zero sizes must satisfy acked above.
+		finalized := w.append && w.finalizeOnClose && c.resource.GetFinalizeTime() != nil &&
+			c.resource.GetSize() == 0
+		if acked || finalized {
+			finalAcked = true
+			if w.watchdog != nil {
+				w.watchdog.pause()
+			}
 		}
 	}
-	if closeErr.err == nil {
-		return w.streamSender.err()
+	if shutdownErr != nil {
+		return shutdownErr
 	}
-	return closeErr.err
+	if committed {
+		return nil
+	}
+	// A stream that ends cleanly without the final ack must not let Close
+	// report success for an upload that may not have completed.
+	if !finalAcked {
+		return w.streamEndErr()
+	}
+	return w.streamSender.err()
+}
+
+// streamEndErr returns the stream error that ended the attempt. If the stream
+// ended cleanly before GCS confirmed the upload, it returns an error wrapping
+// io.ErrUnexpectedEOF so that the attempt can be retried.
+func (w *gRPCWriter) streamEndErr() error {
+	if err := w.streamSender.err(); err != nil && !errors.Is(err, io.EOF) {
+		return err
+	}
+	confirmed := w.bufBaseOffset + int64(w.bufFlushedIdx)
+	return fmt.Errorf("storage.Writer: stream closed before the upload was confirmed (offset %d): %w", confirmed, io.ErrUnexpectedEOF)
 }
 
 type writeStallWatchdog struct {
@@ -1221,7 +1279,7 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 		sentOffset, ok := w.sendBufferToTarget(cs, sending, w.bufBaseOffset+int64(w.bufUnsentIdx), cap(sending),
 			w.handleCompletion)
 		if !ok {
-			return w.streamFailureErr()
+			return w.streamEndErr()
 		}
 		w.bufUnsentIdx = int(sentOffset - w.bufBaseOffset)
 		c.markDone()
@@ -1250,7 +1308,7 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 	sending := w.buf[w.bufUnsentIdx:]
 	if _, ok := w.sendBufferToTarget(cs, sending, w.bufBaseOffset+int64(w.bufUnsentIdx), cap(sending),
 		w.handleCompletion); !ok {
-		return w.streamFailureErr()
+		return w.streamEndErr()
 	}
 
 	// ...then send the prefix of c.p which could fill w.buf
@@ -1275,7 +1333,7 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 	sentOffset, ok := w.sendBufferToTarget(cs, cmdBuf, offset, firstFullBufFromCmd,
 		trimCommandBuf)
 	if !ok {
-		return w.streamFailureErr()
+		return w.streamEndErr()
 	}
 	cmdBuf = cmdBuf[int(sentOffset-offset):]
 	offset = sentOffset
@@ -1285,7 +1343,7 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 		sentOffset, ok = w.sendBufferToTarget(cs, cmdBuf, offset, cap(w.buf),
 			trimCommandBuf)
 		if !ok {
-			return w.streamFailureErr()
+			return w.streamEndErr()
 		}
 		cmdBuf = cmdBuf[int(sentOffset-offset):]
 		offset = sentOffset
@@ -1296,18 +1354,18 @@ func (c *gRPCWriterCommandWrite) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 	sentOffset, ok = w.sendBufferToTarget(cs, cmdBuf, offset, cap(w.buf),
 		trimCommandBuf)
 	if !ok {
-		return w.streamFailureErr()
+		return w.streamEndErr()
 	}
 	// Finally, we need the sender to ack to let us know c.p can be released.
 	if !cs.deliverRequestUnlessCompleted(gRPCBidiWriteRequest{requestAck: true}, trimCommandBuf) {
-		return w.streamFailureErr()
+		return w.streamEndErr()
 	}
 	ackOutstanding := true
 	for ackOutstanding || w.awaitingFirstAck || (w.bufBaseOffset+int64(w.bufFlushedIdx)) < offset {
 		select {
 		case cmp, ok := <-cs.completions:
 			if !ok {
-				return w.streamFailureErr()
+				return w.streamEndErr()
 			}
 			trimCommandBuf(cmp)
 		case <-cs.requestAcks:
@@ -1329,13 +1387,13 @@ func (c *gRPCWriterCommandWrite) zeroCopyWrite(w *gRPCWriter, cs gRPCWriterComma
 	// sendBufferToTarget handles the quantum breakdown.
 	newOffset, ok := w.sendBufferToTarget(cs, c.p, w.bufBaseOffset, len(c.p), w.handleCompletion)
 	if !ok {
-		return w.streamFailureErr()
+		return w.streamEndErr()
 	}
 
 	// Request an ack from the sender goroutine to ensure the buffer has been
 	// dispatched to gRPC and is safe for the user to reuse.
 	if !cs.deliverRequestUnlessCompleted(gRPCBidiWriteRequest{requestAck: true}, w.handleCompletion) {
-		return w.streamFailureErr()
+		return w.streamEndErr()
 	}
 
 	ackOutstanding := true
@@ -1345,7 +1403,7 @@ func (c *gRPCWriterCommandWrite) zeroCopyWrite(w *gRPCWriter, cs gRPCWriterComma
 		select {
 		case completion, ok := <-cs.completions:
 			if !ok {
-				return w.streamFailureErr()
+				return w.streamEndErr()
 			}
 			w.handleCompletion(completion)
 		case <-cs.requestAcks:
@@ -1387,7 +1445,7 @@ func (c *gRPCWriterCommandFlush) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 		finishWrite: false,
 	}
 	if !cs.deliverRequestUnlessCompleted(req, w.handleCompletion) {
-		return w.streamFailureErr()
+		return w.streamEndErr()
 	}
 	w.maxSentOffset = max(w.maxSentOffset, req.offset+int64(len(req.buf)))
 	needAck := c.waitForAck
@@ -1395,11 +1453,12 @@ func (c *gRPCWriterCommandFlush) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 	for needAck || w.awaitingFirstAck || (w.bufBaseOffset+int64(w.bufFlushedIdx)) < flushTarget {
 		c, ok := <-cs.completions
 		if !ok {
-			// Stream failure.
-			return w.streamFailureErr()
+			// Stream failure
+			return w.streamEndErr()
 		}
-		w.handleCompletion(c)
-		needAck = false
+		if w.applyCompletion(c) {
+			needAck = false
+		}
 	}
 	// handleCompletion has cleared w.buf and updated w.bufUnsentIdx by now.
 	c.done <- flushTarget
@@ -1867,6 +1926,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 		}
 		s.upid = upres.GetUploadId()
 		s.startWriteRequest = nil
+		recordUploadID(ctx, s.upid)
 	} else {
 		q, err := s.raw.QueryWriteStatus(ctx, &storagepb.QueryWriteStatusRequest{UploadId: s.upid}, opts...)
 		if err != nil {
@@ -1874,10 +1934,26 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 			close(cs.completions)
 			return
 		}
+		recordUploadID(ctx, s.upid)
+		// An upload finalized on an earlier attempt reports the object
+		// instead of a persisted size; no BidiWriteObject stream is needed.
+		if r := q.GetResource(); r != nil {
+			cs.completions <- gRPCBidiWriteCompletion{flushOffset: r.GetSize(), resource: r}
+			go func() {
+				defer close(cs.completions)
+				select {
+				case _, ok := <-cs.requests:
+					if ok {
+						s.streamErr = errUploadAlreadyFinalized
+					}
+				case <-ctx.Done():
+					s.streamErr = ctx.Err()
+				}
+			}()
+			return
+		}
 		cs.completions <- gRPCBidiWriteCompletion{flushOffset: q.GetPersistedSize()}
 	}
-	// Record the upload ID for both new and resumed uploads.
-	recordUploadID(ctx, s.upid)
 
 	// rotate is set by either goroutine when the current stream looks slow
 	// and consumed by the sender at the next chunk boundary.
@@ -1888,7 +1964,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 	// cleared, and chunkDelay re-enters warm-up so the first chunk on the new
 	// stream (which is routinely slower while the HTTP/2 window ramps up)
 	// updates the baseline without immediately triggering another rotation.
-	openStream := func() (*resumableStream, error) {
+	openStream := func(rotated bool) (*resumableStream, error) {
 		st, err := s.raw.BidiWriteObject(ctx, opts...)
 		if err != nil {
 			return nil, err
@@ -1901,9 +1977,18 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 			done:    make(chan struct{}),
 		}
 		go func() {
+			recordSlowStream := rotated
 			rs.rErr = func() error {
 				for {
 					resp, err := st.Recv()
+					if recordSlowStream {
+						recordSlowStream = false
+						if state := metricsStateFromContext(ctx); state != nil && state.metrics != nil {
+							p, _ := peer.FromContext(st.Context())
+							target := stripPort(state.getTarget())
+							state.metrics.recordRetryReason(ctx, "grpc", "WriteObject", target, networkPathOfPeer(p), "SLOW_STREAM")
+						}
+					}
 					if err != nil {
 						return err
 					}
@@ -1928,7 +2013,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 		return rs, nil
 	}
 
-	cur, err := openStream()
+	cur, err := openStream(false)
 	if err != nil {
 		s.streamErr = err
 		close(cs.completions)
@@ -1965,7 +2050,7 @@ func (s *gRPCResumableBidiWriteBufferSender) connect(ctx context.Context, cs gRP
 						if err := cur.closeAndWait(); err != nil {
 							return err
 						}
-						next, err := openStream()
+						next, err := openStream(true)
 						if err != nil {
 							return err
 						}
@@ -2412,6 +2497,15 @@ func (p gRPCWriteRequestParams) apply(ctx context.Context) context.Context {
 	return gax.InsertMetadataIntoOutgoingContext(ctx, "x-goog-request-params", strings.Join(hds, "&"))
 }
 
+// isTerminalWriteError reports whether err cannot recover on retry, even when a
+// custom retry ErrorFunc or redirection handler would otherwise retry it.
+func isTerminalWriteError(err error) bool {
+	return isChunkRetryDeadlineError(err) ||
+		errors.Is(err, errInvalidPersistedSize) ||
+		errors.Is(err, errFinalizedSizeMismatch) ||
+		errors.Is(err, errUploadAlreadyFinalized)
+}
+
 func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 	oldr := w.settings.retry
 	if oldr == nil {
@@ -2432,7 +2526,8 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 			// RetryNever is configured.
 			newr.policy = RetryAlways
 			newr.shouldRetry = func(err error, retryCtx *RetryContext) bool {
-				if isChunkRetryDeadlineError(err) || errors.Is(err, errInvalidPersistedSize) {
+				w.idleRetryCandidate = false
+				if isTerminalWriteError(err) {
 					return false
 				}
 				return errors.Is(err, bidiWriteObjectRedirectionError{})
@@ -2448,9 +2543,11 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 	// RetryIdempotent.
 	newr.policy = RetryAlways
 	newr.shouldRetry = func(err error, retryCtx *RetryContext) bool {
-		// Exhausted per-chunk budgets and invalid persisted sizes cannot recover
-		// on retry. Checked before any user ErrorFunc.
-		if isChunkRetryDeadlineError(err) || errors.Is(err, errInvalidPersistedSize) {
+		idleCandidate := w.idleRetryCandidate
+		w.idleRetryCandidate = false
+		// Terminal write errors cannot recover on retry. Checked before any
+		// user ErrorFunc.
+		if isTerminalWriteError(err) {
 			return false
 		}
 		if w.append && errors.Is(err, bidiWriteObjectRedirectionError{}) {
@@ -2472,7 +2569,14 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 		if errors.Is(err, errStallTimeout) {
 			return true
 		}
-		return oldr.runShouldRetry(err, retryCtx)
+		retryable := oldr.runShouldRetry(err, retryCtx)
+		if idleCandidate && retryable && w.preRunCtx.Err() == nil {
+			if sender, ok := w.streamSender.(appendIdleReopenSender); ok && sender.hasWriteHandle() {
+				w.parkDormant(sender, err)
+				return false
+			}
+		}
+		return retryable
 	}
 	return newr
 }

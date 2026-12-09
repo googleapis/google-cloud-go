@@ -1,0 +1,337 @@
+{
+  "clientLibrary": {
+    "apis": [
+      {
+        "id": "google.cloud.universalledger.v1",
+        "version": "v1"
+      }
+    ],
+    "language": "GO",
+    "name": "cloud.google.com/go/universalledger/apiv1",
+    "version": "0.1.0"
+  },
+  "snippets": [
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.universalledger.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.universalledger.v1.Client.GetEndpoint",
+        "method": {
+          "fullName": "google.cloud.universalledger.v1.UniversalLedger.GetEndpoint",
+          "service": {
+            "fullName": "google.cloud.universalledger.v1.UniversalLedger",
+            "shortName": "UniversalLedger"
+          },
+          "shortName": "GetEndpoint"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "universalledgerpb.GetEndpointRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*universalledgerpb.Endpoint",
+        "shortName": "GetEndpoint"
+      },
+      "description": "GetEndpoint gets the details of a specific endpoint.",
+      "file": "Client/GetEndpoint/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "universalledger_v1_generated_UniversalLedger_GetEndpoint_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "universalledger GetEndpoint Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.universalledger.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.universalledger.v1.Client.ListEndpoints",
+        "method": {
+          "fullName": "google.cloud.universalledger.v1.UniversalLedger.ListEndpoints",
+          "service": {
+            "fullName": "google.cloud.universalledger.v1.UniversalLedger",
+            "shortName": "UniversalLedger"
+          },
+          "shortName": "ListEndpoints"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "universalledgerpb.ListEndpointsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "EndpointIterator",
+        "shortName": "ListEndpoints"
+      },
+      "description": "ListEndpoints lists all endpoints for a given project and location.",
+      "file": "Client/ListEndpoints/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "universalledger_v1_generated_UniversalLedger_ListEndpoints_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "universalledger ListEndpoints Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.universalledger.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.universalledger.v1.Client.QueryAccount",
+        "method": {
+          "fullName": "google.cloud.universalledger.v1.UniversalLedger.QueryAccount",
+          "service": {
+            "fullName": "google.cloud.universalledger.v1.UniversalLedger",
+            "shortName": "UniversalLedger"
+          },
+          "shortName": "QueryAccount"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "universalledgerpb.QueryAccountRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*universalledgerpb.QueryAccountResponse",
+        "shortName": "QueryAccount"
+      },
+      "description": "QueryAccount deprecated: Use the\n[QueryData][google.cloud.universalledger.v1.UniversalLedger.QueryData]\nmethod instead. Queries all the information stored about an account in the\nnetwork. The returned account details may vary between calls, because an\nendpoint may route requests to different validators within the network and\nregion, and the validators may not be at the same round ID at any given\ntime.\n\n\nDeprecated: QueryAccount may be removed in a future version.",
+      "file": "Client/QueryAccount/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "universalledger_v1_generated_UniversalLedger_QueryAccount_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "universalledger QueryAccount Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.universalledger.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.universalledger.v1.Client.QueryData",
+        "method": {
+          "fullName": "google.cloud.universalledger.v1.UniversalLedger.QueryData",
+          "service": {
+            "fullName": "google.cloud.universalledger.v1.UniversalLedger",
+            "shortName": "UniversalLedger"
+          },
+          "shortName": "QueryData"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "universalledgerpb.QueryDataRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*universalledgerpb.QueryDataResponse",
+        "shortName": "QueryData"
+      },
+      "description": "QueryData queries the network for information stored on the ledger,\nsuch as accounts and transactions.\n\nAccess to certain sensitive fields, such as account balances, may be\nrestricted based on the identity of the sender derived from the signature\nin the request. If the sender lacks permission, sensitive fields will be\nredacted from the response and reported in the `redacted_fields` field.",
+      "file": "Client/QueryData/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "universalledger_v1_generated_UniversalLedger_QueryData_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "universalledger QueryData Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.universalledger.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.universalledger.v1.Client.QueryTransactionState",
+        "method": {
+          "fullName": "google.cloud.universalledger.v1.UniversalLedger.QueryTransactionState",
+          "service": {
+            "fullName": "google.cloud.universalledger.v1.UniversalLedger",
+            "shortName": "UniversalLedger"
+          },
+          "shortName": "QueryTransactionState"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "universalledgerpb.QueryTransactionStateRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*universalledgerpb.QueryTransactionStateResponse",
+        "shortName": "QueryTransactionState"
+      },
+      "description": "QueryTransactionState deprecated: Use the\n[QueryData][google.cloud.universalledger.v1.UniversalLedger.QueryData]\nmethod instead. Queries the state of a transaction. This method can be\ncalled for any transaction submitted to the network. The returned\ntransaction details may vary between calls, because an endpoint may route\nrequests to different validators within the network and region, and the\nvalidators may not be at the same round ID at any given time.\n\n\nDeprecated: QueryTransactionState may be removed in a future version.",
+      "file": "Client/QueryTransactionState/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "universalledger_v1_generated_UniversalLedger_QueryTransactionState_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "universalledger QueryTransactionState Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.universalledger.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.universalledger.v1.Client.SubmitOperationalTransaction",
+        "method": {
+          "fullName": "google.cloud.universalledger.v1.UniversalLedger.SubmitOperationalTransaction",
+          "service": {
+            "fullName": "google.cloud.universalledger.v1.UniversalLedger",
+            "shortName": "UniversalLedger"
+          },
+          "shortName": "SubmitOperationalTransaction"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "universalledgerpb.SubmitOperationalTransactionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*universalledgerpb.SubmitOperationalTransactionResponse",
+        "shortName": "SubmitOperationalTransaction"
+      },
+      "description": "SubmitOperationalTransaction submits an operational transaction to the network.\nThis method returns only after the transaction has been replicated across a\nmajority of validators in the network, or if the transaction fails.",
+      "file": "Client/SubmitOperationalTransaction/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "universalledger_v1_generated_UniversalLedger_SubmitOperationalTransaction_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "universalledger SubmitOperationalTransaction Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.universalledger.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.universalledger.v1.Client.SubmitTransaction",
+        "method": {
+          "fullName": "google.cloud.universalledger.v1.UniversalLedger.SubmitTransaction",
+          "service": {
+            "fullName": "google.cloud.universalledger.v1.UniversalLedger",
+            "shortName": "UniversalLedger"
+          },
+          "shortName": "SubmitTransaction"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "universalledgerpb.SubmitTransactionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*universalledgerpb.SubmitTransactionResponse",
+        "shortName": "SubmitTransaction"
+      },
+      "description": "SubmitTransaction submits a transaction to the network.\nThe request is first validated for basic correctness. If validation fails,\nthe request will fail immediately.\nIf validation succeeds, this method returns only after the transaction has\nbeen replicated across a majority of validators in the network, or until\nthe request fails.",
+      "file": "Client/SubmitTransaction/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "universalledger_v1_generated_UniversalLedger_SubmitTransaction_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "universalledger SubmitTransaction Sample"
+    }
+  ]
+}

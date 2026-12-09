@@ -1370,8 +1370,7 @@ type CertificateRevocationList struct {
 	// Identifier. The resource name for this
 	// [CertificateRevocationList][google.cloud.security.privateca.v1.CertificateRevocationList]
 	// in the format `projects/*/locations/*/caPools/*certificateAuthorities/*/
-	//
-	//	certificateRevocationLists/*`.
+	//    certificateRevocationLists/*`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The CRL sequence number that appears in pem_crl.
 	SequenceNumber int64 `protobuf:"varint,2,opt,name=sequence_number,json=sequenceNumber,proto3" json:"sequence_number,omitempty"`
@@ -1771,8 +1770,7 @@ type CertificateTemplate struct {
 	// expires before a
 	// [Certificate][google.cloud.security.privateca.v1.Certificate]'s requested
 	// maximum_lifetime, the effective lifetime will be explicitly truncated
-	//
-	//	to match it.
+	//  to match it.
 	MaximumLifetime *durationpb.Duration `protobuf:"bytes,9,opt,name=maximum_lifetime,json=maximumLifetime,proto3" json:"maximum_lifetime,omitempty"`
 	// Optional. A set of X.509 values that will be applied to all issued
 	// certificates that use this template. If the certificate request includes

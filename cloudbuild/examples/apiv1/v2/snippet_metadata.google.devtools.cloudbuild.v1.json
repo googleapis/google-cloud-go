@@ -43,7 +43,7 @@
         "resultType": "ApproveBuildOperation",
         "shortName": "ApproveBuild"
       },
-      "description": "ApproveBuild approves or rejects a pending build.\n\nIf approved, the returned long-running operation (LRO) will be analogous to\nthe LRO returned from a CreateBuild call.\n\nIf rejected, the returned LRO will be immediately done.",
+      "description": "ApproveBuild approves or rejects a pending build.\n\nIf approved, the returned long-running operation (LRO) will be analogous to\nthe LRO returned from a CreateBuild call.\n\nIf rejected, the returned LRO will be immediately done.\n\nNote: This method only approves or rejects builds in the \"global\" region\nwhen using the legacy resource path\nprojects/{project_id}/builds/{id}: approve. For all regions, use the\nregional resource path: \n`projects/{project_id}/locations/{location}/builds/{id}: approve`.",
       "file": "Client/ApproveBuild/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -56,6 +56,52 @@
         }
       ],
       "title": "cloudbuild ApproveBuild Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.BatchCreateBitbucketServerConnectedRepositories",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.BatchCreateBitbucketServerConnectedRepositories",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "BatchCreateBitbucketServerConnectedRepositories"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.BatchCreateBitbucketServerConnectedRepositoriesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "BatchCreateBitbucketServerConnectedRepositoriesOperation",
+        "shortName": "BatchCreateBitbucketServerConnectedRepositories"
+      },
+      "description": "BatchCreateBitbucketServerConnectedRepositories batch connecting Bitbucket Server repositories to Cloud Build.",
+      "file": "Client/BatchCreateBitbucketServerConnectedRepositories/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_BatchCreateBitbucketServerConnectedRepositories_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild BatchCreateBitbucketServerConnectedRepositories Sample"
     },
     {
       "clientMethod": {
@@ -89,7 +135,7 @@
         "resultType": "*cloudbuildpb.Build",
         "shortName": "CancelBuild"
       },
-      "description": "CancelBuild cancels a build in progress.",
+      "description": "CancelBuild cancels a build in progress.\n\nNote: This method only cancels builds in the \"global\" region when using the\nlegacy resource path projects/{project_id}/builds/{id}: cancel. For all\nregions, use the regional resource path: \n`projects/{project_id}/locations/{location}/builds/{id}: cancel`.",
       "file": "Client/CancelBuild/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -102,6 +148,97 @@
         }
       ],
       "title": "cloudbuild CancelBuild Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.CancelOperation",
+        "method": {
+          "fullName": "google.longrunning.Operations.CancelOperation",
+          "service": {
+            "fullName": "google.longrunning.Operations",
+            "shortName": "Operations"
+          },
+          "shortName": "CancelOperation"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "longrunningpb.CancelOperationRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "shortName": "CancelOperation"
+      },
+      "description": "CancelOperation is a utility method from google.longrunning.Operations.",
+      "file": "Client/CancelOperation/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_CancelOperation_sync",
+      "segments": [
+        {
+          "end": 53,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild CancelOperation Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.CreateBitbucketServerConfig",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.CreateBitbucketServerConfig",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "CreateBitbucketServerConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.CreateBitbucketServerConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateBitbucketServerConfigOperation",
+        "shortName": "CreateBitbucketServerConfig"
+      },
+      "description": "CreateBitbucketServerConfig creates a new `BitbucketServerConfig`.\n\nThis API is experimental.",
+      "file": "Client/CreateBitbucketServerConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_CreateBitbucketServerConfig_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild CreateBitbucketServerConfig Sample"
     },
     {
       "clientMethod": {
@@ -135,7 +272,7 @@
         "resultType": "CreateBuildOperation",
         "shortName": "CreateBuild"
       },
-      "description": "CreateBuild starts a build with the specified configuration.\n\nThis method returns a long-running `Operation`, which includes the build\nID. Pass the build ID to `GetBuild` to determine the build status (such as\n`SUCCESS` or `FAILURE`).",
+      "description": "CreateBuild starts a build with the specified configuration.\n\nThis method returns a long-running `Operation`, which includes the build\nID. Pass the build ID to `GetBuild` to determine the build status (such as\n`SUCCESS` or `FAILURE`).\n\nNote: This method only creates builds in the \"global\" region when using the\nlegacy resource path projects/{project_id}/builds. For all regions,\nuse the regional resource path: \n`projects/{project_id}/locations/{location}/builds`.",
       "file": "Client/CreateBuild/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -181,7 +318,7 @@
         "resultType": "*cloudbuildpb.BuildTrigger",
         "shortName": "CreateBuildTrigger"
       },
-      "description": "CreateBuildTrigger creates a new `BuildTrigger`.",
+      "description": "CreateBuildTrigger creates a new `BuildTrigger`.\n\nNote: This method only creates triggers in the \"global\" region when using\nthe legacy resource path projects/{project_id}/triggers. For all regions,\nuse the regional resource path: \n`projects/{project_id}/locations/{location}/triggers`.",
       "file": "Client/CreateBuildTrigger/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -194,6 +331,52 @@
         }
       ],
       "title": "cloudbuild CreateBuildTrigger Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.CreateGitHubEnterpriseConfig",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.CreateGitHubEnterpriseConfig",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "CreateGitHubEnterpriseConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.CreateGitHubEnterpriseConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateGitHubEnterpriseConfigOperation",
+        "shortName": "CreateGitHubEnterpriseConfig"
+      },
+      "description": "CreateGitHubEnterpriseConfig create an association between a GCP project and a GitHub Enterprise server.",
+      "file": "Client/CreateGitHubEnterpriseConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_CreateGitHubEnterpriseConfig_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild CreateGitHubEnterpriseConfig Sample"
     },
     {
       "clientMethod": {
@@ -247,6 +430,52 @@
           "fullName": "google.devtools.cloudbuild.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.devtools.cloudbuild.v1.Client.DeleteBitbucketServerConfig",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.DeleteBitbucketServerConfig",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "DeleteBitbucketServerConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.DeleteBitbucketServerConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DeleteBitbucketServerConfigOperation",
+        "shortName": "DeleteBitbucketServerConfig"
+      },
+      "description": "DeleteBitbucketServerConfig delete a `BitbucketServerConfig`.\n\nThis API is experimental.",
+      "file": "Client/DeleteBitbucketServerConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_DeleteBitbucketServerConfig_sync",
+      "segments": [
+        {
+          "end": 58,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild DeleteBitbucketServerConfig Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.devtools.cloudbuild.v1.Client.DeleteBuildTrigger",
         "method": {
           "fullName": "google.devtools.cloudbuild.v1.CloudBuild.DeleteBuildTrigger",
@@ -272,7 +501,7 @@
         ],
         "shortName": "DeleteBuildTrigger"
       },
-      "description": "DeleteBuildTrigger deletes a `BuildTrigger` by its project ID and trigger ID.",
+      "description": "DeleteBuildTrigger deletes a `BuildTrigger` by its project ID and trigger ID.\n\nNote: This method only deletes triggers in the \"global\" region when using\nthe legacy resource path projects/{project_id}/triggers/{trigger_id}. For\nall regions, use the regional resource path: \n`projects/{project_id}/locations/{location}/triggers/{trigger_id}`.",
       "file": "Client/DeleteBuildTrigger/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -285,6 +514,52 @@
         }
       ],
       "title": "cloudbuild DeleteBuildTrigger Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.DeleteGitHubEnterpriseConfig",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.DeleteGitHubEnterpriseConfig",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "DeleteGitHubEnterpriseConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.DeleteGitHubEnterpriseConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DeleteGitHubEnterpriseConfigOperation",
+        "shortName": "DeleteGitHubEnterpriseConfig"
+      },
+      "description": "DeleteGitHubEnterpriseConfig delete an association between a GCP project and a GitHub Enterprise server.",
+      "file": "Client/DeleteGitHubEnterpriseConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_DeleteGitHubEnterpriseConfig_sync",
+      "segments": [
+        {
+          "end": 58,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild DeleteGitHubEnterpriseConfig Sample"
     },
     {
       "clientMethod": {
@@ -338,6 +613,52 @@
           "fullName": "google.devtools.cloudbuild.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.devtools.cloudbuild.v1.Client.GetBitbucketServerConfig",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.GetBitbucketServerConfig",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "GetBitbucketServerConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.GetBitbucketServerConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*cloudbuildpb.BitbucketServerConfig",
+        "shortName": "GetBitbucketServerConfig"
+      },
+      "description": "GetBitbucketServerConfig retrieve a `BitbucketServerConfig`.\n\nThis API is experimental.",
+      "file": "Client/GetBitbucketServerConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_GetBitbucketServerConfig_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild GetBitbucketServerConfig Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.devtools.cloudbuild.v1.Client.GetBuild",
         "method": {
           "fullName": "google.devtools.cloudbuild.v1.CloudBuild.GetBuild",
@@ -364,7 +685,7 @@
         "resultType": "*cloudbuildpb.Build",
         "shortName": "GetBuild"
       },
-      "description": "GetBuild returns information about a previously requested build.\n\nThe `Build` that is returned includes its status (such as `SUCCESS`,\n`FAILURE`, or `WORKING`), and timing information.",
+      "description": "GetBuild returns information about a previously requested build.\n\nThe `Build` that is returned includes its status (such as `SUCCESS`,\n`FAILURE`, or `WORKING`), and timing information.\n\nNote: This method only gets builds in the \"global\" region when using\nthe legacy resource path projects/{project_id}/builds/{id}. For all\nregions,\nuse the regional resource path: \n`projects/{project_id}/locations/{location}/builds/{id}`.",
       "file": "Client/GetBuild/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -410,7 +731,7 @@
         "resultType": "*cloudbuildpb.BuildTrigger",
         "shortName": "GetBuildTrigger"
       },
-      "description": "GetBuildTrigger returns information about a `BuildTrigger`.",
+      "description": "GetBuildTrigger returns information about a `BuildTrigger`.\n\nNote: This method only gets triggers in the \"global\" region when using the\nlegacy resource path projects/{project_id}/triggers/{trigger_id}. For all\nregions, use the regional resource path: \n`projects/{project_id}/locations/{location}/triggers/{trigger_id}`.",
       "file": "Client/GetBuildTrigger/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -476,6 +797,98 @@
           "fullName": "google.devtools.cloudbuild.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.devtools.cloudbuild.v1.Client.GetGitHubEnterpriseConfig",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.GetGitHubEnterpriseConfig",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "GetGitHubEnterpriseConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.GetGitHubEnterpriseConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*cloudbuildpb.GitHubEnterpriseConfig",
+        "shortName": "GetGitHubEnterpriseConfig"
+      },
+      "description": "GetGitHubEnterpriseConfig retrieve a GitHubEnterpriseConfig.",
+      "file": "Client/GetGitHubEnterpriseConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_GetGitHubEnterpriseConfig_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild GetGitHubEnterpriseConfig Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.GetOperation",
+        "method": {
+          "fullName": "google.longrunning.Operations.GetOperation",
+          "service": {
+            "fullName": "google.longrunning.Operations",
+            "shortName": "Operations"
+          },
+          "shortName": "GetOperation"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "longrunningpb.GetOperationRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*longrunningpb.Operation",
+        "shortName": "GetOperation"
+      },
+      "description": "GetOperation is a utility method from google.longrunning.Operations.",
+      "file": "Client/GetOperation/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_GetOperation_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild GetOperation Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.devtools.cloudbuild.v1.Client.GetWorkerPool",
         "method": {
           "fullName": "google.devtools.cloudbuild.v1.CloudBuild.GetWorkerPool",
@@ -522,6 +935,98 @@
           "fullName": "google.devtools.cloudbuild.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.devtools.cloudbuild.v1.Client.ListBitbucketServerConfigs",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.ListBitbucketServerConfigs",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "ListBitbucketServerConfigs"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.ListBitbucketServerConfigsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "BitbucketServerConfigIterator",
+        "shortName": "ListBitbucketServerConfigs"
+      },
+      "description": "ListBitbucketServerConfigs list all `BitbucketServerConfigs` for a given project.\n\nThis API is experimental.",
+      "file": "Client/ListBitbucketServerConfigs/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_ListBitbucketServerConfigs_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild ListBitbucketServerConfigs Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.ListBitbucketServerRepositories",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.ListBitbucketServerRepositories",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "ListBitbucketServerRepositories"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.ListBitbucketServerRepositoriesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "BitbucketServerRepositoryIterator",
+        "shortName": "ListBitbucketServerRepositories"
+      },
+      "description": "ListBitbucketServerRepositories list all repositories for a given `BitbucketServerConfig`.\n\nThis API is experimental.",
+      "file": "Client/ListBitbucketServerRepositories/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_ListBitbucketServerRepositories_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild ListBitbucketServerRepositories Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.devtools.cloudbuild.v1.Client.ListBuildTriggers",
         "method": {
           "fullName": "google.devtools.cloudbuild.v1.CloudBuild.ListBuildTriggers",
@@ -548,7 +1053,7 @@
         "resultType": "BuildTriggerIterator",
         "shortName": "ListBuildTriggers"
       },
-      "description": "ListBuildTriggers lists existing `BuildTrigger`s.",
+      "description": "ListBuildTriggers lists existing `BuildTrigger`s.\n\nNote: This method only lists triggers in the \"global\" region when using the\nlegacy resource path projects/{project_id}/triggers. For all regions,\nuse the regional resource path: \n`projects/{project_id}/locations/{location}/triggers`.",
       "file": "Client/ListBuildTriggers/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -594,7 +1099,7 @@
         "resultType": "BuildIterator",
         "shortName": "ListBuilds"
       },
-      "description": "ListBuilds lists previously requested builds.\n\nPreviously requested builds may still be in-progress, or may have finished\nsuccessfully or unsuccessfully.",
+      "description": "ListBuilds lists previously requested builds.\n\nPreviously requested builds may still be in-progress, or may have finished\nsuccessfully or unsuccessfully.\n\nNote: This method only lists builds in the \"global\" region when using the\nlegacy resource path projects/{project_id}/builds. For all regions,\nuse the regional resource path: \n`projects/{project_id}/locations/{location}/builds`.",
       "file": "Client/ListBuilds/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -607,6 +1112,52 @@
         }
       ],
       "title": "cloudbuild ListBuilds Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.ListGitHubEnterpriseConfigs",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.ListGitHubEnterpriseConfigs",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "ListGitHubEnterpriseConfigs"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.ListGithubEnterpriseConfigsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*cloudbuildpb.ListGithubEnterpriseConfigsResponse",
+        "shortName": "ListGitHubEnterpriseConfigs"
+      },
+      "description": "ListGitHubEnterpriseConfigs list all GitHubEnterpriseConfigs for a given project.",
+      "file": "Client/ListGitHubEnterpriseConfigs/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_ListGitHubEnterpriseConfigs_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild ListGitHubEnterpriseConfigs Sample"
     },
     {
       "clientMethod": {
@@ -660,6 +1211,96 @@
           "fullName": "google.devtools.cloudbuild.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.devtools.cloudbuild.v1.Client.ReceiveGitHubDotComWebhook",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.ReceiveGitHubDotComWebhook",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "ReceiveGitHubDotComWebhook"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.WebhookRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "shortName": "ReceiveGitHubDotComWebhook"
+      },
+      "description": "ReceiveGitHubDotComWebhook receiveGitHubDotComWebhook is called when the API receives a github.com\nwebhook.",
+      "file": "Client/ReceiveGitHubDotComWebhook/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_ReceiveGitHubDotComWebhook_sync",
+      "segments": [
+        {
+          "end": 53,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild ReceiveGitHubDotComWebhook Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.ReceiveRegionalWebhook",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.ReceiveRegionalWebhook",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "ReceiveRegionalWebhook"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.RegionalWebhookRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "shortName": "ReceiveRegionalWebhook"
+      },
+      "description": "ReceiveRegionalWebhook receiveRegionalWebhook is called when the API receives a regional GitHub\nwebhook.",
+      "file": "Client/ReceiveRegionalWebhook/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_ReceiveRegionalWebhook_sync",
+      "segments": [
+        {
+          "end": 53,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild ReceiveRegionalWebhook Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.devtools.cloudbuild.v1.Client.ReceiveTriggerWebhook",
         "method": {
           "fullName": "google.devtools.cloudbuild.v1.CloudBuild.ReceiveTriggerWebhook",
@@ -706,6 +1347,96 @@
           "fullName": "google.devtools.cloudbuild.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.devtools.cloudbuild.v1.Client.ReceiveWebhook",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.ReceiveWebhook",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "ReceiveWebhook"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.WebhookRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "shortName": "ReceiveWebhook"
+      },
+      "description": "ReceiveWebhook receiveWebhook is called when the API receives a GitHub webhook.",
+      "file": "Client/ReceiveWebhook/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_ReceiveWebhook_sync",
+      "segments": [
+        {
+          "end": 53,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild ReceiveWebhook Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.RemoveBitbucketServerConnectedRepository",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.RemoveBitbucketServerConnectedRepository",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "RemoveBitbucketServerConnectedRepository"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.RemoveBitbucketServerConnectedRepositoryRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "shortName": "RemoveBitbucketServerConnectedRepository"
+      },
+      "description": "RemoveBitbucketServerConnectedRepository remove a Bitbucket Server repository from a given\nBitbucketServerConfig's connected repositories.\n\nThis API is experimental.",
+      "file": "Client/RemoveBitbucketServerConnectedRepository/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_RemoveBitbucketServerConnectedRepository_sync",
+      "segments": [
+        {
+          "end": 53,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild RemoveBitbucketServerConnectedRepository Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.devtools.cloudbuild.v1.Client.RetryBuild",
         "method": {
           "fullName": "google.devtools.cloudbuild.v1.CloudBuild.RetryBuild",
@@ -732,7 +1463,7 @@
         "resultType": "RetryBuildOperation",
         "shortName": "RetryBuild"
       },
-      "description": "RetryBuild creates a new build based on the specified build.\n\nThis method creates a new build using the original build request, which may\nor may not result in an identical build.\n\nFor triggered builds: \n\n* Triggered builds resolve to a precise revision; therefore a retry of a\ntriggered build will result in a build that uses the same revision.\n\nFor non-triggered builds that specify `RepoSource`: \n\n* If the original build built from the tip of a branch, the retried build\nwill build from the tip of that branch, which may not be the same revision\nas the original build.\n* If the original build specified a commit sha or revision ID, the retried\nbuild will use the identical source.\n\nFor builds that specify `StorageSource`: \n\n* If the original build pulled source from Cloud Storage without\nspecifying the generation of the object, the new build will use the current\nobject, which may be different from the original build source.\n* If the original build pulled source from Cloud Storage and specified the\ngeneration of the object, the new build will attempt to use the same\nobject, which may or may not be available depending on the bucket's\nlifecycle management settings.",
+      "description": "RetryBuild creates a new build based on the specified build.\n\nNote: This method only creates builds in the \"global\" region when using the\nlegacy resource path projects/{project_id}/builds/{id}: retry. For all\nregions, use the regional resource path: \n`projects/{project_id}/locations/{location}/builds/{id}: retry`.\n\nThis method creates a new build using the original build request, which may\nor may not result in an identical build.\n\nFor triggered builds: \n\n* Triggered builds resolve to a precise revision; therefore a retry of a\ntriggered build will result in a build that uses the same revision.\n\nFor non-triggered builds that specify `RepoSource`: \n\n* If the original build built from the tip of a branch, the retried build\nwill build from the tip of that branch, which may not be the same revision\nas the original build.\n* If the original build specified a commit sha or revision ID, the retried\nbuild will use the identical source.\n\nFor builds that specify `StorageSource`: \n\n* If the original build pulled source from Cloud Storage without\nspecifying the generation of the object, the new build will use the current\nobject, which may be different from the original build source.\n* If the original build pulled source from Cloud Storage and specified the\ngeneration of the object, the new build will attempt to use the same\nobject, which may or may not be available depending on the bucket's\nlifecycle management settings.",
       "file": "Client/RetryBuild/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -798,6 +1529,52 @@
           "fullName": "google.devtools.cloudbuild.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.devtools.cloudbuild.v1.Client.UpdateBitbucketServerConfig",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.UpdateBitbucketServerConfig",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "UpdateBitbucketServerConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.UpdateBitbucketServerConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateBitbucketServerConfigOperation",
+        "shortName": "UpdateBitbucketServerConfig"
+      },
+      "description": "UpdateBitbucketServerConfig updates an existing `BitbucketServerConfig`.\n\nThis API is experimental.",
+      "file": "Client/UpdateBitbucketServerConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_UpdateBitbucketServerConfig_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild UpdateBitbucketServerConfig Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.devtools.cloudbuild.v1.Client.UpdateBuildTrigger",
         "method": {
           "fullName": "google.devtools.cloudbuild.v1.CloudBuild.UpdateBuildTrigger",
@@ -824,7 +1601,7 @@
         "resultType": "*cloudbuildpb.BuildTrigger",
         "shortName": "UpdateBuildTrigger"
       },
-      "description": "UpdateBuildTrigger updates a `BuildTrigger` by its project ID and trigger ID.",
+      "description": "UpdateBuildTrigger updates a `BuildTrigger` by its project ID and trigger ID.\n\nNote: This method only updates triggers in the \"global\" region when using\nthe legacy resource path projects/{project_id}/triggers/{trigger_id}. For\nall regions, use the regional resource path: \n`projects/{project_id}/locations/{location}/triggers/{trigger_id}`.",
       "file": "Client/UpdateBuildTrigger/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -837,6 +1614,52 @@
         }
       ],
       "title": "cloudbuild UpdateBuildTrigger Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.devtools.cloudbuild.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.devtools.cloudbuild.v1.Client.UpdateGitHubEnterpriseConfig",
+        "method": {
+          "fullName": "google.devtools.cloudbuild.v1.CloudBuild.UpdateGitHubEnterpriseConfig",
+          "service": {
+            "fullName": "google.devtools.cloudbuild.v1.CloudBuild",
+            "shortName": "CloudBuild"
+          },
+          "shortName": "UpdateGitHubEnterpriseConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "cloudbuildpb.UpdateGitHubEnterpriseConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateGitHubEnterpriseConfigOperation",
+        "shortName": "UpdateGitHubEnterpriseConfig"
+      },
+      "description": "UpdateGitHubEnterpriseConfig update an association between a GCP project and a GitHub Enterprise server.",
+      "file": "Client/UpdateGitHubEnterpriseConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "cloudbuild_v1_generated_CloudBuild_UpdateGitHubEnterpriseConfig_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "cloudbuild UpdateGitHubEnterpriseConfig Sample"
     },
     {
       "clientMethod": {

@@ -767,27 +767,24 @@ type Table struct {
 	//
 	// For example, if _key = "some_id#2024-04-30#\x00\x13\x00\xf3" with the
 	// following schema:
-	//
-	//	{
-	//	  fields {
-	//	    field_name: "id"
-	//	    type { string { encoding: utf8_bytes {} } }
-	//	  }
-	//	  fields {
-	//	    field_name: "date"
-	//	    type { string { encoding: utf8_bytes {} } }
-	//	  }
-	//	  fields {
-	//	    field_name: "product_code"
-	//	    type { int64 { encoding: big_endian_bytes {} } }
-	//	  }
-	//	  encoding { delimited_bytes { delimiter: "#" } }
-	//	}
+	// {
+	//   fields {
+	//     field_name: "id"
+	//     type { string { encoding: utf8_bytes {} } }
+	//   }
+	//   fields {
+	//     field_name: "date"
+	//     type { string { encoding: utf8_bytes {} } }
+	//   }
+	//   fields {
+	//     field_name: "product_code"
+	//     type { int64 { encoding: big_endian_bytes {} } }
+	//   }
+	//   encoding { delimited_bytes { delimiter: "#" } }
+	// }
 	//
 	// The decoded key parts would be:
-	//
-	//	id = "some_id", date = "2024-04-30", product_code = 1245427
-	//
+	//   id = "some_id", date = "2024-04-30", product_code = 1245427
 	// The query "SELECT _key, product_code FROM table" will return two columns:
 	// /------------------------------------------------------\
 	// |              _key                     | product_code |
@@ -806,12 +803,11 @@ type Table struct {
 	// names and reserved keywords "_key" and "_timestamp".
 	//
 	// The following update operations are allowed for row_key_schema:
-	//   - Update from an empty schema to a new schema.
-	//   - Remove the existing schema. This operation requires setting the
-	//     `ignore_warnings` flag to `true`, since it might be a backward
-	//     incompatible change. Without the flag, the update request will fail with
-	//     an INVALID_ARGUMENT error.
-	//
+	// - Update from an empty schema to a new schema.
+	// - Remove the existing schema. This operation requires setting the
+	//   `ignore_warnings` flag to `true`, since it might be a backward
+	//   incompatible change. Without the flag, the update request will fail with
+	//   an INVALID_ARGUMENT error.
 	// Any other row key schema update operation (e.g. update existing schema
 	// columns names or types) is currently unsupported.
 	RowKeySchema  *Type_Struct `protobuf:"bytes,15,opt,name=row_key_schema,json=rowKeySchema,proto3" json:"row_key_schema,omitempty"`
@@ -1069,8 +1065,9 @@ type ColumnFamily struct {
 	//
 	// `Aggregate` can only be set at family creation and is immutable afterwards.
 	//
+	//
 	// If `value_type` is `Aggregate`, written data must be compatible with:
-	//   - `value_type.input_type` for `AddInput` mutations
+	//  * `value_type.input_type` for `AddInput` mutations
 	ValueType     *Type `protobuf:"bytes,3,opt,name=value_type,json=valueType,proto3" json:"value_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1432,9 +1429,7 @@ type Backup struct {
 	// A globally unique identifier for the backup which cannot be
 	// changed. Values are of the form
 	// `projects/{project}/instances/{instance}/clusters/{cluster}/
-	//
-	//	backups/[_a-zA-Z0-9][-_.a-zA-Z0-9]*`
-	//
+	//    backups/[_a-zA-Z0-9][-_.a-zA-Z0-9]*`
 	// The final segment of the name must be between 1 and 50 characters
 	// in length.
 	//
@@ -1816,12 +1811,10 @@ type ProtoSchema struct {
 	// `--include_imports` and `--descriptor_set_out`. For example, to generate
 	// for moon/shot/app.proto, run
 	// ```
-	//
-	//	$protoc  --proto_path=/app_path --proto_path=/lib_path \
-	//	         --include_imports \
-	//	         --descriptor_set_out=descriptors.pb \
-	//	         moon/shot/app.proto
-	//
+	// $protoc  --proto_path=/app_path --proto_path=/lib_path \
+	//          --include_imports \
+	//          --descriptor_set_out=descriptors.pb \
+	//          moon/shot/app.proto
 	// ```
 	// For more details, see protobuffer [self
 	// description](https://developers.google.com/protocol-buffers/docs/techniques#self-description).

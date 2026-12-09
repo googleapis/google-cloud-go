@@ -657,6 +657,7 @@ type UpdatePhotoRequest struct {
 	// * `connections`
 	// * `places`
 	//
+	//
 	// > Note: When
 	// [updateMask][google.streetview.publish.v1.UpdatePhotoRequest.update_mask]
 	// contains repeated fields, the entire set of repeated values get replaced
@@ -1245,15 +1246,15 @@ type ListPhotoSequencesResponse struct {
 	//
 	// Each item in the list can have three possible states,
 	//
-	//   - `Operation.done` = false, if the processing of
-	//     [PhotoSequence][google.streetview.publish.v1.PhotoSequence] is not
-	//     finished yet.
-	//   - `Operation.done` = true and `Operation.error` is populated, if there was
-	//     an error in processing.
-	//   - `Operation.done` = true and `Operation.response` contains a
-	//     [PhotoSequence][google.streetview.publish.v1.PhotoSequence] message,
-	//     In each sequence, only
-	//     [Id][google.streetview.publish.v1.PhotoSequence.id] is populated.
+	// * `Operation.done` = false, if the processing of
+	//   [PhotoSequence][google.streetview.publish.v1.PhotoSequence] is not
+	//   finished yet.
+	// * `Operation.done` = true and `Operation.error` is populated, if there was
+	//   an error in processing.
+	// * `Operation.done` = true and `Operation.response` contains a
+	//   [PhotoSequence][google.streetview.publish.v1.PhotoSequence] message,
+	//   In each sequence, only
+	//   [Id][google.streetview.publish.v1.PhotoSequence.id] is populated.
 	PhotoSequences []*longrunningpb.Operation `protobuf:"bytes,1,rep,name=photo_sequences,json=photoSequences,proto3" json:"photo_sequences,omitempty"`
 	// Token to retrieve the next page of results, or empty if there are no more
 	// results in the list.

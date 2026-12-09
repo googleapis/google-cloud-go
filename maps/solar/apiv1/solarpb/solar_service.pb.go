@@ -1944,11 +1944,11 @@ type GetDataLayersRequest struct {
 	// centre point for which data should be returned. The limitations
 	// on this value are:
 	//
-	//   - Any value up to 100m can always be specified.
-	//   - Values over 100m can be specified, as long as
-	//     `radius_meters` <= `pixel_size_meters * 1000`.
-	//   - However, for values over 175m, the `DataLayerView` in the
-	//     request must not include monthly flux or hourly shade.
+	// * Any value up to 100m can always be specified.
+	// * Values over 100m can be specified, as long as
+	//   `radius_meters` <= `pixel_size_meters * 1000`.
+	// * However, for values over 175m, the `DataLayerView` in the
+	//   request must not include monthly flux or hourly shade.
 	RadiusMeters float32 `protobuf:"fixed32,2,opt,name=radius_meters,json=radiusMeters,proto3" json:"radius_meters,omitempty"`
 	// Optional. The desired subset of the data to return.
 	View DataLayerView `protobuf:"varint,3,opt,name=view,proto3,enum=google.maps.solar.v1.DataLayerView" json:"view,omitempty"`
@@ -2356,14 +2356,14 @@ type BuildingInsights_DetectedArrays_SolarArray struct {
 	//
 	// Example:
 	//
-	//	{
-	//	 "type": "Polygon",
-	//	 "coordinates": [
-	//	      [
-	//	          [-1, -1], [-1, 0], [0, 0], [-1, -1]
-	//	      ]
-	//	  ]
-	//	}
+	// {
+	//  "type": "Polygon",
+	//  "coordinates": [
+	//       [
+	//           [-1, -1], [-1, 0], [0, 0], [-1, -1]
+	//       ]
+	//   ]
+	// }
 	PolygonGeojson *structpb.Struct `protobuf:"bytes,3,opt,name=polygon_geojson,json=polygonGeojson,proto3" json:"polygon_geojson,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

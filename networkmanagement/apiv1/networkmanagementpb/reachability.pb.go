@@ -45,8 +45,7 @@ const (
 type ListConnectivityTestsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent resource of the Connectivity Tests:
-	//
-	//	`projects/{project_id}/locations/global`
+	//     `projects/{project_id}/locations/global`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Number of `ConnectivityTests` to return.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -62,8 +61,8 @@ type ListConnectivityTestsRequest struct {
 	// field, or a synthetic field. Field names can be camelCase or snake_case.
 	//
 	// Examples:
-	//   - Filter by name:
-	//     name = "projects/proj-1/locations/global/connectivityTests/test-1
+	// - Filter by name:
+	//   name = "projects/proj-1/locations/global/connectivityTests/test-1
 	//
 	// - Filter by labels:
 	//   - Resources that have a key called `foo`
@@ -210,8 +209,7 @@ func (x *ListConnectivityTestsResponse) GetUnreachable() []string {
 type GetConnectivityTestRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. `ConnectivityTest` resource name using the form:
-	//
-	//	`projects/{project_id}/locations/global/connectivityTests/{test_id}`
+	//     `projects/{project_id}/locations/global/connectivityTests/{test_id}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -258,8 +256,7 @@ func (x *GetConnectivityTestRequest) GetName() string {
 type CreateConnectivityTestRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent resource of the Connectivity Test to create:
-	//
-	//	`projects/{project_id}/locations/global`
+	//     `projects/{project_id}/locations/global`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The logical name of the Connectivity Test in your project
 	// with the following restrictions:
@@ -387,8 +384,7 @@ func (x *UpdateConnectivityTestRequest) GetResource() *ConnectivityTest {
 type DeleteConnectivityTestRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Connectivity Test resource name using the form:
-	//
-	//	`projects/{project_id}/locations/global/connectivityTests/{test_id}`
+	//     `projects/{project_id}/locations/global/connectivityTests/{test_id}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -435,8 +431,7 @@ func (x *DeleteConnectivityTestRequest) GetName() string {
 type RerunConnectivityTestRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Connectivity Test resource name using the form:
-	//
-	//	`projects/{project_id}/locations/global/connectivityTests/{test_id}`
+	//     `projects/{project_id}/locations/global/connectivityTests/{test_id}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

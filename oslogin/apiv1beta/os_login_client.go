@@ -970,7 +970,7 @@ func (c *restClient) GetLoginProfile(ctx context.Context, req *osloginpb.GetLogi
 		params.Add("systemId", fmt.Sprintf("%v", req.GetSystemId()))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1108,7 +1108,7 @@ func (c *restClient) ImportSshPublicKey(ctx context.Context, req *osloginpb.Impo
 		}
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

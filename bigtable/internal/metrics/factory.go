@@ -37,6 +37,7 @@ import (
 	"google.golang.org/api/option"
 
 	"cloud.google.com/go/bigtable/internal"
+	monitoring "cloud.google.com/go/monitoring/apiv3/v2"
 )
 
 // fineGrainLatencyBounds matches java-bigtable's
@@ -57,6 +58,8 @@ var fineGrainLatencyBounds = []float64{
 	// Long tail: 100s → 5000s (~83 min).
 	100000.0, 200000.0, 500000.0, 1000000.0, 2000000.0, 5000000.0,
 }
+
+const metricsShutdownTimeout = 5 * time.Second
 
 var (
 	// DefaultSamplePeriod is the interval between two metric exports.
@@ -134,6 +137,10 @@ type Factory struct {
 	// do not change across different function calls on client
 	clientAttributes []attribute.KeyValue
 
+	// Bounded cache of pre-built attribute sets / measurement options shared
+	// across all Tracers minted by this Factory.
+	attrCache *metricAttrCache
+
 	// OtelMeterProvider
 	OtelMeterProvider metric.MeterProvider
 
@@ -200,27 +207,40 @@ func NewFactory(ctx context.Context, project, instance, appProfile, clientNameOv
 			attribute.String(MetricLabelKeyClientUID, clientUID),
 			attribute.String(MetricLabelKeyClientName, effectiveClientName),
 		},
-		Shutdown: func() {},
+		attrCache: &metricAttrCache{},
+		Shutdown:  func() {},
 	}
 
 	exporterOpts := CreateExporterOptions(opts...)
 
-	// Create default meter provider
-	mpOptions, err := builtInMeterProviderOptions(project, exporterOpts...)
+	// TODO: Refactor metrics wiring so collection and export are decoupled
+	// (independent lifecycle/exporters rather than sharing a single
+	// monitoring.MetricClient wired directly in Factory).
+	//
+	// Share one Cloud Monitoring MetricClient across both exporters (built-in
+	// bigtable_client_raw and OTel bigtable_client) so each Factory opens a
+	// single Monitoring gRPC connection instead of two. Both exporters are
+	// non-owning (ownsClient: false); Factory.Shutdown closes monitoringClient
+	// directly after both MeterProviders complete their synchronous final flush.
+	monitoringClient, err := monitoring.NewMetricClient(context.Background(), exporterOpts...)
 	if err != nil {
 		// Swallow the error and disable metrics
 		return disabledMetricsTracerFactory, nil
 	}
+
+	// Create default meter provider
+	mpOptions := builtInMeterProviderOptionsWithClient(project, monitoringClient)
 	meterProvider := sdkmetric.NewMeterProvider(mpOptions...)
 	// Enable Otel metrics collection
 	otelContext, err := newOtelMetricsContext(ctx, metricsConfig{
-		project:    project,
-		instance:   instance,
-		appProfile: appProfile,
-		clientName: effectiveClientName,
-		clientUID:  clientUID,
-		interval:   DefaultSamplePeriod,
-		clientOpts: exporterOpts,
+		project:          project,
+		instance:         instance,
+		appProfile:       appProfile,
+		clientName:       effectiveClientName,
+		clientUID:        clientUID,
+		interval:         DefaultSamplePeriod,
+		clientOpts:       exporterOpts,
+		monitoringClient: monitoringClient,
 	})
 
 	// the error from newOtelMetricsContext is silently ignored since metrics are not critical to client creation.
@@ -228,17 +248,29 @@ func NewFactory(ctx context.Context, project, instance, appProfile, clientNameOv
 		tracerFactory.ClientOpts = otelContext.ClientOpts
 		tracerFactory.OtelMeterProvider = otelContext.OtelMeterProvider
 	}
+	var shutdownOnce sync.Once
 	tracerFactory.Shutdown = func() {
-		if otelContext != nil {
-			otelContext.close()
-		}
-		meterProvider.Shutdown(ctx)
+		shutdownOnce.Do(func() {
+			// Use a fresh bounded context rather than the caller's init ctx,
+			// which may have a short timeout and already be canceled by the
+			// time Shutdown runs — otherwise MeterProvider.Shutdown would
+			// abort immediately and monitoringClient.Close could tear down
+			// the shared connection under an in-flight export.
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), metricsShutdownTimeout)
+			defer cancel()
+			if otelContext != nil {
+				otelContext.OtelMeterProvider.Shutdown(shutdownCtx)
+			}
+			meterProvider.Shutdown(shutdownCtx)
+			_ = monitoringClient.Close()
+		})
 	}
 
 	// Create meter and instruments
 	meter := meterProvider.Meter(BuiltInMetricsMeterName, metric.WithInstrumentationVersion(internal.Version))
 	err = tracerFactory.createInstruments(meter)
 	if err != nil {
+		tracerFactory.Shutdown()
 		// Swallow the error and disable metrics
 		return disabledMetricsTracerFactory, nil
 	}
@@ -264,6 +296,7 @@ func NewFactoryForTest(project, instance, appProfile string, mp metric.MeterProv
 			attribute.String(MetricLabelKeyClientUID, clientUID),
 			attribute.String(MetricLabelKeyClientName, clientName),
 		},
+		attrCache:         &metricAttrCache{},
 		OtelMeterProvider: mp,
 		Shutdown:          func() {},
 	}
@@ -330,18 +363,14 @@ func hasCustomTargetWithoutUniverseDomain(opts []option.ClientOption) bool {
 	return hasCustomTarget && !hasUniverseDomain
 }
 
-func builtInMeterProviderOptions(project string, exporterOpts ...option.ClientOption) ([]sdkmetric.Option, error) {
-	defaultExporter, err := newMonitoringExporter(context.Background(), project, exporterOpts...)
-	if err != nil {
-		return nil, err
-	}
-
+func builtInMeterProviderOptionsWithClient(project string, client *monitoring.MetricClient) []sdkmetric.Option {
+	defaultExporter := newMonitoringExporterWithClient(project, client)
 	return []sdkmetric.Option{sdkmetric.WithReader(
 		sdkmetric.NewPeriodicReader(
 			defaultExporter,
 			sdkmetric.WithInterval(DefaultSamplePeriod),
 		),
-	)}, nil
+	)}
 }
 
 // NewAsyncRefreshErrHandler returns a callback that increments the
@@ -487,18 +516,18 @@ func (tf *Factory) createInstruments(meter metric.Meter) error {
 // sync.Mutex that guards concurrent HandleRPC dispatches from the
 // transport reader and caller goroutines.
 func (tf *Factory) CreateTracer(ctx context.Context, tableName string, isStreaming bool) *Tracer {
-	// Operation has started but not the attempt.
-	// So, create only operation tracer and not attempt tracer
-	currOpTracer := OpTracer{
-		cookies: make(map[string]string),
-	}
-	currOpTracer.SetStartTime(time.Now())
-
 	if !tf.Enabled {
 		return &Tracer{
 			BuiltInEnabled: false,
-			currOp:         currOpTracer,
 		}
+	}
+
+	// Operation has started but not the attempt.
+	// So, create only operation tracer and not attempt tracer.
+	// cookies map is allocated lazily by ExtractCookiesFromMD only when
+	// routing cookies are actually received.
+	currOpTracer := OpTracer{
+		startTime: time.Now(),
 	}
 
 	return &Tracer{
@@ -507,6 +536,7 @@ func (tf *Factory) CreateTracer(ctx context.Context, tableName string, isStreami
 
 		currOp:           currOpTracer,
 		clientAttributes: tf.clientAttributes,
+		attrCache:        tf.attrCache,
 
 		instrumentOperationLatencies:      tf.operationLatencies,
 		instrumentServerLatencies:         tf.serverLatencies,

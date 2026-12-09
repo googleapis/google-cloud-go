@@ -1520,8 +1520,8 @@ type OracleConnectionProfile struct {
 	DatabaseService string `protobuf:"bytes,6,opt,name=database_service,json=databaseService,proto3" json:"database_service,omitempty"`
 	// SSL configuration for the connection to the source Oracle database.
 	//
-	//   - Only `SERVER_ONLY` configuration is supported for Oracle SSL.
-	//   - SSL is supported for Oracle versions 12 and above.
+	//  * Only `SERVER_ONLY` configuration is supported for Oracle SSL.
+	//  * SSL is supported for Oracle versions 12 and above.
 	Ssl *SslConfig `protobuf:"bytes,7,opt,name=ssl,proto3" json:"ssl,omitempty"`
 	// Connectivity options used to establish a connection to the database server.
 	//

@@ -410,7 +410,7 @@ func (c *sqlFlagsRESTClient) List(ctx context.Context, req *sqlpb.SqlFlagsListRe
 		params.Add("databaseVersion", fmt.Sprintf("%v", req.GetDatabaseVersion()))
 	}
 	if req != nil && req.FlagScope != nil {
-		params.Add("flagScope", fmt.Sprintf("%v", req.GetFlagScope()))
+		params.Add("flagScope", fmt.Sprintf("%v", int32(req.GetFlagScope())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

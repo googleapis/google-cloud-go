@@ -760,8 +760,7 @@ type Hub struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the hub. Hub names must be unique. They use the
 	// following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub_id}`
+	//     `projects/{project_number}/locations/global/hubs/{hub_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the hub was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -786,8 +785,7 @@ type Hub struct {
 	RoutingVpcs []*RoutingVPC `protobuf:"bytes,10,rep,name=routing_vpcs,json=routingVpcs,proto3" json:"routing_vpcs,omitempty"`
 	// Output only. The route tables that belong to this hub. They use the
 	// following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}`
+	//    `projects/{project_number}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}`
 	//
 	// This field is read-only. Network Connectivity Center automatically
 	// populates it based on the route tables nested under the hub.
@@ -1022,8 +1020,7 @@ type Spoke struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the spoke. Spoke names must be unique. They use the
 	// following form:
-	//
-	//	`projects/{project_number}/locations/{region}/spokes/{spoke_id}`
+	//     `projects/{project_number}/locations/{region}/spokes/{spoke_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the spoke was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -1239,8 +1236,7 @@ type RouteTable struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the route table. Route table names must be unique.
 	// They use the following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub}/routeTables/{route_table_id}`
+	//      `projects/{project_number}/locations/global/hubs/{hub}/routeTables/{route_table_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the route table was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -1348,8 +1344,7 @@ type Route struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the route. Route names must be unique. Route names
 	// use the following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub}/routeTables/{route_table_id}/routes/{route_id}`
+	//      `projects/{project_number}/locations/global/hubs/{hub}/routeTables/{route_table_id}/routes/{route_id}`
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the route was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -1553,8 +1548,7 @@ type Group struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the group. Group names must be unique. They
 	// use the following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub}/groups/{group_id}`
+	//      `projects/{project_number}/locations/global/hubs/{hub}/groups/{group_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the group was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -2361,34 +2355,33 @@ type QueryHubStatusRequest struct {
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Optional. An expression that filters the list of results.
 	// The filter can be used to filter the results by the following fields:
-	//   - `psc_propagation_status.source_spoke`
-	//   - `psc_propagation_status.source_group`
-	//   - `psc_propagation_status.source_forwarding_rule`
-	//   - `psc_propagation_status.target_spoke`
-	//   - `psc_propagation_status.target_group`
-	//   - `psc_propagation_status.code`
-	//   - `psc_propagation_status.message`
+	//   * `psc_propagation_status.source_spoke`
+	//   * `psc_propagation_status.source_group`
+	//   * `psc_propagation_status.source_forwarding_rule`
+	//   * `psc_propagation_status.target_spoke`
+	//   * `psc_propagation_status.target_group`
+	//   * `psc_propagation_status.code`
+	//   * `psc_propagation_status.message`
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Sort the results in ascending order by the specified fields.
 	// A comma-separated list of any of these fields:
-	//   - `psc_propagation_status.source_spoke`
-	//   - `psc_propagation_status.source_group`
-	//   - `psc_propagation_status.source_forwarding_rule`
-	//   - `psc_propagation_status.target_spoke`
-	//   - `psc_propagation_status.target_group`
-	//   - `psc_propagation_status.code`
-	//
+	//   * `psc_propagation_status.source_spoke`
+	//   * `psc_propagation_status.source_group`
+	//   * `psc_propagation_status.source_forwarding_rule`
+	//   * `psc_propagation_status.target_spoke`
+	//   * `psc_propagation_status.target_group`
+	//   * `psc_propagation_status.code`
 	// If `group_by` is set, the value of the `order_by` field must be the
 	// same as or a subset of the `group_by` field.
 	OrderBy string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	// Optional. Aggregate the results by the specified fields.
 	// A comma-separated list of any of these fields:
-	//   - `psc_propagation_status.source_spoke`
-	//   - `psc_propagation_status.source_group`
-	//   - `psc_propagation_status.source_forwarding_rule`
-	//   - `psc_propagation_status.target_spoke`
-	//   - `psc_propagation_status.target_group`
-	//   - `psc_propagation_status.code`
+	//   * `psc_propagation_status.source_spoke`
+	//   * `psc_propagation_status.source_group`
+	//   * `psc_propagation_status.source_forwarding_rule`
+	//   * `psc_propagation_status.target_spoke`
+	//   * `psc_propagation_status.target_group`
+	//   * `psc_propagation_status.code`
 	GroupBy       string `protobuf:"bytes,6,opt,name=group_by,json=groupBy,proto3" json:"group_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4847,8 +4840,7 @@ type GatewayAdvertisedRoute struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. The name of the gateway advertised route. Route names must be
 	// unique and use the following form:
-	//
-	//	`projects/{project_number}/locations/{region}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route_id}`
+	//      `projects/{project_number}/locations/{region}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the gateway advertised route was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`

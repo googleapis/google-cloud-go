@@ -1050,7 +1050,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1254,6 +1258,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2122,7 +2127,7 @@ func (c *restClient) ListAssets(ctx context.Context, req *assetpb.ListAssetsRequ
 			}
 		}
 		if req.GetContentType() != 0 {
-			params.Add("contentType", fmt.Sprintf("%v", req.GetContentType()))
+			params.Add("contentType", fmt.Sprintf("%v", int32(req.GetContentType())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
@@ -2218,7 +2223,7 @@ func (c *restClient) BatchGetAssetsHistory(ctx context.Context, req *assetpb.Bat
 		}
 	}
 	if req.GetContentType() != 0 {
-		params.Add("contentType", fmt.Sprintf("%v", req.GetContentType()))
+		params.Add("contentType", fmt.Sprintf("%v", int32(req.GetContentType())))
 	}
 	if req.GetReadTimeWindow().GetEndTime() != nil {
 		field, err := protojson.Marshal(req.GetReadTimeWindow().GetEndTime())
@@ -2986,7 +2991,7 @@ func (c *restClient) AnalyzeMove(ctx context.Context, req *assetpb.AnalyzeMoveRe
 	params.Add("$alt", "json;enum-encoding=int")
 	params.Add("destinationParent", fmt.Sprintf("%v", req.GetDestinationParent()))
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

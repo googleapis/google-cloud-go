@@ -464,10 +464,10 @@ const (
 	KnowledgeAssistDebugInfo_QUERY_GENERATION_EMPTY_LAST_MESSAGE KnowledgeAssistDebugInfo_QueryGenerationFailureReason = 12
 	// The trigger event condition is not met.
 	// This occurs in the following scenarios:
-	//  1. The trigger_event is CUSTOMER_MESSAGE or UNSPECIFIED, but the last
-	//     message is not from the customer.
-	//  2. The trigger_event is AGENT_MESSAGE, but the last message is not from
-	//     the agent.
+	// 1. The trigger_event is CUSTOMER_MESSAGE or UNSPECIFIED, but the last
+	//    message is not from the customer.
+	// 2. The trigger_event is AGENT_MESSAGE, but the last message is not from
+	//    the agent.
 	KnowledgeAssistDebugInfo_QUERY_GENERATION_TRIGGERING_EVENT_CONDITION_NOT_MET KnowledgeAssistDebugInfo_QueryGenerationFailureReason = 13
 )
 
@@ -604,18 +604,18 @@ type Participant struct {
 	//
 	// You can specify a user id as follows:
 	//
-	//  1. If you set this field in
-	//     [CreateParticipantRequest][google.cloud.dialogflow.v2.CreateParticipantRequest.participant]
-	//     or
-	//     [UpdateParticipantRequest][google.cloud.dialogflow.v2.UpdateParticipantRequest.participant],
-	//     Dialogflow adds the obfuscated user id with the participant.
+	// 1. If you set this field in
+	//    [CreateParticipantRequest][google.cloud.dialogflow.v2.CreateParticipantRequest.participant]
+	//    or
+	//    [UpdateParticipantRequest][google.cloud.dialogflow.v2.UpdateParticipantRequest.participant],
+	//    Dialogflow adds the obfuscated user id with the participant.
 	//
-	//  2. If you set this field in
-	//     [AnalyzeContent][google.cloud.dialogflow.v2.AnalyzeContentRequest.obfuscated_external_user_id]
-	//     or [StreamingAnalyzeContent]
-	//     [google.cloud.dialogflow.v2.StreamingAnalyzeContentRequest.obfuscated_external_user_id],
-	//     Dialogflow will update
-	//     [Participant.obfuscated_external_user_id][google.cloud.dialogflow.v2.Participant.obfuscated_external_user_id].
+	// 2. If you set this field in
+	//    [AnalyzeContent][google.cloud.dialogflow.v2.AnalyzeContentRequest.obfuscated_external_user_id]
+	//    or [StreamingAnalyzeContent]
+	//    [google.cloud.dialogflow.v2.StreamingAnalyzeContentRequest.obfuscated_external_user_id],
+	//    Dialogflow will update
+	//    [Participant.obfuscated_external_user_id][google.cloud.dialogflow.v2.Participant.obfuscated_external_user_id].
 	//
 	// Dialogflow returns an error if you try to add a user id for a
 	// non-[END_USER][google.cloud.dialogflow.v2.Participant.Role.END_USER]
@@ -632,11 +632,11 @@ type Participant struct {
 	//
 	// Note:
 	//
-	//   - Please never pass raw user ids to Dialogflow. Always obfuscate your user
-	//     id first.
-	//   - Dialogflow only accepts a UTF-8 encoded string, e.g., a hex digest of a
-	//     hash function like SHA-512.
-	//   - The length of the user id must be <= 256 characters.
+	// * Please never pass raw user ids to Dialogflow. Always obfuscate your user
+	//   id first.
+	// * Dialogflow only accepts a UTF-8 encoded string, e.g., a hex digest of a
+	//   hash function like SHA-512.
+	// * The length of the user id must be <= 256 characters.
 	ObfuscatedExternalUserId string `protobuf:"bytes,7,opt,name=obfuscated_external_user_id,json=obfuscatedExternalUserId,proto3" json:"obfuscated_external_user_id,omitempty"`
 	// Optional. Key-value filters on the metadata of documents returned by
 	// article suggestion. If specified, article suggestion only returns suggested
@@ -646,17 +646,14 @@ type Participant struct {
 	// filters to match all documents that have 'US' or 'CA' in their market
 	// metadata values and 'agent' in their user metadata values will be
 	// ```
-	//
-	//	documents_metadata_filters {
-	//	  key: "market"
-	//	  value: "US,CA"
-	//	}
-	//
-	//	documents_metadata_filters {
-	//	  key: "user"
-	//	  value: "agent"
-	//	}
-	//
+	// documents_metadata_filters {
+	//   key: "market"
+	//   value: "US,CA"
+	// }
+	// documents_metadata_filters {
+	//   key: "user"
+	//   value: "agent"
+	// }
 	// ```
 	DocumentsMetadataFilters map[string]string `protobuf:"bytes,8,rep,name=documents_metadata_filters,json=documentsMetadataFilters,proto3" json:"documents_metadata_filters,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. For tracking the utilization of prebuilt Agent Assist integration
@@ -1414,10 +1411,10 @@ type AnalyzeContentResponse struct {
 	// The audio data bytes encoded as specified in the request.
 	// This field is set if:
 	//
-	//   - `reply_audio_config` was specified in the request, or
-	//   - The automated agent responded with audio to play to the user. In such
-	//     case, `reply_audio.config` contains settings used to synthesize the
-	//     speech.
+	//  - `reply_audio_config` was specified in the request, or
+	//  - The automated agent responded with audio to play to the user. In such
+	//    case, `reply_audio.config` contains settings used to synthesize the
+	//    speech.
 	//
 	// In some scenarios, multiple output audio fields may be present in the
 	// response structure. In these cases, only the top-most-level audio output
@@ -1628,9 +1625,9 @@ type StreamingAnalyzeContentRequest struct {
 	// [AudioEncoding.AUDIO_ENCODING_LINEAR_16][google.cloud.dialogflow.v2.AudioEncoding.AUDIO_ENCODING_LINEAR_16]
 	// and
 	// [AudioEncoding.AUDIO_ENCODING_MULAW][google.cloud.dialogflow.v2.AudioEncoding.AUDIO_ENCODING_MULAW]
-	//   - Lifecycle: conversation should be in `Assist Stage`, go to
-	//     [Conversations.CreateConversation][google.cloud.dialogflow.v2.Conversations.CreateConversation]
-	//     for more information.
+	// - Lifecycle: conversation should be in `Assist Stage`, go to
+	//   [Conversations.CreateConversation][google.cloud.dialogflow.v2.Conversations.CreateConversation]
+	//   for more information.
 	//
 	// InvalidArgument Error will be returned if the one of restriction checks
 	// failed.
@@ -1908,10 +1905,10 @@ type StreamingAnalyzeContentResponse struct {
 	// The audio data bytes encoded as specified in the request.
 	// This field is set if:
 	//
-	//   - The `reply_audio_config` field is specified in the request.
-	//   - The automated agent, which this output comes from, responded with audio.
-	//     In such case, the `reply_audio.config` field contains settings used to
-	//     synthesize the speech.
+	//  - The `reply_audio_config` field is specified in the request.
+	//  - The automated agent, which this output comes from, responded with audio.
+	//    In such case, the `reply_audio.config` field contains settings used to
+	//    synthesize the speech.
 	//
 	// In some scenarios, multiple output audio fields may be present in the
 	// response structure. In these cases, only the top-most-level audio output
@@ -3764,12 +3761,10 @@ type AnnotatedMessagePart struct {
 	// this message part. For example for a system entity of type
 	// `@sys.unit-currency`, this may contain:
 	// <pre>
-	//
-	//	{
-	//	  "amount": 5,
-	//	  "currency": "USD"
-	//	}
-	//
+	// {
+	//   "amount": 5,
+	//   "currency": "USD"
+	// }
 	// </pre>
 	FormattedValue *structpb.Value `protobuf:"bytes,3,opt,name=formatted_value,json=formattedValue,proto3" json:"formatted_value,omitempty"`
 	unknownFields  protoimpl.UnknownFields
@@ -3973,17 +3968,14 @@ type AssistQueryParameters struct {
 	// filters to match all documents that have 'US' or 'CA' in their market
 	// metadata values and 'agent' in their user metadata values will be
 	// ```
-	//
-	//	documents_metadata_filters {
-	//	  key: "market"
-	//	  value: "US,CA"
-	//	}
-	//
-	//	documents_metadata_filters {
-	//	  key: "user"
-	//	  value: "agent"
-	//	}
-	//
+	// documents_metadata_filters {
+	//   key: "market"
+	//   value: "US,CA"
+	// }
+	// documents_metadata_filters {
+	//   key: "user"
+	//   value: "agent"
+	// }
 	// ```
 	DocumentsMetadataFilters map[string]string `protobuf:"bytes,1,rep,name=documents_metadata_filters,json=documentsMetadataFilters,proto3" json:"documents_metadata_filters,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields            protoimpl.UnknownFields
@@ -5177,6 +5169,7 @@ type BidiStreamingAnalyzeContentResponse_RecognitionResult struct {
 }
 
 type BidiStreamingAnalyzeContentResponse_BargeInSignal_ struct {
+	//
 	// Indicate the user barge-in has been detected, and client should stop
 	// playing back the audio.
 	BargeInSignal *BidiStreamingAnalyzeContentResponse_BargeInSignal `protobuf:"bytes,2,opt,name=barge_in_signal,json=bargeInSignal,proto3,oneof"`

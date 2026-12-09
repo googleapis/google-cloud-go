@@ -385,7 +385,7 @@ func TestNewRangeReaderXML_EscapesBucketName(t *testing.T) {
 			retry: defaultRetry,
 		},
 	}
-	r, err := hc.newRangeReaderXML(context.Background(), &newRangeReaderParams{
+	r, err := hc.newRangeReaderXML(context.Background(), context.Background(), &newRangeReaderParams{
 		bucket: "bucket/injected",
 		object: "obj",
 		length: -1,

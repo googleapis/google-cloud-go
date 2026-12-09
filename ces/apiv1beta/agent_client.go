@@ -2191,7 +2191,11 @@ func NewAgentClient(ctx context.Context, opts ...option.ClientOption) (*AgentCli
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2498,6 +2502,7 @@ func NewAgentRESTClient(ctx context.Context, opts ...option.ClientOption) (*Agen
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -5606,11 +5611,11 @@ func (c *agentRESTClient) ListConversations(ctx context.Context, req *cespb.List
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetSource() != 0 {
-			params.Add("source", fmt.Sprintf("%v", req.GetSource()))
+			params.Add("source", fmt.Sprintf("%v", int32(req.GetSource())))
 		}
 		if items := req.GetSources(); len(items) > 0 {
 			for _, item := range items {
-				params.Add("sources", fmt.Sprintf("%v", item))
+				params.Add("sources", fmt.Sprintf("%v", int32(item)))
 			}
 		}
 
@@ -5678,7 +5683,7 @@ func (c *agentRESTClient) GetConversation(ctx context.Context, req *cespb.GetCon
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetSource() != 0 {
-		params.Add("source", fmt.Sprintf("%v", req.GetSource()))
+		params.Add("source", fmt.Sprintf("%v", int32(req.GetSource())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -5740,7 +5745,7 @@ func (c *agentRESTClient) DeleteConversation(ctx context.Context, req *cespb.Del
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetSource() != 0 {
-		params.Add("source", fmt.Sprintf("%v", req.GetSource()))
+		params.Add("source", fmt.Sprintf("%v", int32(req.GetSource())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

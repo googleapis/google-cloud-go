@@ -93,11 +93,11 @@ type Document struct {
 	IndexTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=index_time,json=indexTime,proto3" json:"index_time,omitempty"`
 	// Output only. The index status of the document.
 	//
-	//   - If document is indexed successfully, the index_time field is populated.
-	//   - Otherwise, if document is not indexed due to errors, the error_samples
-	//     field is populated.
-	//   - Otherwise, if document's index is in progress, the pending_message field
-	//     is populated.
+	// * If document is indexed successfully, the index_time field is populated.
+	// * Otherwise, if document is not indexed due to errors, the error_samples
+	//   field is populated.
+	// * Otherwise, if document's index is in progress, the pending_message field
+	//   is populated.
 	IndexStatus   *Document_IndexStatus `protobuf:"bytes,15,opt,name=index_status,json=indexStatus,proto3" json:"index_status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
