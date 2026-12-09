@@ -224,6 +224,42 @@ func TestComputeURLTemplate(t *testing.T) {
 			want: "/upload/storage/v1/b/{bucket}/o",
 		},
 		{
+			desc: "JSON API upload bucket path",
+			path: "/upload/storage/v1/b/my-bucket",
+			host: "storage.googleapis.com",
+			want: "/upload/storage/v1/b/{bucket}",
+		},
+		{
+			desc: "JSON API upload object path",
+			path: "/upload/storage/v1/b/my-bucket/o/my-object",
+			host: "storage.googleapis.com",
+			want: "/upload/storage/v1/b/{bucket}/o/{object}",
+		},
+		{
+			desc: "JSON API bucket subresource",
+			path: "/storage/v1/b/my-bucket/iam",
+			host: "storage.googleapis.com",
+			want: "/storage/v1/b/{bucket}/iam",
+		},
+		{
+			desc: "JSON API non-v1 bucket path",
+			path: "/storage/v2/b/my-bucket",
+			host: "storage.googleapis.com",
+			want: "/storage/v2/b/{bucket}",
+		},
+		{
+			desc: "JSON API non-v1 object list",
+			path: "/storage/v2/b/my-bucket/o",
+			host: "storage.googleapis.com",
+			want: "/storage/v2/b/{bucket}/o",
+		},
+		{
+			desc: "JSON API non-v1 object path",
+			path: "/storage/v2/b/my-bucket/o/my-object",
+			host: "storage.googleapis.com",
+			want: "/storage/v2/b/{bucket}/o/{object}",
+		},
+		{
 			desc: "XML API host-style root",
 			path: "/",
 			host: "my-bucket.storage.googleapis.com",
@@ -1193,7 +1229,7 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 			ctx:           ctx,
 			method:        method,
 			isWrite:       isWriteStreamMethod(method),
-			target:        "storage.googleapis.com",
+			host:          "storage.googleapis.com",
 			startTime:     start,
 			serverStreams: method == "/google.storage.v2.Storage/BidiWriteObject",
 			clientStreams: true,
@@ -1485,9 +1521,9 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		if err := w.SendMsg(&storagepb.BidiWriteObjectRequest{WriteOffset: 0, StateLookup: true}); err != nil {
 			t.Fatalf("SendMsg first flush: %v", err)
 		}
-		firstAnchor := w.firstFlushSentAt.Load()
-		if firstAnchor == nil {
-			t.Fatalf("expected firstFlushSentAt to be set on first flush")
+		firstAnchor := w.firstFlushNs.Load()
+		if firstAnchor == 0 {
+			t.Fatalf("expected firstFlushNs to be set on first flush")
 		}
 		// Both flushes are sent before the first response is received.
 		if err := w.SendMsg(&storagepb.BidiWriteObjectRequest{WriteOffset: 1024, FinishWrite: true}); err != nil {
@@ -1496,7 +1532,7 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		if err := w.CloseSend(); err != nil {
 			t.Fatalf("CloseSend: %v", err)
 		}
-		if got := w.firstFlushSentAt.Load(); got != firstAnchor {
+		if got := w.firstFlushNs.Load(); got != firstAnchor {
 			t.Errorf("pipelined FinishWrite or CloseSend overwrote the first flush anchor")
 		}
 		if err := w.RecvMsg(&storagepb.BidiWriteObjectResponse{}); err != nil {
@@ -1525,8 +1561,8 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		if err := w.SendMsg(&storagepb.BidiWriteObjectRequest{WriteOffset: 0}); err != nil {
 			t.Fatalf("SendMsg non-flush: %v", err)
 		}
-		if w.firstFlushSentAt.Load() != nil {
-			t.Fatalf("expected firstFlushSentAt to remain nil after non-flush frame")
+		if w.firstFlushNs.Load() != 0 {
+			t.Fatalf("expected firstFlushNs to remain 0 after non-flush frame")
 		}
 
 		go func() {
@@ -1583,8 +1619,8 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		if err := w.SendMsg(&storagepb.BidiWriteObjectRequest{WriteOffset: 0, StateLookup: true}); !errors.Is(err, sendErr) {
 			t.Fatalf("SendMsg err = %v, want %v", err, sendErr)
 		}
-		if got := w.firstFlushSentAt.Load(); got != nil {
-			t.Errorf("expected firstFlushSentAt to be cleared on send error, got %v", *got)
+		if got := w.firstFlushNs.Load(); got != 0 {
+			t.Errorf("expected firstFlushNs to be cleared on send error, got %v", got)
 		}
 	})
 
@@ -3672,7 +3708,7 @@ func TestWrappedClientStream_SendMsgEOFDoesNotRecordOK(t *testing.T) {
 				metrics:       cm,
 				ctx:           ctx,
 				method:        tc.method,
-				target:        target,
+				host:          stripPort(target),
 				startTime:     time.Now(),
 				clientStreams: tc.clientStreams,
 				serverStreams: true,
@@ -3723,4 +3759,103 @@ func TestWrappedClientStream_SendMsgEOFDoesNotRecordOK(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestMetricAttrCache(t *testing.T) {
+	var nilCache *metricAttrCache
+	if opts := nilCache.get(metricAttrKey{shape: attrShapeActiveReq, system: "grpc", op: "ReadObject", server: "storage.googleapis.com"}); len(opts.add) != 1 || len(opts.record) != 1 {
+		t.Fatalf("nil cache returned unexpected options: %+v", opts)
+	}
+
+	var cache metricAttrCache
+	firstKey := metricAttrKey{
+		shape:  attrShapeActiveReq,
+		system: "grpc",
+		op:     "ReadObject",
+		server: "host-0.googleapis.com",
+	}
+	first := cache.get(firstKey)
+	second := cache.get(firstKey)
+	if &first.add[0] != &second.add[0] || &first.record[0] != &second.record[0] {
+		t.Fatalf("expected cache hit to reuse cached option slices")
+	}
+
+	for i := 1; i < maxMetricAttrCacheEntries; i++ {
+		cache.get(metricAttrKey{
+			shape:  attrShapeActiveReq,
+			system: "grpc",
+			op:     "ReadObject",
+			server: fmt.Sprintf("host-%d.googleapis.com", i),
+		})
+	}
+	cache.mu.RLock()
+	gotLen := len(cache.entries)
+	cache.mu.RUnlock()
+	if gotLen != maxMetricAttrCacheEntries {
+		t.Fatalf("cache size = %d, want %d", gotLen, maxMetricAttrCacheEntries)
+	}
+
+	// Already-cached keys still hit after reaching the cap.
+	if hit := cache.get(firstKey); &hit.add[0] != &first.add[0] {
+		t.Fatalf("expected existing key to remain cached when full")
+	}
+
+	// Overflow misses return valid options without growing the map.
+	reader := sdkmetric.NewManualReader()
+	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
+	defer provider.Shutdown(context.Background())
+	counter, err := provider.Meter("test").Int64Counter("test.overflow")
+	if err != nil {
+		t.Fatalf("Int64Counter: %v", err)
+	}
+	overflowOpts := cache.get(metricAttrKey{
+		shape:  attrShapeActiveReq,
+		system: "grpc",
+		op:     "ReadObject",
+		server: "overflow.googleapis.com",
+	})
+	counter.Add(context.Background(), 1, overflowOpts.add...)
+
+	cache.mu.RLock()
+	gotLen = len(cache.entries)
+	cache.mu.RUnlock()
+	if gotLen != maxMetricAttrCacheEntries {
+		t.Fatalf("cache size after overflow = %d, want %d", gotLen, maxMetricAttrCacheEntries)
+	}
+	var rm metricdata.ResourceMetrics
+	if err := reader.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("Collect: %v", err)
+	}
+	dps := rm.ScopeMetrics[0].Metrics[0].Data.(metricdata.Sum[int64]).DataPoints
+	wantSet := attribute.NewSet(
+		attribute.String(storageOperationAttr, "ReadObject"),
+		attribute.String("rpc.system.name", "grpc"),
+		attribute.String("server.address", "overflow.googleapis.com"),
+	)
+	if len(dps) != 1 || !dps[0].Attributes.Equals(&wantSet) {
+		t.Fatalf("overflow datapoints = %+v, want single datapoint with %v", dps, wantSet.ToSlice())
+	}
+
+	// Concurrent access must be race-free.
+	var concurrentCache metricAttrCache
+	var wg sync.WaitGroup
+	for g := range 16 {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			for i := range 200 {
+				opts := concurrentCache.get(metricAttrKey{
+					shape:       attrShapeOpPath,
+					system:      "grpc",
+					op:          "ReadObject",
+					server:      fmt.Sprintf("host-%d.googleapis.com", (id+i)%32),
+					networkPath: networkPathDirect,
+				})
+				if len(opts.record) != 1 || len(opts.add) != 1 {
+					t.Errorf("unexpected opts: %+v", opts)
+				}
+			}
+		}(g)
+	}
+	wg.Wait()
 }
