@@ -50,6 +50,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
+	"golang.org/x/oauth2"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
@@ -4303,10 +4304,14 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 				}
 			}
 			var rt http.RoundTripper = mock
+			opts := []option.ClientOption{}
 			if withOTel {
 				rt = otelhttp.NewTransport(mock)
+			} else {
+				opts = append(opts, option.WithTelemetryDisabled())
 			}
-			c, err := NewClient(t.Context(), option.WithHTTPClient(&http.Client{Transport: rt}))
+			opts = append(opts, option.WithHTTPClient(&http.Client{Transport: rt}))
+			c, err := NewClient(t.Context(), opts...)
 			if err != nil {
 				t.Fatalf("NewClient: %v", err)
 			}
@@ -4599,4 +4604,234 @@ func TestBucketObjectsColdCacheDestination(t *testing.T) {
 	if _, found := c.bucketMetadataCache.get(bucket); found {
 		t.Error("bucket remains in cache after a not-found list; want it evicted")
 	}
+}
+
+type unwrapRoundTripper struct {
+	base http.RoundTripper
+}
+
+func (u unwrapRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	return u.base.RoundTrip(req)
+}
+
+func (u unwrapRoundTripper) Unwrap() http.RoundTripper {
+	return u.base
+}
+
+func TestCustomHTTPClientOTelTracing(t *testing.T) {
+	const bucket = "bucket"
+	meta := bucketMetadata{
+		resource: "projects/123/buckets/" + bucket,
+		location: "us-east1",
+	}
+	wantAttrs := attemptSpanAttrs{Attempt: 1, ID: storageResourceNamePrefix + meta.resource, Location: meta.location}
+
+	getBucket := func(t *testing.T, c *Client) {
+		t.Helper()
+		if _, err := c.Bucket(bucket).Attrs(t.Context()); err != nil {
+			t.Fatalf("Bucket.Attrs: %v", err)
+		}
+	}
+	readObject := func(t *testing.T, c *Client) {
+		t.Helper()
+		r, err := c.Bucket(bucket).Object("object").NewReader(t.Context())
+		if err != nil {
+			t.Fatalf("NewReader: %v", err)
+		}
+		if _, err := io.ReadAll(r); err != nil {
+			t.Fatalf("ReadAll: %v", err)
+		}
+		if err := r.Close(); err != nil {
+			t.Fatalf("Reader.Close: %v", err)
+		}
+	}
+
+	jsonBucketResp := func() *http.Response {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header:     http.Header{"Content-Type": {"application/json"}},
+			Body:       bodyReader(`{"name":"bucket"}`),
+		}
+	}
+	objectBodyResp := func() *http.Response {
+		return &http.Response{
+			StatusCode:    http.StatusOK,
+			Header:        http.Header{"Content-Length": {"5"}},
+			ContentLength: 5,
+			Body:          bodyReader("hello"),
+		}
+	}
+
+	for _, tc := range []struct {
+		name              string
+		disableDevTracing bool
+		wrap              func(http.RoundTripper) http.RoundTripper
+		opts              []option.ClientOption
+		resp              func() *http.Response
+		run               func(*testing.T, *Client)
+		wantHTTPSpans     int
+		wantAttemptAttrs  bool
+		wantCloseIdle     bool
+	}{
+		{
+			name:             "raw_transport_json_api",
+			resp:             jsonBucketResp,
+			run:              getBucket,
+			wantHTTPSpans:    1,
+			wantAttemptAttrs: true,
+			wantCloseIdle:    true,
+		},
+		{
+			name:             "raw_transport_xml_read",
+			resp:             objectBodyResp,
+			run:              readObject,
+			wantHTTPSpans:    1,
+			wantAttemptAttrs: true,
+			wantCloseIdle:    true,
+		},
+		{
+			name:             "raw_transport_json_read",
+			opts:             []option.ClientOption{WithJSONReads()},
+			resp:             objectBodyResp,
+			run:              readObject,
+			wantHTTPSpans:    1,
+			wantAttemptAttrs: true,
+			wantCloseIdle:    true,
+		},
+		{
+			name:             "already_wrapped_otelhttp",
+			wrap:             func(rt http.RoundTripper) http.RoundTripper { return otelhttp.NewTransport(rt) },
+			resp:             jsonBucketResp,
+			run:              getBucket,
+			wantHTTPSpans:    1,
+			wantAttemptAttrs: true,
+		},
+		{
+			name: "already_wrapped_oauth2",
+			wrap: func(rt http.RoundTripper) http.RoundTripper {
+				return &oauth2.Transport{
+					Base:   otelhttp.NewTransport(rt),
+					Source: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "tok"}),
+				}
+			},
+			resp:             jsonBucketResp,
+			run:              getBucket,
+			wantHTTPSpans:    1,
+			wantAttemptAttrs: true,
+		},
+		{
+			name: "already_wrapped_unwrap",
+			wrap: func(rt http.RoundTripper) http.RoundTripper {
+				return unwrapRoundTripper{base: otelhttp.NewTransport(rt)}
+			},
+			resp:             jsonBucketResp,
+			run:              getBucket,
+			wantHTTPSpans:    1,
+			wantAttemptAttrs: true,
+		},
+		{
+			name:              "dev_tracing_disabled",
+			disableDevTracing: true,
+			resp:              jsonBucketResp,
+			run:               getBucket,
+			wantHTTPSpans:     0,
+			wantCloseIdle:     true,
+		},
+		{
+			name:          "telemetry_disabled",
+			opts:          []option.ClientOption{option.WithTelemetryDisabled()},
+			resp:          jsonBucketResp,
+			run:           getBucket,
+			wantHTTPSpans: 0,
+			wantCloseIdle: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			te := testutil.NewOpenTelemetryTestExporter()
+			t.Cleanup(func() { te.Unregister(context.Background()) })
+			t.Setenv(storageOtelTracingDevVar, strconv.FormatBool(!tc.disableDevTracing))
+			t.Setenv(storageBucketMetadataDisabledVar, "false")
+
+			mock := &mockCloseIdler{}
+			mock.addResult(tc.resp(), nil)
+			var origRT http.RoundTripper = mock
+			if tc.wrap != nil {
+				origRT = tc.wrap(mock)
+			}
+			hc := &http.Client{Transport: origRT}
+
+			opts := append([]option.ClientOption{option.WithHTTPClient(hc)}, tc.opts...)
+			c, err := NewClient(t.Context(), opts...)
+			if err != nil {
+				t.Fatalf("NewClient: %v", err)
+			}
+			c.bucketMetadataCache.put(bucket, meta)
+			tc.run(t, c)
+			if err := c.Close(); err != nil {
+				t.Fatalf("Close: %v", err)
+			}
+
+			if hc.Transport != origRT {
+				t.Error("caller http.Client.Transport was mutated")
+			}
+			if tc.wantCloseIdle && !mock.closedIdle {
+				t.Error("CloseIdleConnections was not delegated to caller transport")
+			}
+
+			var httpSpans tracetest.SpanStubs
+			for _, s := range te.Spans() {
+				if s.InstrumentationScope.Name == "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" {
+					httpSpans = append(httpSpans, s)
+				}
+			}
+			if len(httpSpans) != tc.wantHTTPSpans {
+				t.Fatalf("got %d otelhttp spans, want %d", len(httpSpans), tc.wantHTTPSpans)
+			}
+			if tc.wantAttemptAttrs {
+				if got := spanAttemptAttrs(httpSpans[0].Attributes); got != wantAttrs {
+					t.Errorf("otelhttp span attributes = %+v, want %+v", got, wantAttrs)
+				}
+			}
+		})
+	}
+
+	t.Run("nil_transport_defaults_and_not_mutated", func(t *testing.T) {
+		te := testutil.NewOpenTelemetryTestExporter()
+		t.Cleanup(func() { te.Unregister(context.Background()) })
+		t.Setenv(storageOtelTracingDevVar, "true")
+		t.Setenv(storageBucketMetadataDisabledVar, "false")
+
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"name":"bucket"}`))
+		}))
+		defer srv.Close()
+
+		hc := &http.Client{}
+		c, err := NewClient(t.Context(), option.WithEndpoint(srv.URL+"/storage/v1/"), option.WithHTTPClient(hc))
+		if err != nil {
+			t.Fatalf("NewClient: %v", err)
+		}
+		c.bucketMetadataCache.put(bucket, meta)
+		getBucket(t, c)
+		if err := c.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+
+		if hc.Transport != nil {
+			t.Error("caller http.Client.Transport was mutated from nil")
+		}
+		var httpSpans tracetest.SpanStubs
+		for _, s := range te.Spans() {
+			if s.InstrumentationScope.Name == "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" {
+				httpSpans = append(httpSpans, s)
+			}
+		}
+		if len(httpSpans) != 1 {
+			t.Fatalf("got %d otelhttp spans, want 1", len(httpSpans))
+		}
+		if got := spanAttemptAttrs(httpSpans[0].Attributes); got != wantAttrs {
+			t.Errorf("otelhttp span attributes = %+v, want %+v", got, wantAttrs)
+		}
+	})
 }
