@@ -3062,9 +3062,9 @@ func TestEnterpriseStorageClassObjectConversions(t *testing.T) {
 		name         string
 		storageClass string
 	}{
-		{name: "standard_enterprise", storageClass: "STANDARD_ENTERPRISE"},
-		{name: "lr_standard_enterprise", storageClass: "LR_STANDARD_ENTERPRISE"},
-		{name: "standard_flexbackup_enterprise", storageClass: "STANDARD_FLEXBACKUP_ENTERPRISE"},
+		{name: "standard_enterprise", storageClass: standardEnterpriseClass},
+		{name: "lr_standard_enterprise", storageClass: lrStandardEnterpriseClass},
+		{name: "standard_flexbackup_enterprise", storageClass: standardFlexbackupEnterpriseClass},
 	}
 
 	for _, tc := range tests {

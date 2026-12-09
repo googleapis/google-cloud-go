@@ -30,7 +30,7 @@ import (
 )
 
 const (
-	enterpriseTestEnvVar              = "GOOGLE_CLOUD_GO_TEST_ENTERPRISE"
+	enterpriseTestEnvVar              = "GCLOUD_TESTS_GOLANG_ENABLE_ENTERPRISE"
 	standardEnterpriseClass           = "STANDARD_ENTERPRISE"
 	lrStandardEnterpriseClass         = "LR_STANDARD_ENTERPRISE"
 	standardFlexbackupEnterpriseClass = "STANDARD_FLEXBACKUP_ENTERPRISE"
@@ -91,16 +91,9 @@ func TestIntegration_EnterpriseStorageClass_BucketAndObject(t *testing.T) {
 				}
 
 				obj := bkt.Object("inherited-" + uidSpaceObjects.New())
-				w := obj.If(Conditions{DoesNotExist: true}).NewWriter(subCtx)
-				w.ContentType = "text/plain"
-				if err := writeContents(w, []byte(enterpriseTestPayload)); err != nil {
-					t.Fatalf("Writer.Close(%q) error = %v", obj.ObjectName(), err)
-				}
-				if got := w.Attrs().StorageClass; got != tc.storageClass {
-					t.Errorf("Writer.Attrs(%q).StorageClass = %q, want %q", obj.ObjectName(), got, tc.storageClass)
-				}
+				writtenAttrs := writeEnterpriseObject(subCtx, t, obj, "", tc.storageClass)
 
-				objAttrs, err := obj.Generation(w.Attrs().Generation).Attrs(subCtx)
+				objAttrs, err := obj.Generation(writtenAttrs.Generation).Attrs(subCtx)
 				if err != nil {
 					t.Fatalf("Object(%q).Attrs() error = %v", obj.ObjectName(), err)
 				}
@@ -108,7 +101,7 @@ func TestIntegration_EnterpriseStorageClass_BucketAndObject(t *testing.T) {
 					t.Errorf("Object(%q).Attrs().StorageClass = %q, want %q", obj.ObjectName(), objAttrs.StorageClass, tc.storageClass)
 				}
 
-				gotBytes, err := readObject(subCtx, obj.Generation(w.Attrs().Generation))
+				gotBytes, err := readObject(subCtx, obj.Generation(writtenAttrs.Generation))
 				if err != nil {
 					t.Fatalf("readObject(%q) error = %v", obj.ObjectName(), err)
 				}
@@ -163,43 +156,20 @@ func TestIntegration_EnterpriseStorageClass_Operations(t *testing.T) {
 
 		// Upload an object inheriting bucket default STANDARD_ENTERPRISE.
 		inheritedObj := bkt.Object("inherited-" + uidSpaceObjects.New())
-		wInherited := inheritedObj.If(Conditions{DoesNotExist: true}).NewWriter(ctx)
-		wInherited.ContentType = "text/plain"
-		if err := writeContents(wInherited, []byte(enterpriseTestPayload)); err != nil {
-			t.Fatalf("Writer.Close(%q) error = %v", inheritedObj.ObjectName(), err)
-		}
-		if got := wInherited.Attrs().StorageClass; got != standardEnterpriseClass {
-			t.Errorf("Writer.Attrs(%q).StorageClass = %q, want %q", inheritedObj.ObjectName(), got, standardEnterpriseClass)
-		}
+		inheritedAttrs := writeEnterpriseObject(ctx, t, inheritedObj, "", standardEnterpriseClass)
 
 		// Upload an object with explicit per-object STANDARD_ENTERPRISE storage class
 		// so compose can combine two same-class STANDARD_ENTERPRISE sources.
 		explicitSEObj := bkt.Object("explicit-se-" + uidSpaceObjects.New())
-		wExplicitSE := explicitSEObj.If(Conditions{DoesNotExist: true}).NewWriter(ctx)
-		wExplicitSE.ContentType = "text/plain"
-		wExplicitSE.StorageClass = standardEnterpriseClass
-		if err := writeContents(wExplicitSE, []byte(enterpriseTestPayload)); err != nil {
-			t.Fatalf("Writer.Close(%q) error = %v", explicitSEObj.ObjectName(), err)
-		}
-		if got := wExplicitSE.Attrs().StorageClass; got != standardEnterpriseClass {
-			t.Errorf("Writer.Attrs(%q).StorageClass = %q, want %q", explicitSEObj.ObjectName(), got, standardEnterpriseClass)
-		}
+		explicitSEAttrs := writeEnterpriseObject(ctx, t, explicitSEObj, standardEnterpriseClass, standardEnterpriseClass)
 
 		// Upload an object with explicit per-object LR_STANDARD_ENTERPRISE override.
 		explicitLRObj := bkt.Object("explicit-lr-" + uidSpaceObjects.New())
-		wExplicitLR := explicitLRObj.If(Conditions{DoesNotExist: true}).NewWriter(ctx)
-		wExplicitLR.ContentType = "text/plain"
-		wExplicitLR.StorageClass = lrStandardEnterpriseClass
-		if err := writeContents(wExplicitLR, []byte(enterpriseTestPayload)); err != nil {
-			t.Fatalf("Writer.Close(%q) error = %v", explicitLRObj.ObjectName(), err)
-		}
-		if got := wExplicitLR.Attrs().StorageClass; got != lrStandardEnterpriseClass {
-			t.Errorf("Writer.Attrs(%q).StorageClass = %q, want %q", explicitLRObj.ObjectName(), got, lrStandardEnterpriseClass)
-		}
+		explicitLRAttrs := writeEnterpriseObject(ctx, t, explicitLRObj, lrStandardEnterpriseClass, lrStandardEnterpriseClass)
 
 		// In-place rewrite storage class transitions:
 		// STANDARD_ENTERPRISE -> LR_STANDARD_ENTERPRISE -> STANDARD -> STANDARD_ENTERPRISE.
-		curGen := wInherited.Attrs().Generation
+		curGen := inheritedAttrs.Generation
 		for _, targetClass := range []string{lrStandardEnterpriseClass, "STANDARD", standardEnterpriseClass} {
 			copier := inheritedObj.If(Conditions{GenerationMatch: curGen}).CopierFrom(inheritedObj)
 			copier.StorageClass = targetClass
@@ -217,7 +187,7 @@ func TestIntegration_EnterpriseStorageClass_Operations(t *testing.T) {
 		composedObj := bkt.Object("composed-" + uidSpaceObjects.New())
 		composer := composedObj.If(Conditions{DoesNotExist: true}).ComposerFrom(
 			inheritedObj.Generation(curGen),
-			explicitSEObj.Generation(wExplicitSE.Attrs().Generation),
+			explicitSEObj.Generation(explicitSEAttrs.Generation),
 		)
 		composer.ContentType = "text/plain"
 		composer.StorageClass = standardEnterpriseClass
@@ -234,7 +204,7 @@ func TestIntegration_EnterpriseStorageClass_Operations(t *testing.T) {
 		}
 
 		// Soft-delete and restore an object, verifying Enterprise storage class is preserved.
-		explicitLRGen := wExplicitLR.Attrs().Generation
+		explicitLRGen := explicitLRAttrs.Generation
 		if err := explicitLRObj.Generation(explicitLRGen).Delete(ctx); err != nil {
 			t.Fatalf("Object(%q).Delete() error = %v", explicitLRObj.ObjectName(), err)
 		}
@@ -282,17 +252,10 @@ func TestIntegration_EnterpriseStorageClass_HNS(t *testing.T) {
 		}
 
 		srcObj := bkt.Object("hns/src-" + uidSpaceObjects.New())
-		w := srcObj.If(Conditions{DoesNotExist: true}).NewWriter(ctx)
-		w.ContentType = "text/plain"
-		if err := writeContents(w, []byte(enterpriseTestPayload)); err != nil {
-			t.Fatalf("Writer.Close(%q) error = %v", srcObj.ObjectName(), err)
-		}
-		if got := w.Attrs().StorageClass; got != standardEnterpriseClass {
-			t.Errorf("Writer.Attrs(%q).StorageClass = %q, want %q", srcObj.ObjectName(), got, standardEnterpriseClass)
-		}
+		srcAttrs := writeEnterpriseObject(ctx, t, srcObj, "", standardEnterpriseClass)
 
 		dstName := "hns/dst-" + uidSpaceObjects.New()
-		movedAttrs, err := srcObj.If(Conditions{GenerationMatch: w.Attrs().Generation}).Move(ctx, MoveObjectDestination{
+		movedAttrs, err := srcObj.If(Conditions{GenerationMatch: srcAttrs.Generation}).Move(ctx, MoveObjectDestination{
 			Object:     dstName,
 			Conditions: &Conditions{DoesNotExist: true},
 		})
@@ -420,8 +383,8 @@ func TestIntegration_EnterpriseStorageClass_AutoclassRejected(t *testing.T) {
 			})
 			t.Fatalf("Bucket(%q).Create(Autoclass+STANDARD_ENTERPRISE) = nil, want InvalidArgument/400", bktName)
 		}
-		if !errorIsStatusCode(err, http.StatusBadRequest, codes.InvalidArgument) {
-			t.Errorf("Bucket(%q).Create(Autoclass+STANDARD_ENTERPRISE) error = %v, want HTTP 400 or gRPC InvalidArgument", bktName, err)
+		if !errorIsStatusCode(err, http.StatusBadRequest, codes.InvalidArgument) || !strings.Contains(strings.ToLower(err.Error()), "autoclass") {
+			t.Errorf("Bucket(%q).Create(Autoclass+STANDARD_ENTERPRISE) error = %v, want HTTP 400 or gRPC InvalidArgument mentioning Autoclass", bktName, err)
 		}
 	})
 }
@@ -431,10 +394,34 @@ func skipUnlessEnterpriseEnabled(t *testing.T) {
 	if testing.Short() {
 		t.Skip("Integration tests skipped in short mode")
 	}
-	enabled, err := strconv.ParseBool(strings.TrimSpace(os.Getenv(enterpriseTestEnvVar)))
-	if err != nil || !enabled {
+	raw := strings.TrimSpace(os.Getenv(enterpriseTestEnvVar))
+	if raw == "" {
 		t.Skipf("Skipping Enterprise storage class integration tests; set %s=true on an allowlisted project to enable.", enterpriseTestEnvVar)
 	}
+	enabled, err := strconv.ParseBool(raw)
+	if err != nil {
+		t.Fatalf("invalid %s value %q: %v", enterpriseTestEnvVar, raw, err)
+	}
+	if !enabled {
+		t.Skipf("Skipping Enterprise storage class integration tests (%s=%q).", enterpriseTestEnvVar, raw)
+	}
+}
+
+func writeEnterpriseObject(ctx context.Context, t *testing.T, obj *ObjectHandle, explicitClass, wantClass string) *ObjectAttrs {
+	t.Helper()
+	w := obj.If(Conditions{DoesNotExist: true}).NewWriter(ctx)
+	w.ContentType = "text/plain"
+	if explicitClass != "" {
+		w.StorageClass = explicitClass
+	}
+	if err := writeContents(w, []byte(enterpriseTestPayload)); err != nil {
+		t.Fatalf("Writer.Close(%q) error = %v", obj.ObjectName(), err)
+	}
+	attrs := w.Attrs()
+	if attrs.StorageClass != wantClass {
+		t.Errorf("Writer.Attrs(%q).StorageClass = %q, want %q", obj.ObjectName(), attrs.StorageClass, wantClass)
+	}
+	return attrs
 }
 
 func createEnterpriseBucket(ctx context.Context, t *testing.T, client *Client, prefix string, attrs *BucketAttrs) *BucketHandle {
