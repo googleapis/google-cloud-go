@@ -146,6 +146,7 @@ func (m *channelPoolBuiltinMetrics) registerChannelCount(p *dynamicChannelPool) 
 			for _, e := range p.GetEntries() {
 				active[m.laneIndexForEntry(e)]++
 			}
+			// Draining channels are attributed to the pool-wide lane.
 			draining := p.DrainingCount.Load()
 			drainingLane := m.laneIndex()
 			if active[0] == 0 && active[1] == 0 {

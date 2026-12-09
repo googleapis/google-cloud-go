@@ -175,7 +175,7 @@ type directPathFallbackRecoveryConfig struct {
 	minRecoveryProbes int
 	probeJitter       func(time.Duration) time.Duration
 	isDirectPathPeer  func(*peer.Peer) bool
-	meterProvider     metric.MeterProvider
+	meterProvider     metric.MeterProvider // optional test override for eef.* metrics
 }
 
 // newDirectPathFallback returns the fallback state of a pool on DirectPath

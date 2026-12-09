@@ -1189,11 +1189,34 @@ func TestDirectPathFallbackRecoveryRealOutageAndHealingE2E(t *testing.T) {
 				}
 			}
 
-			// Heal DirectPath; probes should pass, canary should verify on real traffic, and all slots recover.
+			// Heal DirectPath while concurrent transactions run across canary verification and slot recovery.
+			// Stop with an atomic flag (not context cancel) so every in-flight RPC finishes on the mock
+			// server before taking post-recovery RPC snapshots.
+			var loadWG sync.WaitGroup
+			var stopLoad atomic.Bool
+			var loadErr atomic.Pointer[error]
+			defer func() {
+				stopLoad.Store(true)
+				loadWG.Wait()
+			}()
+			for range 4 {
+				loadWG.Add(1)
+				go func() {
+					defer loadWG.Done()
+					for !stopLoad.Load() {
+						if _, err := client.ReadWriteTransaction(context.Background(), func(ctx context.Context, tx *ReadWriteTransaction) error {
+							_, err := tx.Update(ctx, NewStatement(UpdateBarSetFoo))
+							return err
+						}); err != nil {
+							loadErr.CompareAndSwap(nil, &err)
+							return
+						}
+					}
+				}()
+			}
+
 			paths.direct.setOutage(nil)
 			waitFor(t, func() error {
-				// Drive real traffic so the canary slot receives a codes.OK RPC.
-				queryFooFromBar(t, client)
 				if f.current().fallback || f.isInCanary(f.current()) {
 					return errors.New("waiting for canary verification")
 				}
@@ -1204,6 +1227,11 @@ func TestDirectPathFallbackRecoveryRealOutageAndHealingE2E(t *testing.T) {
 				}
 				return nil
 			})
+			stopLoad.Store(true)
+			loadWG.Wait()
+			if errPtr := loadErr.Load(); errPtr != nil {
+				t.Fatalf("concurrent transaction failed during recovery: %v", *errPtr)
+			}
 
 			// Post-recovery traffic (both unary and streaming) must return to DirectPath
 			// and preserve transaction channel affinity with non-zero channel IDs.
@@ -1287,8 +1315,8 @@ func TestDirectPathFallbackRecoveryBackoffAndEdgeCases(t *testing.T) {
 		f := newDirectPathFallback(nil, log.New(io.Discard, "", 0), nil, time.Hour, directPathFallbackRecoveryConfig{
 			probeMD:           newDirectPathProbeMetadata(recoveryTestDB, false),
 			enabled:           true,
-			probeInterval:     15 * time.Millisecond,
-			maxProbeInterval:  45 * time.Millisecond,
+			probeInterval:     20 * time.Millisecond,
+			maxProbeInterval:  80 * time.Millisecond,
 			probeRPCTimeout:   time.Second,
 			minRecoveryProbes: 2,
 			isDirectPathPeer:  func(*peer.Peer) bool { return altsOK.Load() },
@@ -1323,11 +1351,11 @@ func TestDirectPathFallbackRecoveryBackoffAndEdgeCases(t *testing.T) {
 			return nil
 		})
 		timesMu.Lock()
-		d1 := probeTimes[1].Sub(probeTimes[0])
-		d3 := probeTimes[3].Sub(probeTimes[2])
+		totalSpan := probeTimes[3].Sub(probeTimes[0])
 		timesMu.Unlock()
-		if d3 <= d1 || d3 < 30*time.Millisecond {
-			t.Fatalf("expected exponential backoff toward 45ms cap, got initial=%v capped=%v", d1, d3)
+		// 3 gaps with exponential backoff (40ms + 80ms + 80ms = 200ms) vs 60ms without backoff.
+		if totalSpan < 140*time.Millisecond {
+			t.Fatalf("total span across 4 backed-off probes = %v, want >= 140ms", totalSpan)
 		}
 
 		// Once ALTS succeeds, backoff resets and slot recovers.
@@ -1495,6 +1523,76 @@ func TestDirectPathFallbackRecoveryBackoffAndEdgeCases(t *testing.T) {
 		}, timeoutErr)
 		if conn != nil || !errors.Is(err, context.Canceled) || dialed2.closes.Load() != 1 {
 			t.Fatalf("caller cancel case: conn=%v err=%v closes=%d", conn, err, dialed2.closes.Load())
+		}
+	})
+
+	t.Run("directConnForProbe closes dialed conn when slot drains or already has direct conn", func(t *testing.T) {
+		f := newTestRecoveryFallback(t, nil, nil, time.Hour, 1)
+		dialed := &closeCountingPool{}
+		slot := newCloudPathSlot(newStubPool(), f, func(context.Context) (gtransport.ConnPool, error) {
+			return dialed, nil
+		}, 1)
+		t.Cleanup(func() { slot.Close() })
+
+		slot.beginDrain()
+		if conn, err := slot.directConnForProbe(context.Background()); conn != nil || !errors.Is(err, errChannelSlotClosed) || dialed.closes.Load() != 1 {
+			t.Fatalf("draining directConnForProbe = (%v, %v), closes=%d", conn, err, dialed.closes.Load())
+		}
+
+		existing := newStubPool()
+		dialed2 := &closeCountingPool{}
+		var slot2 *channelSlot
+		slot2 = newCloudPathSlot(newStubPool(), f, func(context.Context) (gtransport.ConnPool, error) {
+			slot2.direct.Store(&slotConn{existing})
+			return dialed2, nil
+		}, 1)
+		t.Cleanup(func() { slot2.Close() })
+		if conn, err := slot2.directConnForProbe(context.Background()); err != nil || conn != existing || dialed2.closes.Load() != 1 {
+			t.Fatalf("existing-conn race = (%v, %v), closes=%d", conn, err, dialed2.closes.Load())
+		}
+	})
+
+	t.Run("DCP RemoveEntries drains unverified canary and immediately promotes remaining slot", func(t *testing.T) {
+		enableDirectPathForTest(t)
+		t.Setenv(directPathFallbackRecoveryEnv, "true")
+
+		oldCfg := defaultDirectPathRecoveryConfig
+		defaultDirectPathRecoveryConfig = directPathFallbackRecoveryConfig{
+			probeInterval:     time.Hour,
+			probeRPCTimeout:   2 * time.Second,
+			minRecoveryProbes: 1,
+			isDirectPathPeer:  func(*peer.Peer) bool { return true },
+		}
+		t.Cleanup(func() { defaultDirectPathRecoveryConfig = oldCfg })
+
+		paths := newSharedBackendPaths(t)
+		dcpCfg := dcpFallbackTestConfig()
+		dcpCfg.DCPInitialChannels = 2
+		dcpCfg.DCPMinChannels = 1
+		dcpCfg.DCPMaxChannels = 2
+		dcpCfg.DCPDrainIdleGrace = time.Hour
+		client := newDirectPathFallbackTestClient(t, ClientConfig{DynamicChannelPoolConfig: dcpCfg}, paths.opts...)
+		p := dynamicPoolOf(t, client)
+		f := poolFallback(p)
+		entries := p.GetEntries()
+		slot1 := entries[0].Pool.(*channelSlot)
+		slot2 := entries[1].Pool.(*channelSlot)
+
+		forceDirectPathFallback(t, f)
+		// Put slot1 into unverified canary and keep load on slot2 so RemoveEntries drains slot1.
+		slot1.probeOnce(context.Background())
+		if !f.isInCanary(f.current()) || slot1.isInFallback() || !slot2.isInFallback() {
+			t.Fatalf("expected slot1 as unverified canary: canary=%v slot1=%v slot2=%v", f.isInCanary(f.current()), slot1.isInFallback(), slot2.isInFallback())
+		}
+		entries[1].UnaryLoad.Add(1)
+		p.RemoveEntries(1)
+		entries[1].UnaryLoad.Add(-1)
+
+		// slot1 is draining (1h idle grace) so Close has not run, but OnEntryDrain
+		// released canary ownership immediately.
+		slot2.probeOnce(context.Background())
+		if slot2.isInFallback() {
+			t.Fatal("slot2 was not promoted after DCP RemoveEntries drained unverified canary")
 		}
 	})
 }
