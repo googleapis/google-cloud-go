@@ -41,6 +41,7 @@ import (
 type mockSessionTableAPI struct {
 	mutateRowFn func(ctx context.Context, req *v2pb.SessionMutateRowRequest) (*v2pb.SessionMutateRowResponse, error)
 	readRowFn   func(ctx context.Context, req *v2pb.SessionReadRowRequest) (*v2pb.SessionReadRowResponse, error)
+	closeFn     func() error
 }
 
 func (m *mockSessionTableAPI) ReadRow(ctx context.Context, req *v2pb.SessionReadRowRequest) (*v2pb.SessionReadRowResponse, error) {
@@ -65,7 +66,12 @@ func (m *mockSessionTableAPI) ReadModifyWriteRow(ctx context.Context, req *v2pb.
 	return &v2pb.SessionReadModifyWriteRowResponse{}, nil
 }
 
-func (m *mockSessionTableAPI) Close() error { return nil }
+func (m *mockSessionTableAPI) Close() error {
+	if m.closeFn != nil {
+		return m.closeFn()
+	}
+	return nil
+}
 
 // mockSessionClient hands back a fixed SessionTableApi for any resource and
 // records the leaf arguments each Open* method was called with, plus a per-kind
@@ -83,6 +89,7 @@ type mockSessionClient struct {
 
 	closeCalled       int
 	closeErr          error
+	closeFn           func() error
 	diversionListener func(*v2pb.SessionClientConfiguration)
 	skipInitialLoad   bool
 }
@@ -129,6 +136,9 @@ func (m *mockSessionClient) AddSessionDiversionListener(fn func(*v2pb.SessionCli
 
 func (m *mockSessionClient) Close() error {
 	m.closeCalled++
+	if m.closeFn != nil {
+		return m.closeFn()
+	}
 	return m.closeErr
 }
 

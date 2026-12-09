@@ -63,7 +63,7 @@ type classicFallback struct {
 	opts        []option.ClientOption
 	scopePrefix string // "projects/<project>/instances/<instance>/" or "projects/<project>/instances/"
 
-	mu       sync.Mutex
+	mu       sync.RWMutex
 	clients  map[clientKey]classicClient
 	loading  map[clientKey]*clientLoadState
 	tables   map[string]bigtable.TableAPI // keyed by full V2 resource name (+ app profile)
@@ -103,6 +103,17 @@ func newClassicFallback(ctx context.Context, project, instance, appProfile strin
 
 func (f *classicFallback) getOrCreateClient(ctx context.Context, instanceID, appProfile string) (classicClient, error) {
 	key := clientKey{instance: instanceID, appProfile: appProfile}
+	f.mu.RLock()
+	if f.closed {
+		f.mu.RUnlock()
+		return nil, status.Error(codes.Unavailable, "accelerator fallback: closed")
+	}
+	if c, ok := f.clients[key]; ok {
+		f.mu.RUnlock()
+		return c, nil
+	}
+	f.mu.RUnlock()
+
 	for {
 		f.mu.Lock()
 		if f.closed {
@@ -199,16 +210,16 @@ func (f *classicFallback) tableAPI(ctx context.Context, res adapters.Resource) (
 		cacheKey = res.Name + "\x00" + appProfile
 	}
 
-	f.mu.Lock()
+	f.mu.RLock()
 	if f.closed {
-		f.mu.Unlock()
+		f.mu.RUnlock()
 		return nil, status.Error(codes.Unavailable, "accelerator fallback: closed")
 	}
 	if t, ok := f.tables[cacheKey]; ok {
-		f.mu.Unlock()
+		f.mu.RUnlock()
 		return t, nil
 	}
-	f.mu.Unlock()
+	f.mu.RUnlock()
 
 	// Build the handle outside the lock.
 	t, err := f.buildTableHandle(ctx, res, appProfile)

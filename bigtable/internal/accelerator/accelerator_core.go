@@ -191,12 +191,14 @@ type Channel struct {
 	scopePrefix   string
 	sessionTables *session.TableCache
 
-	mu        sync.RWMutex
-	clients   map[clientKey]session.Client
-	diverters map[clientKey]*btransport.Diverter
-	loading   map[clientKey]*clientLoadState
-	closed    bool
-	closedCh  chan struct{}
+	mu            sync.RWMutex
+	clients       map[clientKey]session.Client
+	diverters     map[clientKey]*btransport.Diverter
+	loading       map[clientKey]*clientLoadState
+	closedClients map[clientKey]struct{}
+	closed        bool
+	closedCh      chan struct{}
+	closeWG       sync.WaitGroup
 }
 
 // NewChannel constructs a Channel scoped to project (and optionally instance
@@ -284,6 +286,10 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, insta
 		c.mu.RUnlock()
 		return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
 	}
+	if c.isClientClosedLocked(key) {
+		c.mu.RUnlock()
+		return nil, nil, status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
+	}
 	if sc, ok := c.clients[key]; ok {
 		d := c.diverters[key]
 		c.mu.RUnlock()
@@ -296,6 +302,10 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, insta
 		if c.closed {
 			c.mu.Unlock()
 			return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+		}
+		if c.isClientClosedLocked(key) {
+			c.mu.Unlock()
+			return nil, nil, status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
 		}
 		if sc, ok := c.clients[key]; ok {
 			d := c.diverters[key]
@@ -354,6 +364,14 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, insta
 				err = status.Error(codes.Unavailable, "accelerator: channel is closed")
 				return
 			}
+			if c.isClientClosedLocked(key) {
+				c.mu.Unlock()
+				_ = sc.Close()
+				sc = nil
+				d = nil
+				err = status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
+				return
+			}
 			if c.clients == nil && c.diverters == nil {
 				c.clients = make(map[clientKey]session.Client)
 				c.diverters = make(map[clientKey]*btransport.Diverter)
@@ -390,10 +408,17 @@ func (c *Channel) useSessionForMethod(ctx context.Context, instanceID, reqAppPro
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
 		return false, nil
 	}
+	key := clientKey{instance: instanceID, appProfile: appProfile}
+	if c.isClientClosed(key) {
+		return false, nil
+	}
 	_, d, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
 	if err != nil {
 		if ctx.Err() != nil || c.isClosed() {
 			return false, err
+		}
+		if c.isClientClosed(key) {
+			return false, nil
 		}
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
 		return false, nil
@@ -410,6 +435,106 @@ func (c *Channel) isClosed() bool {
 	closed := c.closed
 	c.mu.RUnlock()
 	return closed
+}
+
+func (c *Channel) isClientClosedLocked(key clientKey) bool {
+	_, ok := c.closedClients[key]
+	return ok
+}
+
+func (c *Channel) isClientClosed(key clientKey) bool {
+	if c == nil || key.instance == "" {
+		return false
+	}
+	c.mu.RLock()
+	closed := c.isClientClosedLocked(key)
+	c.mu.RUnlock()
+	return closed
+}
+
+// closeClient permanently disables session routing for (instanceID, appProfile)
+// on this Channel, evicts its cached TableHandles, and closes its cached
+// session.Client without affecting other app profiles on the same instance.
+// Concurrent single-flight dials for the same key close their freshly-dialed
+// client before returning.
+func (c *Channel) closeClient(instanceID, appProfile string) {
+	if c == nil || instanceID == "" {
+		return
+	}
+	key := clientKey{instance: instanceID, appProfile: appProfile}
+	c.mu.Lock()
+	if c.closed || c.isClientClosedLocked(key) {
+		c.mu.Unlock()
+		return
+	}
+	if c.closedClients == nil {
+		c.closedClients = make(map[clientKey]struct{})
+	}
+	c.closedClients[key] = struct{}{}
+	sc := c.clients[key]
+	delete(c.clients, key)
+	delete(c.diverters, key)
+	c.closeWG.Add(1)
+	c.mu.Unlock()
+
+	var detached []*session.TableHandle
+	if c.sessionTables != nil && c.project != "" {
+		prefix := "projects/" + c.project + "/instances/" + instanceID + "/"
+		detached = c.sessionTables.DetachMatching(func(k string) bool {
+			if !strings.HasPrefix(k, prefix) {
+				return false
+			}
+			_, ap, _ := strings.Cut(k, "\x00")
+			return ap == appProfile
+		})
+	}
+	go func() {
+		defer c.closeWG.Done()
+		for _, h := range detached {
+			_ = h.Close()
+		}
+		if sc != nil {
+			_ = sc.Close()
+		}
+	}()
+}
+
+// closeAsync marks the channel closed and detaches all cached clients
+// synchronously under c.mu, then tears down TableCache and session.Client
+// instances in a closeWG-tracked goroutine (joined by Close).
+func (c *Channel) closeAsync() {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return
+	}
+	c.closed = true
+	if c.closedCh != nil {
+		close(c.closedCh)
+	}
+	clients := make([]session.Client, 0, len(c.clients))
+	for _, sc := range c.clients {
+		if sc != nil {
+			clients = append(clients, sc)
+		}
+	}
+	c.clients = nil
+	c.diverters = nil
+	c.closeWG.Add(1)
+	c.mu.Unlock()
+
+	go func() {
+		defer c.closeWG.Done()
+		if c.sessionTables != nil {
+			c.sessionTables.Close()
+		}
+		for _, sc := range clients {
+			_ = sc.Close()
+		}
+	}()
 }
 
 // resolveAppProfile returns the effective app profile for an RPC, checking
@@ -516,11 +641,22 @@ func (c *Channel) openHandle(ctx context.Context, res adapters.Resource) (sessio
 	if appProfile != "" {
 		cacheKey = res.Name + "\x00" + appProfile
 	}
+	key := clientKey{instance: instanceID, appProfile: appProfile}
 	tbl := c.sessionTables.GetOrOpen(cacheKey, func() session.TableAPI {
+		if c.isClientClosed(key) {
+			return nil
+		}
 		return openWith(sc)
 	})
 	if tbl == nil {
+		if c.isClientClosed(key) {
+			return nil, status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
+		}
 		return nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+	}
+	if c.isClientClosed(key) {
+		_ = tbl.Close()
+		return nil, status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
 	}
 	return tbl, nil
 }
@@ -610,6 +746,7 @@ func (c *Channel) Close() error {
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
+		c.closeWG.Wait()
 		return nil
 	}
 	c.closed = true
@@ -635,6 +772,7 @@ func (c *Channel) Close() error {
 			errs = append(errs, err)
 		}
 	}
+	c.closeWG.Wait()
 	return errors.Join(errs...)
 }
 
