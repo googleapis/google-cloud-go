@@ -897,6 +897,68 @@ func hasTracedTokenProvider(tp auth.TokenProvider) bool {
 	return false
 }
 
+// tracingTransport wraps otelhttp.Transport while preserving
+// CloseIdleConnections delegation to the underlying RoundTripper.
+type tracingTransport struct {
+	*otelhttp.Transport
+	base http.RoundTripper
+}
+
+func (t *tracingTransport) CloseIdleConnections() {
+	if tr, ok := t.base.(interface{ CloseIdleConnections() }); ok {
+		tr.CloseIdleConnections()
+	}
+}
+
+// wrapHTTPTransportForTracing wraps a caller-supplied HTTP transport in
+// otelhttp.NewTransport so custom WithHTTPClient callers emit HTTP attempt
+// spans. It returns rt unchanged for default clients, disabled telemetry, or
+// transports already wrapped in otelhttp.
+func wrapHTTPTransportForTracing(rt http.RoundTripper, opts []option.ClientOption) http.RoundTripper {
+	if hasOTelHTTPTransport(rt) {
+		return rt
+	}
+	// UnsafeResolver does not expose TelemetryDisabled, and
+	// option.WithTelemetryDisabled returns a comparable empty struct.
+	if slices.Contains(opts, option.WithTelemetryDisabled()) {
+		return rt
+	}
+	res, err := internaloption.NewUnsafeResolver(opts...)
+	if err != nil || !res.ResolvedHTTPClientIsCustom() {
+		return rt
+	}
+	if rt == nil {
+		rt = http.DefaultTransport
+	}
+	return &tracingTransport{
+		Transport: otelhttp.NewTransport(rt),
+		base:      rt,
+	}
+}
+
+// hasOTelHTTPTransport reports whether rt is already an otelhttp transport or
+// wraps one via oauth2.Transport or Unwrap.
+func hasOTelHTTPTransport(rt http.RoundTripper) bool {
+	for i := 0; i < 16 && rt != nil; i++ {
+		switch t := rt.(type) {
+		case *otelhttp.Transport:
+			return t != nil
+		case *tracingTransport:
+			return t != nil
+		case *oauth2.Transport:
+			if t == nil {
+				return false
+			}
+			rt = t.Base
+		case interface{ Unwrap() http.RoundTripper }:
+			rt = t.Unwrap()
+		default:
+			return false
+		}
+	}
+	return false
+}
+
 // recordUploadID sets gcp.storage.upload.id on the span in ctx.
 func recordUploadID(ctx context.Context, uploadID string) {
 	if span, ok := recordingSpan(ctx); ok && uploadID != "" {
@@ -1047,67 +1109,4 @@ func parseUploadContentRangeOffset(cr string) (int64, bool) {
 		return 0, false
 	}
 	return n, true
-}
-
-// otelHTTPTransport wraps otelhttp.Transport while preserving
-// CloseIdleConnections delegation to the underlying RoundTripper.
-type otelHTTPTransport struct {
-	*otelhttp.Transport
-	base http.RoundTripper
-}
-
-func (t *otelHTTPTransport) CloseIdleConnections() {
-	if tr, ok := t.base.(interface{ CloseIdleConnections() }); ok {
-		tr.CloseIdleConnections()
-	}
-}
-
-// shouldWrapCustomHTTPTransport reports whether a caller-supplied HTTP
-// transport needs otelhttp wrapping to emit HTTP attempt spans.
-func shouldWrapCustomHTTPTransport(opts []option.ClientOption, rt http.RoundTripper) bool {
-	if !isOTelTracingDevEnabled() || hasOTelHTTPTransport(rt) {
-		return false
-	}
-	// UnsafeResolver does not expose TelemetryDisabled, and
-	// option.WithTelemetryDisabled returns a comparable empty struct.
-	if slices.Contains(opts, option.WithTelemetryDisabled()) {
-		return false
-	}
-	res, err := internaloption.NewUnsafeResolver(opts...)
-	return err == nil && res.ResolvedHTTPClientIsCustom()
-}
-
-// hasOTelHTTPTransport reports whether rt is already an otelhttp transport or
-// wraps one via oauth2.Transport or Unwrap.
-func hasOTelHTTPTransport(rt http.RoundTripper) bool {
-	for i := 0; i < 16 && rt != nil; i++ {
-		switch t := rt.(type) {
-		case *otelhttp.Transport:
-			return t != nil
-		case *otelHTTPTransport:
-			return t != nil
-		case *oauth2.Transport:
-			if t == nil {
-				return false
-			}
-			rt = t.Base
-		case interface{ Unwrap() http.RoundTripper }:
-			rt = t.Unwrap()
-		default:
-			return false
-		}
-	}
-	return false
-}
-
-// wrapCustomHTTPTransportForTracing wraps rt in otelhttp.NewTransport,
-// defaulting a nil transport to http.DefaultTransport.
-func wrapCustomHTTPTransportForTracing(rt http.RoundTripper) http.RoundTripper {
-	if rt == nil {
-		rt = http.DefaultTransport
-	}
-	return &otelHTTPTransport{
-		Transport: otelhttp.NewTransport(rt),
-		base:      rt,
-	}
 }

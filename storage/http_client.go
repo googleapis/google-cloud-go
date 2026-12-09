@@ -152,8 +152,8 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 		}()
 	}
 
+	tracingEnabled := isOTelTracingDevEnabled()
 	if creds != nil {
-		tracingEnabled := isOTelTracingDevEnabled()
 		// Wrap in place: htransport.NewClient in NewClient already holds this
 		// pointer, so its transport must observe the wrapped TokenProvider.
 		if clientMetrics != nil {
@@ -186,8 +186,8 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 
 	// Wrap transport to inject tracking headers, tracing, and metrics.
 	transport := hc.Transport
-	if shouldWrapCustomHTTPTransport(sourceOpts, transport) {
-		transport = wrapCustomHTTPTransportForTracing(transport)
+	if tracingEnabled {
+		transport = wrapHTTPTransportForTracing(transport, sourceOpts)
 	}
 	if clientMetrics != nil {
 		transport = &metricsRoundTripper{
