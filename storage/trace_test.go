@@ -4304,7 +4304,7 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 				}
 			}
 			var rt http.RoundTripper = mock
-			opts := []option.ClientOption{}
+			var opts []option.ClientOption
 			if withOTel {
 				rt = otelhttp.NewTransport(mock)
 			} else {
@@ -4625,6 +4625,23 @@ func TestCustomHTTPClientOTelTracing(t *testing.T) {
 		location: "us-east1",
 	}
 	wantAttrs := attemptSpanAttrs{Attempt: 1, ID: storageResourceNamePrefix + meta.resource, Location: meta.location}
+	assertOTelHTTPSpans := func(t *testing.T, spans tracetest.SpanStubs, wantCount int, wantAttemptAttrs bool) {
+		t.Helper()
+		var httpSpans tracetest.SpanStubs
+		for _, s := range spans {
+			if s.InstrumentationScope.Name == "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" {
+				httpSpans = append(httpSpans, s)
+			}
+		}
+		if len(httpSpans) != wantCount {
+			t.Fatalf("got %d otelhttp spans, want %d", len(httpSpans), wantCount)
+		}
+		if wantAttemptAttrs {
+			if got := spanAttemptAttrs(httpSpans[0].Attributes); got != wantAttrs {
+				t.Errorf("otelhttp span attributes = %+v, want %+v", got, wantAttrs)
+			}
+		}
+	}
 
 	getBucket := func(t *testing.T, c *Client) {
 		t.Helper()
@@ -4777,21 +4794,7 @@ func TestCustomHTTPClientOTelTracing(t *testing.T) {
 			if tc.wantCloseIdle && !mock.closedIdle {
 				t.Error("CloseIdleConnections was not delegated to caller transport")
 			}
-
-			var httpSpans tracetest.SpanStubs
-			for _, s := range te.Spans() {
-				if s.InstrumentationScope.Name == "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" {
-					httpSpans = append(httpSpans, s)
-				}
-			}
-			if len(httpSpans) != tc.wantHTTPSpans {
-				t.Fatalf("got %d otelhttp spans, want %d", len(httpSpans), tc.wantHTTPSpans)
-			}
-			if tc.wantAttemptAttrs {
-				if got := spanAttemptAttrs(httpSpans[0].Attributes); got != wantAttrs {
-					t.Errorf("otelhttp span attributes = %+v, want %+v", got, wantAttrs)
-				}
-			}
+			assertOTelHTTPSpans(t, te.Spans(), tc.wantHTTPSpans, tc.wantAttemptAttrs)
 		})
 	}
 
@@ -4821,17 +4824,66 @@ func TestCustomHTTPClientOTelTracing(t *testing.T) {
 		if hc.Transport != nil {
 			t.Error("caller http.Client.Transport was mutated from nil")
 		}
-		var httpSpans tracetest.SpanStubs
-		for _, s := range te.Spans() {
-			if s.InstrumentationScope.Name == "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" {
-				httpSpans = append(httpSpans, s)
-			}
+		assertOTelHTTPSpans(t, te.Spans(), 1, true)
+	})
+
+	t.Run("default_client_not_double_wrapped", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"name":"bucket"}`))
+		}))
+		defer srv.Close()
+
+		for _, tc := range []struct {
+			name          string
+			extraOpts     []option.ClientOption
+			wantHTTPSpans int
+		}{
+			{name: "enabled", wantHTTPSpans: 1},
+			{name: "telemetry_disabled", extraOpts: []option.ClientOption{option.WithTelemetryDisabled()}, wantHTTPSpans: 0},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				te := testutil.NewOpenTelemetryTestExporter()
+				t.Cleanup(func() { te.Unregister(context.Background()) })
+				t.Setenv("STORAGE_EMULATOR_HOST", "")
+				t.Setenv(storageOtelTracingDevVar, "true")
+				t.Setenv(storageBucketMetadataDisabledVar, "false")
+
+				opts := append([]option.ClientOption{
+					option.WithEndpoint(srv.URL + "/storage/v1/"),
+					option.WithAuthCredentials(&auth.Credentials{
+						TokenProvider: &staticAuthTokenProvider{token: &auth.Token{Value: "tok"}},
+					}),
+				}, tc.extraOpts...)
+				c, err := NewClient(t.Context(), opts...)
+				if err != nil {
+					t.Fatalf("NewClient: %v", err)
+				}
+				c.bucketMetadataCache.put(bucket, meta)
+				getBucket(t, c)
+				if err := c.Close(); err != nil {
+					t.Fatalf("Close: %v", err)
+				}
+
+				assertOTelHTTPSpans(t, te.Spans(), tc.wantHTTPSpans, tc.wantHTTPSpans > 0)
+			})
 		}
-		if len(httpSpans) != 1 {
-			t.Fatalf("got %d otelhttp spans, want 1", len(httpSpans))
+	})
+
+	t.Run("typed_nil_transports_do_not_panic", func(t *testing.T) {
+		t.Setenv(storageOtelTracingDevVar, "true")
+		if hasOTelHTTPTransport((*oauth2.Transport)(nil)) {
+			t.Error("hasOTelHTTPTransport(typed-nil *oauth2.Transport) = true, want false")
 		}
-		if got := spanAttemptAttrs(httpSpans[0].Attributes); got != wantAttrs {
-			t.Errorf("otelhttp span attributes = %+v, want %+v", got, wantAttrs)
+		if hasOTelHTTPTransport((*otelhttp.Transport)(nil)) {
+			t.Error("hasOTelHTTPTransport(typed-nil *otelhttp.Transport) = true, want false")
+		}
+		c, err := NewClient(t.Context(), option.WithHTTPClient(&http.Client{Transport: (*oauth2.Transport)(nil)}))
+		if err != nil {
+			t.Fatalf("NewClient with typed-nil *oauth2.Transport: %v", err)
+		}
+		if err := c.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
 		}
 	})
 }

@@ -1068,17 +1068,13 @@ func shouldWrapCustomHTTPTransport(opts []option.ClientOption, rt http.RoundTrip
 	if !isOTelTracingDevEnabled() || hasOTelHTTPTransport(rt) {
 		return false
 	}
-	res, err := internaloption.NewUnsafeResolver(opts...)
-	if err != nil || !res.ResolvedHTTPClientIsCustom() {
+	// UnsafeResolver does not expose TelemetryDisabled, and
+	// option.WithTelemetryDisabled returns a comparable empty struct.
+	if slices.Contains(opts, option.WithTelemetryDisabled()) {
 		return false
 	}
-	disabledOpt := option.WithTelemetryDisabled()
-	for _, o := range opts {
-		if o == disabledOpt {
-			return false
-		}
-	}
-	return true
+	res, err := internaloption.NewUnsafeResolver(opts...)
+	return err == nil && res.ResolvedHTTPClientIsCustom()
 }
 
 // hasOTelHTTPTransport reports whether rt is already an otelhttp transport or
@@ -1086,9 +1082,14 @@ func shouldWrapCustomHTTPTransport(opts []option.ClientOption, rt http.RoundTrip
 func hasOTelHTTPTransport(rt http.RoundTripper) bool {
 	for i := 0; i < 16 && rt != nil; i++ {
 		switch t := rt.(type) {
-		case *otelhttp.Transport, *otelHTTPTransport:
-			return true
+		case *otelhttp.Transport:
+			return t != nil
+		case *otelHTTPTransport:
+			return t != nil
 		case *oauth2.Transport:
+			if t == nil {
+				return false
+			}
 			rt = t.Base
 		case interface{ Unwrap() http.RoundTripper }:
 			rt = t.Unwrap()
