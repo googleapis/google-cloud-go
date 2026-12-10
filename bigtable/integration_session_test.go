@@ -943,10 +943,7 @@ func TestIntegration_Session_ReadAndWrite(t *testing.T) {
 		t.Skip("requires -it.expected-protocol=SESSION")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-
-	testEnv, _, _, _, tableName, envCleanup, err := setupIntegration(ctx, t)
+	testEnv, _, _, _, tableName, envCleanup, err := setupIntegration(context.Background(), t)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -996,6 +993,9 @@ func TestIntegration_Session_ReadAndWrite(t *testing.T) {
 		defer cleanCancel()
 		_ = tbl.Apply(cleanCtx, rowKey, del)
 	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
 
 	mut := NewMutation()
 	mut.Set("cf", "q", 1000, []byte("value"))
