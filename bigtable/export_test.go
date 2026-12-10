@@ -63,6 +63,7 @@ func init() {
 	flag.StringVar(&c.Table, "it.table", "", "Bigtable table to create")
 	flag.BoolVar(&c.AttemptDirectPath, "it.attempt-directpath", false, "Attempt DirectPath")
 	flag.BoolVar(&c.DirectPathIPV4Only, "it.directpath-ipv4-only", false, "Run DirectPath on a ipv4-only VM")
+	flag.StringVar(&c.ExpectedProtocol, "it.expected-protocol", "", "Expected data-plane protocol for live integration tests (set to SESSION to run session routing tests)")
 
 	// Backwards compat
 	flag.StringVar(&legacyUseProd, "use_prod", "", `DEPRECATED: if set to "proj,instance,table", run integration test against production`)
@@ -95,6 +96,7 @@ type IntegrationTestConfig struct {
 	ClientOpts            []option.ClientOption
 	AttemptDirectPath     bool
 	DirectPathIPV4Only    bool
+	ExpectedProtocol      string
 	EmulatedServerOptions []grpc.ServerOption
 }
 
