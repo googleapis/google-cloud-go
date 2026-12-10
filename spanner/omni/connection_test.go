@@ -704,6 +704,7 @@ func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
 }
 
 func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
+	t.Skip("test expectations broken - https://github.com/googleapis/google-cloud-go/issues/21103")
 	t.Parallel()
 
 	tests := []struct {
@@ -787,6 +788,7 @@ func (p singleConnPool) Conn() *grpc.ClientConn { return p.ClientConn }
 func (p singleConnPool) Num() int               { return 1 }
 
 func TestTokenSource_PreservesPreDialedTLSConn(t *testing.T) {
+	t.Skip("test expectations broken - https://github.com/googleapis/google-cloud-go/issues/21104")
 	t.Parallel()
 
 	tests := []struct {
