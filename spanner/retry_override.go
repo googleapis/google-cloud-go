@@ -91,7 +91,7 @@ func (opt resourceExhaustedMarkerOption) Resolve(cs *gax.CallSettings) {
 			if originalSpannerRetryer, ok := originalRetryer.(*spannerRetryer); ok {
 				originalRetryer = &spannerRetryer{
 					Retryer:                                originalSpannerRetryer.Retryer,
-					allowResourceExhaustedWithoutRetryInfo: true,
+					AllowResourceExhaustedWithoutRetryInfo: true,
 				}
 			}
 		}
