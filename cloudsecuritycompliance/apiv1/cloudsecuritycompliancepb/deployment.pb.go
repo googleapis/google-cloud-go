@@ -174,17 +174,15 @@ type FrameworkDeployment struct {
 	// references are:
 	//
 	// ```
-	//
-	//	{
-	//	 cloud_control_deployment_reference: {
-	//	   cloud_control_deployment:
-	//	   "organizations/{organization}/locations/{location}/cloudControlDeployments/cc-deployment-1"
-	//	 },
-	//	 cloud_control_deployment_reference: {
-	//	  cloud_control_deployment:
-	//	  "organizations/{organization}/locations/{location}/cloudControlDeployments/cc-deployment-2"
-	//	 }
-	//
+	// {
+	//  cloud_control_deployment_reference: {
+	//    cloud_control_deployment:
+	//    "organizations/{organization}/locations/{location}/cloudControlDeployments/cc-deployment-1"
+	//  },
+	//  cloud_control_deployment_reference: {
+	//   cloud_control_deployment:
+	//   "organizations/{organization}/locations/{location}/cloudControlDeployments/cc-deployment-2"
+	//  }
 	// ```
 	CloudControlDeploymentReferences []*CloudControlDeploymentReference `protobuf:"bytes,14,rep,name=cloud_control_deployment_references,json=cloudControlDeploymentReferences,proto3" json:"cloud_control_deployment_references,omitempty"`
 	unknownFields                    protoimpl.UnknownFields
@@ -1433,13 +1431,11 @@ type FrameworkDeploymentReference struct {
 	// For example:
 	//
 	// ```
-	//
-	//	{
-	//	  framework:
-	//	  "organizations/{organization}/locations/{location}/frameworks/{framework}",
-	//	  major_revision_id: 1
-	//	}
-	//
+	// {
+	//   framework:
+	//   "organizations/{organization}/locations/{location}/frameworks/{framework}",
+	//   major_revision_id: 1
+	// }
 	// ```
 	//
 	// The only supported location is `global`.

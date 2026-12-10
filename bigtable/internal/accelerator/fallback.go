@@ -63,11 +63,12 @@ type classicFallback struct {
 	opts        []option.ClientOption
 	scopePrefix string // "projects/<project>/instances/<instance>/" or "projects/<project>/instances/"
 
-	mu      sync.Mutex
-	clients map[clientKey]classicClient
-	loading map[clientKey]*clientLoadState
-	tables  map[string]bigtable.TableAPI // keyed by full V2 resource name (+ app profile)
-	closed  bool
+	mu       sync.RWMutex
+	clients  map[clientKey]classicClient
+	loading  map[clientKey]*clientLoadState
+	tables   map[string]bigtable.TableAPI // keyed by full V2 resource name (+ app profile)
+	closed   bool
+	closedCh chan struct{}
 }
 
 // newClassicFallback constructs a classicFallback scoped to project (and
@@ -85,6 +86,7 @@ func newClassicFallback(ctx context.Context, project, instance, appProfile strin
 		clients:     make(map[clientKey]classicClient),
 		loading:     make(map[clientKey]*clientLoadState),
 		tables:      make(map[string]bigtable.TableAPI),
+		closedCh:    make(chan struct{}),
 	}
 	if instance != "" {
 		c, err := newClassicClient(ctx, project, instance, bigtable.ClientConfig{
@@ -99,8 +101,19 @@ func newClassicFallback(ctx context.Context, project, instance, appProfile strin
 	return cf, nil
 }
 
-func (f *classicFallback) getOrCreateClient(instanceID, appProfile string) (classicClient, error) {
+func (f *classicFallback) getOrCreateClient(ctx context.Context, instanceID, appProfile string) (classicClient, error) {
 	key := clientKey{instance: instanceID, appProfile: appProfile}
+	f.mu.RLock()
+	if f.closed {
+		f.mu.RUnlock()
+		return nil, status.Error(codes.Unavailable, "accelerator fallback: closed")
+	}
+	if c, ok := f.clients[key]; ok {
+		f.mu.RUnlock()
+		return c, nil
+	}
+	f.mu.RUnlock()
+
 	for {
 		f.mu.Lock()
 		if f.closed {
@@ -115,9 +128,16 @@ func (f *classicFallback) getOrCreateClient(instanceID, appProfile string) (clas
 			f.loading = make(map[clientKey]*clientLoadState)
 		}
 		if ls, ok := f.loading[key]; ok {
+			closedCh := f.closedCh
 			f.mu.Unlock()
-			<-ls.ready
-			continue
+			select {
+			case <-ls.ready:
+				continue
+			case <-ctx.Done():
+				return nil, status.FromContextError(ctx.Err()).Err()
+			case <-closedCh:
+				return nil, status.Error(codes.Unavailable, "accelerator fallback: closed")
+			}
 		}
 		ls := &clientLoadState{ready: make(chan struct{})}
 		f.loading[key] = ls
@@ -180,7 +200,7 @@ func (f *classicFallback) resolveAppProfile(reqAppProfile string) (string, error
 // tableAPI returns a cached bigtable.TableAPI for the given resource.
 // The cache key is the full V2 resource name (plus effective app profile when
 // non-empty) so table, authorized-view, and materialized-view keys never collide.
-func (f *classicFallback) tableAPI(res adapters.Resource) (bigtable.TableAPI, error) {
+func (f *classicFallback) tableAPI(ctx context.Context, res adapters.Resource) (bigtable.TableAPI, error) {
 	appProfile, err := f.resolveAppProfile(res.AppProfile)
 	if err != nil {
 		return nil, err
@@ -190,19 +210,19 @@ func (f *classicFallback) tableAPI(res adapters.Resource) (bigtable.TableAPI, er
 		cacheKey = res.Name + "\x00" + appProfile
 	}
 
-	f.mu.Lock()
+	f.mu.RLock()
 	if f.closed {
-		f.mu.Unlock()
+		f.mu.RUnlock()
 		return nil, status.Error(codes.Unavailable, "accelerator fallback: closed")
 	}
 	if t, ok := f.tables[cacheKey]; ok {
-		f.mu.Unlock()
+		f.mu.RUnlock()
 		return t, nil
 	}
-	f.mu.Unlock()
+	f.mu.RUnlock()
 
 	// Build the handle outside the lock.
-	t, err := f.buildTableHandle(res, appProfile)
+	t, err := f.buildTableHandle(ctx, res, appProfile)
 	if err != nil {
 		return nil, err
 	}
@@ -225,14 +245,14 @@ func (f *classicFallback) tableAPI(res adapters.Resource) (bigtable.TableAPI, er
 // buildTableHandle constructs a bigtable.TableAPI for res. It validates that
 // the resource belongs to f's scope before extracting the leaf IDs, so
 // cross-project/cross-instance routing is rejected with InvalidArgument.
-func (f *classicFallback) buildTableHandle(res adapters.Resource, appProfile string) (bigtable.TableAPI, error) {
+func (f *classicFallback) buildTableHandle(ctx context.Context, res adapters.Resource, appProfile string) (bigtable.TableAPI, error) {
 	switch res.Kind {
 	case adapters.ResourceTable:
 		instanceID, tableID, err := f.parseTableIDAndInstance(res.Name)
 		if err != nil {
 			return nil, err
 		}
-		c, err := f.getOrCreateClient(instanceID, appProfile)
+		c, err := f.getOrCreateClient(ctx, instanceID, appProfile)
 		if err != nil {
 			return nil, err
 		}
@@ -242,7 +262,7 @@ func (f *classicFallback) buildTableHandle(res adapters.Resource, appProfile str
 		if err != nil {
 			return nil, err
 		}
-		c, err := f.getOrCreateClient(instanceID, appProfile)
+		c, err := f.getOrCreateClient(ctx, instanceID, appProfile)
 		if err != nil {
 			return nil, err
 		}
@@ -252,7 +272,7 @@ func (f *classicFallback) buildTableHandle(res adapters.Resource, appProfile str
 		if err != nil {
 			return nil, err
 		}
-		c, err := f.getOrCreateClient(instanceID, appProfile)
+		c, err := f.getOrCreateClient(ctx, instanceID, appProfile)
 		if err != nil {
 			return nil, err
 		}
@@ -268,7 +288,7 @@ func (f *classicFallback) buildTableHandle(res adapters.Resource, appProfile str
 func (f *classicFallback) ReadRow(ctx context.Context, res adapters.Resource, req *v2pb.ReadRowsRequest) (*v2pb.ReadRowsResponse, error) {
 	// Fetch the table handle first to fail fast on resource mismatches (wrong
 	// project/instance, unknown resource kind) before doing key extraction.
-	tbl, err := f.tableAPI(res)
+	tbl, err := f.tableAPI(ctx, res)
 	if err != nil {
 		return nil, err
 	}
@@ -316,7 +336,7 @@ func (f *classicFallback) ReadRow(ctx context.Context, res adapters.Resource, re
 
 // MutateRow executes a MutateRow via the classic bigtable.Client.
 func (f *classicFallback) MutateRow(ctx context.Context, res adapters.Resource, req *v2pb.MutateRowRequest) error {
-	tbl, err := f.tableAPI(res)
+	tbl, err := f.tableAPI(ctx, res)
 	if err != nil {
 		return err
 	}
@@ -335,6 +355,9 @@ func (f *classicFallback) Close() error {
 		return nil
 	}
 	f.closed = true
+	if f.closedCh != nil {
+		close(f.closedCh)
+	}
 	clients := make([]classicClient, 0, len(f.clients))
 	for _, c := range f.clients {
 		if c != nil {

@@ -81,8 +81,8 @@ type AuthProviderServiceClient interface {
 	DeleteAuthorization(ctx context.Context, in *DeleteAuthorizationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Lists AccessSummaries in a given project and location.
 	// Supported Filters:
-	//   - `workload_id`: Filter by the SPIFFE ID of the agent.
-	//     Example: `workload_id="spiffe://example.com/ns/default/sa/my-agent"`
+	// - `workload_id`: Filter by the SPIFFE ID of the agent.
+	//   Example: `workload_id="spiffe://example.com/ns/default/sa/my-agent"`
 	ListAccessSummaries(ctx context.Context, in *ListAccessSummariesRequest, opts ...grpc.CallOption) (*ListAccessSummariesResponse, error)
 	// Gets details of a single AccessSummary.
 	GetAccessSummary(ctx context.Context, in *GetAccessSummaryRequest, opts ...grpc.CallOption) (*AccessSummary, error)
@@ -276,8 +276,8 @@ type AuthProviderServiceServer interface {
 	DeleteAuthorization(context.Context, *DeleteAuthorizationRequest) (*emptypb.Empty, error)
 	// Lists AccessSummaries in a given project and location.
 	// Supported Filters:
-	//   - `workload_id`: Filter by the SPIFFE ID of the agent.
-	//     Example: `workload_id="spiffe://example.com/ns/default/sa/my-agent"`
+	// - `workload_id`: Filter by the SPIFFE ID of the agent.
+	//   Example: `workload_id="spiffe://example.com/ns/default/sa/my-agent"`
 	ListAccessSummaries(context.Context, *ListAccessSummariesRequest) (*ListAccessSummariesResponse, error)
 	// Gets details of a single AccessSummary.
 	GetAccessSummary(context.Context, *GetAccessSummaryRequest) (*AccessSummary, error)

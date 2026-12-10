@@ -155,9 +155,19 @@
                 "FetchApplicationAssessmentReport"
               ]
             },
+            "FetchCatalogTemplateRevisionAssessmentReport": {
+              "methods": [
+                "FetchCatalogTemplateRevisionAssessmentReport"
+              ]
+            },
             "FetchFrameworks": {
               "methods": [
                 "FetchFrameworks"
+              ]
+            },
+            "FetchSharedTemplateRevisionAssessmentReport": {
+              "methods": [
+                "FetchSharedTemplateRevisionAssessmentReport"
               ]
             },
             "GenerateApplicationAssessmentReport": {
@@ -605,9 +615,19 @@
                 "FetchApplicationAssessmentReport"
               ]
             },
+            "FetchCatalogTemplateRevisionAssessmentReport": {
+              "methods": [
+                "FetchCatalogTemplateRevisionAssessmentReport"
+              ]
+            },
             "FetchFrameworks": {
               "methods": [
                 "FetchFrameworks"
+              ]
+            },
+            "FetchSharedTemplateRevisionAssessmentReport": {
+              "methods": [
+                "FetchSharedTemplateRevisionAssessmentReport"
               ]
             },
             "GenerateApplicationAssessmentReport": {

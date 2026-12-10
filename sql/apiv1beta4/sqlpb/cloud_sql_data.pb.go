@@ -89,6 +89,60 @@ func (SqlDataFeature) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_sql_v1beta4_cloud_sql_data_proto_rawDescGZIP(), []int{0}
 }
 
+// Indicates the type of database authentication that the user is requesting.
+type StartSession_DatabaseAuthenticationType int32
+
+const (
+	// The database authentication type is unspecified.
+	StartSession_DATABASE_AUTHENTICATION_TYPE_UNSPECIFIED StartSession_DatabaseAuthenticationType = 0
+	// The database authentication type is password (built-in) or manual IAM
+	// authentication (default option).
+	StartSession_PASSWORD StartSession_DatabaseAuthenticationType = 1
+	// The database authentication type is auto IAM authentication.
+	StartSession_AUTO_IAM_AUTHENTICATION StartSession_DatabaseAuthenticationType = 2
+)
+
+// Enum value maps for StartSession_DatabaseAuthenticationType.
+var (
+	StartSession_DatabaseAuthenticationType_name = map[int32]string{
+		0: "DATABASE_AUTHENTICATION_TYPE_UNSPECIFIED",
+		1: "PASSWORD",
+		2: "AUTO_IAM_AUTHENTICATION",
+	}
+	StartSession_DatabaseAuthenticationType_value = map[string]int32{
+		"DATABASE_AUTHENTICATION_TYPE_UNSPECIFIED": 0,
+		"PASSWORD":                1,
+		"AUTO_IAM_AUTHENTICATION": 2,
+	}
+)
+
+func (x StartSession_DatabaseAuthenticationType) Enum() *StartSession_DatabaseAuthenticationType {
+	p := new(StartSession_DatabaseAuthenticationType)
+	*p = x
+	return p
+}
+
+func (x StartSession_DatabaseAuthenticationType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (StartSession_DatabaseAuthenticationType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_sql_v1beta4_cloud_sql_data_proto_enumTypes[1].Descriptor()
+}
+
+func (StartSession_DatabaseAuthenticationType) Type() protoreflect.EnumType {
+	return &file_google_cloud_sql_v1beta4_cloud_sql_data_proto_enumTypes[1]
+}
+
+func (x StartSession_DatabaseAuthenticationType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use StartSession_DatabaseAuthenticationType.Descriptor instead.
+func (StartSession_DatabaseAuthenticationType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_sql_v1beta4_cloud_sql_data_proto_rawDescGZIP(), []int{1, 0}
+}
+
 // Message sent from the client to `SqlDataService`.
 type StreamSqlDataRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -249,9 +303,12 @@ type StartSession struct {
 	// Optional. The session id, chosen by the client. This should be an
 	// unguessable string. If the client does not intend to reconnect to this
 	// session, the client may leave session_id unset.
-	SessionId     string `protobuf:"bytes,3,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SessionId string `protobuf:"bytes,3,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	// Optional. Indicates that the database authentication type user is
+	// requesting. Default is PASSWORD if not set.
+	AuthenticationType StartSession_DatabaseAuthenticationType `protobuf:"varint,4,opt,name=authentication_type,json=authenticationType,proto3,enum=google.cloud.sql.v1beta4.StartSession_DatabaseAuthenticationType" json:"authentication_type,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *StartSession) Reset() {
@@ -303,6 +360,13 @@ func (x *StartSession) GetSessionId() string {
 		return x.SessionId
 	}
 	return ""
+}
+
+func (x *StartSession) GetAuthenticationType() StartSession_DatabaseAuthenticationType {
+	if x != nil {
+		return x.AuthenticationType
+	}
+	return StartSession_DATABASE_AUTHENTICATION_TYPE_UNSPECIFIED
 }
 
 // Reconnects to an existing session. The client must send this as the first
@@ -703,7 +767,7 @@ const file_google_cloud_sql_v1beta4_cloud_sql_data_proto_rawDesc = "" +
 	"\vinstance_id\x18\t \x01(\tB)\xe2A\x01\x01\xfaA\"\n" +
 	" cloudsql.googleapis.com/InstanceR\n" +
 	"instanceIdB\t\n" +
-	"\amessage\"\xa6\x01\n" +
+	"\amessage\"\x97\x03\n" +
 	"\fStartSession\x12%\n" +
 	"\vlocation_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
 	"locationId\x12J\n" +
@@ -711,7 +775,12 @@ const file_google_cloud_sql_v1beta4_cloud_sql_data_proto_rawDesc = "" +
 	" cloudsql.googleapis.com/InstanceR\n" +
 	"instanceId\x12#\n" +
 	"\n" +
-	"session_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tsessionId\"\xa9\x01\n" +
+	"session_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tsessionId\x12x\n" +
+	"\x13authentication_type\x18\x04 \x01(\x0e2A.google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationTypeB\x04\xe2A\x01\x01R\x12authenticationType\"u\n" +
+	"\x1aDatabaseAuthenticationType\x12,\n" +
+	"(DATABASE_AUTHENTICATION_TYPE_UNSPECIFIED\x10\x00\x12\f\n" +
+	"\bPASSWORD\x10\x01\x12\x1b\n" +
+	"\x17AUTO_IAM_AUTHENTICATION\x10\x02\"\xa9\x01\n" +
 	"\x0fContinueSession\x12%\n" +
 	"\vlocation_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
 	"locationId\x12J\n" +
@@ -755,39 +824,41 @@ func file_google_cloud_sql_v1beta4_cloud_sql_data_proto_rawDescGZIP() []byte {
 	return file_google_cloud_sql_v1beta4_cloud_sql_data_proto_rawDescData
 }
 
-var file_google_cloud_sql_v1beta4_cloud_sql_data_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_google_cloud_sql_v1beta4_cloud_sql_data_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_google_cloud_sql_v1beta4_cloud_sql_data_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_google_cloud_sql_v1beta4_cloud_sql_data_proto_goTypes = []any{
-	(SqlDataFeature)(0),           // 0: google.cloud.sql.v1beta4.SqlDataFeature
-	(*StreamSqlDataRequest)(nil),  // 1: google.cloud.sql.v1beta4.StreamSqlDataRequest
-	(*StartSession)(nil),          // 2: google.cloud.sql.v1beta4.StartSession
-	(*ContinueSession)(nil),       // 3: google.cloud.sql.v1beta4.ContinueSession
-	(*StreamSqlDataResponse)(nil), // 4: google.cloud.sql.v1beta4.StreamSqlDataResponse
-	(*SessionMetadata)(nil),       // 5: google.cloud.sql.v1beta4.SessionMetadata
-	(*DataPacket)(nil),            // 6: google.cloud.sql.v1beta4.DataPacket
-	(*Ack)(nil),                   // 7: google.cloud.sql.v1beta4.Ack
-	(*TerminateSession)(nil),      // 8: google.cloud.sql.v1beta4.TerminateSession
-	(*status.Status)(nil),         // 9: google.rpc.Status
+	(SqlDataFeature)(0),                          // 0: google.cloud.sql.v1beta4.SqlDataFeature
+	(StartSession_DatabaseAuthenticationType)(0), // 1: google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType
+	(*StreamSqlDataRequest)(nil),                 // 2: google.cloud.sql.v1beta4.StreamSqlDataRequest
+	(*StartSession)(nil),                         // 3: google.cloud.sql.v1beta4.StartSession
+	(*ContinueSession)(nil),                      // 4: google.cloud.sql.v1beta4.ContinueSession
+	(*StreamSqlDataResponse)(nil),                // 5: google.cloud.sql.v1beta4.StreamSqlDataResponse
+	(*SessionMetadata)(nil),                      // 6: google.cloud.sql.v1beta4.SessionMetadata
+	(*DataPacket)(nil),                           // 7: google.cloud.sql.v1beta4.DataPacket
+	(*Ack)(nil),                                  // 8: google.cloud.sql.v1beta4.Ack
+	(*TerminateSession)(nil),                     // 9: google.cloud.sql.v1beta4.TerminateSession
+	(*status.Status)(nil),                        // 10: google.rpc.Status
 }
 var file_google_cloud_sql_v1beta4_cloud_sql_data_proto_depIdxs = []int32{
-	7,  // 0: google.cloud.sql.v1beta4.StreamSqlDataRequest.ack:type_name -> google.cloud.sql.v1beta4.Ack
-	2,  // 1: google.cloud.sql.v1beta4.StreamSqlDataRequest.start_session:type_name -> google.cloud.sql.v1beta4.StartSession
-	3,  // 2: google.cloud.sql.v1beta4.StreamSqlDataRequest.continue_session:type_name -> google.cloud.sql.v1beta4.ContinueSession
-	6,  // 3: google.cloud.sql.v1beta4.StreamSqlDataRequest.data:type_name -> google.cloud.sql.v1beta4.DataPacket
-	8,  // 4: google.cloud.sql.v1beta4.StreamSqlDataRequest.terminate_session:type_name -> google.cloud.sql.v1beta4.TerminateSession
-	7,  // 5: google.cloud.sql.v1beta4.StreamSqlDataResponse.ack:type_name -> google.cloud.sql.v1beta4.Ack
-	5,  // 6: google.cloud.sql.v1beta4.StreamSqlDataResponse.session_metadata:type_name -> google.cloud.sql.v1beta4.SessionMetadata
-	6,  // 7: google.cloud.sql.v1beta4.StreamSqlDataResponse.data:type_name -> google.cloud.sql.v1beta4.DataPacket
-	8,  // 8: google.cloud.sql.v1beta4.StreamSqlDataResponse.terminate_session:type_name -> google.cloud.sql.v1beta4.TerminateSession
-	0,  // 9: google.cloud.sql.v1beta4.SessionMetadata.supported_features:type_name -> google.cloud.sql.v1beta4.SqlDataFeature
-	9,  // 10: google.cloud.sql.v1beta4.TerminateSession.status:type_name -> google.rpc.Status
-	1,  // 11: google.cloud.sql.v1beta4.SqlDataService.StreamSqlData:input_type -> google.cloud.sql.v1beta4.StreamSqlDataRequest
-	4,  // 12: google.cloud.sql.v1beta4.SqlDataService.StreamSqlData:output_type -> google.cloud.sql.v1beta4.StreamSqlDataResponse
-	12, // [12:13] is the sub-list for method output_type
-	11, // [11:12] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	8,  // 0: google.cloud.sql.v1beta4.StreamSqlDataRequest.ack:type_name -> google.cloud.sql.v1beta4.Ack
+	3,  // 1: google.cloud.sql.v1beta4.StreamSqlDataRequest.start_session:type_name -> google.cloud.sql.v1beta4.StartSession
+	4,  // 2: google.cloud.sql.v1beta4.StreamSqlDataRequest.continue_session:type_name -> google.cloud.sql.v1beta4.ContinueSession
+	7,  // 3: google.cloud.sql.v1beta4.StreamSqlDataRequest.data:type_name -> google.cloud.sql.v1beta4.DataPacket
+	9,  // 4: google.cloud.sql.v1beta4.StreamSqlDataRequest.terminate_session:type_name -> google.cloud.sql.v1beta4.TerminateSession
+	1,  // 5: google.cloud.sql.v1beta4.StartSession.authentication_type:type_name -> google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType
+	8,  // 6: google.cloud.sql.v1beta4.StreamSqlDataResponse.ack:type_name -> google.cloud.sql.v1beta4.Ack
+	6,  // 7: google.cloud.sql.v1beta4.StreamSqlDataResponse.session_metadata:type_name -> google.cloud.sql.v1beta4.SessionMetadata
+	7,  // 8: google.cloud.sql.v1beta4.StreamSqlDataResponse.data:type_name -> google.cloud.sql.v1beta4.DataPacket
+	9,  // 9: google.cloud.sql.v1beta4.StreamSqlDataResponse.terminate_session:type_name -> google.cloud.sql.v1beta4.TerminateSession
+	0,  // 10: google.cloud.sql.v1beta4.SessionMetadata.supported_features:type_name -> google.cloud.sql.v1beta4.SqlDataFeature
+	10, // 11: google.cloud.sql.v1beta4.TerminateSession.status:type_name -> google.rpc.Status
+	2,  // 12: google.cloud.sql.v1beta4.SqlDataService.StreamSqlData:input_type -> google.cloud.sql.v1beta4.StreamSqlDataRequest
+	5,  // 13: google.cloud.sql.v1beta4.SqlDataService.StreamSqlData:output_type -> google.cloud.sql.v1beta4.StreamSqlDataResponse
+	13, // [13:14] is the sub-list for method output_type
+	12, // [12:13] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_sql_v1beta4_cloud_sql_data_proto_init() }
@@ -811,7 +882,7 @@ func file_google_cloud_sql_v1beta4_cloud_sql_data_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_sql_v1beta4_cloud_sql_data_proto_rawDesc), len(file_google_cloud_sql_v1beta4_cloud_sql_data_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,

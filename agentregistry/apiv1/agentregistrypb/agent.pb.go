@@ -177,14 +177,14 @@ type Agent struct {
 	// Output only. Attributes of the Agent.
 	// Valid values:
 	//
-	//   - `agentregistry.googleapis.com/system/Framework`: {"framework":
-	//     "google-adk"} - the agent framework used to develop the Agent. Example
-	//     values: "google-adk", "langchain", "custom".
-	//   - `agentregistry.googleapis.com/system/RuntimeIdentity`: {"principal":
-	//     "principal://..."} - the runtime identity associated with the Agent.
-	//   - `agentregistry.googleapis.com/system/RuntimeReference`: {"uri": "//..."}
-	//   - the URI of the underlying resource hosting the Agent, for
-	//     example, the Reasoning Engine URI.
+	//  * `agentregistry.googleapis.com/system/Framework`: {"framework":
+	//  "google-adk"} - the agent framework used to develop the Agent. Example
+	//  values: "google-adk", "langchain", "custom".
+	//  * `agentregistry.googleapis.com/system/RuntimeIdentity`: {"principal":
+	//  "principal://..."} - the runtime identity associated with the Agent.
+	//  * `agentregistry.googleapis.com/system/RuntimeReference`: {"uri": "//..."}
+	//  - the URI of the underlying resource hosting the Agent, for
+	//  example, the Reasoning Engine URI.
 	Attributes map[string]*structpb.Struct `protobuf:"bytes,13,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. Full Agent Card payload, when available.
 	Card          *Agent_Card `protobuf:"bytes,14,opt,name=card,proto3" json:"card,omitempty"`
@@ -519,7 +519,7 @@ var File_google_cloud_agentregistry_v1_agent_proto protoreflect.FileDescriptor
 
 const file_google_cloud_agentregistry_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	")google/cloud/agentregistry/v1/agent.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/agentregistry/v1/properties.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf2\v\n" +
+	")google/cloud/agentregistry/v1/agent.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/agentregistry/v1/properties.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcc\f\n" +
 	"\x05Agent\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1f\n" +
 	"\bagent_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\aagentId\x12 \n" +
@@ -564,8 +564,8 @@ const file_google_cloud_agentregistry_v1_agent_proto_rawDesc = "" +
 	"\x0eA2A_AGENT_CARD\x10\x01\x1aV\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
-	"\x05value\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x05value:\x028\x01:n\xeaAk\n" +
-	"\"agentregistry.googleapis.com/Agent\x126projects/{project}/locations/{location}/agents/{agent}*\x06agents2\x05agentB\xdd\x01\n" +
+	"\x05value\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x05value:\x028\x01:\xc7\x01\xeaA\xc3\x01\n" +
+	"\"agentregistry.googleapis.com/Agent\x126projects/{project}/locations/{location}/agents/{agent}\x12Vprojects/{project}/locations/{location}/aiApplications/{ai_application}/agents/{agent}*\x06agents2\x05agentB\xdd\x01\n" +
 	"!com.google.cloud.agentregistry.v1B\n" +
 	"AgentProtoP\x01ZGcloud.google.com/go/agentregistry/apiv1/agentregistrypb;agentregistrypb\xaa\x02\x1dGoogle.Cloud.AgentRegistry.V1\xca\x02\x1dGoogle\\Cloud\\AgentRegistry\\V1\xea\x02 Google::Cloud::AgentRegistry::V1b\x06proto3"
 

@@ -213,7 +213,7 @@ func decodeArrayFunc(pb *proto3.ListValue, name string, typ *sppb.Type, elptr fu
 	}
 	for i, v := range pb.Values {
 		if err := decodeValue(v, typ, elptr(i)); err != nil {
-			return errDecodeArrayElement(i, v, name, err)
+			return errDecodeArrayElement(i, name, err)
 		}
 	}
 	return nil
@@ -228,7 +228,7 @@ func decodeArrayReflect(pb *proto3.ListValue, name string, typ *sppb.Type, aptr 
 	for i, v := range pb.Values {
 		if err := decodeValue(v, typ, av.Index(i).Addr().Interface()); err != nil {
 			av.Set(reflect.Zero(av.Type())) // reset slice to nil
-			return errDecodeArrayElement(i, v, name, err)
+			return errDecodeArrayElement(i, name, err)
 		}
 	}
 	return nil

@@ -1083,6 +1083,7 @@ type LeaseTasksRequest struct {
 	// [LeaseTasks][google.cloud.tasks.v2beta2.CloudTasks.LeaseTasks] call before
 	// its [schedule_time][google.cloud.tasks.v2beta2.Task.schedule_time].
 	//
+	//
 	// After the worker has successfully finished the work associated
 	// with the task, the worker must call via
 	// [AcknowledgeTask][google.cloud.tasks.v2beta2.CloudTasks.AcknowledgeTask]
@@ -1331,6 +1332,7 @@ type RenewLeaseRequest struct {
 	// This restriction is to ensure that your worker currently holds the lease.
 	ScheduleTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=schedule_time,json=scheduleTime,proto3" json:"schedule_time,omitempty"`
 	// Required. The desired new lease duration, starting from now.
+	//
 	//
 	// The maximum lease duration is 1 week.
 	// `lease_duration` will be truncated to the nearest second.

@@ -36,10 +36,32 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	BatchController_CreateBatch_FullMethodName = "/google.cloud.dataproc.v1.BatchController/CreateBatch"
-	BatchController_GetBatch_FullMethodName    = "/google.cloud.dataproc.v1.BatchController/GetBatch"
-	BatchController_ListBatches_FullMethodName = "/google.cloud.dataproc.v1.BatchController/ListBatches"
-	BatchController_DeleteBatch_FullMethodName = "/google.cloud.dataproc.v1.BatchController/DeleteBatch"
+	BatchController_CreateBatch_FullMethodName                                  = "/google.cloud.dataproc.v1.BatchController/CreateBatch"
+	BatchController_GetBatch_FullMethodName                                     = "/google.cloud.dataproc.v1.BatchController/GetBatch"
+	BatchController_ListBatches_FullMethodName                                  = "/google.cloud.dataproc.v1.BatchController/ListBatches"
+	BatchController_DeleteBatch_FullMethodName                                  = "/google.cloud.dataproc.v1.BatchController/DeleteBatch"
+	BatchController_SearchSparkApplications_FullMethodName                      = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplications"
+	BatchController_AccessSparkApplication_FullMethodName                       = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplication"
+	BatchController_SearchSparkApplicationJobs_FullMethodName                   = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationJobs"
+	BatchController_AccessSparkApplicationJob_FullMethodName                    = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationJob"
+	BatchController_SearchSparkApplicationStages_FullMethodName                 = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStages"
+	BatchController_SearchSparkApplicationStageAttempts_FullMethodName          = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStageAttempts"
+	BatchController_AccessSparkApplicationStageAttempt_FullMethodName           = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationStageAttempt"
+	BatchController_SearchSparkApplicationStageAttemptTasks_FullMethodName      = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStageAttemptTasks"
+	BatchController_SearchSparkApplicationExecutors_FullMethodName              = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationExecutors"
+	BatchController_SearchSparkApplicationExecutorStageSummary_FullMethodName   = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationExecutorStageSummary"
+	BatchController_SearchSparkApplicationSqlQueries_FullMethodName             = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationSqlQueries"
+	BatchController_AccessSparkApplicationSqlQuery_FullMethodName               = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationSqlQuery"
+	BatchController_AccessSparkApplicationSqlSparkPlanGraph_FullMethodName      = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationSqlSparkPlanGraph"
+	BatchController_AccessSparkApplicationStageRddOperationGraph_FullMethodName = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationStageRddOperationGraph"
+	BatchController_AccessSparkApplicationEnvironmentInfo_FullMethodName        = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationEnvironmentInfo"
+	BatchController_SummarizeSparkApplicationJobs_FullMethodName                = "/google.cloud.dataproc.v1.BatchController/SummarizeSparkApplicationJobs"
+	BatchController_SummarizeSparkApplicationStages_FullMethodName              = "/google.cloud.dataproc.v1.BatchController/SummarizeSparkApplicationStages"
+	BatchController_SummarizeSparkApplicationStageAttemptTasks_FullMethodName   = "/google.cloud.dataproc.v1.BatchController/SummarizeSparkApplicationStageAttemptTasks"
+	BatchController_SummarizeSparkApplicationExecutors_FullMethodName           = "/google.cloud.dataproc.v1.BatchController/SummarizeSparkApplicationExecutors"
+	BatchController_SearchSparkApplicationNativeSqlQueries_FullMethodName       = "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationNativeSqlQueries"
+	BatchController_AccessSparkApplicationNativeSqlQuery_FullMethodName         = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationNativeSqlQuery"
+	BatchController_AccessSparkApplicationNativeBuildInfo_FullMethodName        = "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationNativeBuildInfo"
 )
 
 // BatchControllerClient is the client API for BatchController service.
@@ -57,6 +79,57 @@ type BatchControllerClient interface {
 	// [`State`][google.cloud.dataproc.v1.Batch.State], the delete operation fails
 	// and the response returns `FAILED_PRECONDITION`.
 	DeleteBatch(ctx context.Context, in *DeleteBatchRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Obtain high level information and list of Spark Applications corresponding
+	// to a batch
+	SearchSparkApplications(ctx context.Context, in *SearchSparkApplicationsRequest, opts ...grpc.CallOption) (*SearchSparkApplicationsResponse, error)
+	// Obtain high level information corresponding to a single Spark Application.
+	AccessSparkApplication(ctx context.Context, in *AccessSparkApplicationRequest, opts ...grpc.CallOption) (*AccessSparkApplicationResponse, error)
+	// Obtain list of spark jobs corresponding to a Spark Application.
+	SearchSparkApplicationJobs(ctx context.Context, in *SearchSparkApplicationJobsRequest, opts ...grpc.CallOption) (*SearchSparkApplicationJobsResponse, error)
+	// Obtain data corresponding to a spark job for a Spark Application.
+	AccessSparkApplicationJob(ctx context.Context, in *AccessSparkApplicationJobRequest, opts ...grpc.CallOption) (*AccessSparkApplicationJobResponse, error)
+	// Obtain data corresponding to stages for a Spark Application.
+	SearchSparkApplicationStages(ctx context.Context, in *SearchSparkApplicationStagesRequest, opts ...grpc.CallOption) (*SearchSparkApplicationStagesResponse, error)
+	// Obtain data corresponding to a spark stage attempts for a Spark
+	// Application.
+	SearchSparkApplicationStageAttempts(ctx context.Context, in *SearchSparkApplicationStageAttemptsRequest, opts ...grpc.CallOption) (*SearchSparkApplicationStageAttemptsResponse, error)
+	// Obtain data corresponding to a spark stage attempt for a Spark Application.
+	AccessSparkApplicationStageAttempt(ctx context.Context, in *AccessSparkApplicationStageAttemptRequest, opts ...grpc.CallOption) (*AccessSparkApplicationStageAttemptResponse, error)
+	// Obtain data corresponding to tasks for a spark stage attempt for a Spark
+	// Application.
+	SearchSparkApplicationStageAttemptTasks(ctx context.Context, in *SearchSparkApplicationStageAttemptTasksRequest, opts ...grpc.CallOption) (*SearchSparkApplicationStageAttemptTasksResponse, error)
+	// Obtain data corresponding to executors for a Spark Application.
+	SearchSparkApplicationExecutors(ctx context.Context, in *SearchSparkApplicationExecutorsRequest, opts ...grpc.CallOption) (*SearchSparkApplicationExecutorsResponse, error)
+	// Obtain executor summary with respect to a spark stage attempt.
+	SearchSparkApplicationExecutorStageSummary(ctx context.Context, in *SearchSparkApplicationExecutorStageSummaryRequest, opts ...grpc.CallOption) (*SearchSparkApplicationExecutorStageSummaryResponse, error)
+	// Obtain data corresponding to SQL Queries for a Spark Application.
+	SearchSparkApplicationSqlQueries(ctx context.Context, in *SearchSparkApplicationSqlQueriesRequest, opts ...grpc.CallOption) (*SearchSparkApplicationSqlQueriesResponse, error)
+	// Obtain data corresponding to a particular SQL Query for a Spark
+	// Application.
+	AccessSparkApplicationSqlQuery(ctx context.Context, in *AccessSparkApplicationSqlQueryRequest, opts ...grpc.CallOption) (*AccessSparkApplicationSqlQueryResponse, error)
+	// Obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+	// the number of clusters returned as part of the graph to 10000.
+	AccessSparkApplicationSqlSparkPlanGraph(ctx context.Context, in *AccessSparkApplicationSqlSparkPlanGraphRequest, opts ...grpc.CallOption) (*AccessSparkApplicationSqlSparkPlanGraphResponse, error)
+	// Obtain RDD operation graph for a Spark Application Stage. Limits
+	// the number of clusters returned as part of the graph to 10000.
+	AccessSparkApplicationStageRddOperationGraph(ctx context.Context, in *AccessSparkApplicationStageRddOperationGraphRequest, opts ...grpc.CallOption) (*AccessSparkApplicationStageRddOperationGraphResponse, error)
+	// Obtain environment details for a Spark Application
+	AccessSparkApplicationEnvironmentInfo(ctx context.Context, in *AccessSparkApplicationEnvironmentInfoRequest, opts ...grpc.CallOption) (*AccessSparkApplicationEnvironmentInfoResponse, error)
+	// Obtain summary of Jobs for a Spark Application
+	SummarizeSparkApplicationJobs(ctx context.Context, in *SummarizeSparkApplicationJobsRequest, opts ...grpc.CallOption) (*SummarizeSparkApplicationJobsResponse, error)
+	// Obtain summary of Stages for a Spark Application
+	SummarizeSparkApplicationStages(ctx context.Context, in *SummarizeSparkApplicationStagesRequest, opts ...grpc.CallOption) (*SummarizeSparkApplicationStagesResponse, error)
+	// Obtain summary of Tasks for a Spark Application Stage Attempt
+	SummarizeSparkApplicationStageAttemptTasks(ctx context.Context, in *SummarizeSparkApplicationStageAttemptTasksRequest, opts ...grpc.CallOption) (*SummarizeSparkApplicationStageAttemptTasksResponse, error)
+	// Obtain summary of Executor Summary for a Spark Application
+	SummarizeSparkApplicationExecutors(ctx context.Context, in *SummarizeSparkApplicationExecutorsRequest, opts ...grpc.CallOption) (*SummarizeSparkApplicationExecutorsResponse, error)
+	// Obtain data corresponding to Native SQL Queries for a Spark Application.
+	SearchSparkApplicationNativeSqlQueries(ctx context.Context, in *SearchSparkApplicationNativeSqlQueriesRequest, opts ...grpc.CallOption) (*SearchSparkApplicationNativeSqlQueriesResponse, error)
+	// Obtain data corresponding to a particular Native SQL Query for a Spark
+	// Application.
+	AccessSparkApplicationNativeSqlQuery(ctx context.Context, in *AccessSparkApplicationNativeSqlQueryRequest, opts ...grpc.CallOption) (*AccessSparkApplicationNativeSqlQueryResponse, error)
+	// Obtain build data for Native Job
+	AccessSparkApplicationNativeBuildInfo(ctx context.Context, in *AccessSparkApplicationNativeBuildInfoRequest, opts ...grpc.CallOption) (*AccessSparkApplicationNativeBuildInfoResponse, error)
 }
 
 type batchControllerClient struct {
@@ -103,6 +176,204 @@ func (c *batchControllerClient) DeleteBatch(ctx context.Context, in *DeleteBatch
 	return out, nil
 }
 
+func (c *batchControllerClient) SearchSparkApplications(ctx context.Context, in *SearchSparkApplicationsRequest, opts ...grpc.CallOption) (*SearchSparkApplicationsResponse, error) {
+	out := new(SearchSparkApplicationsResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplications_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplication(ctx context.Context, in *AccessSparkApplicationRequest, opts ...grpc.CallOption) (*AccessSparkApplicationResponse, error) {
+	out := new(AccessSparkApplicationResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplication_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SearchSparkApplicationJobs(ctx context.Context, in *SearchSparkApplicationJobsRequest, opts ...grpc.CallOption) (*SearchSparkApplicationJobsResponse, error) {
+	out := new(SearchSparkApplicationJobsResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplicationJobs_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplicationJob(ctx context.Context, in *AccessSparkApplicationJobRequest, opts ...grpc.CallOption) (*AccessSparkApplicationJobResponse, error) {
+	out := new(AccessSparkApplicationJobResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplicationJob_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SearchSparkApplicationStages(ctx context.Context, in *SearchSparkApplicationStagesRequest, opts ...grpc.CallOption) (*SearchSparkApplicationStagesResponse, error) {
+	out := new(SearchSparkApplicationStagesResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplicationStages_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SearchSparkApplicationStageAttempts(ctx context.Context, in *SearchSparkApplicationStageAttemptsRequest, opts ...grpc.CallOption) (*SearchSparkApplicationStageAttemptsResponse, error) {
+	out := new(SearchSparkApplicationStageAttemptsResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplicationStageAttempts_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplicationStageAttempt(ctx context.Context, in *AccessSparkApplicationStageAttemptRequest, opts ...grpc.CallOption) (*AccessSparkApplicationStageAttemptResponse, error) {
+	out := new(AccessSparkApplicationStageAttemptResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplicationStageAttempt_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SearchSparkApplicationStageAttemptTasks(ctx context.Context, in *SearchSparkApplicationStageAttemptTasksRequest, opts ...grpc.CallOption) (*SearchSparkApplicationStageAttemptTasksResponse, error) {
+	out := new(SearchSparkApplicationStageAttemptTasksResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplicationStageAttemptTasks_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SearchSparkApplicationExecutors(ctx context.Context, in *SearchSparkApplicationExecutorsRequest, opts ...grpc.CallOption) (*SearchSparkApplicationExecutorsResponse, error) {
+	out := new(SearchSparkApplicationExecutorsResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplicationExecutors_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SearchSparkApplicationExecutorStageSummary(ctx context.Context, in *SearchSparkApplicationExecutorStageSummaryRequest, opts ...grpc.CallOption) (*SearchSparkApplicationExecutorStageSummaryResponse, error) {
+	out := new(SearchSparkApplicationExecutorStageSummaryResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplicationExecutorStageSummary_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SearchSparkApplicationSqlQueries(ctx context.Context, in *SearchSparkApplicationSqlQueriesRequest, opts ...grpc.CallOption) (*SearchSparkApplicationSqlQueriesResponse, error) {
+	out := new(SearchSparkApplicationSqlQueriesResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplicationSqlQueries_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplicationSqlQuery(ctx context.Context, in *AccessSparkApplicationSqlQueryRequest, opts ...grpc.CallOption) (*AccessSparkApplicationSqlQueryResponse, error) {
+	out := new(AccessSparkApplicationSqlQueryResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplicationSqlQuery_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplicationSqlSparkPlanGraph(ctx context.Context, in *AccessSparkApplicationSqlSparkPlanGraphRequest, opts ...grpc.CallOption) (*AccessSparkApplicationSqlSparkPlanGraphResponse, error) {
+	out := new(AccessSparkApplicationSqlSparkPlanGraphResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplicationSqlSparkPlanGraph_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplicationStageRddOperationGraph(ctx context.Context, in *AccessSparkApplicationStageRddOperationGraphRequest, opts ...grpc.CallOption) (*AccessSparkApplicationStageRddOperationGraphResponse, error) {
+	out := new(AccessSparkApplicationStageRddOperationGraphResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplicationStageRddOperationGraph_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplicationEnvironmentInfo(ctx context.Context, in *AccessSparkApplicationEnvironmentInfoRequest, opts ...grpc.CallOption) (*AccessSparkApplicationEnvironmentInfoResponse, error) {
+	out := new(AccessSparkApplicationEnvironmentInfoResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplicationEnvironmentInfo_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SummarizeSparkApplicationJobs(ctx context.Context, in *SummarizeSparkApplicationJobsRequest, opts ...grpc.CallOption) (*SummarizeSparkApplicationJobsResponse, error) {
+	out := new(SummarizeSparkApplicationJobsResponse)
+	err := c.cc.Invoke(ctx, BatchController_SummarizeSparkApplicationJobs_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SummarizeSparkApplicationStages(ctx context.Context, in *SummarizeSparkApplicationStagesRequest, opts ...grpc.CallOption) (*SummarizeSparkApplicationStagesResponse, error) {
+	out := new(SummarizeSparkApplicationStagesResponse)
+	err := c.cc.Invoke(ctx, BatchController_SummarizeSparkApplicationStages_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SummarizeSparkApplicationStageAttemptTasks(ctx context.Context, in *SummarizeSparkApplicationStageAttemptTasksRequest, opts ...grpc.CallOption) (*SummarizeSparkApplicationStageAttemptTasksResponse, error) {
+	out := new(SummarizeSparkApplicationStageAttemptTasksResponse)
+	err := c.cc.Invoke(ctx, BatchController_SummarizeSparkApplicationStageAttemptTasks_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SummarizeSparkApplicationExecutors(ctx context.Context, in *SummarizeSparkApplicationExecutorsRequest, opts ...grpc.CallOption) (*SummarizeSparkApplicationExecutorsResponse, error) {
+	out := new(SummarizeSparkApplicationExecutorsResponse)
+	err := c.cc.Invoke(ctx, BatchController_SummarizeSparkApplicationExecutors_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) SearchSparkApplicationNativeSqlQueries(ctx context.Context, in *SearchSparkApplicationNativeSqlQueriesRequest, opts ...grpc.CallOption) (*SearchSparkApplicationNativeSqlQueriesResponse, error) {
+	out := new(SearchSparkApplicationNativeSqlQueriesResponse)
+	err := c.cc.Invoke(ctx, BatchController_SearchSparkApplicationNativeSqlQueries_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplicationNativeSqlQuery(ctx context.Context, in *AccessSparkApplicationNativeSqlQueryRequest, opts ...grpc.CallOption) (*AccessSparkApplicationNativeSqlQueryResponse, error) {
+	out := new(AccessSparkApplicationNativeSqlQueryResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplicationNativeSqlQuery_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *batchControllerClient) AccessSparkApplicationNativeBuildInfo(ctx context.Context, in *AccessSparkApplicationNativeBuildInfoRequest, opts ...grpc.CallOption) (*AccessSparkApplicationNativeBuildInfoResponse, error) {
+	out := new(AccessSparkApplicationNativeBuildInfoResponse)
+	err := c.cc.Invoke(ctx, BatchController_AccessSparkApplicationNativeBuildInfo_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // BatchControllerServer is the server API for BatchController service.
 // All implementations should embed UnimplementedBatchControllerServer
 // for forward compatibility
@@ -118,6 +389,57 @@ type BatchControllerServer interface {
 	// [`State`][google.cloud.dataproc.v1.Batch.State], the delete operation fails
 	// and the response returns `FAILED_PRECONDITION`.
 	DeleteBatch(context.Context, *DeleteBatchRequest) (*emptypb.Empty, error)
+	// Obtain high level information and list of Spark Applications corresponding
+	// to a batch
+	SearchSparkApplications(context.Context, *SearchSparkApplicationsRequest) (*SearchSparkApplicationsResponse, error)
+	// Obtain high level information corresponding to a single Spark Application.
+	AccessSparkApplication(context.Context, *AccessSparkApplicationRequest) (*AccessSparkApplicationResponse, error)
+	// Obtain list of spark jobs corresponding to a Spark Application.
+	SearchSparkApplicationJobs(context.Context, *SearchSparkApplicationJobsRequest) (*SearchSparkApplicationJobsResponse, error)
+	// Obtain data corresponding to a spark job for a Spark Application.
+	AccessSparkApplicationJob(context.Context, *AccessSparkApplicationJobRequest) (*AccessSparkApplicationJobResponse, error)
+	// Obtain data corresponding to stages for a Spark Application.
+	SearchSparkApplicationStages(context.Context, *SearchSparkApplicationStagesRequest) (*SearchSparkApplicationStagesResponse, error)
+	// Obtain data corresponding to a spark stage attempts for a Spark
+	// Application.
+	SearchSparkApplicationStageAttempts(context.Context, *SearchSparkApplicationStageAttemptsRequest) (*SearchSparkApplicationStageAttemptsResponse, error)
+	// Obtain data corresponding to a spark stage attempt for a Spark Application.
+	AccessSparkApplicationStageAttempt(context.Context, *AccessSparkApplicationStageAttemptRequest) (*AccessSparkApplicationStageAttemptResponse, error)
+	// Obtain data corresponding to tasks for a spark stage attempt for a Spark
+	// Application.
+	SearchSparkApplicationStageAttemptTasks(context.Context, *SearchSparkApplicationStageAttemptTasksRequest) (*SearchSparkApplicationStageAttemptTasksResponse, error)
+	// Obtain data corresponding to executors for a Spark Application.
+	SearchSparkApplicationExecutors(context.Context, *SearchSparkApplicationExecutorsRequest) (*SearchSparkApplicationExecutorsResponse, error)
+	// Obtain executor summary with respect to a spark stage attempt.
+	SearchSparkApplicationExecutorStageSummary(context.Context, *SearchSparkApplicationExecutorStageSummaryRequest) (*SearchSparkApplicationExecutorStageSummaryResponse, error)
+	// Obtain data corresponding to SQL Queries for a Spark Application.
+	SearchSparkApplicationSqlQueries(context.Context, *SearchSparkApplicationSqlQueriesRequest) (*SearchSparkApplicationSqlQueriesResponse, error)
+	// Obtain data corresponding to a particular SQL Query for a Spark
+	// Application.
+	AccessSparkApplicationSqlQuery(context.Context, *AccessSparkApplicationSqlQueryRequest) (*AccessSparkApplicationSqlQueryResponse, error)
+	// Obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+	// the number of clusters returned as part of the graph to 10000.
+	AccessSparkApplicationSqlSparkPlanGraph(context.Context, *AccessSparkApplicationSqlSparkPlanGraphRequest) (*AccessSparkApplicationSqlSparkPlanGraphResponse, error)
+	// Obtain RDD operation graph for a Spark Application Stage. Limits
+	// the number of clusters returned as part of the graph to 10000.
+	AccessSparkApplicationStageRddOperationGraph(context.Context, *AccessSparkApplicationStageRddOperationGraphRequest) (*AccessSparkApplicationStageRddOperationGraphResponse, error)
+	// Obtain environment details for a Spark Application
+	AccessSparkApplicationEnvironmentInfo(context.Context, *AccessSparkApplicationEnvironmentInfoRequest) (*AccessSparkApplicationEnvironmentInfoResponse, error)
+	// Obtain summary of Jobs for a Spark Application
+	SummarizeSparkApplicationJobs(context.Context, *SummarizeSparkApplicationJobsRequest) (*SummarizeSparkApplicationJobsResponse, error)
+	// Obtain summary of Stages for a Spark Application
+	SummarizeSparkApplicationStages(context.Context, *SummarizeSparkApplicationStagesRequest) (*SummarizeSparkApplicationStagesResponse, error)
+	// Obtain summary of Tasks for a Spark Application Stage Attempt
+	SummarizeSparkApplicationStageAttemptTasks(context.Context, *SummarizeSparkApplicationStageAttemptTasksRequest) (*SummarizeSparkApplicationStageAttemptTasksResponse, error)
+	// Obtain summary of Executor Summary for a Spark Application
+	SummarizeSparkApplicationExecutors(context.Context, *SummarizeSparkApplicationExecutorsRequest) (*SummarizeSparkApplicationExecutorsResponse, error)
+	// Obtain data corresponding to Native SQL Queries for a Spark Application.
+	SearchSparkApplicationNativeSqlQueries(context.Context, *SearchSparkApplicationNativeSqlQueriesRequest) (*SearchSparkApplicationNativeSqlQueriesResponse, error)
+	// Obtain data corresponding to a particular Native SQL Query for a Spark
+	// Application.
+	AccessSparkApplicationNativeSqlQuery(context.Context, *AccessSparkApplicationNativeSqlQueryRequest) (*AccessSparkApplicationNativeSqlQueryResponse, error)
+	// Obtain build data for Native Job
+	AccessSparkApplicationNativeBuildInfo(context.Context, *AccessSparkApplicationNativeBuildInfoRequest) (*AccessSparkApplicationNativeBuildInfoResponse, error)
 }
 
 // UnimplementedBatchControllerServer should be embedded to have forward compatible implementations.
@@ -135,6 +457,72 @@ func (UnimplementedBatchControllerServer) ListBatches(context.Context, *ListBatc
 }
 func (UnimplementedBatchControllerServer) DeleteBatch(context.Context, *DeleteBatchRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteBatch not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplications(context.Context, *SearchSparkApplicationsRequest) (*SearchSparkApplicationsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplications not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplication(context.Context, *AccessSparkApplicationRequest) (*AccessSparkApplicationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplication not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplicationJobs(context.Context, *SearchSparkApplicationJobsRequest) (*SearchSparkApplicationJobsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplicationJobs not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplicationJob(context.Context, *AccessSparkApplicationJobRequest) (*AccessSparkApplicationJobResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplicationJob not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplicationStages(context.Context, *SearchSparkApplicationStagesRequest) (*SearchSparkApplicationStagesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplicationStages not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplicationStageAttempts(context.Context, *SearchSparkApplicationStageAttemptsRequest) (*SearchSparkApplicationStageAttemptsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplicationStageAttempts not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplicationStageAttempt(context.Context, *AccessSparkApplicationStageAttemptRequest) (*AccessSparkApplicationStageAttemptResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplicationStageAttempt not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplicationStageAttemptTasks(context.Context, *SearchSparkApplicationStageAttemptTasksRequest) (*SearchSparkApplicationStageAttemptTasksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplicationStageAttemptTasks not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplicationExecutors(context.Context, *SearchSparkApplicationExecutorsRequest) (*SearchSparkApplicationExecutorsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplicationExecutors not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplicationExecutorStageSummary(context.Context, *SearchSparkApplicationExecutorStageSummaryRequest) (*SearchSparkApplicationExecutorStageSummaryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplicationExecutorStageSummary not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplicationSqlQueries(context.Context, *SearchSparkApplicationSqlQueriesRequest) (*SearchSparkApplicationSqlQueriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplicationSqlQueries not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplicationSqlQuery(context.Context, *AccessSparkApplicationSqlQueryRequest) (*AccessSparkApplicationSqlQueryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplicationSqlQuery not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplicationSqlSparkPlanGraph(context.Context, *AccessSparkApplicationSqlSparkPlanGraphRequest) (*AccessSparkApplicationSqlSparkPlanGraphResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplicationSqlSparkPlanGraph not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplicationStageRddOperationGraph(context.Context, *AccessSparkApplicationStageRddOperationGraphRequest) (*AccessSparkApplicationStageRddOperationGraphResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplicationStageRddOperationGraph not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplicationEnvironmentInfo(context.Context, *AccessSparkApplicationEnvironmentInfoRequest) (*AccessSparkApplicationEnvironmentInfoResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplicationEnvironmentInfo not implemented")
+}
+func (UnimplementedBatchControllerServer) SummarizeSparkApplicationJobs(context.Context, *SummarizeSparkApplicationJobsRequest) (*SummarizeSparkApplicationJobsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SummarizeSparkApplicationJobs not implemented")
+}
+func (UnimplementedBatchControllerServer) SummarizeSparkApplicationStages(context.Context, *SummarizeSparkApplicationStagesRequest) (*SummarizeSparkApplicationStagesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SummarizeSparkApplicationStages not implemented")
+}
+func (UnimplementedBatchControllerServer) SummarizeSparkApplicationStageAttemptTasks(context.Context, *SummarizeSparkApplicationStageAttemptTasksRequest) (*SummarizeSparkApplicationStageAttemptTasksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SummarizeSparkApplicationStageAttemptTasks not implemented")
+}
+func (UnimplementedBatchControllerServer) SummarizeSparkApplicationExecutors(context.Context, *SummarizeSparkApplicationExecutorsRequest) (*SummarizeSparkApplicationExecutorsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SummarizeSparkApplicationExecutors not implemented")
+}
+func (UnimplementedBatchControllerServer) SearchSparkApplicationNativeSqlQueries(context.Context, *SearchSparkApplicationNativeSqlQueriesRequest) (*SearchSparkApplicationNativeSqlQueriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SearchSparkApplicationNativeSqlQueries not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplicationNativeSqlQuery(context.Context, *AccessSparkApplicationNativeSqlQueryRequest) (*AccessSparkApplicationNativeSqlQueryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplicationNativeSqlQuery not implemented")
+}
+func (UnimplementedBatchControllerServer) AccessSparkApplicationNativeBuildInfo(context.Context, *AccessSparkApplicationNativeBuildInfoRequest) (*AccessSparkApplicationNativeBuildInfoResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AccessSparkApplicationNativeBuildInfo not implemented")
 }
 
 // UnsafeBatchControllerServer may be embedded to opt out of forward compatibility for this service.
@@ -220,6 +608,402 @@ func _BatchController_DeleteBatch_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BatchController_SearchSparkApplications_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplications(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplications_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplications(ctx, req.(*SearchSparkApplicationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplication(ctx, req.(*AccessSparkApplicationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SearchSparkApplicationJobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationJobsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplicationJobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplicationJobs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplicationJobs(ctx, req.(*SearchSparkApplicationJobsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplicationJob_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationJobRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplicationJob(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplicationJob_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplicationJob(ctx, req.(*AccessSparkApplicationJobRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SearchSparkApplicationStages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationStagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplicationStages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplicationStages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplicationStages(ctx, req.(*SearchSparkApplicationStagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SearchSparkApplicationStageAttempts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationStageAttemptsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplicationStageAttempts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplicationStageAttempts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplicationStageAttempts(ctx, req.(*SearchSparkApplicationStageAttemptsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplicationStageAttempt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationStageAttemptRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplicationStageAttempt(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplicationStageAttempt_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplicationStageAttempt(ctx, req.(*AccessSparkApplicationStageAttemptRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SearchSparkApplicationStageAttemptTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationStageAttemptTasksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplicationStageAttemptTasks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplicationStageAttemptTasks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplicationStageAttemptTasks(ctx, req.(*SearchSparkApplicationStageAttemptTasksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SearchSparkApplicationExecutors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationExecutorsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplicationExecutors(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplicationExecutors_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplicationExecutors(ctx, req.(*SearchSparkApplicationExecutorsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SearchSparkApplicationExecutorStageSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationExecutorStageSummaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplicationExecutorStageSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplicationExecutorStageSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplicationExecutorStageSummary(ctx, req.(*SearchSparkApplicationExecutorStageSummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SearchSparkApplicationSqlQueries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationSqlQueriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplicationSqlQueries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplicationSqlQueries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplicationSqlQueries(ctx, req.(*SearchSparkApplicationSqlQueriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplicationSqlQuery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationSqlQueryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplicationSqlQuery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplicationSqlQuery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplicationSqlQuery(ctx, req.(*AccessSparkApplicationSqlQueryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplicationSqlSparkPlanGraph_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationSqlSparkPlanGraphRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplicationSqlSparkPlanGraph(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplicationSqlSparkPlanGraph_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplicationSqlSparkPlanGraph(ctx, req.(*AccessSparkApplicationSqlSparkPlanGraphRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplicationStageRddOperationGraph_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationStageRddOperationGraphRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplicationStageRddOperationGraph(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplicationStageRddOperationGraph_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplicationStageRddOperationGraph(ctx, req.(*AccessSparkApplicationStageRddOperationGraphRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplicationEnvironmentInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationEnvironmentInfoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplicationEnvironmentInfo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplicationEnvironmentInfo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplicationEnvironmentInfo(ctx, req.(*AccessSparkApplicationEnvironmentInfoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SummarizeSparkApplicationJobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SummarizeSparkApplicationJobsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SummarizeSparkApplicationJobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SummarizeSparkApplicationJobs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SummarizeSparkApplicationJobs(ctx, req.(*SummarizeSparkApplicationJobsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SummarizeSparkApplicationStages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SummarizeSparkApplicationStagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SummarizeSparkApplicationStages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SummarizeSparkApplicationStages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SummarizeSparkApplicationStages(ctx, req.(*SummarizeSparkApplicationStagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SummarizeSparkApplicationStageAttemptTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SummarizeSparkApplicationStageAttemptTasksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SummarizeSparkApplicationStageAttemptTasks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SummarizeSparkApplicationStageAttemptTasks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SummarizeSparkApplicationStageAttemptTasks(ctx, req.(*SummarizeSparkApplicationStageAttemptTasksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SummarizeSparkApplicationExecutors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SummarizeSparkApplicationExecutorsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SummarizeSparkApplicationExecutors(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SummarizeSparkApplicationExecutors_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SummarizeSparkApplicationExecutors(ctx, req.(*SummarizeSparkApplicationExecutorsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_SearchSparkApplicationNativeSqlQueries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchSparkApplicationNativeSqlQueriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).SearchSparkApplicationNativeSqlQueries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_SearchSparkApplicationNativeSqlQueries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).SearchSparkApplicationNativeSqlQueries(ctx, req.(*SearchSparkApplicationNativeSqlQueriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplicationNativeSqlQuery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationNativeSqlQueryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplicationNativeSqlQuery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplicationNativeSqlQuery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplicationNativeSqlQuery(ctx, req.(*AccessSparkApplicationNativeSqlQueryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BatchController_AccessSparkApplicationNativeBuildInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccessSparkApplicationNativeBuildInfoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BatchControllerServer).AccessSparkApplicationNativeBuildInfo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BatchController_AccessSparkApplicationNativeBuildInfo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BatchControllerServer).AccessSparkApplicationNativeBuildInfo(ctx, req.(*AccessSparkApplicationNativeBuildInfoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // BatchController_ServiceDesc is the grpc.ServiceDesc for BatchController service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -242,6 +1026,94 @@ var BatchController_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteBatch",
 			Handler:    _BatchController_DeleteBatch_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplications",
+			Handler:    _BatchController_SearchSparkApplications_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplication",
+			Handler:    _BatchController_AccessSparkApplication_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplicationJobs",
+			Handler:    _BatchController_SearchSparkApplicationJobs_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplicationJob",
+			Handler:    _BatchController_AccessSparkApplicationJob_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplicationStages",
+			Handler:    _BatchController_SearchSparkApplicationStages_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplicationStageAttempts",
+			Handler:    _BatchController_SearchSparkApplicationStageAttempts_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplicationStageAttempt",
+			Handler:    _BatchController_AccessSparkApplicationStageAttempt_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplicationStageAttemptTasks",
+			Handler:    _BatchController_SearchSparkApplicationStageAttemptTasks_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplicationExecutors",
+			Handler:    _BatchController_SearchSparkApplicationExecutors_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplicationExecutorStageSummary",
+			Handler:    _BatchController_SearchSparkApplicationExecutorStageSummary_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplicationSqlQueries",
+			Handler:    _BatchController_SearchSparkApplicationSqlQueries_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplicationSqlQuery",
+			Handler:    _BatchController_AccessSparkApplicationSqlQuery_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplicationSqlSparkPlanGraph",
+			Handler:    _BatchController_AccessSparkApplicationSqlSparkPlanGraph_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplicationStageRddOperationGraph",
+			Handler:    _BatchController_AccessSparkApplicationStageRddOperationGraph_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplicationEnvironmentInfo",
+			Handler:    _BatchController_AccessSparkApplicationEnvironmentInfo_Handler,
+		},
+		{
+			MethodName: "SummarizeSparkApplicationJobs",
+			Handler:    _BatchController_SummarizeSparkApplicationJobs_Handler,
+		},
+		{
+			MethodName: "SummarizeSparkApplicationStages",
+			Handler:    _BatchController_SummarizeSparkApplicationStages_Handler,
+		},
+		{
+			MethodName: "SummarizeSparkApplicationStageAttemptTasks",
+			Handler:    _BatchController_SummarizeSparkApplicationStageAttemptTasks_Handler,
+		},
+		{
+			MethodName: "SummarizeSparkApplicationExecutors",
+			Handler:    _BatchController_SummarizeSparkApplicationExecutors_Handler,
+		},
+		{
+			MethodName: "SearchSparkApplicationNativeSqlQueries",
+			Handler:    _BatchController_SearchSparkApplicationNativeSqlQueries_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplicationNativeSqlQuery",
+			Handler:    _BatchController_AccessSparkApplicationNativeSqlQuery_Handler,
+		},
+		{
+			MethodName: "AccessSparkApplicationNativeBuildInfo",
+			Handler:    _BatchController_AccessSparkApplicationNativeBuildInfo_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -1086,8 +1086,7 @@ type SearchRequest struct {
 	// When paginating, all other parameters provided to
 	// [SearchService.Search][google.cloud.discoveryengine.v1.SearchService.Search]
 	// must match the call that provided the page token. Otherwise, an
-	//
-	//	`INVALID_ARGUMENT`  error is returned.
+	//  `INVALID_ARGUMENT`  error is returned.
 	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// A 0-indexed integer that specifies the current offset (that is, starting
 	// result location, amongst the
@@ -1189,17 +1188,17 @@ type SearchRequest struct {
 	//
 	// For public website search only, supported values are:
 	//
-	//   - `user_country_code`: string. Default empty. If set to non-empty, results
-	//     are restricted or boosted based on the location provided.
-	//     For example, `user_country_code: "au"`
+	// * `user_country_code`: string. Default empty. If set to non-empty, results
+	//    are restricted or boosted based on the location provided.
+	//    For example, `user_country_code: "au"`
 	//
-	//     For available codes see [Country
-	//     Codes](https://developers.google.com/custom-search/docs/json_api_reference#countryCodes)
+	//    For available codes see [Country
+	//    Codes](https://developers.google.com/custom-search/docs/json_api_reference#countryCodes)
 	//
-	//   - `search_type`: double. Default empty. Enables non-webpage searching
-	//     depending on the value. The only valid non-default value is 1,
-	//     which enables image searching.
-	//     For example, `search_type: 1`
+	// * `search_type`: double. Default empty. Enables non-webpage searching
+	//    depending on the value. The only valid non-default value is 1,
+	//    which enables image searching.
+	//    For example, `search_type: 1`
 	Params map[string]*structpb.Value `protobuf:"bytes,11,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The query expansion specification that specifies the conditions under which
 	// query expansion occurs.
@@ -1236,28 +1235,26 @@ type SearchRequest struct {
 	// is not provided or set to `RANK_BY_EMBEDDING`, it should be a single
 	// function or multiple functions that are joined by "+".
 	//
-	//   - ranking_expression = function, { " + ", function };
+	//   * ranking_expression = function, { " + ", function };
 	//
 	// Supported functions:
 	//
-	//   - double * relevance_score
-	//   - double * dotProduct(embedding_field_path)
+	//   * double * relevance_score
+	//   * double * dotProduct(embedding_field_path)
 	//
 	// Function variables:
 	//
-	//   - `relevance_score`: pre-defined keywords, used for measure relevance
-	//     between query and document.
+	//   * `relevance_score`: pre-defined keywords, used for measure relevance
+	//   between query and document.
+	//   * `embedding_field_path`: the document embedding field
+	//   used with query embedding vector.
+	//   * `dotProduct`: embedding function between `embedding_field_path` and
+	//   query embedding vector.
 	//
-	//   - `embedding_field_path`: the document embedding field
-	//     used with query embedding vector.
+	//  Example ranking expression:
 	//
-	//   - `dotProduct`: embedding function between `embedding_field_path` and
-	//     query embedding vector.
-	//
-	//     Example ranking expression:
-	//
-	//     If document has an embedding field doc_embedding, the ranking expression
-	//     could be `0.5 * relevance_score + 0.3 * dotProduct(doc_embedding)`.
+	//    If document has an embedding field doc_embedding, the ranking expression
+	//    could be `0.5 * relevance_score + 0.3 * dotProduct(doc_embedding)`.
 	//
 	// If
 	// [ranking_expression_backend][google.cloud.discoveryengine.v1.SearchRequest.ranking_expression_backend]
@@ -1265,74 +1262,66 @@ type SearchRequest struct {
 	// combinations of those chained using + or
 	// * operators) are supported:
 	//
-	//   - `double`
+	//   * `double`
+	//   * `signal`
+	//   * `log(signal)`
+	//   * `exp(signal)`
+	//   * `rr(signal, double > 0)`  -- reciprocal rank transformation with second
+	//   argument being a denominator constant.
+	//   * `is_nan(signal)` -- returns 0 if signal is NaN, 1 otherwise.
+	//   * `fill_nan(signal1, signal2 | double)` -- if signal1 is NaN, returns
+	//   signal2 | double, else returns signal1.
 	//
-	//   - `signal`
-	//
-	//   - `log(signal)`
-	//
-	//   - `exp(signal)`
-	//
-	//   - `rr(signal, double > 0)`  -- reciprocal rank transformation with second
-	//     argument being a denominator constant.
-	//
-	//   - `is_nan(signal)` -- returns 0 if signal is NaN, 1 otherwise.
-	//
-	//   - `fill_nan(signal1, signal2 | double)` -- if signal1 is NaN, returns
-	//     signal2 | double, else returns signal1.
-	//
-	//     Here are a few examples of ranking formulas that use the supported
-	//     ranking expression types:
+	//   Here are a few examples of ranking formulas that use the supported
+	//   ranking expression types:
 	//
 	//   - `0.2 * semantic_similarity_score + 0.8 * log(keyword_similarity_score)`
-	//     -- mostly rank by the logarithm of `keyword_similarity_score` with slight
-	//     `semantic_smilarity_score` adjustment.
-	//
+	//   -- mostly rank by the logarithm of `keyword_similarity_score` with slight
+	//   `semantic_smilarity_score` adjustment.
 	//   - `0.2 * exp(fill_nan(semantic_similarity_score, 0)) + 0.3 *
-	//     is_nan(keyword_similarity_score)` -- rank by the exponent of
-	//     `semantic_similarity_score` filling the value with 0 if it's NaN, also
-	//     add constant 0.3 adjustment to the final score if
-	//     `semantic_similarity_score` is NaN.
-	//
+	//   is_nan(keyword_similarity_score)` -- rank by the exponent of
+	//   `semantic_similarity_score` filling the value with 0 if it's NaN, also
+	//   add constant 0.3 adjustment to the final score if
+	//   `semantic_similarity_score` is NaN.
 	//   - `0.2 * rr(semantic_similarity_score, 16) + 0.8 *
-	//     rr(keyword_similarity_score, 16)` -- mostly rank by the reciprocal rank
-	//     of `keyword_similarity_score` with slight adjustment of reciprocal rank
-	//     of `semantic_smilarity_score`.
+	//   rr(keyword_similarity_score, 16)` -- mostly rank by the reciprocal rank
+	//   of `keyword_similarity_score` with slight adjustment of reciprocal rank
+	//   of `semantic_smilarity_score`.
 	//
 	// The following signals are supported:
 	//
-	//   - `semantic_similarity_score`: semantic similarity adjustment that is
-	//     calculated using the embeddings generated by a proprietary Google model.
-	//     This score determines how semantically similar a search query is to a
-	//     document.
-	//   - `keyword_similarity_score`: keyword match adjustment uses the Best
-	//     Match 25 (BM25) ranking function. This score is calculated using a
-	//     probabilistic model to estimate the probability that a document is
-	//     relevant to a given query.
-	//   - `relevance_score`: semantic relevance adjustment that uses a
-	//     proprietary Google model to determine the meaning and intent behind a
-	//     user's query in context with the content in the documents.
-	//   - `pctr_rank`: predicted conversion rate adjustment as a rank use
-	//     predicted Click-through rate (pCTR) to gauge the relevance and
-	//     attractiveness of a search result from a user's perspective. A higher
-	//     pCTR suggests that the result is more likely to satisfy the user's query
-	//     and intent, making it a valuable signal for ranking.
-	//   - `freshness_rank`: freshness adjustment as a rank
-	//   - `document_age`: The time in hours elapsed since the document was last
-	//     updated, a floating-point number (e.g., 0.25 means 15 minutes).
-	//   - `topicality_rank`: topicality adjustment as a rank. Uses proprietary
-	//     Google model to determine the keyword-based overlap between the query and
-	//     the document.
-	//   - `base_rank`: the default rank of the result
-	//   - `media_actor_match`: whether the media actor matches the query
-	//   - `media_director_match`: whether the media director matches the query
-	//   - `media_genre_match`: whether the media genre matches the query
-	//   - `media_language_match`: whether the media language matches the query
-	//   - `media_title_match`: whether the media title matches the query
-	//   - `media_prefix_similarity_rank`: prefix similarity rank for media
-	//     results
-	//   - `media_semantic_similarity_rank`: semantic similarity rank for media
-	//     results
+	//   * `semantic_similarity_score`: semantic similarity adjustment that is
+	//   calculated using the embeddings generated by a proprietary Google model.
+	//   This score determines how semantically similar a search query is to a
+	//   document.
+	//   * `keyword_similarity_score`: keyword match adjustment uses the Best
+	//   Match 25 (BM25) ranking function. This score is calculated using a
+	//   probabilistic model to estimate the probability that a document is
+	//   relevant to a given query.
+	//   * `relevance_score`: semantic relevance adjustment that uses a
+	//   proprietary Google model to determine the meaning and intent behind a
+	//   user's query in context with the content in the documents.
+	//   * `pctr_rank`: predicted conversion rate adjustment as a rank use
+	//   predicted Click-through rate (pCTR) to gauge the relevance and
+	//   attractiveness of a search result from a user's perspective. A higher
+	//   pCTR suggests that the result is more likely to satisfy the user's query
+	//   and intent, making it a valuable signal for ranking.
+	//   * `freshness_rank`: freshness adjustment as a rank
+	//   * `document_age`: The time in hours elapsed since the document was last
+	//   updated, a floating-point number (e.g., 0.25 means 15 minutes).
+	//   * `topicality_rank`: topicality adjustment as a rank. Uses proprietary
+	//   Google model to determine the keyword-based overlap between the query and
+	//   the document.
+	//   * `base_rank`: the default rank of the result
+	//   * `media_actor_match`: whether the media actor matches the query
+	//   * `media_director_match`: whether the media director matches the query
+	//   * `media_genre_match`: whether the media genre matches the query
+	//   * `media_language_match`: whether the media language matches the query
+	//   * `media_title_match`: whether the media title matches the query
+	//   * `media_prefix_similarity_rank`: prefix similarity rank for media
+	//   results
+	//   * `media_semantic_similarity_rank`: semantic similarity rank for media
+	//   results
 	RankingExpression string `protobuf:"bytes,26,opt,name=ranking_expression,json=rankingExpression,proto3" json:"ranking_expression,omitempty"`
 	// Optional. The backend to use for the ranking expression evaluation.
 	RankingExpressionBackend SearchRequest_RankingExpressionBackend `protobuf:"varint,53,opt,name=ranking_expression_backend,json=rankingExpressionBackend,proto3,enum=google.cloud.discoveryengine.v1.SearchRequest_RankingExpressionBackend" json:"ranking_expression_backend,omitempty"`
@@ -1341,17 +1330,17 @@ type SearchRequest struct {
 	SafeSearch bool `protobuf:"varint,20,opt,name=safe_search,json=safeSearch,proto3" json:"safe_search,omitempty"`
 	// The user labels applied to a resource must meet the following requirements:
 	//
-	//   - Each resource can have multiple labels, up to a maximum of 64.
-	//   - Each label must be a key-value pair.
-	//   - Keys have a minimum length of 1 character and a maximum length of 63
-	//     characters and cannot be empty. Values can be empty and have a maximum
-	//     length of 63 characters.
-	//   - Keys and values can contain only lowercase letters, numeric characters,
-	//     underscores, and dashes. All characters must use UTF-8 encoding, and
-	//     international characters are allowed.
-	//   - The key portion of a label must be unique. However, you can use the same
-	//     key with multiple resources.
-	//   - Keys must start with a lowercase letter or international character.
+	// * Each resource can have multiple labels, up to a maximum of 64.
+	// * Each label must be a key-value pair.
+	// * Keys have a minimum length of 1 character and a maximum length of 63
+	//   characters and cannot be empty. Values can be empty and have a maximum
+	//   length of 63 characters.
+	// * Keys and values can contain only lowercase letters, numeric characters,
+	//   underscores, and dashes. All characters must use UTF-8 encoding, and
+	//   international characters are allowed.
+	// * The key portion of a label must be unique. However, you can use the same
+	//   key with multiple resources.
+	// * Keys must start with a lowercase letter or international character.
 	//
 	// See [Google Cloud
 	// Document](https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements)
@@ -1387,18 +1376,16 @@ type SearchRequest struct {
 	// between /search API calls and /answer API calls.
 	//
 	// Example #1 (multi-turn /search API calls):
-	//
-	//	Call /search API with the session ID generated in the first call.
-	//	Here, the previous search query gets considered in query
-	//	standing. I.e., if the first query is "How did Alphabet do in 2022?"
-	//	and the current query is "How about 2023?", the current query will
-	//	be interpreted as "How did Alphabet do in 2023?".
+	//   Call /search API with the session ID generated in the first call.
+	//   Here, the previous search query gets considered in query
+	//   standing. I.e., if the first query is "How did Alphabet do in 2022?"
+	//   and the current query is "How about 2023?", the current query will
+	//   be interpreted as "How did Alphabet do in 2023?".
 	//
 	// Example #2 (coordination between /search API calls and /answer API calls):
-	//
-	//	Call /answer API with the session ID generated in the first call.
-	//	Here, the answer generation happens in the context of the search
-	//	results from the first search call.
+	//   Call /answer API with the session ID generated in the first call.
+	//   Here, the answer generation happens in the context of the search
+	//   results from the first search call.
 	Session string `protobuf:"bytes,41,opt,name=session,proto3" json:"session,omitempty"`
 	// Session specification.
 	//
@@ -2773,22 +2760,21 @@ type SearchRequest_SessionSpec struct {
 	// query ID.
 	//
 	// Example: Let's say the session looks like this:
-	//
-	//	session {
-	//	  name: ".../sessions/xxx"
-	//	  turns {
-	//	    query { text: "What is foo?" query_id: ".../questions/yyy" }
-	//	    answer: "Foo is ..."
-	//	  }
-	//	  turns {
-	//	    query { text: "How about bar then?" query_id: ".../questions/zzz" }
-	//	  }
-	//	}
+	//   session {
+	//     name: ".../sessions/xxx"
+	//     turns {
+	//       query { text: "What is foo?" query_id: ".../questions/yyy" }
+	//       answer: "Foo is ..."
+	//     }
+	//     turns {
+	//       query { text: "How about bar then?" query_id: ".../questions/zzz" }
+	//     }
+	//   }
 	//
 	// The user can call /search API with a request like this:
 	//
-	//	session: ".../sessions/xxx"
-	//	session_spec { query_id: ".../questions/zzz" }
+	//    session: ".../sessions/xxx"
+	//    session_spec { query_id: ".../questions/zzz" }
 	//
 	// Then, the API stores the search result, associated with the last turn.
 	// The stored search result can be used by a subsequent /answer API call
@@ -3118,8 +3104,7 @@ type SearchRequest_FacetSpec_FacetKey struct {
 	// * "value desc", which means order by
 	// [SearchResponse.Facet.values.value][google.cloud.discoveryengine.v1.SearchResponse.Facet.FacetValue.value]
 	// descending.
-	//
-	//	Only applies to textual facets.
+	//   Only applies to textual facets.
 	//
 	// If not set, textual values are sorted in [natural
 	// order](https://en.wikipedia.org/wiki/Natural_sort_order); numerical
@@ -3952,14 +3937,14 @@ type SearchRequest_ContentSearchSpec_SummarySpec_ModelSpec struct {
 	//
 	// Supported values are:
 	//
-	//   - `stable`: string. Default value when no value is specified. Uses a
-	//     generally available, fine-tuned model. For more information, see
-	//     [Answer generation model versions and
-	//     lifecycle](https://cloud.google.com/generative-ai-app-builder/docs/answer-generation-models).
-	//   - `preview`: string. (Public preview) Uses a preview model. For more
-	//     information, see
-	//     [Answer generation model versions and
-	//     lifecycle](https://cloud.google.com/generative-ai-app-builder/docs/answer-generation-models).
+	// * `stable`: string. Default value when no value is specified. Uses a
+	//    generally available, fine-tuned model. For more information, see
+	//    [Answer generation model versions and
+	//    lifecycle](https://cloud.google.com/generative-ai-app-builder/docs/answer-generation-models).
+	// * `preview`: string. (Public preview) Uses a preview model. For more
+	//    information, see
+	//    [Answer generation model versions and
+	//    lifecycle](https://cloud.google.com/generative-ai-app-builder/docs/answer-generation-models).
 	Version       string `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

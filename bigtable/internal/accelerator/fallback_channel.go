@@ -23,6 +23,8 @@ import (
 
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"cloud.google.com/go/bigtable/internal/accelerator/adapters"
+	"cloud.google.com/go/bigtable/internal/session"
+	btransport "cloud.google.com/go/bigtable/internal/transport"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -44,16 +46,15 @@ var _ channelConn = (*FallbackChannel)(nil)
 
 // FallbackChannel wraps a session Channel with a bigtable.Client classic
 // fallback. On codes.Unimplemented from the session backend (indicating the
-// instance does not support session serving) it transparently retries the RPC
-// via the classic path. A sticky breaker prevents re-trying session for that
-// instance after the first backend Unimplemented so subsequent RPCs to that
-// instance skip session entirely.
+// target (instance, appProfile) does not support session serving) it
+// transparently retries the RPC via the classic path. A sticky breaker prevents
+// re-trying session for that (instance, appProfile) after the first backend
+// Unimplemented so subsequent RPCs skip session entirely.
 //
-// The sticky flag is instance-scoped, not table-scoped: Unimplemented from the
-// session backend means the instance lacks session serving for all tables, so
-// routing everything for that instance to classic after the first trip is
-// correct while allowing other instances in a project-scoped daemon to continue
-// using the session path.
+// The sticky flag is scoped to (instance, appProfile), not the entire instance:
+// session enablement / allowlisting can differ across app profiles on the same
+// instance, so routing a tripped (instance, appProfile) to classic allows other
+// app profiles and instances in the same daemon to continue using sessions.
 //
 // UNIMPLEMENTED that originates inside the daemon (unsupported request shapes
 // from validateSingleRowReadRequest, or methods the daemon does not serve) is
@@ -62,10 +63,10 @@ var _ channelConn = (*FallbackChannel)(nil)
 // Unimplemented (from RecvMsg, after a valid session dispatch) trips the
 // sticky flag and redirects to classic.
 type FallbackChannel struct {
-	session          *Channel
-	classic          *classicFallback
-	tripped          atomic.Bool
-	trippedInstances sync.Map // instanceID (string) -> bool
+	session        *Channel
+	classic        *classicFallback
+	tripped        atomic.Bool
+	trippedClients sync.Map // clientKey -> bool
 }
 
 // NewFallbackChannel constructs a FallbackChannel. It dials a new
@@ -81,57 +82,70 @@ func NewFallbackChannel(ctx context.Context, session *Channel, project, instance
 	return &FallbackChannel{session: session, classic: cf}, nil
 }
 
-func (fc *FallbackChannel) isPinnedInstance() bool {
+func (fc *FallbackChannel) isPinnedClient() bool {
 	if fc.session != nil {
-		return fc.session.instance != ""
+		return fc.session.instance != "" && fc.session.appProfile != ""
 	}
 	if fc.classic != nil {
-		return fc.classic.instance != ""
+		return fc.classic.instance != "" && fc.classic.appProfile != ""
 	}
 	return true
 }
 
-func (fc *FallbackChannel) isInstanceTripped(instanceID string) bool {
+func (fc *FallbackChannel) isClientTripped(instanceID, appProfile string) bool {
 	if fc.tripped.Load() {
 		return true
 	}
 	if instanceID != "" {
-		_, ok := fc.trippedInstances.Load(instanceID)
+		_, ok := fc.trippedClients.Load(clientKey{instance: instanceID, appProfile: appProfile})
 		return ok
 	}
 	return false
 }
 
-func (fc *FallbackChannel) tripInstance(instanceID string) {
-	if fc.isPinnedInstance() || instanceID == "" {
+func (fc *FallbackChannel) tripClient(instanceID, appProfile string) {
+	if fc.isPinnedClient() || instanceID == "" {
 		fc.tripped.Store(true)
+		if instanceID != "" {
+			fc.trippedClients.Store(clientKey{instance: instanceID, appProfile: appProfile}, true)
+		}
+		if fc.session != nil {
+			fc.session.closeAsync()
+		}
+		return
 	}
-	if instanceID != "" {
-		fc.trippedInstances.Store(instanceID, true)
+	fc.trippedClients.Store(clientKey{instance: instanceID, appProfile: appProfile}, true)
+	if fc.session != nil {
+		fc.session.closeClient(instanceID, appProfile)
 	}
+}
+
+// shouldFallbackAfterTrip reports whether err came from session teardown
+// triggered by a concurrent tripClient call for (instanceID, appProfile)
+// (rather than caller cancellation or an unrelated server error).
+func (fc *FallbackChannel) shouldFallbackAfterTrip(ctx context.Context, instanceID, appProfile string, err error) bool {
+	if ctx.Err() != nil || !fc.isClientTripped(instanceID, appProfile) {
+		return false
+	}
+	return errors.Is(err, session.ErrClientClosed) ||
+		errors.Is(err, btransport.ErrPoolClosed) ||
+		status.Code(err) == codes.Unavailable
 }
 
 func extractInstanceFromMutateRowReq(req *v2pb.MutateRowRequest) string {
-	if req == nil {
+	res, err := adapters.DefaultMutateRowRequestAdapter.ExtractResource(req)
+	if err != nil {
 		return ""
 	}
-	if req.TableName != "" {
-		return extractInstanceFromResourceName(req.TableName)
-	}
-	return extractInstanceFromResourceName(req.AuthorizedViewName)
+	return extractInstanceFromResourceName(res.Name)
 }
 
 func extractInstanceFromReadRowsReq(req *v2pb.ReadRowsRequest) string {
-	if req == nil {
+	res, err := adapters.DefaultReadRowRequestAdapter.ExtractResource(req)
+	if err != nil {
 		return ""
 	}
-	if req.TableName != "" {
-		return extractInstanceFromResourceName(req.TableName)
-	}
-	if req.AuthorizedViewName != "" {
-		return extractInstanceFromResourceName(req.AuthorizedViewName)
-	}
-	return extractInstanceFromResourceName(req.MaterializedViewName)
+	return extractInstanceFromResourceName(res.Name)
 }
 
 // Invoke implements grpc.ClientConnInterface for unary RPCs (MutateRow).
@@ -147,22 +161,35 @@ func (fc *FallbackChannel) Invoke(ctx context.Context, method string, args, repl
 		return status.Errorf(codes.Internal, "accelerator fallback: unexpected request type %T for MutateRow", args)
 	}
 
-	instanceID := extractInstanceFromMutateRowReq(req)
-	if !fc.isInstanceTripped(instanceID) && fc.session.useSession(instanceID, req.GetAppProfileId()) {
-		err := fc.session.Invoke(ctx, method, args, reply, opts...)
-		if err == nil {
-			return nil
-		}
-		if status.Code(err) != codes.Unimplemented {
-			return err
-		}
-		fc.tripInstance(instanceID)
-	}
-
 	resource, err := adapters.DefaultMutateRowRequestAdapter.ExtractResource(req)
 	if err != nil {
 		return err
 	}
+	instanceID, appProfile, err := fc.session.validateResource(resource)
+	if err != nil {
+		return err
+	}
+	if !fc.isClientTripped(instanceID, appProfile) {
+		useSession, err := fc.session.useSessionForMethod(ctx, instanceID, appProfile, btransport.ScopeMethodMutateRow)
+		if err != nil {
+			if !fc.shouldFallbackAfterTrip(ctx, instanceID, appProfile, err) {
+				return err
+			}
+			useSession = false
+		}
+		if useSession {
+			err := fc.session.Invoke(ctx, method, args, reply, opts...)
+			if err == nil {
+				return nil
+			}
+			if status.Code(err) == codes.Unimplemented {
+				fc.tripClient(instanceID, appProfile)
+			} else if !fc.shouldFallbackAfterTrip(ctx, instanceID, appProfile, err) {
+				return err
+			}
+		}
+	}
+
 	return fc.classic.MutateRow(ctx, resource, req)
 }
 
@@ -219,8 +246,10 @@ type fallbackReadRowsStream struct {
 	inner grpc.ClientStream
 
 	// req is buffered from SendMsg for use in the classic fallback path.
-	req  *v2pb.ReadRowsRequest
-	sent bool
+	req        *v2pb.ReadRowsRequest
+	instanceID string
+	appProfile string
+	sent       bool
 
 	// Terminal state.
 	done        bool
@@ -261,18 +290,42 @@ func (s *fallbackReadRowsStream) SendMsg(m any) error {
 	s.req = req
 	s.sent = true
 
-	if s.inner != nil && s.fc != nil {
-		instanceID := extractInstanceFromReadRowsReq(req)
-		if s.fc.isInstanceTripped(instanceID) || !s.fc.session.useSession(instanceID, req.GetAppProfileId()) {
+	// Validate request shape before consulting the diverter or dialing a
+	// session client so unsupported shapes (multi-row, range scans, reversed)
+	// return codes.Unimplemented without skewing Diverter pick counts or
+	// reaching classicFallback.ReadRow.
+	if err := validateSingleRowReadRequest(req); err != nil {
+		return err
+	}
+
+	if s.inner != nil && s.fc != nil && s.fc.session != nil {
+		resource, err := adapters.DefaultReadRowRequestAdapter.ExtractResource(req)
+		if err != nil {
+			return err
+		}
+		instanceID, appProfile, err := s.fc.session.validateResource(resource)
+		if err != nil {
+			return err
+		}
+		s.instanceID = instanceID
+		s.appProfile = appProfile
+		if s.fc.isClientTripped(instanceID, appProfile) {
 			s.inner = nil
+		} else {
+			useSession, err := s.fc.session.useSessionForMethod(s.ctx, instanceID, appProfile, btransport.ScopeMethodReadRow)
+			if err != nil {
+				if !s.fc.shouldFallbackAfterTrip(s.ctx, instanceID, appProfile, err) {
+					return err
+				}
+				useSession = false
+			}
+			if !useSession {
+				s.inner = nil
+			}
 		}
 	}
 	if s.inner == nil {
-		// Target instance already tripped or diverted to classic via SessionLoad —
-		// validate shape before going classic. Without this call, a multi-row or
-		// range-scan request would reach classicFallback.ReadRow and return
-		// codes.Internal rather than codes.Unimplemented.
-		return validateSingleRowReadRequest(req)
+		return nil
 	}
 	// Forward to session. Any error — including Unimplemented for unsupported
 	// shapes — propagates to the caller. Do NOT catch Unimplemented here: a
@@ -297,8 +350,7 @@ func (s *fallbackReadRowsStream) RecvMsg(m any) error {
 
 	if s.inner != nil {
 		err := s.inner.RecvMsg(resp)
-		switch {
-		case err == nil:
+		if err == nil {
 			// Successful session response. This includes the missing-row case:
 			// readRowsClientStream always returns nil on its first RecvMsg call
 			// (even when the row was not found), setting resp to an empty
@@ -307,10 +359,15 @@ func (s *fallbackReadRowsStream) RecvMsg(m any) error {
 			s.done = true
 			s.terminalErr = io.EOF
 			return nil
+		}
+		inst, ap := s.resolvedClientKey()
+		switch {
 		case status.Code(err) == codes.Unimplemented:
-			// Backend-originated Unimplemented: instance lacks session serving.
-			// Trip the sticky breaker for this instance and fall through to classic below.
-			s.fc.tripInstance(extractInstanceFromReadRowsReq(s.req))
+			// Backend-originated Unimplemented: (instance, appProfile) lacks session serving.
+			// Trip the sticky breaker for this (instance, appProfile) and fall through to classic below.
+			s.fc.tripClient(inst, ap)
+			s.inner = nil
+		case s.fc.shouldFallbackAfterTrip(s.ctx, inst, ap, err):
 			s.inner = nil
 		default:
 			return s.terminate(err)
@@ -333,6 +390,23 @@ func (s *fallbackReadRowsStream) RecvMsg(m any) error {
 	s.done = true
 	s.terminalErr = io.EOF
 	return nil
+}
+
+func (s *fallbackReadRowsStream) resolvedClientKey() (instanceID, appProfile string) {
+	if s.instanceID != "" {
+		return s.instanceID, s.appProfile
+	}
+	if s.req == nil {
+		return "", ""
+	}
+	instanceID = extractInstanceFromReadRowsReq(s.req)
+	appProfile = s.req.GetAppProfileId()
+	if s.fc != nil && s.fc.session != nil {
+		if resolved, err := s.fc.session.resolveAppProfile(appProfile); err == nil {
+			appProfile = resolved
+		}
+	}
+	return instanceID, appProfile
 }
 
 func (s *fallbackReadRowsStream) terminate(err error) error {

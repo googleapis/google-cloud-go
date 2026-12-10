@@ -569,7 +569,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -781,6 +785,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1594,7 +1599,7 @@ func (c *restClient) SearchEntitlements(ctx context.Context, req *privilegedacce
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
-		params.Add("callerAccessType", fmt.Sprintf("%v", req.GetCallerAccessType()))
+		params.Add("callerAccessType", fmt.Sprintf("%v", int32(req.GetCallerAccessType())))
 		if req.GetFilter() != "" {
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 		}
@@ -2087,7 +2092,7 @@ func (c *restClient) SearchGrants(ctx context.Context, req *privilegedaccessmana
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
-		params.Add("callerRelationship", fmt.Sprintf("%v", req.GetCallerRelationship()))
+		params.Add("callerRelationship", fmt.Sprintf("%v", int32(req.GetCallerRelationship())))
 		if req.GetFilter() != "" {
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 		}

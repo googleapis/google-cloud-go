@@ -234,7 +234,7 @@ type Span struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the span in the following format:
 	//
-	//   - `projects/[PROJECT_ID]/traces/[TRACE_ID]/spans/[SPAN_ID]`
+	//  * `projects/[PROJECT_ID]/traces/[TRACE_ID]/spans/[SPAN_ID]`
 	//
 	// `[TRACE_ID]` is a unique identifier for a trace within a project;
 	// it is a 32-character hexadecimal encoding of a 16-byte array. It should
@@ -715,9 +715,9 @@ type Span_Attributes struct {
 	// long. The value can be a string up to 256 bytes, a signed 64-bit integer,
 	// or the boolean values `true` or `false`. For example:
 	//
-	//	"/instance_id": { "string_value": { "value": "my-instance" } }
-	//	"/http/request_bytes": { "int_value": 300 }
-	//	"abc.com/myattribute": { "bool_value": false }
+	//     "/instance_id": { "string_value": { "value": "my-instance" } }
+	//     "/http/request_bytes": { "int_value": 300 }
+	//     "abc.com/myattribute": { "bool_value": false }
 	AttributeMap map[string]*AttributeValue `protobuf:"bytes,1,rep,name=attribute_map,json=attributeMap,proto3" json:"attribute_map,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The number of attributes that were discarded. Attributes can be discarded
 	// because their keys are too long or because there are too many attributes.

@@ -258,7 +258,7 @@ func (c *gatewayControlRESTClient) GenerateCredentials(ctx context.Context, req 
 		params.Add("kubernetesNamespace", fmt.Sprintf("%v", req.GetKubernetesNamespace()))
 	}
 	if req.GetOperatingSystem() != 0 {
-		params.Add("operatingSystem", fmt.Sprintf("%v", req.GetOperatingSystem()))
+		params.Add("operatingSystem", fmt.Sprintf("%v", int32(req.GetOperatingSystem())))
 	}
 	if req.GetVersion() != "" {
 		params.Add("version", fmt.Sprintf("%v", req.GetVersion()))

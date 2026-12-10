@@ -575,11 +575,10 @@ type ApiTarget struct {
 	// If empty, all methods for the service are allowed. A wildcard
 	// (*) can be used as the last symbol.
 	// Valid examples:
-	//
-	//	`google.cloud.translate.v2.TranslateService.GetSupportedLanguage`
-	//	`TranslateText`
-	//	`Get*`
-	//	`translate.googleapis.com.Get*`
+	//   `google.cloud.translate.v2.TranslateService.GetSupportedLanguage`
+	//   `TranslateText`
+	//   `Get*`
+	//   `translate.googleapis.com.Get*`
 	Methods       []string `protobuf:"bytes,2,rep,name=methods,proto3" json:"methods,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

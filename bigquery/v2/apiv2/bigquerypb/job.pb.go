@@ -427,10 +427,10 @@ type CancelJobRequest struct {
 	// location](https://cloud.google.com/bigquery/docs/locations#specify_locations)
 	// to run the job for the following scenarios:
 	//
-	//   - If the location to run a job is not in the `us` or
-	//     the `eu` multi-regional location
-	//   - If the job's location is in a single region (for example,
-	//     `us-central1`)
+	// * If the location to run a job is not in the `us` or
+	//   the `eu` multi-regional location
+	// * If the job's location is in a single region (for example,
+	//   `us-central1`)
 	Location      string `protobuf:"bytes,3,opt,name=location,proto3" json:"location,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -552,10 +552,10 @@ type GetJobRequest struct {
 	// The geographic location of the job. You must specify the location to run
 	// the job for the following scenarios:
 	//
-	//   - If the location to run a job is not in the `us` or
-	//     the `eu` multi-regional location
-	//   - If the job's location is in a single region (for example,
-	//     `us-central1`)
+	// * If the location to run a job is not in the `us` or
+	//   the `eu` multi-regional location
+	// * If the job's location is in a single region (for example,
+	//   `us-central1`)
 	//
 	// For more information, see how to
 	// [specify
@@ -1113,10 +1113,9 @@ type GetQueryResultsRequest struct {
 	// The geographic location of the job. You must specify the location to run
 	// the job for the following scenarios:
 	//
-	//   - If the location to run a job is not in the `us` or
-	//     the `eu` multi-regional location
-	//   - If the job's location is in a single region (for example,
-	//
+	// * If the location to run a job is not in the `us` or
+	//   the `eu` multi-regional location
+	// * If the job's location is in a single region (for example,
 	// `us-central1`)
 	//
 	// For more information, see how to
@@ -1532,32 +1531,32 @@ type QueryRequest struct {
 	// for queries. Note that this is different from the job_id. It has the
 	// following properties:
 	//
-	//  1. It is case-sensitive, limited to up to 36 ASCII characters. A UUID is
-	//     recommended.
+	// 1. It is case-sensitive, limited to up to 36 ASCII characters. A UUID is
+	//    recommended.
 	//
-	//  2. Read only queries can ignore this token since they are nullipotent by
-	//     definition.
+	// 2. Read only queries can ignore this token since they are nullipotent by
+	//    definition.
 	//
-	//  3. For the purposes of idempotency ensured by the request_id, a request
-	//     is considered duplicate of another only if they have the same request_id
-	//     and are actually duplicates. When determining whether a request is a
-	//     duplicate of another request, all parameters in the request that
-	//     may affect the result are considered. For example, query,
-	//     connection_properties, query_parameters, use_legacy_sql are parameters
-	//     that affect the result and are considered when determining whether a
-	//     request is a duplicate, but properties like timeout_ms don't
-	//     affect the result and are thus not considered. Dry run query
-	//     requests are never considered duplicate of another request.
+	// 3. For the purposes of idempotency ensured by the request_id, a request
+	//    is considered duplicate of another only if they have the same request_id
+	//    and are actually duplicates. When determining whether a request is a
+	//    duplicate of another request, all parameters in the request that
+	//    may affect the result are considered. For example, query,
+	//    connection_properties, query_parameters, use_legacy_sql are parameters
+	//    that affect the result and are considered when determining whether a
+	//    request is a duplicate, but properties like timeout_ms don't
+	//    affect the result and are thus not considered. Dry run query
+	//    requests are never considered duplicate of another request.
 	//
-	//  4. When a duplicate mutating query request is detected, it returns:
-	//     a. the results of the mutation if it completes successfully within
-	//     the timeout.
-	//     b. the running operation if it is still in progress at the end of the
-	//     timeout.
+	// 4. When a duplicate mutating query request is detected, it returns:
+	//    a. the results of the mutation if it completes successfully within
+	//       the timeout.
+	//    b. the running operation if it is still in progress at the end of the
+	//        timeout.
 	//
-	//  5. Its lifetime is limited to 15 minutes. In other words, if two
-	//     requests are sent with the same request_id, but more than 15 minutes
-	//     apart, idempotency is not guaranteed.
+	// 5. Its lifetime is limited to 15 minutes. In other words, if two
+	//    requests are sent with the same request_id, but more than 15 minutes
+	//    apart, idempotency is not guaranteed.
 	RequestId string `protobuf:"bytes,19,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Optional. If true, creates a new session using a randomly generated
 	// session_id. If false, runs query with an existing session_id passed in
@@ -1586,13 +1585,13 @@ type QueryRequest struct {
 	// Optional. The query results format.
 	// If the value is anything other than `STRUCT_ENCODING` or unspecified:
 	//
-	//   - The schema of the results will be provided in
-	//     `QueryResponse.results_schema` field.
-	//   - The results of the first page will be provided in
-	//     `QueryResponse.results` field.
-	//   - The `QueryResponse.rows` will not be populated.
-	//   - The `QueryResponse.schema` for `QueryResponse.rows` will also not be
-	//     populated since it is the schema of the `QueryResponse.rows`.
+	//  * The schema of the results will be provided in
+	//    `QueryResponse.results_schema` field.
+	//  * The results of the first page will be provided in
+	//    `QueryResponse.results` field.
+	//  * The `QueryResponse.rows` will not be populated.
+	//  * The `QueryResponse.schema` for `QueryResponse.rows` will also not be
+	//    populated since it is the schema of the `QueryResponse.rows`.
 	//
 	// This feature is not yet available.
 	QueryResultsFormat QueryRequest_QueryResultsFormat `protobuf:"varint,29,opt,name=query_results_format,json=queryResultsFormat,proto3,enum=google.cloud.bigquery.v2.QueryRequest_QueryResultsFormat" json:"query_results_format,omitempty"`
@@ -2010,9 +2009,8 @@ type QueryResponse struct {
 	// * `DROP_MODEL`: [`DROP
 	// MODEL`](https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-drop-model)
 	// statement.
-	//   - `DROP_MATERIALIZED_VIEW`: [`DROP MATERIALIZED
-	//     VIEW`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_materialized_view_statement)
-	//
+	// * `DROP_MATERIALIZED_VIEW`: [`DROP MATERIALIZED
+	//  VIEW`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_materialized_view_statement)
 	// statement.
 	// * `DROP_FUNCTION` : [`DROP
 	// FUNCTION`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_function_statement)

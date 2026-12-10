@@ -516,9 +516,9 @@ type Image struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The IANA standard MIME type of the source data.
 	// Supported image types includes:
-	//   - image/png
-	//   - image/jpeg
-	//   - image/webp
+	//  * image/png
+	//  * image/jpeg
+	//  * image/webp
 	MimeType string `protobuf:"bytes,1,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
 	// Required. Raw bytes of the image.
 	Data          []byte `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`

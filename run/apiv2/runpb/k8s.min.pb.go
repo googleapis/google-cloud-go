@@ -309,13 +309,12 @@ type ResourceRequirements struct {
 	// Only `memory`, `cpu` and `nvidia.com/gpu` keys in the map are supported.
 	//
 	// <p>Notes:
-	//   - The only supported values for CPU are '1', '2', '4', and '8'. Setting 4
-	//
+	//  * The only supported values for CPU are '1', '2', '4', and '8'. Setting 4
 	// CPU requires at least 2Gi of memory. For more information, go to
 	// https://cloud.google.com/run/docs/configuring/cpu.
-	//   - For supported 'memory' values and syntax, go to
-	//     https://cloud.google.com/run/docs/configuring/memory-limits
-	//   - The only supported 'nvidia.com/gpu' value is '1'.
+	//   * For supported 'memory' values and syntax, go to
+	//  https://cloud.google.com/run/docs/configuring/memory-limits
+	//  * The only supported 'nvidia.com/gpu' value is '1'.
 	Limits map[string]string `protobuf:"bytes,1,rep,name=limits,proto3" json:"limits,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Determines whether CPU is only allocated during requests (true by default).
 	// However, if ResourceRequirements is set, the caller must explicitly
@@ -878,7 +877,7 @@ type SecretVolumeSource struct {
 	// Must be a value between 0000 and 0777 (octal), defaulting to 0444.
 	// Directories within the path are not affected by  this setting.
 	//
-	// # Notes
+	// Notes
 	//
 	// * Internally, a umask of 0222 will be applied to any non-zero value.
 	// * This is an integer representation of the mode bits. So, the octal
@@ -961,7 +960,7 @@ type VersionToPath struct {
 	// 01 and 0777 (octal). If 0 or not set, the Volume's default mode will be
 	// used.
 	//
-	// # Notes
+	// Notes
 	//
 	// * Internally, a umask of 0222 will be applied to any non-zero value.
 	// * This is an integer representation of the mode bits. So, the octal
@@ -1044,10 +1043,8 @@ type CloudSqlInstance struct {
 	// Google Cloud console or by using the following `gcloud` command:
 	//
 	// ```sh
-	//
-	//	gcloud sql instances describe INSTANCE_NAME \
-	//	  --format='value(connectionName)'
-	//
+	// gcloud sql instances describe INSTANCE_NAME \
+	//   --format='value(connectionName)'
 	// ```
 	//
 	// Visit https://cloud.google.com/sql/docs/mysql/connect-run for more

@@ -2071,11 +2071,11 @@ type ExportTestCasesRequest struct {
 	// [API Filtering](https://aip.dev/160). The expression is case insensitive
 	// and supports the following syntax:
 	//
-	//	name = <value> [OR name = <value>] ...
+	//   name = <value> [OR name = <value>] ...
 	//
 	// For example:
 	//
-	//   - "name = t1 OR name = t2" matches the test case with the exact resource
+	// *   "name = t1 OR name = t2" matches the test case with the exact resource
 	//     name "t1" or "t2".
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2245,9 +2245,7 @@ type isExportTestCasesResponse_Destination interface {
 
 type ExportTestCasesResponse_GcsUri struct {
 	// The URI to a file containing the exported test cases. This field is
-	//
-	//	populated only if `gcs_uri` is specified in
-	//
+	//  populated only if `gcs_uri` is specified in
 	// [ExportTestCasesRequest][google.cloud.dialogflow.cx.v3beta1.ExportTestCasesRequest].
 	GcsUri string `protobuf:"bytes,1,opt,name=gcs_uri,json=gcsUri,proto3,oneof"`
 }
@@ -2308,8 +2306,7 @@ type ListTestCaseResultsRequest struct {
 	// Format:
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/testCases/<TestCaseID>`.
 	// Specify a `-` as a wildcard for TestCase ID to
-	//
-	//	list results across multiple test cases.
+	//  list results across multiple test cases.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return in a single page. By default 100 and
 	// at most 1000.
@@ -2322,8 +2319,8 @@ type ListTestCaseResultsRequest struct {
 	// The expression is case insensitive. Only 'AND' is supported for logical
 	// operators. The supported syntax is listed below in detail:
 	//
-	//	<field> <operator> <value> [AND <field> <operator> <value>] ...
-	//	[AND latest]
+	//   <field> <operator> <value> [AND <field> <operator> <value>] ...
+	//   [AND latest]
 	//
 	// The supported fields and operators are:
 	// field                 operator
@@ -2334,11 +2331,11 @@ type ListTestCaseResultsRequest struct {
 	// case.
 	//
 	// Examples:
-	//   - "environment=draft AND latest" matches the latest test result for each
+	// *   "environment=draft AND latest" matches the latest test result for each
 	//     test case in the draft environment.
-	//   - "environment IN (e1,e2)" matches any test case results with an
+	// *   "environment IN (e1,e2)" matches any test case results with an
 	//     environment resource name of either "e1" or "e2".
-	//   - "test_time > 1602540713" matches any test case results with test time
+	// *   "test_time > 1602540713" matches any test case results with test time
 	//     later than a unix timestamp in seconds 1602540713.
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields

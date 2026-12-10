@@ -28,6 +28,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -158,18 +159,102 @@ func (x *GetThreadReadStateRequest) GetName() string {
 	return ""
 }
 
+// Request message for UpdateThreadReadState API.
+type UpdateThreadReadStateRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The thread read state and fields to update.
+	//
+	// Only supports updating read state for the calling user.
+	//
+	// To refer to the calling user, set one of the following:
+	//
+	// - The `me` alias. For example,
+	// `users/me/spaces/{space}/threads/{thread}/threadReadState`.
+	//
+	// - Their Workspace email address. For example,
+	// `users/user@example.com/spaces/{space}/threads/{thread}/threadReadState`.
+	//
+	// - Their user id. For example,
+	// `users/123456789/spaces/{space}/threads/{thread}/threadReadState`.
+	//
+	// Format: `users/{user}/spaces/{space}/threads/{thread}/threadReadState`
+	ThreadReadState *ThreadReadState `protobuf:"bytes,1,opt,name=thread_read_state,json=threadReadState,proto3" json:"thread_read_state,omitempty"`
+	// Required. The field paths to update. Currently supported field paths:
+	//
+	// - `last_read_time`
+	//
+	// When `last_read_time` is before the latest message create time, the thread
+	// appears as unread in the UI.
+	//
+	// To mark the thread as read, set `last_read_time` to a timestamp equal to or
+	// later than the latest message create time. Future timestamps are coerced to
+	// the current request time. Setting a negative timestamp (before
+	// `1970-01-01T00:00:00Z`) returns an `INVALID_ARGUMENT` error.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateThreadReadStateRequest) Reset() {
+	*x = UpdateThreadReadStateRequest{}
+	mi := &file_google_chat_v1_thread_read_state_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateThreadReadStateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateThreadReadStateRequest) ProtoMessage() {}
+
+func (x *UpdateThreadReadStateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_chat_v1_thread_read_state_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateThreadReadStateRequest.ProtoReflect.Descriptor instead.
+func (*UpdateThreadReadStateRequest) Descriptor() ([]byte, []int) {
+	return file_google_chat_v1_thread_read_state_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *UpdateThreadReadStateRequest) GetThreadReadState() *ThreadReadState {
+	if x != nil {
+		return x.ThreadReadState
+	}
+	return nil
+}
+
+func (x *UpdateThreadReadStateRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
 var File_google_chat_v1_thread_read_state_proto protoreflect.FileDescriptor
 
 const file_google_chat_v1_thread_read_state_proto_rawDesc = "" +
 	"\n" +
-	"&google/chat/v1/thread_read_state.proto\x12\x0egoogle.chat.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe0\x01\n" +
+	"&google/chat/v1/thread_read_state.proto\x12\x0egoogle.chat.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe0\x01\n" +
 	"\x0fThreadReadState\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12@\n" +
 	"\x0elast_read_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\flastReadTime:w\xeaAt\n" +
 	"#chat.googleapis.com/ThreadReadState\x12<users/{user}/spaces/{space}/threads/{thread}/threadReadState2\x0fthreadReadState\"]\n" +
 	"\x19GetThreadReadStateRequest\x12@\n" +
 	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
-	"#chat.googleapis.com/ThreadReadStateR\x04nameB\xad\x01\n" +
+	"#chat.googleapis.com/ThreadReadStateR\x04name\"\xb4\x01\n" +
+	"\x1cUpdateThreadReadStateRequest\x12Q\n" +
+	"\x11thread_read_state\x18\x01 \x01(\v2\x1f.google.chat.v1.ThreadReadStateB\x04\xe2A\x01\x02R\x0fthreadReadState\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMaskB\xad\x01\n" +
 	"\x12com.google.chat.v1B\x14ThreadReadStateProtoP\x01Z,cloud.google.com/go/chat/apiv1/chatpb;chatpb\xa2\x02\vDYNAPIProto\xaa\x02\x13Google.Apps.Chat.V1\xca\x02\x13Google\\Apps\\Chat\\V1\xea\x02\x16Google::Apps::Chat::V1b\x06proto3"
 
 var (
@@ -184,19 +269,23 @@ func file_google_chat_v1_thread_read_state_proto_rawDescGZIP() []byte {
 	return file_google_chat_v1_thread_read_state_proto_rawDescData
 }
 
-var file_google_chat_v1_thread_read_state_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_google_chat_v1_thread_read_state_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_google_chat_v1_thread_read_state_proto_goTypes = []any{
-	(*ThreadReadState)(nil),           // 0: google.chat.v1.ThreadReadState
-	(*GetThreadReadStateRequest)(nil), // 1: google.chat.v1.GetThreadReadStateRequest
-	(*timestamppb.Timestamp)(nil),     // 2: google.protobuf.Timestamp
+	(*ThreadReadState)(nil),              // 0: google.chat.v1.ThreadReadState
+	(*GetThreadReadStateRequest)(nil),    // 1: google.chat.v1.GetThreadReadStateRequest
+	(*UpdateThreadReadStateRequest)(nil), // 2: google.chat.v1.UpdateThreadReadStateRequest
+	(*timestamppb.Timestamp)(nil),        // 3: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),        // 4: google.protobuf.FieldMask
 }
 var file_google_chat_v1_thread_read_state_proto_depIdxs = []int32{
-	2, // 0: google.chat.v1.ThreadReadState.last_read_time:type_name -> google.protobuf.Timestamp
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	3, // 0: google.chat.v1.ThreadReadState.last_read_time:type_name -> google.protobuf.Timestamp
+	0, // 1: google.chat.v1.UpdateThreadReadStateRequest.thread_read_state:type_name -> google.chat.v1.ThreadReadState
+	4, // 2: google.chat.v1.UpdateThreadReadStateRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_google_chat_v1_thread_read_state_proto_init() }
@@ -210,7 +299,7 @@ func file_google_chat_v1_thread_read_state_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_chat_v1_thread_read_state_proto_rawDesc), len(file_google_chat_v1_thread_read_state_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

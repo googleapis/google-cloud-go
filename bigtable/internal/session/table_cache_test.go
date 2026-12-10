@@ -21,6 +21,7 @@ package session
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -39,6 +40,12 @@ func (n *noopTable) ReadRow(context.Context, *btpb.SessionReadRowRequest) (*btpb
 }
 func (n *noopTable) MutateRow(context.Context, *btpb.SessionMutateRowRequest) (*btpb.SessionMutateRowResponse, error) {
 	return &btpb.SessionMutateRowResponse{}, nil
+}
+func (n *noopTable) CheckAndMutateRow(context.Context, *btpb.SessionCheckAndMutateRowRequest) (*btpb.SessionCheckAndMutateRowResponse, error) {
+	return &btpb.SessionCheckAndMutateRowResponse{}, nil
+}
+func (n *noopTable) ReadModifyWriteRow(context.Context, *btpb.SessionReadModifyWriteRowRequest) (*btpb.SessionReadModifyWriteRowResponse, error) {
+	return &btpb.SessionReadModifyWriteRowResponse{}, nil
 }
 func (n *noopTable) Close() error { return nil }
 
@@ -643,5 +650,95 @@ func TestTableCache_LoaderPanic_DoesNotWedgeKey(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("GetOrOpen after panic deadlocked — loader slot was not cleaned up")
+	}
+}
+
+type evictingMidCallTable struct {
+	noopTable
+	evict func()
+}
+
+func (e *evictingMidCallTable) ReadRow(context.Context, *btpb.SessionReadRowRequest) (*btpb.SessionReadRowResponse, error) {
+	e.evict()
+	return nil, ErrClientClosed
+}
+
+func (e *evictingMidCallTable) MutateRow(context.Context, *btpb.SessionMutateRowRequest) (*btpb.SessionMutateRowResponse, error) {
+	e.evict()
+	return nil, ErrClientClosed
+}
+
+func TestTableHandle_MidCallEvictionRetriesOnFreshSuccessor(t *testing.T) {
+	clock := newFakeClock(time.Unix(1_700_000_000, 0))
+	c := newTestTableCache(t, 1*time.Hour, clock)
+
+	var opens atomic.Int32
+	var h1 *TableHandle
+	openFn := func() TableAPI {
+		if opens.Add(1) == 1 {
+			return &evictingMidCallTable{
+				evict: func() { _ = h1.Close() },
+			}
+		}
+		return &noopTable{key: "tbl:t"}
+	}
+
+	h1 = c.GetOrOpen("tbl:t", openFn).(*TableHandle)
+	if _, err := h1.ReadRow(context.Background(), &btpb.SessionReadRowRequest{Key: []byte("r")}); err != nil {
+		t.Fatalf("ReadRow after mid-call eviction failed: %v, want transparent retry on fresh successor", err)
+	}
+	if got := opens.Load(); got != 2 {
+		t.Errorf("opens = %d, want 2", got)
+	}
+}
+
+func TestTableCache_GetOrOpenSkipsAlreadyEvictedMapEntry(t *testing.T) {
+	clock := newFakeClock(time.Unix(1_700_000_000, 0))
+	c := newTestTableCache(t, 1*time.Hour, clock)
+
+	var opens atomic.Int32
+	openFn := func() TableAPI {
+		opens.Add(1)
+		return &noopTable{key: "tbl:t"}
+	}
+	h1 := c.GetOrOpen("tbl:t", openFn).(*TableHandle)
+	// Simulate Close() having flipped h1.evicted=true before removeEntry acquired c.mu.
+	h1.evicted.Store(true)
+
+	h2 := c.GetOrOpen("tbl:t", openFn).(*TableHandle)
+	if h2 == h1 {
+		t.Fatal("GetOrOpen returned an entry with evicted=true instead of opening a fresh handle")
+	}
+	if got := opens.Load(); got != 2 {
+		t.Errorf("opens = %d, want 2", got)
+	}
+}
+
+func TestTableCache_EvictMatching(t *testing.T) {
+	var nilCache *TableCache
+	nilCache.EvictMatching(func(string) bool { return true })
+
+	clock := newFakeClock(time.Unix(1_700_000_000, 0))
+	c := newTestTableCache(t, 1*time.Hour, clock)
+
+	var cDefault, cAP1, cAP2, cOtherInst atomic.Int32
+	c.GetOrOpen("projects/p/instances/inst/tables/a", func() TableAPI { return &closeCountingTable{counter: &cDefault} })
+	c.GetOrOpen("projects/p/instances/inst/tables/a\x00ap1", func() TableAPI { return &closeCountingTable{counter: &cAP1} })
+	c.GetOrOpen("projects/p/instances/inst/tables/a\x00ap2", func() TableAPI { return &closeCountingTable{counter: &cAP2} })
+	c.GetOrOpen("projects/p/instances/inst-2/tables/a\x00ap1", func() TableAPI { return &closeCountingTable{counter: &cOtherInst} })
+
+	c.EvictMatching(nil)
+	if cDefault.Load() != 0 || cAP1.Load() != 0 || cAP2.Load() != 0 || cOtherInst.Load() != 0 {
+		t.Fatalf("nil predicate evicted entries unexpectedly")
+	}
+
+	c.EvictMatching(func(k string) bool {
+		return strings.HasPrefix(k, "projects/p/instances/inst/") && strings.HasSuffix(k, "\x00ap1")
+	})
+	if cAP1.Load() != 1 {
+		t.Errorf("ap1 closes = %d, want 1", cAP1.Load())
+	}
+	if cDefault.Load() != 0 || cAP2.Load() != 0 || cOtherInst.Load() != 0 {
+		t.Errorf("unrelated handles closed = (%d, %d, %d), want (0, 0, 0)", cDefault.Load(), cAP2.Load(), cOtherInst.Load())
 	}
 }

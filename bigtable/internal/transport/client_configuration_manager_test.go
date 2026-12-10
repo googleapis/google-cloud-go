@@ -17,6 +17,7 @@ package internal
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -106,12 +107,110 @@ func TestManagerPoll_SessionConfigurationDebugTags(t *testing.T) {
 			wantZeroTag: 1,
 		},
 		{
-			name: "session_load_nonzero",
+			name: "deprecated_session_load_ignored_when_diversion_absent",
 			resp: &bigtablepb.ClientConfiguration{
 				SessionConfiguration: &bigtablepb.SessionClientConfiguration{SessionLoad: 0.5},
 			},
 			wantNullTag: 0,
+			wantZeroTag: 1,
+		},
+		{
+			name: "global_diversion_nonzero",
+			resp: &bigtablepb.ClientConfiguration{
+				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+					SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+						DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
+							GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{SessionLoad: 0.5},
+						},
+					},
+				},
+			},
+			wantNullTag: 0,
 			wantZeroTag: 0,
+		},
+		{
+			name: "per_scope_diversion_nonzero",
+			resp: &bigtablepb.ClientConfiguration{
+				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+					SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+						DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion_{
+							PerScopeDiversion: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion{
+								ScopeDiversions: map[string]*bigtablepb.SessionScopeDiversionConfiguration{
+									"method:Bigtable.ReadRow": {SessionLoad: 0.5},
+								},
+							},
+						},
+					},
+				},
+			},
+			wantNullTag: 0,
+			wantZeroTag: 0,
+		},
+		{
+			name: "per_scope_diversion_all_zero",
+			resp: &bigtablepb.ClientConfiguration{
+				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+					SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+						DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion_{
+							PerScopeDiversion: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion{
+								ScopeDiversions: map[string]*bigtablepb.SessionScopeDiversionConfiguration{
+									"method:Bigtable.ReadRow": {SessionLoad: 0.0},
+								},
+							},
+						},
+					},
+				},
+			},
+			wantNullTag: 0,
+			wantZeroTag: 1,
+		},
+		{
+			name: "diversion_config_ignores_deprecated_session_load",
+			resp: &bigtablepb.ClientConfiguration{
+				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+					SessionLoad: 0.5,
+					SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+						DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion_{
+							PerScopeDiversion: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion{
+								ScopeDiversions: map[string]*bigtablepb.SessionScopeDiversionConfiguration{
+									"method:Bigtable.ReadRow": {SessionLoad: 0.0},
+								},
+							},
+						},
+					},
+				},
+			},
+			wantNullTag: 0,
+			wantZeroTag: 1,
+		},
+		{
+			name: "empty_diversion_config_ignores_deprecated_session_load",
+			resp: &bigtablepb.ClientConfiguration{
+				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+					SessionLoad:                   0.5,
+					SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{},
+				},
+			},
+			wantNullTag: 0,
+			wantZeroTag: 1,
+		},
+		{
+			name: "unserved_scope_counts_as_zero_load",
+			resp: &bigtablepb.ClientConfiguration{
+				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+					SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+						DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion_{
+							PerScopeDiversion: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion{
+								ScopeDiversions: map[string]*bigtablepb.SessionScopeDiversionConfiguration{
+									"method:Bigtable.SampleRowKeys": {SessionLoad: 1.0},
+								},
+							},
+						},
+					},
+				},
+			},
+			wantNullTag: 0,
+			wantZeroTag: 1,
 		},
 	}
 	for _, tc := range tests {
@@ -436,72 +535,13 @@ func TestClose_WaitsForInFlightPolls(t *testing.T) {
 	}
 }
 
-func TestAddSessionLoadListener_SkipsImmediateDefaultFire(t *testing.T) {
-	// AddSessionLoadListener intentionally suppresses the seq=0 registration-
-	// time fire so the Diverter's bootstrap value (e.g. NewDiverter(1.0)) is
-	// not silently overwritten by the default config's SessionLoad=0.
-	client := &mockBigtableClient{}
-	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
-
-	got := make(chan float64, 1)
-	unregister := manager.AddSessionLoadListener(func(load float64) {
-		select {
-		case got <- load:
-		default:
-		}
-	})
-	defer unregister()
-
-	select {
-	case load := <-got:
-		t.Fatalf("listener fired with load=%v at registration time; want no fire (seq=0 suppression)", load)
-	case <-time.After(100 * time.Millisecond):
-		// Expected: no fire.
-	}
-}
-
-func TestAddSessionLoadListener_FiresOnFirstPoll(t *testing.T) {
-	// After the first successful poll, AddSessionLoadListener fires with the
-	// server-reported SessionLoad.
-	client := &mockBigtableClient{
-		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
-			return &bigtablepb.ClientConfiguration{
-				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
-					SessionLoad: 0.75,
-				},
-			}, nil
-		},
-	}
-	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
-
-	got := make(chan float64, 1)
-	unregister := manager.AddSessionLoadListener(func(load float64) {
-		select {
-		case got <- load:
-		default:
-		}
-	})
-	defer unregister()
-
-	manager.poll(context.Background())
-
-	select {
-	case load := <-got:
-		if load != 0.75 {
-			t.Errorf("post-poll SessionLoad fire = %v, want 0.75", load)
-		}
-	case <-time.After(time.Second):
-		t.Fatal("AddSessionLoadListener did not fire after first poll")
-	}
-}
-
-func TestAddSessionLoadListener_UnregisterStopsCallbacks(t *testing.T) {
+func TestAddSessionDiversionListener_UnregisterStopsCallbacks(t *testing.T) {
 	client := &mockBigtableClient{}
 	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
 
 	var mu sync.Mutex
 	var totalCalls int
-	unregister := manager.AddSessionLoadListener(func(load float64) {
+	unregister := manager.AddSessionDiversionListener(func(*bigtablepb.SessionClientConfiguration) {
 		mu.Lock()
 		defer mu.Unlock()
 		totalCalls++
@@ -523,7 +563,13 @@ func TestAddSessionLoadListener_UnregisterStopsCallbacks(t *testing.T) {
 	client.getConfigFunc = func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
 		return &bigtablepb.ClientConfiguration{
 			SessionConfiguration: &bigtablepb.SessionClientConfiguration{
-				SessionLoad: 0.75,
+				SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+					DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
+						GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{
+							SessionLoad: 0.75,
+						},
+					},
+				},
 			},
 		}, nil
 	}
@@ -614,65 +660,6 @@ func TestAddSessionPoolListener_SkipsOnUnchangedSlice(t *testing.T) {
 	}
 }
 
-func TestAddSessionLoadListener_SkipsOnUnchangedLoad(t *testing.T) {
-	// Same shape as the SessionPool test: two polls whose only difference
-	// is the PollingInterval. SessionLoad is held constant, so the per-
-	// listener load diff must suppress the second fire even though the
-	// whole-config diff doesn't.
-	configs := []*bigtablepb.ClientConfiguration{
-		{
-			Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
-				PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
-					PollingInterval: durationpb.New(600 * time.Second),
-				},
-			},
-			SessionConfiguration: &bigtablepb.SessionClientConfiguration{SessionLoad: 0.5},
-		},
-		{
-			Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
-				PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
-					PollingInterval: durationpb.New(900 * time.Second),
-				},
-			},
-			SessionConfiguration: &bigtablepb.SessionClientConfiguration{SessionLoad: 0.5},
-		},
-	}
-	var idx int
-	var idxMu sync.Mutex
-	client := &mockBigtableClient{
-		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
-			idxMu.Lock()
-			defer idxMu.Unlock()
-			cfg := configs[idx]
-			if idx+1 < len(configs) {
-				idx++
-			}
-			return cfg, nil
-		},
-	}
-	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
-
-	var mu sync.Mutex
-	var loads []float64
-	manager.AddSessionLoadListener(func(load float64) {
-		mu.Lock()
-		loads = append(loads, load)
-		mu.Unlock()
-	})
-
-	manager.poll(context.Background()) // default load 0 -> 0.5: fires (seq>0)
-	manager.poll(context.Background()) // 0.5 -> 0.5: must skip
-
-	mu.Lock()
-	defer mu.Unlock()
-	// Expect 1 delivery: bootstrap is suppressed by AddSessionLoadListener's
-	// seq=0 guard, the first poll fires with 0.5, and the second poll's
-	// per-listener diff suppresses the redundant 0.5 delivery.
-	if len(loads) != 1 || loads[0] != 0.5 {
-		t.Fatalf("AddSessionLoadListener deliveries = %v, want [0.5]", loads)
-	}
-}
-
 func TestManagerPoll_StopPollingFlagsCurrentConfig(t *testing.T) {
 	client := &mockBigtableClient{
 		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
@@ -689,13 +676,286 @@ func TestManagerPoll_StopPollingFlagsCurrentConfig(t *testing.T) {
 	}
 }
 
-// TestManagerNotifyListeners_Race was removed when addListener moved to
-// holding m.mu across the registration-time fire. The race it guarded
-// against — poll() fan-out interleaving with addListener's deferred fire
-// and delivering seq=N+1 before seq=N — is structurally impossible now:
-// poll() cannot snapshot the listener map while addListener holds the
-// write lock, so the registration fire always lands before any poll
-// fire and listeners observe seq monotonically by construction.
+func TestManagerPoll_PerPollTimeoutExpiresLeaseToDefault(t *testing.T) {
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			<-ctx.Done()
+			return nil, status.FromContextError(ctx.Err()).Err()
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	manager.ctx, manager.cancel = context.WithCancel(context.Background())
+	defer manager.cancel()
+
+	// Seed an expired non-default config with 0 retries so a timed-out pollCtx
+	// terminates immediately without manager.ctx being cancelled.
+	manager.currentConfig = &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+			PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+				MaxRpcRetryCount: 0,
+			},
+		},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+			SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+				DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
+					GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{
+						SessionLoad: 0.75,
+					},
+				},
+			},
+		},
+	}
+	manager.validUntil = time.Now().Add(-time.Second)
+
+	pollCtx, cancel := context.WithTimeout(manager.ctx, 10*time.Millisecond)
+	defer cancel()
+	manager.poll(pollCtx)
+
+	if !proto.Equal(manager.getConfig(), manager.defaultConfig) {
+		t.Fatalf("expected expired config to fall back to defaultConfig on per-poll timeout, got %v", manager.getConfig())
+	}
+	if snap := manager.Snapshot(); snap.LastErr == nil {
+		t.Fatal("expected LastErr to be recorded on per-poll timeout")
+	}
+}
+
+func TestManagerPoll_ParentCtxCancelSkipsFallback(t *testing.T) {
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			<-ctx.Done()
+			return nil, status.FromContextError(ctx.Err()).Err()
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	manager.ctx, manager.cancel = context.WithCancel(context.Background())
+
+	seeded := &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+			PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+				MaxRpcRetryCount: 0,
+			},
+		},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{SessionLoad: 0.75},
+	}
+	manager.currentConfig = seeded
+	manager.validUntil = time.Now().Add(-time.Second)
+
+	manager.cancel()
+	pollCtx, cancel := context.WithTimeout(manager.ctx, time.Second)
+	defer cancel()
+	manager.poll(pollCtx)
+
+	if !proto.Equal(manager.getConfig(), seeded) {
+		t.Fatalf("expected parent ctx cancellation to skip fallback, got %v", manager.getConfig())
+	}
+	if snap := manager.Snapshot(); snap.LastErr != nil {
+		t.Fatalf("expected LastErr to remain nil on parent ctx cancellation, got %v", snap.LastErr)
+	}
+}
+
+func TestManagerPoll_StopPollingSetsMaxValidityAndRetainsConfig(t *testing.T) {
+	stopCfg := &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_StopPolling{StopPolling: true},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+			SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+				DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
+					GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{
+						SessionLoad: 0.75,
+					},
+				},
+			},
+		},
+	}
+	if got := validityDuration(stopCfg); got != maxValidityDuration {
+		t.Fatalf("validityDuration(StopPolling) = %v, want %v", got, maxValidityDuration)
+	}
+
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			return stopCfg, nil
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	// Start from a short finite lease so we verify StopPolling extends validUntil
+	// to maxValidityDuration instead of inheriting or expiring the prior lease.
+	manager.validUntil = time.Now().Add(10 * time.Millisecond)
+
+	before := time.Now()
+	manager.Start(context.Background())
+	defer manager.Close()
+
+	// pollingLoop runs one eager poll, observes StopPolling, and exits.
+	done := make(chan struct{})
+	go func() {
+		manager.pollsWG.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("pollingLoop did not exit after StopPolling response")
+	}
+
+	if !proto.Equal(manager.getConfig(), stopCfg) {
+		t.Fatalf("expected StopPolling config to remain active, got %v", manager.getConfig())
+	}
+	snap := manager.Snapshot()
+	if minValidUntil := before.Add(maxValidityDuration - time.Minute); snap.ValidUntil.Before(minValidUntil) {
+		t.Errorf("StopPolling ValidUntil = %v, want >= %v", snap.ValidUntil, minValidUntil)
+	}
+}
+
+func TestAddSessionDiversionListener(t *testing.T) {
+	configs := []*bigtablepb.ClientConfiguration{
+		{
+			Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+				PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+					PollingInterval: durationpb.New(600 * time.Second),
+				},
+			},
+			SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+				SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+					DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion_{
+						PerScopeDiversion: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion{
+							ScopeDiversions: map[string]*bigtablepb.SessionScopeDiversionConfiguration{
+								"method:Bigtable.ReadRow":   {SessionLoad: 1.0},
+								"method:Bigtable.MutateRow": {SessionLoad: 0.5},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+				PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+					PollingInterval: durationpb.New(900 * time.Second),
+				},
+			},
+			SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+				// Deprecated session_load and unserved scopes are ignored when
+				// SessionDiversionConfiguration is present, so changing them
+				// must not re-fire the diversion listener.
+				SessionLoad: 0.9,
+				SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+					DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion_{
+						PerScopeDiversion: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion{
+							ScopeDiversions: map[string]*bigtablepb.SessionScopeDiversionConfiguration{
+								"method:Bigtable.ReadRow":   {SessionLoad: 1.0},
+								"method:Bigtable.MutateRow": {SessionLoad: 0.5},
+								"method:Bigtable.ReadRows":  {SessionLoad: 1.0},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+				PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+					PollingInterval: durationpb.New(1200 * time.Second),
+				},
+			},
+			SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+				SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+					DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion_{
+						PerScopeDiversion: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion{
+							ScopeDiversions: map[string]*bigtablepb.SessionScopeDiversionConfiguration{
+								"method:Bigtable.ReadRow":   {SessionLoad: 1.0},
+								"method:Bigtable.MutateRow": {SessionLoad: 1.0},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+				PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+					PollingInterval: durationpb.New(1500 * time.Second),
+				},
+			},
+			SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+				SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+					DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion_{
+						PerScopeDiversion: &bigtablepb.SessionDiversionConfiguration_PerScopeDiversion{
+							ScopeDiversions: map[string]*bigtablepb.SessionScopeDiversionConfiguration{
+								"method:Bigtable.ReadRow":   {SessionLoad: 1.0},
+								"method:Bigtable.MutateRow": {SessionLoad: 1.0},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	var idx int
+	var idxMu sync.Mutex
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			idxMu.Lock()
+			defer idxMu.Unlock()
+			cfg := configs[idx]
+			if idx+1 < len(configs) {
+				idx++
+			}
+			return cfg, nil
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+
+	var mu sync.Mutex
+	var deliveries []*bigtablepb.SessionClientConfiguration
+	unregister := manager.AddSessionDiversionListener(func(sc *bigtablepb.SessionClientConfiguration) {
+		mu.Lock()
+		deliveries = append(deliveries, sc)
+		mu.Unlock()
+	})
+	defer unregister()
+
+	// Must not fire at registration (seq=0 suppression).
+	mu.Lock()
+	if len(deliveries) != 0 {
+		mu.Unlock()
+		t.Fatalf("AddSessionDiversionListener fired at registration time; want 0")
+	}
+	mu.Unlock()
+
+	manager.poll(context.Background()) // fires (#1: MutateRow=0.5)
+	manager.poll(context.Background()) // unchanged served scopes -> skipped
+	manager.poll(context.Background()) // MutateRow 0.5 -> 1.0 -> fires (#2)
+	manager.poll(context.Background()) // unchanged after update -> skipped
+
+	mu.Lock()
+	defer mu.Unlock()
+	if len(deliveries) != 2 {
+		t.Fatalf("AddSessionDiversionListener deliveries = %d, want 2", len(deliveries))
+	}
+	psd0 := deliveries[0].GetSessionDiversionConfiguration().GetPerScopeDiversion()
+	if psd0 == nil {
+		t.Fatal("expected PerScopeDiversion in first delivered SessionClientConfiguration")
+	}
+	if got := psd0.GetScopeDiversions()["method:Bigtable.ReadRow"].GetSessionLoad(); got != 1.0 {
+		t.Errorf("first delivery ReadRow SessionLoad = %v, want 1.0", got)
+	}
+	if got := psd0.GetScopeDiversions()["method:Bigtable.MutateRow"].GetSessionLoad(); got != 0.5 {
+		t.Errorf("first delivery MutateRow SessionLoad = %v, want 0.5", got)
+	}
+	psd1 := deliveries[1].GetSessionDiversionConfiguration().GetPerScopeDiversion()
+	if psd1 == nil {
+		t.Fatal("expected PerScopeDiversion in second delivered SessionClientConfiguration")
+	}
+	if got := psd1.GetScopeDiversions()["method:Bigtable.MutateRow"].GetSessionLoad(); got != 1.0 {
+		t.Errorf("second delivery MutateRow SessionLoad = %v, want 1.0", got)
+	}
+}
+
+// TestManagerNotifyListeners_Race and per-listener out-of-order seq tests were
+// removed because pollingLoop is now the sole caller of poll() (preventing
+// overlapping polls) and addListener / notifyListeners serialize all fires
+// under m.notifyMu (without holding m.mu across callbacks), so listeners
+// observe strictly monotonic seq values by construction.
 
 // TestAddChannelPoolConfigListener_FiresOnUpdate exercises the
 // bootstrap-fire + poll-driven-fire path for the channel-pool config
@@ -781,5 +1041,106 @@ func TestAddChannelPoolConfigListener_FiresOnUpdate(t *testing.T) {
 	}
 	if got := deliveries[1].GetPerServerSessionCount(); got != perServer {
 		t.Errorf("post-first-poll PerServerSessionCount = %d, want %d", got, perServer)
+	}
+}
+
+func TestAddListenerAndPoll_MonotonicSeqOrder(t *testing.T) {
+	pollCfg := &bigtablepb.ClientConfiguration{
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+			SessionPoolConfiguration: &bigtablepb.SessionClientConfiguration_SessionPoolConfiguration{
+				MinSessionCount: 20,
+				MaxSessionCount: 200,
+			},
+		},
+	}
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			return pollCfg, nil
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+
+	inBootstrap := make(chan struct{})
+	releaseBootstrap := make(chan struct{})
+	var seqs []int64
+	var active atomic.Int32
+	var overlapped atomic.Bool
+
+	addDone := make(chan struct{})
+	go func() {
+		defer close(addDone)
+		manager.addListener(func(cfg *bigtablepb.ClientConfiguration, seq int64) {
+			if active.Add(1) > 1 {
+				overlapped.Store(true)
+			}
+			defer active.Add(-1)
+			seqs = append(seqs, seq)
+			if seq == 0 {
+				close(inBootstrap)
+				<-releaseBootstrap
+			}
+		})
+	}()
+
+	<-inBootstrap
+
+	// Trigger poll() while addListener's bootstrap callback (seq=0) is still
+	// running. poll() can acquire m.mu to update configSeq=1 immediately, then
+	// must wait on m.notifyMu before delivering seq=1.
+	pollDone := make(chan struct{})
+	go func() {
+		defer close(pollDone)
+		manager.poll(context.Background())
+	}()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for manager.Snapshot().ConfigSeq < 1 {
+		if time.Now().After(deadline) {
+			close(releaseBootstrap)
+			t.Fatal("timed out waiting for poll() to update configSeq while bootstrap callback was blocked")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	close(releaseBootstrap)
+	<-addDone
+	<-pollDone
+
+	if overlapped.Load() {
+		t.Fatal("listener callback invocations overlapped across addListener and poll")
+	}
+	if len(seqs) != 2 || seqs[0] != 0 || seqs[1] != 1 {
+		t.Fatalf("observed seqs = %v, want [0 1]", seqs)
+	}
+}
+
+func TestListenerCallback_SnapshotAndUnregisterDoNotDeadlock(t *testing.T) {
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			return &bigtablepb.ClientConfiguration{
+				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+					SessionPoolConfiguration: &bigtablepb.SessionClientConfiguration_SessionPoolConfiguration{
+						MinSessionCount: 15,
+						MaxSessionCount: 150,
+					},
+				},
+			}, nil
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+
+	var unreg func()
+	var calls int
+	unreg = manager.AddSessionPoolListener(func(sp *bigtablepb.SessionClientConfiguration_SessionPoolConfiguration) {
+		_ = manager.Snapshot()
+		calls++
+		if calls == 2 && unreg != nil {
+			unreg()
+		}
+	})
+
+	manager.poll(context.Background())
+	if calls != 2 {
+		t.Fatalf("listener calls = %d, want 2 (bootstrap + first poll)", calls)
 	}
 }

@@ -445,7 +445,7 @@ type Space struct {
 	// member. Input when creating a space in a Google Workspace organization.
 	// Omit this field when creating spaces in the following conditions:
 	//
-	//   - The authenticated user uses a consumer account (unmanaged user
+	//   * The authenticated user uses a consumer account (unmanaged user
 	//     account). By default, a space created by a consumer account permits any
 	//     Google Chat user.
 	//
@@ -773,6 +773,7 @@ type CreateSpaceRequest struct {
 	// If you receive the error message `ALREADY_EXISTS`,
 	// try a different `displayName`. An existing space within the Google
 	// Workspace organization might already use this display name.
+	//
 	//
 	// The space `name` is assigned on the server so anything specified in this
 	// field will be ignored.
@@ -1301,10 +1302,8 @@ type UpdateSpaceRequest struct {
 	//
 	// `display_name`: Only supports updating the display name for spaces where
 	// `spaceType` field is `SPACE`.
-	//
-	//	If you receive the error message `ALREADY_EXISTS`, try a different
-	//	value. An existing space within the
-	//
+	//  If you receive the error message `ALREADY_EXISTS`, try a different
+	//  value. An existing space within the
 	// Google Workspace organization might already use this display name.
 	//
 	// `space_type`: Only supports changing a `GROUP_CHAT` space type to
@@ -1603,9 +1602,9 @@ type SearchSpacesRequest struct {
 	//
 	// When `useAdminAccess` is set to `false`:
 	//
-	//   - `create_time DESC`
-	//   - `relevance DESC`
-	//     [Developer Preview](https://developers.google.com/workspace/preview).
+	// - `create_time DESC`
+	// - `relevance DESC`
+	//    [Developer Preview](https://developers.google.com/workspace/preview).
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

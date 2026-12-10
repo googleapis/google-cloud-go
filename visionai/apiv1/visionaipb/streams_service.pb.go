@@ -1069,8 +1069,7 @@ type GenerateStreamHlsTokenResponse struct {
 	// The caller should insert this token to the authorization header of the HTTP
 	// requests to get the HLS playlist manifest and the video chunks.
 	// eg: curl -H "Authorization: Bearer $TOKEN"
-	//
-	//	https://domain.com/test-stream.playback/master.m3u8
+	//     https://domain.com/test-stream.playback/master.m3u8
 	Token string `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
 	// The expiration time of the token.
 	ExpirationTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expiration_time,json=expirationTime,proto3" json:"expiration_time,omitempty"`

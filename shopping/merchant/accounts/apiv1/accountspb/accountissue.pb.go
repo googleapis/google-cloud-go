@@ -104,8 +104,7 @@ type AccountIssue struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. The resource name of the account issue.
 	// Format: `accounts/{account}/issues/{id}`. For example,
-	//
-	//	`accounts/123456/issues/misrepresentation-of-self-or-products-unacceptable-business-practice-policy`.
+	//   `accounts/123456/issues/misrepresentation-of-self-or-products-unacceptable-business-practice-policy`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The localized title of the issue.
 	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`

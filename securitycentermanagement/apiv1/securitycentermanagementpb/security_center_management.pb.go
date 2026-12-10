@@ -1568,9 +1568,9 @@ type CreateSecurityHealthAnalyticsCustomModuleRequest struct {
 	// If the request is valid, a subsequent request to create the module could
 	// still fail for one of the following reasons:
 	//
-	//   - The state of your cloud resources changed; for example, you lost a
-	//     required IAM permission
-	//   - An error occurred during creation of the module
+	// *  The state of your cloud resources changed; for example, you lost a
+	//    required IAM permission
+	// *  An error occurred during creation of the module
 	//
 	// Defaults to `false`.
 	ValidateOnly  bool `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
@@ -1651,9 +1651,9 @@ type UpdateSecurityHealthAnalyticsCustomModuleRequest struct {
 	// If the request is valid, a subsequent request to update the module could
 	// still fail for one of the following reasons:
 	//
-	//   - The state of your cloud resources changed; for example, you lost a
-	//     required IAM permission
-	//   - An error occurred during creation of the module
+	// *  The state of your cloud resources changed; for example, you lost a
+	//    required IAM permission
+	// *  An error occurred during creation of the module
 	//
 	// Defaults to `false`.
 	ValidateOnly  bool `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
@@ -1719,9 +1719,9 @@ type DeleteSecurityHealthAnalyticsCustomModuleRequest struct {
 	// Required. The resource name of the SHA custom module, in one of the
 	// following formats:
 	//
-	//   - `organizations/{organization}/locations/{location}/securityHealthAnalyticsCustomModules/{custom_module}`
-	//   - `folders/{folder}/locations/{location}/securityHealthAnalyticsCustomModules/{custom_module}`
-	//   - `projects/{project}/locations/{location}/securityHealthAnalyticsCustomModules/{custom_module}`
+	//   * `organizations/{organization}/locations/{location}/securityHealthAnalyticsCustomModules/{custom_module}`
+	//   * `folders/{folder}/locations/{location}/securityHealthAnalyticsCustomModules/{custom_module}`
+	//   * `projects/{project}/locations/{location}/securityHealthAnalyticsCustomModules/{custom_module}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. When set to `true`, the request will be validated (including IAM
 	// checks), but no module will be deleted. An `OK` response indicates that the
@@ -1731,9 +1731,9 @@ type DeleteSecurityHealthAnalyticsCustomModuleRequest struct {
 	// If the request is valid, a subsequent request to delete the module could
 	// still fail for one of the following reasons:
 	//
-	//   - The state of your cloud resources changed; for example, you lost a
-	//     required IAM permission
-	//   - An error occurred during deletion of the module
+	// *  The state of your cloud resources changed; for example, you lost a
+	//    required IAM permission
+	// *  An error occurred during deletion of the module
 	//
 	// Defaults to `false`.
 	ValidateOnly  bool `protobuf:"varint,2,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
@@ -2805,9 +2805,9 @@ type CreateEventThreatDetectionCustomModuleRequest struct {
 	// If the request is valid, a subsequent request to create the module could
 	// still fail for one of the following reasons:
 	//
-	//   - The state of your cloud resources changed; for example, you lost a
-	//     required IAM permission
-	//   - An error occurred during creation of the module
+	// *  The state of your cloud resources changed; for example, you lost a
+	//    required IAM permission
+	// *  An error occurred during creation of the module
 	//
 	// Defaults to `false`.
 	ValidateOnly  bool `protobuf:"varint,4,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
@@ -2881,9 +2881,9 @@ type UpdateEventThreatDetectionCustomModuleRequest struct {
 	// If the request is valid, a subsequent request to update the module could
 	// still fail for one of the following reasons:
 	//
-	//   - The state of your cloud resources changed; for example, you lost a
-	//     required IAM permission
-	//   - An error occurred during creation of the module
+	// *  The state of your cloud resources changed; for example, you lost a
+	//    required IAM permission
+	// *  An error occurred during creation of the module
 	//
 	// Defaults to `false`.
 	ValidateOnly  bool `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
@@ -2961,9 +2961,9 @@ type DeleteEventThreatDetectionCustomModuleRequest struct {
 	// If the request is valid, a subsequent request to delete the module could
 	// still fail for one of the following reasons:
 	//
-	//   - The state of your cloud resources changed; for example, you lost a
-	//     required IAM permission
-	//   - An error occurred during creation of the module
+	// *  The state of your cloud resources changed; for example, you lost a
+	//    required IAM permission
+	// *  An error occurred during creation of the module
 	//
 	// Defaults to `false`.
 	ValidateOnly  bool `protobuf:"varint,2,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`
@@ -3365,9 +3365,9 @@ type UpdateSecurityCenterServiceRequest struct {
 	// If the request is valid, a subsequent request to update the service could
 	// still fail for one of the following reasons:
 	//
-	//   - The state of your cloud resources changed; for example, you lost a
-	//     required IAM permission
-	//   - An error occurred during update of the service
+	// *  The state of your cloud resources changed; for example, you lost a
+	//    required IAM permission
+	// *  An error occurred during update of the service
 	//
 	// Defaults to `false`.
 	ValidateOnly  bool `protobuf:"varint,3,opt,name=validate_only,json=validateOnly,proto3" json:"validate_only,omitempty"`

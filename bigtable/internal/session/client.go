@@ -94,12 +94,6 @@ type Config struct {
 	// server rejects OpenSession with INVALID_ARGUMENT on mismatch).
 	FeatureFlagsProto *btpb.FeatureFlags
 
-	// SessionLoadListener is invoked whenever the server-driven
-	// ClientConfigurationManager reports a new session-load ratio. The
-	// bigtable Client wires this to Diverter.SetSessionLoad so the
-	// classic/session traffic split follows the server's directive.
-	SessionLoadListener func(load float64)
-
 	// BackgroundCtx is the parent context for the Client's own
 	// process-lifetime loops (today: ClientConfigurationManager polling).
 	// Cancelled by Client teardown.
@@ -305,23 +299,24 @@ func (k poolKey) displayName() string {
 // all three. backgroundCancel unwinds every per-pool goroutine parented
 // on the internally-created background ctx.
 type sessionClient struct {
-	cfg            Config
-	channelPool    ChannelPool
-	stub           btpb.BigtableClient
-	metricsFactory *metrics.Factory
+	cfg                Config
+	channelPool        ChannelPool
+	stub               btpb.BigtableClient
+	metricsFactory     *metrics.Factory
+	ownsMetricsFactory bool
 	// configManager runs the server-driven GetClientConfiguration poll
 	// loop for the lifetime of this Client. Production runtime state
-	// (not debug/test) — its output drives Diverter.SetSessionLoad,
+	// (not debug/test) — its output drives Diverter.ApplySessionClientConfiguration,
 	// per-pool UpdateConfig reshapes (bounds, picker, load-balancing
 	// strategy), and future eager-scale directives. Also surfaced on
 	// /debug/configz for operator visibility.
 	configManager    *btransport.ClientConfigurationManager
 	backgroundCancel context.CancelFunc // release when Close() runs
-	// managed carries the DynamicScaleMonitor + ConnectionRecycler that
-	// the shared btransport.CreateAndStartManagedChannelPool wires up.
-	// Close() unwinds both by calling managed.Close(). Zero-value for
-	// the test factory (newSessionClientFromParts with a fake pool):
-	// managed.Pool == nil, so Close falls back to sc.channelPool.Close().
+	// managed carries the optional DynamicScaleMonitor (when session-aware
+	// sizing is disabled) and the underlying pool. Close() unwinds both by
+	// calling managed.Close(). Zero-value for the test factory
+	// (newSessionClientFromParts with a fake pool): managed.Pool == nil, so
+	// Close falls back to sc.channelPool.Close().
 	managedChannelPool btransport.ManagedChannelPool
 
 	// scaleMonitor sizes the shared channel pool from live session count
@@ -377,7 +372,7 @@ var newMetricsFactory = metrics.NewFactory
 // polls, which reshape live pools via SessionPoolImpl.UpdateConfig.
 //
 // The load-balancing hook for a mixed-mode setup lives at
-// AddSessionLoadListener — call it after construction if you're
+// AddSessionDiversionListener — call it after construction if you're
 // composing this Client with a bigtable.Client Diverter.
 //
 // clientName sets the client_name attribute on exported client-side metrics.
@@ -389,6 +384,37 @@ func NewClient(
 	project, instance, appProfile, clientName string,
 	metricsProvider metrics.MetricsProvider,
 	featureFlagsProto *btpb.FeatureFlags,
+	exporterOpts []option.ClientOption,
+	opts ...option.ClientOption,
+) (Client, error) {
+	return newClient(ctx, project, instance, appProfile, clientName, metricsProvider, nil, featureFlagsProto, exporterOpts, opts...)
+}
+
+// NewClientWithMetricsFactory constructs a session.Client that reuses an
+// existing *metrics.Factory owned by the caller (e.g. bigtable.Client).
+// Because the caller owns factory, this Client does not call factory.Shutdown
+// on Close() or initialization errors; callers must shut down factory after
+// Client.Close() completes.
+func NewClientWithMetricsFactory(
+	ctx context.Context,
+	project, instance, appProfile string,
+	factory *metrics.Factory,
+	featureFlagsProto *btpb.FeatureFlags,
+	opts ...option.ClientOption,
+) (Client, error) {
+	if factory == nil {
+		return nil, errors.New("session.NewClientWithMetricsFactory: metrics factory must not be nil")
+	}
+	return newClient(ctx, project, instance, appProfile, "", nil, factory, featureFlagsProto, nil, opts...)
+}
+
+func newClient(
+	ctx context.Context,
+	project, instance, appProfile, clientName string,
+	metricsProvider metrics.MetricsProvider,
+	sharedFactory *metrics.Factory,
+	featureFlagsProto *btpb.FeatureFlags,
+	exporterOpts []option.ClientOption,
 	opts ...option.ClientOption,
 ) (Client, error) {
 	if ctx != nil {
@@ -404,13 +430,18 @@ func NewClient(
 		defer stopPropagation()
 	}
 
-	factory, err := newMetricsFactory(backgroundCtx, project, instance, appProfile, clientName, metricsProvider)
-	if err != nil {
-		cancel()
-		return nil, fmt.Errorf("session.NewClient: metrics.NewFactory: %w", err)
+	factory := sharedFactory
+	ownsFactory := sharedFactory == nil
+	if ownsFactory {
+		var err error
+		factory, err = newMetricsFactory(backgroundCtx, project, instance, appProfile, clientName, metricsProvider, exporterOpts...)
+		if err != nil {
+			cancel()
+			return nil, fmt.Errorf("session.NewClient: metrics.NewFactory: %w", err)
+		}
 	}
 	cleanupOnErr := func() {
-		if factory.Shutdown != nil {
+		if ownsFactory && factory.Shutdown != nil {
 			factory.Shutdown()
 		}
 		cancel()
@@ -461,6 +492,17 @@ func NewClient(
 		return btransport.NewBigtableConn(grpcConn), nil
 	}
 
+	// See b/588877681.
+	var directAccessChecker btransport.DirectAccessChecker
+	if featureFlagsProto.GetDirectAccessRequested() {
+		directAccessChecker = btransport.NewSessionClientDirectAccessChecker(
+			daDial, fullInstance, appProfile, configMD,
+			factory.OtelMeterProvider, nil,
+		)
+	} else {
+		directAccessChecker = btransport.NewDisabledDirectAccessChecker(factory.OtelMeterProvider, nil)
+	}
+
 	disableSessionAware := btopt.DisableSessionAwareChannelPool()
 	if disableSessionAware {
 		if err := btransport.ValidateDynamicConfig(btopt.DefaultDynamicChannelPoolConfig(), poolSize); err != nil {
@@ -477,10 +519,7 @@ func NewClient(
 		btransport.WithMetricsReporterConfig(btopt.DefaultMetricsReporterConfig()),
 		btransport.WithMeterProvider(factory.OtelMeterProvider),
 		btransport.WithChannelPrimer(btransport.NoOpChannelPrimer{}),
-		btransport.WithDirectAccessChecker(btransport.NewSessionClientDirectAccessChecker(
-			daDial, fullInstance, appProfile, directAccessMD,
-			factory.OtelMeterProvider, nil,
-		)),
+		btransport.WithDirectAccessChecker(directAccessChecker),
 	)
 	if err != nil {
 		cleanupOnErr()
@@ -499,9 +538,10 @@ func NewClient(
 		dsm = btransport.NewDynamicScaleMonitor(btopt.DefaultDynamicChannelPoolConfig(), pool)
 		dsm.Start(backgroundCtx)
 	}
-	connRecycler := btransport.NewConnectionRecycler(btopt.DefaultConnectionRecycleConfig(), pool)
-	connRecycler.Start(backgroundCtx)
-	managed := btransport.NewManagedChannelPool(pool, dsm, connRecycler)
+	// ConnectionRecycler is intentionally not started on the session channel
+	// pool: server-driven GOAWAYs already rotate sessions and
+	// SessionAwareScaleMonitor manages channel pool sizing.
+	managed := btransport.NewManagedChannelPool(pool, dsm, nil)
 	stub := btpb.NewBigtableClient(pool)
 
 	sc := newSessionClientFromParts(pool, stub, factory, Config{
@@ -520,6 +560,7 @@ func NewClient(
 		// top-level bigtable.Client wiring lands, that PR can plumb
 		// EnableClientDebug into this Config field directly.
 	})
+	sc.ownsMetricsFactory = ownsFactory
 	sc.backgroundCancel = cancel
 	sc.managedChannelPool = managed
 	// SessionAwareScaleMonitor is only meaningful once sc.configManager
@@ -538,29 +579,26 @@ func newSessionClientFromParts(channelPool ChannelPool, stub btpb.BigtableClient
 		_ = btransport.InitializeSessionMetrics(metricsFactory.OtelMeterProvider)
 	}
 	sc := &sessionClient{
-		cfg:               cfg,
-		channelPool:       channelPool,
-		stub:              stub,
-		metricsFactory:    metricsFactory,
-		enableDebug:       cfg.EnableDebug,
-		featureFlagsProto: cfg.FeatureFlagsProto,
-		sessionPools:      make(map[uint64]*managedSessionPool),
+		cfg:                cfg,
+		channelPool:        channelPool,
+		stub:               stub,
+		metricsFactory:     metricsFactory,
+		ownsMetricsFactory: true,
+		enableDebug:        cfg.EnableDebug,
+		featureFlagsProto:  cfg.FeatureFlagsProto,
+		sessionPools:       make(map[uint64]*managedSessionPool),
 	}
 	// stub == nil only happens on the test-only newSessionClientFromParts
 	// path (unit tests wiring a fake ChannelPool without a real gRPC stub).
 	// In that mode we do NOT construct a ClientConfigurationManager, do
 	// NOT poll GetClientConfiguration, and do NOT fall back to any
-	// default config — pools open with whatever seed the test supplies,
-	// and SessionLoadListener never fires. Production NewClient always
-	// supplies a stub.
+	// default config — pools open with whatever seed the test supplies.
+	// Production NewClient always supplies a stub.
 	if stub != nil {
 		sc.configManager = btransport.NewClientConfigurationManager(
 			stub, sc.fullInstanceName(), cfg.AppProfile, cfg.ConfigMD, nil,
 		)
 		sc.configManager.Start(cfg.BackgroundCtx)
-		if cfg.SessionLoadListener != nil {
-			sc.configManager.AddSessionLoadListener(cfg.SessionLoadListener)
-		}
 	}
 	return sc
 }
@@ -572,14 +610,14 @@ func (sc *sessionClient) MeterProvider() otelmetric.MeterProvider {
 	return sc.metricsFactory.OtelMeterProvider
 }
 
-// AddSessionLoadListener forwards to the internal
+// AddSessionDiversionListener forwards to the internal
 // ClientConfigurationManager. Returns a no-op unregister when no
 // manager is wired (stub == nil at construction).
-func (sc *sessionClient) AddSessionLoadListener(fn func(load float64)) func() {
+func (sc *sessionClient) AddSessionDiversionListener(fn func(cfg *btpb.SessionClientConfiguration)) func() {
 	if sc.configManager == nil {
 		return func() {}
 	}
-	return sc.configManager.AddSessionLoadListener(fn)
+	return sc.configManager.AddSessionDiversionListener(fn)
 }
 
 // MetricsFactory returns the *metrics.Factory the Client was
@@ -606,7 +644,7 @@ func (sc *sessionClient) OpenTable(tableID string) TableAPI {
 	openReadWrite := sc.buildLazyOpener(fullName, btransport.TABLE_SESSION, streamFactory,
 		&btpb.OpenTableRequest{TableName: fullName, AppProfileId: sc.cfg.AppProfile, Permission: btpb.OpenTableRequest_PERMISSION_READ_WRITE},
 		poolKey{resource, permissionReadWrite}, readWriteOwner)
-	return newSessionTable(tableID, openRead, openWrite, openReadWrite, readOwner.Close, writeOwner.Close, readWriteOwner.Close, btransport.READ_ROW, btransport.MUTATE_ROW, sc.perResourceMetadata(fullName, "table_name", fullName), sc.metricsFactory)
+	return newSessionTable(tableID, openRead, openWrite, openReadWrite, readOwner.Close, writeOwner.Close, readWriteOwner.Close, sc.perResourceMetadata(fullName, "table_name", fullName), sc.metricsFactory)
 }
 
 // OpenAuthorizedView returns a TableAPI for an authorized view.
@@ -626,12 +664,12 @@ func (sc *sessionClient) OpenAuthorizedView(table, view string) TableAPI {
 	openReadWrite := sc.buildLazyOpener(fullName, btransport.AUTHORIZED_VIEW_SESSION, streamFactory,
 		&btpb.OpenAuthorizedViewRequest{AuthorizedViewName: fullName, AppProfileId: sc.cfg.AppProfile, Permission: btpb.OpenAuthorizedViewRequest_PERMISSION_READ_WRITE},
 		poolKey{resource, permissionReadWrite}, readWriteOwner)
-	return newSessionTable(table, openRead, openWrite, openReadWrite, readOwner.Close, writeOwner.Close, readWriteOwner.Close, btransport.READ_ROW_AUTH_VIEW, btransport.MUTATE_ROW_AUTH_VIEW, sc.perResourceMetadata(fullName, "authorized_view_name", fullName), sc.metricsFactory)
+	return newSessionTable(table, openRead, openWrite, openReadWrite, readOwner.Close, writeOwner.Close, readWriteOwner.Close, sc.perResourceMetadata(fullName, "authorized_view_name", fullName), sc.metricsFactory)
 }
 
 // OpenMaterializedView returns a read-only TableAPI for a
-// materialized view. Only a read pool is opened; MutateRow errors
-// cleanly via the nil openWrite/openReadWrite passed to newSessionTable.
+// materialized view. Only a read pool is opened; MutateRow, CheckAndMutateRow,
+// and ReadModifyWriteRow error cleanly via the nil openWrite/openReadWrite passed to newSessionTable.
 func (sc *sessionClient) OpenMaterializedView(view string) TableAPI {
 	fullName := sc.fullMaterializedViewName(view)
 	readOwner := &poolCloser{}
@@ -643,18 +681,17 @@ func (sc *sessionClient) OpenMaterializedView(view string) TableAPI {
 			Permission:           btpb.OpenMaterializedViewRequest_PERMISSION_READ,
 		},
 		poolKey{"mv:" + view, permissionRead}, readOwner)
-	return newSessionTable("", openRead, nil, nil, readOwner.Close, nil, nil, btransport.READ_ROW_MAT_VIEW, nil, sc.perResourceMetadata(fullName, "materialized_view_name", fullName), sc.metricsFactory)
+	return newSessionTable("", openRead, nil, nil, readOwner.Close, nil, nil, sc.perResourceMetadata(fullName, "materialized_view_name", fullName), sc.metricsFactory)
 }
 
 // Close tears down in a phased order that keeps late callbacks from
 // firing against half-dead pools:
 //  1. Stop config polling — no more UpdateConfig can fire after.
 //  2. Close every session pool (per-pool listeners already detached).
-//  3. managed.Close() stops the DynamicScaleMonitor + ConnectionRecycler
-//     wired by btransport.CreateAndStartManagedChannelPool, then closes
-//     the underlying pool — in that order, so no scale-up / recycle tick
-//     races against pool teardown. Test-fake path (managed.Pool == nil)
-//     falls back to sc.channelPool.Close().
+//  3. managed.Close() stops any attached DynamicScaleMonitor, then closes
+//     the underlying pool — in that order, so no scale tick races against
+//     pool teardown. Test-fake path (managed.Pool == nil) falls back to
+//     sc.channelPool.Close().
 //  4. Shut down the metrics factory (final flush while backgroundCtx is
 //     still active).
 //  5. Cancel the background ctx we constructed (unwinds any remaining
@@ -673,6 +710,7 @@ func (sc *sessionClient) Close() error {
 	chp := sc.channelPool
 	managed := sc.managedChannelPool
 	factory := sc.metricsFactory
+	ownsFactory := sc.ownsMetricsFactory
 	cancel := sc.backgroundCancel
 	sam := sc.scaleMonitor
 	samUnreg := sc.scaleMonitorUnreg
@@ -707,7 +745,7 @@ func (sc *sessionClient) Close() error {
 	} else if chp != nil {
 		err = chp.Close()
 	}
-	if factory != nil && factory.Shutdown != nil {
+	if ownsFactory && factory != nil && factory.Shutdown != nil {
 		factory.Shutdown()
 	}
 	if cancel != nil {
@@ -864,6 +902,16 @@ func (sc *sessionClient) createSessionPool(
 		} else {
 			sc.sessionPoolsMu.Unlock()
 			unregister()
+			_ = pool.Close()
+			return nil, nil
+		}
+	} else {
+		sc.sessionPoolsMu.Lock()
+		cur, stillThere := sc.sessionPools[id]
+		sc.sessionPoolsMu.Unlock()
+		if !stillThere || cur != mp {
+			_ = pool.Close()
+			return nil, nil
 		}
 	}
 
