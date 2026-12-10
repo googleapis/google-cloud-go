@@ -202,7 +202,7 @@ libraries:
     apis:
       - path: google/cloud/auditmanager/v1
   - name: auth
-    version: 0.24.5
+    version: 0.24.6
     keep:
       - README.md
       - internal/version.go
@@ -235,7 +235,7 @@ libraries:
     apis:
       - path: google/cloud/baremetalsolution/v2
   - name: batch
-    version: 1.25.0
+    version: 1.26.0
     apis:
       - path: google/cloud/batch/v1
     keep:
@@ -248,7 +248,7 @@ libraries:
       - path: google/cloud/biglake/hive/v1beta
     copyright_year: "2026"
   - name: bigquery
-    version: 1.86.4
+    version: 1.86.5
     apis:
       - path: google/cloud/bigquery/migration/v2
         go:
@@ -437,7 +437,7 @@ libraries:
     apis:
       - path: google/cloud/chronicle/v1
   - name: cloudbuild
-    version: 1.37.0
+    version: 1.38.0
     apis:
       - path: google/devtools/cloudbuild/v2
         go:
@@ -610,7 +610,7 @@ libraries:
     apis:
       - path: google/cloud/dataplex/v1
   - name: dataproc
-    version: 2.29.0
+    version: 2.30.0
     apis:
       - path: google/cloud/dataproc/v1
         go:
@@ -648,7 +648,7 @@ libraries:
     apis:
       - path: google/cloud/deploy/v1
   - name: designcenter
-    version: 0.1.0
+    version: 0.2.0
     apis:
       - path: google/cloud/designcenter/v1
     copyright_year: "2026"
@@ -1368,7 +1368,7 @@ libraries:
       - path: google/cloud/speech/v1
       - path: google/cloud/speech/v1p1beta1
   - name: sql
-    version: 0.7.0
+    version: 0.8.0
     apis:
       - path: google/cloud/sql/v1
       - path: google/cloud/sql/v1beta4
@@ -1450,7 +1450,7 @@ libraries:
         go:
           proto_package: google.cloud.translation.v3
   - name: universalledger
-    version: 0.1.0
+    version: 0.2.0
     apis:
       - path: google/cloud/universalledger/v1
     copyright_year: "2026"

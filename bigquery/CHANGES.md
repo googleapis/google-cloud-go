@@ -3,6 +3,13 @@
 
 
 
+## [1.86.5](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.4...bigquery/v1.86.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **bigquery:** Expand job retry predicate ([#21090](https://github.com/googleapis/google-cloud-go/issues/21090)) ([eada56f](https://github.com/googleapis/google-cloud-go/commit/eada56f72c363a54b4181be64f211604bb260394))
+
 ## [1.86.4](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.3...bigquery/v1.86.4) (2026-11-25)
 
 

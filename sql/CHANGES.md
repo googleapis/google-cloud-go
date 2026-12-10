@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/googleapis/google-cloud-go/compare/sql/v0.7.0...sql/v0.8.0) (2026-12-10)
+
+
+### Features
+
+* Update API sources and regenerate ([#21123](https://github.com/googleapis/google-cloud-go/issues/21123)) ([f29bf15](https://github.com/googleapis/google-cloud-go/commit/f29bf15bfd8482e3692f4cc5c837f89763fe1996))
+
 ## [0.7.0](https://github.com/googleapis/google-cloud-go/compare/sql/v0.6.0...sql/v0.7.0) (2026-11-09)
 
 

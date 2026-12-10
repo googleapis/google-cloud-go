@@ -1,5 +1,12 @@
 # Changes
 
+## [2.30.0](https://github.com/googleapis/google-cloud-go/compare/dataproc/v2.29.0...dataproc/v2.30.0) (2026-12-10)
+
+
+### Features
+
+* Update API sources and regenerate ([#21123](https://github.com/googleapis/google-cloud-go/issues/21123)) ([f29bf15](https://github.com/googleapis/google-cloud-go/commit/f29bf15bfd8482e3692f4cc5c837f89763fe1996))
+
 ## [2.29.0](https://github.com/googleapis/google-cloud-go/compare/dataproc/v2.28.1...dataproc/v2.29.0) (2026-12-03)
 
 
