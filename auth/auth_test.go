@@ -106,7 +106,7 @@ func TestError_Temporary(t *testing.T) {
 func TestToken_MetadataString(t *testing.T) {
 	cases := []struct {
 		name     string
-		metadata map[string]interface{}
+		metadata map[string]any
 		want     string
 	}{
 		{
@@ -115,14 +115,14 @@ func TestToken_MetadataString(t *testing.T) {
 		},
 		{
 			name: "not string",
-			metadata: map[string]interface{}{
+			metadata: map[string]any{
 				"my.key": 123,
 			},
 			want: "",
 		},
 		{
 			name: "string",
-			metadata: map[string]interface{}{
+			metadata: map[string]any{
 				"my.key": "my.value",
 			},
 			want: "my.value",
@@ -407,7 +407,7 @@ func TestNew2LOTokenProvider_AssertionPayload(t *testing.T) {
 			PrivateKey:   fakePrivateKey,
 			PrivateKeyID: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
 			TokenURL:     ts.URL,
-			PrivateClaims: map[string]interface{}{
+			PrivateClaims: map[string]any{
 				"private0": "claim0",
 				"private1": "claim1",
 			},
@@ -454,11 +454,11 @@ func TestNew2LOTokenProvider_AssertionPayload(t *testing.T) {
 				t.Errorf("payload subject = %q; want %q", got, want)
 			}
 			if len(opts.PrivateClaims) > 0 {
-				var got interface{}
+				var got any
 				if err := json.Unmarshal(gotjson, &got); err != nil {
 					t.Errorf("failed to parse payload; err = %q", err)
 				}
-				m := got.(map[string]interface{})
+				m := got.(map[string]any)
 				for v, k := range opts.PrivateClaims {
 					if !cmp.Equal(m[v], k) {
 						t.Errorf("payload private claims key = %q: got %#v; want %#v", v, m[v], k)
@@ -754,7 +754,7 @@ func TestCachedTokenProvider_BlockingRefreshHonorsExpireEarly(t *testing.T) {
 				ExpireEarly:         tt.expireEarly,
 				DisableAsyncRefresh: true,
 			})
-			for i := 0; i < 2; i++ {
+			for range 2 {
 				if _, err := tp.Token(context.Background()); err != nil {
 					t.Fatal(err)
 				}

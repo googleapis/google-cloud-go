@@ -195,7 +195,7 @@ func TestComputeCredentials_CacheUsesExpClaim(t *testing.T) {
 func TestComputeCredentials_Invalid(t *testing.T) {
 	if _, err := computeCredentials(&Options{
 		Audience:     "aud",
-		CustomClaims: map[string]interface{}{"foo": "bar"},
+		CustomClaims: map[string]any{"foo": "bar"},
 	}); err == nil {
 		t.Fatal("computeCredentials() = nil, expected non-nil error", err)
 	}

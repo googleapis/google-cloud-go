@@ -223,8 +223,7 @@ var httpGetMetadataUniverseDomain = func(ctx context.Context, client *metadata.C
 func getMetadataUniverseDomain(ctx context.Context, client *metadata.Client) (string, error) {
 	universeDomain, err := httpGetMetadataUniverseDomain(ctx, client)
 	if err != nil {
-		var notDefined metadata.NotDefinedError
-		if errors.As(err, &notDefined) {
+		if _, ok := errors.AsType[metadata.NotDefinedError](err); ok {
 			// http.StatusNotFound (404)
 			return DefaultUniverseDomain, nil
 		}

@@ -74,7 +74,7 @@ type Options struct {
 	ComputeTokenFormat ComputeTokenFormat
 	// CustomClaims specifies private non-standard claims for an ID token.
 	// Optional.
-	CustomClaims map[string]interface{}
+	CustomClaims map[string]any
 
 	// CredentialsFile sources a JSON credential file from the provided
 	// filepath. If provided, do not provide CredentialsJSON. Optional.

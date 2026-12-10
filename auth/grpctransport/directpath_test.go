@@ -58,13 +58,13 @@ func TestIsTokenProviderComputeEngine(t *testing.T) {
 		},
 		{
 			name: "non-compute token source",
-			tp:   &staticTP{tok: token(map[string]interface{}{"auth.google.tokenSource": "NOT-compute-metadata"})},
+			tp:   &staticTP{tok: token(map[string]any{"auth.google.tokenSource": "NOT-compute-metadata"})},
 			want: false,
 		},
 		{
 			name: "compute-metadata with non-default SA",
 			tp: &staticTP{
-				tok: token(map[string]interface{}{
+				tok: token(map[string]any{
 					"auth.google.tokenSource":    "compute-metadata",
 					"auth.google.serviceAccount": "NON-default",
 				}),
@@ -73,7 +73,7 @@ func TestIsTokenProviderComputeEngine(t *testing.T) {
 		},
 		{
 			name: "non-default service account without token source",
-			tp:   &staticTP{tok: token(map[string]interface{}{"auth.google.serviceAccount": "NOT-default"})},
+			tp:   &staticTP{tok: token(map[string]any{"auth.google.serviceAccount": "NOT-default"})},
 			want: false,
 		},
 		{
@@ -746,7 +746,7 @@ func TestEvaluateDirectPath(t *testing.T) {
 			opts:     &Options{InternalOptions: &InternalOptions{EnableDirectPath: true}},
 			creds: auth.NewCredentials(&auth.CredentialsOptions{
 				TokenProvider: &staticTP{
-					tok: token(map[string]interface{}{
+					tok: token(map[string]any{
 						"auth.google.tokenSource":    "compute-metadata",
 						"auth.google.serviceAccount": "custom@project.iam.gserviceaccount.com",
 					}),
@@ -2080,7 +2080,7 @@ func (c *countingTP) Token(ctx context.Context) (*auth.Token, error) {
 	return c.base.Token(ctx)
 }
 
-func token(metadata map[string]interface{}) *auth.Token {
+func token(metadata map[string]any) *auth.Token {
 	tok := &auth.Token{Value: "fakeToken"}
 	tok.Metadata = metadata
 	return tok
@@ -2088,7 +2088,7 @@ func token(metadata map[string]interface{}) *auth.Token {
 
 func defaultComputeTokenProvider() auth.TokenProvider {
 	return &staticTP{
-		tok: token(map[string]interface{}{
+		tok: token(map[string]any{
 			"auth.google.tokenSource":    "compute-metadata",
 			"auth.google.serviceAccount": "default",
 		}),

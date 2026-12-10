@@ -133,12 +133,12 @@ func new2LOTokenProvider(f *credsfile.ServiceAccountFile, opts *Options) (auth.T
 		opts2LO.TokenURL = jwtTokenURL
 	}
 
-	var customClaims map[string]interface{}
+	var customClaims map[string]any
 	if opts != nil {
 		customClaims = opts.CustomClaims
 	}
 	if customClaims == nil {
-		customClaims = make(map[string]interface{})
+		customClaims = make(map[string]any)
 	}
 	customClaims["target_audience"] = opts.Audience
 

@@ -330,7 +330,7 @@ func TestGrpcCredentialsProvider_GetRequestMetadata_Context(t *testing.T) {
 			TokenProvider: &staticTP{
 				tok: &auth.Token{
 					Value: "token",
-					Metadata: map[string]interface{}{
+					Metadata: map[string]any{
 						"regionalaccessboundary.ProviderKey": rabProvider,
 					},
 				},

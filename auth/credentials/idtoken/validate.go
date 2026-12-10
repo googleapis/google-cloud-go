@@ -82,12 +82,12 @@ type Validator struct {
 
 // Payload represents a decoded payload of an ID token.
 type Payload struct {
-	Issuer   string                 `json:"iss"`
-	Audience string                 `json:"aud"`
-	Expires  int64                  `json:"exp"`
-	IssuedAt int64                  `json:"iat"`
-	Subject  string                 `json:"sub,omitempty"`
-	Claims   map[string]interface{} `json:"-"`
+	Issuer   string         `json:"iss"`
+	Audience string         `json:"aud"`
+	Expires  int64          `json:"exp"`
+	IssuedAt int64          `json:"iat"`
+	Subject  string         `json:"sub,omitempty"`
+	Claims   map[string]any `json:"-"`
 }
 
 // ValidatorOptions provides a way to configure a [Validator].
