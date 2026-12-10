@@ -135,8 +135,8 @@ type settings struct {
 	clientOption []option.ClientOption
 
 	// monitoringSourceOption preserves client options prior to NewClient
-	// appending its internal WithHTTPClient, so monitoringClientOptions can
-	// distinguish caller-supplied custom HTTP transports from default HTTP clients.
+	// appending its internal WithHTTPClient, so metrics export and custom-client
+	// tracing can distinguish caller-supplied HTTP transports from default clients.
 	monitoringSourceOption []option.ClientOption
 
 	// userProject is the user project that should be billed for the request.

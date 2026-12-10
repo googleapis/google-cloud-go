@@ -34,11 +34,15 @@ import (
 	"cloud.google.com/go/storage/internal"
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	"github.com/googleapis/gax-go/v2/apierror"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
+	"golang.org/x/oauth2"
 	"google.golang.org/api/googleapi"
+	"google.golang.org/api/option"
+	"google.golang.org/api/option/internaloption"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -886,6 +890,68 @@ func hasTracedTokenProvider(tp auth.TokenProvider) bool {
 			return true
 		case *metricsTokenProvider:
 			tp = p.base
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+// tracingTransport wraps otelhttp.Transport while preserving
+// CloseIdleConnections delegation to the underlying RoundTripper.
+type tracingTransport struct {
+	*otelhttp.Transport
+	base http.RoundTripper
+}
+
+func (t *tracingTransport) CloseIdleConnections() {
+	if tr, ok := t.base.(interface{ CloseIdleConnections() }); ok {
+		tr.CloseIdleConnections()
+	}
+}
+
+// wrapHTTPTransportForTracing wraps a caller-supplied HTTP transport in
+// otelhttp.NewTransport so custom WithHTTPClient callers emit HTTP attempt
+// spans. It returns rt unchanged for default clients, disabled telemetry, or
+// transports already wrapped in otelhttp.
+func wrapHTTPTransportForTracing(rt http.RoundTripper, opts []option.ClientOption) http.RoundTripper {
+	if hasOTelHTTPTransport(rt) {
+		return rt
+	}
+	// UnsafeResolver does not expose TelemetryDisabled, and
+	// option.WithTelemetryDisabled returns a comparable empty struct.
+	if slices.Contains(opts, option.WithTelemetryDisabled()) {
+		return rt
+	}
+	res, err := internaloption.NewUnsafeResolver(opts...)
+	if err != nil || !res.ResolvedHTTPClientIsCustom() {
+		return rt
+	}
+	if rt == nil {
+		rt = http.DefaultTransport
+	}
+	return &tracingTransport{
+		Transport: otelhttp.NewTransport(rt),
+		base:      rt,
+	}
+}
+
+// hasOTelHTTPTransport reports whether rt is already an otelhttp transport or
+// wraps one via oauth2.Transport or Unwrap.
+func hasOTelHTTPTransport(rt http.RoundTripper) bool {
+	for i := 0; i < 16 && rt != nil; i++ {
+		switch t := rt.(type) {
+		case *otelhttp.Transport:
+			return t != nil
+		case *tracingTransport:
+			return t != nil
+		case *oauth2.Transport:
+			if t == nil {
+				return false
+			}
+			rt = t.Base
+		case interface{ Unwrap() http.RoundTripper }:
+			rt = t.Unwrap()
 		default:
 			return false
 		}
