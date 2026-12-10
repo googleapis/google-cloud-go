@@ -98,7 +98,7 @@ func TestNewCredentials_ServiceAccount(t *testing.T) {
 	creds, err := NewCredentials(&Options{
 		Audience:        "aud",
 		CredentialsJSON: b,
-		CustomClaims: map[string]interface{}{
+		CustomClaims: map[string]any{
 			"foo": "bar",
 		},
 	})
@@ -257,7 +257,7 @@ func TestNewCredentials_ImpersonatedAndExternal(t *testing.T) {
 
 			opts := &Options{
 				Audience: "aud",
-				CustomClaims: map[string]interface{}{
+				CustomClaims: map[string]any{
 					"foo": "bar",
 				},
 				Client: client,

@@ -21,6 +21,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -308,12 +309,7 @@ func isDirectPathBoundTokenEnabled(opts *InternalOptions) bool {
 	if opts == nil {
 		return false
 	}
-	for _, ev := range opts.AllowHardBoundTokens {
-		if ev == "ALTS" {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(opts.AllowHardBoundTokens, "ALTS")
 }
 
 func evaluateDirectPath(ctx context.Context, endpoint string, opts *Options, creds *auth.Credentials) (reason string, ok bool, isComputeToken bool) {

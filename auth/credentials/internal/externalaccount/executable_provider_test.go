@@ -289,7 +289,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success: Bool(true),
+					Success: new(true),
 				},
 			},
 			wantErr: missingFieldError(executableSource, "version"),
@@ -309,7 +309,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success: Bool(false),
+					Success: new(false),
 					Version: 1,
 					Code:    "404",
 					Message: "Token Not Found",
@@ -322,7 +322,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success: Bool(false),
+					Success: new(false),
 					Version: 1,
 					Message: "Token Not Found",
 				},
@@ -334,7 +334,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success: Bool(false),
+					Success: new(false),
 					Version: 1,
 					Code:    "404",
 				},
@@ -346,7 +346,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success: Bool(false),
+					Success: new(false),
 					Version: 1,
 				},
 			},
@@ -357,7 +357,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success: Bool(true),
+					Success: new(true),
 					Version: 2,
 				},
 			},
@@ -368,7 +368,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix(),
 				},
@@ -380,7 +380,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix() - 1,
 					TokenType:      jwtTokenType,
@@ -393,7 +393,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix(),
 					TokenType:      "urn:ietf:params:oauth:token-type:invalid",
@@ -406,7 +406,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix(),
 					TokenType:      jwtTokenType,
@@ -419,7 +419,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix(),
 					TokenType:      idTokenType,
@@ -432,7 +432,7 @@ func TestRetrieveExecutableSubjectTokenExecutableErrors(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix(),
 					TokenType:      saml2TokenType,
@@ -502,7 +502,7 @@ func TestRetrieveExecutableSubjectTokenSuccesses(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix() + 3600,
 					TokenType:      jwtTokenType,
@@ -516,7 +516,7 @@ func TestRetrieveExecutableSubjectTokenSuccesses(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix() + 3600,
 					TokenType:      idTokenType,
@@ -530,7 +530,7 @@ func TestRetrieveExecutableSubjectTokenSuccesses(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix() + 3600,
 					TokenType:      saml2TokenType,
@@ -544,7 +544,7 @@ func TestRetrieveExecutableSubjectTokenSuccesses(t *testing.T) {
 			testEnvironment: testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:   Bool(true),
+					Success:   new(true),
 					Version:   1,
 					TokenType: jwtTokenType,
 					IDToken:   "tokentokentoken",
@@ -636,7 +636,7 @@ func TestRetrieveOutputFileSubjectTokenFailureTests(t *testing.T) {
 		{
 			name: "Missing Version",
 			outputFileContents: executableResponse{
-				Success: Bool(true),
+				Success: new(true),
 			},
 			wantErr: missingFieldError(outputFileSource, "version"),
 		},
@@ -652,7 +652,7 @@ func TestRetrieveOutputFileSubjectTokenFailureTests(t *testing.T) {
 		{
 			name: "Newer Version",
 			outputFileContents: executableResponse{
-				Success: Bool(true),
+				Success: new(true),
 				Version: 2,
 			},
 			wantErr: unsupportedVersionError(outputFileSource, 2),
@@ -661,7 +661,7 @@ func TestRetrieveOutputFileSubjectTokenFailureTests(t *testing.T) {
 		{
 			name: "Missing Token Type",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix(),
 			},
@@ -671,7 +671,7 @@ func TestRetrieveOutputFileSubjectTokenFailureTests(t *testing.T) {
 		{
 			name: "Missing Expiration",
 			outputFileContents: executableResponse{
-				Success:   Bool(true),
+				Success:   new(true),
 				Version:   1,
 				TokenType: jwtTokenType,
 			},
@@ -681,7 +681,7 @@ func TestRetrieveOutputFileSubjectTokenFailureTests(t *testing.T) {
 		{
 			name: "Invalid Token Type",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix(),
 				TokenType:      "urn:ietf:params:oauth:token-type:invalid",
@@ -692,7 +692,7 @@ func TestRetrieveOutputFileSubjectTokenFailureTests(t *testing.T) {
 		{
 			name: "Missing JWT",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix() + 3600,
 				TokenType:      jwtTokenType,
@@ -703,7 +703,7 @@ func TestRetrieveOutputFileSubjectTokenFailureTests(t *testing.T) {
 		{
 			name: "Missing ID Token",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix() + 3600,
 				TokenType:      idTokenType,
@@ -714,7 +714,7 @@ func TestRetrieveOutputFileSubjectTokenFailureTests(t *testing.T) {
 		{
 			name: "Missing SAML",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix() + 3600,
 				TokenType:      jwtTokenType,
@@ -781,7 +781,7 @@ func TestRetrieveOutputFileSubjectTokenInvalidCache(t *testing.T) {
 		{
 			name: "User Defined Error",
 			outputFileContents: executableResponse{
-				Success: Bool(false),
+				Success: new(false),
 				Version: 1,
 				Code:    "404",
 				Message: "Token Not Found",
@@ -791,7 +791,7 @@ func TestRetrieveOutputFileSubjectTokenInvalidCache(t *testing.T) {
 		{
 			name: "User Defined Error without Code",
 			outputFileContents: executableResponse{
-				Success: Bool(false),
+				Success: new(false),
 				Version: 1,
 				Message: "Token Not Found",
 			},
@@ -800,7 +800,7 @@ func TestRetrieveOutputFileSubjectTokenInvalidCache(t *testing.T) {
 		{
 			name: "User Defined Error without Message",
 			outputFileContents: executableResponse{
-				Success: Bool(false),
+				Success: new(false),
 				Version: 1,
 				Code:    "404",
 			},
@@ -809,7 +809,7 @@ func TestRetrieveOutputFileSubjectTokenInvalidCache(t *testing.T) {
 		{
 			name: "User Defined Error without Fields",
 			outputFileContents: executableResponse{
-				Success: Bool(false),
+				Success: new(false),
 				Version: 1,
 			},
 		},
@@ -817,7 +817,7 @@ func TestRetrieveOutputFileSubjectTokenInvalidCache(t *testing.T) {
 		{
 			name: "Expired Token",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix() - 1,
 				TokenType:      jwtTokenType,
@@ -851,7 +851,7 @@ func TestRetrieveOutputFileSubjectTokenInvalidCache(t *testing.T) {
 			te := testEnvironment{
 				envVars: executablesAllowed,
 				jsonResponse: &executableResponse{
-					Success:        Bool(true),
+					Success:        new(true),
 					Version:        1,
 					ExpirationTime: defaultTime.Unix() + 3600,
 					TokenType:      jwtTokenType,
@@ -897,7 +897,7 @@ func TestRetrieveOutputFileSubjectTokenJwt(t *testing.T) {
 		{
 			name: "JWT",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix() + 3600,
 				TokenType:      jwtTokenType,
@@ -908,7 +908,7 @@ func TestRetrieveOutputFileSubjectTokenJwt(t *testing.T) {
 		{
 			name: "Id Token",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix() + 3600,
 				TokenType:      idTokenType,
@@ -919,7 +919,7 @@ func TestRetrieveOutputFileSubjectTokenJwt(t *testing.T) {
 		{
 			name: "SAML",
 			outputFileContents: executableResponse{
-				Success:        Bool(true),
+				Success:        new(true),
 				Version:        1,
 				ExpirationTime: defaultTime.Unix() + 3600,
 				TokenType:      saml2TokenType,
@@ -1018,8 +1018,9 @@ func (t *testEnvironment) now() time.Time {
 	return defaultTime
 }
 
+//go:fix inline
 func Bool(b bool) *bool {
-	return &b
+	return new(b)
 }
 
 func TestServiceAccountImpersonationRE(t *testing.T) {

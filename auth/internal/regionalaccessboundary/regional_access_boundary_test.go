@@ -568,7 +568,7 @@ func TestGCEConfigProvider_CachesResults(t *testing.T) {
 	udp := &internal.ComputeUniverseDomainProvider{MetadataClient: mdClient}
 	provider := NewGCEConfigProvider(udp)
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		t.Run(fmt.Sprintf("call-%d", i+1), func(t *testing.T) {
 			provider.GetRegionalAccessBoundaryEndpoint(context.Background())
 			provider.GetUniverseDomain(context.Background())
@@ -682,7 +682,7 @@ func TestDataProvider_Token(t *testing.T) {
 	ctx := context.Background()
 	baseToken := &auth.Token{
 		Value: "base-token",
-		Metadata: map[string]interface{}{
+		Metadata: map[string]any{
 			"pre-existing-key": "pre-existing-value",
 		},
 	}
