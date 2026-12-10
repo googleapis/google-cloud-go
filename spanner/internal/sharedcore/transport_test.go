@@ -1799,13 +1799,11 @@ func TestTransport_ExecuteStreamingSQL_Hooks(t *testing.T) {
 	if !nilTr.IsClosed() || nilTr.SessionMD() != nil || nilTr.Logger() != nil {
 		t.Fatalf("nil Transport getters mismatch: closed=%v md=%v logger=%v", nilTr.IsClosed(), nilTr.SessionMD(), nilTr.Logger())
 	}
-
 	logger := newLogger(nil)
 	tr := &Transport{sessionMD: metadata.Pairs(transport.RequestsCompressionHeader, "gzip"), logger: logger}
 	if tr.IsClosed() || !slices.Equal(tr.SessionMD().Get(transport.RequestsCompressionHeader), []string{"gzip"}) || tr.Logger() != logger {
 		t.Fatalf("Transport getters mismatch: closed=%v md=%v logger=%v", tr.IsClosed(), tr.SessionMD(), tr.Logger())
 	}
-
 	RegisterStreamExecutor(nil)
 	if _, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{}, nil); status.Code(err) != codes.Internal {
 		t.Fatalf("unregistered executor status = %v (%v), want Internal", status.Code(err), err)
@@ -1821,7 +1819,6 @@ func TestTransport_ExecuteStreamingSQL_Hooks(t *testing.T) {
 		}
 		return StreamTelemetry{AttemptCount: 1}, nil
 	})
-
 	closedTr := &Transport{}
 	_ = closedTr.Close()
 	for _, target := range []*Transport{nilTr, closedTr} {
@@ -1829,7 +1826,6 @@ func TestTransport_ExecuteStreamingSQL_Hooks(t *testing.T) {
 			t.Fatalf("closed/nil ExecuteStreamingSQL status = %v, want FailedPrecondition", status.Code(err))
 		}
 	}
-
 	tel, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{RequestBytes: []byte("encoded")},
 		func(b RawBatch) error { gotBatch = b.IsLast; return nil })
 	if err != nil || gotTr != tr || string(gotReq) != "encoded" || !gotBatch || tel.AttemptCount != 1 {

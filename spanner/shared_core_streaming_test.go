@@ -18,7 +18,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"math"
 	"net"
 	"net/url"
 	"slices"
@@ -33,21 +32,18 @@ import (
 	"cloud.google.com/go/spanner/internal/sharedcore"
 	"cloud.google.com/go/spanner/internal/transport"
 	"github.com/googleapis/gax-go/v2"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 	proto3 "google.golang.org/protobuf/types/known/structpb"
 )
 
-var (
-	fastRetryBackoff      = gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond, Multiplier: 1}
-	fastRetry             = sharedcore.RetrySettings{Backoff: fastRetryBackoff}
-	slowRetry             = sharedcore.RetrySettings{Backoff: gax.Backoff{Initial: 5 * time.Second, Max: 5 * time.Second, Multiplier: 1}}
-	defaultSQLReqBytes, _ = proto.Marshal(&sppb.ExecuteSqlRequest{Sql: "SELECT c"})
-)
+var defaultSQLReqBytes, _ = proto.Marshal(&sppb.ExecuteSqlRequest{Sql: "SELECT c"})
 
 type mockSharedCoreStreamServer struct {
 	sppb.UnimplementedSpannerServer
@@ -110,6 +106,26 @@ func decodeAttempts(t *testing.T, raw []byte, wantLen int) []attemptTelemetry {
 	return got
 }
 
+type interceptStream struct {
+	sharedcore.ChannelClient
+	sppb.Spanner_ExecuteStreamingSqlClient
+	onRecv func(int, error)
+	n      int
+}
+
+func (s *interceptStream) ExecuteStreamingSql(ctx context.Context, req *sppb.ExecuteSqlRequest, opts ...gax.CallOption) (sppb.Spanner_ExecuteStreamingSqlClient, error) {
+	var err error
+	s.Spanner_ExecuteStreamingSqlClient, err = s.ChannelClient.ExecuteStreamingSql(ctx, req, opts...)
+	return s, err
+}
+
+func (s *interceptStream) Recv() (*sppb.PartialResultSet, error) {
+	res, err := s.Spanner_ExecuteStreamingSqlClient.Recv()
+	s.n++
+	s.onRecv(s.n, err)
+	return res, err
+}
+
 func TestSharedCoreHelpers(t *testing.T) {
 	t.Parallel()
 	f1 := func(dst []byte, s string) []byte {
@@ -120,13 +136,13 @@ func TestSharedCoreHelpers(t *testing.T) {
 		b    []byte
 		want string
 	}{
-		{nil, "fb"},
+		{nil, ""},
 		{outOfOrder, "sess-2"},
 		{f1(f1(nil, "old"), "new"), "new"},
-		{f1(f1(nil, "old"), ""), "fb"},
-		{append(f1(nil, "ok"), 0xff), "fb"},
+		{f1(f1(nil, "old"), ""), ""},
+		{append(f1(nil, "ok"), 0xff), ""},
 	} {
-		if got := extractSessionFromRequestBytes(tc.b, "fb"); got != tc.want {
+		if got := extractSessionFromRequestBytes(tc.b); got != tc.want {
 			t.Fatalf("extractSession(%x) = %q, want %q", tc.b, got, tc.want)
 		}
 	}
@@ -163,10 +179,10 @@ func TestSharedCoreHelpers(t *testing.T) {
 		"authorization": {"Bearer old"}, "x-keep": {"1"},
 		requestid.Header: {"", "ctx-req-1", "ctx-req-2"}, requestParamsHeader: {defParams, "database=d"},
 	})
-	sessionMD := metadata.Pairs(transport.RequestsCompressionHeader, "gzip", requestid.Header, "sess-req")
+	sessionMD := metadata.Pairs(transport.RequestsCompressionHeader, "gzip")
 	req := sharedcore.StreamRequest{OutgoingMD: metadata.MD{
 		"Authorization": {"Bearer new"}, transport.RequestsCompressionHeader: {"gzip"},
-		requestParamsHeader: {defParams}, "X-Goog-Spanner-Request-Id": {"md-upper"}, requestid.Header: {"md-lower"},
+		requestParamsHeader: {defParams}, requestid.Header: {"md-lower"},
 	}}
 	outCtx, reqID := buildOutgoingContext(parentCtx, sessionMD, req, sess)
 	md, _ := metadata.FromOutgoingContext(outCtx)
@@ -178,30 +194,23 @@ func TestSharedCoreHelpers(t *testing.T) {
 			t.Fatalf("md[%q] = %v, want %v", k, got, want)
 		}
 	}
-	onlyReqCtx := metadata.NewOutgoingContext(context.Background(), metadata.MD{requestid.Header: {"", "from-ctx"}})
+	onlyReqCtx := metadata.NewOutgoingContext(context.Background(), metadata.MD{"X-Goog-Spanner-Request-Id": {"", "from-ctx"}})
 	clearedCtx, ctxID := buildOutgoingContext(onlyReqCtx, nil, sharedcore.StreamRequest{}, sess)
 	if clearedMD, _ := metadata.FromOutgoingContext(clearedCtx); ctxID != "from-ctx" || len(clearedMD) != 0 {
 		t.Fatalf("cleared context = (%q, %v)", ctxID, clearedMD)
 	}
 
-	b := retryBudget{limit: 10 * time.Millisecond}
-	t0 := time.Unix(1, 0)
+	b, t0 := retryBudget{limit: 10 * time.Millisecond}, time.Unix(1, 0)
 	if b.exceeded(t0) || b.exceeded(t0.Add(5*time.Millisecond)) || !b.exceeded(t0.Add(10*time.Millisecond)) {
 		t.Fatal("retryBudget window check failed")
 	}
-	b.reset()
-	if b.exceeded(t0.Add(100 * time.Millisecond)) {
+	if b.reset(); b.exceeded(t0.Add(100 * time.Millisecond)) {
 		t.Fatal("first failure after reset must start new window")
 	}
 
-	if bo := resolveStreamBackoff(DefaultRetryBackoff, gax.Backoff{Max: 5 * time.Millisecond}); bo.Initial != 5*time.Millisecond || bo.Max != 5*time.Millisecond {
-		t.Fatalf("resolveStreamBackoff(Max<Initial) = %+v", bo)
-	}
-	for _, ov := range []gax.Backoff{{Initial: math.MaxInt64}, {Initial: math.MaxInt64, Multiplier: math.Inf(1)}} {
-		bo := resolveStreamBackoff(DefaultRetryBackoff, ov)
-		if bo.Pause() <= 0 || bo.Pause() <= 0 {
-			t.Fatalf("resolveStreamBackoff(%+v) produced non-positive pause: %+v", ov, bo)
-		}
+	mre := &sharedCoreMaxRetriesError{cause: status.Error(codes.Unavailable, "drop")}
+	if _, shouldRetry := onCodes(DefaultRetryBackoff, codes.Unavailable, codes.Internal, codes.ResourceExhausted).Retry(mre); status.Code(mre) != codes.Unknown || shouldRetry {
+		t.Fatalf("sharedCoreMaxRetriesError must stop retries: code=%v retry=%v", status.Code(mre), shouldRetry)
 	}
 }
 
@@ -220,16 +229,12 @@ func TestSharedCoreStreaming_Attempt1RawBytesAndRoutingHeaders(t *testing.T) {
 		return s.Send(&sppb.PartialResultSet{Metadata: testMeta("c", nil), Values: strVals("r1", "r2"), ResumeToken: []byte("rt-1")})
 	}, func(cfg *sharedcore.ClientConfig) { cfg.Compression = "gzip" })
 
-	reqBytes, _ := proto.Marshal(&sppb.ExecuteSqlRequest{
-		Session: sess, Sql: "SELECT @p",
-		Params: &proto3.Struct{Fields: map[string]*proto3.Value{"p": proto3.NewStringValue("v1")}},
-	})
+	reqBytes, _ := proto.Marshal(&sppb.ExecuteSqlRequest{Session: sess, Sql: "SELECT @p", Params: &proto3.Struct{Fields: map[string]*proto3.Value{"p": proto3.NewStringValue("v1")}}})
 	ctx := metadata.NewOutgoingContext(context.Background(), metadata.Pairs("x-caller-hdr", "keep-me"))
 	var batches []sharedcore.RawBatch
 	tel, err := tr.ExecuteStreamingSQL(ctx, sharedcore.StreamRequest{
-		RequestBytes: reqBytes,
-		OutgoingMD:   metadata.Pairs(requestParamsHeader, wantReqParams, transport.RequestsCompressionHeader, "gzip"),
-		Batch:        sharedcore.StreamBatchConfig{BatchRowSize: 2},
+		RequestBytes: reqBytes, OutgoingMD: metadata.Pairs(requestParamsHeader, wantReqParams, transport.RequestsCompressionHeader, "gzip"),
+		Batch: sharedcore.StreamBatchConfig{BatchRowSize: 2},
 	}, func(b sharedcore.RawBatch) error { batches = append(batches, b); return nil })
 	if err != nil {
 		t.Fatalf("ExecuteStreamingSQL: %v", err)
@@ -246,6 +251,31 @@ func TestSharedCoreStreaming_Attempt1RawBytesAndRoutingHeaders(t *testing.T) {
 	}
 	if len(batches) != 2 || len(batches[0].Rows) != 2 || batches[0].IsLast || !batches[1].IsLast || batches[1].Telemetry == nil {
 		t.Fatalf("batches mismatch: %+v", batches)
+	}
+}
+
+func TestSharedCoreStreaming_TokenlessEOFRequestID(t *testing.T) {
+	t.Parallel()
+	var mu sync.Mutex
+	var wireIDs, telIDs []string
+	tr := startMockStream(t, func(s sppb.Spanner_ExecuteStreamingSqlServer) error {
+		md, _ := metadata.FromIncomingContext(s.Context())
+		mu.Lock()
+		wireIDs = append(wireIDs, md.Get(requestid.Header)...)
+		mu.Unlock()
+		return s.Send(&sppb.PartialResultSet{Metadata: testMeta("c", nil), Stats: &sppb.ResultSetStats{RowCount: &sppb.ResultSetStats_RowCountExact{RowCountExact: 1}}})
+	})
+	for i := range 2 {
+		tel, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes}, nil)
+		if err != nil {
+			t.Fatalf("stream %d: %v", i, err)
+		}
+		telIDs = append(telIDs, tel.RequestID)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(wireIDs) != 2 || !slices.Equal(telIDs, wireIDs) {
+		t.Fatalf("wireIDs=%v telIDs=%v", wireIDs, telIDs)
 	}
 }
 
@@ -285,17 +315,13 @@ func TestSharedCoreStreaming_ChunkedResumeRetryAndAttemptsJSON(t *testing.T) {
 	})
 
 	reqBytes, _ := proto.Marshal(&sppb.ExecuteSqlRequest{
-		Sql: "SELECT msg FROM t",
-		Transaction: &sppb.TransactionSelector{Selector: &sppb.TransactionSelector_Begin{
-			Begin: &sppb.TransactionOptions{Mode: &sppb.TransactionOptions_ReadWrite_{ReadWrite: &sppb.TransactionOptions_ReadWrite{}}},
-		}},
+		Session: sess, Sql: "SELECT msg FROM t",
+		Transaction: &sppb.TransactionSelector{Selector: &sppb.TransactionSelector_Begin{Begin: &sppb.TransactionOptions{Mode: &sppb.TransactionOptions_ReadWrite_{ReadWrite: &sppb.TransactionOptions_ReadWrite{}}}}},
 	})
 	var gotRows []string
 	var metaCount int
 	var lastBatch sharedcore.RawBatch
-	tel, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{
-		RoutingKey: sess, RequestBytes: reqBytes, Retry: fastRetry,
-	}, func(b sharedcore.RawBatch) error {
+	tel, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: reqBytes}, func(b sharedcore.RawBatch) error {
 		if b.Metadata != nil {
 			metaCount++
 		}
@@ -336,7 +362,7 @@ func TestSharedCoreStreaming_ChunkedResumeRetryAndAttemptsJSON(t *testing.T) {
 
 func TestSharedCoreStreaming_RetryBudgetAndFlushing(t *testing.T) {
 	t.Parallel()
-	budgetRetry := sharedcore.RetrySettings{HasTimeout: true, UntimedRetryBudget: time.Nanosecond, Backoff: fastRetryBackoff}
+	budgetRetry := sharedcore.RetrySettings{HasTimeout: true, UntimedRetryBudget: time.Nanosecond}
 
 	for _, tc := range []struct {
 		name     string
@@ -386,19 +412,6 @@ func TestSharedCoreStreaming_RetryBudgetAndFlushing(t *testing.T) {
 		})
 	}
 
-	t.Run("post-Last async drain", func(t *testing.T) {
-		t.Parallel()
-		tr := startMockStream(t, func(s sppb.Spanner_ExecuteStreamingSqlServer) error {
-			_ = s.Send(&sppb.PartialResultSet{Metadata: testMeta("c", nil), Values: strVals("r1"), ResumeToken: []byte("rt-1"), Last: true})
-			<-s.Context().Done()
-			return nil
-		})
-		start := time.Now()
-		if _, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes, Retry: sharedcore.RetrySettings{HasTimeout: true}}, nil); err != nil || time.Since(start) > time.Second {
-			t.Fatalf("post-Last drain: err=%v elapsed=%v", err, time.Since(start))
-		}
-	})
-
 	for _, tc := range []struct {
 		name      string
 		batch     sharedcore.StreamBatchConfig
@@ -446,9 +459,21 @@ func TestSharedCoreStreaming_RetryBudgetAndFlushing(t *testing.T) {
 	}
 }
 
+func TestSharedCoreStreaming_PostLastAsyncDrain(t *testing.T) {
+	t.Parallel()
+	tr := startMockStream(t, func(s sppb.Spanner_ExecuteStreamingSqlServer) error {
+		_ = s.Send(&sppb.PartialResultSet{Metadata: testMeta("c", nil), Values: strVals("r1"), ResumeToken: []byte("rt-1"), Last: true})
+		<-s.Context().Done()
+		return nil
+	})
+	start := time.Now()
+	if _, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes, Retry: sharedcore.RetrySettings{HasTimeout: true}}, nil); err != nil || time.Since(start) > time.Second {
+		t.Fatalf("post-Last drain: err=%v elapsed=%v", err, time.Since(start))
+	}
+}
+
 func TestSharedCoreStreaming_ErrorAndTelemetryPaths(t *testing.T) {
 	t.Parallel()
-	retryReq := sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes, Retry: fastRetry}
 
 	for _, tc := range []struct {
 		name, callerReqID string
@@ -479,24 +504,21 @@ func TestSharedCoreStreaming_ErrorAndTelemetryPaths(t *testing.T) {
 				}
 				return status.Error(tc.termCode, "terminal")
 			})
-			tel, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{
-				RequestBytes: defaultSQLReqBytes, RequestID: tc.callerReqID, Options: sharedcore.StreamOptions{SkipTelemetry: tc.skipTel}, Retry: fastRetry,
-			}, nil)
+			tel, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes, RequestID: tc.callerReqID, Options: sharedcore.StreamOptions{SkipTelemetry: tc.skipTel}}, nil)
 			var se *Error
 			var unknownTx *TransactionOutcomeUnknownError
 			if !errors.As(err, &se) || se.Code != tc.termCode || errors.As(err, &unknownTx) {
 				t.Fatalf("err = %v, want plain %v", err, tc.termCode)
 			}
 			mu.Lock()
-			gotIDs := slices.Clone(wireIDs)
-			mu.Unlock()
+			defer mu.Unlock()
 			if se.RequestID == "" || tel.RequestID != se.RequestID || tel.HasGFELatency || len(tel.ErrorTrailers["x-stale"]) != 0 {
 				t.Fatalf("telemetry mismatch: se=%q tel=%+v", se.RequestID, tel)
 			}
 			gotAtt := decodeAttempts(t, tel.AttemptsJSON, 2)
 			if tc.skipTel {
-				if !slices.Equal(gotIDs, []string{"custom.10.1", "custom.10.2"}) || se.RequestID != "custom.10.2" || gotAtt[0].GFELatencyMs != nil || gotAtt[0].LatencyMs < 0 {
-					t.Fatalf("wire=%v se=%q att0=%+v", gotIDs, se.RequestID, gotAtt[0])
+				if !slices.Equal(wireIDs, []string{"custom.10.1", "custom.10.2"}) || se.RequestID != "custom.10.2" || gotAtt[0].GFELatencyMs != nil || gotAtt[0].LatencyMs < 0 {
+					t.Fatalf("wire=%v se=%q att0=%+v", wireIDs, se.RequestID, gotAtt[0])
 				}
 			} else if !slices.Equal(tel.ErrorTrailers["x-err-detail"], []string{tc.wantTrailer}) {
 				t.Fatalf("ErrorTrailers = %v, want [%s]", tel.ErrorTrailers, tc.wantTrailer)
@@ -504,23 +526,26 @@ func TestSharedCoreStreaming_ErrorAndTelemetryPaths(t *testing.T) {
 		})
 	}
 
-	sentinel := errors.New("callback failed")
 	for _, tc := range []struct {
 		name        string
 		wantFlushed int
 		batchSize   int
 		cbErr       error
+		wantCode    codes.Code
 		chunks      []*sppb.PartialResultSet
 	}{
-		{"decode error", 0, 0, nil, []*sppb.PartialResultSet{
+		{"decode error", 0, 0, nil, codes.FailedPrecondition, []*sppb.PartialResultSet{
 			{Metadata: testMeta("c", nil), Values: strVals("a"), ChunkedValue: true, ResumeToken: []byte("rt-1")},
 			{Values: []*proto3.Value{proto3.NewNumberValue(1)}, ResumeToken: []byte("rt-2"), Last: true},
 		}},
-		{"early read end", 1, 0, nil, []*sppb.PartialResultSet{
+		{"early read end", 1, 0, nil, codes.FailedPrecondition, []*sppb.PartialResultSet{
 			{Metadata: testMeta("c", nil), Values: strVals("r1", "inc"), ChunkedValue: true, ResumeToken: []byte("rt-1")},
 		}},
-		{"onBatch error after retry", 0, 1, sentinel, []*sppb.PartialResultSet{
+		{"onBatch error after retry", 0, 1, errors.New("callback failed"), codes.Unknown, []*sppb.PartialResultSet{
 			{Metadata: testMeta("c", nil), Values: strVals("r1"), ResumeToken: []byte("rt-1")},
+		}},
+		{"onBatch last-batch canceled", 0, 0, context.Canceled, codes.Canceled, []*sppb.PartialResultSet{
+			{Metadata: testMeta("c", nil), Values: strVals("r1"), ResumeToken: []byte("rt-1"), Last: true},
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -535,105 +560,103 @@ func TestSharedCoreStreaming_ErrorAndTelemetryPaths(t *testing.T) {
 				}
 				return nil
 			})
-			req := retryReq
-			req.Batch.BatchRowSize = tc.batchSize
+			req := sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes, Batch: sharedcore.StreamBatchConfig{BatchRowSize: tc.batchSize}}
 			var flushed int
 			tel, err := tr.ExecuteStreamingSQL(context.Background(), req, func(b sharedcore.RawBatch) error {
 				flushed += len(b.Rows)
 				return tc.cbErr
 			})
-			decodeAttempts(t, tel.AttemptsJSON, 2)
+			gotAtt := decodeAttempts(t, tel.AttemptsJSON, 2)
 			if tc.cbErr != nil {
-				if !errors.Is(err, tc.cbErr) || tel.RequestID == "" {
-					t.Fatalf("onBatch error = (%v, %+v), want %v", err, tel, tc.cbErr)
+				if !errors.Is(err, tc.cbErr) || gotAtt[1].Code != int32(tc.wantCode) || (tel.RequestID == "") != errors.Is(tc.cbErr, context.Canceled) {
+					t.Fatalf("onBatch error = (%v, att1=%+v, tel=%+v)", err, gotAtt[1], tel)
 				}
 				return
 			}
 			var se *Error
-			if !errors.As(err, &se) || se.Code != codes.FailedPrecondition || flushed != tc.wantFlushed || se.RequestID == "" || tel.RequestID != se.RequestID {
+			if !errors.As(err, &se) || se.Code != tc.wantCode || flushed != tc.wantFlushed || se.RequestID == "" || tel.RequestID != se.RequestID {
 				t.Fatalf("err=%v flushed=%d tel=%+v", err, flushed, tel)
 			}
 		})
 	}
+}
 
-	t.Run("abortedQueue trailing token", func(t *testing.T) {
-		t.Parallel()
-		tr := startMockStream(t, func(s sppb.Spanner_ExecuteStreamingSqlServer) error {
-			_ = s.Send(&sppb.PartialResultSet{Metadata: testMeta("c", []byte("tx-aborted")), Values: strVals("r1"), ChunkedValue: true})
-			_ = s.Send(&sppb.PartialResultSet{Values: []*proto3.Value{proto3.NewNumberValue(1)}})
-			_ = s.Send(&sppb.PartialResultSet{PrecommitToken: &sppb.MultiplexedSessionPrecommitToken{SeqNum: 7, PrecommitToken: []byte("tok7")}})
-			return status.Error(codes.Aborted, "tx aborted")
-		})
-		var got sharedcore.RawBatch
-		_, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes},
-			func(b sharedcore.RawBatch) error { got = b; return nil })
-		if ErrCode(err) != codes.Aborted || string(got.Metadata.GetTransaction().GetId()) != "tx-aborted" || got.PrecommitToken.GetSeqNum() != 7 {
-			t.Fatalf("abortedQueue: code=%v tx=%q seq=%d", ErrCode(err), got.Metadata.GetTransaction().GetId(), got.PrecommitToken.GetSeqNum())
-		}
+func TestSharedCoreStreaming_AbortedQueueTrailingToken(t *testing.T) {
+	t.Parallel()
+	tr := startMockStream(t, func(s sppb.Spanner_ExecuteStreamingSqlServer) error {
+		_ = s.Send(&sppb.PartialResultSet{Metadata: testMeta("c", []byte("tx-aborted")), Values: strVals("r1"), ChunkedValue: true})
+		_ = s.Send(&sppb.PartialResultSet{Values: []*proto3.Value{proto3.NewNumberValue(1)}})
+		_ = s.Send(&sppb.PartialResultSet{PrecommitToken: &sppb.MultiplexedSessionPrecommitToken{SeqNum: 7, PrecommitToken: []byte("tok7")}})
+		return status.Error(codes.Aborted, "tx aborted")
 	})
+	var got sharedcore.RawBatch
+	_, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes},
+		func(b sharedcore.RawBatch) error { got = b; return nil })
+	if ErrCode(err) != codes.Aborted || string(got.Metadata.GetTransaction().GetId()) != "tx-aborted" || got.PrecommitToken.GetSeqNum() != 7 {
+		t.Fatalf("abortedQueue: code=%v tx=%q seq=%d", ErrCode(err), got.Metadata.GetTransaction().GetId(), got.PrecommitToken.GetSeqNum())
+	}
+}
 
-	for _, midRecv := range []bool{false, true} {
-		t.Run(map[bool]string{false: "sleep cancel", true: "mid-Recv cancel"}[midRecv], func(t *testing.T) {
+func TestSharedCoreStreaming_CancelDropsPendingAndAbortedQueue(t *testing.T) {
+	t.Parallel()
+	retry5s, _ := status.New(codes.Unavailable, "retry").WithDetails(&errdetails.RetryInfo{RetryDelay: durationpb.New(5 * time.Second)})
+	for _, tc := range []struct {
+		name    string
+		midRecv bool
+	}{
+		{"sleep cancel", false},
+		{"mid-Recv cancel", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
 			tr := startMockStream(t, func(s sppb.Spanner_ExecuteStreamingSqlServer) error {
 				_ = s.SendHeader(metadata.Pairs(transport.ServerTimingHeaderKey, "gfet4t7; dur=15"))
 				s.SetTrailer(metadata.Pairs("x-stale", "att1"))
 				_ = s.Send(&sppb.PartialResultSet{Metadata: testMeta("c", nil), Values: strVals("buffered"), ResumeToken: []byte("rt-1")})
 				_ = s.Send(&sppb.PartialResultSet{Values: strVals("uncheckpointed")})
-				time.AfterFunc(10*time.Millisecond, cancel)
-				if midRecv {
+				if tc.midRecv {
 					<-s.Context().Done()
 					return s.Context().Err()
 				}
-				return status.Error(codes.Unavailable, "retry")
+				return retry5s.Err()
 			})
+			pickedClient, err := tr.PickClient(context.Background())
+			if err != nil {
+				t.Fatalf("PickClient: %v", err)
+			}
+			wrapped := &interceptStream{ChannelClient: pickedClient, onRecv: func(n int, recvErr error) {
+				if (tc.midRecv && n == 2) || (!tc.midRecv && recvErr != nil) {
+					cancel()
+				}
+			}}
 			var leaked int
-			tel, err := tr.ExecuteStreamingSQL(ctx, sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes, Retry: slowRetry},
+			tel, err := executeSharedCoreStreamingSQLWithClient(ctx, tr, wrapped, sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes},
 				func(sharedcore.RawBatch) error { leaked++; return nil })
-			if ErrCode(err) != codes.Canceled || leaked != 0 || tel.RequestID != "" || (!midRecv && (tel.HasGFELatency || len(tel.ErrorTrailers) != 0)) {
+			if ErrCode(err) != codes.Canceled || leaked != 0 || tel.RequestID != "" || (!tc.midRecv && (tel.HasGFELatency || len(tel.ErrorTrailers) != 0)) {
 				t.Fatalf("cancel leaked: err=%v tel=%+v batches=%d", err, tel, leaked)
 			}
 		})
 	}
+}
 
-	t.Run("mid-stream close and openAttemptStream errors", func(t *testing.T) {
-		t.Parallel()
-		inRecv := make(chan struct{})
-		tr := startMockStream(t, func(s sppb.Spanner_ExecuteStreamingSqlServer) error {
-			_ = s.SendHeader(metadata.Pairs(transport.ServerTimingHeaderKey, "gfet4t7; dur=9"))
-			close(inRecv)
-			<-s.Context().Done()
-			return s.Context().Err()
-		})
-		pickedClient, err := tr.PickClient(context.Background())
-		if err != nil {
-			t.Fatalf("PickClient: %v", err)
-		}
-		go func() { <-inRecv; _ = tr.Close() }()
-		start := time.Now()
-		tel, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes, Retry: slowRetry}, nil)
-		if ErrCode(err) != codes.FailedPrecondition || tel.HasGFELatency || time.Since(start) > time.Second {
-			t.Fatalf("mid-Recv Close: err=%v tel=%+v elapsed=%v", err, tel, time.Since(start))
-		}
-		closedState := sharedCoreExecState{transport: tr, abortedQueue: []receivedPartialResultSet{&sppb.PartialResultSet{}}}
-		if _, err := closedState.openAttemptStream(context.Background(), nil); status.Code(err) != codes.FailedPrecondition || closedState.abortedQueue != nil {
-			t.Fatalf("closed openAttemptStream = (%v, q=%v)", err, closedState.abortedQueue)
-		}
-		openTr := &sharedcore.Transport{}
-		if _, err := (&sharedCoreExecState{transport: openTr, requestBytes: []byte{0xff, 0xff}}).openAttemptStream(context.Background(), []byte("rt-1")); ErrCode(err) != codes.InvalidArgument {
-			t.Fatalf("malformed retry bytes code = %v, want InvalidArgument", ErrCode(err))
-		}
-		canceledCtx, cancel := context.WithCancel(context.Background())
-		cancel()
-		rpcState := sharedCoreExecState{transport: openTr, client: pickedClient, retryBudget: retryBudget{limit: time.Millisecond}}
-		if _, err := rpcState.openAttemptStream(canceledCtx, nil); status.Code(err) == codes.OK {
-			t.Fatalf("first rpcErr = %v, want non-OK", err)
-		}
-		rpcState.retryBudget.firstErrAt = time.Now().Add(-time.Second)
-		var mre *sharedCoreMaxRetriesError
-		if _, err := rpcState.openAttemptStream(canceledCtx, nil); !errors.As(err, &mre) {
-			t.Fatalf("second rpcErr = %v, want sharedCoreMaxRetriesError", err)
-		}
+func TestSharedCoreStreaming_MidStreamCloseAndMalformedRetry(t *testing.T) {
+	t.Parallel()
+	inRecv := make(chan struct{})
+	tr := startMockStream(t, func(s sppb.Spanner_ExecuteStreamingSqlServer) error {
+		_ = s.SendHeader(metadata.Pairs(transport.ServerTimingHeaderKey, "gfet4t7; dur=9"))
+		close(inRecv)
+		<-s.Context().Done()
+		return s.Context().Err()
 	})
+	go func() { <-inRecv; _ = tr.Close() }()
+	start := time.Now()
+	tel, err := tr.ExecuteStreamingSQL(context.Background(), sharedcore.StreamRequest{RequestBytes: defaultSQLReqBytes}, nil)
+	if ErrCode(err) != codes.FailedPrecondition || tel.HasGFELatency || time.Since(start) > time.Second {
+		t.Fatalf("mid-Recv Close: err=%v tel=%+v elapsed=%v", err, tel, time.Since(start))
+	}
+	if _, err := (&sharedCoreExecState{transport: &sharedcore.Transport{}, requestBytes: []byte{0xff, 0xff}}).openAttemptStream(context.Background(), []byte("rt-1")); ErrCode(err) != codes.InvalidArgument {
+		t.Fatalf("malformed retry bytes code = %v, want InvalidArgument", ErrCode(err))
+	}
 }

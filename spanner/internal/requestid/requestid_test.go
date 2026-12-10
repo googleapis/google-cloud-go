@@ -1614,12 +1614,15 @@ func TestFormatAttemptRequestID(t *testing.T) {
 		{"1.abc.1.1.5.1", 0, "1.abc.1.1.5.1"},
 		{"1.abc.1.1.5.1", 3, "1.abc.1.1.5.3"},
 		{"custom.10.2", 3, "custom.10.4"},
-		{"custom.req", 2, "custom.req.2"},
-		{"custom.0", 2, "custom.0.2"},
-		{"custom.", 2, "custom.2"},
-		{"1.abc.1.1.1.4294967295", 2, "1.abc.1.1.1.4294967295.2"},
+		{"custom.req", 2, "custom.req"},
+		{"custom.0", 2, "custom.0"},
+		{"custom.", 2, "custom."},
+		{"...", 2, "..."},
+		{"nodots", 2, "nodots"},
+		{"1.abc.1.1.1.4294967295", 2, "1.abc.1.1.1.4294967295"},
 	} {
-		if got := FormatAttemptRequestID(tc.id, tc.attempt); got != tc.want {
+		got := FormatAttemptRequestID(tc.id, tc.attempt)
+		if got != tc.want || RequestID(got).LogicalRequestKey() != RequestID(tc.id).LogicalRequestKey() {
 			t.Fatalf("FormatAttemptRequestID(%q, %d) = %q, want %q", tc.id, tc.attempt, got, tc.want)
 		}
 	}

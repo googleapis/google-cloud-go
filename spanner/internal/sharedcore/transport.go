@@ -566,7 +566,7 @@ func (t *Transport) initFixedPool(
 // via ClientConfig.LogFunc and are ignored, while calls on a nil, closed, or fixed transport
 // and duplicate calls with the already-recorded session ID are silently ignored.
 func (t *Transport) UpdateDCPPrimeSession(sessionStr string) {
-	if t == nil || t.closed.Load() || t.dcp == nil || t.dcp.IsFixed() {
+	if t.IsClosed() || t.dcp == nil || t.dcp.IsFixed() {
 		return
 	}
 	if sessionStr != "" && t.dcp.PrimeSessionID() == sessionStr {
@@ -591,6 +591,9 @@ func (t *Transport) PickClient(ctx context.Context) (ChannelClient, error) {
 	if t.dcp != nil {
 		entry, err := t.dcp.Pick(ctx)
 		if err != nil {
+			if t.IsClosed() {
+				return nil, ErrTransportClosed
+			}
 			return nil, err
 		}
 		if t.dcp.IsFixed() {
@@ -616,12 +619,9 @@ func (t *Transport) Close() error {
 }
 
 // IsClosed reports whether t is nil or has been closed.
-func (t *Transport) IsClosed() bool {
-	return t == nil || t.closed.Load()
-}
+func (t *Transport) IsClosed() bool { return t == nil || t.closed.Load() }
 
-// SessionMD returns the transport's base outgoing session metadata.
-// Callers must treat the returned metadata.MD as read-only.
+// SessionMD returns the transport's base outgoing session metadata (read-only).
 func (t *Transport) SessionMD() metadata.MD {
 	if t == nil {
 		return nil
@@ -637,13 +637,11 @@ func (t *Transport) Logger() *log.Logger {
 	return t.logger
 }
 
-// StreamExecutor executes a streaming SQL request using Transport and delivers
-// decoded row batches to onBatch.
+// StreamExecutor executes a streaming SQL request using Transport and delivers batches to onBatch.
 type StreamExecutor func(ctx context.Context, t *Transport, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error)
 
-// RegisterStreamExecutor registers the stream execution implementation used by
-// Transport.ExecuteStreamingSQL. Package cloud.google.com/go/spanner registers
-// its executor automatically in init(). Passing nil clears the registered executor.
+// RegisterStreamExecutor sets the executor used by Transport.ExecuteStreamingSQL
+// (package cloud.google.com/go/spanner registers it in init(); nil clears it).
 func RegisterStreamExecutor(exec StreamExecutor) {
 	registeredStreamExecutor.Store(&exec)
 }
@@ -655,9 +653,9 @@ func currentStreamExecutor() StreamExecutor {
 	return nil
 }
 
-// ExecuteStreamingSQL executes a streaming SQL query across the transport pool.
-// Binaries using ExecuteStreamingSQL must import cloud.google.com/go/spanner so
-// its init() registers the stream executor.
+// ExecuteStreamingSQL runs a streaming SQL query across the transport pool (requires
+// importing cloud.google.com/go/spanner). onBatch may be nil; returning an error aborts
+// the stream, and StreamTelemetry is returned on both success and failure.
 func (t *Transport) ExecuteStreamingSQL(ctx context.Context, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error) {
 	exec := currentStreamExecutor()
 	if exec == nil {

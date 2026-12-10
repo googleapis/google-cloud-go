@@ -22,7 +22,6 @@ import (
 
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
 	"cloud.google.com/go/spanner/internal/transport"
-	"github.com/googleapis/gax-go/v2"
 	"google.golang.org/grpc/metadata"
 	proto3 "google.golang.org/protobuf/types/known/structpb"
 )
@@ -109,7 +108,8 @@ type ClientConfig struct {
 // DefaultStreamingTimeout is the default 60-minute total stream deadline.
 const DefaultStreamingTimeout = 60 * time.Minute
 
-// RetrySettings configures total stream timeout and retry backoff for ExecuteStreamingSQL.
+// RetrySettings configures total stream timeout and retry budget for ExecuteStreamingSQL
+// (retries follow Spanner's resumable stream rules with spanner.DefaultRetryBackoff).
 //
 // Timeout modes:
 //   - !HasTimeout: uses ctx deadline if set, else DefaultStreamingTimeout (60m).
@@ -117,23 +117,18 @@ const DefaultStreamingTimeout = 60 * time.Minute
 //   - HasTimeout && Timeout > 0: applies explicit total deadline spanning all retries.
 //   - HasTimeout && Timeout < 0: fails immediately with codes.DeadlineExceeded.
 type RetrySettings struct {
-	// Timeout is the total stream deadline when HasTimeout is true.
-	Timeout time.Duration
-	// HasTimeout reports whether Timeout was explicitly configured.
-	HasTimeout bool
-	// UntimedRetryBudget bounds consecutive retry elapsed time when no positive Timeout is set (<= 0 disables).
-	UntimedRetryBudget time.Duration
-	// Backoff overrides spanner.DefaultRetryBackoff for positive fields (finite Multiplier >= 1, Initial <= Max).
-	Backoff gax.Backoff
+	Timeout            time.Duration // total stream deadline when HasTimeout is true
+	HasTimeout         bool          // whether Timeout was explicitly configured
+	UntimedRetryBudget time.Duration // bounds consecutive retry elapsed time when no positive Timeout is set (<= 0 disables)
 }
 
 // StreamBatchConfig configures row batching, chunk checkpointing, and arena buffer pooling.
 type StreamBatchConfig struct {
 	// BatchRowSize is the target number of rows per StreamBatch callback (defaults to 128 when <= 0).
 	BatchRowSize int
-	// FlushOnChunkBoundary flushes accumulated complete rows at the end of each PartialResultSet chunk.
+	// FlushOnChunkBoundary flushes pending rows, metadata, stats, or tokens whenever the stream queue drains.
 	FlushOnChunkBoundary bool
-	// MaxUncheckpointedChunks bounds how many chunks without a resume_token can be buffered before pausing row emission.
+	// MaxUncheckpointedChunks bounds how many chunks without a new resume_token are buffered before switching to unretryable streaming.
 	MaxUncheckpointedChunks int
 	// ReuseArenaBuffers pools and reuses backing slices for StreamBatch.Cells and
 	// StreamBatch.ArenaBytes across batches; when true, callers must consume or copy
@@ -147,7 +142,7 @@ type StreamOptions struct {
 	SkipMetadata bool
 	// ExpectedSchemaHash is the caller's cached FNV-1a 32-bit schema hash used when SkipMetadata is true.
 	ExpectedSchemaHash uint32
-	// SkipTelemetry omits per-attempt telemetry formatting when built-in metrics are disabled.
+	// SkipTelemetry skips response server-timing (GFE/AFE) header parsing and DirectPath detection.
 	SkipTelemetry bool
 	// SkipReadTimestamp skips parsing read_timestamp from TransactionMetadata when not requested.
 	SkipReadTimestamp bool
@@ -157,11 +152,9 @@ type StreamOptions struct {
 
 // StreamRequest encapsulates a single ExecuteStreamingSql invocation from a host language binding.
 type StreamRequest struct {
-	// RoutingKey overrides the target session when it contains "/sessions/"; otherwise RequestBytes provides the session.
-	RoutingKey string
-	// RequestID optionally sets x-goog-spanner-request-id, taking precedence over OutgoingMD, session metadata, and ctx.
+	// RequestID optionally sets x-goog-spanner-request-id, taking precedence over OutgoingMD and ctx.
 	RequestID string
-	// OutgoingMD optionally supplies immutable per-request outgoing gRPC metadata.MD.
+	// OutgoingMD optionally supplies immutable per-request outgoing gRPC metadata.MD (keys must be unique case-insensitively).
 	OutgoingMD   metadata.MD
 	RequestBytes []byte
 	Retry        RetrySettings
@@ -170,7 +163,7 @@ type StreamRequest struct {
 }
 
 // RawBatch contains complete decoded rows (aliasing protobuf Values; read-only) plus
-// stream metadata, stats, precommit tokens, and final-batch Telemetry (when IsLast).
+// stream metadata, stats, precommit tokens, and final-batch Telemetry (non-nil only when IsLast).
 type RawBatch struct {
 	Fields         []*sppb.StructType_Field
 	Rows           [][]*proto3.Value

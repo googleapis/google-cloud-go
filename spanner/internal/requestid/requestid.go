@@ -83,7 +83,7 @@ func (r RequestID) LogicalRequestKey() string {
 
 // FormatAttemptRequestID advances the trailing ".<attempt>" segment of a
 // caller-supplied x-goog-spanner-request-id on retries (attempt > 1), preserving
-// callerReqID verbatim on attempt <= 1.
+// callerReqID unchanged on attempt <= 1 or when no valid uint32 attempt suffix exists.
 func FormatAttemptRequestID(callerReqID string, attempt int64) string {
 	if attempt <= 1 || callerReqID == "" {
 		return callerReqID
@@ -96,7 +96,7 @@ func FormatAttemptRequestID(callerReqID string, attempt int64) string {
 			}
 		}
 	}
-	return strings.TrimRight(callerReqID, ".") + "." + strconv.FormatInt(attempt, 10)
+	return callerReqID
 }
 
 type logicalRequestKeyOption interface {

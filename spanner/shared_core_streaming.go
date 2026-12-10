@@ -21,7 +21,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"math"
 	"net/url"
 	"slices"
 	"strconv"
@@ -48,7 +47,6 @@ import (
 const (
 	requestParamsHeader = "x-goog-request-params"
 	defaultBatchRowSize = 128
-	maxSafeBackoff      = time.Duration(math.MaxInt64 / 4)
 )
 
 var (
@@ -65,6 +63,9 @@ type rawProtoCodec struct{ raw []byte }
 
 // Name returns an empty string so the default protobuf content subtype is kept on the wire.
 func (rawProtoCodec) Name() string { return "" }
+func (rawProtoCodec) Unmarshal(data mem.BufferSlice, v any) error {
+	return defaultProtoCodecV2.Unmarshal(data, v)
+}
 
 func (c rawProtoCodec) Marshal(v any) (mem.BufferSlice, error) {
 	if _, ok := v.(*sppb.ExecuteSqlRequest); ok {
@@ -73,18 +74,14 @@ func (c rawProtoCodec) Marshal(v any) (mem.BufferSlice, error) {
 	return defaultProtoCodecV2.Marshal(v)
 }
 
-func (rawProtoCodec) Unmarshal(data mem.BufferSlice, v any) error {
-	return defaultProtoCodecV2.Unmarshal(data, v)
-}
-
 // extractSessionFromRequestBytes extracts field 1 (string session = 1) from an
 // encoded ExecuteSqlRequest without full unmarshaling (protobuf last-wins semantics).
-func extractSessionFromRequestBytes(b []byte, fallback string) string {
+func extractSessionFromRequestBytes(b []byte) string {
 	var last []byte
 	for len(b) > 0 {
 		num, typ, n := protowire.ConsumeTag(b)
 		if n < 0 {
-			return fallback
+			return ""
 		}
 		b = b[n:]
 		var m int
@@ -94,14 +91,11 @@ func extractSessionFromRequestBytes(b []byte, fallback string) string {
 			m = protowire.ConsumeFieldValue(num, typ, b)
 		}
 		if m < 0 {
-			return fallback
+			return ""
 		}
 		b = b[m:]
 	}
-	if len(last) > 0 {
-		return string(last)
-	}
-	return fallback
+	return string(last)
 }
 
 func applyStreamTimeout(ctx context.Context, retry sharedcore.RetrySettings) (context.Context, context.CancelFunc, error) {
@@ -128,15 +122,13 @@ func applyStreamTimeout(ctx context.Context, retry sharedcore.RetrySettings) (co
 // applyOutgoingMD merges md into out (overwriting lower-precedence keys and stripping
 // GAPIC's default session= x-goog-request-params entry) and returns any request-id value.
 func applyOutgoingMD(out, md metadata.MD, defParams string) string {
-	var reqID, reqKey string
+	var reqID string
 	for k, vals := range md {
 		lk := strings.ToLower(k)
 		if lk == requestid.Header {
 			for i := len(vals) - 1; i >= 0; i-- {
 				if vals[i] != "" {
-					if k == requestid.Header || (reqKey != requestid.Header && (reqKey == "" || k < reqKey)) {
-						reqID, reqKey = vals[i], k
-					}
+					reqID = vals[i]
 					break
 				}
 			}
@@ -169,9 +161,9 @@ func buildOutgoingContext(ctx context.Context, sessionMD metadata.MD, req shared
 	}
 	out := make(metadata.MD, len(existing)+len(sessionMD)+len(req.OutgoingMD))
 	existingReqID := applyOutgoingMD(out, existing, defParams)
-	sessionReqID := applyOutgoingMD(out, sessionMD, defParams)
+	applyOutgoingMD(out, sessionMD, defParams)
 	reqHeaderID := applyOutgoingMD(out, req.OutgoingMD, defParams)
-	callerReqID := cmp.Or(req.RequestID, reqHeaderID, sessionReqID, existingReqID)
+	callerReqID := cmp.Or(req.RequestID, reqHeaderID, existingReqID)
 	if len(out) == 0 {
 		if hasExisting {
 			return metadata.NewOutgoingContext(ctx, nil), callerReqID
@@ -198,26 +190,6 @@ func (b *retryBudget) exceeded(now time.Time) bool {
 }
 
 func (b *retryBudget) reset() { b.firstErrAt = time.Time{} }
-
-func resolveStreamBackoff(base, override gax.Backoff) gax.Backoff {
-	if override.Initial > 0 {
-		base.Initial = min(override.Initial, maxSafeBackoff)
-	}
-	if override.Max > 0 {
-		base.Max = min(override.Max, maxSafeBackoff)
-	}
-	if base.Initial > base.Max {
-		if override.Max > 0 {
-			base.Initial = base.Max
-		} else {
-			base.Max = base.Initial
-		}
-	}
-	if m := override.Multiplier; m >= 1 && !math.IsInf(m, 0) && float64(base.Max)*m < float64(math.MaxInt64/2) {
-		base.Multiplier = m
-	}
-	return base
-}
 
 // sharedCoreMaxRetriesError signals UntimedRetryBudget exhaustion; it omits
 // Unwrap/GRPCStatus so resumableStreamDecoder stops and handleStreamError unwraps cause.
@@ -255,6 +227,7 @@ type sharedCoreExecState struct {
 	lastStream              sppb.Spanner_ExecuteStreamingSqlClient
 	lastRecvErr             error
 	client                  sharedcore.ChannelClient
+	reqIDWrap               *requestIDWrap
 	retryBudget             retryBudget
 	attemptStart            time.Time
 	failedAttempts          []attemptTelemetry
@@ -291,21 +264,42 @@ func (s *sharedCoreExecState) hasPending() bool {
 	return len(s.pendingRows) > 0 || s.pendingMetadata != nil || s.pendingStats != nil || s.pendingPrecommit != nil
 }
 
+func (s *sharedCoreExecState) isLocalCanceled(err error) bool {
+	return errors.Is(err, context.Canceled) ||
+		(status.Code(err) == codes.Canceled && errors.Is(s.streamd.ctx.Err(), context.Canceled))
+}
+
 func (s *sharedCoreExecState) failDecode(err error) (sharedcore.StreamTelemetry, error) {
 	s.recordFailedAttempt(err, s.lastStream)
 	return s.handleStreamError(err, false)
+}
+
+func (s *sharedCoreExecState) finishFlushErr(flushErr error) (sharedcore.StreamTelemetry, error) {
+	s.recordFailedAttempt(flushErr, s.lastStream)
+	tel := s.buildTelemetry(false)
+	if s.isLocalCanceled(flushErr) {
+		tel.RequestID = ""
+	}
+	return tel, flushErr
 }
 
 func (s *sharedCoreExecState) requestIDHeaderInjector(ctx context.Context) (*requestIDWrap, error) {
 	if s.callerReqID != "" {
 		return &noopSharedCoreReqIDWrap, nil
 	}
+	if s.reqIDWrap != nil {
+		return s.reqIDWrap, nil
+	}
 	w, err := s.client.RequestIDHeaderInjector(ctx)
+	if err != nil && s.transport.IsClosed() {
+		return nil, sharedcore.ErrTransportClosed
+	}
 	if err != nil || w == nil {
-		return &noopSharedCoreReqIDWrap, err
+		return nil, err
 	}
 	s.generatedReqKey = w.LogicalRequestKey()
-	return &requestIDWrap{Wrap: w}, nil
+	s.reqIDWrap = &requestIDWrap{Wrap: w}
+	return s.reqIDWrap, nil
 }
 
 func (s *sharedCoreExecState) onAttemptFailure(err error, captureQueue bool) error {
@@ -313,7 +307,7 @@ func (s *sharedCoreExecState) onAttemptFailure(err error, captureQueue bool) err
 		s.abortedQueue = nil
 		s.lastStream = nil
 		err = sharedcore.ErrTransportClosed
-	} else if captureQueue && s.streamd != nil && !s.streamd.q.empty() {
+	} else if captureQueue && !s.streamd.q.empty() {
 		s.abortedQueue = s.streamd.q.dump()
 	}
 	s.lastRecvErr = err
@@ -331,10 +325,7 @@ func (s *sharedCoreExecState) openAttemptStream(rpcCtx context.Context, resumeTo
 		return nil, sharedcore.ErrTransportClosed
 	}
 	s.attemptCount++
-	s.currentResumeToken = ""
-	if s.attemptCount > 1 {
-		s.currentResumeToken = string(resumeToken)
-	}
+	s.currentResumeToken = string(resumeToken)
 	s.attemptStart = time.Now()
 
 	attemptOpts := append(make([]gax.CallOption, 0, len(opts)+2), opts...)
@@ -358,7 +349,6 @@ func (s *sharedCoreExecState) openAttemptStream(rpcCtx context.Context, resumeTo
 				s.recordFailedAttempt(err, nil)
 				return nil, err
 			}
-			base.Session = cmp.Or(base.Session, s.sessionStr)
 			s.baseReq = base
 		}
 		req = proto.CloneOf(s.baseReq)
@@ -390,7 +380,7 @@ func (s *sharedCoreExecState) serverTiming(st sppb.Spanner_ExecuteStreamingSqlCl
 func (s *sharedCoreExecState) newAttemptTelemetry(code codes.Code, st transport.ServerTiming) attemptTelemetry {
 	return attemptTelemetry{
 		Code:         int32(code),
-		LatencyMs:    float64(time.Since(s.attemptStart).Nanoseconds()) / 1e6,
+		LatencyMs:    float64(time.Since(s.attemptStart)) / float64(time.Millisecond),
 		GFELatencyMs: optionalFloat64(st.GFELatencyMs, st.HasGFELatency),
 		AFELatencyMs: optionalFloat64(st.AFELatencyMs, st.HasAFELatency),
 		ResumeToken:  s.currentResumeToken,
@@ -398,7 +388,11 @@ func (s *sharedCoreExecState) newAttemptTelemetry(code codes.Code, st transport.
 }
 
 func (s *sharedCoreExecState) recordFailedAttempt(err error, st sppb.Spanner_ExecuteStreamingSqlClient) {
-	s.failedAttempts = append(s.failedAttempts, s.newAttemptTelemetry(status.Code(err), s.serverTiming(st)))
+	code := status.Code(err)
+	if code == codes.Unknown {
+		code = status.FromContextError(err).Code()
+	}
+	s.failedAttempts = append(s.failedAttempts, s.newAttemptTelemetry(code, s.serverTiming(st)))
 }
 
 func (s *sharedCoreExecState) buildTelemetry(finalSuccess bool) sharedcore.StreamTelemetry {
@@ -500,16 +494,12 @@ func (s *sharedCoreExecState) handleStreamError(err error, collectTrailers bool)
 	if errors.As(err, &mre) {
 		err = mre.cause
 	}
-	localCanceled := errors.Is(err, context.Canceled) ||
-		(status.Code(err) == codes.Canceled && s.streamd != nil && errors.Is(s.streamd.ctx.Err(), context.Canceled))
+	localCanceled := s.isLocalCanceled(err)
 	if !localCanceled {
 		// Flush uncheckpointed items on terminal errors, still observing metadata/precommit tokens if row decoding fails.
 		decodeFailed := false
 		for _, item := range s.abortedQueue {
-			prs, ok := item.(*sppb.PartialResultSet)
-			if !ok || prs == nil {
-				continue
-			}
+			prs := item.(*sppb.PartialResultSet)
 			if decodeFailed {
 				s.observeMetadataAndTokens(prs)
 			} else if s.decodePRS(prs) != nil {
@@ -544,7 +534,7 @@ type sharedCoreStreamWrapper struct {
 func (w *sharedCoreStreamWrapper) Recv() (*sppb.PartialResultSet, error) {
 	res, err := w.Spanner_ExecuteStreamingSqlClient.Recv()
 	if err == nil && res != nil {
-		if rt := res.GetResumeToken(); len(rt) > 0 && (w.state.streamd == nil || w.state.streamd.isNewResumeToken(rt)) {
+		if rt := res.GetResumeToken(); len(rt) > 0 && w.state.streamd.isNewResumeToken(rt) {
 			w.uncheckpointedChunks = 0
 			w.state.retryBudget.reset()
 		} else if !res.GetLast() {
@@ -563,21 +553,24 @@ func (w *sharedCoreStreamWrapper) Recv() (*sppb.PartialResultSet, error) {
 }
 
 func executeSharedCoreStreamingSQL(ctx context.Context, t *sharedcore.Transport, req sharedcore.StreamRequest, onBatch func(sharedcore.RawBatch) error) (sharedcore.StreamTelemetry, error) {
+	return executeSharedCoreStreamingSQLWithClient(ctx, t, nil, req, onBatch)
+}
+
+func executeSharedCoreStreamingSQLWithClient(ctx context.Context, t *sharedcore.Transport, client sharedcore.ChannelClient, req sharedcore.StreamRequest, onBatch func(sharedcore.RawBatch) error) (sharedcore.StreamTelemetry, error) {
 	ctx, cancelTimeout, timeoutErr := applyStreamTimeout(ctx, req.Retry)
 	if timeoutErr != nil {
 		return sharedcore.StreamTelemetry{}, timeoutErr
 	}
 	defer func() { cancelTimeout() }() // closure: reassigned on Last=true async drain
 
-	client, err := t.PickClient(ctx)
-	if err != nil {
-		return sharedcore.StreamTelemetry{}, err
+	if client == nil {
+		var err error
+		if client, err = t.PickClient(ctx); err != nil {
+			return sharedcore.StreamTelemetry{}, err
+		}
 	}
 
-	sessionStr := req.RoutingKey
-	if !strings.Contains(sessionStr, "/sessions/") {
-		sessionStr = extractSessionFromRequestBytes(req.RequestBytes, sessionStr)
-	}
+	sessionStr := extractSessionFromRequestBytes(req.RequestBytes)
 	ctx, callerReqID := buildOutgoingContext(ctx, t.SessionMD(), req, sessionStr)
 
 	batchRowSize := req.Batch.BatchRowSize
@@ -603,7 +596,6 @@ func executeSharedCoreStreamingSQL(ctx context.Context, t *sharedcore.Transport,
 	// cancels before buildTelemetry reads headers; we drain unwrapped lastStream after flushBatch(true).
 	streamd := newResumableStreamDecoder(ctx, nil, t.Logger(), execState.openAttemptStream, &execState, true, false)
 	execState.streamd = streamd
-	streamd.backoff = resolveStreamBackoff(streamd.backoff, req.Retry.Backoff)
 
 	for streamd.next() {
 		prs := streamd.get().(*sppb.PartialResultSet)
@@ -616,11 +608,7 @@ func executeSharedCoreStreamingSQL(ctx context.Context, t *sharedcore.Transport,
 		if len(execState.pendingRows) >= batchRowSize || isStreamLast || shouldFlushChunk {
 			tel, flushErr := execState.flushBatch(isStreamLast)
 			if flushErr != nil {
-				if isStreamLast {
-					return tel, flushErr
-				}
-				execState.recordFailedAttempt(flushErr, execState.lastStream)
-				return execState.buildTelemetry(false), flushErr
+				return execState.finishFlushErr(flushErr)
 			}
 			if isStreamLast {
 				if st, drainCancel := execState.lastStream, cancelTimeout; st != nil {
@@ -640,12 +628,15 @@ func executeSharedCoreStreamingSQL(ctx context.Context, t *sharedcore.Transport,
 	if streamErr := streamd.lastErr(); streamErr != nil {
 		if (errors.Is(streamErr, context.Canceled) || errors.Is(streamErr, context.DeadlineExceeded)) && streamErr != execState.lastRecvErr {
 			execState.lastStream = nil
-			execState.abortedQueue = nil
 		}
 		return execState.handleStreamError(streamErr, true)
 	}
 	if !execState.rowd.done() {
 		return execState.failDecode(errEarlyReadEnd())
 	}
-	return execState.flushBatch(true)
+	tel, flushErr := execState.flushBatch(true)
+	if flushErr != nil {
+		return execState.finishFlushErr(flushErr)
+	}
+	return tel, nil
 }
