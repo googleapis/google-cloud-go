@@ -1002,6 +1002,13 @@ func TestTransport_PickClient_DCPNoEntriesError(t *testing.T) {
 	if _, err := tr.PickClient(context.Background()); !errors.Is(err, transport.ErrDCPNoEntries) {
 		t.Fatalf("PickClient error mismatch:\n Want: %v\n  Got: %v", transport.ErrDCPNoEntries, err)
 	}
+
+	if err := tr.Close(); err != nil {
+		t.Fatalf("Close failed: %v", err)
+	}
+	if _, err := tr.PickClient(context.Background()); !errors.Is(err, ErrTransportClosed) {
+		t.Fatalf("PickClient after Close error mismatch:\n Want: %v\n  Got: %v", ErrTransportClosed, err)
+	}
 }
 
 func TestDCPPrimeRPC_InvalidPrimeSession(t *testing.T) {
@@ -1473,7 +1480,10 @@ func TestTransport_ConcurrentPickUpdateAndClose(t *testing.T) {
 			started.Done()
 			for i := 0; !stop.Load(); i++ {
 				tr.UpdateDCPPrimeSession(sess)
-				_, _ = tr.PickClient(context.Background())
+				if _, pickErr := tr.PickClient(context.Background()); pickErr != nil && !errors.Is(pickErr, ErrTransportClosed) {
+					t.Errorf("concurrent PickClient returned unexpected error: %v", pickErr)
+					return
+				}
 				if i%32 == 0 {
 					runtime.Gosched()
 				}
