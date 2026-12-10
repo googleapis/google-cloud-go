@@ -110,11 +110,15 @@ func (d *frontDoor) streamTrailerHold() func(ctx context.Context, method string)
 type frontDoorRPC struct {
 	method    string
 	channelID uint64
+	md        metadata.MD
 }
 
 func (d *frontDoor) record(ctx context.Context, method string) {
 	rpc := frontDoorRPC{method: method}
 	if md, ok := metadata.FromIncomingContext(ctx); ok {
+		if method == getSessionMethod {
+			rpc.md = md.Copy()
+		}
 		if ids := md.Get(xSpannerRequestIDHeader); len(ids) == 1 {
 			// version.process.client.channel.request.attempt
 			if parts := strings.Split(ids[0], "."); len(parts) == 6 {

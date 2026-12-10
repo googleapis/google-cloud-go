@@ -39,6 +39,7 @@ import (
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/alts"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
@@ -242,8 +243,8 @@ func TestDirectPathFallbackRecoveryThresholdsAndJitter(t *testing.T) {
 			}
 			return nil
 		})
-		if jitterCalls.Load() != 1 || probeCalls.Load() != minProbes+1 {
-			t.Fatalf("jitterCalls=%d probes=%d, want 1 and %d", jitterCalls.Load(), probeCalls.Load(), minProbes+1)
+		if jitterCalls.Load() < 1 || probeCalls.Load() != minProbes+1 {
+			t.Fatalf("jitterCalls=%d probes=%d, want >= 1 and %d", jitterCalls.Load(), probeCalls.Load(), minProbes+1)
 		}
 		if delay := time.Unix(0, firstProbeAt.Load()).Sub(started); delay < interval+jitter-5*time.Millisecond {
 			t.Fatalf("first probe delay = %v, want >= %v", delay, interval+jitter-5*time.Millisecond)
@@ -1090,6 +1091,9 @@ func TestIsDirectPathALTSPeer(t *testing.T) {
 	if isDirectPathALTSPeer(&peer.Peer{}) {
 		t.Fatal("expected peer without AuthInfo to return false")
 	}
+	if isDirectPathALTSPeer(&peer.Peer{AuthInfo: credentials.TLSInfo{}}) {
+		t.Fatal("expected peer with TLSInfo to return false")
+	}
 	if !isDirectPathALTSPeer(&peer.Peer{AuthInfo: fakeALTSAuthInfo{}}) {
 		t.Fatal("expected peer with alts.AuthInfo to return true")
 	}
@@ -1120,6 +1124,7 @@ func TestDirectPathFallbackRecoveryRealOutageAndHealingE2E(t *testing.T) {
 			mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
 			t.Cleanup(func() { mp.Shutdown(context.Background()) })
 			defaultDirectPathRecoveryConfig.meterProvider = mp
+			t.Cleanup(func() { defaultDirectPathRecoveryConfig.meterProvider = nil })
 
 			paths := newSharedBackendPaths(t)
 			addSelect1Result(paths.backend)
@@ -1270,16 +1275,66 @@ func TestDirectPathFallbackRecoveryRealOutageAndHealingE2E(t *testing.T) {
 				}
 			}
 
-			// Verify E2E eef.fallback_count metrics recorded both primary->fallback and fallback->primary.
+			// Verify GetSession probes reached the mock DirectPath server with expected headers.
+			sid, _ := f.probeSession.Load().(string)
+			var probeRPC *frontDoorRPC
+			for _, rpc := range paths.direct.recorded() {
+				if rpc.method == getSessionMethod {
+					r := rpc
+					probeRPC = &r
+					break
+				}
+			}
+			if probeRPC == nil {
+				t.Fatal("expected GetSession recovery probes to reach DirectPath server")
+			}
+			if got := probeRPC.md.Get(resourcePrefixHeader); len(got) != 1 || got[0] != recoveryTestDB {
+				t.Fatalf("server probe %s = %v, want [%s]", resourcePrefixHeader, got, recoveryTestDB)
+			}
+			if got := probeRPC.md.Get(routeToLeaderHeader); len(got) != 1 || got[0] != "true" {
+				t.Fatalf("server probe %s = %v, want [true]", routeToLeaderHeader, got)
+			}
+			if got := probeRPC.md.Get("x-goog-request-params"); len(got) != 1 || got[0] != "name="+url.QueryEscape(sid) {
+				t.Fatalf("server probe x-goog-request-params = %v, want [name=%s]", got, url.QueryEscape(sid))
+			}
+
+			// Run a second outage -> fallback -> recovery cycle end-to-end.
+			paths.direct.setOutage(status.Error(codes.Unavailable, "directpath outage 2"))
+			waitFor(t, func() error {
+				if f.current().fallback {
+					return nil
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+				defer cancel()
+				iter := client.Single().Query(ctx, NewStatement(SelectFooFromBar))
+				_, _ = iter.Next()
+				iter.Stop()
+				return errors.New("waiting for second fallback")
+			})
+			paths.direct.setOutage(nil)
+			waitFor(t, func() error {
+				queryFooFromBar(t, client)
+				if f.current().fallback || f.isInCanary(f.current()) {
+					return errors.New("waiting for second canary verification")
+				}
+				for _, e := range p.GetEntries() {
+					if e.Pool.(*channelSlot).isInFallback() {
+						return fmt.Errorf("entry %d still in fallback after second cycle", e.ID)
+					}
+				}
+				return nil
+			})
+
+			// Verify E2E eef.fallback_count metrics recorded both primary->fallback and fallback->primary cycles.
 			var rm metricdata.ResourceMetrics
 			if err := reader.Collect(context.Background(), &rm); err != nil {
 				t.Fatalf("Collect() failed: %v", err)
 			}
-			if got := fallbackCountValue(rm, directPathFallbackPrimaryChannelName, directPathFallbackFallbackChannelName); got != 1 {
-				t.Fatalf("eef.fallback_count primary->fallback = %d, want 1", got)
+			if got := fallbackCountValue(rm, directPathFallbackPrimaryChannelName, directPathFallbackFallbackChannelName); got != 2 {
+				t.Fatalf("eef.fallback_count primary->fallback = %d, want 2", got)
 			}
-			if got := fallbackCountValue(rm, directPathFallbackFallbackChannelName, directPathFallbackPrimaryChannelName); got != 1 {
-				t.Fatalf("eef.fallback_count fallback->primary = %d, want 1", got)
+			if got := fallbackCountValue(rm, directPathFallbackFallbackChannelName, directPathFallbackPrimaryChannelName); got != 2 {
+				t.Fatalf("eef.fallback_count fallback->primary = %d, want 2", got)
 			}
 		})
 	}

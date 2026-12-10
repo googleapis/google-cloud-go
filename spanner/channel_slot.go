@@ -271,16 +271,26 @@ func (s *channelSlot) probeLoop(ctx context.Context, cancel context.CancelFunc, 
 			}
 			s.mu.Unlock()
 
+			addJitter := false
 			switch {
 			case curGen != lastGen:
 				lastGen = curGen
+				addJitter = backoff > baseInterval
 				backoff = baseInterval
 			case outcome == probeOutcomeSuccess || outcome == probeOutcomeNoSession:
+				addJitter = backoff > baseInterval
 				backoff = baseInterval
 			case outcome == probeOutcomeFailure:
 				backoff = min(backoff*2, maxInterval)
+				addJitter = true
 			}
-			timer.Reset(backoff)
+			nextWait := backoff
+			if addJitter {
+				if j := s.fallback.recovery.probeJitter; j != nil {
+					nextWait += max(0, j(nextWait))
+				}
+			}
+			timer.Reset(nextWait)
 		}
 	}
 }

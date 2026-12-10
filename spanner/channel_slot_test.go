@@ -119,9 +119,9 @@ func (d *countingDial) count() int {
 // a window in which every DirectPath call failed.
 func forceDirectPathFallback(t *testing.T, f *directPathFallback) {
 	t.Helper()
-	f.closeWindow(time.Now())
+	f.closeWindow(f.current().start.Add(time.Millisecond))
 	f.record(f.current().generation, codes.Unavailable)
-	if res := f.closeWindow(time.Now()); !res.switched {
+	if res := f.closeWindow(f.current().start.Add(time.Millisecond)); !res.switched {
 		t.Fatalf("pool did not fall back: %+v", res)
 	}
 }
