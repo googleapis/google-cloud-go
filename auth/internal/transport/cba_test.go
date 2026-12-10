@@ -17,6 +17,7 @@ package transport
 import (
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -858,6 +859,118 @@ func TestGetClientCertificateProvider(t *testing.T) {
 				if want != got {
 					t.Errorf("want cert provider: %v, got %v", want, got)
 				}
+			}
+		})
+	}
+}
+
+func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
+	testCases := []struct {
+		name         string
+		opts         *Options
+		mtlsModeEnv  string
+		useCertEnv   string
+		useS2AEnv    string
+		wantEndpoint string
+		wantErr      error
+	}{
+		{
+			name: "non-GDU forced mTLS with hardcoded GDU DefaultMTLSEndpoint rejected",
+			opts: &Options{
+				DefaultEndpointTemplate: "monitoring.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "monitoring.mtls.googleapis.com:443",
+				UniverseDomain:          testUniverseDomain,
+			},
+			mtlsModeEnv: "always",
+			useCertEnv:  "false",
+			wantErr:     errUniverseNotSupportedMTLS,
+		},
+		{
+			name: "non-GDU client cert with hardcoded GDU DefaultMTLSEndpoint rejected",
+			opts: &Options{
+				DefaultEndpointTemplate: "monitoring.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "monitoring.mtls.googleapis.com:443",
+				UniverseDomain:          testUniverseDomain,
+				ClientCertProvider:      fakeClientCertSource,
+			},
+			mtlsModeEnv: "auto",
+			useCertEnv:  "true",
+			wantErr:     errUniverseNotSupportedMTLS,
+		},
+		{
+			name: "non-GDU forced mTLS with templated DefaultMTLSEndpoint allowed",
+			opts: &Options{
+				DefaultEndpointTemplate: testEndpointTemplate,
+				DefaultMTLSEndpoint:     testMTLSEndpointTemplate,
+				UniverseDomain:          testUniverseDomain,
+			},
+			mtlsModeEnv:  "always",
+			useCertEnv:   "false",
+			wantEndpoint: testUniverseDomainMTLSEndpoint,
+		},
+		{
+			name: "non-GDU mTLS never with hardcoded GDU DefaultMTLSEndpoint uses default endpoint",
+			opts: &Options{
+				DefaultEndpointTemplate: "monitoring.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "monitoring.mtls.googleapis.com:443",
+				UniverseDomain:          testUniverseDomain,
+				ClientCertProvider:      fakeClientCertSource,
+			},
+			mtlsModeEnv:  "never",
+			useCertEnv:   "true",
+			wantEndpoint: "monitoring.example.com:443",
+		},
+		{
+			name: "non-GDU S2A skipped when DefaultMTLSEndpoint is GDU hardcoded",
+			opts: &Options{
+				DefaultEndpointTemplate: "monitoring.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "monitoring.mtls.googleapis.com:443",
+				UniverseDomain:          testUniverseDomain,
+			},
+			mtlsModeEnv:  "auto",
+			useCertEnv:   "false",
+			useS2AEnv:    "true",
+			wantEndpoint: "monitoring.example.com:443",
+		},
+	}
+
+	oldHTTPGet := httpGetMetadataMTLSConfig
+	oldMTLSConfig := mtlsConfiguration
+	t.Cleanup(func() {
+		httpGetMetadataMTLSConfig = oldHTTPGet
+		mtlsConfiguration = oldMTLSConfig
+	})
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(googleAPIUseMTLS, tc.mtlsModeEnv)
+			t.Setenv(googleAPIUseCertSource, tc.useCertEnv)
+			if tc.useS2AEnv != "" {
+				t.Setenv(googleAPIUseS2AEnv, tc.useS2AEnv)
+				httpGetMetadataMTLSConfig = validConfigResp
+				mtlsConfiguration, _ = queryConfig(slog.New(slog.NewTextHandler(io.Discard, nil)))
+			} else {
+				t.Setenv(googleAPIUseS2AEnv, "false")
+			}
+
+			grpcCreds, err := GetGRPCTransportCredsAndEndpoint(tc.opts)
+			if tc.wantErr != nil {
+				if !errors.Is(err, tc.wantErr) {
+					t.Fatalf("GetGRPCTransportCredsAndEndpoint() err = %v, want %v", err, tc.wantErr)
+				}
+				if _, _, httpErr := GetHTTPTransportConfig(tc.opts); !errors.Is(httpErr, tc.wantErr) {
+					t.Fatalf("GetHTTPTransportConfig() err = %v, want %v", httpErr, tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("GetGRPCTransportCredsAndEndpoint() unexpected err: %v", err)
+			}
+			if grpcCreds.Endpoint != tc.wantEndpoint {
+				t.Errorf("GetGRPCTransportCredsAndEndpoint() endpoint = %q, want %q", grpcCreds.Endpoint, tc.wantEndpoint)
+			}
+			if grpcCreds.TransportType != TransportTypeUnknown {
+				t.Errorf("GetGRPCTransportCredsAndEndpoint() transportType = %v, want TransportTypeUnknown", grpcCreds.TransportType)
 			}
 		})
 	}
