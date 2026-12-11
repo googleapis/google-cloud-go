@@ -39,10 +39,15 @@ func computeCredentials(opts *Options) (*auth.Credentials, error) {
 	metadataClient := metadata.NewWithOptions(&metadata.Options{
 		Logger: internallog.New(opts.Logger),
 	})
+	udProvider := &internal.ComputeUniverseDomainProvider{
+		MetadataClient: metadataClient,
+	}
 	tp := &computeIDTokenProvider{
-		audience: opts.Audience,
-		format:   opts.ComputeTokenFormat,
-		client:   metadataClient,
+		audience:       opts.Audience,
+		format:         opts.ComputeTokenFormat,
+		client:         metadataClient,
+		universeDomain: opts.UniverseDomain,
+		udProvider:     udProvider,
 	}
 	return auth.NewCredentials(&auth.CredentialsOptions{
 		TokenProvider: auth.NewCachedTokenProvider(tp, &auth.CachedTokenProviderOptions{
@@ -51,19 +56,28 @@ func computeCredentials(opts *Options) (*auth.Credentials, error) {
 		ProjectIDProvider: auth.CredentialsPropertyFunc(func(ctx context.Context) (string, error) {
 			return metadataClient.ProjectIDWithContext(ctx)
 		}),
-		UniverseDomainProvider: &internal.ComputeUniverseDomainProvider{
-			MetadataClient: metadataClient,
-		},
+		UniverseDomainProvider: udProvider,
 	}), nil
 }
 
 type computeIDTokenProvider struct {
-	audience string
-	format   ComputeTokenFormat
-	client   *metadata.Client
+	audience       string
+	format         ComputeTokenFormat
+	client         *metadata.Client
+	universeDomain string
+	udProvider     auth.CredentialsPropertyProvider
 }
 
 func (c *computeIDTokenProvider) Token(ctx context.Context) (*auth.Token, error) {
+	if c.universeDomain != "" {
+		ud, err := c.udProvider.GetProperty(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("idtoken: unable to determine universe domain: %w", err)
+		}
+		if ud != c.universeDomain {
+			return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", c.universeDomain, ud)
+		}
+	}
 	v := url.Values{}
 	v.Set("audience", c.audience)
 	if c.format != ComputeTokenFormatStandard {
