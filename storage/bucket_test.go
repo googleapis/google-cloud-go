@@ -2111,3 +2111,102 @@ func TestBucketEncryption_FromProto(t *testing.T) {
 		t.Errorf("toGoogleManagedEncryptionEnforcementConfig mismatch (-got +want):\n%s", diff)
 	}
 }
+
+func TestEnterpriseStorageClassBucketConversions(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name         string
+		storageClass string
+	}{
+		{name: "standard_enterprise", storageClass: standardEnterpriseClass},
+		{name: "lr_standard_enterprise", storageClass: lrStandardEnterpriseClass},
+		{name: "standard_flexbackup_enterprise", storageClass: standardFlexbackupEnterpriseClass},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			attrs := &BucketAttrs{
+				Name:         "enterprise-bucket",
+				StorageClass: tc.storageClass,
+			}
+
+			rawBucket := attrs.toRawBucket()
+			if rawBucket.StorageClass != tc.storageClass {
+				t.Errorf("BucketAttrs.toRawBucket(%q).StorageClass = %q, want %q", tc.storageClass, rawBucket.StorageClass, tc.storageClass)
+			}
+			gotFromRaw, err := newBucket(rawBucket)
+			if err != nil {
+				t.Fatalf("newBucket(%q) error = %v", tc.storageClass, err)
+			}
+			if gotFromRaw.StorageClass != tc.storageClass {
+				t.Errorf("newBucket(%q).StorageClass = %q, want %q", tc.storageClass, gotFromRaw.StorageClass, tc.storageClass)
+			}
+
+			protoBucket := attrs.toProtoBucket()
+			if protoBucket.GetStorageClass() != tc.storageClass {
+				t.Errorf("BucketAttrs.toProtoBucket(%q).StorageClass = %q, want %q", tc.storageClass, protoBucket.GetStorageClass(), tc.storageClass)
+			}
+			gotFromProto := newBucketFromProto(protoBucket)
+			if gotFromProto.StorageClass != tc.storageClass {
+				t.Errorf("newBucketFromProto(%q).StorageClass = %q, want %q", tc.storageClass, gotFromProto.StorageClass, tc.storageClass)
+			}
+
+			update := &BucketAttrsToUpdate{StorageClass: tc.storageClass}
+			if got := update.toRawBucket().StorageClass; got != tc.storageClass {
+				t.Errorf("BucketAttrsToUpdate.toRawBucket(%q).StorageClass = %q, want %q", tc.storageClass, got, tc.storageClass)
+			}
+			if got := update.toProtoBucket().GetStorageClass(); got != tc.storageClass {
+				t.Errorf("BucketAttrsToUpdate.toProtoBucket(%q).StorageClass = %q, want %q", tc.storageClass, got, tc.storageClass)
+			}
+		})
+	}
+}
+
+func TestEnterpriseStorageClassLifecycleConversions(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name         string
+		storageClass string
+	}{
+		{name: "standard_enterprise", storageClass: standardEnterpriseClass},
+		{name: "lr_standard_enterprise", storageClass: lrStandardEnterpriseClass},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			want := Lifecycle{
+				Rules: []LifecycleRule{
+					{
+						Action: LifecycleAction{
+							Type:         SetStorageClassAction,
+							StorageClass: tc.storageClass,
+						},
+						Condition: LifecycleCondition{
+							AgeInDays:             10,
+							MatchesStorageClasses: []string{"STANDARD", tc.storageClass},
+						},
+					},
+					{
+						Action: LifecycleAction{Type: DeleteAction},
+						Condition: LifecycleCondition{
+							AgeInDays:             30,
+							MatchesStorageClasses: []string{tc.storageClass},
+						},
+					},
+				},
+			}
+
+			gotRaw := toLifecycle(toRawLifecycle(want))
+			if diff := cmp.Diff(want, gotRaw); diff != "" {
+				t.Errorf("toLifecycle(toRawLifecycle(%q)) diff (-want +got):\n%s", tc.storageClass, diff)
+			}
+
+			gotProto := toLifecycleFromProto(toProtoLifecycle(want))
+			if diff := cmp.Diff(want, gotProto); diff != "" {
+				t.Errorf("toLifecycleFromProto(toProtoLifecycle(%q)) diff (-want +got):\n%s", tc.storageClass, diff)
+			}
+		})
+	}
+}

@@ -3055,3 +3055,45 @@ func TestGRPCClientWithoutAuthenticationCredsNil(t *testing.T) {
 		t.Errorf("NewGRPCClient(WithoutAuthentication) populated Client.creds = %v, want nil", unauth.creds)
 	}
 }
+
+func TestEnterpriseStorageClassObjectConversions(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name         string
+		storageClass string
+	}{
+		{name: "standard_enterprise", storageClass: standardEnterpriseClass},
+		{name: "lr_standard_enterprise", storageClass: lrStandardEnterpriseClass},
+		{name: "standard_flexbackup_enterprise", storageClass: standardFlexbackupEnterpriseClass},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			const bucket = "enterprise-bucket"
+			attrs := &ObjectAttrs{
+				Bucket:       bucket,
+				Name:         "enterprise-object",
+				StorageClass: tc.storageClass,
+			}
+
+			rawObj := attrs.toRawObject(bucket)
+			if rawObj.StorageClass != tc.storageClass {
+				t.Errorf("ObjectAttrs.toRawObject(%q).StorageClass = %q, want %q", tc.storageClass, rawObj.StorageClass, tc.storageClass)
+			}
+			gotFromRaw := newObject(rawObj)
+			if gotFromRaw.StorageClass != tc.storageClass {
+				t.Errorf("newObject(%q).StorageClass = %q, want %q", tc.storageClass, gotFromRaw.StorageClass, tc.storageClass)
+			}
+
+			protoObj := attrs.toProtoObject(bucket)
+			if protoObj.GetStorageClass() != tc.storageClass {
+				t.Errorf("ObjectAttrs.toProtoObject(%q).StorageClass = %q, want %q", tc.storageClass, protoObj.GetStorageClass(), tc.storageClass)
+			}
+			gotFromProto := newObjectFromProto(protoObj)
+			if gotFromProto.StorageClass != tc.storageClass {
+				t.Errorf("newObjectFromProto(%q).StorageClass = %q, want %q", tc.storageClass, gotFromProto.StorageClass, tc.storageClass)
+			}
+		})
+	}
+}
