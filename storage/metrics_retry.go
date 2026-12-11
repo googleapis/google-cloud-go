@@ -22,8 +22,6 @@ import (
 	"sync/atomic"
 
 	"github.com/googleapis/gax-go/v2/callctx"
-	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 	"google.golang.org/grpc/metadata"
 )
 
@@ -218,11 +216,13 @@ func (cm *clientMetrics) recordRetryReason(ctx context.Context, system, method, 
 	if cm == nil || cm.retries == nil {
 		return
 	}
-	cm.retries.Add(ctx, 1, metric.WithAttributes(
-		attribute.String("rpc.system.name", system),
-		attribute.String(storageOperationAttr, method),
-		attribute.String("server.address", server),
-		attribute.String(networkPathAttr, path),
-		attribute.String("error.type", reason),
-	))
+	opts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeErrorPath,
+		system:      system,
+		op:          method,
+		server:      server,
+		networkPath: path,
+		errorType:   reason,
+	})
+	cm.retries.Add(ctx, 1, opts.add...)
 }

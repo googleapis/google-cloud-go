@@ -28,7 +28,6 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -135,6 +134,7 @@ type clientMetrics struct {
 	credentialRefreshDuration metric.Float64Histogram
 	networkIO                 metric.Int64Counter
 	stallDuration             metric.Float64Histogram
+	attrCache                 metricAttrCache
 }
 
 func formatMetricWithPrefix(m metricdata.Metrics, prefix string) string {
@@ -876,15 +876,21 @@ func (cm *clientMetrics) recordTTFB(ctx context.Context, system, op, host, netwo
 	if cm == nil || cm.ttfb == nil {
 		return
 	}
-	cm.ttfb.Record(ctx, seconds, metric.WithAttributes(
-		attribute.String("rpc.system.name", system),
-		attribute.String(storageOperationAttr, op),
-		attribute.String("server.address", stripPort(host)),
-		attribute.String(networkPathAttr, networkPath),
-	))
+	opts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeOpPath,
+		system:      system,
+		op:          op,
+		server:      stripPort(host),
+		networkPath: networkPath,
+	})
+	cm.ttfb.Record(ctx, seconds, opts.record...)
 }
 
 func (cm *clientMetrics) recordRPC(ctx context.Context, method, target string, duration float64, err error, p *peer.Peer) string {
+	return cm.recordRPCResolved(ctx, method, operationName(ctx, method), stripPort(target), networkPathOfPeer(p), duration, err)
+}
+
+func (cm *clientMetrics) recordRPCResolved(ctx context.Context, method, logicalMethod, host, path string, duration float64, err error) string {
 	code := codes.OK
 	if err != nil && !errors.Is(err, io.EOF) {
 		code = status.Code(err)
@@ -892,42 +898,41 @@ func (cm *clientMetrics) recordRPC(ctx context.Context, method, target string, d
 	statusStr := grpcCodeToString(code)
 	rpcMethod := fullGRPCMethodName(method)
 	errorType := refineCancelled(ctx, computeErrorType(err, false, int64(code)))
-	host := stripPort(target)
-	path := networkPathOfPeer(p)
 
-	attrs := []attribute.KeyValue{
-		attribute.String("rpc.system.name", "grpc"),
-		attribute.String("rpc.method", rpcMethod),
-		attribute.String("rpc.response.status_code", statusStr),
-		attribute.String("server.address", host),
-		attribute.String(networkPathAttr, path),
-		attribute.String("error.type", errorType),
-	}
-
-	cm.rpcClientCallDuration.Record(ctx, duration, metric.WithAttributes(attrs...))
+	rpcOpts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeRPCDuration,
+		system:      "grpc",
+		rpcMethod:   rpcMethod,
+		statusStr:   statusStr,
+		server:      host,
+		networkPath: path,
+		errorType:   errorType,
+	})
+	cm.rpcClientCallDuration.Record(ctx, duration, rpcOpts.record...)
 
 	// Record standard attempt metric: gcp.storage.client.attempts.
-	logicalMethod := operationName(ctx, method)
-	attemptAttrs := []attribute.KeyValue{
-		attribute.String("rpc.system.name", "grpc"),
-		attribute.String(storageOperationAttr, logicalMethod),
-		attribute.String("rpc.response.status_code", statusStr),
-		attribute.String("server.address", host),
-		attribute.String(networkPathAttr, path),
-		attribute.String("error.type", errorType),
-	}
-	cm.attempts.Add(ctx, 1, metric.WithAttributes(attemptAttrs...))
+	attemptOpts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeGRPCAttempt,
+		system:      "grpc",
+		op:          logicalMethod,
+		statusStr:   statusStr,
+		server:      host,
+		networkPath: path,
+		errorType:   errorType,
+	})
+	cm.attempts.Add(ctx, 1, attemptOpts.add...)
 
 	// Record standard error metric: gcp.storage.client.errors.
 	if err != nil && !errors.Is(err, io.EOF) {
-		errorAttrs := []attribute.KeyValue{
-			attribute.String("rpc.system.name", "grpc"),
-			attribute.String(storageOperationAttr, logicalMethod),
-			attribute.String("server.address", host),
-			attribute.String(networkPathAttr, path),
-			attribute.String("error.type", errorType),
-		}
-		cm.errors.Add(ctx, 1, metric.WithAttributes(errorAttrs...))
+		errOpts := cm.attrCache.get(metricAttrKey{
+			shape:       attrShapeErrorPath,
+			system:      "grpc",
+			op:          logicalMethod,
+			server:      host,
+			networkPath: path,
+			errorType:   errorType,
+		})
+		cm.errors.Add(ctx, 1, errOpts.add...)
 	}
 	cm.recordRetry(ctx, "grpc", logicalMethod, host, path, grpcRetryInfo(ctx), errorType)
 
@@ -943,17 +948,17 @@ func (cm *clientMetrics) recordHTTP(ctx context.Context, req *http.Request, resp
 	urlTemplate := computeURLTemplate(req.URL.Path, req.URL.Host)
 	errorType := refineCancelled(ctx, computeErrorType(err, true, statusCode))
 
-	attrs := []attribute.KeyValue{
-		attribute.String("rpc.system.name", "http"),
-		attribute.String("http.request.method", req.Method),
-		attribute.String("url.template", urlTemplate),
-		attribute.Int64("http.response.status_code", statusCode),
-		attribute.String("server.address", stripPort(req.URL.Host)),
-		attribute.String(networkPathAttr, networkPathCloud),
-		attribute.String("error.type", errorType),
-	}
-
-	cm.httpClientRequestDuration.Record(ctx, duration, metric.WithAttributes(attrs...))
+	opts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeHTTPDuration,
+		system:      "http",
+		httpMethod:  req.Method,
+		urlTemplate: urlTemplate,
+		statusCode:  statusCode,
+		server:      stripPort(req.URL.Host),
+		networkPath: networkPathCloud,
+		errorType:   errorType,
+	})
+	cm.httpClientRequestDuration.Record(ctx, duration, opts.record...)
 	return errorType
 }
 
@@ -970,11 +975,10 @@ func computeURLTemplate(path, host string) string {
 	// Check for XML path-style or JSON API.
 	if !strings.HasPrefix(path, "/storage/") && !strings.HasPrefix(path, "/upload/") && !strings.HasPrefix(path, "/batch") {
 		p := strings.TrimPrefix(path, "/")
-		parts := strings.SplitN(p, "/", 2)
-		if len(parts) == 1 {
-			if parts[0] == "" {
-				return "/"
-			}
+		if p == "" {
+			return "/"
+		}
+		if _, _, hasSlash := strings.Cut(p, "/"); !hasSlash {
 			return "/{bucket}"
 		}
 		return "/{bucket}/{object}"
@@ -988,17 +992,37 @@ func computeURLTemplate(path, host string) string {
 	prefix := path[:bIdx+3]
 	rest := path[bIdx+3:]
 
-	parts := strings.SplitN(rest, "/", 2)
-	if len(parts) == 1 {
-		return prefix + "{bucket}"
+	_, oRest, hasSlash := strings.Cut(rest, "/")
+	if !hasSlash {
+		switch prefix {
+		case "/storage/v1/b/":
+			return "/storage/v1/b/{bucket}"
+		case "/upload/storage/v1/b/":
+			return "/upload/storage/v1/b/{bucket}"
+		default:
+			return prefix + "{bucket}"
+		}
 	}
 
-	oRest := parts[1]
 	if oRest == "o" {
-		return prefix + "{bucket}/o"
+		switch prefix {
+		case "/storage/v1/b/":
+			return "/storage/v1/b/{bucket}/o"
+		case "/upload/storage/v1/b/":
+			return "/upload/storage/v1/b/{bucket}/o"
+		default:
+			return prefix + "{bucket}/o"
+		}
 	}
 	if strings.HasPrefix(oRest, "o/") {
-		return prefix + "{bucket}/o/{object}"
+		switch prefix {
+		case "/storage/v1/b/":
+			return "/storage/v1/b/{bucket}/o/{object}"
+		case "/upload/storage/v1/b/":
+			return "/upload/storage/v1/b/{bucket}/o/{object}"
+		default:
+			return prefix + "{bucket}/o/{object}"
+		}
 	}
 
 	return prefix + "{bucket}/" + oRest
@@ -1022,6 +1046,9 @@ func stripTargetScheme(target string) string {
 // without scheme, authority or port, for use as the server.address attribute.
 func stripPort(host string) string {
 	host = stripTargetScheme(host)
+	if !strings.Contains(host, ":") {
+		return host
+	}
 	if h, _, err := net.SplitHostPort(host); err == nil {
 		return h
 	}
@@ -1039,57 +1066,58 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 
 	var decrementActiveRequests bool
 	var host string
-	var activeAttrs metric.MeasurementOption
+	var activeOpts []metric.AddOption
 	if rt.metrics != nil {
 		host = stripPort(req.URL.Host)
 		if state := metricsStateFromContext(req.Context()); state != nil {
 			state.setTarget(req.URL.Host)
 		}
 		if rt.metrics.activeRequests != nil {
-			activeAttrs = metric.WithAttributes(
-				attribute.String(storageOperationAttr, logicalMethod),
-				attribute.String("rpc.system.name", "http"),
-				attribute.String("server.address", host),
-			)
-			rt.metrics.activeRequests.Add(req.Context(), 1, activeAttrs)
+			activeOpts = rt.metrics.attrCache.get(metricAttrKey{
+				shape:  attrShapeActiveReq,
+				system: "http",
+				op:     logicalMethod,
+				server: host,
+			}).add
+			rt.metrics.activeRequests.Add(req.Context(), 1, activeOpts...)
 			decrementActiveRequests = true
 		}
 	}
 	defer func() {
 		if decrementActiveRequests && rt.metrics != nil && rt.metrics.activeRequests != nil {
-			rt.metrics.activeRequests.Add(req.Context(), -1, activeAttrs)
+			rt.metrics.activeRequests.Add(req.Context(), -1, activeOpts...)
 		}
 	}()
 
-	var getConnTime, firstByteTime, wroteRequestTime atomic.Pointer[time.Time]
+	startTime := time.Now()
+	// Monotonic offsets in nanoseconds from startTime (+1 so 0 means unset),
+	// avoiding per-request heap allocations for time.Time pointers.
+	var getConnNs, firstByteNs, wroteRequestNs atomic.Int64
 	if rt.metrics != nil {
-		var dnsStart, tlsStart time.Time
-		var tcpStarts sync.Map
-
 		trace := &httptrace.ClientTrace{
 			GetConn: func(hostPort string) {
 				// Clear any timestamps recorded by a preceding hop sharing req's
 				// context (for example a synchronous auth token refresh or transport
-				// retry) and stamp getConnTime when the GCS connection attempt starts.
-				t := time.Now()
-				getConnTime.Store(&t)
-				wroteRequestTime.Store(nil)
-				firstByteTime.Store(nil)
+				// retry) and stamp getConnNs when the GCS connection attempt starts.
+				getConnNs.Store(max(time.Since(startTime).Nanoseconds(), 0) + 1)
+				wroteRequestNs.Store(0)
+				firstByteNs.Store(0)
 			},
 			WroteRequest: func(info httptrace.WroteRequestInfo) {
 				if info.Err == nil {
-					t := time.Now()
-					wroteRequestTime.Store(&t)
+					wroteRequestNs.Store(max(time.Since(startTime).Nanoseconds(), 0) + 1)
 				} else {
-					wroteRequestTime.Store(nil)
+					wroteRequestNs.Store(0)
 				}
 			},
 			GotFirstResponseByte: func() {
-				t := time.Now()
-				firstByteTime.Store(&t)
+				firstByteNs.Store(max(time.Since(startTime).Nanoseconds(), 0) + 1)
 			},
 		}
 		if rt.metrics.dnsLookupDuration != nil || rt.metrics.tcpConnectDuration != nil || rt.metrics.tlsHandshakeDuration != nil {
+			var dnsStart, tlsStart time.Time
+			var tcpStarts sync.Map
+
 			trace.DNSStart = func(info httptrace.DNSStartInfo) {
 				dnsStart = time.Now()
 			}
@@ -1140,7 +1168,6 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 		req = req.WithContext(httptrace.WithClientTrace(req.Context(), trace))
 	}
 
-	startTime := time.Now()
 	resp, err := rt.base.RoundTrip(req)
 
 	statusCode := int64(0)
@@ -1151,26 +1178,28 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 
 	if rt.metrics != nil {
 		// Record attempt.
-		attemptAttrs := []attribute.KeyValue{
-			attribute.String("rpc.system.name", "http"),
-			attribute.String(storageOperationAttr, logicalMethod),
-			attribute.Int64("http.response.status_code", statusCode),
-			attribute.String("server.address", host),
-			attribute.String(networkPathAttr, networkPathCloud),
-			attribute.String("error.type", errorType),
-		}
-		rt.metrics.attempts.Add(req.Context(), 1, metric.WithAttributes(attemptAttrs...))
+		attemptOpts := rt.metrics.attrCache.get(metricAttrKey{
+			shape:       attrShapeHTTPAttempt,
+			system:      "http",
+			op:          logicalMethod,
+			statusCode:  statusCode,
+			server:      host,
+			networkPath: networkPathCloud,
+			errorType:   errorType,
+		})
+		rt.metrics.attempts.Add(req.Context(), 1, attemptOpts.add...)
 
 		// Record error if failed.
 		if err != nil || (resp != nil && resp.StatusCode >= 400) {
-			errorAttrs := []attribute.KeyValue{
-				attribute.String("rpc.system.name", "http"),
-				attribute.String(storageOperationAttr, logicalMethod),
-				attribute.String("server.address", host),
-				attribute.String(networkPathAttr, networkPathCloud),
-				attribute.String("error.type", errorType),
-			}
-			rt.metrics.errors.Add(req.Context(), 1, metric.WithAttributes(errorAttrs...))
+			errOpts := rt.metrics.attrCache.get(metricAttrKey{
+				shape:       attrShapeErrorPath,
+				system:      "http",
+				op:          logicalMethod,
+				server:      host,
+				networkPath: networkPathCloud,
+				errorType:   errorType,
+			})
+			rt.metrics.errors.Add(req.Context(), 1, errOpts.add...)
 		}
 		rt.metrics.recordRetry(req.Context(), "http", logicalMethod, host, networkPathCloud, parseRetryInfo(req.Header.Values(xGoogHTTPHeaderKey)), errorType)
 
@@ -1182,19 +1211,19 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 		// (including those with a JSON body), measure from GetConn (excluding
 		// preceding auth token refreshes) to GotFirstResponseByte.
 		if err == nil && resp != nil {
-			gc, fb, wr := getConnTime.Load(), firstByteTime.Load(), wroteRequestTime.Load()
-			end := time.Now()
-			if fb != nil {
-				end = *fb
+			gc, fb, wr := getConnNs.Load(), firstByteNs.Load(), wroteRequestNs.Load()
+			endNs := time.Since(startTime).Nanoseconds()
+			if fb > 0 {
+				endNs = fb - 1
 			}
-			start := startTime
-			if gc != nil {
-				start = *gc
+			startNs := int64(0)
+			if gc > 0 {
+				startNs = gc - 1
 			}
 			recordTTFB := true
 			if isHTTPPayloadUpload(req, logicalMethod) {
-				if wr != nil {
-					start = *wr
+				if wr > 0 {
+					startNs = wr - 1
 				} else {
 					// The server responded before the body was fully written (for
 					// example an early 412), or WroteRequest never fired, so there
@@ -1206,7 +1235,7 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 			if recordTTFB {
 				// WroteRequest runs in a deferred call on the transport's write
 				// goroutine and can be stamped just after GotFirstResponseByte.
-				ttfbSeconds := max(end.Sub(start).Seconds(), 0)
+				ttfbSeconds := float64(max(endNs-startNs, 0)) / float64(time.Second)
 				rt.metrics.recordTTFB(req.Context(), "http", logicalMethod, host, networkPathCloud, ttfbSeconds)
 			}
 		}
@@ -1228,6 +1257,7 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 			req:        req,
 			resp:       resp,
 			metrics:    rt.metrics,
+			activeOpts: activeOpts,
 		}
 	} else {
 		if rt.metrics != nil {
@@ -1249,17 +1279,21 @@ func isHTTPPayloadUpload(req *http.Request, logicalMethod string) bool {
 	if logicalMethod != "WriteObject" && !strings.HasPrefix(req.URL.Path, "/upload/") {
 		return false
 	}
+	if req.Method != http.MethodPost {
+		return true
+	}
 	q := req.URL.Query()
-	return !(req.Method == http.MethodPost && q.Get("uploadType") == "resumable" && q.Get("upload_id") == "")
+	return !(q.Get("uploadType") == "resumable" && q.Get("upload_id") == "")
 }
 
 type wrappedResponseBody struct {
 	io.ReadCloser
-	startTime time.Time
-	req       *http.Request
-	resp      *http.Response
-	metrics   *clientMetrics
-	recorded  atomic.Bool
+	startTime  time.Time
+	req        *http.Request
+	resp       *http.Response
+	metrics    *clientMetrics
+	activeOpts []metric.AddOption
+	recorded   atomic.Bool
 }
 
 func (w *wrappedResponseBody) Read(p []byte) (n int, err error) {
@@ -1288,12 +1322,7 @@ func (w *wrappedResponseBody) record(err error) {
 		}
 
 		if w.metrics.activeRequests != nil {
-			logicalMethod := operationName(w.req.Context(), "Unknown")
-			w.metrics.activeRequests.Add(w.req.Context(), -1, metric.WithAttributes(
-				attribute.String(storageOperationAttr, logicalMethod),
-				attribute.String("rpc.system.name", "http"),
-				attribute.String("server.address", stripPort(w.req.URL.Host)),
-			))
+			w.metrics.activeRequests.Add(w.req.Context(), -1, w.activeOpts...)
 		}
 	}
 }
@@ -1349,25 +1378,29 @@ func isPreServerErrorType(errorType string) bool {
 // recordUnreached increments gcp.storage.client.server.unreached for an
 // attempt that is positively known not to have reached a Cloud Storage server.
 func (cm *clientMetrics) recordUnreached(ctx context.Context, system, method, host, networkPath, errType string) {
-	cm.serverUnreached.Add(ctx, 1, metric.WithAttributes(
-		attribute.String(storageOperationAttr, method),
-		attribute.String("rpc.system.name", system),
-		attribute.String("server.address", host),
-		attribute.String(networkPathAttr, networkPath),
-		attribute.String("error.type", errType),
-	))
+	opts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeErrorPath,
+		system:      system,
+		op:          method,
+		server:      host,
+		networkPath: networkPath,
+		errorType:   errType,
+	})
+	cm.serverUnreached.Add(ctx, 1, opts.add...)
 }
 
 func (cm *clientMetrics) recordServerDuration(ctx context.Context, system, method, host, networkPath string, seconds float64) {
 	if cm.serverDuration == nil {
 		return
 	}
-	cm.serverDuration.Record(ctx, seconds, metric.WithAttributes(
-		attribute.String(storageOperationAttr, method),
-		attribute.String("rpc.system.name", system),
-		attribute.String("server.address", host),
-		attribute.String(networkPathAttr, networkPath),
-	))
+	opts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeOpPath,
+		system:      system,
+		op:          method,
+		server:      host,
+		networkPath: networkPath,
+	})
+	cm.serverDuration.Record(ctx, seconds, opts.record...)
 }
 
 func (cm *clientMetrics) recordHTTPServerMetrics(ctx context.Context, resp *http.Response, logicalMethod, host, errorType string) {
@@ -1410,6 +1443,10 @@ func grpcServerElapsed(md metadata.MD) (time.Duration, bool) {
 }
 
 func (cm *clientMetrics) recordServerMetrics(ctx context.Context, headerMD, trailerMD metadata.MD, err error, logicalMethod, target string, p *peer.Peer) {
+	cm.recordServerMetricsResolved(ctx, headerMD, trailerMD, err, logicalMethod, stripPort(target), networkPathOfPeer(p))
+}
+
+func (cm *clientMetrics) recordServerMetricsResolved(ctx context.Context, headerMD, trailerMD metadata.MD, err error, logicalMethod, host, path string) {
 	if cm.serverUnreached == nil {
 		return
 	}
@@ -1431,8 +1468,6 @@ func (cm *clientMetrics) recordServerMetrics(ctx context.Context, headerMD, trai
 		}
 	}
 
-	host := stripPort(target)
-	path := networkPathOfPeer(p)
 	hasGFEUploadID := len(headerMD.Get(uploadIDHeader)) > 0 || len(trailerMD.Get(uploadIDHeader)) > 0
 	directPath := path == networkPathDirect
 	var reached bool
@@ -1473,20 +1508,22 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 		if cc != nil {
 			target = cc.Target()
 		}
+		host := stripPort(target)
 		if state := metricsStateFromContext(ctx); state != nil {
 			state.setTarget(target)
 			state.setRPCMethod(fullGRPCMethodName(method))
 		}
 
-		var rpcAttrs metric.MeasurementOption
+		var activeOpts []metric.AddOption
 		if cm.activeRequests != nil {
-			rpcAttrs = metric.WithAttributes(
-				attribute.String(storageOperationAttr, logicalMethod),
-				attribute.String("rpc.system.name", "grpc"),
-				attribute.String("server.address", stripPort(target)),
-			)
-			cm.activeRequests.Add(ctx, 1, rpcAttrs)
-			defer cm.activeRequests.Add(ctx, -1, rpcAttrs)
+			activeOpts = cm.attrCache.get(metricAttrKey{
+				shape:  attrShapeActiveReq,
+				system: "grpc",
+				op:     logicalMethod,
+				server: host,
+			}).add
+			cm.activeRequests.Add(ctx, 1, activeOpts...)
+			defer cm.activeRequests.Add(ctx, -1, activeOpts...)
 		}
 
 		var headerMD, trailerMD metadata.MD
@@ -1496,17 +1533,18 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 		startTime := time.Now()
 		err := invoker(ctx, method, req, reply, cc, opts...)
 
-		cm.recordServerMetrics(ctx, headerMD, trailerMD, err, logicalMethod, target, &p)
+		path := networkPathOfPeer(&p)
+		cm.recordServerMetricsResolved(ctx, headerMD, trailerMD, err, logicalMethod, host, path)
 
 		responded := err == nil || len(headerMD) > 0 || len(trailerMD) > 0
 		duration := time.Since(startTime).Seconds()
-		errorType := cm.recordRPC(ctx, method, target, duration, err, &p)
+		errorType := cm.recordRPCResolved(ctx, method, logicalMethod, host, path, duration, err)
 		// For unary calls that received a server response, record TTFB equal to
 		// the attempt latency. Calls that failed with a transport, auth, timeout,
 		// or cancel error after response headers arrived are skipped because their
 		// duration reflects time to failure rather than first response.
 		if responded && !isPreServerErrorType(errorType) && errorType != "TIMEOUT" && errorType != "CANCELLED" {
-			cm.recordTTFB(ctx, "grpc", logicalMethod, target, networkPathOfPeer(&p), duration)
+			cm.recordTTFB(ctx, "grpc", logicalMethod, host, path, duration)
 		}
 		return err
 	}
@@ -1518,19 +1556,21 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 		if cc != nil {
 			target = cc.Target()
 		}
+		host := stripPort(target)
 		if state := metricsStateFromContext(ctx); state != nil {
 			state.setTarget(target)
 			state.setRPCMethod(fullGRPCMethodName(method))
 		}
 
-		var rpcAttrs metric.MeasurementOption
+		var activeOpts []metric.AddOption
 		if cm.activeRequests != nil {
-			rpcAttrs = metric.WithAttributes(
-				attribute.String(storageOperationAttr, logicalMethod),
-				attribute.String("rpc.system.name", "grpc"),
-				attribute.String("server.address", stripPort(target)),
-			)
-			cm.activeRequests.Add(ctx, 1, rpcAttrs)
+			activeOpts = cm.attrCache.get(metricAttrKey{
+				shape:  attrShapeActiveReq,
+				system: "grpc",
+				op:     logicalMethod,
+				server: host,
+			}).add
+			cm.activeRequests.Add(ctx, 1, activeOpts...)
 		}
 
 		startTime := time.Now()
@@ -1538,11 +1578,11 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 
 		if err != nil {
 			if cm.activeRequests != nil {
-				cm.activeRequests.Add(ctx, -1, rpcAttrs)
+				cm.activeRequests.Add(ctx, -1, activeOpts...)
 			}
-			cm.recordServerMetrics(ctx, nil, nil, err, logicalMethod, target, nil)
+			cm.recordServerMetricsResolved(ctx, nil, nil, err, logicalMethod, host, networkPathUnknown)
 			duration := time.Since(startTime).Seconds()
-			cm.recordRPC(ctx, method, target, duration, err, nil)
+			cm.recordRPCResolved(ctx, method, logicalMethod, host, networkPathUnknown, duration, err)
 			return nil, err
 		}
 
@@ -1550,9 +1590,11 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 			ClientStream:  clientStream,
 			startTime:     startTime,
 			method:        method,
+			logicalMethod: logicalMethod,
 			isWrite:       isWriteStreamMethod(method),
-			target:        target,
+			host:          host,
 			metrics:       cm,
+			activeOpts:    activeOpts,
 			ctx:           ctx,
 			serverStreams: desc.ServerStreams,
 			clientStreams: desc.ClientStreams,
@@ -1564,17 +1606,19 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 
 type wrappedClientStream struct {
 	grpc.ClientStream
-	startTime        time.Time
-	firstFlushSentAt atomic.Pointer[time.Time]
-	method           string
-	isWrite          bool
-	target           string
-	metrics          *clientMetrics
-	ctx              context.Context
-	recorded         atomic.Bool
-	serverStreams    bool
-	clientStreams    bool
-	recordedTTFB     atomic.Bool
+	startTime     time.Time
+	firstFlushNs  atomic.Int64 // monotonic ns offset from startTime (+1 so 0 means unset)
+	method        string
+	logicalMethod string
+	isWrite       bool
+	host          string
+	metrics       *clientMetrics
+	activeOpts    []metric.AddOption
+	ctx           context.Context
+	recorded      atomic.Bool
+	serverStreams bool
+	clientStreams bool
+	recordedTTFB  atomic.Bool
 }
 
 // isWriteStreamMethod reports whether method is a streaming object write RPC.
@@ -1630,20 +1674,20 @@ func (w *wrappedClientStream) RecvMsg(m interface{}) error {
 // the message is queued, so for requests that also carry data the anchor can
 // include wire transmission of that message's payload.
 func (w *wrappedClientStream) stampFirstFlush(send func() error) error {
-	if !w.isWrite || w.recordedTTFB.Load() || w.firstFlushSentAt.Load() != nil {
+	if !w.isWrite || w.recordedTTFB.Load() || w.firstFlushNs.Load() != 0 {
 		return send()
 	}
-	pre := time.Now()
-	if !w.firstFlushSentAt.CompareAndSwap(nil, &pre) {
+	pre := max(time.Since(w.startTime).Nanoseconds(), 0) + 1
+	if !w.firstFlushNs.CompareAndSwap(0, pre) {
 		return send()
 	}
 	err := send()
 	if err != nil {
-		w.firstFlushSentAt.CompareAndSwap(&pre, nil)
+		w.firstFlushNs.CompareAndSwap(pre, 0)
 		return err
 	}
-	post := time.Now()
-	w.firstFlushSentAt.CompareAndSwap(&pre, &post)
+	post := max(time.Since(w.startTime).Nanoseconds(), 0) + 1
+	w.firstFlushNs.CompareAndSwap(pre, post)
 	return nil
 }
 
@@ -1692,19 +1736,27 @@ func (w *wrappedClientStream) record(err error) {
 			headerMD, _ = w.ClientStream.Header()
 			trailerMD = w.ClientStream.Trailer()
 		}
-		w.metrics.recordRPC(w.ctx, w.method, w.target, duration, err, p)
-
-		logicalMethod := operationName(w.ctx, w.method)
+		logicalMethod := w.logicalMethod
+		if logicalMethod == "" {
+			logicalMethod = operationName(w.ctx, w.method)
+		}
+		path := networkPathOfPeer(p)
+		w.metrics.recordRPCResolved(w.ctx, w.method, logicalMethod, w.host, path, duration, err)
 
 		if w.metrics.activeRequests != nil {
-			w.metrics.activeRequests.Add(w.ctx, -1, metric.WithAttributes(
-				attribute.String(storageOperationAttr, logicalMethod),
-				attribute.String("rpc.system.name", "grpc"),
-				attribute.String("server.address", stripPort(w.target)),
-			))
+			opts := w.activeOpts
+			if len(opts) == 0 {
+				opts = w.metrics.attrCache.get(metricAttrKey{
+					shape:  attrShapeActiveReq,
+					system: "grpc",
+					op:     logicalMethod,
+					server: w.host,
+				}).add
+			}
+			w.metrics.activeRequests.Add(w.ctx, -1, opts...)
 		}
 
-		w.metrics.recordServerMetrics(w.ctx, headerMD, trailerMD, err, logicalMethod, w.target, p)
+		w.metrics.recordServerMetricsResolved(w.ctx, headerMD, trailerMD, err, logicalMethod, w.host, path)
 	}
 }
 
@@ -1719,24 +1771,27 @@ func (w *wrappedClientStream) maybeRecordTTFB() {
 	// CloseSend) so TTFB excludes client upload transmission and application
 	// Write() intervals.
 	if w.recordedTTFB.CompareAndSwap(false, true) {
-		start := w.startTime
+		elapsedNs := time.Since(w.startTime).Nanoseconds()
 		if w.isWrite {
-			flushPtr := w.firstFlushSentAt.Load()
-			if flushPtr == nil {
+			flushNs := w.firstFlushNs.Load()
+			if flushNs == 0 {
 				// The server responded before any response-eliciting write request
 				// was sent (for example an early rejection while uploading chunks),
 				// so elapsed time from stream open reflects client upload/idle time.
 				return
 			}
-			start = *flushPtr
+			elapsedNs -= flushNs - 1
 		}
-		duration := time.Since(start).Seconds()
-		logicalMethod := operationName(w.ctx, w.method)
+		duration := float64(max(elapsedNs, 0)) / float64(time.Second)
+		logicalMethod := w.logicalMethod
+		if logicalMethod == "" {
+			logicalMethod = operationName(w.ctx, w.method)
+		}
 		var p *peer.Peer
 		if w.ClientStream != nil {
 			p, _ = peer.FromContext(w.ClientStream.Context())
 		}
-		w.metrics.recordTTFB(w.ctx, "grpc", logicalMethod, w.target, networkPathOfPeer(p), duration)
+		w.metrics.recordTTFB(w.ctx, "grpc", logicalMethod, w.host, networkPathOfPeer(p), duration)
 	}
 }
 
@@ -1781,15 +1836,15 @@ var defaultClientMethods = map[string]string{
 	"ListHMACKeys":              "Client.ListHMACKeys",
 }
 
-func injectAPIMethod(ctx context.Context, operation string, attrs []attribute.KeyValue) []attribute.KeyValue {
+func resolveAPIMethod(ctx context.Context, operation string) string {
 	apiMethod, _ := ctx.Value(apiMethodKey{}).(string)
 	if mapped, ok := apiMethodNames[apiMethod]; ok {
-		apiMethod = mapped
-	} else if apiMethod == "" {
-		apiMethod = defaultClientMethods[operation]
+		return mapped
 	}
-	attrs = append(attrs, attribute.String("gcp.client.method", apiMethod))
-	return slices.Clip(attrs)
+	if apiMethod == "" {
+		return defaultClientMethods[operation]
+	}
+	return apiMethod
 }
 
 type metricsState struct {
@@ -1799,9 +1854,11 @@ type metricsState struct {
 	reqBodySizeRecorded  atomic.Bool
 	respBodySizeRecorded atomic.Bool
 	method               string
+	apiMethod            string
 	startTime            time.Time
 	metrics              *clientMetrics
 	isHTTP               bool
+	recordOnce           sync.Once
 	record               func(error)
 	retryTracker         retryTracker
 }
@@ -1835,14 +1892,29 @@ func (s *metricsState) recordBodySize(ctx context.Context, hist metric.Int64Hist
 	if hist == nil || (total == 0 && err != nil) || !recorded.CompareAndSwap(false, true) {
 		return
 	}
-	hist.Record(ctx, total, metric.WithAttributes(s.bodySizeAttrs(ctx, operation)...))
+	apiMethod := s.apiMethod
+	if apiMethod == "" || operation != s.method {
+		apiMethod = resolveAPIMethod(ctx, operation)
+	}
+	opts := s.metrics.attrCache.get(metricAttrKey{
+		shape:     attrShapeBodySize,
+		system:    s.getSystemName(),
+		op:        operation,
+		server:    stripPort(s.getTarget()),
+		apiMethod: apiMethod,
+	})
+	hist.Record(ctx, total, opts.record...)
 }
 
 func (s *metricsState) setTarget(t string) {
 	if s == nil {
 		return
 	}
-	s.target.Store(&t)
+	if p := s.target.Load(); p != nil && *p == t {
+		return
+	}
+	v := t
+	s.target.Store(&v)
 }
 
 const (
@@ -1885,7 +1957,11 @@ func (s *metricsState) setRPCMethod(m string) {
 	if s == nil {
 		return
 	}
-	s.rpcMethod.Store(&m)
+	if p := s.rpcMethod.Load(); p != nil && *p == m {
+		return
+	}
+	v := m
+	s.rpcMethod.Store(&v)
 }
 
 // getRPCMethod returns the last gRPC method executed by the operation, falling
@@ -1898,16 +1974,6 @@ func (s *metricsState) getRPCMethod() string {
 		return *p
 	}
 	return fullGRPCMethodName(s.method)
-}
-
-// bodySizeAttrs returns the attributes shared by the request and response
-// body size metrics for the given logical operation.
-func (s *metricsState) bodySizeAttrs(ctx context.Context, operation string) []attribute.KeyValue {
-	return injectAPIMethod(ctx, operation, []attribute.KeyValue{
-		attribute.String("rpc.system.name", s.getSystemName()),
-		attribute.String(storageOperationAttr, operation),
-		attribute.String("server.address", stripPort(s.getTarget())),
-	})
 }
 
 func (s *metricsState) getSystemName() string {
@@ -1951,34 +2017,49 @@ func contextWithoutMetrics(ctx context.Context) context.Context {
 	return context.WithValue(ctx, metricsKey{}, (*metricsState)(nil))
 }
 
+func (s *metricsState) recordOp(ctx context.Context, err error) {
+	s.recordOnce.Do(func() {
+		duration := time.Since(s.startTime).Seconds()
+		errorType := computeErrorType(err, s.isHTTP, 0)
+		system := s.getSystemName()
+		server := stripPort(s.getTarget())
+
+		opOpts := s.metrics.attrCache.get(metricAttrKey{
+			shape:     attrShapeOperation,
+			system:    system,
+			op:        s.method,
+			server:    server,
+			errorType: errorType,
+			apiMethod: s.apiMethod,
+		})
+		s.metrics.operations.Add(ctx, 1, opOpts.add...)
+
+		durOpts := s.metrics.attrCache.get(metricAttrKey{
+			shape:     attrShapeOpDuration,
+			system:    system,
+			op:        s.method,
+			server:    server,
+			errorType: errorType,
+			apiMethod: s.apiMethod,
+			rpcMethod: s.getRPCMethod(),
+		})
+		s.metrics.duration.Record(ctx, duration, durOpts.record...)
+	})
+}
+
 func (cm *clientMetrics) startOperation(ctx context.Context, method string, isHTTP bool) (context.Context, func(error)) {
 	if cm == nil {
 		return ctx, func(error) {}
 	}
 	state := &metricsState{
 		method:    method,
+		apiMethod: resolveAPIMethod(ctx, method),
 		startTime: time.Now(),
 		metrics:   cm,
 		isHTTP:    isHTTP,
 	}
-
-	var recordOnce sync.Once
 	record := func(err error) {
-		recordOnce.Do(func() {
-			duration := time.Since(state.startTime).Seconds()
-			errorType := computeErrorType(err, isHTTP, 0)
-
-			opAttrs := injectAPIMethod(ctx, method, []attribute.KeyValue{
-				attribute.String("rpc.system.name", state.getSystemName()),
-				attribute.String(storageOperationAttr, method),
-				attribute.String("server.address", stripPort(state.getTarget())),
-				attribute.String("error.type", errorType),
-			})
-			cm.operations.Add(ctx, 1, metric.WithAttributes(opAttrs...))
-
-			durAttrs := append(opAttrs, attribute.String("rpc.method", state.getRPCMethod()))
-			cm.duration.Record(ctx, duration, metric.WithAttributes(durAttrs...))
-		})
+		state.recordOp(ctx, err)
 	}
 	state.record = record
 
@@ -2356,18 +2437,18 @@ type countingConn struct {
 func newCountingConn(c net.Conn, networkIO metric.Int64Counter, host, path string, onClose func()) *countingConn {
 	var receive, transmit []metric.AddOption
 	if networkIO != nil {
-		receive = []metric.AddOption{metric.WithAttributes(
+		receive = []metric.AddOption{metric.WithAttributeSet(attribute.NewSet(
 			attribute.String("rpc.system.name", "grpc"),
 			attribute.String("server.address", host),
 			attribute.String(networkPathAttr, path),
 			attribute.String(networkIODirectionAttr, networkIOReceive),
-		)}
-		transmit = []metric.AddOption{metric.WithAttributes(
+		))}
+		transmit = []metric.AddOption{metric.WithAttributeSet(attribute.NewSet(
 			attribute.String("rpc.system.name", "grpc"),
 			attribute.String("server.address", host),
 			attribute.String(networkPathAttr, path),
 			attribute.String(networkIODirectionAttr, networkIOTransmit),
-		)}
+		))}
 	}
 	return &countingConn{
 		Conn:     c,
@@ -2633,12 +2714,195 @@ func (cm *clientMetrics) recordStallDuration(ctx context.Context, duration time.
 	if systemName == "grpc" {
 		networkPath = state.getNetworkPath()
 	}
-	attrs := []attribute.KeyValue{
-		attribute.String("rpc.system.name", systemName),
-		attribute.String(storageOperationAttr, operation),
-		attribute.String("rpc.method", rpcMethod),
-		attribute.String("server.address", target),
-		attribute.String(networkPathAttr, networkPath),
+	opts := cm.attrCache.get(metricAttrKey{
+		shape:       attrShapeStall,
+		system:      systemName,
+		op:          operation,
+		rpcMethod:   rpcMethod,
+		server:      target,
+		networkPath: networkPath,
+	})
+	cm.stallDuration.Record(ctx, duration.Seconds(), opts.record...)
+}
+
+// maxMetricAttrCacheEntries bounds the per-client attribute set cache so
+// unusual label cardinality cannot grow memory unboundedly. Once full, cache
+// misses fall back to uncached option construction without dropping metrics.
+const maxMetricAttrCacheEntries = 4096
+
+type metricAttrShape uint8
+
+const (
+	attrShapeRPCDuration metricAttrShape = iota
+	attrShapeGRPCAttempt
+	attrShapeHTTPAttempt
+	attrShapeHTTPDuration
+	attrShapeOpPath // shared by ttfb and server.duration
+	attrShapeOperation
+	attrShapeOpDuration
+	attrShapeBodySize
+	attrShapeErrorPath // shared by errors, retries, and server.unreached
+	attrShapeActiveReq
+	attrShapeStall
+)
+
+type metricAttrKey struct {
+	shape       metricAttrShape
+	system      string
+	op          string
+	rpcMethod   string
+	apiMethod   string
+	httpMethod  string
+	urlTemplate string
+	server      string
+	networkPath string
+	statusStr   string
+	statusCode  int64
+	errorType   string
+}
+
+type cachedAttrOpts struct {
+	record []metric.RecordOption
+	add    []metric.AddOption
+}
+
+// metricAttrCache caches pre-built OpenTelemetry MeasurementOptions wrapping
+// immutable attribute.Sets so hot-path metric recording avoids per-call slice
+// allocations and attribute-set sorting.
+type metricAttrCache struct {
+	mu      sync.RWMutex
+	entries map[metricAttrKey]cachedAttrOpts
+}
+
+func (c *metricAttrCache) get(key metricAttrKey) cachedAttrOpts {
+	if c == nil {
+		return buildCachedAttrOpts(key)
 	}
-	cm.stallDuration.Record(ctx, duration.Seconds(), metric.WithAttributes(attrs...))
+	c.mu.RLock()
+	opts, ok := c.entries[key]
+	full := len(c.entries) >= maxMetricAttrCacheEntries
+	c.mu.RUnlock()
+	if ok {
+		return opts
+	}
+
+	opts = buildCachedAttrOpts(key)
+	if full {
+		return opts
+	}
+
+	c.mu.Lock()
+	if c.entries == nil {
+		c.entries = make(map[metricAttrKey]cachedAttrOpts)
+	}
+	if existing, ok := c.entries[key]; ok {
+		c.mu.Unlock()
+		return existing
+	}
+	if len(c.entries) < maxMetricAttrCacheEntries {
+		c.entries[key] = opts
+	}
+	c.mu.Unlock()
+	return opts
+}
+
+func buildCachedAttrOpts(k metricAttrKey) cachedAttrOpts {
+	var set attribute.Set
+	switch k.shape {
+	case attrShapeRPCDuration:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String("rpc.method", k.rpcMethod),
+			attribute.String("rpc.response.status_code", k.statusStr),
+			attribute.String("server.address", k.server),
+			attribute.String(networkPathAttr, k.networkPath),
+			attribute.String("error.type", k.errorType),
+		)
+	case attrShapeGRPCAttempt:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String(storageOperationAttr, k.op),
+			attribute.String("rpc.response.status_code", k.statusStr),
+			attribute.String("server.address", k.server),
+			attribute.String(networkPathAttr, k.networkPath),
+			attribute.String("error.type", k.errorType),
+		)
+	case attrShapeHTTPAttempt:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String(storageOperationAttr, k.op),
+			attribute.Int64("http.response.status_code", k.statusCode),
+			attribute.String("server.address", k.server),
+			attribute.String(networkPathAttr, k.networkPath),
+			attribute.String("error.type", k.errorType),
+		)
+	case attrShapeHTTPDuration:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String("http.request.method", k.httpMethod),
+			attribute.String("url.template", k.urlTemplate),
+			attribute.Int64("http.response.status_code", k.statusCode),
+			attribute.String("server.address", k.server),
+			attribute.String(networkPathAttr, k.networkPath),
+			attribute.String("error.type", k.errorType),
+		)
+	case attrShapeOpPath:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String(storageOperationAttr, k.op),
+			attribute.String("server.address", k.server),
+			attribute.String(networkPathAttr, k.networkPath),
+		)
+	case attrShapeOperation:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String(storageOperationAttr, k.op),
+			attribute.String("server.address", k.server),
+			attribute.String("error.type", k.errorType),
+			attribute.String("gcp.client.method", k.apiMethod),
+		)
+	case attrShapeOpDuration:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String(storageOperationAttr, k.op),
+			attribute.String("server.address", k.server),
+			attribute.String("error.type", k.errorType),
+			attribute.String("gcp.client.method", k.apiMethod),
+			attribute.String("rpc.method", k.rpcMethod),
+		)
+	case attrShapeBodySize:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String(storageOperationAttr, k.op),
+			attribute.String("server.address", k.server),
+			attribute.String("gcp.client.method", k.apiMethod),
+		)
+	case attrShapeErrorPath:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String(storageOperationAttr, k.op),
+			attribute.String("server.address", k.server),
+			attribute.String(networkPathAttr, k.networkPath),
+			attribute.String("error.type", k.errorType),
+		)
+	case attrShapeActiveReq:
+		set = attribute.NewSet(
+			attribute.String(storageOperationAttr, k.op),
+			attribute.String("rpc.system.name", k.system),
+			attribute.String("server.address", k.server),
+		)
+	case attrShapeStall:
+		set = attribute.NewSet(
+			attribute.String("rpc.system.name", k.system),
+			attribute.String(storageOperationAttr, k.op),
+			attribute.String("rpc.method", k.rpcMethod),
+			attribute.String("server.address", k.server),
+			attribute.String(networkPathAttr, k.networkPath),
+		)
+	}
+	opt := metric.WithAttributeSet(set)
+	return cachedAttrOpts{
+		record: []metric.RecordOption{opt},
+		add:    []metric.AddOption{opt},
+	}
 }
