@@ -235,22 +235,22 @@ type ListEndpointsRequest struct {
 	// Optional. An expression for filtering the results of the request. For field
 	// names both snake_case and camelCase are supported.
 	//
-	//   - `endpoint` supports `=` and `!=`. `endpoint` represents the Endpoint
+	//   * `endpoint` supports `=` and `!=`. `endpoint` represents the Endpoint
 	//     ID, i.e. the last segment of the Endpoint's
 	//     [resource name][google.cloud.aiplatform.v1beta1.Endpoint.name].
-	//   - `display_name` supports `=` and `!=`.
-	//   - `labels` supports general map functions that is:
-	//   - `labels.key=value` - key:value equality
-	//   - `labels.key:*` or `labels:key` - key existence
-	//   - A key including a space must be quoted. `labels."a key"`.
-	//   - `base_model_name` only supports `=`.
+	//   * `display_name` supports `=` and `!=`.
+	//   * `labels` supports general map functions that is:
+	//     * `labels.key=value` - key:value equality
+	//     * `labels.key:*` or `labels:key` - key existence
+	//     * A key including a space must be quoted. `labels."a key"`.
+	//   * `base_model_name` only supports `=`.
 	//
 	// Some examples:
 	//
-	//   - `endpoint=1`
-	//   - `displayName="myDisplayName"`
-	//   - `labels.myKey="myValue"`
-	//   - `baseModelName="text-bison"`
+	//   * `endpoint=1`
+	//   * `displayName="myDisplayName"`
+	//   * `labels.myKey="myValue"`
+	//   * `baseModelName="text-bison"`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -1268,79 +1268,79 @@ var File_google_cloud_aiplatform_v1beta1_endpoint_service_proto protoreflect.Fil
 
 const file_google_cloud_aiplatform_v1beta1_endpoint_service_proto_rawDesc = "" +
 	"\n" +
-	"6google/cloud/aiplatform/v1beta1/endpoint_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a6google/cloud/aiplatform/v1beta1/deployment_stage.proto\x1a.google/cloud/aiplatform/v1beta1/endpoint.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xcc\x01\n" +
-	"\x15CreateEndpointRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12J\n" +
-	"\bendpoint\x18\x02 \x01(\v2).google.cloud.aiplatform.v1beta1.EndpointB\x03\xe0A\x02R\bendpoint\x12$\n" +
-	"\vendpoint_id\x18\x04 \x01(\tB\x03\xe0A\x05R\n" +
-	"endpointId\"\xe9\x01\n" +
+	"6google/cloud/aiplatform/v1beta1/endpoint_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a6google/cloud/aiplatform/v1beta1/deployment_stage.proto\x1a.google/cloud/aiplatform/v1beta1/endpoint.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xcf\x01\n" +
+	"\x15CreateEndpointRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12K\n" +
+	"\bendpoint\x18\x02 \x01(\v2).google.cloud.aiplatform.v1beta1.EndpointB\x04\xe2A\x01\x02R\bendpoint\x12%\n" +
+	"\vendpoint_id\x18\x04 \x01(\tB\x04\xe2A\x01\x05R\n" +
+	"endpointId\"\xea\x01\n" +
 	"\x1fCreateEndpointOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12`\n" +
-	"\x10deployment_stage\x18\x02 \x01(\x0e20.google.cloud.aiplatform.v1beta1.DeploymentStageB\x03\xe0A\x03R\x0fdeploymentStage\"T\n" +
-	"\x12GetEndpointRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\x04name\"\xfa\x01\n" +
-	"\x14ListEndpointsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12a\n" +
+	"\x10deployment_stage\x18\x02 \x01(\x0e20.google.cloud.aiplatform.v1beta1.DeploymentStageB\x04\xe2A\x01\x03R\x0fdeploymentStage\"U\n" +
+	"\x12GetEndpointRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\x04name\"\xff\x01\n" +
+	"\x14ListEndpointsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12<\n" +
-	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\breadMask\"\x88\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12=\n" +
+	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\breadMask\"\x88\x01\n" +
 	"\x15ListEndpointsResponse\x12G\n" +
 	"\tendpoints\x18\x01 \x03(\v2).google.cloud.aiplatform.v1beta1.EndpointR\tendpoints\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa5\x01\n" +
-	"\x15UpdateEndpointRequest\x12J\n" +
-	"\bendpoint\x18\x01 \x01(\v2).google.cloud.aiplatform.v1beta1.EndpointB\x03\xe0A\x02R\bendpoint\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"n\n" +
-	" UpdateEndpointLongRunningRequest\x12J\n" +
-	"\bendpoint\x18\x01 \x01(\v2).google.cloud.aiplatform.v1beta1.EndpointB\x03\xe0A\x02R\bendpoint\"\x87\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa7\x01\n" +
+	"\x15UpdateEndpointRequest\x12K\n" +
+	"\bendpoint\x18\x01 \x01(\v2).google.cloud.aiplatform.v1beta1.EndpointB\x04\xe2A\x01\x02R\bendpoint\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"o\n" +
+	" UpdateEndpointLongRunningRequest\x12K\n" +
+	"\bendpoint\x18\x01 \x01(\v2).google.cloud.aiplatform.v1beta1.EndpointB\x04\xe2A\x01\x02R\bendpoint\"\x87\x01\n" +
 	"\x1fUpdateEndpointOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"W\n" +
-	"\x15DeleteEndpointRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\x04name\"\xe5\x02\n" +
-	"\x12DeployModelRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12Z\n" +
-	"\x0edeployed_model\x18\x02 \x01(\v2..google.cloud.aiplatform.v1beta1.DeployedModelB\x03\xe0A\x02R\rdeployedModel\x12j\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"X\n" +
+	"\x15DeleteEndpointRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\x04name\"\xe7\x02\n" +
+	"\x12DeployModelRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12[\n" +
+	"\x0edeployed_model\x18\x02 \x01(\v2..google.cloud.aiplatform.v1beta1.DeployedModelB\x04\xe2A\x01\x02R\rdeployedModel\x12j\n" +
 	"\rtraffic_split\x18\x03 \x03(\v2E.google.cloud.aiplatform.v1beta1.DeployModelRequest.TrafficSplitEntryR\ftrafficSplit\x1a?\n" +
 	"\x11TrafficSplitEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"l\n" +
 	"\x13DeployModelResponse\x12U\n" +
-	"\x0edeployed_model\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.DeployedModelR\rdeployedModel\"\xe6\x01\n" +
+	"\x0edeployed_model\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.DeployedModelR\rdeployedModel\"\xe7\x01\n" +
 	"\x1cDeployModelOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12`\n" +
-	"\x10deployment_stage\x18\x02 \x01(\x0e20.google.cloud.aiplatform.v1beta1.DeploymentStageB\x03\xe0A\x03R\x0fdeploymentStage\"\xbe\x02\n" +
-	"\x14UndeployModelRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12/\n" +
-	"\x11deployed_model_id\x18\x02 \x01(\tB\x03\xe0A\x02R\x0fdeployedModelId\x12l\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12a\n" +
+	"\x10deployment_stage\x18\x02 \x01(\x0e20.google.cloud.aiplatform.v1beta1.DeploymentStageB\x04\xe2A\x01\x03R\x0fdeploymentStage\"\xc0\x02\n" +
+	"\x14UndeployModelRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x120\n" +
+	"\x11deployed_model_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x0fdeployedModelId\x12l\n" +
 	"\rtraffic_split\x18\x03 \x03(\v2G.google.cloud.aiplatform.v1beta1.UndeployModelRequest.TrafficSplitEntryR\ftrafficSplit\x1a?\n" +
 	"\x11TrafficSplitEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\x17\n" +
-	"\x15UndeployModelResponse\"\xd2\x01\n" +
-	"\x1eSetPublisherModelConfigRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\x04name\x12p\n" +
-	"\x16publisher_model_config\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.PublisherModelConfigB\x03\xe0A\x02R\x14publisherModelConfig\"\x90\x01\n" +
+	"\x15UndeployModelResponse\"\xd4\x01\n" +
+	"\x1eSetPublisherModelConfigRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\x04name\x12q\n" +
+	"\x16publisher_model_config\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.PublisherModelConfigB\x04\xe2A\x01\x02R\x14publisherModelConfig\"\x90\x01\n" +
 	"(SetPublisherModelConfigOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"b\n" +
-	" FetchPublisherModelConfigRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"c\n" +
+	" FetchPublisherModelConfigRequest\x12?\n" +
+	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"aiplatform.googleapis.com/EndpointR\x04name\"\x86\x01\n" +
 	"\x1eUndeployModelOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\x82\x02\n" +
-	"\x1aMutateDeployedModelRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12Z\n" +
-	"\x0edeployed_model\x18\x02 \x01(\v2..google.cloud.aiplatform.v1beta1.DeployedModelB\x03\xe0A\x02R\rdeployedModel\x12@\n" +
-	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\x85\x02\n" +
+	"\x1aMutateDeployedModelRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12[\n" +
+	"\x0edeployed_model\x18\x02 \x01(\v2..google.cloud.aiplatform.v1beta1.DeployedModelB\x04\xe2A\x01\x02R\rdeployedModel\x12A\n" +
+	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
 	"updateMask\"t\n" +
 	"\x1bMutateDeployedModelResponse\x12U\n" +
 	"\x0edeployed_model\x18\x01 \x01(\v2..google.cloud.aiplatform.v1beta1.DeployedModelR\rdeployedModel\"\x8c\x01\n" +

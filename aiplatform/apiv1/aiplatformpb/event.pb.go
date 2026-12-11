@@ -188,15 +188,15 @@ var File_google_cloud_aiplatform_v1_event_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1_event_proto_rawDesc = "" +
 	"\n" +
-	"&google/cloud/aiplatform/v1/event.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd2\x03\n" +
-	"\x05Event\x12F\n" +
-	"\bartifact\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/ArtifactR\bartifact\x12I\n" +
-	"\texecution\x18\x02 \x01(\tB+\xe0A\x03\xfaA%\n" +
-	"#aiplatform.googleapis.com/ExecutionR\texecution\x12>\n" +
+	"&google/cloud/aiplatform/v1/event.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd6\x03\n" +
+	"\x05Event\x12G\n" +
+	"\bartifact\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/ArtifactR\bartifact\x12J\n" +
+	"\texecution\x18\x02 \x01(\tB,\xe2A\x01\x03\xfaA%\n" +
+	"#aiplatform.googleapis.com/ExecutionR\texecution\x12?\n" +
 	"\n" +
-	"event_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\teventTime\x12?\n" +
-	"\x04type\x18\x04 \x01(\x0e2&.google.cloud.aiplatform.v1.Event.TypeB\x03\xe0A\x02R\x04type\x12E\n" +
+	"event_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\teventTime\x12@\n" +
+	"\x04type\x18\x04 \x01(\x0e2&.google.cloud.aiplatform.v1.Event.TypeB\x04\xe2A\x01\x02R\x04type\x12E\n" +
 	"\x06labels\x18\x05 \x03(\v2-.google.cloud.aiplatform.v1.Event.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +

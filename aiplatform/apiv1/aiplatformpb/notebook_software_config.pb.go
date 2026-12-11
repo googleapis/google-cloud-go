@@ -312,25 +312,25 @@ var File_google_cloud_aiplatform_v1_notebook_software_config_proto protoreflect.
 
 const file_google_cloud_aiplatform_v1_notebook_software_config_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/aiplatform/v1/notebook_software_config.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a(google/cloud/aiplatform/v1/env_var.proto\"\xb1\x03\n" +
-	"\x17PostStartupScriptConfig\x123\n" +
-	"\x13post_startup_script\x18\x01 \x01(\tB\x03\xe0A\x01R\x11postStartupScript\x12:\n" +
-	"\x17post_startup_script_url\x18\x02 \x01(\tB\x03\xe0A\x01R\x14postStartupScriptUrl\x12\x93\x01\n" +
-	"\x1cpost_startup_script_behavior\x18\x03 \x01(\x0e2M.google.cloud.aiplatform.v1.PostStartupScriptConfig.PostStartupScriptBehaviorB\x03\xe0A\x01R\x19postStartupScriptBehavior\"\x8e\x01\n" +
+	"9google/cloud/aiplatform/v1/notebook_software_config.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a(google/cloud/aiplatform/v1/env_var.proto\"\xb4\x03\n" +
+	"\x17PostStartupScriptConfig\x124\n" +
+	"\x13post_startup_script\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x11postStartupScript\x12;\n" +
+	"\x17post_startup_script_url\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x14postStartupScriptUrl\x12\x94\x01\n" +
+	"\x1cpost_startup_script_behavior\x18\x03 \x01(\x0e2M.google.cloud.aiplatform.v1.PostStartupScriptConfig.PostStartupScriptBehaviorB\x04\xe2A\x01\x01R\x19postStartupScriptBehavior\"\x8e\x01\n" +
 	"\x19PostStartupScriptBehavior\x12,\n" +
 	"(POST_STARTUP_SCRIPT_BEHAVIOR_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bRUN_ONCE\x10\x01\x12\x13\n" +
 	"\x0fRUN_EVERY_START\x10\x02\x12 \n" +
-	"\x1cDOWNLOAD_AND_RUN_EVERY_START\x10\x03\"[\n" +
+	"\x1cDOWNLOAD_AND_RUN_EVERY_START\x10\x03\"]\n" +
 	"\n" +
-	"ColabImage\x12&\n" +
-	"\frelease_name\x18\x01 \x01(\tB\x03\xe0A\x01R\vreleaseName\x12%\n" +
-	"\vdescription\x18\x02 \x01(\tB\x03\xe0A\x03R\vdescription\"\xab\x02\n" +
-	"\x16NotebookSoftwareConfig\x12N\n" +
-	"\vcolab_image\x18\x05 \x01(\v2&.google.cloud.aiplatform.v1.ColabImageB\x03\xe0A\x01H\x00R\n" +
-	"colabImage\x129\n" +
-	"\x03env\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.EnvVarB\x03\xe0A\x01R\x03env\x12u\n" +
-	"\x1apost_startup_script_config\x18\x02 \x01(\v23.google.cloud.aiplatform.v1.PostStartupScriptConfigB\x03\xe0A\x01R\x17postStartupScriptConfigB\x0f\n" +
+	"ColabImage\x12'\n" +
+	"\frelease_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vreleaseName\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdescription\"\xae\x02\n" +
+	"\x16NotebookSoftwareConfig\x12O\n" +
+	"\vcolab_image\x18\x05 \x01(\v2&.google.cloud.aiplatform.v1.ColabImageB\x04\xe2A\x01\x01H\x00R\n" +
+	"colabImage\x12:\n" +
+	"\x03env\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.EnvVarB\x04\xe2A\x01\x01R\x03env\x12v\n" +
+	"\x1apost_startup_script_config\x18\x02 \x01(\v23.google.cloud.aiplatform.v1.PostStartupScriptConfigB\x04\xe2A\x01\x01R\x17postStartupScriptConfigB\x0f\n" +
 	"\rruntime_imageB\xd9\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x1bNotebookSoftwareConfigProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 

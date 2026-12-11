@@ -157,7 +157,7 @@ func (x Tool_ComputerUse_Environment) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Tool_ComputerUse_Environment.Descriptor instead.
 func (Tool_ComputerUse_Environment) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP(), []int{0, 2, 0}
+	return file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP(), []int{0, 4, 0}
 }
 
 // Supported programming languages for the generated code.
@@ -426,6 +426,14 @@ type Tool struct {
 	// Optional. Tool to support searching public web data, powered by Vertex AI
 	// Search and Sec4 compliance.
 	EnterpriseWebSearch *EnterpriseWebSearch `protobuf:"bytes,6,opt,name=enterprise_web_search,json=enterpriseWebSearch,proto3" json:"enterprise_web_search,omitempty"`
+	// Optional. If specified, Vertex AI will use Parallel.ai to search for
+	// information to answer user queries. The search results will be grounded on
+	// Parallel.ai and presented to the model for response generation
+	ParallelAiSearch *Tool_ParallelAiSearch `protobuf:"bytes,13,opt,name=parallel_ai_search,json=parallelAiSearch,proto3" json:"parallel_ai_search,omitempty"`
+	// Optional. Uses Exa.ai to search for information to
+	// answer user queries. The search results will be grounded on Exa.ai
+	// and presented to the model for response generation
+	ExaAiSearch *Tool_ExaAiSearch `protobuf:"bytes,15,opt,name=exa_ai_search,json=exaAiSearch,proto3" json:"exa_ai_search,omitempty"`
 	// Optional. CodeExecution tool type.
 	// Enables the model to execute code as part of generation.
 	CodeExecution *Tool_CodeExecution `protobuf:"bytes,4,opt,name=code_execution,json=codeExecution,proto3" json:"code_execution,omitempty"`
@@ -507,6 +515,20 @@ func (x *Tool) GetGoogleMaps() *GoogleMaps {
 func (x *Tool) GetEnterpriseWebSearch() *EnterpriseWebSearch {
 	if x != nil {
 		return x.EnterpriseWebSearch
+	}
+	return nil
+}
+
+func (x *Tool) GetParallelAiSearch() *Tool_ParallelAiSearch {
+	if x != nil {
+		return x.ParallelAiSearch
+	}
+	return nil
+}
+
+func (x *Tool) GetExaAiSearch() *Tool_ExaAiSearch {
+	if x != nil {
+		return x.ExaAiSearch
 	}
 	return nil
 }
@@ -724,32 +746,28 @@ type FunctionDeclaration struct {
 	// letter or an underscore and must only contain chars a-z, A-Z, 0-9, or
 	// underscores with a maximum length of 64. Example with 1 required and 1
 	// optional parameter: type: OBJECT properties:
-	//
-	//	param1:
-	//	  type: STRING
-	//	param2:
-	//	  type: INTEGER
-	//
+	//  param1:
+	//    type: STRING
+	//  param2:
+	//    type: INTEGER
 	// required:
-	//   - param1
+	//  - param1
 	Parameters *Schema `protobuf:"bytes,3,opt,name=parameters,proto3" json:"parameters,omitempty"`
 	// Optional. Describes the parameters to the function in JSON Schema format.
 	// The schema must describe an object where the properties are the parameters
 	// to the function. For example:
 	//
 	// ```
-	//
-	//	{
-	//	  "type": "object",
-	//	  "properties": {
-	//	    "name": { "type": "string" },
-	//	    "age": { "type": "integer" }
-	//	  },
-	//	  "additionalProperties": false,
-	//	  "required": ["name", "age"],
-	//	  "propertyOrdering": ["name", "age"]
-	//	}
-	//
+	// {
+	//   "type": "object",
+	//   "properties": {
+	//     "name": { "type": "string" },
+	//     "age": { "type": "integer" }
+	//   },
+	//   "additionalProperties": false,
+	//   "required": ["name", "age"],
+	//   "propertyOrdering": ["name", "age"]
+	// }
 	// ```
 	//
 	// This field is mutually exclusive with `parameters`.
@@ -2327,6 +2345,152 @@ func (x *Tool_GoogleSearch) GetBlockingConfidence() Tool_PhishBlockThreshold {
 	return Tool_PHISH_BLOCK_THRESHOLD_UNSPECIFIED
 }
 
+// ParallelAiSearch tool type.
+// A tool that uses the Parallel.ai search engine for grounding.
+type Tool_ParallelAiSearch struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The API key for ParallelAiSearch.
+	// If an API key is not provided, the system will attempt to verify access
+	// by checking for an active Parallel.ai subscription through the Google
+	// Cloud Marketplace.
+	// See https://docs.parallel.ai/search/search-quickstart for more details.
+	ApiKey string `protobuf:"bytes,1,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	// Optional. Instructs Vertex Grounding to use Parallel's Zero Data
+	// Retention Marketplace product. If this value is "false" or omitted, the
+	// Parallel Web Search for Grounding standard subscription will be used. If
+	// this value is "true", the Parallel Web Search for Grounding - ZDR
+	// subscription will be used.
+	EnableZeroDataRetention bool `protobuf:"varint,4,opt,name=enable_zero_data_retention,json=enableZeroDataRetention,proto3" json:"enable_zero_data_retention,omitempty"`
+	// Optional. Custom configs for ParallelAiSearch.
+	// This field can be used to pass any parameter from the Parallel.ai
+	// Search API.
+	// See the Parallel.ai documentation for the full list of available
+	// parameters and their usage:
+	// https://docs.parallel.ai/api-reference/search-beta/search
+	// Currently only `source_policy`, `excerpts`, `max_results`, `mode`,
+	// `fetch_policy` can be set via this field. For example:
+	// {
+	//   "source_policy": {
+	//     "include_domains": ["google.com", "wikipedia.org"],
+	//     "exclude_domains": ["example.com"]
+	//   },
+	//   "fetch_policy": {
+	//     "max_age_seconds": 3600
+	//   }
+	// }
+	CustomConfigs *structpb.Struct `protobuf:"bytes,3,opt,name=custom_configs,json=customConfigs,proto3" json:"custom_configs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Tool_ParallelAiSearch) Reset() {
+	*x = Tool_ParallelAiSearch{}
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Tool_ParallelAiSearch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Tool_ParallelAiSearch) ProtoMessage() {}
+
+func (x *Tool_ParallelAiSearch) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Tool_ParallelAiSearch.ProtoReflect.Descriptor instead.
+func (*Tool_ParallelAiSearch) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP(), []int{0, 1}
+}
+
+func (x *Tool_ParallelAiSearch) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *Tool_ParallelAiSearch) GetEnableZeroDataRetention() bool {
+	if x != nil {
+		return x.EnableZeroDataRetention
+	}
+	return false
+}
+
+func (x *Tool_ParallelAiSearch) GetCustomConfigs() *structpb.Struct {
+	if x != nil {
+		return x.CustomConfigs
+	}
+	return nil
+}
+
+// ExaAiSearch tool type.
+// A tool that uses the Exa.ai search engine for grounding.
+type Tool_ExaAiSearch struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The API key for ExaAiSearch.
+	ApiKey string `protobuf:"bytes,1,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	// Optional. This field can be used to pass any parameter from the Exa.ai
+	// Search API.
+	CustomConfigs *structpb.Struct `protobuf:"bytes,2,opt,name=custom_configs,json=customConfigs,proto3" json:"custom_configs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Tool_ExaAiSearch) Reset() {
+	*x = Tool_ExaAiSearch{}
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Tool_ExaAiSearch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Tool_ExaAiSearch) ProtoMessage() {}
+
+func (x *Tool_ExaAiSearch) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Tool_ExaAiSearch.ProtoReflect.Descriptor instead.
+func (*Tool_ExaAiSearch) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP(), []int{0, 2}
+}
+
+func (x *Tool_ExaAiSearch) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *Tool_ExaAiSearch) GetCustomConfigs() *structpb.Struct {
+	if x != nil {
+		return x.CustomConfigs
+	}
+	return nil
+}
+
 // Tool that executes code generated by the model, and automatically returns
 // the result to the model.
 //
@@ -2340,7 +2504,7 @@ type Tool_CodeExecution struct {
 
 func (x *Tool_CodeExecution) Reset() {
 	*x = Tool_CodeExecution{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[24]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2352,7 +2516,7 @@ func (x *Tool_CodeExecution) String() string {
 func (*Tool_CodeExecution) ProtoMessage() {}
 
 func (x *Tool_CodeExecution) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[24]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2365,7 +2529,7 @@ func (x *Tool_CodeExecution) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Tool_CodeExecution.ProtoReflect.Descriptor instead.
 func (*Tool_CodeExecution) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP(), []int{0, 1}
+	return file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP(), []int{0, 3}
 }
 
 // Tool to support computer use.
@@ -2386,7 +2550,7 @@ type Tool_ComputerUse struct {
 
 func (x *Tool_ComputerUse) Reset() {
 	*x = Tool_ComputerUse{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[25]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2398,7 +2562,7 @@ func (x *Tool_ComputerUse) String() string {
 func (*Tool_ComputerUse) ProtoMessage() {}
 
 func (x *Tool_ComputerUse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[25]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2411,7 +2575,7 @@ func (x *Tool_ComputerUse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Tool_ComputerUse.ProtoReflect.Descriptor instead.
 func (*Tool_ComputerUse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP(), []int{0, 2}
+	return file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP(), []int{0, 4}
 }
 
 func (x *Tool_ComputerUse) GetEnvironment() Tool_ComputerUse_Environment {
@@ -2441,7 +2605,7 @@ type ToolUseExample_ExtensionOperation struct {
 
 func (x *ToolUseExample_ExtensionOperation) Reset() {
 	*x = ToolUseExample_ExtensionOperation{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[26]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2453,7 +2617,7 @@ func (x *ToolUseExample_ExtensionOperation) String() string {
 func (*ToolUseExample_ExtensionOperation) ProtoMessage() {}
 
 func (x *ToolUseExample_ExtensionOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[26]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2499,7 +2663,7 @@ type VertexRagStore_RagResource struct {
 
 func (x *VertexRagStore_RagResource) Reset() {
 	*x = VertexRagStore_RagResource{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[27]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2511,7 +2675,7 @@ func (x *VertexRagStore_RagResource) String() string {
 func (*VertexRagStore_RagResource) ProtoMessage() {}
 
 func (x *VertexRagStore_RagResource) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[27]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2560,7 +2724,7 @@ type VertexAISearch_DataStoreSpec struct {
 
 func (x *VertexAISearch_DataStoreSpec) Reset() {
 	*x = VertexAISearch_DataStoreSpec{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[28]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2572,7 +2736,7 @@ func (x *VertexAISearch_DataStoreSpec) String() string {
 func (*VertexAISearch_DataStoreSpec) ProtoMessage() {}
 
 func (x *VertexAISearch_DataStoreSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[28]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2616,7 +2780,7 @@ type RagRetrievalConfig_HybridSearch struct {
 
 func (x *RagRetrievalConfig_HybridSearch) Reset() {
 	*x = RagRetrievalConfig_HybridSearch{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[29]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2628,7 +2792,7 @@ func (x *RagRetrievalConfig_HybridSearch) String() string {
 func (*RagRetrievalConfig_HybridSearch) ProtoMessage() {}
 
 func (x *RagRetrievalConfig_HybridSearch) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[29]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2670,7 +2834,7 @@ type RagRetrievalConfig_Filter struct {
 
 func (x *RagRetrievalConfig_Filter) Reset() {
 	*x = RagRetrievalConfig_Filter{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[30]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2682,7 +2846,7 @@ func (x *RagRetrievalConfig_Filter) String() string {
 func (*RagRetrievalConfig_Filter) ProtoMessage() {}
 
 func (x *RagRetrievalConfig_Filter) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[30]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2768,7 +2932,7 @@ type RagRetrievalConfig_Ranking struct {
 
 func (x *RagRetrievalConfig_Ranking) Reset() {
 	*x = RagRetrievalConfig_Ranking{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[31]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2780,7 +2944,7 @@ func (x *RagRetrievalConfig_Ranking) String() string {
 func (*RagRetrievalConfig_Ranking) ProtoMessage() {}
 
 func (x *RagRetrievalConfig_Ranking) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[31]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2851,7 +3015,7 @@ type RagRetrievalConfig_Ranking_RankService struct {
 
 func (x *RagRetrievalConfig_Ranking_RankService) Reset() {
 	*x = RagRetrievalConfig_Ranking_RankService{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[32]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2863,7 +3027,7 @@ func (x *RagRetrievalConfig_Ranking_RankService) String() string {
 func (*RagRetrievalConfig_Ranking_RankService) ProtoMessage() {}
 
 func (x *RagRetrievalConfig_Ranking_RankService) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[32]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2898,7 +3062,7 @@ type RagRetrievalConfig_Ranking_LlmRanker struct {
 
 func (x *RagRetrievalConfig_Ranking_LlmRanker) Reset() {
 	*x = RagRetrievalConfig_Ranking_LlmRanker{}
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[33]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2910,7 +3074,7 @@ func (x *RagRetrievalConfig_Ranking_LlmRanker) String() string {
 func (*RagRetrievalConfig_Ranking_LlmRanker) ProtoMessage() {}
 
 func (x *RagRetrievalConfig_Ranking_LlmRanker) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[33]
+	mi := &file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2937,28 +3101,37 @@ var File_google_cloud_aiplatform_v1beta1_tool_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1beta1_tool_proto_rawDesc = "" +
 	"\n" +
-	"*google/cloud/aiplatform/v1beta1/tool.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/openapi.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x18google/type/latlng.proto\"\xbf\f\n" +
-	"\x04Tool\x12n\n" +
-	"\x15function_declarations\x18\x01 \x03(\v24.google.cloud.aiplatform.v1beta1.FunctionDeclarationB\x03\xe0A\x01R\x14functionDeclarations\x12M\n" +
-	"\tretrieval\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1beta1.RetrievalB\x03\xe0A\x01R\tretrieval\x12\\\n" +
-	"\rgoogle_search\x18\a \x01(\v22.google.cloud.aiplatform.v1beta1.Tool.GoogleSearchB\x03\xe0A\x01R\fgoogleSearch\x12s\n" +
-	"\x17google_search_retrieval\x18\x03 \x01(\v26.google.cloud.aiplatform.v1beta1.GoogleSearchRetrievalB\x03\xe0A\x01R\x15googleSearchRetrieval\x12Q\n" +
-	"\vgoogle_maps\x18\x05 \x01(\v2+.google.cloud.aiplatform.v1beta1.GoogleMapsB\x03\xe0A\x01R\n" +
-	"googleMaps\x12m\n" +
-	"\x15enterprise_web_search\x18\x06 \x01(\v24.google.cloud.aiplatform.v1beta1.EnterpriseWebSearchB\x03\xe0A\x01R\x13enterpriseWebSearch\x12_\n" +
-	"\x0ecode_execution\x18\x04 \x01(\v23.google.cloud.aiplatform.v1beta1.Tool.CodeExecutionB\x03\xe0A\x01R\rcodeExecution\x12Q\n" +
+	"*google/cloud/aiplatform/v1beta1/tool.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/openapi.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x18google/type/latlng.proto\"\xc6\x10\n" +
+	"\x04Tool\x12o\n" +
+	"\x15function_declarations\x18\x01 \x03(\v24.google.cloud.aiplatform.v1beta1.FunctionDeclarationB\x04\xe2A\x01\x01R\x14functionDeclarations\x12N\n" +
+	"\tretrieval\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1beta1.RetrievalB\x04\xe2A\x01\x01R\tretrieval\x12]\n" +
+	"\rgoogle_search\x18\a \x01(\v22.google.cloud.aiplatform.v1beta1.Tool.GoogleSearchB\x04\xe2A\x01\x01R\fgoogleSearch\x12t\n" +
+	"\x17google_search_retrieval\x18\x03 \x01(\v26.google.cloud.aiplatform.v1beta1.GoogleSearchRetrievalB\x04\xe2A\x01\x01R\x15googleSearchRetrieval\x12R\n" +
+	"\vgoogle_maps\x18\x05 \x01(\v2+.google.cloud.aiplatform.v1beta1.GoogleMapsB\x04\xe2A\x01\x01R\n" +
+	"googleMaps\x12n\n" +
+	"\x15enterprise_web_search\x18\x06 \x01(\v24.google.cloud.aiplatform.v1beta1.EnterpriseWebSearchB\x04\xe2A\x01\x01R\x13enterpriseWebSearch\x12j\n" +
+	"\x12parallel_ai_search\x18\r \x01(\v26.google.cloud.aiplatform.v1beta1.Tool.ParallelAiSearchB\x04\xe2A\x01\x01R\x10parallelAiSearch\x12[\n" +
+	"\rexa_ai_search\x18\x0f \x01(\v21.google.cloud.aiplatform.v1beta1.Tool.ExaAiSearchB\x04\xe2A\x01\x01R\vexaAiSearch\x12`\n" +
+	"\x0ecode_execution\x18\x04 \x01(\v23.google.cloud.aiplatform.v1beta1.Tool.CodeExecutionB\x04\xe2A\x01\x01R\rcodeExecution\x12R\n" +
 	"\vurl_context\x18\n" +
-	" \x01(\v2+.google.cloud.aiplatform.v1beta1.UrlContextB\x03\xe0A\x01R\n" +
-	"urlContext\x12Y\n" +
-	"\fcomputer_use\x18\v \x01(\v21.google.cloud.aiplatform.v1beta1.Tool.ComputerUseB\x03\xe0A\x01R\vcomputerUse\x1a\xca\x01\n" +
-	"\fGoogleSearch\x12,\n" +
-	"\x0fexclude_domains\x18\x03 \x03(\tB\x03\xe0A\x01R\x0eexcludeDomains\x12t\n" +
-	"\x13blocking_confidence\x18\x04 \x01(\x0e29.google.cloud.aiplatform.v1beta1.Tool.PhishBlockThresholdB\x03\xe0A\x01H\x00R\x12blockingConfidence\x88\x01\x01B\x16\n" +
-	"\x14_blocking_confidence\x1a\x0f\n" +
-	"\rCodeExecution\x1a\x81\x02\n" +
-	"\vComputerUse\x12d\n" +
-	"\venvironment\x18\x01 \x01(\x0e2=.google.cloud.aiplatform.v1beta1.Tool.ComputerUse.EnvironmentB\x03\xe0A\x02R\venvironment\x12G\n" +
-	"\x1dexcluded_predefined_functions\x18\x02 \x03(\tB\x03\xe0A\x01R\x1bexcludedPredefinedFunctions\"C\n" +
+	" \x01(\v2+.google.cloud.aiplatform.v1beta1.UrlContextB\x04\xe2A\x01\x01R\n" +
+	"urlContext\x12Z\n" +
+	"\fcomputer_use\x18\v \x01(\v21.google.cloud.aiplatform.v1beta1.Tool.ComputerUseB\x04\xe2A\x01\x01R\vcomputerUse\x1a\xcc\x01\n" +
+	"\fGoogleSearch\x12-\n" +
+	"\x0fexclude_domains\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\x0eexcludeDomains\x12u\n" +
+	"\x13blocking_confidence\x18\x04 \x01(\x0e29.google.cloud.aiplatform.v1beta1.Tool.PhishBlockThresholdB\x04\xe2A\x01\x01H\x00R\x12blockingConfidence\x88\x01\x01B\x16\n" +
+	"\x14_blocking_confidence\x1a\xba\x01\n" +
+	"\x10ParallelAiSearch\x12\x1d\n" +
+	"\aapi_key\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x06apiKey\x12A\n" +
+	"\x1aenable_zero_data_retention\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x17enableZeroDataRetention\x12D\n" +
+	"\x0ecustom_configs\x18\x03 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\rcustomConfigs\x1ar\n" +
+	"\vExaAiSearch\x12\x1d\n" +
+	"\aapi_key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06apiKey\x12D\n" +
+	"\x0ecustom_configs\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\rcustomConfigs\x1a\x0f\n" +
+	"\rCodeExecution\x1a\x83\x02\n" +
+	"\vComputerUse\x12e\n" +
+	"\venvironment\x18\x01 \x01(\x0e2=.google.cloud.aiplatform.v1beta1.Tool.ComputerUse.EnvironmentB\x04\xe2A\x01\x02R\venvironment\x12H\n" +
+	"\x1dexcluded_predefined_functions\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x1bexcludedPredefinedFunctions\"C\n" +
 	"\vEnvironment\x12\x1b\n" +
 	"\x17ENVIRONMENT_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13ENVIRONMENT_BROWSER\x10\x01\"\xe5\x01\n" +
@@ -2972,138 +3145,138 @@ const file_google_cloud_aiplatform_v1beta1_tool_proto_rawDesc = "" +
 	"\x19BLOCK_ONLY_EXTREMELY_HIGH\x10dJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
 	"\"\f\n" +
 	"\n" +
-	"UrlContext\"\xaf\x04\n" +
+	"UrlContext\"\xb2\x04\n" +
 	"\x0eToolUseExample\x12u\n" +
 	"\x13extension_operation\x18\n" +
 	" \x01(\v2B.google.cloud.aiplatform.v1beta1.ToolUseExample.ExtensionOperationH\x00R\x12extensionOperation\x12%\n" +
-	"\rfunction_name\x18\v \x01(\tH\x00R\ffunctionName\x12&\n" +
-	"\fdisplay_name\x18\x01 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12\x19\n" +
-	"\x05query\x18\x02 \x01(\tB\x03\xe0A\x02R\x05query\x12>\n" +
+	"\rfunction_name\x18\v \x01(\tH\x00R\ffunctionName\x12'\n" +
+	"\fdisplay_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12\x1a\n" +
+	"\x05query\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x05query\x12>\n" +
 	"\x0erequest_params\x18\x03 \x01(\v2\x17.google.protobuf.StructR\rrequestParams\x12@\n" +
 	"\x0fresponse_params\x18\x04 \x01(\v2\x17.google.protobuf.StructR\x0eresponseParams\x12)\n" +
-	"\x10response_summary\x18\x05 \x01(\tR\x0fresponseSummary\x1a\x84\x01\n" +
+	"\x10response_summary\x18\x05 \x01(\tR\x0fresponseSummary\x1a\x85\x01\n" +
 	"\x12ExtensionOperation\x12F\n" +
 	"\textension\x18\x01 \x01(\tB(\xfaA%\n" +
-	"#aiplatform.googleapis.com/ExtensionR\textension\x12&\n" +
-	"\foperation_id\x18\x02 \x01(\tB\x03\xe0A\x02R\voperationIdB\b\n" +
-	"\x06Target\"\x8f\x03\n" +
-	"\x13FunctionDeclaration\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12%\n" +
-	"\vdescription\x18\x02 \x01(\tB\x03\xe0A\x01R\vdescription\x12L\n" +
+	"#aiplatform.googleapis.com/ExtensionR\textension\x12'\n" +
+	"\foperation_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\voperationIdB\b\n" +
+	"\x06Target\"\x95\x03\n" +
+	"\x13FunctionDeclaration\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12M\n" +
 	"\n" +
-	"parameters\x18\x03 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x03\xe0A\x01R\n" +
-	"parameters\x12Q\n" +
-	"\x16parameters_json_schema\x18\x05 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x01R\x14parametersJsonSchema\x12H\n" +
-	"\bresponse\x18\x04 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x03\xe0A\x01R\bresponse\x12M\n" +
-	"\x14response_json_schema\x18\x06 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x01R\x12responseJsonSchema\"\xed\x01\n" +
-	"\fFunctionCall\x12\x13\n" +
-	"\x02id\x18\x03 \x01(\tB\x03\xe0A\x01R\x02id\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x01R\x04name\x120\n" +
-	"\x04args\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x04args\x12S\n" +
-	"\fpartial_args\x18\x04 \x03(\v2+.google.cloud.aiplatform.v1beta1.PartialArgB\x03\xe0A\x01R\vpartialArgs\x12(\n" +
-	"\rwill_continue\x18\x05 \x01(\bB\x03\xe0A\x01R\fwillContinue\"\x9d\x02\n" +
+	"parameters\x18\x03 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x04\xe2A\x01\x01R\n" +
+	"parameters\x12R\n" +
+	"\x16parameters_json_schema\x18\x05 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01R\x14parametersJsonSchema\x12I\n" +
+	"\bresponse\x18\x04 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x04\xe2A\x01\x01R\bresponse\x12N\n" +
+	"\x14response_json_schema\x18\x06 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01R\x12responseJsonSchema\"\xf2\x01\n" +
+	"\fFunctionCall\x12\x14\n" +
+	"\x02id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x02id\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x04name\x121\n" +
+	"\x04args\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x04args\x12T\n" +
+	"\fpartial_args\x18\x04 \x03(\v2+.google.cloud.aiplatform.v1beta1.PartialArgB\x04\xe2A\x01\x01R\vpartialArgs\x12)\n" +
+	"\rwill_continue\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\fwillContinue\"\xa3\x02\n" +
 	"\n" +
-	"PartialArg\x12@\n" +
+	"PartialArg\x12A\n" +
 	"\n" +
-	"null_value\x18\x02 \x01(\x0e2\x1a.google.protobuf.NullValueB\x03\xe0A\x01H\x00R\tnullValue\x12(\n" +
-	"\fnumber_value\x18\x03 \x01(\x01B\x03\xe0A\x01H\x00R\vnumberValue\x12(\n" +
-	"\fstring_value\x18\x04 \x01(\tB\x03\xe0A\x01H\x00R\vstringValue\x12$\n" +
+	"null_value\x18\x02 \x01(\x0e2\x1a.google.protobuf.NullValueB\x04\xe2A\x01\x01H\x00R\tnullValue\x12)\n" +
+	"\fnumber_value\x18\x03 \x01(\x01B\x04\xe2A\x01\x01H\x00R\vnumberValue\x12)\n" +
+	"\fstring_value\x18\x04 \x01(\tB\x04\xe2A\x01\x01H\x00R\vstringValue\x12%\n" +
 	"\n" +
-	"bool_value\x18\x05 \x01(\bB\x03\xe0A\x01H\x00R\tboolValue\x12 \n" +
-	"\tjson_path\x18\x01 \x01(\tB\x03\xe0A\x02R\bjsonPath\x12(\n" +
-	"\rwill_continue\x18\x06 \x01(\bB\x03\xe0A\x01R\fwillContinueB\a\n" +
+	"bool_value\x18\x05 \x01(\bB\x04\xe2A\x01\x01H\x00R\tboolValue\x12!\n" +
+	"\tjson_path\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bjsonPath\x12)\n" +
+	"\rwill_continue\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\fwillContinueB\a\n" +
 	"\x05delta\"\xd2\x01\n" +
 	"\x14FunctionResponsePart\x12X\n" +
 	"\vinline_data\x18\x01 \x01(\v25.google.cloud.aiplatform.v1beta1.FunctionResponseBlobH\x00R\n" +
 	"inlineData\x12X\n" +
 	"\tfile_data\x18\x02 \x01(\v29.google.cloud.aiplatform.v1beta1.FunctionResponseFileDataH\x00R\bfileDataB\x06\n" +
-	"\x04data\"y\n" +
-	"\x14FunctionResponseBlob\x12 \n" +
-	"\tmime_type\x18\x01 \x01(\tB\x03\xe0A\x02R\bmimeType\x12\x17\n" +
-	"\x04data\x18\x02 \x01(\fB\x03\xe0A\x02R\x04data\x12&\n" +
-	"\fdisplay_name\x18\x04 \x01(\tB\x03\xe0A\x01R\vdisplayName\"\x84\x01\n" +
-	"\x18FunctionResponseFileData\x12 \n" +
-	"\tmime_type\x18\x01 \x01(\tB\x03\xe0A\x02R\bmimeType\x12\x1e\n" +
-	"\bfile_uri\x18\x02 \x01(\tB\x03\xe0A\x02R\afileUri\x12&\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\x03\xe0A\x01R\vdisplayName\"\xcc\x01\n" +
-	"\x10FunctionResponse\x12\x13\n" +
-	"\x02id\x18\x03 \x01(\tB\x03\xe0A\x01R\x02id\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x128\n" +
-	"\bresponse\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x02R\bresponse\x12P\n" +
-	"\x05parts\x18\x04 \x03(\v25.google.cloud.aiplatform.v1beta1.FunctionResponsePartB\x03\xe0A\x01R\x05parts\"\xb6\x01\n" +
-	"\x0eExecutableCode\x12Y\n" +
-	"\blanguage\x18\x01 \x01(\x0e28.google.cloud.aiplatform.v1beta1.ExecutableCode.LanguageB\x03\xe0A\x02R\blanguage\x12\x17\n" +
-	"\x04code\x18\x02 \x01(\tB\x03\xe0A\x02R\x04code\"0\n" +
+	"\x04data\"|\n" +
+	"\x14FunctionResponseBlob\x12!\n" +
+	"\tmime_type\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bmimeType\x12\x18\n" +
+	"\x04data\x18\x02 \x01(\fB\x04\xe2A\x01\x02R\x04data\x12'\n" +
+	"\fdisplay_name\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\"\x87\x01\n" +
+	"\x18FunctionResponseFileData\x12!\n" +
+	"\tmime_type\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bmimeType\x12\x1f\n" +
+	"\bfile_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\afileUri\x12'\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\"\xd0\x01\n" +
+	"\x10FunctionResponse\x12\x14\n" +
+	"\x02id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x02id\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x129\n" +
+	"\bresponse\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x02R\bresponse\x12Q\n" +
+	"\x05parts\x18\x04 \x03(\v25.google.cloud.aiplatform.v1beta1.FunctionResponsePartB\x04\xe2A\x01\x01R\x05parts\"\xb8\x01\n" +
+	"\x0eExecutableCode\x12Z\n" +
+	"\blanguage\x18\x01 \x01(\x0e28.google.cloud.aiplatform.v1beta1.ExecutableCode.LanguageB\x04\xe2A\x01\x02R\blanguage\x12\x18\n" +
+	"\x04code\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x04code\"0\n" +
 	"\bLanguage\x12\x18\n" +
 	"\x14LANGUAGE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
-	"\x06PYTHON\x10\x01\"\xf6\x01\n" +
-	"\x13CodeExecutionResult\x12[\n" +
-	"\aoutcome\x18\x01 \x01(\x0e2<.google.cloud.aiplatform.v1beta1.CodeExecutionResult.OutcomeB\x03\xe0A\x02R\aoutcome\x12\x1b\n" +
-	"\x06output\x18\x02 \x01(\tB\x03\xe0A\x01R\x06output\"e\n" +
+	"\x06PYTHON\x10\x01\"\xf8\x01\n" +
+	"\x13CodeExecutionResult\x12\\\n" +
+	"\aoutcome\x18\x01 \x01(\x0e2<.google.cloud.aiplatform.v1beta1.CodeExecutionResult.OutcomeB\x04\xe2A\x01\x02R\aoutcome\x12\x1c\n" +
+	"\x06output\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06output\"e\n" +
 	"\aOutcome\x12\x17\n" +
 	"\x13OUTCOME_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"OUTCOME_OK\x10\x01\x12\x12\n" +
 	"\x0eOUTCOME_FAILED\x10\x02\x12\x1d\n" +
-	"\x19OUTCOME_DEADLINE_EXCEEDED\x10\x03\"\x87\x02\n" +
+	"\x19OUTCOME_DEADLINE_EXCEEDED\x10\x03\"\x88\x02\n" +
 	"\tRetrieval\x12[\n" +
 	"\x10vertex_ai_search\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1beta1.VertexAISearchH\x00R\x0evertexAiSearch\x12[\n" +
-	"\x10vertex_rag_store\x18\x04 \x01(\v2/.google.cloud.aiplatform.v1beta1.VertexRagStoreH\x00R\x0evertexRagStore\x126\n" +
-	"\x13disable_attribution\x18\x03 \x01(\bB\x05\xe0A\x01\x18\x01R\x12disableAttributionB\b\n" +
-	"\x06source\"\x91\x05\n" +
-	"\x0eVertexRagStore\x12N\n" +
-	"\vrag_corpora\x18\x01 \x03(\tB-\xe0A\x01\xfaA%\n" +
+	"\x10vertex_rag_store\x18\x04 \x01(\v2/.google.cloud.aiplatform.v1beta1.VertexRagStoreH\x00R\x0evertexRagStore\x127\n" +
+	"\x13disable_attribution\x18\x03 \x01(\bB\x06\xe2A\x01\x01\x18\x01R\x12disableAttributionB\b\n" +
+	"\x06source\"\x99\x05\n" +
+	"\x0eVertexRagStore\x12O\n" +
+	"\vrag_corpora\x18\x01 \x03(\tB.\xe2A\x01\x01\xfaA%\n" +
 	"#aiplatform.googleapis.com/RagCorpus\x18\x01R\n" +
-	"ragCorpora\x12e\n" +
-	"\rrag_resources\x18\x04 \x03(\v2;.google.cloud.aiplatform.v1beta1.VertexRagStore.RagResourceB\x03\xe0A\x01R\fragResources\x124\n" +
-	"\x10similarity_top_k\x18\x02 \x01(\x05B\x05\xe0A\x01\x18\x01H\x00R\x0esimilarityTopK\x88\x01\x01\x12F\n" +
-	"\x19vector_distance_threshold\x18\x03 \x01(\x01B\x05\xe0A\x01\x18\x01H\x01R\x17vectorDistanceThreshold\x88\x01\x01\x12j\n" +
-	"\x14rag_retrieval_config\x18\x06 \x01(\v23.google.cloud.aiplatform.v1beta1.RagRetrievalConfigB\x03\xe0A\x01R\x12ragRetrievalConfig\x12(\n" +
-	"\rstore_context\x18\a \x01(\bB\x03\xe0A\x01R\fstoreContext\x1a\x80\x01\n" +
-	"\vRagResource\x12J\n" +
+	"ragCorpora\x12f\n" +
+	"\rrag_resources\x18\x04 \x03(\v2;.google.cloud.aiplatform.v1beta1.VertexRagStore.RagResourceB\x04\xe2A\x01\x01R\fragResources\x125\n" +
+	"\x10similarity_top_k\x18\x02 \x01(\x05B\x06\xe2A\x01\x01\x18\x01H\x00R\x0esimilarityTopK\x88\x01\x01\x12G\n" +
+	"\x19vector_distance_threshold\x18\x03 \x01(\x01B\x06\xe2A\x01\x01\x18\x01H\x01R\x17vectorDistanceThreshold\x88\x01\x01\x12k\n" +
+	"\x14rag_retrieval_config\x18\x06 \x01(\v23.google.cloud.aiplatform.v1beta1.RagRetrievalConfigB\x04\xe2A\x01\x01R\x12ragRetrievalConfig\x12)\n" +
+	"\rstore_context\x18\a \x01(\bB\x04\xe2A\x01\x01R\fstoreContext\x1a\x82\x01\n" +
+	"\vRagResource\x12K\n" +
 	"\n" +
-	"rag_corpus\x18\x01 \x01(\tB+\xe0A\x01\xfaA%\n" +
-	"#aiplatform.googleapis.com/RagCorpusR\tragCorpus\x12%\n" +
-	"\frag_file_ids\x18\x02 \x03(\tB\x03\xe0A\x01R\n" +
+	"rag_corpus\x18\x01 \x01(\tB,\xe2A\x01\x01\xfaA%\n" +
+	"#aiplatform.googleapis.com/RagCorpusR\tragCorpus\x12&\n" +
+	"\frag_file_ids\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\n" +
 	"ragFileIdsB\x13\n" +
 	"\x11_similarity_top_kB\x1c\n" +
-	"\x1a_vector_distance_threshold\"\xc9\x02\n" +
-	"\x0eVertexAISearch\x12!\n" +
-	"\tdatastore\x18\x01 \x01(\tB\x03\xe0A\x01R\tdatastore\x12\x1b\n" +
-	"\x06engine\x18\x02 \x01(\tB\x03\xe0A\x01R\x06engine\x12$\n" +
-	"\vmax_results\x18\x03 \x01(\x05B\x03\xe0A\x01R\n" +
-	"maxResults\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12g\n" +
-	"\x10data_store_specs\x18\x05 \x03(\v2=.google.cloud.aiplatform.v1beta1.VertexAISearch.DataStoreSpecR\x0edataStoreSpecs\x1aK\n" +
+	"\x1a_vector_distance_threshold\"\xce\x02\n" +
+	"\x0eVertexAISearch\x12\"\n" +
+	"\tdatastore\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\tdatastore\x12\x1c\n" +
+	"\x06engine\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06engine\x12%\n" +
+	"\vmax_results\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\n" +
+	"maxResults\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12g\n" +
+	"\x10data_store_specs\x18\x05 \x03(\v2=.google.cloud.aiplatform.v1beta1.VertexAISearch.DataStoreSpecR\x0edataStoreSpecs\x1aL\n" +
 	"\rDataStoreSpec\x12\x1d\n" +
 	"\n" +
-	"data_store\x18\x01 \x01(\tR\tdataStore\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\"\x8a\x01\n" +
+	"data_store\x18\x01 \x01(\tR\tdataStore\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\"\x8a\x01\n" +
 	"\x15GoogleSearchRetrieval\x12q\n" +
-	"\x18dynamic_retrieval_config\x18\x02 \x01(\v27.google.cloud.aiplatform.v1beta1.DynamicRetrievalConfigR\x16dynamicRetrievalConfig\"6\n" +
+	"\x18dynamic_retrieval_config\x18\x02 \x01(\v27.google.cloud.aiplatform.v1beta1.DynamicRetrievalConfigR\x16dynamicRetrievalConfig\"7\n" +
 	"\n" +
-	"GoogleMaps\x12(\n" +
-	"\renable_widget\x18\x01 \x01(\bB\x03\xe0A\x01R\fenableWidget\"\xd1\x01\n" +
-	"\x13EnterpriseWebSearch\x12,\n" +
-	"\x0fexclude_domains\x18\x01 \x03(\tB\x03\xe0A\x01R\x0eexcludeDomains\x12t\n" +
-	"\x13blocking_confidence\x18\x04 \x01(\x0e29.google.cloud.aiplatform.v1beta1.Tool.PhishBlockThresholdB\x03\xe0A\x01H\x00R\x12blockingConfidence\x88\x01\x01B\x16\n" +
-	"\x14_blocking_confidence\"\xe7\x01\n" +
+	"GoogleMaps\x12)\n" +
+	"\renable_widget\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fenableWidget\"\xd3\x01\n" +
+	"\x13EnterpriseWebSearch\x12-\n" +
+	"\x0fexclude_domains\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\x0eexcludeDomains\x12u\n" +
+	"\x13blocking_confidence\x18\x04 \x01(\x0e29.google.cloud.aiplatform.v1beta1.Tool.PhishBlockThresholdB\x04\xe2A\x01\x01H\x00R\x12blockingConfidence\x88\x01\x01B\x16\n" +
+	"\x14_blocking_confidence\"\xe8\x01\n" +
 	"\x16DynamicRetrievalConfig\x12P\n" +
-	"\x04mode\x18\x01 \x01(\x0e2<.google.cloud.aiplatform.v1beta1.DynamicRetrievalConfig.ModeR\x04mode\x125\n" +
-	"\x11dynamic_threshold\x18\x02 \x01(\x02B\x03\xe0A\x01H\x00R\x10dynamicThreshold\x88\x01\x01\".\n" +
+	"\x04mode\x18\x01 \x01(\x0e2<.google.cloud.aiplatform.v1beta1.DynamicRetrievalConfig.ModeR\x04mode\x126\n" +
+	"\x11dynamic_threshold\x18\x02 \x01(\x02B\x04\xe2A\x01\x01H\x00R\x10dynamicThreshold\x88\x01\x01\".\n" +
 	"\x04Mode\x12\x14\n" +
 	"\x10MODE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fMODE_DYNAMIC\x10\x01B\x14\n" +
-	"\x12_dynamic_threshold\"\xe3\x01\n" +
+	"\x12_dynamic_threshold\"\xe5\x01\n" +
 	"\n" +
-	"ToolConfig\x12s\n" +
-	"\x17function_calling_config\x18\x01 \x01(\v26.google.cloud.aiplatform.v1beta1.FunctionCallingConfigB\x03\xe0A\x01R\x15functionCallingConfig\x12`\n" +
-	"\x10retrieval_config\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.RetrievalConfigB\x03\xe0A\x01R\x0fretrievalConfig\"\xc2\x02\n" +
-	"\x15FunctionCallingConfig\x12T\n" +
-	"\x04mode\x18\x01 \x01(\x0e2;.google.cloud.aiplatform.v1beta1.FunctionCallingConfig.ModeB\x03\xe0A\x01R\x04mode\x129\n" +
-	"\x16allowed_function_names\x18\x02 \x03(\tB\x03\xe0A\x01R\x14allowedFunctionNames\x12H\n" +
-	"\x1estream_function_call_arguments\x18\x04 \x01(\bB\x03\xe0A\x01R\x1bstreamFunctionCallArguments\"N\n" +
+	"ToolConfig\x12t\n" +
+	"\x17function_calling_config\x18\x01 \x01(\v26.google.cloud.aiplatform.v1beta1.FunctionCallingConfigB\x04\xe2A\x01\x01R\x15functionCallingConfig\x12a\n" +
+	"\x10retrieval_config\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.RetrievalConfigB\x04\xe2A\x01\x01R\x0fretrievalConfig\"\xc5\x02\n" +
+	"\x15FunctionCallingConfig\x12U\n" +
+	"\x04mode\x18\x01 \x01(\x0e2;.google.cloud.aiplatform.v1beta1.FunctionCallingConfig.ModeB\x04\xe2A\x01\x01R\x04mode\x12:\n" +
+	"\x16allowed_function_names\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x14allowedFunctionNames\x12I\n" +
+	"\x1estream_function_call_arguments\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x1bstreamFunctionCallArguments\"N\n" +
 	"\x04Mode\x12\x14\n" +
 	"\x10MODE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04AUTO\x10\x01\x12\a\n" +
@@ -3115,31 +3288,31 @@ const file_google_cloud_aiplatform_v1beta1_tool_proto_rawDesc = "" +
 	"\rlanguage_code\x18\x02 \x01(\tH\x01R\flanguageCode\x88\x01\x01B\n" +
 	"\n" +
 	"\b_lat_lngB\x10\n" +
-	"\x0e_language_code\"\xed\a\n" +
-	"\x12RagRetrievalConfig\x12\x18\n" +
-	"\x05top_k\x18\x01 \x01(\x05B\x03\xe0A\x01R\x04topK\x12j\n" +
-	"\rhybrid_search\x18\x02 \x01(\v2@.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.HybridSearchB\x03\xe0A\x01R\fhybridSearch\x12W\n" +
-	"\x06filter\x18\x03 \x01(\v2:.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.FilterB\x03\xe0A\x01R\x06filter\x12Z\n" +
-	"\aranking\x18\x04 \x01(\v2;.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.RankingB\x03\xe0A\x01R\aranking\x1a8\n" +
-	"\fHybridSearch\x12\x1e\n" +
-	"\x05alpha\x18\x01 \x01(\x02B\x03\xe0A\x01H\x00R\x05alpha\x88\x01\x01B\b\n" +
-	"\x06_alpha\x1a\xd7\x01\n" +
-	"\x06Filter\x12A\n" +
-	"\x19vector_distance_threshold\x18\x03 \x01(\x01B\x03\xe0A\x01H\x00R\x17vectorDistanceThreshold\x12E\n" +
-	"\x1bvector_similarity_threshold\x18\x04 \x01(\x01B\x03\xe0A\x01H\x00R\x19vectorSimilarityThreshold\x12,\n" +
-	"\x0fmetadata_filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x0emetadataFilterB\x15\n" +
-	"\x13vector_db_threshold\x1a\x87\x03\n" +
-	"\aRanking\x12q\n" +
-	"\frank_service\x18\x01 \x01(\v2G.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.RankServiceB\x03\xe0A\x01H\x00R\vrankService\x12k\n" +
+	"\x0e_language_code\"\xf9\a\n" +
+	"\x12RagRetrievalConfig\x12\x19\n" +
+	"\x05top_k\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\x04topK\x12k\n" +
+	"\rhybrid_search\x18\x02 \x01(\v2@.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.HybridSearchB\x04\xe2A\x01\x01R\fhybridSearch\x12X\n" +
+	"\x06filter\x18\x03 \x01(\v2:.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.FilterB\x04\xe2A\x01\x01R\x06filter\x12[\n" +
+	"\aranking\x18\x04 \x01(\v2;.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.RankingB\x04\xe2A\x01\x01R\aranking\x1a9\n" +
+	"\fHybridSearch\x12\x1f\n" +
+	"\x05alpha\x18\x01 \x01(\x02B\x04\xe2A\x01\x01H\x00R\x05alpha\x88\x01\x01B\b\n" +
+	"\x06_alpha\x1a\xda\x01\n" +
+	"\x06Filter\x12B\n" +
+	"\x19vector_distance_threshold\x18\x03 \x01(\x01B\x04\xe2A\x01\x01H\x00R\x17vectorDistanceThreshold\x12F\n" +
+	"\x1bvector_similarity_threshold\x18\x04 \x01(\x01B\x04\xe2A\x01\x01H\x00R\x19vectorSimilarityThreshold\x12-\n" +
+	"\x0fmetadata_filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0emetadataFilterB\x15\n" +
+	"\x13vector_db_threshold\x1a\x8b\x03\n" +
+	"\aRanking\x12r\n" +
+	"\frank_service\x18\x01 \x01(\v2G.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.RankServiceB\x04\xe2A\x01\x01H\x00R\vrankService\x12l\n" +
 	"\n" +
-	"llm_ranker\x18\x03 \x01(\v2E.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.LlmRankerB\x03\xe0A\x01H\x00R\tllmRanker\x1aE\n" +
-	"\vRankService\x12'\n" +
+	"llm_ranker\x18\x03 \x01(\v2E.google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.LlmRankerB\x04\xe2A\x01\x01H\x00R\tllmRanker\x1aF\n" +
+	"\vRankService\x12(\n" +
 	"\n" +
-	"model_name\x18\x01 \x01(\tB\x03\xe0A\x01H\x00R\tmodelName\x88\x01\x01B\r\n" +
-	"\v_model_name\x1aC\n" +
-	"\tLlmRanker\x12'\n" +
+	"model_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\tmodelName\x88\x01\x01B\r\n" +
+	"\v_model_name\x1aD\n" +
+	"\tLlmRanker\x12(\n" +
 	"\n" +
-	"model_name\x18\x01 \x01(\tB\x03\xe0A\x01H\x00R\tmodelName\x88\x01\x01B\r\n" +
+	"model_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\tmodelName\x88\x01\x01B\r\n" +
 	"\v_model_nameB\x10\n" +
 	"\x0eranking_configB\xe0\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\tToolProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
@@ -3157,7 +3330,7 @@ func file_google_cloud_aiplatform_v1beta1_tool_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_aiplatform_v1beta1_tool_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_google_cloud_aiplatform_v1beta1_tool_proto_goTypes = []any{
 	(Tool_PhishBlockThreshold)(0),                  // 0: google.cloud.aiplatform.v1beta1.Tool.PhishBlockThreshold
 	(Tool_ComputerUse_Environment)(0),              // 1: google.cloud.aiplatform.v1beta1.Tool.ComputerUse.Environment
@@ -3189,21 +3362,23 @@ var file_google_cloud_aiplatform_v1beta1_tool_proto_goTypes = []any{
 	(*RetrievalConfig)(nil),                        // 27: google.cloud.aiplatform.v1beta1.RetrievalConfig
 	(*RagRetrievalConfig)(nil),                     // 28: google.cloud.aiplatform.v1beta1.RagRetrievalConfig
 	(*Tool_GoogleSearch)(nil),                      // 29: google.cloud.aiplatform.v1beta1.Tool.GoogleSearch
-	(*Tool_CodeExecution)(nil),                     // 30: google.cloud.aiplatform.v1beta1.Tool.CodeExecution
-	(*Tool_ComputerUse)(nil),                       // 31: google.cloud.aiplatform.v1beta1.Tool.ComputerUse
-	(*ToolUseExample_ExtensionOperation)(nil),      // 32: google.cloud.aiplatform.v1beta1.ToolUseExample.ExtensionOperation
-	(*VertexRagStore_RagResource)(nil),             // 33: google.cloud.aiplatform.v1beta1.VertexRagStore.RagResource
-	(*VertexAISearch_DataStoreSpec)(nil),           // 34: google.cloud.aiplatform.v1beta1.VertexAISearch.DataStoreSpec
-	(*RagRetrievalConfig_HybridSearch)(nil),        // 35: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.HybridSearch
-	(*RagRetrievalConfig_Filter)(nil),              // 36: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Filter
-	(*RagRetrievalConfig_Ranking)(nil),             // 37: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking
-	(*RagRetrievalConfig_Ranking_RankService)(nil), // 38: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.RankService
-	(*RagRetrievalConfig_Ranking_LlmRanker)(nil),   // 39: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.LlmRanker
-	(*structpb.Struct)(nil),                        // 40: google.protobuf.Struct
-	(*Schema)(nil),                                 // 41: google.cloud.aiplatform.v1beta1.Schema
-	(*structpb.Value)(nil),                         // 42: google.protobuf.Value
-	(structpb.NullValue)(0),                        // 43: google.protobuf.NullValue
-	(*latlng.LatLng)(nil),                          // 44: google.type.LatLng
+	(*Tool_ParallelAiSearch)(nil),                  // 30: google.cloud.aiplatform.v1beta1.Tool.ParallelAiSearch
+	(*Tool_ExaAiSearch)(nil),                       // 31: google.cloud.aiplatform.v1beta1.Tool.ExaAiSearch
+	(*Tool_CodeExecution)(nil),                     // 32: google.cloud.aiplatform.v1beta1.Tool.CodeExecution
+	(*Tool_ComputerUse)(nil),                       // 33: google.cloud.aiplatform.v1beta1.Tool.ComputerUse
+	(*ToolUseExample_ExtensionOperation)(nil),      // 34: google.cloud.aiplatform.v1beta1.ToolUseExample.ExtensionOperation
+	(*VertexRagStore_RagResource)(nil),             // 35: google.cloud.aiplatform.v1beta1.VertexRagStore.RagResource
+	(*VertexAISearch_DataStoreSpec)(nil),           // 36: google.cloud.aiplatform.v1beta1.VertexAISearch.DataStoreSpec
+	(*RagRetrievalConfig_HybridSearch)(nil),        // 37: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.HybridSearch
+	(*RagRetrievalConfig_Filter)(nil),              // 38: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Filter
+	(*RagRetrievalConfig_Ranking)(nil),             // 39: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking
+	(*RagRetrievalConfig_Ranking_RankService)(nil), // 40: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.RankService
+	(*RagRetrievalConfig_Ranking_LlmRanker)(nil),   // 41: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.LlmRanker
+	(*structpb.Struct)(nil),                        // 42: google.protobuf.Struct
+	(*Schema)(nil),                                 // 43: google.cloud.aiplatform.v1beta1.Schema
+	(*structpb.Value)(nil),                         // 44: google.protobuf.Value
+	(structpb.NullValue)(0),                        // 45: google.protobuf.NullValue
+	(*latlng.LatLng)(nil),                          // 46: google.type.LatLng
 }
 var file_google_cloud_aiplatform_v1beta1_tool_proto_depIdxs = []int32{
 	9,  // 0: google.cloud.aiplatform.v1beta1.Tool.function_declarations:type_name -> google.cloud.aiplatform.v1beta1.FunctionDeclaration
@@ -3212,49 +3387,53 @@ var file_google_cloud_aiplatform_v1beta1_tool_proto_depIdxs = []int32{
 	21, // 3: google.cloud.aiplatform.v1beta1.Tool.google_search_retrieval:type_name -> google.cloud.aiplatform.v1beta1.GoogleSearchRetrieval
 	22, // 4: google.cloud.aiplatform.v1beta1.Tool.google_maps:type_name -> google.cloud.aiplatform.v1beta1.GoogleMaps
 	23, // 5: google.cloud.aiplatform.v1beta1.Tool.enterprise_web_search:type_name -> google.cloud.aiplatform.v1beta1.EnterpriseWebSearch
-	30, // 6: google.cloud.aiplatform.v1beta1.Tool.code_execution:type_name -> google.cloud.aiplatform.v1beta1.Tool.CodeExecution
-	7,  // 7: google.cloud.aiplatform.v1beta1.Tool.url_context:type_name -> google.cloud.aiplatform.v1beta1.UrlContext
-	31, // 8: google.cloud.aiplatform.v1beta1.Tool.computer_use:type_name -> google.cloud.aiplatform.v1beta1.Tool.ComputerUse
-	32, // 9: google.cloud.aiplatform.v1beta1.ToolUseExample.extension_operation:type_name -> google.cloud.aiplatform.v1beta1.ToolUseExample.ExtensionOperation
-	40, // 10: google.cloud.aiplatform.v1beta1.ToolUseExample.request_params:type_name -> google.protobuf.Struct
-	40, // 11: google.cloud.aiplatform.v1beta1.ToolUseExample.response_params:type_name -> google.protobuf.Struct
-	41, // 12: google.cloud.aiplatform.v1beta1.FunctionDeclaration.parameters:type_name -> google.cloud.aiplatform.v1beta1.Schema
-	42, // 13: google.cloud.aiplatform.v1beta1.FunctionDeclaration.parameters_json_schema:type_name -> google.protobuf.Value
-	41, // 14: google.cloud.aiplatform.v1beta1.FunctionDeclaration.response:type_name -> google.cloud.aiplatform.v1beta1.Schema
-	42, // 15: google.cloud.aiplatform.v1beta1.FunctionDeclaration.response_json_schema:type_name -> google.protobuf.Value
-	40, // 16: google.cloud.aiplatform.v1beta1.FunctionCall.args:type_name -> google.protobuf.Struct
-	11, // 17: google.cloud.aiplatform.v1beta1.FunctionCall.partial_args:type_name -> google.cloud.aiplatform.v1beta1.PartialArg
-	43, // 18: google.cloud.aiplatform.v1beta1.PartialArg.null_value:type_name -> google.protobuf.NullValue
-	13, // 19: google.cloud.aiplatform.v1beta1.FunctionResponsePart.inline_data:type_name -> google.cloud.aiplatform.v1beta1.FunctionResponseBlob
-	14, // 20: google.cloud.aiplatform.v1beta1.FunctionResponsePart.file_data:type_name -> google.cloud.aiplatform.v1beta1.FunctionResponseFileData
-	40, // 21: google.cloud.aiplatform.v1beta1.FunctionResponse.response:type_name -> google.protobuf.Struct
-	12, // 22: google.cloud.aiplatform.v1beta1.FunctionResponse.parts:type_name -> google.cloud.aiplatform.v1beta1.FunctionResponsePart
-	2,  // 23: google.cloud.aiplatform.v1beta1.ExecutableCode.language:type_name -> google.cloud.aiplatform.v1beta1.ExecutableCode.Language
-	3,  // 24: google.cloud.aiplatform.v1beta1.CodeExecutionResult.outcome:type_name -> google.cloud.aiplatform.v1beta1.CodeExecutionResult.Outcome
-	20, // 25: google.cloud.aiplatform.v1beta1.Retrieval.vertex_ai_search:type_name -> google.cloud.aiplatform.v1beta1.VertexAISearch
-	19, // 26: google.cloud.aiplatform.v1beta1.Retrieval.vertex_rag_store:type_name -> google.cloud.aiplatform.v1beta1.VertexRagStore
-	33, // 27: google.cloud.aiplatform.v1beta1.VertexRagStore.rag_resources:type_name -> google.cloud.aiplatform.v1beta1.VertexRagStore.RagResource
-	28, // 28: google.cloud.aiplatform.v1beta1.VertexRagStore.rag_retrieval_config:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig
-	34, // 29: google.cloud.aiplatform.v1beta1.VertexAISearch.data_store_specs:type_name -> google.cloud.aiplatform.v1beta1.VertexAISearch.DataStoreSpec
-	24, // 30: google.cloud.aiplatform.v1beta1.GoogleSearchRetrieval.dynamic_retrieval_config:type_name -> google.cloud.aiplatform.v1beta1.DynamicRetrievalConfig
-	0,  // 31: google.cloud.aiplatform.v1beta1.EnterpriseWebSearch.blocking_confidence:type_name -> google.cloud.aiplatform.v1beta1.Tool.PhishBlockThreshold
-	4,  // 32: google.cloud.aiplatform.v1beta1.DynamicRetrievalConfig.mode:type_name -> google.cloud.aiplatform.v1beta1.DynamicRetrievalConfig.Mode
-	26, // 33: google.cloud.aiplatform.v1beta1.ToolConfig.function_calling_config:type_name -> google.cloud.aiplatform.v1beta1.FunctionCallingConfig
-	27, // 34: google.cloud.aiplatform.v1beta1.ToolConfig.retrieval_config:type_name -> google.cloud.aiplatform.v1beta1.RetrievalConfig
-	5,  // 35: google.cloud.aiplatform.v1beta1.FunctionCallingConfig.mode:type_name -> google.cloud.aiplatform.v1beta1.FunctionCallingConfig.Mode
-	44, // 36: google.cloud.aiplatform.v1beta1.RetrievalConfig.lat_lng:type_name -> google.type.LatLng
-	35, // 37: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.hybrid_search:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.HybridSearch
-	36, // 38: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.filter:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Filter
-	37, // 39: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.ranking:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking
-	0,  // 40: google.cloud.aiplatform.v1beta1.Tool.GoogleSearch.blocking_confidence:type_name -> google.cloud.aiplatform.v1beta1.Tool.PhishBlockThreshold
-	1,  // 41: google.cloud.aiplatform.v1beta1.Tool.ComputerUse.environment:type_name -> google.cloud.aiplatform.v1beta1.Tool.ComputerUse.Environment
-	38, // 42: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.rank_service:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.RankService
-	39, // 43: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.llm_ranker:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.LlmRanker
-	44, // [44:44] is the sub-list for method output_type
-	44, // [44:44] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	30, // 6: google.cloud.aiplatform.v1beta1.Tool.parallel_ai_search:type_name -> google.cloud.aiplatform.v1beta1.Tool.ParallelAiSearch
+	31, // 7: google.cloud.aiplatform.v1beta1.Tool.exa_ai_search:type_name -> google.cloud.aiplatform.v1beta1.Tool.ExaAiSearch
+	32, // 8: google.cloud.aiplatform.v1beta1.Tool.code_execution:type_name -> google.cloud.aiplatform.v1beta1.Tool.CodeExecution
+	7,  // 9: google.cloud.aiplatform.v1beta1.Tool.url_context:type_name -> google.cloud.aiplatform.v1beta1.UrlContext
+	33, // 10: google.cloud.aiplatform.v1beta1.Tool.computer_use:type_name -> google.cloud.aiplatform.v1beta1.Tool.ComputerUse
+	34, // 11: google.cloud.aiplatform.v1beta1.ToolUseExample.extension_operation:type_name -> google.cloud.aiplatform.v1beta1.ToolUseExample.ExtensionOperation
+	42, // 12: google.cloud.aiplatform.v1beta1.ToolUseExample.request_params:type_name -> google.protobuf.Struct
+	42, // 13: google.cloud.aiplatform.v1beta1.ToolUseExample.response_params:type_name -> google.protobuf.Struct
+	43, // 14: google.cloud.aiplatform.v1beta1.FunctionDeclaration.parameters:type_name -> google.cloud.aiplatform.v1beta1.Schema
+	44, // 15: google.cloud.aiplatform.v1beta1.FunctionDeclaration.parameters_json_schema:type_name -> google.protobuf.Value
+	43, // 16: google.cloud.aiplatform.v1beta1.FunctionDeclaration.response:type_name -> google.cloud.aiplatform.v1beta1.Schema
+	44, // 17: google.cloud.aiplatform.v1beta1.FunctionDeclaration.response_json_schema:type_name -> google.protobuf.Value
+	42, // 18: google.cloud.aiplatform.v1beta1.FunctionCall.args:type_name -> google.protobuf.Struct
+	11, // 19: google.cloud.aiplatform.v1beta1.FunctionCall.partial_args:type_name -> google.cloud.aiplatform.v1beta1.PartialArg
+	45, // 20: google.cloud.aiplatform.v1beta1.PartialArg.null_value:type_name -> google.protobuf.NullValue
+	13, // 21: google.cloud.aiplatform.v1beta1.FunctionResponsePart.inline_data:type_name -> google.cloud.aiplatform.v1beta1.FunctionResponseBlob
+	14, // 22: google.cloud.aiplatform.v1beta1.FunctionResponsePart.file_data:type_name -> google.cloud.aiplatform.v1beta1.FunctionResponseFileData
+	42, // 23: google.cloud.aiplatform.v1beta1.FunctionResponse.response:type_name -> google.protobuf.Struct
+	12, // 24: google.cloud.aiplatform.v1beta1.FunctionResponse.parts:type_name -> google.cloud.aiplatform.v1beta1.FunctionResponsePart
+	2,  // 25: google.cloud.aiplatform.v1beta1.ExecutableCode.language:type_name -> google.cloud.aiplatform.v1beta1.ExecutableCode.Language
+	3,  // 26: google.cloud.aiplatform.v1beta1.CodeExecutionResult.outcome:type_name -> google.cloud.aiplatform.v1beta1.CodeExecutionResult.Outcome
+	20, // 27: google.cloud.aiplatform.v1beta1.Retrieval.vertex_ai_search:type_name -> google.cloud.aiplatform.v1beta1.VertexAISearch
+	19, // 28: google.cloud.aiplatform.v1beta1.Retrieval.vertex_rag_store:type_name -> google.cloud.aiplatform.v1beta1.VertexRagStore
+	35, // 29: google.cloud.aiplatform.v1beta1.VertexRagStore.rag_resources:type_name -> google.cloud.aiplatform.v1beta1.VertexRagStore.RagResource
+	28, // 30: google.cloud.aiplatform.v1beta1.VertexRagStore.rag_retrieval_config:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig
+	36, // 31: google.cloud.aiplatform.v1beta1.VertexAISearch.data_store_specs:type_name -> google.cloud.aiplatform.v1beta1.VertexAISearch.DataStoreSpec
+	24, // 32: google.cloud.aiplatform.v1beta1.GoogleSearchRetrieval.dynamic_retrieval_config:type_name -> google.cloud.aiplatform.v1beta1.DynamicRetrievalConfig
+	0,  // 33: google.cloud.aiplatform.v1beta1.EnterpriseWebSearch.blocking_confidence:type_name -> google.cloud.aiplatform.v1beta1.Tool.PhishBlockThreshold
+	4,  // 34: google.cloud.aiplatform.v1beta1.DynamicRetrievalConfig.mode:type_name -> google.cloud.aiplatform.v1beta1.DynamicRetrievalConfig.Mode
+	26, // 35: google.cloud.aiplatform.v1beta1.ToolConfig.function_calling_config:type_name -> google.cloud.aiplatform.v1beta1.FunctionCallingConfig
+	27, // 36: google.cloud.aiplatform.v1beta1.ToolConfig.retrieval_config:type_name -> google.cloud.aiplatform.v1beta1.RetrievalConfig
+	5,  // 37: google.cloud.aiplatform.v1beta1.FunctionCallingConfig.mode:type_name -> google.cloud.aiplatform.v1beta1.FunctionCallingConfig.Mode
+	46, // 38: google.cloud.aiplatform.v1beta1.RetrievalConfig.lat_lng:type_name -> google.type.LatLng
+	37, // 39: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.hybrid_search:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.HybridSearch
+	38, // 40: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.filter:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Filter
+	39, // 41: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.ranking:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking
+	0,  // 42: google.cloud.aiplatform.v1beta1.Tool.GoogleSearch.blocking_confidence:type_name -> google.cloud.aiplatform.v1beta1.Tool.PhishBlockThreshold
+	42, // 43: google.cloud.aiplatform.v1beta1.Tool.ParallelAiSearch.custom_configs:type_name -> google.protobuf.Struct
+	42, // 44: google.cloud.aiplatform.v1beta1.Tool.ExaAiSearch.custom_configs:type_name -> google.protobuf.Struct
+	1,  // 45: google.cloud.aiplatform.v1beta1.Tool.ComputerUse.environment:type_name -> google.cloud.aiplatform.v1beta1.Tool.ComputerUse.Environment
+	40, // 46: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.rank_service:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.RankService
+	41, // 47: google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.llm_ranker:type_name -> google.cloud.aiplatform.v1beta1.RagRetrievalConfig.Ranking.LlmRanker
+	48, // [48:48] is the sub-list for method output_type
+	48, // [48:48] is the sub-list for method input_type
+	48, // [48:48] is the sub-list for extension type_name
+	48, // [48:48] is the sub-list for extension extendee
+	0,  // [0:48] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_aiplatform_v1beta1_tool_proto_init() }
@@ -3286,24 +3465,24 @@ func file_google_cloud_aiplatform_v1beta1_tool_proto_init() {
 	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[18].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[21].OneofWrappers = []any{}
 	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[23].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[29].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[30].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[31].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[32].OneofWrappers = []any{
 		(*RagRetrievalConfig_Filter_VectorDistanceThreshold)(nil),
 		(*RagRetrievalConfig_Filter_VectorSimilarityThreshold)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[31].OneofWrappers = []any{
+	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[33].OneofWrappers = []any{
 		(*RagRetrievalConfig_Ranking_RankService_)(nil),
 		(*RagRetrievalConfig_Ranking_LlmRanker_)(nil),
 	}
-	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[32].OneofWrappers = []any{}
-	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[33].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[34].OneofWrappers = []any{}
+	file_google_cloud_aiplatform_v1beta1_tool_proto_msgTypes[35].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_aiplatform_v1beta1_tool_proto_rawDesc), len(file_google_cloud_aiplatform_v1beta1_tool_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   34,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -467,37 +467,37 @@ var File_google_cloud_aiplatform_v1_genai_tuning_service_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1_genai_tuning_service_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1/genai_tuning_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a+google/cloud/aiplatform/v1/tuning_job.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\"\xa6\x01\n" +
-	"\x16CreateTuningJobRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12I\n" +
+	"5google/cloud/aiplatform/v1/genai_tuning_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a+google/cloud/aiplatform/v1/tuning_job.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\"\xa8\x01\n" +
+	"\x16CreateTuningJobRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12J\n" +
 	"\n" +
-	"tuning_job\x18\x02 \x01(\v2%.google.cloud.aiplatform.v1.TuningJobB\x03\xe0A\x02R\ttuningJob\"V\n" +
-	"\x13GetTuningJobRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/TuningJobR\x04name\"\xbd\x01\n" +
-	"\x15ListTuningJobsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"tuning_job\x18\x02 \x01(\v2%.google.cloud.aiplatform.v1.TuningJobB\x04\xe2A\x01\x02R\ttuningJob\"W\n" +
+	"\x13GetTuningJobRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/TuningJobR\x04name\"\xc1\x01\n" +
+	"\x15ListTuningJobsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x88\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x88\x01\n" +
 	"\x16ListTuningJobsResponse\x12F\n" +
 	"\vtuning_jobs\x18\x01 \x03(\v2%.google.cloud.aiplatform.v1.TuningJobR\n" +
 	"tuningJobs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Y\n" +
-	"\x16CancelTuningJobRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/TuningJobR\x04name\"\x9f\x03\n" +
-	"\x17RebaseTunedModelRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12V\n" +
-	"\x0ftuned_model_ref\x18\x02 \x01(\v2).google.cloud.aiplatform.v1.TunedModelRefB\x03\xe0A\x02R\rtunedModelRef\x12I\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Z\n" +
+	"\x16CancelTuningJobRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/TuningJobR\x04name\"\xa4\x03\n" +
+	"\x17RebaseTunedModelRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12W\n" +
+	"\x0ftuned_model_ref\x18\x02 \x01(\v2).google.cloud.aiplatform.v1.TunedModelRefB\x04\xe2A\x01\x02R\rtunedModelRef\x12J\n" +
 	"\n" +
-	"tuning_job\x18\x03 \x01(\v2%.google.cloud.aiplatform.v1.TuningJobB\x03\xe0A\x01R\ttuningJob\x12b\n" +
-	"\x14artifact_destination\x18\x04 \x01(\v2*.google.cloud.aiplatform.v1.GcsDestinationB\x03\xe0A\x01R\x13artifactDestination\x12:\n" +
-	"\x17deploy_to_same_endpoint\x18\x05 \x01(\bB\x03\xe0A\x01R\x14deployToSameEndpoint\"\x84\x01\n" +
+	"tuning_job\x18\x03 \x01(\v2%.google.cloud.aiplatform.v1.TuningJobB\x04\xe2A\x01\x01R\ttuningJob\x12c\n" +
+	"\x14artifact_destination\x18\x04 \x01(\v2*.google.cloud.aiplatform.v1.GcsDestinationB\x04\xe2A\x01\x01R\x13artifactDestination\x12;\n" +
+	"\x17deploy_to_same_endpoint\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\x14deployToSameEndpoint\"\x84\x01\n" +
 	"!RebaseTunedModelOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata2\xb6\b\n" +
 	"\x12GenAiTuningService\x12\xc4\x01\n" +

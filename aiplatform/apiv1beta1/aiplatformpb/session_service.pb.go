@@ -230,16 +230,16 @@ type ListSessionsRequest struct {
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Optional. The standard list filter.
 	// Supported fields:
-	//   - `display_name`
-	//   - `user_id`
-	//   - `labels`
+	//    * `display_name`
+	//    * `user_id`
+	//    * `labels`
 	//
 	// Example: `display_name="abc"`, `user_id="123"`, `labels.key="value"`.
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. A comma-separated list of fields to order by, sorted in ascending
 	// order. Use "desc" after a field name for descending. Supported fields:
-	//   - `create_time`
-	//   - `update_time`
+	//   * `create_time`
+	//   * `update_time`
 	//
 	// Example: `create_time desc`.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -499,14 +499,14 @@ type ListEventsRequest struct {
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Optional. The standard list filter.
 	// Supported fields:
-	//   - `timestamp` range (i.e. `timestamp>="2025-01-31T11:30:00-04:00"` where
-	//     the timestamp is in RFC 3339 format)
+	//    * `timestamp` range (i.e. `timestamp>="2025-01-31T11:30:00-04:00"` where
+	//    the timestamp is in RFC 3339 format)
 	//
 	// More detail in [AIP-160](https://google.aip.dev/160).
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. A comma-separated list of fields to order by, sorted in ascending
 	// order. Use "desc" after a field name for descending. Supported fields:
-	//   - `timestamp`
+	//   * `timestamp`
 	//
 	// Example: `timestamp desc`.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -739,51 +739,51 @@ var File_google_cloud_aiplatform_v1beta1_session_service_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1beta1_session_service_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1beta1/session_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a-google/cloud/aiplatform/v1beta1/session.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xce\x01\n" +
-	"\x14CreateSessionRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12G\n" +
-	"\asession\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.SessionB\x03\xe0A\x02R\asession\x12\"\n" +
+	"5google/cloud/aiplatform/v1beta1/session_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a-google/cloud/aiplatform/v1beta1/session.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xd1\x01\n" +
+	"\x14CreateSessionRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12H\n" +
+	"\asession\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.SessionB\x04\xe2A\x01\x02R\asession\x12#\n" +
 	"\n" +
-	"session_id\x18\x03 \x01(\tB\x03\xe0A\x01R\tsessionId\"\x86\x01\n" +
+	"session_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tsessionId\"\x86\x01\n" +
 	"\x1eCreateSessionOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"R\n" +
-	"\x11GetSessionRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/SessionR\x04name\"\xe3\x01\n" +
-	"\x13ListSessionsRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"S\n" +
+	"\x11GetSessionRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/SessionR\x04name\"\xe8\x01\n" +
+	"\x13ListSessionsRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\x84\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\x84\x01\n" +
 	"\x14ListSessionsResponse\x12D\n" +
 	"\bsessions\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.SessionR\bsessions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa1\x01\n" +
-	"\x14UpdateSessionRequest\x12G\n" +
-	"\asession\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.SessionB\x03\xe0A\x02R\asession\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
-	"updateMask\"U\n" +
-	"\x14DeleteSessionRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/SessionR\x04name\"\xd9\x01\n" +
-	"\x11ListEventsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/SessionR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa3\x01\n" +
+	"\x14UpdateSessionRequest\x12H\n" +
+	"\asession\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.SessionB\x04\xe2A\x01\x02R\asession\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\"V\n" +
+	"\x14DeleteSessionRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/SessionR\x04name\"\xde\x01\n" +
+	"\x11ListEventsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/SessionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1b\n" +
-	"\x06filter\x18\x04 \x01(\tB\x03\xe0A\x01R\x06filter\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\"\x92\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\x92\x01\n" +
 	"\x12ListEventsResponse\x12T\n" +
 	"\x0esession_events\x18\x01 \x03(\v2-.google.cloud.aiplatform.v1beta1.SessionEventR\rsessionEvents\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9d\x01\n" +
-	"\x12AppendEventRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/SessionR\x04name\x12H\n" +
-	"\x05event\x18\x02 \x01(\v2-.google.cloud.aiplatform.v1beta1.SessionEventB\x03\xe0A\x02R\x05event\"\x15\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9f\x01\n" +
+	"\x12AppendEventRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/SessionR\x04name\x12I\n" +
+	"\x05event\x18\x02 \x01(\v2-.google.cloud.aiplatform.v1beta1.SessionEventB\x04\xe2A\x01\x02R\x05event\"\x15\n" +
 	"\x13AppendEventResponse2\xbf\x10\n" +
 	"\x0eSessionService\x12\xd1\x02\n" +
 	"\rCreateSession\x125.google.cloud.aiplatform.v1beta1.CreateSessionRequest\x1a\x1d.google.longrunning.Operation\"\xe9\x01\xcaA)\n" +

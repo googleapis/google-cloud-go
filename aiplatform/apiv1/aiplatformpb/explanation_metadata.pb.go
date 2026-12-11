@@ -91,12 +91,10 @@ const (
 	// ```
 	// input = ["This", "is", "a", "test", "."]
 	// encoded = [[0.1, 0.2, 0.3, 0.4, 0.5],
-	//
-	//	[0.2, 0.1, 0.4, 0.3, 0.5],
-	//	[0.5, 0.1, 0.3, 0.5, 0.4],
-	//	[0.5, 0.3, 0.1, 0.2, 0.4],
-	//	[0.4, 0.3, 0.2, 0.5, 0.1]]
-	//
+	//            [0.2, 0.1, 0.4, 0.3, 0.5],
+	//            [0.5, 0.1, 0.3, 0.5, 0.4],
+	//            [0.5, 0.3, 0.1, 0.2, 0.4],
+	//            [0.4, 0.3, 0.2, 0.5, 0.1]]
 	// ```
 	ExplanationMetadata_InputMetadata_CONCAT_EMBEDDING ExplanationMetadata_InputMetadata_Encoding = 6
 )
@@ -1028,10 +1026,10 @@ var File_google_cloud_aiplatform_v1_explanation_metadata_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1_explanation_metadata_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1/explanation_metadata.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xba\x16\n" +
-	"\x13ExplanationMetadata\x12X\n" +
-	"\x06inputs\x18\x01 \x03(\v2;.google.cloud.aiplatform.v1.ExplanationMetadata.InputsEntryB\x03\xe0A\x02R\x06inputs\x12[\n" +
-	"\aoutputs\x18\x02 \x03(\v2<.google.cloud.aiplatform.v1.ExplanationMetadata.OutputsEntryB\x03\xe0A\x02R\aoutputs\x12E\n" +
+	"5google/cloud/aiplatform/v1/explanation_metadata.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xbc\x16\n" +
+	"\x13ExplanationMetadata\x12Y\n" +
+	"\x06inputs\x18\x01 \x03(\v2;.google.cloud.aiplatform.v1.ExplanationMetadata.InputsEntryB\x04\xe2A\x01\x02R\x06inputs\x12\\\n" +
+	"\aoutputs\x18\x02 \x03(\v2<.google.cloud.aiplatform.v1.ExplanationMetadata.OutputsEntryB\x04\xe2A\x01\x02R\aoutputs\x12E\n" +
 	"\x1ffeature_attributions_schema_uri\x18\x03 \x01(\tR\x1cfeatureAttributionsSchemaUri\x12.\n" +
 	"\x13latent_space_source\x18\x05 \x01(\tR\x11latentSpaceSource\x1a\x93\x10\n" +
 	"\rInputMetadata\x12?\n" +

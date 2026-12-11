@@ -42,10 +42,10 @@ type IdMatcher struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The following are accepted as `ids`:
 	//
-	//   - A single-element list containing only `*`, which selects all Features
-	//     in the target EntityType, or
-	//   - A list containing only Feature IDs, which selects only Features with
-	//     those IDs in the target EntityType.
+	//  * A single-element list containing only `*`, which selects all Features
+	//  in the target EntityType, or
+	//  * A list containing only Feature IDs, which selects only Features with
+	//  those IDs in the target EntityType.
 	Ids           []string `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -138,12 +138,12 @@ var File_google_cloud_aiplatform_v1_feature_selector_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1_feature_selector_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1/feature_selector.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\"\"\n" +
-	"\tIdMatcher\x12\x15\n" +
-	"\x03ids\x18\x01 \x03(\tB\x03\xe0A\x02R\x03ids\"\\\n" +
-	"\x0fFeatureSelector\x12I\n" +
+	"1google/cloud/aiplatform/v1/feature_selector.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\"#\n" +
+	"\tIdMatcher\x12\x16\n" +
+	"\x03ids\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\x03ids\"]\n" +
+	"\x0fFeatureSelector\x12J\n" +
 	"\n" +
-	"id_matcher\x18\x01 \x01(\v2%.google.cloud.aiplatform.v1.IdMatcherB\x03\xe0A\x02R\tidMatcherB\xd2\x01\n" +
+	"id_matcher\x18\x01 \x01(\v2%.google.cloud.aiplatform.v1.IdMatcherB\x04\xe2A\x01\x02R\tidMatcherB\xd2\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x14FeatureSelectorProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 
 var (

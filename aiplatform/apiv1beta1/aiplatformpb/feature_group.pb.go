@@ -408,30 +408,30 @@ var File_google_cloud_aiplatform_v1beta1_feature_group_proto protoreflect.FileDe
 
 const file_google_cloud_aiplatform_v1beta1_feature_group_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/aiplatform/v1beta1/feature_group.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb2\n" +
+	"3google/cloud/aiplatform/v1beta1/feature_group.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbe\n" +
 	"\n" +
 	"\fFeatureGroup\x12U\n" +
-	"\tbig_query\x18\a \x01(\v26.google.cloud.aiplatform.v1beta1.FeatureGroup.BigQueryH\x00R\bbigQuery\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\x04 \x01(\tB\x03\xe0A\x01R\x04etag\x12V\n" +
-	"\x06labels\x18\x05 \x03(\v29.google.cloud.aiplatform.v1beta1.FeatureGroup.LabelsEntryB\x03\xe0A\x01R\x06labels\x12%\n" +
-	"\vdescription\x18\x06 \x01(\tB\x03\xe0A\x01R\vdescription\x12q\n" +
-	"\x12service_agent_type\x18\b \x01(\x0e2>.google.cloud.aiplatform.v1beta1.FeatureGroup.ServiceAgentTypeB\x03\xe0A\x01R\x10serviceAgentType\x127\n" +
-	"\x15service_account_email\x18\t \x01(\tB\x03\xe0A\x03R\x13serviceAccountEmail\x1a\x93\x03\n" +
-	"\bBigQuery\x12a\n" +
-	"\x10big_query_source\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.BigQuerySourceB\x06\xe0A\x05\xe0A\x02R\x0ebigQuerySource\x12/\n" +
-	"\x11entity_id_columns\x18\x02 \x03(\tB\x03\xe0A\x01R\x0fentityIdColumns\x121\n" +
-	"\x12static_data_source\x18\x03 \x01(\bB\x03\xe0A\x01R\x10staticDataSource\x12g\n" +
-	"\vtime_series\x18\x04 \x01(\v2A.google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery.TimeSeriesB\x03\xe0A\x01R\n" +
-	"timeSeries\x12\x19\n" +
-	"\x05dense\x18\x05 \x01(\bB\x03\xe0A\x01R\x05dense\x1a<\n" +
+	"\tbig_query\x18\a \x01(\v26.google.cloud.aiplatform.v1beta1.FeatureGroup.BigQueryH\x00R\bbigQuery\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12W\n" +
+	"\x06labels\x18\x05 \x03(\v29.google.cloud.aiplatform.v1beta1.FeatureGroup.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12&\n" +
+	"\vdescription\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12r\n" +
+	"\x12service_agent_type\x18\b \x01(\x0e2>.google.cloud.aiplatform.v1beta1.FeatureGroup.ServiceAgentTypeB\x04\xe2A\x01\x01R\x10serviceAgentType\x128\n" +
+	"\x15service_account_email\x18\t \x01(\tB\x04\xe2A\x01\x03R\x13serviceAccountEmail\x1a\x97\x03\n" +
+	"\bBigQuery\x12`\n" +
+	"\x10big_query_source\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.BigQuerySourceB\x05\xe2A\x02\x05\x02R\x0ebigQuerySource\x120\n" +
+	"\x11entity_id_columns\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x0fentityIdColumns\x122\n" +
+	"\x12static_data_source\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x10staticDataSource\x12h\n" +
+	"\vtime_series\x18\x04 \x01(\v2A.google.cloud.aiplatform.v1beta1.FeatureGroup.BigQuery.TimeSeriesB\x04\xe2A\x01\x01R\n" +
+	"timeSeries\x12\x1a\n" +
+	"\x05dense\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\x05dense\x1a=\n" +
 	"\n" +
-	"TimeSeries\x12.\n" +
-	"\x10timestamp_column\x18\x01 \x01(\tB\x03\xe0A\x01R\x0ftimestampColumn\x1a9\n" +
+	"TimeSeries\x12/\n" +
+	"\x10timestamp_column\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0ftimestampColumn\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"|\n" +

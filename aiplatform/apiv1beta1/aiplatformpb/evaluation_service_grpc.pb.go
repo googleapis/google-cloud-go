@@ -35,8 +35,9 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	EvaluationService_EvaluateInstances_FullMethodName = "/google.cloud.aiplatform.v1beta1.EvaluationService/EvaluateInstances"
-	EvaluationService_EvaluateDataset_FullMethodName   = "/google.cloud.aiplatform.v1beta1.EvaluationService/EvaluateDataset"
+	EvaluationService_EvaluateInstances_FullMethodName       = "/google.cloud.aiplatform.v1beta1.EvaluationService/EvaluateInstances"
+	EvaluationService_EvaluateDataset_FullMethodName         = "/google.cloud.aiplatform.v1beta1.EvaluationService/EvaluateDataset"
+	EvaluationService_GenerateInstanceRubrics_FullMethodName = "/google.cloud.aiplatform.v1beta1.EvaluationService/GenerateInstanceRubrics"
 )
 
 // EvaluationServiceClient is the client API for EvaluationService service.
@@ -47,6 +48,12 @@ type EvaluationServiceClient interface {
 	EvaluateInstances(ctx context.Context, in *EvaluateInstancesRequest, opts ...grpc.CallOption) (*EvaluateInstancesResponse, error)
 	// Evaluates a dataset based on a set of given metrics.
 	EvaluateDataset(ctx context.Context, in *EvaluateDatasetRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Generates rubrics for a given prompt.
+	// A rubric represents a single testable criterion for evaluation.
+	// One input prompt could have multiple rubrics
+	// This RPC allows users to get suggested rubrics based on provided prompt,
+	// which can then be reviewed and used for subsequent evaluations.
+	GenerateInstanceRubrics(ctx context.Context, in *GenerateInstanceRubricsRequest, opts ...grpc.CallOption) (*GenerateInstanceRubricsResponse, error)
 }
 
 type evaluationServiceClient struct {
@@ -75,6 +82,15 @@ func (c *evaluationServiceClient) EvaluateDataset(ctx context.Context, in *Evalu
 	return out, nil
 }
 
+func (c *evaluationServiceClient) GenerateInstanceRubrics(ctx context.Context, in *GenerateInstanceRubricsRequest, opts ...grpc.CallOption) (*GenerateInstanceRubricsResponse, error) {
+	out := new(GenerateInstanceRubricsResponse)
+	err := c.cc.Invoke(ctx, EvaluationService_GenerateInstanceRubrics_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // EvaluationServiceServer is the server API for EvaluationService service.
 // All implementations should embed UnimplementedEvaluationServiceServer
 // for forward compatibility
@@ -83,6 +99,12 @@ type EvaluationServiceServer interface {
 	EvaluateInstances(context.Context, *EvaluateInstancesRequest) (*EvaluateInstancesResponse, error)
 	// Evaluates a dataset based on a set of given metrics.
 	EvaluateDataset(context.Context, *EvaluateDatasetRequest) (*longrunningpb.Operation, error)
+	// Generates rubrics for a given prompt.
+	// A rubric represents a single testable criterion for evaluation.
+	// One input prompt could have multiple rubrics
+	// This RPC allows users to get suggested rubrics based on provided prompt,
+	// which can then be reviewed and used for subsequent evaluations.
+	GenerateInstanceRubrics(context.Context, *GenerateInstanceRubricsRequest) (*GenerateInstanceRubricsResponse, error)
 }
 
 // UnimplementedEvaluationServiceServer should be embedded to have forward compatible implementations.
@@ -94,6 +116,9 @@ func (UnimplementedEvaluationServiceServer) EvaluateInstances(context.Context, *
 }
 func (UnimplementedEvaluationServiceServer) EvaluateDataset(context.Context, *EvaluateDatasetRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method EvaluateDataset not implemented")
+}
+func (UnimplementedEvaluationServiceServer) GenerateInstanceRubrics(context.Context, *GenerateInstanceRubricsRequest) (*GenerateInstanceRubricsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GenerateInstanceRubrics not implemented")
 }
 
 // UnsafeEvaluationServiceServer may be embedded to opt out of forward compatibility for this service.
@@ -143,6 +168,24 @@ func _EvaluationService_EvaluateDataset_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EvaluationService_GenerateInstanceRubrics_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GenerateInstanceRubricsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EvaluationServiceServer).GenerateInstanceRubrics(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EvaluationService_GenerateInstanceRubrics_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EvaluationServiceServer).GenerateInstanceRubrics(ctx, req.(*GenerateInstanceRubricsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // EvaluationService_ServiceDesc is the grpc.ServiceDesc for EvaluationService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -157,6 +200,10 @@ var EvaluationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "EvaluateDataset",
 			Handler:    _EvaluationService_EvaluateDataset_Handler,
+		},
+		{
+			MethodName: "GenerateInstanceRubrics",
+			Handler:    _EvaluationService_GenerateInstanceRubrics_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

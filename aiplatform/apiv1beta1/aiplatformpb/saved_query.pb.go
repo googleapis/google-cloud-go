@@ -187,22 +187,22 @@ var File_google_cloud_aiplatform_v1beta1_saved_query_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1beta1_saved_query_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1beta1/saved_query.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xec\x04\n" +
+	"1google/cloud/aiplatform/v1beta1/saved_query.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x04\n" +
 	"\n" +
-	"SavedQuery\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x122\n" +
-	"\bmetadata\x18\f \x01(\v2\x16.google.protobuf.ValueR\bmetadata\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x120\n" +
-	"\x11annotation_filter\x18\x05 \x01(\tB\x03\xe0A\x03R\x10annotationFilter\x12&\n" +
-	"\fproblem_type\x18\x06 \x01(\tB\x03\xe0A\x02R\vproblemType\x127\n" +
+	"SavedQuery\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x122\n" +
+	"\bmetadata\x18\f \x01(\v2\x16.google.protobuf.ValueR\bmetadata\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x121\n" +
+	"\x11annotation_filter\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x10annotationFilter\x12'\n" +
+	"\fproblem_type\x18\x06 \x01(\tB\x04\xe2A\x01\x02R\vproblemType\x128\n" +
 	"\x15annotation_spec_count\x18\n" +
-	" \x01(\x05B\x03\xe0A\x03R\x13annotationSpecCount\x12\x12\n" +
-	"\x04etag\x18\b \x01(\tR\x04etag\x12;\n" +
-	"\x17support_automl_training\x18\t \x01(\bB\x03\xe0A\x03R\x15supportAutomlTraining:\x80\x01\xeaA}\n" +
+	" \x01(\x05B\x04\xe2A\x01\x03R\x13annotationSpecCount\x12\x12\n" +
+	"\x04etag\x18\b \x01(\tR\x04etag\x12<\n" +
+	"\x17support_automl_training\x18\t \x01(\bB\x04\xe2A\x01\x03R\x15supportAutomlTraining:\x80\x01\xeaA}\n" +
 	"$aiplatform.googleapis.com/SavedQuery\x12Uprojects/{project}/locations/{location}/datasets/{dataset}/savedQueries/{saved_query}B\xe6\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x0fSavedQueryProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 

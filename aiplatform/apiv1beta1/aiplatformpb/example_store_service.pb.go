@@ -206,8 +206,8 @@ type UpdateExampleStoreRequest struct {
 	// Optional. Mask specifying which fields to update.
 	// Supported fields:
 	//
-	//   - `display_name`
-	//   - `description`
+	//    * `display_name`
+	//    * `description`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1359,86 +1359,86 @@ var File_google_cloud_aiplatform_v1beta1_example_store_service_proto protoreflec
 
 const file_google_cloud_aiplatform_v1beta1_example_store_service_proto_rawDesc = "" +
 	"\n" +
-	";google/cloud/aiplatform/v1beta1/example_store_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/example.proto\x1a3google/cloud/aiplatform/v1beta1/example_store.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xb7\x01\n" +
-	"\x19CreateExampleStoreRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12W\n" +
-	"\rexample_store\x18\x02 \x01(\v2-.google.cloud.aiplatform.v1beta1.ExampleStoreB\x03\xe0A\x02R\fexampleStore\"\x8b\x01\n" +
+	";google/cloud/aiplatform/v1beta1/example_store_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/example.proto\x1a3google/cloud/aiplatform/v1beta1/example_store.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xb9\x01\n" +
+	"\x19CreateExampleStoreRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12X\n" +
+	"\rexample_store\x18\x02 \x01(\v2-.google.cloud.aiplatform.v1beta1.ExampleStoreB\x04\xe2A\x01\x02R\fexampleStore\"\x8b\x01\n" +
 	"#CreateExampleStoreOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\\\n" +
-	"\x16GetExampleStoreRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&aiplatform.googleapis.com/ExampleStoreR\x04name\"\xb6\x01\n" +
-	"\x19UpdateExampleStoreRequest\x12W\n" +
-	"\rexample_store\x18\x01 \x01(\v2-.google.cloud.aiplatform.v1beta1.ExampleStoreB\x03\xe0A\x02R\fexampleStore\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"]\n" +
+	"\x16GetExampleStoreRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&aiplatform.googleapis.com/ExampleStoreR\x04name\"\xb8\x01\n" +
+	"\x19UpdateExampleStoreRequest\x12X\n" +
+	"\rexample_store\x18\x01 \x01(\v2-.google.cloud.aiplatform.v1beta1.ExampleStoreB\x04\xe2A\x01\x02R\fexampleStore\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
 	"updateMask\"\x8b\x01\n" +
 	"#UpdateExampleStoreOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"_\n" +
-	"\x19DeleteExampleStoreRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"`\n" +
+	"\x19DeleteExampleStoreRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&aiplatform.googleapis.com/ExampleStoreR\x04name\"\x8b\x01\n" +
 	"#DeleteExampleStoreOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xc0\x01\n" +
-	"\x18ListExampleStoresRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xc4\x01\n" +
+	"\x18ListExampleStoresRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x99\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x99\x01\n" +
 	"\x19ListExampleStoresResponse\x12T\n" +
 	"\x0eexample_stores\x18\x01 \x03(\v2-.google.cloud.aiplatform.v1beta1.ExampleStoreR\rexampleStores\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9c\x02\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9d\x02\n" +
 	"\aExample\x12p\n" +
-	"\x17stored_contents_example\x18\x06 \x01(\v26.google.cloud.aiplatform.v1beta1.StoredContentsExampleH\x00R\x15storedContentsExample\x12&\n" +
-	"\fdisplay_name\x18\x01 \x01(\tB\x03\xe0A\x01R\vdisplayName\x12%\n" +
+	"\x17stored_contents_example\x18\x06 \x01(\v26.google.cloud.aiplatform.v1beta1.StoredContentsExampleH\x00R\x15storedContentsExample\x12'\n" +
+	"\fdisplay_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12$\n" +
 	"\n" +
-	"example_id\x18\x04 \x01(\tB\x06\xe0A\x01\xe0A\x05R\texampleId\x12@\n" +
-	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"example_id\x18\x04 \x01(\tB\x05\xe2A\x02\x01\x05R\texampleId\x12A\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTimeB\x0e\n" +
-	"\fexample_type\"\xda\x01\n" +
-	"\x15UpsertExamplesRequest\x12S\n" +
-	"\rexample_store\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&aiplatform.googleapis.com/ExampleStoreR\fexampleStore\x12I\n" +
-	"\bexamples\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1beta1.ExampleB\x03\xe0A\x02R\bexamples\x12!\n" +
-	"\toverwrite\x18\x04 \x01(\bB\x03\xe0A\x01R\toverwrite\"\x87\x02\n" +
+	"\fexample_type\"\xdd\x01\n" +
+	"\x15UpsertExamplesRequest\x12T\n" +
+	"\rexample_store\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&aiplatform.googleapis.com/ExampleStoreR\fexampleStore\x12J\n" +
+	"\bexamples\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1beta1.ExampleB\x04\xe2A\x01\x02R\bexamples\x12\"\n" +
+	"\toverwrite\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\toverwrite\"\x87\x02\n" +
 	"\x16UpsertExamplesResponse\x12^\n" +
 	"\aresults\x18\x01 \x03(\v2D.google.cloud.aiplatform.v1beta1.UpsertExamplesResponse.UpsertResultR\aresults\x1a\x8c\x01\n" +
 	"\fUpsertResult\x12D\n" +
 	"\aexample\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.ExampleH\x00R\aexample\x12,\n" +
 	"\x06status\x18\x02 \x01(\v2\x12.google.rpc.StatusH\x00R\x06statusB\b\n" +
-	"\x06result\"\xab\x02\n" +
+	"\x06result\"\xad\x02\n" +
 	"\x15RemoveExamplesRequest\x12\x83\x01\n" +
-	"\x1estored_contents_example_filter\x18\b \x01(\v2<.google.cloud.aiplatform.v1beta1.StoredContentsExampleFilterH\x00R\x1bstoredContentsExampleFilter\x12S\n" +
-	"\rexample_store\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&aiplatform.googleapis.com/ExampleStoreR\fexampleStore\x12$\n" +
-	"\vexample_ids\x18\x06 \x03(\tB\x03\xe0A\x01R\n" +
+	"\x1estored_contents_example_filter\x18\b \x01(\v2<.google.cloud.aiplatform.v1beta1.StoredContentsExampleFilterH\x00R\x1bstoredContentsExampleFilter\x12T\n" +
+	"\rexample_store\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&aiplatform.googleapis.com/ExampleStoreR\fexampleStore\x12%\n" +
+	"\vexample_ids\x18\x06 \x03(\tB\x04\xe2A\x01\x01R\n" +
 	"exampleIdsB\x11\n" +
 	"\x0fmetadata_filter\"9\n" +
 	"\x16RemoveExamplesResponse\x12\x1f\n" +
 	"\vexample_ids\x18\x01 \x03(\tR\n" +
-	"exampleIds\"\xa6\x02\n" +
+	"exampleIds\"\xa8\x02\n" +
 	"\x15SearchExamplesRequest\x12\x8f\x01\n" +
-	"\"stored_contents_example_parameters\x18\x06 \x01(\v2@.google.cloud.aiplatform.v1beta1.StoredContentsExampleParametersH\x00R\x1fstoredContentsExampleParameters\x12S\n" +
-	"\rexample_store\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&aiplatform.googleapis.com/ExampleStoreR\fexampleStore\x12\x18\n" +
-	"\x05top_k\x18\x02 \x01(\x03B\x03\xe0A\x01R\x04topKB\f\n" +
+	"\"stored_contents_example_parameters\x18\x06 \x01(\v2@.google.cloud.aiplatform.v1beta1.StoredContentsExampleParametersH\x00R\x1fstoredContentsExampleParameters\x12T\n" +
+	"\rexample_store\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&aiplatform.googleapis.com/ExampleStoreR\fexampleStore\x12\x19\n" +
+	"\x05top_k\x18\x02 \x01(\x03B\x04\xe2A\x01\x01R\x04topKB\f\n" +
 	"\n" +
 	"parameters\"\xfb\x01\n" +
 	"\x16SearchExamplesResponse\x12`\n" +
 	"\aresults\x18\x01 \x03(\v2F.google.cloud.aiplatform.v1beta1.SearchExamplesResponse.SimilarExampleR\aresults\x1a\x7f\n" +
 	"\x0eSimilarExample\x12B\n" +
 	"\aexample\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.ExampleR\aexample\x12)\n" +
-	"\x10similarity_score\x18\x02 \x01(\x02R\x0fsimilarityScore\"\xf0\x02\n" +
+	"\x10similarity_score\x18\x02 \x01(\x02R\x0fsimilarityScore\"\xf4\x02\n" +
 	"\x14FetchExamplesRequest\x12\x83\x01\n" +
-	"\x1estored_contents_example_filter\x18\b \x01(\v2<.google.cloud.aiplatform.v1beta1.StoredContentsExampleFilterH\x00R\x1bstoredContentsExampleFilter\x12S\n" +
-	"\rexample_store\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&aiplatform.googleapis.com/ExampleStoreR\fexampleStore\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x1estored_contents_example_filter\x18\b \x01(\v2<.google.cloud.aiplatform.v1beta1.StoredContentsExampleFilterH\x00R\x1bstoredContentsExampleFilter\x12T\n" +
+	"\rexample_store\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&aiplatform.googleapis.com/ExampleStoreR\fexampleStore\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\x12$\n" +
-	"\vexample_ids\x18\x06 \x03(\tB\x03\xe0A\x01R\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12%\n" +
+	"\vexample_ids\x18\x06 \x03(\tB\x04\xe2A\x01\x01R\n" +
 	"exampleIdsB\x11\n" +
 	"\x0fmetadata_filter\"\x85\x01\n" +
 	"\x15FetchExamplesResponse\x12D\n" +

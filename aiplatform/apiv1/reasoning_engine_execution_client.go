@@ -30,6 +30,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -43,19 +44,20 @@ var newReasoningEngineExecutionClientHook clientHook
 
 // ReasoningEngineExecutionCallOptions contains the retry settings for each method of ReasoningEngineExecutionClient.
 type ReasoningEngineExecutionCallOptions struct {
-	QueryReasoningEngine       []gax.CallOption
-	StreamQueryReasoningEngine []gax.CallOption
-	AsyncQueryReasoningEngine  []gax.CallOption
-	GetLocation                []gax.CallOption
-	ListLocations              []gax.CallOption
-	GetIamPolicy               []gax.CallOption
-	SetIamPolicy               []gax.CallOption
-	TestIamPermissions         []gax.CallOption
-	CancelOperation            []gax.CallOption
-	DeleteOperation            []gax.CallOption
-	GetOperation               []gax.CallOption
-	ListOperations             []gax.CallOption
-	WaitOperation              []gax.CallOption
+	QueryReasoningEngine            []gax.CallOption
+	StreamQueryReasoningEngine      []gax.CallOption
+	AsyncQueryReasoningEngine       []gax.CallOption
+	CancelAsyncQueryReasoningEngine []gax.CallOption
+	GetLocation                     []gax.CallOption
+	ListLocations                   []gax.CallOption
+	GetIamPolicy                    []gax.CallOption
+	SetIamPolicy                    []gax.CallOption
+	TestIamPermissions              []gax.CallOption
+	CancelOperation                 []gax.CallOption
+	DeleteOperation                 []gax.CallOption
+	GetOperation                    []gax.CallOption
+	ListOperations                  []gax.CallOption
+	WaitOperation                   []gax.CallOption
 }
 
 func defaultReasoningEngineExecutionGRPCClientOptions() []option.ClientOption {
@@ -75,19 +77,20 @@ func defaultReasoningEngineExecutionGRPCClientOptions() []option.ClientOption {
 
 func defaultReasoningEngineExecutionCallOptions() *ReasoningEngineExecutionCallOptions {
 	return &ReasoningEngineExecutionCallOptions{
-		QueryReasoningEngine:       []gax.CallOption{},
-		StreamQueryReasoningEngine: []gax.CallOption{},
-		AsyncQueryReasoningEngine:  []gax.CallOption{},
-		GetLocation:                []gax.CallOption{},
-		ListLocations:              []gax.CallOption{},
-		GetIamPolicy:               []gax.CallOption{},
-		SetIamPolicy:               []gax.CallOption{},
-		TestIamPermissions:         []gax.CallOption{},
-		CancelOperation:            []gax.CallOption{},
-		DeleteOperation:            []gax.CallOption{},
-		GetOperation:               []gax.CallOption{},
-		ListOperations:             []gax.CallOption{},
-		WaitOperation:              []gax.CallOption{},
+		QueryReasoningEngine:            []gax.CallOption{},
+		StreamQueryReasoningEngine:      []gax.CallOption{},
+		AsyncQueryReasoningEngine:       []gax.CallOption{},
+		CancelAsyncQueryReasoningEngine: []gax.CallOption{},
+		GetLocation:                     []gax.CallOption{},
+		ListLocations:                   []gax.CallOption{},
+		GetIamPolicy:                    []gax.CallOption{},
+		SetIamPolicy:                    []gax.CallOption{},
+		TestIamPermissions:              []gax.CallOption{},
+		CancelOperation:                 []gax.CallOption{},
+		DeleteOperation:                 []gax.CallOption{},
+		GetOperation:                    []gax.CallOption{},
+		ListOperations:                  []gax.CallOption{},
+		WaitOperation:                   []gax.CallOption{},
 	}
 }
 
@@ -100,6 +103,7 @@ type internalReasoningEngineExecutionClient interface {
 	StreamQueryReasoningEngine(context.Context, *aiplatformpb.StreamQueryReasoningEngineRequest, ...gax.CallOption) (aiplatformpb.ReasoningEngineExecutionService_StreamQueryReasoningEngineClient, error)
 	AsyncQueryReasoningEngine(context.Context, *aiplatformpb.AsyncQueryReasoningEngineRequest, ...gax.CallOption) (*AsyncQueryReasoningEngineOperation, error)
 	AsyncQueryReasoningEngineOperation(name string) *AsyncQueryReasoningEngineOperation
+	CancelAsyncQueryReasoningEngine(context.Context, *aiplatformpb.CancelAsyncQueryReasoningEngineRequest, ...gax.CallOption) (*aiplatformpb.CancelAsyncQueryReasoningEngineResponse, error)
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
 	GetIamPolicy(context.Context, *iampb.GetIamPolicyRequest, ...gax.CallOption) (*iampb.Policy, error)
@@ -131,7 +135,7 @@ type ReasoningEngineExecutionClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *ReasoningEngineExecutionClient) Close() error {
 	return c.internalClient.Close()
@@ -171,6 +175,11 @@ func (c *ReasoningEngineExecutionClient) AsyncQueryReasoningEngine(ctx context.C
 // The name must be that of a previously created AsyncQueryReasoningEngineOperation, possibly from a different process.
 func (c *ReasoningEngineExecutionClient) AsyncQueryReasoningEngineOperation(name string) *AsyncQueryReasoningEngineOperation {
 	return c.internalClient.AsyncQueryReasoningEngineOperation(name)
+}
+
+// CancelAsyncQueryReasoningEngine cancels an AsyncQueryReasoningEngine operation.
+func (c *ReasoningEngineExecutionClient) CancelAsyncQueryReasoningEngine(ctx context.Context, req *aiplatformpb.CancelAsyncQueryReasoningEngineRequest, opts ...gax.CallOption) (*aiplatformpb.CancelAsyncQueryReasoningEngineResponse, error) {
+	return c.internalClient.CancelAsyncQueryReasoningEngine(ctx, req, opts...)
 }
 
 // GetLocation gets information about a location.
@@ -319,6 +328,7 @@ func NewReasoningEngineExecutionClient(ctx context.Context, opts ...option.Clien
 		client.CallOptions.QueryReasoningEngine = append(client.CallOptions.QueryReasoningEngine, gax.WithClientMetrics(metrics))
 		client.CallOptions.StreamQueryReasoningEngine = append(client.CallOptions.StreamQueryReasoningEngine, gax.WithClientMetrics(metrics))
 		client.CallOptions.AsyncQueryReasoningEngine = append(client.CallOptions.AsyncQueryReasoningEngine, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelAsyncQueryReasoningEngine = append(client.CallOptions.CancelAsyncQueryReasoningEngine, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
@@ -330,10 +340,67 @@ func NewReasoningEngineExecutionClient(ctx context.Context, opts ...option.Clien
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.QueryReasoningEngine = append(client.CallOptions.QueryReasoningEngine, gax.WithClientTracing(tracing))
+		client.CallOptions.StreamQueryReasoningEngine = append(client.CallOptions.StreamQueryReasoningEngine, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncQueryReasoningEngine = append(client.CallOptions.AsyncQueryReasoningEngine, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelAsyncQueryReasoningEngine = append(client.CallOptions.CancelAsyncQueryReasoningEngine, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.QueryReasoningEngine = append(client.CallOptions.QueryReasoningEngine, gax.WithClientLogging(logging))
+		client.CallOptions.StreamQueryReasoningEngine = append(client.CallOptions.StreamQueryReasoningEngine, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncQueryReasoningEngine = append(client.CallOptions.AsyncQueryReasoningEngine, gax.WithClientLogging(logging))
+		client.CallOptions.CancelAsyncQueryReasoningEngine = append(client.CallOptions.CancelAsyncQueryReasoningEngine, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -366,7 +433,7 @@ func (c *reasoningEngineExecutionGRPCClient) setGoogleClientInfo(keyval ...strin
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *reasoningEngineExecutionGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -377,9 +444,6 @@ func (c *reasoningEngineExecutionGRPCClient) QueryReasoningEngine(ctx context.Co
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.ReasoningEngineExecutionService/QueryReasoningEngine")
 	}
@@ -401,9 +465,6 @@ func (c *reasoningEngineExecutionGRPCClient) StreamQueryReasoningEngine(ctx cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.ReasoningEngineExecutionService/StreamQueryReasoningEngine")
 	}
@@ -427,9 +488,6 @@ func (c *reasoningEngineExecutionGRPCClient) AsyncQueryReasoningEngine(ctx conte
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.ReasoningEngineExecutionService/AsyncQueryReasoningEngine")
 	}
@@ -443,9 +501,34 @@ func (c *reasoningEngineExecutionGRPCClient) AsyncQueryReasoningEngine(ctx conte
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.AsyncQueryReasoningEngineOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &AsyncQueryReasoningEngineOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
+}
+
+func (c *reasoningEngineExecutionGRPCClient) CancelAsyncQueryReasoningEngine(ctx context.Context, req *aiplatformpb.CancelAsyncQueryReasoningEngineRequest, opts ...gax.CallOption) (*aiplatformpb.CancelAsyncQueryReasoningEngineResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1.ReasoningEngineExecutionService/CancelAsyncQueryReasoningEngine")
+	}
+	opts = append((*c.CallOptions).CancelAsyncQueryReasoningEngine[0:len((*c.CallOptions).CancelAsyncQueryReasoningEngine):len((*c.CallOptions).CancelAsyncQueryReasoningEngine)], opts...)
+	var resp *aiplatformpb.CancelAsyncQueryReasoningEngineResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.reasoningEngineExecutionClient.CancelAsyncQueryReasoningEngine, req, settings.GRPC, c.logger, "CancelAsyncQueryReasoningEngine")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
 }
 
 func (c *reasoningEngineExecutionGRPCClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
@@ -479,7 +562,7 @@ func (c *reasoningEngineExecutionGRPCClient) ListLocations(ctx context.Context, 
 	}
 	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
-	req = proto.Clone(req).(*locationpb.ListLocationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*locationpb.Location, string, error) {
 		resp := &locationpb.ListLocationsResponse{}
 		if pageToken != "" {
@@ -523,9 +606,6 @@ func (c *reasoningEngineExecutionGRPCClient) GetIamPolicy(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -547,9 +627,6 @@ func (c *reasoningEngineExecutionGRPCClient) SetIamPolicy(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -571,9 +648,6 @@ func (c *reasoningEngineExecutionGRPCClient) TestIamPermissions(ctx context.Cont
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -655,7 +729,7 @@ func (c *reasoningEngineExecutionGRPCClient) ListOperations(ctx context.Context,
 	}
 	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
-	req = proto.Clone(req).(*longrunningpb.ListOperationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*longrunningpb.Operation, string, error) {
 		resp := &longrunningpb.ListOperationsResponse{}
 		if pageToken != "" {
@@ -719,6 +793,6 @@ func (c *reasoningEngineExecutionGRPCClient) WaitOperation(ctx context.Context, 
 // The name must be that of a previously created AsyncQueryReasoningEngineOperation, possibly from a different process.
 func (c *reasoningEngineExecutionGRPCClient) AsyncQueryReasoningEngineOperation(name string) *AsyncQueryReasoningEngineOperation {
 	return &AsyncQueryReasoningEngineOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.AsyncQueryReasoningEngineOperation"),
 	}
 }

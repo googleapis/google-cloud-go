@@ -509,35 +509,35 @@ var File_google_cloud_aiplatform_v1beta1_example_store_proto protoreflect.FileDe
 
 const file_google_cloud_aiplatform_v1beta1_example_store_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/aiplatform/v1beta1/example_store.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a-google/cloud/aiplatform/v1beta1/example.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf9\x03\n" +
-	"\fExampleStore\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x01R\vdescription\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12j\n" +
-	"\x14example_store_config\x18\x06 \x01(\v23.google.cloud.aiplatform.v1beta1.ExampleStoreConfigB\x03\xe0A\x02R\x12exampleStoreConfig:\x90\x01\xeaA\x8c\x01\n" +
-	"&aiplatform.googleapis.com/ExampleStore\x12Eprojects/{project}/locations/{location}/exampleStores/{example_store}*\rexampleStores2\fexampleStore\"O\n" +
-	"\x12ExampleStoreConfig\x129\n" +
-	"\x16vertex_embedding_model\x18\x01 \x01(\tB\x03\xe0A\x02R\x14vertexEmbeddingModel\"\xa5\x01\n" +
-	"\x1bStoredContentsExampleFilter\x12$\n" +
-	"\vsearch_keys\x18\x01 \x03(\tB\x03\xe0A\x01R\n" +
-	"searchKeys\x12`\n" +
-	"\x0efunction_names\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.ExamplesArrayFilterB\x03\xe0A\x01R\rfunctionNames\"\xaa\x04\n" +
+	"3google/cloud/aiplatform/v1beta1/example_store.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a-google/cloud/aiplatform/v1beta1/example.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xff\x03\n" +
+	"\fExampleStore\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12k\n" +
+	"\x14example_store_config\x18\x06 \x01(\v23.google.cloud.aiplatform.v1beta1.ExampleStoreConfigB\x04\xe2A\x01\x02R\x12exampleStoreConfig:\x90\x01\xeaA\x8c\x01\n" +
+	"&aiplatform.googleapis.com/ExampleStore\x12Eprojects/{project}/locations/{location}/exampleStores/{example_store}*\rexampleStores2\fexampleStore\"P\n" +
+	"\x12ExampleStoreConfig\x12:\n" +
+	"\x16vertex_embedding_model\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x14vertexEmbeddingModel\"\xa7\x01\n" +
+	"\x1bStoredContentsExampleFilter\x12%\n" +
+	"\vsearch_keys\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\n" +
+	"searchKeys\x12a\n" +
+	"\x0efunction_names\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.ExamplesArrayFilterB\x04\xe2A\x01\x01R\rfunctionNames\"\xad\x04\n" +
 	"\x1fStoredContentsExampleParameters\x12\x1f\n" +
 	"\n" +
 	"search_key\x18\x01 \x01(\tH\x00R\tsearchKey\x12\x81\x01\n" +
-	"\x12content_search_key\x18\x02 \x01(\v2Q.google.cloud.aiplatform.v1beta1.StoredContentsExampleParameters.ContentSearchKeyH\x00R\x10contentSearchKey\x12`\n" +
-	"\x0efunction_names\x18\x03 \x01(\v24.google.cloud.aiplatform.v1beta1.ExamplesArrayFilterB\x03\xe0A\x01R\rfunctionNames\x1a\xf6\x01\n" +
-	"\x10ContentSearchKey\x12I\n" +
-	"\bcontents\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x02R\bcontents\x12\x96\x01\n" +
-	"\x1csearch_key_generation_method\x18\x02 \x01(\v2P.google.cloud.aiplatform.v1beta1.StoredContentsExample.SearchKeyGenerationMethodB\x03\xe0A\x02R\x19searchKeyGenerationMethodB\a\n" +
-	"\x05query\"\xf7\x01\n" +
-	"\x13ExamplesArrayFilter\x12\x1b\n" +
-	"\x06values\x18\x01 \x03(\tB\x03\xe0A\x02R\x06values\x12n\n" +
-	"\x0earray_operator\x18\x02 \x01(\x0e2B.google.cloud.aiplatform.v1beta1.ExamplesArrayFilter.ArrayOperatorB\x03\xe0A\x02R\rarrayOperator\"S\n" +
+	"\x12content_search_key\x18\x02 \x01(\v2Q.google.cloud.aiplatform.v1beta1.StoredContentsExampleParameters.ContentSearchKeyH\x00R\x10contentSearchKey\x12a\n" +
+	"\x0efunction_names\x18\x03 \x01(\v24.google.cloud.aiplatform.v1beta1.ExamplesArrayFilterB\x04\xe2A\x01\x01R\rfunctionNames\x1a\xf8\x01\n" +
+	"\x10ContentSearchKey\x12J\n" +
+	"\bcontents\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x02R\bcontents\x12\x97\x01\n" +
+	"\x1csearch_key_generation_method\x18\x02 \x01(\v2P.google.cloud.aiplatform.v1beta1.StoredContentsExample.SearchKeyGenerationMethodB\x04\xe2A\x01\x02R\x19searchKeyGenerationMethodB\a\n" +
+	"\x05query\"\xf9\x01\n" +
+	"\x13ExamplesArrayFilter\x12\x1c\n" +
+	"\x06values\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\x06values\x12o\n" +
+	"\x0earray_operator\x18\x02 \x01(\x0e2B.google.cloud.aiplatform.v1beta1.ExamplesArrayFilter.ArrayOperatorB\x04\xe2A\x01\x02R\rarrayOperator\"S\n" +
 	"\rArrayOperator\x12\x1e\n" +
 	"\x1aARRAY_OPERATOR_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fCONTAINS_ANY\x10\x01\x12\x10\n" +

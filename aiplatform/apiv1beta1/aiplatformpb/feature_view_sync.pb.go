@@ -214,21 +214,21 @@ var File_google_cloud_aiplatform_v1beta1_feature_view_sync_proto protoreflect.Fi
 
 const file_google_cloud_aiplatform_v1beta1_feature_view_sync_proto_rawDesc = "" +
 	"\n" +
-	"7google/cloud/aiplatform/v1beta1/feature_view_sync.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\x1a\x1agoogle/type/interval.proto\"\x87\x06\n" +
-	"\x0fFeatureViewSync\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x125\n" +
-	"\brun_time\x18\x05 \x01(\v2\x15.google.type.IntervalB\x03\xe0A\x03R\arunTime\x12:\n" +
-	"\ffinal_status\x18\x04 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\vfinalStatus\x12d\n" +
-	"\fsync_summary\x18\x06 \x01(\v2<.google.cloud.aiplatform.v1beta1.FeatureViewSync.SyncSummaryB\x03\xe0A\x03R\vsyncSummary\x12(\n" +
-	"\rsatisfies_pzs\x18\a \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\b \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a\xa5\x01\n" +
-	"\vSyncSummary\x12\"\n" +
+	"7google/cloud/aiplatform/v1beta1/feature_view_sync.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\x1a\x1agoogle/type/interval.proto\"\x90\x06\n" +
+	"\x0fFeatureViewSync\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x126\n" +
+	"\brun_time\x18\x05 \x01(\v2\x15.google.type.IntervalB\x04\xe2A\x01\x03R\arunTime\x12;\n" +
+	"\ffinal_status\x18\x04 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\vfinalStatus\x12e\n" +
+	"\fsync_summary\x18\x06 \x01(\v2<.google.cloud.aiplatform.v1beta1.FeatureViewSync.SyncSummaryB\x04\xe2A\x01\x03R\vsyncSummary\x12)\n" +
+	"\rsatisfies_pzs\x18\a \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\b \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a\xa7\x01\n" +
+	"\vSyncSummary\x12#\n" +
 	"\n" +
-	"row_synced\x18\x01 \x01(\x03B\x03\xe0A\x03R\trowSynced\x12\"\n" +
+	"row_synced\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\trowSynced\x12#\n" +
 	"\n" +
-	"total_slot\x18\x02 \x01(\x03B\x03\xe0A\x03R\ttotalSlot\x12N\n" +
+	"total_slot\x18\x02 \x01(\x03B\x04\xe2A\x01\x03R\ttotalSlot\x12N\n" +
 	"\x15system_watermark_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x13systemWatermarkTime:\xc3\x01\xeaA\xbf\x01\n" +
 	")aiplatform.googleapis.com/FeatureViewSync\x12\x91\x01projects/{project}/locations/{location}/featureOnlineStores/{feature_online_store}/featureViews/{feature_view}/featureViewSyncs/feature_view_syncB\xeb\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x14FeatureViewSyncProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::Aiplatform::V1beta1b\x06proto3"

@@ -588,11 +588,11 @@ type ContainerRegistryDestination struct {
 	// Only Google Container Registry and Artifact Registry are supported now.
 	// Accepted forms:
 	//
-	//   - Google Container Registry path. For example:
-	//     `gcr.io/projectId/imageName:tag`.
+	// *  Google Container Registry path. For example:
+	//    `gcr.io/projectId/imageName:tag`.
 	//
-	//   - Artifact Registry path. For example:
-	//     `us-central1-docker.pkg.dev/projectId/repoName/imageName:tag`.
+	// *  Artifact Registry path. For example:
+	//    `us-central1-docker.pkg.dev/projectId/repoName/imageName:tag`.
 	//
 	// If a tag is not specified, "latest" will be used as the default tag.
 	OutputUri     string `protobuf:"bytes,1,opt,name=output_uri,json=outputUri,proto3" json:"output_uri,omitempty"`
@@ -1315,71 +1315,71 @@ var File_google_cloud_aiplatform_v1beta1_io_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1beta1_io_proto_rawDesc = "" +
 	"\n" +
-	"(google/cloud/aiplatform/v1beta1/io.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/aiplatform/v1beta1/api_auth.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\\\n" +
+	"(google/cloud/aiplatform/v1beta1/io.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/aiplatform/v1beta1/api_auth.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"]\n" +
 	"\n" +
-	"AvroSource\x12N\n" +
+	"AvroSource\x12O\n" +
 	"\n" +
-	"gcs_source\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceB\x03\xe0A\x02R\tgcsSource\"[\n" +
-	"\tCsvSource\x12N\n" +
+	"gcs_source\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceB\x04\xe2A\x01\x02R\tgcsSource\"\\\n" +
+	"\tCsvSource\x12O\n" +
 	"\n" +
-	"gcs_source\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceB\x03\xe0A\x02R\tgcsSource\"$\n" +
-	"\tGcsSource\x12\x17\n" +
-	"\x04uris\x18\x01 \x03(\tB\x03\xe0A\x02R\x04uris\"A\n" +
-	"\x0eGcsDestination\x12/\n" +
-	"\x11output_uri_prefix\x18\x01 \x01(\tB\x03\xe0A\x02R\x0foutputUriPrefix\"2\n" +
-	"\x0eBigQuerySource\x12 \n" +
-	"\tinput_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\binputUri\"9\n" +
-	"\x13BigQueryDestination\x12\"\n" +
+	"gcs_source\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceB\x04\xe2A\x01\x02R\tgcsSource\"%\n" +
+	"\tGcsSource\x12\x18\n" +
+	"\x04uris\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\x04uris\"B\n" +
+	"\x0eGcsDestination\x120\n" +
+	"\x11output_uri_prefix\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0foutputUriPrefix\"3\n" +
+	"\x0eBigQuerySource\x12!\n" +
+	"\tinput_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\binputUri\":\n" +
+	"\x13BigQueryDestination\x12#\n" +
 	"\n" +
-	"output_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\toutputUri\"m\n" +
-	"\x1dVertexMultimodalDatasetSource\x12L\n" +
-	"\fdataset_name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/DatasetR\vdatasetName\"\xba\x01\n" +
-	"\"VertexMultimodalDatasetDestination\x12l\n" +
-	"\x14bigquery_destination\x18\x01 \x01(\v24.google.cloud.aiplatform.v1beta1.BigQueryDestinationB\x03\xe0A\x01R\x13bigqueryDestination\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x01R\vdisplayName\"o\n" +
-	"\x0eCsvDestination\x12]\n" +
-	"\x0fgcs_destination\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationB\x03\xe0A\x02R\x0egcsDestination\"t\n" +
-	"\x13TFRecordDestination\x12]\n" +
-	"\x0fgcs_destination\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationB\x03\xe0A\x02R\x0egcsDestination\"B\n" +
-	"\x1cContainerRegistryDestination\x12\"\n" +
+	"output_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\toutputUri\"n\n" +
+	"\x1dVertexMultimodalDatasetSource\x12M\n" +
+	"\fdataset_name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/DatasetR\vdatasetName\"\xbc\x01\n" +
+	"\"VertexMultimodalDatasetDestination\x12m\n" +
+	"\x14bigquery_destination\x18\x01 \x01(\v24.google.cloud.aiplatform.v1beta1.BigQueryDestinationB\x04\xe2A\x01\x01R\x13bigqueryDestination\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\"p\n" +
+	"\x0eCsvDestination\x12^\n" +
+	"\x0fgcs_destination\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationB\x04\xe2A\x01\x02R\x0egcsDestination\"u\n" +
+	"\x13TFRecordDestination\x12^\n" +
+	"\x0fgcs_destination\x18\x01 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationB\x04\xe2A\x01\x02R\x0egcsDestination\"C\n" +
+	"\x1cContainerRegistryDestination\x12#\n" +
 	"\n" +
-	"output_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\toutputUri\"\x86\x03\n" +
-	"\x11GoogleDriveSource\x12e\n" +
-	"\fresource_ids\x18\x01 \x03(\v2=.google.cloud.aiplatform.v1beta1.GoogleDriveSource.ResourceIdB\x03\xe0A\x02R\vresourceIds\x1a\x89\x02\n" +
+	"output_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\toutputUri\"\x89\x03\n" +
+	"\x11GoogleDriveSource\x12f\n" +
+	"\fresource_ids\x18\x01 \x03(\v2=.google.cloud.aiplatform.v1beta1.GoogleDriveSource.ResourceIdB\x04\xe2A\x01\x02R\vresourceIds\x1a\x8b\x02\n" +
 	"\n" +
-	"ResourceId\x12t\n" +
-	"\rresource_type\x18\x01 \x01(\x0e2J.google.cloud.aiplatform.v1beta1.GoogleDriveSource.ResourceId.ResourceTypeB\x03\xe0A\x02R\fresourceType\x12$\n" +
-	"\vresource_id\x18\x02 \x01(\tB\x03\xe0A\x02R\n" +
+	"ResourceId\x12u\n" +
+	"\rresource_type\x18\x01 \x01(\x0e2J.google.cloud.aiplatform.v1beta1.GoogleDriveSource.ResourceId.ResourceTypeB\x04\xe2A\x01\x02R\fresourceType\x12%\n" +
+	"\vresource_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\n" +
 	"resourceId\"_\n" +
 	"\fResourceType\x12\x1d\n" +
 	"\x19RESOURCE_TYPE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12RESOURCE_TYPE_FILE\x10\x01\x12\x18\n" +
 	"\x14RESOURCE_TYPE_FOLDER\x10\x02\"\x14\n" +
-	"\x12DirectUploadSource\"\xf9\x03\n" +
-	"\vSlackSource\x12[\n" +
-	"\bchannels\x18\x01 \x03(\v2:.google.cloud.aiplatform.v1beta1.SlackSource.SlackChannelsB\x03\xe0A\x02R\bchannels\x1a\x8c\x03\n" +
-	"\rSlackChannels\x12h\n" +
-	"\bchannels\x18\x01 \x03(\v2G.google.cloud.aiplatform.v1beta1.SlackSource.SlackChannels.SlackChannelB\x03\xe0A\x02R\bchannels\x12`\n" +
-	"\x0eapi_key_config\x18\x03 \x01(\v25.google.cloud.aiplatform.v1beta1.ApiAuth.ApiKeyConfigB\x03\xe0A\x02R\fapiKeyConfig\x1a\xae\x01\n" +
-	"\fSlackChannel\x12\"\n" +
+	"\x12DirectUploadSource\"\xff\x03\n" +
+	"\vSlackSource\x12\\\n" +
+	"\bchannels\x18\x01 \x03(\v2:.google.cloud.aiplatform.v1beta1.SlackSource.SlackChannelsB\x04\xe2A\x01\x02R\bchannels\x1a\x91\x03\n" +
+	"\rSlackChannels\x12i\n" +
+	"\bchannels\x18\x01 \x03(\v2G.google.cloud.aiplatform.v1beta1.SlackSource.SlackChannels.SlackChannelB\x04\xe2A\x01\x02R\bchannels\x12a\n" +
+	"\x0eapi_key_config\x18\x03 \x01(\v25.google.cloud.aiplatform.v1beta1.ApiAuth.ApiKeyConfigB\x04\xe2A\x01\x02R\fapiKeyConfig\x1a\xb1\x01\n" +
+	"\fSlackChannel\x12#\n" +
 	"\n" +
-	"channel_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tchannelId\x12>\n" +
+	"channel_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tchannelId\x12?\n" +
 	"\n" +
-	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\tstartTime\x12:\n" +
-	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\aendTime\"\xe1\x02\n" +
+	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\tstartTime\x12;\n" +
+	"\bend_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\aendTime\"\xe5\x02\n" +
 	"\n" +
-	"JiraSource\x12_\n" +
-	"\fjira_queries\x18\x01 \x03(\v27.google.cloud.aiplatform.v1beta1.JiraSource.JiraQueriesB\x03\xe0A\x02R\vjiraQueries\x1a\xf1\x01\n" +
+	"JiraSource\x12`\n" +
+	"\fjira_queries\x18\x01 \x03(\v27.google.cloud.aiplatform.v1beta1.JiraSource.JiraQueriesB\x04\xe2A\x01\x02R\vjiraQueries\x1a\xf4\x01\n" +
 	"\vJiraQueries\x12\x1a\n" +
 	"\bprojects\x18\x03 \x03(\tR\bprojects\x12%\n" +
-	"\x0ecustom_queries\x18\x04 \x03(\tR\rcustomQueries\x12\x19\n" +
-	"\x05email\x18\x05 \x01(\tB\x03\xe0A\x02R\x05email\x12\"\n" +
+	"\x0ecustom_queries\x18\x04 \x03(\tR\rcustomQueries\x12\x1a\n" +
+	"\x05email\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\x05email\x12#\n" +
 	"\n" +
-	"server_uri\x18\x06 \x01(\tB\x03\xe0A\x02R\tserverUri\x12`\n" +
-	"\x0eapi_key_config\x18\a \x01(\v25.google.cloud.aiplatform.v1beta1.ApiAuth.ApiKeyConfigB\x03\xe0A\x02R\fapiKeyConfig\"\xce\x04\n" +
+	"server_uri\x18\x06 \x01(\tB\x04\xe2A\x01\x02R\tserverUri\x12a\n" +
+	"\x0eapi_key_config\x18\a \x01(\v25.google.cloud.aiplatform.v1beta1.ApiAuth.ApiKeyConfigB\x04\xe2A\x01\x02R\fapiKeyConfig\"\xcf\x04\n" +
 	"\x11SharePointSources\x12s\n" +
-	"\x13share_point_sources\x18\x01 \x03(\v2C.google.cloud.aiplatform.v1beta1.SharePointSources.SharePointSourceR\x11sharePointSources\x1a\xc3\x03\n" +
+	"\x13share_point_sources\x18\x01 \x03(\v2C.google.cloud.aiplatform.v1beta1.SharePointSources.SharePointSourceR\x11sharePointSources\x1a\xc4\x03\n" +
 	"\x10SharePointSource\x126\n" +
 	"\x16sharepoint_folder_path\x18\x05 \x01(\tH\x00R\x14sharepointFolderPath\x122\n" +
 	"\x14sharepoint_folder_id\x18\x06 \x01(\tH\x00R\x12sharepointFolderId\x12\x1f\n" +
@@ -1389,8 +1389,8 @@ const file_google_cloud_aiplatform_v1beta1_io_proto_rawDesc = "" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12Z\n" +
 	"\rclient_secret\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.ApiAuth.ApiKeyConfigR\fclientSecret\x12\x1b\n" +
 	"\ttenant_id\x18\x03 \x01(\tR\btenantId\x120\n" +
-	"\x14sharepoint_site_name\x18\x04 \x01(\tR\x12sharepointSiteName\x12\x1c\n" +
-	"\afile_id\x18\t \x01(\tB\x03\xe0A\x03R\x06fileIdB\x0f\n" +
+	"\x14sharepoint_site_name\x18\x04 \x01(\tR\x12sharepointSiteName\x12\x1d\n" +
+	"\afile_id\x18\t \x01(\tB\x04\xe2A\x01\x03R\x06fileIdB\x0f\n" +
 	"\rfolder_sourceB\x0e\n" +
 	"\fdrive_sourceB\xde\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\aIoProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"

@@ -176,22 +176,22 @@ var File_google_cloud_aiplatform_v1_dataset_version_proto protoreflect.FileDescr
 
 const file_google_cloud_aiplatform_v1_dataset_version_proto_rawDesc = "" +
 	"\n" +
-	"0google/cloud/aiplatform/v1/dataset_version.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\x05\n" +
-	"\x0eDatasetVersion\x12G\n" +
-	"\x04name\x18\x01 \x01(\tB3\xe0A\x03\xe0A\b\xfaA*\n" +
-	"(aiplatform.googleapis.com/DatasetVersionR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"0google/cloud/aiplatform/v1/dataset_version.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9f\x05\n" +
+	"\x0eDatasetVersion\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x02\x03\b\xfaA*\n" +
+	"(aiplatform.googleapis.com/DatasetVersionR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12\x12\n" +
-	"\x04etag\x18\x03 \x01(\tR\x04etag\x128\n" +
-	"\x16big_query_dataset_name\x18\x04 \x01(\tB\x03\xe0A\x03R\x13bigQueryDatasetName\x12!\n" +
-	"\fdisplay_name\x18\a \x01(\tR\vdisplayName\x12:\n" +
-	"\bmetadata\x18\b \x01(\v2\x16.google.protobuf.ValueB\x06\xe0A\x03\xe0A\x02R\bmetadata\x12,\n" +
-	"\x0fmodel_reference\x18\t \x01(\tB\x03\xe0A\x03R\x0emodelReference\x12(\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\x129\n" +
+	"\x16big_query_dataset_name\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x13bigQueryDatasetName\x12!\n" +
+	"\fdisplay_name\x18\a \x01(\tR\vdisplayName\x129\n" +
+	"\bmetadata\x18\b \x01(\v2\x16.google.protobuf.ValueB\x05\xe2A\x02\x03\x02R\bmetadata\x12-\n" +
+	"\x0fmodel_reference\x18\t \x01(\tB\x04\xe2A\x01\x03R\x0emodelReference\x12)\n" +
 	"\rsatisfies_pzs\x18\n" +
-	" \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\v \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi:\x8c\x01\xeaA\x88\x01\n" +
+	" \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\v \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi:\x8c\x01\xeaA\x88\x01\n" +
 	"(aiplatform.googleapis.com/DatasetVersion\x12\\projects/{project}/locations/{location}/datasets/{dataset}/datasetVersions/{dataset_version}B\xd1\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x13DatasetVersionProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 

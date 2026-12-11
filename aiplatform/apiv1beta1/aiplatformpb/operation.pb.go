@@ -158,12 +158,12 @@ var File_google_cloud_aiplatform_v1beta1_operation_proto protoreflect.FileDescri
 
 const file_google_cloud_aiplatform_v1beta1_operation_proto_rawDesc = "" +
 	"\n" +
-	"/google/cloud/aiplatform/v1beta1/operation.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xe2\x01\n" +
-	"\x18GenericOperationMetadata\x12B\n" +
-	"\x10partial_failures\x18\x01 \x03(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x0fpartialFailures\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"/google/cloud/aiplatform/v1beta1/operation.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xe5\x01\n" +
+	"\x18GenericOperationMetadata\x12C\n" +
+	"\x10partial_failures\x18\x01 \x03(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x0fpartialFailures\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\"\x7f\n" +
 	"\x17DeleteOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadataB\xe5\x01\n" +

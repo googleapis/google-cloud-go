@@ -60,18 +60,15 @@ type BatchPredictionJob struct {
 	//
 	// The model resource name may contain version id or version alias to specify
 	// the version.
-	//
-	//	Example: `projects/{project}/locations/{location}/models/{model}@2`
-	//	            or
-	//	          `projects/{project}/locations/{location}/models/{model}@golden`
-	//
+	//  Example: `projects/{project}/locations/{location}/models/{model}@2`
+	//              or
+	//            `projects/{project}/locations/{location}/models/{model}@golden`
 	// if no version is specified, the default version will be deployed.
 	//
 	// The model resource could also be a publisher model.
-	//
-	//	Example: `publishers/{publisher}/models/{model}`
-	//	            or
-	//	         `projects/{project}/locations/{location}/publishers/{publisher}/models/{model}`
+	//  Example: `publishers/{publisher}/models/{model}`
+	//              or
+	//           `projects/{project}/locations/{location}/publishers/{publisher}/models/{model}`
 	Model string `protobuf:"bytes,3,opt,name=model,proto3" json:"model,omitempty"`
 	// Output only. The version ID of the Model that produces the predictions via
 	// this job.
@@ -80,6 +77,13 @@ type BatchPredictionJob struct {
 	// requiring uploading to model registry.
 	// Exactly one of model and unmanaged_container_model must be set.
 	UnmanagedContainerModel *UnmanagedContainerModel `protobuf:"bytes,28,opt,name=unmanaged_container_model,json=unmanagedContainerModel,proto3" json:"unmanaged_container_model,omitempty"`
+	// For Bring-Your-Own-Endpoint (BYOE), the name of the Endpoint resource that
+	// produces the predictions via this job, must share the same ancestor
+	// Location. Exactly one of model, unmanaged_container_model, or endpoint must
+	// be set.
+	// Example:
+	// `projects/193595526740/locations/us-central1/endpoints/4203439000301600768`
+	Endpoint string `protobuf:"bytes,41,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	// Required. Input configuration of the instances on which predictions are
 	// performed. The schema of any single instance may be specified via the
 	// [Model's][google.cloud.aiplatform.v1beta1.BatchPredictionJob.model]
@@ -131,14 +135,14 @@ type BatchPredictionJob struct {
 	// [BatchPredictionJob.output_config][google.cloud.aiplatform.v1beta1.BatchPredictionJob.output_config]
 	// object:
 	//
-	//   - `bigquery`: output includes a column named `explanation`. The value
-	//     is a struct that conforms to the
-	//     [Explanation][google.cloud.aiplatform.v1beta1.Explanation] object.
-	//   - `jsonl`: The JSON objects on each line include an additional entry
-	//     keyed `explanation`. The value of the entry is a JSON object that
-	//     conforms to the
-	//     [Explanation][google.cloud.aiplatform.v1beta1.Explanation] object.
-	//   - `csv`: Generating explanations for CSV format is not supported.
+	//  * `bigquery`: output includes a column named `explanation`. The value
+	//    is a struct that conforms to the
+	//    [Explanation][google.cloud.aiplatform.v1beta1.Explanation] object.
+	//  * `jsonl`: The JSON objects on each line include an additional entry
+	//    keyed `explanation`. The value of the entry is a JSON object that
+	//    conforms to the
+	//    [Explanation][google.cloud.aiplatform.v1beta1.Explanation] object.
+	//  * `csv`: Generating explanations for CSV format is not supported.
 	//
 	// If this field is set to true, either the
 	// [Model.explanation_spec][google.cloud.aiplatform.v1beta1.Model.explanation_spec]
@@ -291,6 +295,13 @@ func (x *BatchPredictionJob) GetUnmanagedContainerModel() *UnmanagedContainerMod
 		return x.UnmanagedContainerModel
 	}
 	return nil
+}
+
+func (x *BatchPredictionJob) GetEndpoint() string {
+	if x != nil {
+		return x.Endpoint
+	}
+	return ""
 }
 
 func (x *BatchPredictionJob) GetInputConfig() *BatchPredictionJob_InputConfig {
@@ -621,39 +632,39 @@ type BatchPredictionJob_InstanceConfig struct {
 	// Supported values are:
 	//
 	// * `object`: Each input is converted to JSON object format.
-	//   - For `bigquery`, each row is converted to an object.
-	//   - For `jsonl`, each line of the JSONL input must be an object.
-	//   - Does not apply to `csv`, `file-list`, `tf-record`, or
-	//     `tf-record-gzip`.
+	//     * For `bigquery`, each row is converted to an object.
+	//     * For `jsonl`, each line of the JSONL input must be an object.
+	//     * Does not apply to `csv`, `file-list`, `tf-record`, or
+	//       `tf-record-gzip`.
 	//
 	// * `array`: Each input is converted to JSON array format.
-	//   - For `bigquery`, each row is converted to an array. The order
-	//     of columns is determined by the BigQuery column order, unless
-	//     [included_fields][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfig.included_fields]
-	//     is populated.
-	//     [included_fields][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfig.included_fields]
-	//     must be populated for specifying field orders.
-	//   - For `jsonl`, if each line of the JSONL input is an object,
-	//     [included_fields][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfig.included_fields]
-	//     must be populated for specifying field orders.
-	//   - Does not apply to `csv`, `file-list`, `tf-record`, or
-	//     `tf-record-gzip`.
+	//     * For `bigquery`, each row is converted to an array. The order
+	//       of columns is determined by the BigQuery column order, unless
+	//       [included_fields][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfig.included_fields]
+	//       is populated.
+	//       [included_fields][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfig.included_fields]
+	//       must be populated for specifying field orders.
+	//     * For `jsonl`, if each line of the JSONL input is an object,
+	//       [included_fields][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfig.included_fields]
+	//       must be populated for specifying field orders.
+	//     * Does not apply to `csv`, `file-list`, `tf-record`, or
+	//       `tf-record-gzip`.
 	//
 	// If not specified, Vertex AI converts the batch prediction input as
 	// follows:
 	//
-	//   - For `bigquery` and `csv`, the behavior is the same as `array`. The
-	//     order of columns is the same as defined in the file or table, unless
-	//     [included_fields][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfig.included_fields]
-	//     is populated.
-	//   - For `jsonl`, the prediction instance format is determined by
-	//     each line of the input.
-	//   - For `tf-record`/`tf-record-gzip`, each record will be converted to
-	//     an object in the format of `{"b64": <value>}`, where `<value>` is
-	//     the Base64-encoded string of the content of the record.
-	//   - For `file-list`, each file in the list will be converted to an
-	//     object in the format of `{"b64": <value>}`, where `<value>` is
-	//     the Base64-encoded string of the content of the file.
+	//  * For `bigquery` and `csv`, the behavior is the same as `array`. The
+	//    order of columns is the same as defined in the file or table, unless
+	//    [included_fields][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfig.included_fields]
+	//    is populated.
+	//  * For `jsonl`, the prediction instance format is determined by
+	//    each line of the input.
+	//  * For `tf-record`/`tf-record-gzip`, each record will be converted to
+	//    an object in the format of `{"b64": <value>}`, where `<value>` is
+	//    the Base64-encoded string of the content of the record.
+	//  * For `file-list`, each file in the list will be converted to an
+	//    object in the format of `{"b64": <value>}`, where `<value>` is
+	//    the Base64-encoded string of the content of the file.
 	InstanceType string `protobuf:"bytes,1,opt,name=instance_type,json=instanceType,proto3" json:"instance_type,omitempty"`
 	// The name of the field that is considered as a key.
 	//
@@ -665,10 +676,10 @@ type BatchPredictionJob_InstanceConfig struct {
 	// Instead the output will only include the value of the key field, in a
 	// field named `key` in the output:
 	//
-	//   - For `jsonl` output format, the output will have a `key` field
-	//     instead of the `instance` field.
-	//   - For `csv`/`bigquery` output format, the output will have have a `key`
-	//     column instead of the instance feature columns.
+	//  * For `jsonl` output format, the output will have a `key` field
+	//    instead of the `instance` field.
+	//  * For `csv`/`bigquery` output format, the output will have have a `key`
+	//    column instead of the instance feature columns.
 	//
 	// The input must be JSONL with objects at each line, CSV, BigQuery
 	// or TfRecord.
@@ -1059,71 +1070,73 @@ var File_google_cloud_aiplatform_v1beta1_batch_prediction_job_proto protoreflect
 
 const file_google_cloud_aiplatform_v1beta1_batch_prediction_job_proto_rawDesc = "" +
 	"\n" +
-	":google/cloud/aiplatform/v1beta1/batch_prediction_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a6google/cloud/aiplatform/v1beta1/completion_stats.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a1google/cloud/aiplatform/v1beta1/explanation.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1aDgoogle/cloud/aiplatform/v1beta1/manual_batch_tuning_parameters.proto\x1aEgoogle/cloud/aiplatform/v1beta1/model_deployment_monitoring_job.proto\x1a6google/cloud/aiplatform/v1beta1/model_monitoring.proto\x1a?google/cloud/aiplatform/v1beta1/unmanaged_container_model.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xc4\x1f\n" +
-	"\x12BatchPredictionJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12:\n" +
+	":google/cloud/aiplatform/v1beta1/batch_prediction_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a6google/cloud/aiplatform/v1beta1/completion_stats.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a1google/cloud/aiplatform/v1beta1/explanation.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1aDgoogle/cloud/aiplatform/v1beta1/manual_batch_tuning_parameters.proto\x1aEgoogle/cloud/aiplatform/v1beta1/model_deployment_monitoring_job.proto\x1a6google/cloud/aiplatform/v1beta1/model_monitoring.proto\x1a?google/cloud/aiplatform/v1beta1/unmanaged_container_model.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xa2 \n" +
+	"\x12BatchPredictionJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12:\n" +
 	"\x05model\x18\x03 \x01(\tB$\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model\x12-\n" +
-	"\x10model_version_id\x18\x1e \x01(\tB\x03\xe0A\x03R\x0emodelVersionId\x12t\n" +
-	"\x19unmanaged_container_model\x18\x1c \x01(\v28.google.cloud.aiplatform.v1beta1.UnmanagedContainerModelR\x17unmanagedContainerModel\x12g\n" +
-	"\finput_config\x18\x04 \x01(\v2?.google.cloud.aiplatform.v1beta1.BatchPredictionJob.InputConfigB\x03\xe0A\x02R\vinputConfig\x12k\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model\x12.\n" +
+	"\x10model_version_id\x18\x1e \x01(\tB\x04\xe2A\x01\x03R\x0emodelVersionId\x12t\n" +
+	"\x19unmanaged_container_model\x18\x1c \x01(\v28.google.cloud.aiplatform.v1beta1.UnmanagedContainerModelR\x17unmanagedContainerModel\x12C\n" +
+	"\bendpoint\x18) \x01(\tB'\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12h\n" +
+	"\finput_config\x18\x04 \x01(\v2?.google.cloud.aiplatform.v1beta1.BatchPredictionJob.InputConfigB\x04\xe2A\x01\x02R\vinputConfig\x12k\n" +
 	"\x0finstance_config\x18\x1b \x01(\v2B.google.cloud.aiplatform.v1beta1.BatchPredictionJob.InstanceConfigR\x0einstanceConfig\x12A\n" +
-	"\x10model_parameters\x18\x05 \x01(\v2\x16.google.protobuf.ValueR\x0fmodelParameters\x12j\n" +
-	"\routput_config\x18\x06 \x01(\v2@.google.cloud.aiplatform.v1beta1.BatchPredictionJob.OutputConfigB\x03\xe0A\x02R\foutputConfig\x12i\n" +
+	"\x10model_parameters\x18\x05 \x01(\v2\x16.google.protobuf.ValueR\x0fmodelParameters\x12k\n" +
+	"\routput_config\x18\x06 \x01(\v2@.google.cloud.aiplatform.v1beta1.BatchPredictionJob.OutputConfigB\x04\xe2A\x01\x02R\foutputConfig\x12i\n" +
 	"\x13dedicated_resources\x18\a \x01(\v28.google.cloud.aiplatform.v1beta1.BatchDedicatedResourcesR\x12dedicatedResources\x12'\n" +
-	"\x0fservice_account\x18\x1d \x01(\tR\x0eserviceAccount\x12\x86\x01\n" +
-	"\x1emanual_batch_tuning_parameters\x18\b \x01(\v2<.google.cloud.aiplatform.v1beta1.ManualBatchTuningParametersB\x03\xe0A\x05R\x1bmanualBatchTuningParameters\x121\n" +
+	"\x0fservice_account\x18\x1d \x01(\tR\x0eserviceAccount\x12\x87\x01\n" +
+	"\x1emanual_batch_tuning_parameters\x18\b \x01(\v2<.google.cloud.aiplatform.v1beta1.ManualBatchTuningParametersB\x04\xe2A\x01\x05R\x1bmanualBatchTuningParameters\x121\n" +
 	"\x14generate_explanation\x18\x17 \x01(\bR\x13generateExplanation\x12[\n" +
-	"\x10explanation_spec\x18\x19 \x01(\v20.google.cloud.aiplatform.v1beta1.ExplanationSpecR\x0fexplanationSpec\x12d\n" +
-	"\voutput_info\x18\t \x01(\v2>.google.cloud.aiplatform.v1beta1.BatchPredictionJob.OutputInfoB\x03\xe0A\x03R\n" +
-	"outputInfo\x12D\n" +
+	"\x10explanation_spec\x18\x19 \x01(\v20.google.cloud.aiplatform.v1beta1.ExplanationSpecR\x0fexplanationSpec\x12e\n" +
+	"\voutput_info\x18\t \x01(\v2>.google.cloud.aiplatform.v1beta1.BatchPredictionJob.OutputInfoB\x04\xe2A\x01\x03R\n" +
+	"outputInfo\x12E\n" +
 	"\x05state\x18\n" +
-	" \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x03\xe0A\x03R\x05state\x12-\n" +
-	"\x05error\x18\v \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12B\n" +
-	"\x10partial_failures\x18\f \x03(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x0fpartialFailures\x12f\n" +
-	"\x12resources_consumed\x18\r \x01(\v22.google.cloud.aiplatform.v1beta1.ResourcesConsumedB\x03\xe0A\x03R\x11resourcesConsumed\x12`\n" +
-	"\x10completion_stats\x18\x0e \x01(\v20.google.cloud.aiplatform.v1beta1.CompletionStatsB\x03\xe0A\x03R\x0fcompletionStats\x12@\n" +
-	"\vcreate_time\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	" \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x04\xe2A\x01\x03R\x05state\x12.\n" +
+	"\x05error\x18\v \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12C\n" +
+	"\x10partial_failures\x18\f \x03(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x0fpartialFailures\x12g\n" +
+	"\x12resources_consumed\x18\r \x01(\v22.google.cloud.aiplatform.v1beta1.ResourcesConsumedB\x04\xe2A\x01\x03R\x11resourcesConsumed\x12a\n" +
+	"\x10completion_stats\x18\x0e \x01(\v20.google.cloud.aiplatform.v1beta1.CompletionStatsB\x04\xe2A\x01\x03R\x0fcompletionStats\x12A\n" +
+	"\vcreate_time\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
 	"\n" +
-	"start_time\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12@\n" +
-	"\vupdate_time\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"start_time\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12A\n" +
+	"\vupdate_time\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12W\n" +
 	"\x06labels\x18\x13 \x03(\v2?.google.cloud.aiplatform.v1beta1.BatchPredictionJob.LabelsEntryR\x06labels\x12X\n" +
 	"\x0fencryption_spec\x18\x18 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12n\n" +
 	"\x17model_monitoring_config\x18\x1a \x01(\v26.google.cloud.aiplatform.v1beta1.ModelMonitoringConfigR\x15modelMonitoringConfig\x12\x87\x01\n" +
-	" model_monitoring_stats_anomalies\x18\x1f \x03(\v2>.google.cloud.aiplatform.v1beta1.ModelMonitoringStatsAnomaliesR\x1dmodelMonitoringStatsAnomalies\x12O\n" +
-	"\x17model_monitoring_status\x18  \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x15modelMonitoringStatus\x12:\n" +
-	"\x19disable_container_logging\x18\" \x01(\bR\x17disableContainerLogging\x12(\n" +
-	"\rsatisfies_pzs\x18$ \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18% \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a\xfc\x02\n" +
+	" model_monitoring_stats_anomalies\x18\x1f \x03(\v2>.google.cloud.aiplatform.v1beta1.ModelMonitoringStatsAnomaliesR\x1dmodelMonitoringStatsAnomalies\x12P\n" +
+	"\x17model_monitoring_status\x18  \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x15modelMonitoringStatus\x12:\n" +
+	"\x19disable_container_logging\x18\" \x01(\bR\x17disableContainerLogging\x12)\n" +
+	"\rsatisfies_pzs\x18$ \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18% \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a\xfd\x02\n" +
 	"\vInputConfig\x12K\n" +
 	"\n" +
 	"gcs_source\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceH\x00R\tgcsSource\x12Z\n" +
 	"\x0fbigquery_source\x18\x03 \x01(\v2/.google.cloud.aiplatform.v1beta1.BigQuerySourceH\x00R\x0ebigquerySource\x12\x89\x01\n" +
-	" vertex_multimodal_dataset_source\x18\x04 \x01(\v2>.google.cloud.aiplatform.v1beta1.VertexMultimodalDatasetSourceH\x00R\x1dvertexMultimodalDatasetSource\x12.\n" +
-	"\x10instances_format\x18\x01 \x01(\tB\x03\xe0A\x02R\x0finstancesFormatB\b\n" +
+	" vertex_multimodal_dataset_source\x18\x04 \x01(\v2>.google.cloud.aiplatform.v1beta1.VertexMultimodalDatasetSourceH\x00R\x1dvertexMultimodalDatasetSource\x12/\n" +
+	"\x10instances_format\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0finstancesFormatB\b\n" +
 	"\x06source\x1a\xa4\x01\n" +
 	"\x0eInstanceConfig\x12#\n" +
 	"\rinstance_type\x18\x01 \x01(\tR\finstanceType\x12\x1b\n" +
 	"\tkey_field\x18\x02 \x01(\tR\bkeyField\x12'\n" +
 	"\x0fincluded_fields\x18\x03 \x03(\tR\x0eincludedFields\x12'\n" +
-	"\x0fexcluded_fields\x18\x04 \x03(\tR\x0eexcludedFields\x1a\xb3\x03\n" +
+	"\x0fexcluded_fields\x18\x04 \x03(\tR\x0eexcludedFields\x1a\xb4\x03\n" +
 	"\fOutputConfig\x12Z\n" +
 	"\x0fgcs_destination\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationH\x00R\x0egcsDestination\x12i\n" +
 	"\x14bigquery_destination\x18\x03 \x01(\v24.google.cloud.aiplatform.v1beta1.BigQueryDestinationH\x00R\x13bigqueryDestination\x12\x98\x01\n" +
-	"%vertex_multimodal_dataset_destination\x18\x06 \x01(\v2C.google.cloud.aiplatform.v1beta1.VertexMultimodalDatasetDestinationH\x00R\"vertexMultimodalDatasetDestination\x122\n" +
-	"\x12predictions_format\x18\x01 \x01(\tB\x03\xe0A\x02R\x11predictionsFormatB\r\n" +
-	"\vdestination\x1a\xc2\x02\n" +
+	"%vertex_multimodal_dataset_destination\x18\x06 \x01(\v2C.google.cloud.aiplatform.v1beta1.VertexMultimodalDatasetDestinationH\x00R\"vertexMultimodalDatasetDestination\x123\n" +
+	"\x12predictions_format\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x11predictionsFormatB\r\n" +
+	"\vdestination\x1a\xc6\x02\n" +
 	"\n" +
-	"OutputInfo\x127\n" +
-	"\x14gcs_output_directory\x18\x01 \x01(\tB\x03\xe0A\x03H\x00R\x12gcsOutputDirectory\x12=\n" +
-	"\x17bigquery_output_dataset\x18\x02 \x01(\tB\x03\xe0A\x03H\x00R\x15bigqueryOutputDataset\x12p\n" +
-	"\x1evertex_multimodal_dataset_name\x18\x05 \x01(\tB)\xe0A\x03\xfaA#\n" +
-	"!aiplatform.googleapis.com/DatasetH\x00R\x1bvertexMultimodalDatasetName\x127\n" +
-	"\x15bigquery_output_table\x18\x04 \x01(\tB\x03\xe0A\x03R\x13bigqueryOutputTableB\x11\n" +
+	"OutputInfo\x128\n" +
+	"\x14gcs_output_directory\x18\x01 \x01(\tB\x04\xe2A\x01\x03H\x00R\x12gcsOutputDirectory\x12>\n" +
+	"\x17bigquery_output_dataset\x18\x02 \x01(\tB\x04\xe2A\x01\x03H\x00R\x15bigqueryOutputDataset\x12q\n" +
+	"\x1evertex_multimodal_dataset_name\x18\x05 \x01(\tB*\xe2A\x01\x03\xfaA#\n" +
+	"!aiplatform.googleapis.com/DatasetH\x00R\x1bvertexMultimodalDatasetName\x128\n" +
+	"\x15bigquery_output_table\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x13bigqueryOutputTableB\x11\n" +
 	"\x0foutput_location\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +

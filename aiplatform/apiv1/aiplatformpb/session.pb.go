@@ -614,66 +614,66 @@ var File_google_cloud_aiplatform_v1_session_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1_session_proto_rawDesc = "" +
 	"\n" +
-	"(google/cloud/aiplatform/v1/session.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdc\x05\n" +
-	"\aSession\x12B\n" +
-	"\vexpire_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01H\x00R\n" +
-	"expireTime\x125\n" +
-	"\x03ttl\x18\x0e \x01(\v2\x19.google.protobuf.DurationB\x06\xe0A\x01\xe0A\x04H\x00R\x03ttl\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12&\n" +
-	"\fdisplay_name\x18\x05 \x01(\tB\x03\xe0A\x01R\vdisplayName\x12G\n" +
-	"\x06labels\x18\b \x03(\v2/.google.cloud.aiplatform.v1.Session.LabelsEntryR\x06labels\x12A\n" +
+	"(google/cloud/aiplatform/v1/session.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe0\x05\n" +
+	"\aSession\x12C\n" +
+	"\vexpire_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01H\x00R\n" +
+	"expireTime\x124\n" +
+	"\x03ttl\x18\x0e \x01(\v2\x19.google.protobuf.DurationB\x05\xe2A\x02\x01\x04H\x00R\x03ttl\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12'\n" +
+	"\fdisplay_name\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12G\n" +
+	"\x06labels\x18\b \x03(\v2/.google.cloud.aiplatform.v1.Session.LabelsEntryR\x06labels\x12B\n" +
 	"\rsession_state\x18\n" +
-	" \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\fsessionState\x12\x1f\n" +
-	"\auser_id\x18\f \x01(\tB\x06\xe0A\x05\xe0A\x02R\x06userId\x1a9\n" +
+	" \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\fsessionState\x12\x1e\n" +
+	"\auser_id\x18\f \x01(\tB\x05\xe2A\x02\x05\x02R\x06userId\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x9a\x01\xeaA\x96\x01\n" +
 	"!aiplatform.googleapis.com/Session\x12^projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/sessions/{session}*\bsessions2\asessionB\f\n" +
 	"\n" +
-	"expiration\"\xd5\x05\n" +
-	"\fSessionEvent\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x1b\n" +
-	"\x06author\x18\x03 \x01(\tB\x03\xe0A\x02R\x06author\x12B\n" +
-	"\acontent\x18\x04 \x01(\v2#.google.cloud.aiplatform.v1.ContentB\x03\xe0A\x01R\acontent\x12(\n" +
-	"\rinvocation_id\x18\x05 \x01(\tB\x03\xe0A\x02R\finvocationId\x12G\n" +
-	"\aactions\x18\x06 \x01(\v2(.google.cloud.aiplatform.v1.EventActionsB\x03\xe0A\x01R\aactions\x12=\n" +
-	"\ttimestamp\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x02R\ttimestamp\x12\"\n" +
+	"expiration\"\xdf\x05\n" +
+	"\fSessionEvent\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1c\n" +
+	"\x06author\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x06author\x12C\n" +
+	"\acontent\x18\x04 \x01(\v2#.google.cloud.aiplatform.v1.ContentB\x04\xe2A\x01\x01R\acontent\x12)\n" +
+	"\rinvocation_id\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\finvocationId\x12H\n" +
+	"\aactions\x18\x06 \x01(\v2(.google.cloud.aiplatform.v1.EventActionsB\x04\xe2A\x01\x01R\aactions\x12>\n" +
+	"\ttimestamp\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\ttimestamp\x12#\n" +
 	"\n" +
-	"error_code\x18\t \x01(\tB\x03\xe0A\x01R\terrorCode\x12(\n" +
+	"error_code\x18\t \x01(\tB\x04\xe2A\x01\x01R\terrorCode\x12)\n" +
 	"\rerror_message\x18\n" +
-	" \x01(\tB\x03\xe0A\x01R\ferrorMessage\x12U\n" +
-	"\x0eevent_metadata\x18\v \x01(\v2).google.cloud.aiplatform.v1.EventMetadataB\x03\xe0A\x01R\reventMetadata\x129\n" +
-	"\traw_event\x18\f \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\brawEvent:\xb8\x01\xeaA\xb4\x01\n" +
-	"&aiplatform.googleapis.com/SessionEvent\x12mprojects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/sessions/{session}/events/{event}*\rsessionEvents2\fsessionEvent\"\xbd\x04\n" +
-	"\rEventMetadata\x12a\n" +
-	"\x12grounding_metadata\x18\x01 \x01(\v2-.google.cloud.aiplatform.v1.GroundingMetadataB\x03\xe0A\x01R\x11groundingMetadata\x12\x1d\n" +
-	"\apartial\x18\x02 \x01(\bB\x03\xe0A\x01R\apartial\x12(\n" +
-	"\rturn_complete\x18\x03 \x01(\bB\x03\xe0A\x01R\fturnComplete\x12%\n" +
-	"\vinterrupted\x18\x04 \x01(\bB\x03\xe0A\x01R\vinterrupted\x126\n" +
-	"\x15long_running_tool_ids\x18\x05 \x03(\tB\x03\xe0A\x01R\x12longRunningToolIds\x12\x1b\n" +
-	"\x06branch\x18\x06 \x01(\tB\x03\xe0A\x01R\x06branch\x12@\n" +
-	"\x0fcustom_metadata\x18\a \x01(\v2\x17.google.protobuf.StructR\x0ecustomMetadata\x12_\n" +
+	" \x01(\tB\x04\xe2A\x01\x01R\ferrorMessage\x12V\n" +
+	"\x0eevent_metadata\x18\v \x01(\v2).google.cloud.aiplatform.v1.EventMetadataB\x04\xe2A\x01\x01R\reventMetadata\x12:\n" +
+	"\traw_event\x18\f \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\brawEvent:\xb8\x01\xeaA\xb4\x01\n" +
+	"&aiplatform.googleapis.com/SessionEvent\x12mprojects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/sessions/{session}/events/{event}*\rsessionEvents2\fsessionEvent\"\xc5\x04\n" +
+	"\rEventMetadata\x12b\n" +
+	"\x12grounding_metadata\x18\x01 \x01(\v2-.google.cloud.aiplatform.v1.GroundingMetadataB\x04\xe2A\x01\x01R\x11groundingMetadata\x12\x1e\n" +
+	"\apartial\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\apartial\x12)\n" +
+	"\rturn_complete\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\fturnComplete\x12&\n" +
+	"\vinterrupted\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\vinterrupted\x127\n" +
+	"\x15long_running_tool_ids\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x12longRunningToolIds\x12\x1c\n" +
+	"\x06branch\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\x06branch\x12@\n" +
+	"\x0fcustom_metadata\x18\a \x01(\v2\x17.google.protobuf.StructR\x0ecustomMetadata\x12`\n" +
 	"\x13input_transcription\x18\n" +
-	" \x01(\v2).google.cloud.aiplatform.v1.TranscriptionB\x03\xe0A\x01R\x12inputTranscription\x12a\n" +
-	"\x14output_transcription\x18\v \x01(\v2).google.cloud.aiplatform.v1.TranscriptionB\x03\xe0A\x01R\x13outputTranscription\"\xcd\x03\n" +
-	"\fEventActions\x122\n" +
-	"\x12skip_summarization\x18\x01 \x01(\bB\x03\xe0A\x01R\x11skipSummarization\x12=\n" +
-	"\vstate_delta\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\n" +
-	"stateDelta\x12g\n" +
-	"\x0eartifact_delta\x18\x03 \x03(\v2;.google.cloud.aiplatform.v1.EventActions.ArtifactDeltaEntryB\x03\xe0A\x01R\rartifactDelta\x12\x1f\n" +
-	"\bescalate\x18\x06 \x01(\bB\x03\xe0A\x01R\bescalate\x12R\n" +
-	"\x16requested_auth_configs\x18\a \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x14requestedAuthConfigs\x12*\n" +
-	"\x0etransfer_agent\x18\b \x01(\tB\x03\xe0A\x01R\rtransferAgent\x1a@\n" +
+	" \x01(\v2).google.cloud.aiplatform.v1.TranscriptionB\x04\xe2A\x01\x01R\x12inputTranscription\x12b\n" +
+	"\x14output_transcription\x18\v \x01(\v2).google.cloud.aiplatform.v1.TranscriptionB\x04\xe2A\x01\x01R\x13outputTranscription\"\xd3\x03\n" +
+	"\fEventActions\x123\n" +
+	"\x12skip_summarization\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\x11skipSummarization\x12>\n" +
+	"\vstate_delta\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\n" +
+	"stateDelta\x12h\n" +
+	"\x0eartifact_delta\x18\x03 \x03(\v2;.google.cloud.aiplatform.v1.EventActions.ArtifactDeltaEntryB\x04\xe2A\x01\x01R\rartifactDelta\x12 \n" +
+	"\bescalate\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\bescalate\x12S\n" +
+	"\x16requested_auth_configs\x18\a \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x14requestedAuthConfigs\x12+\n" +
+	"\x0etransfer_agent\x18\b \x01(\tB\x04\xe2A\x01\x01R\rtransferAgent\x1a@\n" +
 	"\x12ArtifactDeltaEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"I\n" +
-	"\rTranscription\x12\x17\n" +
-	"\x04text\x18\x01 \x01(\tB\x03\xe0A\x01R\x04text\x12\x1f\n" +
-	"\bfinished\x18\x02 \x01(\bB\x03\xe0A\x01R\bfinishedB\xca\x01\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"K\n" +
+	"\rTranscription\x12\x18\n" +
+	"\x04text\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x04text\x12 \n" +
+	"\bfinished\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\bfinishedB\xca\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\fSessionProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 
 var (

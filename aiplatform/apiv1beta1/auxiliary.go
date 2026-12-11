@@ -18,15 +18,81 @@ package aiplatform
 
 import (
 	"context"
+	"iter"
 	"time"
 
 	aiplatformpb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	"cloud.google.com/go/longrunning"
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
+	gaxiter "github.com/googleapis/gax-go/v2/iterator"
 	"google.golang.org/api/iterator"
 	locationpb "google.golang.org/genproto/googleapis/cloud/location"
 )
+
+// ActivateOnlineEvaluatorOperation manages a long-running operation from ActivateOnlineEvaluator.
+type ActivateOnlineEvaluatorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *ActivateOnlineEvaluatorOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*aiplatformpb.OnlineEvaluator, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp aiplatformpb.OnlineEvaluator
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *ActivateOnlineEvaluatorOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*aiplatformpb.OnlineEvaluator, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp aiplatformpb.OnlineEvaluator
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *ActivateOnlineEvaluatorOperation) Metadata() (*aiplatformpb.ActivateOnlineEvaluatorOperationMetadata, error) {
+	var meta aiplatformpb.ActivateOnlineEvaluatorOperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *ActivateOnlineEvaluatorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *ActivateOnlineEvaluatorOperation) Name() string {
+	return op.lro.Name()
+}
 
 // AssembleDataOperation manages a long-running operation from AssembleData.
 type AssembleDataOperation struct {
@@ -2246,6 +2312,70 @@ func (op *CreateNotebookRuntimeTemplateOperation) Name() string {
 	return op.lro.Name()
 }
 
+// CreateOnlineEvaluatorOperation manages a long-running operation from CreateOnlineEvaluator.
+type CreateOnlineEvaluatorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *CreateOnlineEvaluatorOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*aiplatformpb.OnlineEvaluator, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp aiplatformpb.OnlineEvaluator
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *CreateOnlineEvaluatorOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*aiplatformpb.OnlineEvaluator, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp aiplatformpb.OnlineEvaluator
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *CreateOnlineEvaluatorOperation) Metadata() (*aiplatformpb.CreateOnlineEvaluatorOperationMetadata, error) {
+	var meta aiplatformpb.CreateOnlineEvaluatorOperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *CreateOnlineEvaluatorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *CreateOnlineEvaluatorOperation) Name() string {
+	return op.lro.Name()
+}
+
 // CreatePersistentResourceOperation manages a long-running operation from CreatePersistentResource.
 type CreatePersistentResourceOperation struct {
 	lro      *longrunning.Operation
@@ -4443,6 +4573,59 @@ func (op *DeleteNotebookRuntimeTemplateOperation) Name() string {
 	return op.lro.Name()
 }
 
+// DeleteOnlineEvaluatorOperation manages a long-running operation from DeleteOnlineEvaluator.
+type DeleteOnlineEvaluatorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *DeleteOnlineEvaluatorOperation) Wait(ctx context.Context, opts ...gax.CallOption) error {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	return op.lro.WaitWithInterval(ctx, nil, time.Minute, opts...)
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *DeleteOnlineEvaluatorOperation) Poll(ctx context.Context, opts ...gax.CallOption) error {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	return op.lro.Poll(ctx, nil, opts...)
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *DeleteOnlineEvaluatorOperation) Metadata() (*aiplatformpb.DeleteOnlineEvaluatorOperationMetadata, error) {
+	var meta aiplatformpb.DeleteOnlineEvaluatorOperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *DeleteOnlineEvaluatorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *DeleteOnlineEvaluatorOperation) Name() string {
+	return op.lro.Name()
+}
+
 // DeletePersistentResourceOperation manages a long-running operation from DeletePersistentResource.
 type DeletePersistentResourceOperation struct {
 	lro      *longrunning.Operation
@@ -4705,6 +4888,59 @@ func (op *DeleteReasoningEngineOperation) Done() bool {
 // Name returns the name of the long-running operation.
 // The name is assigned by the server and is unique within the service from which the operation is created.
 func (op *DeleteReasoningEngineOperation) Name() string {
+	return op.lro.Name()
+}
+
+// DeleteReasoningEngineRuntimeRevisionOperation manages a long-running operation from DeleteReasoningEngineRuntimeRevision.
+type DeleteReasoningEngineRuntimeRevisionOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *DeleteReasoningEngineRuntimeRevisionOperation) Wait(ctx context.Context, opts ...gax.CallOption) error {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	return op.lro.WaitWithInterval(ctx, nil, time.Minute, opts...)
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *DeleteReasoningEngineRuntimeRevisionOperation) Poll(ctx context.Context, opts ...gax.CallOption) error {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	return op.lro.Poll(ctx, nil, opts...)
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *DeleteReasoningEngineRuntimeRevisionOperation) Metadata() (*aiplatformpb.DeleteReasoningEngineRuntimeRevisionOperationMetadata, error) {
+	var meta aiplatformpb.DeleteReasoningEngineRuntimeRevisionOperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *DeleteReasoningEngineRuntimeRevisionOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *DeleteReasoningEngineRuntimeRevisionOperation) Name() string {
 	return op.lro.Name()
 }
 
@@ -6913,6 +7149,70 @@ func (op *SuggestTrialsOperation) Name() string {
 	return op.lro.Name()
 }
 
+// SuspendOnlineEvaluatorOperation manages a long-running operation from SuspendOnlineEvaluator.
+type SuspendOnlineEvaluatorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *SuspendOnlineEvaluatorOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*aiplatformpb.OnlineEvaluator, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp aiplatformpb.OnlineEvaluator
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *SuspendOnlineEvaluatorOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*aiplatformpb.OnlineEvaluator, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp aiplatformpb.OnlineEvaluator
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *SuspendOnlineEvaluatorOperation) Metadata() (*aiplatformpb.SuspendOnlineEvaluatorOperationMetadata, error) {
+	var meta aiplatformpb.SuspendOnlineEvaluatorOperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *SuspendOnlineEvaluatorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *SuspendOnlineEvaluatorOperation) Name() string {
+	return op.lro.Name()
+}
+
 // UndeployIndexOperation manages a long-running operation from UndeployIndex.
 type UndeployIndexOperation struct {
 	lro      *longrunning.Operation
@@ -7937,6 +8237,70 @@ func (op *UpdateModelMonitorOperation) Name() string {
 	return op.lro.Name()
 }
 
+// UpdateOnlineEvaluatorOperation manages a long-running operation from UpdateOnlineEvaluator.
+type UpdateOnlineEvaluatorOperation struct {
+	lro      *longrunning.Operation
+	pollPath string
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateOnlineEvaluatorOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*aiplatformpb.OnlineEvaluator, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp aiplatformpb.OnlineEvaluator
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateOnlineEvaluatorOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*aiplatformpb.OnlineEvaluator, error) {
+	opts = append([]gax.CallOption{gax.WithPath(op.pollPath)}, opts...)
+	var resp aiplatformpb.OnlineEvaluator
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateOnlineEvaluatorOperation) Metadata() (*aiplatformpb.UpdateOnlineEvaluatorOperationMetadata, error) {
+	var meta aiplatformpb.UpdateOnlineEvaluatorOperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateOnlineEvaluatorOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateOnlineEvaluatorOperation) Name() string {
+	return op.lro.Name()
+}
+
 // UpdatePersistentResourceOperation manages a long-running operation from UpdatePersistentResource.
 type UpdatePersistentResourceOperation struct {
 	lro      *longrunning.Operation
@@ -8449,6 +8813,12 @@ func (op *UploadModelOperation) Name() string {
 	return op.lro.Name()
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *AnnotationIterator) All() iter.Seq2[*aiplatformpb.Annotation, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // AnnotationIterator manages a stream of *aiplatformpb.Annotation.
 type AnnotationIterator struct {
 	items    []*aiplatformpb.Annotation
@@ -8494,6 +8864,12 @@ func (it *AnnotationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ArtifactIterator) All() iter.Seq2[*aiplatformpb.Artifact, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ArtifactIterator manages a stream of *aiplatformpb.Artifact.
@@ -8543,6 +8919,12 @@ func (it *ArtifactIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *BatchPredictionJobIterator) All() iter.Seq2[*aiplatformpb.BatchPredictionJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // BatchPredictionJobIterator manages a stream of *aiplatformpb.BatchPredictionJob.
 type BatchPredictionJobIterator struct {
 	items    []*aiplatformpb.BatchPredictionJob
@@ -8588,6 +8970,12 @@ func (it *BatchPredictionJobIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *CachedContentIterator) All() iter.Seq2[*aiplatformpb.CachedContent, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // CachedContentIterator manages a stream of *aiplatformpb.CachedContent.
@@ -8637,6 +9025,12 @@ func (it *CachedContentIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ContextIterator) All() iter.Seq2[*aiplatformpb.Context, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ContextIterator manages a stream of *aiplatformpb.Context.
 type ContextIterator struct {
 	items    []*aiplatformpb.Context
@@ -8682,6 +9076,12 @@ func (it *ContextIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *CustomJobIterator) All() iter.Seq2[*aiplatformpb.CustomJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // CustomJobIterator manages a stream of *aiplatformpb.CustomJob.
@@ -8731,6 +9131,12 @@ func (it *CustomJobIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DataItemIterator) All() iter.Seq2[*aiplatformpb.DataItem, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DataItemIterator manages a stream of *aiplatformpb.DataItem.
 type DataItemIterator struct {
 	items    []*aiplatformpb.DataItem
@@ -8776,6 +9182,12 @@ func (it *DataItemIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DataItemViewIterator) All() iter.Seq2[*aiplatformpb.DataItemView, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DataItemViewIterator manages a stream of *aiplatformpb.DataItemView.
@@ -8825,6 +9237,12 @@ func (it *DataItemViewIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DataLabelingJobIterator) All() iter.Seq2[*aiplatformpb.DataLabelingJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DataLabelingJobIterator manages a stream of *aiplatformpb.DataLabelingJob.
 type DataLabelingJobIterator struct {
 	items    []*aiplatformpb.DataLabelingJob
@@ -8870,6 +9288,12 @@ func (it *DataLabelingJobIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DatasetIterator) All() iter.Seq2[*aiplatformpb.Dataset, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DatasetIterator manages a stream of *aiplatformpb.Dataset.
@@ -8919,6 +9343,12 @@ func (it *DatasetIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DatasetVersionIterator) All() iter.Seq2[*aiplatformpb.DatasetVersion, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DatasetVersionIterator manages a stream of *aiplatformpb.DatasetVersion.
 type DatasetVersionIterator struct {
 	items    []*aiplatformpb.DatasetVersion
@@ -8964,6 +9394,12 @@ func (it *DatasetVersionIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DeployedModelIterator) All() iter.Seq2[*aiplatformpb.DeployedModel, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // DeployedModelIterator manages a stream of *aiplatformpb.DeployedModel.
@@ -9013,6 +9449,12 @@ func (it *DeployedModelIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *DeploymentResourcePoolIterator) All() iter.Seq2[*aiplatformpb.DeploymentResourcePool, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // DeploymentResourcePoolIterator manages a stream of *aiplatformpb.DeploymentResourcePool.
 type DeploymentResourcePoolIterator struct {
 	items    []*aiplatformpb.DeploymentResourcePool
@@ -9058,6 +9500,12 @@ func (it *DeploymentResourcePoolIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *EndpointIterator) All() iter.Seq2[*aiplatformpb.Endpoint, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // EndpointIterator manages a stream of *aiplatformpb.Endpoint.
@@ -9107,6 +9555,12 @@ func (it *EndpointIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *EntityTypeIterator) All() iter.Seq2[*aiplatformpb.EntityType, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // EntityTypeIterator manages a stream of *aiplatformpb.EntityType.
 type EntityTypeIterator struct {
 	items    []*aiplatformpb.EntityType
@@ -9152,6 +9606,12 @@ func (it *EntityTypeIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExampleIterator) All() iter.Seq2[*aiplatformpb.Example, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ExampleIterator manages a stream of *aiplatformpb.Example.
@@ -9201,6 +9661,12 @@ func (it *ExampleIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExampleStoreIterator) All() iter.Seq2[*aiplatformpb.ExampleStore, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ExampleStoreIterator manages a stream of *aiplatformpb.ExampleStore.
 type ExampleStoreIterator struct {
 	items    []*aiplatformpb.ExampleStore
@@ -9246,6 +9712,12 @@ func (it *ExampleStoreIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExecutionIterator) All() iter.Seq2[*aiplatformpb.Execution, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ExecutionIterator manages a stream of *aiplatformpb.Execution.
@@ -9295,6 +9767,12 @@ func (it *ExecutionIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ExtensionIterator) All() iter.Seq2[*aiplatformpb.Extension, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ExtensionIterator manages a stream of *aiplatformpb.Extension.
 type ExtensionIterator struct {
 	items    []*aiplatformpb.Extension
@@ -9340,6 +9818,12 @@ func (it *ExtensionIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FeatureGroupIterator) All() iter.Seq2[*aiplatformpb.FeatureGroup, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // FeatureGroupIterator manages a stream of *aiplatformpb.FeatureGroup.
@@ -9389,6 +9873,12 @@ func (it *FeatureGroupIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FeatureIterator) All() iter.Seq2[*aiplatformpb.Feature, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // FeatureIterator manages a stream of *aiplatformpb.Feature.
 type FeatureIterator struct {
 	items    []*aiplatformpb.Feature
@@ -9434,6 +9924,12 @@ func (it *FeatureIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FeatureMonitorIterator) All() iter.Seq2[*aiplatformpb.FeatureMonitor, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // FeatureMonitorIterator manages a stream of *aiplatformpb.FeatureMonitor.
@@ -9483,6 +9979,12 @@ func (it *FeatureMonitorIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FeatureMonitorJobIterator) All() iter.Seq2[*aiplatformpb.FeatureMonitorJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // FeatureMonitorJobIterator manages a stream of *aiplatformpb.FeatureMonitorJob.
 type FeatureMonitorJobIterator struct {
 	items    []*aiplatformpb.FeatureMonitorJob
@@ -9528,6 +10030,12 @@ func (it *FeatureMonitorJobIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FeatureOnlineStoreIterator) All() iter.Seq2[*aiplatformpb.FeatureOnlineStore, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // FeatureOnlineStoreIterator manages a stream of *aiplatformpb.FeatureOnlineStore.
@@ -9577,6 +10085,12 @@ func (it *FeatureOnlineStoreIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FeatureViewIterator) All() iter.Seq2[*aiplatformpb.FeatureView, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // FeatureViewIterator manages a stream of *aiplatformpb.FeatureView.
 type FeatureViewIterator struct {
 	items    []*aiplatformpb.FeatureView
@@ -9622,6 +10136,12 @@ func (it *FeatureViewIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FeatureViewSyncIterator) All() iter.Seq2[*aiplatformpb.FeatureViewSync, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // FeatureViewSyncIterator manages a stream of *aiplatformpb.FeatureViewSync.
@@ -9671,6 +10191,12 @@ func (it *FeatureViewSyncIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *FeaturestoreIterator) All() iter.Seq2[*aiplatformpb.Featurestore, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // FeaturestoreIterator manages a stream of *aiplatformpb.Featurestore.
 type FeaturestoreIterator struct {
 	items    []*aiplatformpb.Featurestore
@@ -9716,6 +10242,12 @@ func (it *FeaturestoreIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *HyperparameterTuningJobIterator) All() iter.Seq2[*aiplatformpb.HyperparameterTuningJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // HyperparameterTuningJobIterator manages a stream of *aiplatformpb.HyperparameterTuningJob.
@@ -9765,6 +10297,12 @@ func (it *HyperparameterTuningJobIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *IndexEndpointIterator) All() iter.Seq2[*aiplatformpb.IndexEndpoint, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // IndexEndpointIterator manages a stream of *aiplatformpb.IndexEndpoint.
 type IndexEndpointIterator struct {
 	items    []*aiplatformpb.IndexEndpoint
@@ -9810,6 +10348,12 @@ func (it *IndexEndpointIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *IndexIterator) All() iter.Seq2[*aiplatformpb.Index, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // IndexIterator manages a stream of *aiplatformpb.Index.
@@ -9859,6 +10403,12 @@ func (it *IndexIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *LocationIterator) All() iter.Seq2[*locationpb.Location, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // LocationIterator manages a stream of *locationpb.Location.
 type LocationIterator struct {
 	items    []*locationpb.Location
@@ -9904,6 +10454,12 @@ func (it *LocationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *MemoryIterator) All() iter.Seq2[*aiplatformpb.Memory, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // MemoryIterator manages a stream of *aiplatformpb.Memory.
@@ -9953,6 +10509,12 @@ func (it *MemoryIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *MetadataSchemaIterator) All() iter.Seq2[*aiplatformpb.MetadataSchema, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // MetadataSchemaIterator manages a stream of *aiplatformpb.MetadataSchema.
 type MetadataSchemaIterator struct {
 	items    []*aiplatformpb.MetadataSchema
@@ -9998,6 +10560,12 @@ func (it *MetadataSchemaIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *MetadataStoreIterator) All() iter.Seq2[*aiplatformpb.MetadataStore, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // MetadataStoreIterator manages a stream of *aiplatformpb.MetadataStore.
@@ -10047,6 +10615,12 @@ func (it *MetadataStoreIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *MigratableResourceIterator) All() iter.Seq2[*aiplatformpb.MigratableResource, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // MigratableResourceIterator manages a stream of *aiplatformpb.MigratableResource.
 type MigratableResourceIterator struct {
 	items    []*aiplatformpb.MigratableResource
@@ -10092,6 +10666,12 @@ func (it *MigratableResourceIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelDeploymentMonitoringJobIterator) All() iter.Seq2[*aiplatformpb.ModelDeploymentMonitoringJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ModelDeploymentMonitoringJobIterator manages a stream of *aiplatformpb.ModelDeploymentMonitoringJob.
@@ -10141,6 +10721,12 @@ func (it *ModelDeploymentMonitoringJobIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelEvaluationIterator) All() iter.Seq2[*aiplatformpb.ModelEvaluation, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ModelEvaluationIterator manages a stream of *aiplatformpb.ModelEvaluation.
 type ModelEvaluationIterator struct {
 	items    []*aiplatformpb.ModelEvaluation
@@ -10186,6 +10772,12 @@ func (it *ModelEvaluationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelEvaluationSliceIterator) All() iter.Seq2[*aiplatformpb.ModelEvaluationSlice, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ModelEvaluationSliceIterator manages a stream of *aiplatformpb.ModelEvaluationSlice.
@@ -10235,6 +10827,12 @@ func (it *ModelEvaluationSliceIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelIterator) All() iter.Seq2[*aiplatformpb.Model, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ModelIterator manages a stream of *aiplatformpb.Model.
 type ModelIterator struct {
 	items    []*aiplatformpb.Model
@@ -10280,6 +10878,12 @@ func (it *ModelIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelMonitorIterator) All() iter.Seq2[*aiplatformpb.ModelMonitor, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ModelMonitorIterator manages a stream of *aiplatformpb.ModelMonitor.
@@ -10329,6 +10933,12 @@ func (it *ModelMonitorIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelMonitoringAlertIterator) All() iter.Seq2[*aiplatformpb.ModelMonitoringAlert, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ModelMonitoringAlertIterator manages a stream of *aiplatformpb.ModelMonitoringAlert.
 type ModelMonitoringAlertIterator struct {
 	items    []*aiplatformpb.ModelMonitoringAlert
@@ -10374,6 +10984,12 @@ func (it *ModelMonitoringAlertIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelMonitoringJobIterator) All() iter.Seq2[*aiplatformpb.ModelMonitoringJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ModelMonitoringJobIterator manages a stream of *aiplatformpb.ModelMonitoringJob.
@@ -10423,6 +11039,12 @@ func (it *ModelMonitoringJobIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelMonitoringStatsAnomaliesIterator) All() iter.Seq2[*aiplatformpb.ModelMonitoringStatsAnomalies, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ModelMonitoringStatsAnomaliesIterator manages a stream of *aiplatformpb.ModelMonitoringStatsAnomalies.
 type ModelMonitoringStatsAnomaliesIterator struct {
 	items    []*aiplatformpb.ModelMonitoringStatsAnomalies
@@ -10468,6 +11090,12 @@ func (it *ModelMonitoringStatsAnomaliesIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelMonitoringStatsIterator) All() iter.Seq2[*aiplatformpb.ModelMonitoringStats, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // ModelMonitoringStatsIterator manages a stream of *aiplatformpb.ModelMonitoringStats.
@@ -10517,6 +11145,12 @@ func (it *ModelMonitoringStatsIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ModelVersionCheckpointIterator) All() iter.Seq2[*aiplatformpb.ModelVersionCheckpoint, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ModelVersionCheckpointIterator manages a stream of *aiplatformpb.ModelVersionCheckpoint.
 type ModelVersionCheckpointIterator struct {
 	items    []*aiplatformpb.ModelVersionCheckpoint
@@ -10562,6 +11196,12 @@ func (it *ModelVersionCheckpointIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *NasJobIterator) All() iter.Seq2[*aiplatformpb.NasJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // NasJobIterator manages a stream of *aiplatformpb.NasJob.
@@ -10611,6 +11251,12 @@ func (it *NasJobIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *NasTrialDetailIterator) All() iter.Seq2[*aiplatformpb.NasTrialDetail, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // NasTrialDetailIterator manages a stream of *aiplatformpb.NasTrialDetail.
 type NasTrialDetailIterator struct {
 	items    []*aiplatformpb.NasTrialDetail
@@ -10656,6 +11302,12 @@ func (it *NasTrialDetailIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *NotebookExecutionJobIterator) All() iter.Seq2[*aiplatformpb.NotebookExecutionJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // NotebookExecutionJobIterator manages a stream of *aiplatformpb.NotebookExecutionJob.
@@ -10705,6 +11357,12 @@ func (it *NotebookExecutionJobIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *NotebookRuntimeIterator) All() iter.Seq2[*aiplatformpb.NotebookRuntime, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // NotebookRuntimeIterator manages a stream of *aiplatformpb.NotebookRuntime.
 type NotebookRuntimeIterator struct {
 	items    []*aiplatformpb.NotebookRuntime
@@ -10750,6 +11408,12 @@ func (it *NotebookRuntimeIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *NotebookRuntimeTemplateIterator) All() iter.Seq2[*aiplatformpb.NotebookRuntimeTemplate, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // NotebookRuntimeTemplateIterator manages a stream of *aiplatformpb.NotebookRuntimeTemplate.
@@ -10799,6 +11463,65 @@ func (it *NotebookRuntimeTemplateIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OnlineEvaluatorIterator) All() iter.Seq2[*aiplatformpb.OnlineEvaluator, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// OnlineEvaluatorIterator manages a stream of *aiplatformpb.OnlineEvaluator.
+type OnlineEvaluatorIterator struct {
+	items    []*aiplatformpb.OnlineEvaluator
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*aiplatformpb.OnlineEvaluator, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *OnlineEvaluatorIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *OnlineEvaluatorIterator) Next() (*aiplatformpb.OnlineEvaluator, error) {
+	var item *aiplatformpb.OnlineEvaluator
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *OnlineEvaluatorIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *OnlineEvaluatorIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *OperationIterator) All() iter.Seq2[*longrunningpb.Operation, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // OperationIterator manages a stream of *longrunningpb.Operation.
 type OperationIterator struct {
 	items    []*longrunningpb.Operation
@@ -10844,6 +11567,12 @@ func (it *OperationIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *PersistentResourceIterator) All() iter.Seq2[*aiplatformpb.PersistentResource, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // PersistentResourceIterator manages a stream of *aiplatformpb.PersistentResource.
@@ -10893,6 +11622,12 @@ func (it *PersistentResourceIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *PipelineJobIterator) All() iter.Seq2[*aiplatformpb.PipelineJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // PipelineJobIterator manages a stream of *aiplatformpb.PipelineJob.
 type PipelineJobIterator struct {
 	items    []*aiplatformpb.PipelineJob
@@ -10938,6 +11673,12 @@ func (it *PipelineJobIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *PublisherModelIterator) All() iter.Seq2[*aiplatformpb.PublisherModel, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // PublisherModelIterator manages a stream of *aiplatformpb.PublisherModel.
@@ -10987,6 +11728,12 @@ func (it *PublisherModelIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *RagCorpusIterator) All() iter.Seq2[*aiplatformpb.RagCorpus, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // RagCorpusIterator manages a stream of *aiplatformpb.RagCorpus.
 type RagCorpusIterator struct {
 	items    []*aiplatformpb.RagCorpus
@@ -11032,6 +11779,12 @@ func (it *RagCorpusIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *RagDataSchemaIterator) All() iter.Seq2[*aiplatformpb.RagDataSchema, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // RagDataSchemaIterator manages a stream of *aiplatformpb.RagDataSchema.
@@ -11081,6 +11834,12 @@ func (it *RagDataSchemaIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *RagFileIterator) All() iter.Seq2[*aiplatformpb.RagFile, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // RagFileIterator manages a stream of *aiplatformpb.RagFile.
 type RagFileIterator struct {
 	items    []*aiplatformpb.RagFile
@@ -11126,6 +11885,12 @@ func (it *RagFileIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *RagMetadataIterator) All() iter.Seq2[*aiplatformpb.RagMetadata, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // RagMetadataIterator manages a stream of *aiplatformpb.RagMetadata.
@@ -11175,6 +11940,12 @@ func (it *RagMetadataIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ReasoningEngineIterator) All() iter.Seq2[*aiplatformpb.ReasoningEngine, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ReasoningEngineIterator manages a stream of *aiplatformpb.ReasoningEngine.
 type ReasoningEngineIterator struct {
 	items    []*aiplatformpb.ReasoningEngine
@@ -11220,6 +11991,65 @@ func (it *ReasoningEngineIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ReasoningEngineRuntimeRevisionIterator) All() iter.Seq2[*aiplatformpb.ReasoningEngineRuntimeRevision, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// ReasoningEngineRuntimeRevisionIterator manages a stream of *aiplatformpb.ReasoningEngineRuntimeRevision.
+type ReasoningEngineRuntimeRevisionIterator struct {
+	items    []*aiplatformpb.ReasoningEngineRuntimeRevision
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*aiplatformpb.ReasoningEngineRuntimeRevision, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *ReasoningEngineRuntimeRevisionIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *ReasoningEngineRuntimeRevisionIterator) Next() (*aiplatformpb.ReasoningEngineRuntimeRevision, error) {
+	var item *aiplatformpb.ReasoningEngineRuntimeRevision
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *ReasoningEngineRuntimeRevisionIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *ReasoningEngineRuntimeRevisionIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SavedQueryIterator) All() iter.Seq2[*aiplatformpb.SavedQuery, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // SavedQueryIterator manages a stream of *aiplatformpb.SavedQuery.
@@ -11269,6 +12099,12 @@ func (it *SavedQueryIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *ScheduleIterator) All() iter.Seq2[*aiplatformpb.Schedule, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // ScheduleIterator manages a stream of *aiplatformpb.Schedule.
 type ScheduleIterator struct {
 	items    []*aiplatformpb.Schedule
@@ -11314,6 +12150,12 @@ func (it *ScheduleIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SessionEventIterator) All() iter.Seq2[*aiplatformpb.SessionEvent, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // SessionEventIterator manages a stream of *aiplatformpb.SessionEvent.
@@ -11363,6 +12205,12 @@ func (it *SessionEventIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SessionIterator) All() iter.Seq2[*aiplatformpb.Session, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // SessionIterator manages a stream of *aiplatformpb.Session.
 type SessionIterator struct {
 	items    []*aiplatformpb.Session
@@ -11408,6 +12256,12 @@ func (it *SessionIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *SpecialistPoolIterator) All() iter.Seq2[*aiplatformpb.SpecialistPool, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // SpecialistPoolIterator manages a stream of *aiplatformpb.SpecialistPool.
@@ -11457,6 +12311,12 @@ func (it *SpecialistPoolIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *StudyIterator) All() iter.Seq2[*aiplatformpb.Study, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // StudyIterator manages a stream of *aiplatformpb.Study.
 type StudyIterator struct {
 	items    []*aiplatformpb.Study
@@ -11502,6 +12362,12 @@ func (it *StudyIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TensorboardExperimentIterator) All() iter.Seq2[*aiplatformpb.TensorboardExperiment, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // TensorboardExperimentIterator manages a stream of *aiplatformpb.TensorboardExperiment.
@@ -11551,6 +12417,12 @@ func (it *TensorboardExperimentIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TensorboardIterator) All() iter.Seq2[*aiplatformpb.Tensorboard, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // TensorboardIterator manages a stream of *aiplatformpb.Tensorboard.
 type TensorboardIterator struct {
 	items    []*aiplatformpb.Tensorboard
@@ -11596,6 +12468,12 @@ func (it *TensorboardIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TensorboardRunIterator) All() iter.Seq2[*aiplatformpb.TensorboardRun, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // TensorboardRunIterator manages a stream of *aiplatformpb.TensorboardRun.
@@ -11645,6 +12523,12 @@ func (it *TensorboardRunIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TensorboardTimeSeriesIterator) All() iter.Seq2[*aiplatformpb.TensorboardTimeSeries, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // TensorboardTimeSeriesIterator manages a stream of *aiplatformpb.TensorboardTimeSeries.
 type TensorboardTimeSeriesIterator struct {
 	items    []*aiplatformpb.TensorboardTimeSeries
@@ -11690,6 +12574,12 @@ func (it *TensorboardTimeSeriesIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TimeSeriesDataPointIterator) All() iter.Seq2[*aiplatformpb.TimeSeriesDataPoint, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // TimeSeriesDataPointIterator manages a stream of *aiplatformpb.TimeSeriesDataPoint.
@@ -11739,6 +12629,12 @@ func (it *TimeSeriesDataPointIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TrainingPipelineIterator) All() iter.Seq2[*aiplatformpb.TrainingPipeline, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // TrainingPipelineIterator manages a stream of *aiplatformpb.TrainingPipeline.
 type TrainingPipelineIterator struct {
 	items    []*aiplatformpb.TrainingPipeline
@@ -11786,6 +12682,12 @@ func (it *TrainingPipelineIterator) takeBuf() interface{} {
 	return b
 }
 
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TrialIterator) All() iter.Seq2[*aiplatformpb.Trial, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
 // TrialIterator manages a stream of *aiplatformpb.Trial.
 type TrialIterator struct {
 	items    []*aiplatformpb.Trial
@@ -11831,6 +12733,12 @@ func (it *TrialIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *TuningJobIterator) All() iter.Seq2[*aiplatformpb.TuningJob, error] {
+	return gaxiter.RangeAdapter(it.Next)
 }
 
 // TuningJobIterator manages a stream of *aiplatformpb.TuningJob.

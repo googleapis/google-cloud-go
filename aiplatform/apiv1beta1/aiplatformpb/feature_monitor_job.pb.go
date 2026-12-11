@@ -292,25 +292,25 @@ var File_google_cloud_aiplatform_v1beta1_feature_monitor_job_proto protoreflect.
 
 const file_google_cloud_aiplatform_v1beta1_feature_monitor_job_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/aiplatform/v1beta1/feature_monitor_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/feature_monitor.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xa5\v\n" +
-	"\x11FeatureMonitorJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12:\n" +
-	"\ffinal_status\x18\x03 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\vfinalStatus\x12c\n" +
-	"\vjob_summary\x18\x04 \x01(\v2=.google.cloud.aiplatform.v1beta1.FeatureMonitorJob.JobSummaryB\x03\xe0A\x03R\n" +
-	"jobSummary\x12[\n" +
-	"\x06labels\x18\x05 \x03(\v2>.google.cloud.aiplatform.v1beta1.FeatureMonitorJob.LabelsEntryB\x03\xe0A\x01R\x06labels\x12%\n" +
-	"\vdescription\x18\x06 \x01(\tB\x03\xe0A\x01R\vdescription\x12L\n" +
-	"!drift_base_feature_monitor_job_id\x18\a \x01(\x03B\x03\xe0A\x03R\x1cdriftBaseFeatureMonitorJobId\x12X\n" +
-	"\x18drift_base_snapshot_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x15driftBaseSnapshotTime\x12v\n" +
-	"\x18feature_selection_config\x18\t \x01(\v27.google.cloud.aiplatform.v1beta1.FeatureSelectionConfigB\x03\xe0A\x03R\x16featureSelectionConfig\x12s\n" +
+	"9google/cloud/aiplatform/v1beta1/feature_monitor_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/feature_monitor.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xb1\v\n" +
+	"\x11FeatureMonitorJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12;\n" +
+	"\ffinal_status\x18\x03 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\vfinalStatus\x12d\n" +
+	"\vjob_summary\x18\x04 \x01(\v2=.google.cloud.aiplatform.v1beta1.FeatureMonitorJob.JobSummaryB\x04\xe2A\x01\x03R\n" +
+	"jobSummary\x12\\\n" +
+	"\x06labels\x18\x05 \x03(\v2>.google.cloud.aiplatform.v1beta1.FeatureMonitorJob.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12&\n" +
+	"\vdescription\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12M\n" +
+	"!drift_base_feature_monitor_job_id\x18\a \x01(\x03B\x04\xe2A\x01\x03R\x1cdriftBaseFeatureMonitorJobId\x12Y\n" +
+	"\x18drift_base_snapshot_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x15driftBaseSnapshotTime\x12w\n" +
+	"\x18feature_selection_config\x18\t \x01(\v27.google.cloud.aiplatform.v1beta1.FeatureSelectionConfigB\x04\xe2A\x01\x03R\x16featureSelectionConfig\x12t\n" +
 	"\ftrigger_type\x18\n" +
-	" \x01(\x0e2K.google.cloud.aiplatform.v1beta1.FeatureMonitorJob.FeatureMonitorJobTriggerB\x03\xe0A\x03R\vtriggerType\x1a\xb2\x01\n" +
+	" \x01(\x0e2K.google.cloud.aiplatform.v1beta1.FeatureMonitorJob.FeatureMonitorJobTriggerB\x04\xe2A\x01\x03R\vtriggerType\x1a\xb4\x01\n" +
 	"\n" +
-	"JobSummary\x12'\n" +
-	"\rtotal_slot_ms\x18\x01 \x01(\x03B\x03\xe0A\x03R\vtotalSlotMs\x12{\n" +
-	"\x1bfeature_stats_and_anomalies\x18\x02 \x03(\v27.google.cloud.aiplatform.v1beta1.FeatureStatsAndAnomalyB\x03\xe0A\x03R\x18featureStatsAndAnomalies\x1a9\n" +
+	"JobSummary\x12(\n" +
+	"\rtotal_slot_ms\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\vtotalSlotMs\x12|\n" +
+	"\x1bfeature_stats_and_anomalies\x18\x02 \x03(\v27.google.cloud.aiplatform.v1beta1.FeatureStatsAndAnomalyB\x04\xe2A\x01\x03R\x18featureStatsAndAnomalies\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9c\x01\n" +

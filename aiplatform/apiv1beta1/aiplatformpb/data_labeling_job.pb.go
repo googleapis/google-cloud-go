@@ -154,9 +154,9 @@ type DataLabelingJob struct {
 	// System reserved label keys are prefixed with "aiplatform.googleapis.com/"
 	// and are immutable. Following system labels exist for each DataLabelingJob:
 	//
-	//   - "aiplatform.googleapis.com/schema": output only, its value is the
-	//     [inputs_schema][google.cloud.aiplatform.v1beta1.DataLabelingJob.inputs_schema_uri]'s
-	//     title.
+	// * "aiplatform.googleapis.com/schema": output only, its value is the
+	//   [inputs_schema][google.cloud.aiplatform.v1beta1.DataLabelingJob.inputs_schema_uri]'s
+	//   title.
 	Labels map[string]string `protobuf:"bytes,11,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The SpecialistPools' resource names associated with this job.
 	SpecialistPools []string `protobuf:"bytes,16,rep,name=specialist_pools,json=specialistPools,proto3" json:"specialist_pools,omitempty"`
@@ -612,27 +612,26 @@ var File_google_cloud_aiplatform_v1beta1_data_labeling_job_proto protoreflect.Fi
 
 const file_google_cloud_aiplatform_v1beta1_data_labeling_job_proto_rawDesc = "" +
 	"\n" +
-	"7google/cloud/aiplatform/v1beta1/data_labeling_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\x1a\x17google/type/money.proto\"\xfb\n" +
-	"\n" +
-	"\x0fDataLabelingJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12E\n" +
-	"\bdatasets\x18\x03 \x03(\tB)\xe0A\x02\xfaA#\n" +
+	"7google/cloud/aiplatform/v1beta1/data_labeling_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\x1a\x17google/type/money.proto\"\x88\v\n" +
+	"\x0fDataLabelingJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12F\n" +
+	"\bdatasets\x18\x03 \x03(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!aiplatform.googleapis.com/DatasetR\bdatasets\x12s\n" +
-	"\x11annotation_labels\x18\f \x03(\v2F.google.cloud.aiplatform.v1beta1.DataLabelingJob.AnnotationLabelsEntryR\x10annotationLabels\x12(\n" +
-	"\rlabeler_count\x18\x04 \x01(\x05B\x03\xe0A\x02R\flabelerCount\x12,\n" +
-	"\x0finstruction_uri\x18\x05 \x01(\tB\x03\xe0A\x02R\x0einstructionUri\x12/\n" +
-	"\x11inputs_schema_uri\x18\x06 \x01(\tB\x03\xe0A\x02R\x0finputsSchemaUri\x123\n" +
-	"\x06inputs\x18\a \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x02R\x06inputs\x12D\n" +
-	"\x05state\x18\b \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x03\xe0A\x03R\x05state\x120\n" +
-	"\x11labeling_progress\x18\r \x01(\x05B\x03\xe0A\x03R\x10labelingProgress\x12<\n" +
-	"\rcurrent_spend\x18\x0e \x01(\v2\x12.google.type.MoneyB\x03\xe0A\x03R\fcurrentSpend\x12@\n" +
-	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
+	"\x11annotation_labels\x18\f \x03(\v2F.google.cloud.aiplatform.v1beta1.DataLabelingJob.AnnotationLabelsEntryR\x10annotationLabels\x12)\n" +
+	"\rlabeler_count\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\flabelerCount\x12-\n" +
+	"\x0finstruction_uri\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\x0einstructionUri\x120\n" +
+	"\x11inputs_schema_uri\x18\x06 \x01(\tB\x04\xe2A\x01\x02R\x0finputsSchemaUri\x124\n" +
+	"\x06inputs\x18\a \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x02R\x06inputs\x12E\n" +
+	"\x05state\x18\b \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x04\xe2A\x01\x03R\x05state\x121\n" +
+	"\x11labeling_progress\x18\r \x01(\x05B\x04\xe2A\x01\x03R\x10labelingProgress\x12=\n" +
+	"\rcurrent_spend\x18\x0e \x01(\v2\x12.google.type.MoneyB\x04\xe2A\x01\x03R\fcurrentSpend\x12A\n" +
+	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
 	"\vupdate_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12-\n" +
-	"\x05error\x18\x16 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12T\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12.\n" +
+	"\x05error\x18\x16 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12T\n" +
 	"\x06labels\x18\v \x03(\v2<.google.cloud.aiplatform.v1beta1.DataLabelingJob.LabelsEntryR\x06labels\x12)\n" +
 	"\x10specialist_pools\x18\x10 \x03(\tR\x0fspecialistPools\x12X\n" +
 	"\x0fencryption_spec\x18\x14 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12k\n" +

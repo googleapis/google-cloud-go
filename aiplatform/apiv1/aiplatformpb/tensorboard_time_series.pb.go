@@ -301,28 +301,28 @@ var File_google_cloud_aiplatform_v1_tensorboard_time_series_proto protoreflect.F
 
 const file_google_cloud_aiplatform_v1_tensorboard_time_series_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/aiplatform/v1/tensorboard_time_series.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd7\a\n" +
-	"\x15TensorboardTimeSeries\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12b\n" +
+	"8google/cloud/aiplatform/v1/tensorboard_time_series.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdf\a\n" +
+	"\x15TensorboardTimeSeries\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12a\n" +
 	"\n" +
-	"value_type\x18\x04 \x01(\x0e2;.google.cloud.aiplatform.v1.TensorboardTimeSeries.ValueTypeB\x06\xe0A\x02\xe0A\x05R\tvalueType\x12@\n" +
-	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"value_type\x18\x04 \x01(\x0e2;.google.cloud.aiplatform.v1.TensorboardTimeSeries.ValueTypeB\x05\xe2A\x02\x02\x05R\tvalueType\x12A\n" +
+	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12\x12\n" +
-	"\x04etag\x18\a \x01(\tR\x04etag\x12$\n" +
-	"\vplugin_name\x18\b \x01(\tB\x03\xe0A\x05R\n" +
+	"\x04etag\x18\a \x01(\tR\x04etag\x12%\n" +
+	"\vplugin_name\x18\b \x01(\tB\x04\xe2A\x01\x05R\n" +
 	"pluginName\x12\x1f\n" +
 	"\vplugin_data\x18\t \x01(\fR\n" +
-	"pluginData\x12[\n" +
+	"pluginData\x12\\\n" +
 	"\bmetadata\x18\n" +
-	" \x01(\v2:.google.cloud.aiplatform.v1.TensorboardTimeSeries.MetadataB\x03\xe0A\x03R\bmetadata\x1a\xad\x01\n" +
-	"\bMetadata\x12\x1e\n" +
-	"\bmax_step\x18\x01 \x01(\x03B\x03\xe0A\x03R\amaxStep\x12C\n" +
-	"\rmax_wall_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\vmaxWallTime\x12<\n" +
-	"\x18max_blob_sequence_length\x18\x03 \x01(\x03B\x03\xe0A\x03R\x15maxBlobSequenceLength\"R\n" +
+	" \x01(\v2:.google.cloud.aiplatform.v1.TensorboardTimeSeries.MetadataB\x04\xe2A\x01\x03R\bmetadata\x1a\xb0\x01\n" +
+	"\bMetadata\x12\x1f\n" +
+	"\bmax_step\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\amaxStep\x12D\n" +
+	"\rmax_wall_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\vmaxWallTime\x12=\n" +
+	"\x18max_blob_sequence_length\x18\x03 \x01(\x03B\x04\xe2A\x01\x03R\x15maxBlobSequenceLength\"R\n" +
 	"\tValueType\x12\x1a\n" +
 	"\x16VALUE_TYPE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
