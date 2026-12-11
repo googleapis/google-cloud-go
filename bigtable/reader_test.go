@@ -562,3 +562,137 @@ func TestMakeFullReadStats_NilSubMessagesSafe(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateNewRow_MalformedFirstChunkAndEmptyKey(t *testing.T) {
+	tests := []struct {
+		name          string
+		reversed      bool
+		initialRow    string
+		chunk         *btspb.ReadRowsResponse_CellChunk
+		wantErrSubstr string
+	}{
+		{
+			name:          "commit_with_positive_value_size",
+			chunk:         cc("rk", "fm", "col", 1, "part1", 10, true, nil),
+			wantErrSubstr: "commit row found in between chunks in a cell",
+		},
+		{
+			name: "missing_keys_with_commit_and_positive_value_size",
+			chunk: &btspb.ReadRowsResponse_CellChunk{
+				ValueSize: 10,
+				RowStatus: &btspb.ReadRowsResponse_CellChunk_CommitRow{CommitRow: true},
+			},
+			wantErrSubstr: "missing key field for new row",
+		},
+		{
+			name:          "negative_value_size",
+			chunk:         cc("rk", "fm", "col", 1, "val", -1, true, nil),
+			wantErrSubstr: "negative value_size",
+		},
+		{
+			name:          "non_nil_empty_row_key_forward_first_row",
+			chunk:         cc("", "fm", "col", 1, "val", 0, true, nil),
+			wantErrSubstr: "missing key field for new row",
+		},
+		{
+			name:          "non_nil_empty_row_key_reverse_first_row",
+			reversed:      true,
+			chunk:         cc("", "fm", "col", 1, "val", 0, true, nil),
+			wantErrSubstr: "missing key field for new row",
+		},
+		{
+			name:          "non_nil_empty_row_key_forward_second_row",
+			initialRow:    "a",
+			chunk:         cc("", "fm", "col", 1, "val", 0, true, nil),
+			wantErrSubstr: "missing key field for new row",
+		},
+		{
+			name:          "non_nil_empty_row_key_reverse_second_row",
+			reversed:      true,
+			initialRow:    "m",
+			chunk:         cc("", "fm", "col", 1, "val", 0, true, nil),
+			wantErrSubstr: "missing key field for new row",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			cr := newChunkReader()
+			if tc.reversed {
+				cr = newReverseChunkReader()
+			}
+			if tc.initialRow != "" {
+				mustProcess(t, cr, cc(tc.initialRow, "fm", "col", 1, "val", 0, true, nil))
+			}
+			row, err := cr.Process(tc.chunk)
+			if err == nil {
+				t.Fatalf("Process(%s) = (%v, nil), want error containing %q", tc.name, row, tc.wantErrSubstr)
+			}
+			if !strings.Contains(err.Error(), tc.wantErrSubstr) {
+				t.Errorf("Process(%s) error = %q, want substring %q", tc.name, err.Error(), tc.wantErrSubstr)
+			}
+			if cr.lastKey != tc.initialRow {
+				t.Errorf("chunkReader.lastKey = %q, want %q", cr.lastKey, tc.initialRow)
+			}
+		})
+	}
+}
+
+func TestChunkReader_EmptyNonNilSlicesAndNegativeValueSize(t *testing.T) {
+	t.Run("row_in_progress_empty_non_nil_row_key", func(t *testing.T) {
+		cr := newChunkReader()
+		mustProcess(t, cr, cc("rk", "fm", "col1", 1, "v1", 0, false, nil))
+		row := mustProcess(t, cr, cc("", nilStr, "col2", 2, "v2", 0, true, nil))
+		want := []ReadItem{
+			ri("rk", "fm", "col1", 1, "v1", nil),
+			ri("rk", "fm", "col2", 2, "v2", nil),
+		}
+		if !testutil.Equal(row["fm"], want) {
+			t.Fatalf("row[fm] = %v, want %v", row["fm"], want)
+		}
+		if err := cr.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+	})
+
+	t.Run("cell_in_progress_empty_non_nil_row_key", func(t *testing.T) {
+		cr := newChunkReader()
+		mustProcess(t, cr, cc("rk", "fm", "col1", 1, "hello ", 11, false, nil))
+		row := mustProcess(t, cr, cc("", nilStr, nilStr, 0, "world", 0, true, nil))
+		want := []ReadItem{
+			ri("rk", "fm", "col1", 1, "hello world", nil),
+		}
+		if !testutil.Equal(row["fm"], want) {
+			t.Fatalf("row[fm] = %v, want %v", row["fm"], want)
+		}
+		if err := cr.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+	})
+
+	t.Run("reset_row_with_empty_non_nil_slices", func(t *testing.T) {
+		cr := newChunkReader()
+		mustProcess(t, cr, cc("rk", "fm", "col1", 1, "v1", 0, false, nil))
+		resetChunk := &btspb.ReadRowsResponse_CellChunk{
+			RowKey:    []byte{},
+			Value:     []byte{},
+			Labels:    []string{},
+			RowStatus: &btspb.ReadRowsResponse_CellChunk_ResetRow{ResetRow: true},
+		}
+		if row, err := cr.Process(resetChunk); err != nil || row != nil {
+			t.Fatalf("Process(reset with empty slices) = (%v, %v), want (nil, nil)", row, err)
+		}
+		if err := cr.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+	})
+
+	t.Run("negative_value_size_in_progress", func(t *testing.T) {
+		cr := newChunkReader()
+		mustProcess(t, cr, cc("rk", "fm", "col1", 1, "v1", 0, false, nil))
+		_, err := cr.Process(cc(nilStr, nilStr, "col2", 2, "v2", -5, true, nil))
+		if err == nil || !strings.Contains(err.Error(), "negative value_size") {
+			t.Fatalf("Process(negative value_size) error = %v, want substring %q", err, "negative value_size")
+		}
+	})
+}
