@@ -393,32 +393,21 @@ func (c *Client) Close() error {
 
 // SigningScheme determines the API version to use when signing URLs.
 //
-// Warning: The legacy V2 signing process isn't considered secure and lacks the
-// security protections of V4 signing. For stronger security, use the V4 signing
-// process (https://cloud.google.com/storage/docs/access-control/signed-urls)
+// Warning: By default (SigningSchemeDefault), SignedURL uses the legacy V2
+// signing process (SigningSchemeV2), which isn't considered secure and lacks
+// the security protections of V4 signing. For stronger security, use the V4
+// signing process (https://cloud.google.com/storage/docs/access-control/signed-urls)
 // with SigningSchemeV4 instead and migrate any existing V2 signed URL workflows
 // to V4.
 type SigningScheme int
 
 const (
 	// SigningSchemeDefault is presently V2 and will change to V4 in the future.
-	//
-	// Warning: Because the default scheme is currently V2, note that the legacy
-	// V2 signing process isn't considered secure and lacks the security
-	// protections of V4 signing. For stronger security, use the V4 signing
-	// process (https://cloud.google.com/storage/docs/access-control/signed-urls)
-	// with SigningSchemeV4 instead and migrate any existing V2 signed URL
-	// workflows to V4.
+	// For stronger security, use SigningSchemeV4 (see SigningScheme).
 	SigningSchemeDefault SigningScheme = iota
 
 	// SigningSchemeV2 uses the V2 scheme to sign URLs.
-	//
-	// Warning: The legacy V2 signing process isn't considered secure and lacks
-	// the security protections of V4 signing. For stronger security, use the V4
-	// signing process
-	// (https://cloud.google.com/storage/docs/access-control/signed-urls) with
-	// SigningSchemeV4 instead and migrate any existing V2 signed URL workflows
-	// to V4.
+	// For stronger security, use SigningSchemeV4 (see SigningScheme).
 	SigningSchemeV2
 
 	// SigningSchemeV4 uses the V4 scheme to sign URLs.
@@ -606,13 +595,6 @@ type SignedURLOptions struct {
 	// SigningScheme is V4, this is used in computing the signature, and the
 	// client must use the same query parameters when using the generated signed
 	// URL.
-	//
-	// Warning: The legacy V2 signing process isn't considered secure and lacks
-	// the security protections of V4 signing. For stronger security, use the V4
-	// signing process
-	// (https://cloud.google.com/storage/docs/access-control/signed-urls) with
-	// SigningSchemeV4 instead and migrate any existing V2 signed URL workflows
-	// to V4.
 	// Optional.
 	QueryParameters url.Values
 
