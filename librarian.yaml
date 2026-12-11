@@ -95,7 +95,6 @@ libraries:
     apis:
       - path: google/cloud/aiplatform/v1
       - path: google/cloud/aiplatform/v1beta1
-    skip_generate: true
   - name: alloydb
     version: 1.33.1
     apis:
