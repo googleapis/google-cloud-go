@@ -15,14 +15,18 @@
 package firestore
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"maps"
 	"math"
+	"net/http"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -30,6 +34,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -41,9 +46,14 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
+	htransport "google.golang.org/api/transport/http"
+	rpcstatus "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/genproto/googleapis/type/latlng"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -69,6 +79,8 @@ const (
 	envProjID              = "GCLOUD_TESTS_GOLANG_FIRESTORE_PROJECT_ID"
 	envPrivateKey          = "GCLOUD_TESTS_GOLANG_FIRESTORE_KEY"
 	envEnterpriseDatabases = "GCLOUD_TESTS_GOLANG_FIRESTORE_ENTERPRISE_DATABASES"
+	envEndpoint            = "GCLOUD_TESTS_GOLANG_FIRESTORE_ENDPOINT"
+	envLargeDocTests       = "GCLOUD_TESTS_GOLANG_FIRESTORE_LARGE_DOCS"
 	envEmulator            = "FIRESTORE_EMULATOR_HOST"
 	indexBuilding          = "index is currently building"
 	databaseIDKey          = "databaseID"
@@ -150,13 +162,70 @@ var (
 	useEmulator   bool
 )
 
-func createClient(projectID, databaseID string) (*Client, error) {
-	ctx := context.Background()
+func integrationAuthOption(ctx context.Context) (option.ClientOption, error) {
 	ts := testutil.TokenSourceEnv(ctx, envPrivateKey,
 		"https://www.googleapis.com/auth/cloud-platform",
 		"https://www.googleapis.com/auth/datastore")
 	if ts == nil {
 		return nil, fmt.Errorf("token source nil: the project key must be set; see CONTRIBUTING.md for details")
+	}
+	return option.WithTokenSource(ts), nil
+}
+
+func integrationGRPCEndpointOption() (option.ClientOption, bool) {
+	ep := strings.TrimSpace(os.Getenv(envEndpoint))
+	if ep == "" {
+		return nil, false
+	}
+	ep = strings.TrimPrefix(ep, "https://")
+	ep = strings.TrimPrefix(ep, "http://")
+	ep = strings.TrimSuffix(ep, "/")
+	if !strings.Contains(ep, ":") {
+		ep += ":443"
+	}
+	return option.WithEndpoint(ep), true
+}
+
+func integrationRESTEndpointOption() (option.ClientOption, bool) {
+	ep := strings.TrimSpace(os.Getenv(envEndpoint))
+	if ep == "" {
+		return nil, false
+	}
+	ep = strings.TrimSuffix(ep, "/")
+	if !strings.HasPrefix(ep, "https://") && !strings.HasPrefix(ep, "http://") {
+		ep = "https://" + strings.TrimSuffix(ep, ":443")
+	}
+	return option.WithEndpoint(ep), true
+}
+
+func newIntegrationGRPCClient(ctx context.Context, projectID, databaseID string, opts ...option.ClientOption) (*Client, error) {
+	var allOpts []option.ClientOption
+	if epOpt, ok := integrationGRPCEndpointOption(); ok {
+		allOpts = append(allOpts, epOpt)
+	}
+	allOpts = append(allOpts, opts...)
+	return NewClientWithDatabase(ctx, projectID, databaseID, allOpts...)
+}
+
+func newIntegrationRESTClient(ctx context.Context, projectID, databaseID string, opts ...option.ClientOption) (*Client, error) {
+	var allOpts []option.ClientOption
+	if epOpt, ok := integrationRESTEndpointOption(); ok {
+		allOpts = append(allOpts, epOpt)
+	}
+	allOpts = append(allOpts, opts...)
+	c, err := NewRESTClient(ctx, projectID, allOpts...)
+	if err != nil {
+		return nil, err
+	}
+	c.databaseID = databaseID
+	return c, nil
+}
+
+func createClient(projectID, databaseID string) (*Client, error) {
+	ctx := context.Background()
+	authOpt, err := integrationAuthOption(ctx)
+	if err != nil {
+		return nil, err
 	}
 
 	ti := &testutil.HeadersEnforcer{
@@ -177,8 +246,8 @@ func createClient(projectID, databaseID string) (*Client, error) {
 			},
 		},
 	}
-	copts := append(ti.CallOptions(), option.WithTokenSource(ts))
-	c, err := NewClientWithDatabase(ctx, projectID, databaseID, copts...)
+	copts := append(ti.CallOptions(), authOpt)
+	c, err := newIntegrationGRPCClient(ctx, projectID, databaseID, copts...)
 	if err != nil {
 		return nil, err
 	}
@@ -4048,6 +4117,511 @@ func testIntegrationVerifyGRPCLimits(t *testing.T) {
 	}
 }
 
+type recordedIntegrationBatchWrite struct {
+	wireBytes  int
+	writeCount int
+	docNames   []string
+	injected   bool
+}
+
+type restBatchWriteRequestMeta struct {
+	Writes []struct {
+		Update *struct {
+			Name string `json:"name"`
+		} `json:"update"`
+		Delete    string `json:"delete"`
+		Transform *struct {
+			Document string `json:"document"`
+		} `json:"transform"`
+	} `json:"writes"`
+}
+
+func extractIntegrationWriteDocNames(writes []*pb.Write) []string {
+	names := make([]string, len(writes))
+	for i, w := range writes {
+		switch op := w.GetOperation().(type) {
+		case *pb.Write_Update:
+			names[i] = op.Update.GetName()
+		case *pb.Write_Delete:
+			names[i] = op.Delete
+		case *pb.Write_Transform:
+			names[i] = op.Transform.GetDocument()
+		}
+	}
+	return names
+}
+
+type roundTripperFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripperFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func deleteFlatDocuments(t *testing.T, c *Client, docRefs []*DocumentRef) {
+	t.Helper()
+	if testing.Short() || len(docRefs) == 0 {
+		return
+	}
+	ctx := context.Background()
+	bw := c.BulkWriter(ctx)
+	jobs := make([]*BulkWriterJob, 0, len(docRefs))
+	for _, docRef := range docRefs {
+		jb, err := bw.Delete(docRef)
+		if err != nil {
+			t.Errorf("cleanup BulkWriter.Delete(%s) enqueue error: %v", docRef.ID, err)
+			continue
+		}
+		jobs = append(jobs, jb)
+	}
+	bw.End()
+	for _, jb := range jobs {
+		if _, err := jb.Results(); err != nil {
+			t.Errorf("cleanup BulkWriter.Delete result error: %v", err)
+		}
+	}
+}
+
+func runAndVerifyBulkWriterPayloads(t *testing.T, writeClient, readClient *Client, collID string, docCount, payloadSize int) ([]*DocumentRef, []string) {
+	t.Helper()
+	ctx := context.Background()
+	writeColl := writeClient.Collection(collID)
+	readColl := readClient.Collection(collID)
+
+	cleanupClient := iClient
+	writeRefs := make([]*DocumentRef, docCount)
+	cleanupRefs := make([]*DocumentRef, docCount)
+	docPaths := make([]string, docCount)
+	payloads := make([][]byte, docCount)
+	for i := range docCount {
+		d := writeColl.NewDoc()
+		writeRefs[i] = d
+		cleanupRefs[i] = iColl.Doc(d.ID)
+		docPaths[i] = d.Path
+		payloads[i] = bytes.Repeat([]byte{byte((i % 250) + 1)}, payloadSize)
+	}
+	t.Cleanup(func() {
+		deleteFlatDocuments(t, cleanupClient, cleanupRefs)
+	})
+
+	bw := writeClient.BulkWriter(ctx)
+	jobs := make([]*BulkWriterJob, docCount)
+	for i, d := range writeRefs {
+		jb, err := bw.Set(d, map[string]any{
+			"idx":     int64(i),
+			"payload": payloads[i],
+		})
+		if err != nil {
+			t.Fatalf("BulkWriter.Set(%d) failed: %v", i, err)
+		}
+		jobs[i] = jb
+	}
+	bw.End()
+
+	for i, jb := range jobs {
+		res, err := jb.Results()
+		if err != nil {
+			t.Fatalf("BulkWriterJob[%d].Results() error: %v", i, err)
+		}
+		if res == nil {
+			t.Fatalf("BulkWriterJob[%d].Results() returned nil WriteResult", i)
+		}
+	}
+
+	for i, d := range writeRefs {
+		snap, err := readColl.Doc(d.ID).Get(ctx)
+		if err != nil {
+			t.Fatalf("Get(%d, %s) failed: %v", i, d.ID, err)
+		}
+		if !snap.Exists() {
+			t.Fatalf("document %d (%s) does not exist after BulkWriter.End()", i, d.ID)
+		}
+		data := snap.Data()
+		gotIdx, ok := data["idx"].(int64)
+		if !ok || gotIdx != int64(i) {
+			t.Fatalf("doc %d idx = %v (%T), want %d", i, data["idx"], data["idx"], i)
+		}
+		gotPayload, ok := data["payload"].([]byte)
+		if !ok {
+			t.Fatalf("doc %d payload type = %T, want []byte", i, data["payload"])
+		}
+		if len(gotPayload) != payloadSize {
+			t.Fatalf("doc %d payload length = %d, want %d", i, len(gotPayload), payloadSize)
+		}
+		if !bytes.Equal(gotPayload, payloads[i]) {
+			t.Fatalf("doc %d payload content mismatch", i)
+		}
+	}
+
+	return writeRefs, docPaths
+}
+
+// testIntegrationBulkWriterByteBudgetSplit verifies that BulkWriter splits
+// standard-sized documents whose combined size exceeds the 10 MiB BatchWrite
+// request payload limit across multiple BatchWrite RPCs.
+func testIntegrationBulkWriterByteBudgetSplit(t *testing.T) {
+	c := integrationClient(t)
+	ctx := context.Background()
+
+	const (
+		docCount    = 20
+		payloadSize = 600 * 1024 // 600 KiB each (~12 MiB combined > 10 MiB limit)
+	)
+
+	if useEmulator {
+		runAndVerifyBulkWriterPayloads(t, c, c, iColl.ID, docCount, payloadSize)
+		return
+	}
+
+	authOpt, err := integrationAuthOption(ctx)
+	if err != nil {
+		t.Fatalf("integrationAuthOption failed: %v", err)
+	}
+
+	var (
+		mu       sync.Mutex
+		recorded []recordedIntegrationBatchWrite
+	)
+	interceptor := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+		if strings.HasSuffix(method, "/BatchWrite") {
+			if bwReq, ok := req.(*pb.BatchWriteRequest); ok {
+				mu.Lock()
+				recorded = append(recorded, recordedIntegrationBatchWrite{
+					wireBytes:  proto.Size(bwReq),
+					writeCount: len(bwReq.GetWrites()),
+					docNames:   extractIntegrationWriteDocNames(bwReq.GetWrites()),
+				})
+				mu.Unlock()
+			}
+		}
+		return invoker(ctx, method, req, reply, cc, opts...)
+	}
+
+	obsClient, err := newIntegrationGRPCClient(ctx, c.projectID, c.databaseID, authOpt,
+		option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(interceptor)))
+	if err != nil {
+		t.Fatalf("NewClientWithDatabase failed: %v", err)
+	}
+	defer obsClient.Close()
+
+	_, docPaths := runAndVerifyBulkWriterPayloads(t, obsClient, c, iColl.ID, docCount, payloadSize)
+
+	mu.Lock()
+	defer mu.Unlock()
+	if len(recorded) < 2 {
+		t.Fatalf("expected >= 2 BatchWrite RPCs for 20 x 600 KiB writes, got %d (%+v)", len(recorded), recorded)
+	}
+	totalWrites := 0
+	seenDocs := make(map[string]int, docCount)
+	for i, rec := range recorded {
+		totalWrites += rec.writeCount
+		if rec.wireBytes > maxBatchPayloadBytes {
+			t.Errorf("BatchWrite RPC %d wireBytes = %d (%d writes), exceeds %d", i, rec.wireBytes, rec.writeCount, maxBatchPayloadBytes)
+		}
+		for _, name := range rec.docNames {
+			seenDocs[name]++
+		}
+	}
+	if totalWrites < docCount {
+		t.Errorf("total writes across BatchWrite RPCs = %d, want >= %d", totalWrites, docCount)
+	}
+	for _, p := range docPaths {
+		if seenDocs[p] < 1 {
+			t.Errorf("doc %s was not observed in any BatchWrite RPC", p)
+		}
+	}
+}
+
+func testIntegrationBulkWriterLargeDocuments(t *testing.T) {
+	c := integrationClient(t)
+	skipIfEdition(t, "Large Documents", editionStandard)
+	if useEmulator {
+		t.Skip("Large document BulkWriter tests require live Firestore Enterprise")
+	}
+	if os.Getenv(envEndpoint) == "" && os.Getenv(envLargeDocTests) == "" {
+		t.Skip("Skipping >1 MiB Enterprise document tests on default endpoint; set " + envEndpoint + " or " + envLargeDocTests + "=1 to enable")
+	}
+
+	const (
+		docCount        = 3
+		size15Point9MiB = 159 * 1024 * 1024 / 10 // 15.9 MiB
+		size6MiB        = 6 * 1024 * 1024
+	)
+
+	t.Run("gRPC_3x15.9MiB", func(t *testing.T) {
+		runAndVerifyBulkWriterPayloads(t, c, c, iColl.ID, docCount, size15Point9MiB)
+	})
+
+	t.Run("gRPC_3x6MiB", func(t *testing.T) {
+		runAndVerifyBulkWriterPayloads(t, c, c, iColl.ID, docCount, size6MiB)
+	})
+
+	t.Run("gRPC_ForcedRetry_3x15.9MiB", func(t *testing.T) {
+		ctx := context.Background()
+		authOpt, err := integrationAuthOption(ctx)
+		if err != nil {
+			t.Fatalf("integrationAuthOption failed: %v", err)
+		}
+
+		var (
+			mu         sync.Mutex
+			failedOnce = make(map[string]bool)
+			recorded   []recordedIntegrationBatchWrite
+		)
+		interceptor := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+			if !strings.HasSuffix(method, "/BatchWrite") {
+				return invoker(ctx, method, req, reply, cc, opts...)
+			}
+			bwReq, ok := req.(*pb.BatchWriteRequest)
+			if !ok {
+				return invoker(ctx, method, req, reply, cc, opts...)
+			}
+			writes := bwReq.GetWrites()
+			docNames := extractIntegrationWriteDocNames(writes)
+			wireBytes := proto.Size(bwReq)
+
+			mu.Lock()
+			shouldInject := false
+			for _, name := range docNames {
+				if !failedOnce[name] {
+					shouldInject = true
+					break
+				}
+			}
+			if shouldInject {
+				for _, name := range docNames {
+					failedOnce[name] = true
+				}
+			}
+			recorded = append(recorded, recordedIntegrationBatchWrite{
+				wireBytes:  wireBytes,
+				writeCount: len(writes),
+				docNames:   docNames,
+				injected:   shouldInject,
+			})
+			mu.Unlock()
+
+			if shouldInject {
+				bwResp, ok := reply.(*pb.BatchWriteResponse)
+				if !ok {
+					return fmt.Errorf("unexpected BatchWrite reply type %T", reply)
+				}
+				writeResults := make([]*pb.WriteResult, len(writes))
+				statuses := make([]*rpcstatus.Status, len(writes))
+				for i := range writes {
+					writeResults[i] = &pb.WriteResult{}
+					statuses[i] = &rpcstatus.Status{
+						Code:    int32(codes.Aborted),
+						Message: "injected transient abort for integration retry test",
+					}
+				}
+				bwResp.WriteResults = writeResults
+				bwResp.Status = statuses
+				return nil
+			}
+
+			return invoker(ctx, method, req, reply, cc, opts...)
+		}
+
+		retryClient, err := newIntegrationGRPCClient(ctx, c.projectID, c.databaseID, authOpt,
+			option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(interceptor)))
+		if err != nil {
+			t.Fatalf("NewClientWithDatabase failed: %v", err)
+		}
+		defer retryClient.Close()
+
+		_, docPaths := runAndVerifyBulkWriterPayloads(t, retryClient, c, iColl.ID, docCount, size15Point9MiB)
+
+		mu.Lock()
+		defer mu.Unlock()
+		injectedDocs := make(map[string]int)
+		forwardedDocs := make(map[string]int)
+		for i, rec := range recorded {
+			if rec.writeCount > 1 && rec.wireBytes > maxBatchPayloadBytes {
+				t.Errorf("gRPC BatchWrite[%d] violated 10 MiB multi-write limit: %d bytes across %d writes (injected=%t)",
+					i, rec.wireBytes, rec.writeCount, rec.injected)
+			}
+			if rec.writeCount != 1 {
+				t.Errorf("gRPC BatchWrite[%d] for 15.9 MiB doc had writeCount=%d, want 1 (wireBytes=%d, injected=%t)",
+					i, rec.writeCount, rec.wireBytes, rec.injected)
+			}
+			for _, name := range rec.docNames {
+				if rec.injected {
+					injectedDocs[name]++
+				} else {
+					forwardedDocs[name]++
+				}
+			}
+		}
+		for _, p := range docPaths {
+			if injectedDocs[p] != 1 {
+				t.Errorf("doc %s injected attempts = %d, want 1", p, injectedDocs[p])
+			}
+			if forwardedDocs[p] < 1 {
+				t.Errorf("doc %s live forwarded retry attempts = %d, want >= 1", p, forwardedDocs[p])
+			}
+		}
+	})
+
+	t.Run("REST_3x6MiB_Binary", func(t *testing.T) {
+		ctx := context.Background()
+		authOpt, err := integrationAuthOption(ctx)
+		if err != nil {
+			t.Fatalf("integrationAuthOption failed: %v", err)
+		}
+		restClient, err := newIntegrationRESTClient(ctx, c.projectID, c.databaseID, authOpt)
+		if err != nil {
+			t.Fatalf("newIntegrationRESTClient failed: %v", err)
+		}
+		defer restClient.Close()
+		if !restClient.isREST {
+			t.Fatal("newIntegrationRESTClient did not set isREST=true")
+		}
+
+		runAndVerifyBulkWriterPayloads(t, restClient, restClient, iColl.ID, docCount, size6MiB)
+	})
+
+	t.Run("REST_ForcedRetry_3x6MiB_Binary", func(t *testing.T) {
+		ctx := context.Background()
+		authOpt, err := integrationAuthOption(ctx)
+		if err != nil {
+			t.Fatalf("integrationAuthOption failed: %v", err)
+		}
+		authTransport, err := htransport.NewTransport(ctx, http.DefaultTransport, authOpt)
+		if err != nil {
+			t.Fatalf("htransport.NewTransport failed: %v", err)
+		}
+
+		var (
+			mu         sync.Mutex
+			failedOnce = make(map[string]bool)
+			recorded   []recordedIntegrationBatchWrite
+		)
+		rt := roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+			if !strings.Contains(req.URL.Path, ":batchWrite") {
+				return authTransport.RoundTrip(req)
+			}
+			bodyBytes, err := io.ReadAll(req.Body)
+			_ = req.Body.Close()
+			if err != nil {
+				return nil, err
+			}
+			var meta restBatchWriteRequestMeta
+			if err := json.Unmarshal(bodyBytes, &meta); err != nil {
+				return nil, fmt.Errorf("failed to parse REST batchWrite request: %w", err)
+			}
+			docNames := make([]string, len(meta.Writes))
+			for i, wr := range meta.Writes {
+				switch {
+				case wr.Update != nil:
+					docNames[i] = wr.Update.Name
+				case wr.Delete != "":
+					docNames[i] = wr.Delete
+				case wr.Transform != nil:
+					docNames[i] = wr.Transform.Document
+				}
+			}
+
+			mu.Lock()
+			shouldInject := false
+			for _, name := range docNames {
+				if !failedOnce[name] {
+					shouldInject = true
+					break
+				}
+			}
+			if shouldInject {
+				for _, name := range docNames {
+					failedOnce[name] = true
+				}
+			}
+			recorded = append(recorded, recordedIntegrationBatchWrite{
+				wireBytes:  len(bodyBytes),
+				writeCount: len(docNames),
+				docNames:   docNames,
+				injected:   shouldInject,
+			})
+			mu.Unlock()
+
+			if shouldInject {
+				writeResults := make([]*pb.WriteResult, len(docNames))
+				statuses := make([]*rpcstatus.Status, len(docNames))
+				for i := range docNames {
+					writeResults[i] = &pb.WriteResult{}
+					statuses[i] = &rpcstatus.Status{
+						Code:    int32(codes.Aborted),
+						Message: "injected transient REST abort for integration retry test",
+					}
+				}
+				out, err := (protojson.MarshalOptions{UseEnumNumbers: true}).Marshal(&pb.BatchWriteResponse{
+					WriteResults: writeResults,
+					Status:       statuses,
+				})
+				if err != nil {
+					return nil, err
+				}
+				return &http.Response{
+					StatusCode:    http.StatusOK,
+					Status:        "200 OK",
+					Header:        http.Header{"Content-Type": []string{"application/json"}},
+					Body:          io.NopCloser(bytes.NewReader(out)),
+					ContentLength: int64(len(out)),
+					Request:       req,
+				}, nil
+			}
+
+			fwdReq := req.Clone(req.Context())
+			fwdReq.Body = io.NopCloser(bytes.NewReader(bodyBytes))
+			fwdReq.ContentLength = int64(len(bodyBytes))
+			fwdReq.GetBody = func() (io.ReadCloser, error) {
+				return io.NopCloser(bytes.NewReader(bodyBytes)), nil
+			}
+			return authTransport.RoundTrip(fwdReq)
+		})
+
+		restClient, err := newIntegrationRESTClient(ctx, c.projectID, c.databaseID,
+			option.WithHTTPClient(&http.Client{Transport: rt}))
+		if err != nil {
+			t.Fatalf("newIntegrationRESTClient failed: %v", err)
+		}
+		defer restClient.Close()
+		if !restClient.isREST {
+			t.Fatal("newIntegrationRESTClient did not set isREST=true")
+		}
+
+		_, docPaths := runAndVerifyBulkWriterPayloads(t, restClient, restClient, iColl.ID, docCount, size6MiB)
+
+		mu.Lock()
+		defer mu.Unlock()
+		injectedDocs := make(map[string]int)
+		forwardedDocs := make(map[string]int)
+		for i, rec := range recorded {
+			if rec.wireBytes > maxBatchPayloadBytes {
+				t.Errorf("REST BatchWrite[%d] body size = %d bytes (%d writes, injected=%t), exceeds %d",
+					i, rec.wireBytes, rec.writeCount, rec.injected, maxBatchPayloadBytes)
+			}
+			if rec.writeCount != 1 {
+				t.Errorf("REST BatchWrite[%d] for 6 MiB binary doc (~8 MiB Base64 JSON) had writeCount=%d, want 1 (wireBytes=%d, injected=%t)",
+					i, rec.writeCount, rec.wireBytes, rec.injected)
+			}
+			for _, name := range rec.docNames {
+				if rec.injected {
+					injectedDocs[name]++
+				} else {
+					forwardedDocs[name]++
+				}
+			}
+		}
+		for _, p := range docPaths {
+			if injectedDocs[p] != 1 {
+				t.Errorf("doc %s injected REST attempts = %d, want 1", p, injectedDocs[p])
+			}
+			if forwardedDocs[p] < 1 {
+				t.Errorf("doc %s live forwarded REST retry attempts = %d, want >= 1", p, forwardedDocs[p])
+			}
+		}
+	})
+}
+
 func TestIntegration_DefaultDB(t *testing.T) {
 	if defaultClient == nil {
 		t.Skip("Default client not initialized")
@@ -4098,6 +4672,7 @@ func TestIntegration_DefaultDB(t *testing.T) {
 	t.Run("BulkWriter_Set", testIntegrationBulkWriterSet)
 	t.Run("BulkWriter_Create", testIntegrationBulkWriterCreate)
 	t.Run("BulkWriter", testIntegrationBulkWriter)
+	t.Run("BulkWriter_ByteBudgetSplit", testIntegrationBulkWriterByteBudgetSplit)
 	t.Run("AggregationQueries", testIntegrationAggregationQueries)
 	t.Run("AggregationQueries_WithRunOptions", testIntegrationAggregationQueriesWithRunOptions)
 	t.Run("CountAggregationQuery", testIntegrationCountAggregationQuery)
@@ -4129,6 +4704,7 @@ func TestIntegration_EnterpriseDB(t *testing.T) {
 			t.Run("Get", testIntegrationGet)
 			t.Run("NewClientWithDatabase", testIntegrationNewClientWithDatabase)
 			t.Run("VerifyGRPCLimits", testIntegrationVerifyGRPCLimits)
+			t.Run("BulkWriterLargeDocuments", testIntegrationBulkWriterLargeDocuments)
 
 			t.Run("PipelineExecute", testIntegrationPipelineExecute)
 			t.Run("PipelineStages", testIntegrationPipelineStages)
