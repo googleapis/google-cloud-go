@@ -841,14 +841,56 @@ type configRecordingServer struct {
 	btpb.UnimplementedBigtableServer
 	once    sync.Once
 	firstMD chan metadata.MD
+	calls   atomic.Int32
 }
 
 func (s *configRecordingServer) GetClientConfiguration(ctx context.Context, _ *btpb.GetClientConfigurationRequest) (*btpb.ClientConfiguration, error) {
+	s.calls.Add(1)
 	md, _ := metadata.FromIncomingContext(ctx)
 	s.once.Do(func() {
-		s.firstMD <- md.Copy()
+		if s.firstMD != nil {
+			s.firstMD <- md.Copy()
+		}
 	})
 	return &btpb.ClientConfiguration{}, nil
+}
+
+func TestNewClient_PrimesAllInitialChannelsWithGetClientConfiguration(t *testing.T) {
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen: %v", err)
+	}
+	fakeSrv := &configRecordingServer{}
+	srv := grpc.NewServer()
+	btpb.RegisterBigtableServer(srv, fakeSrv)
+	t.Cleanup(srv.Stop)
+	go func() { _ = srv.Serve(lis) }()
+
+	ff := btransport.NewFeatureFlagsProto(btransport.FeatureFlagsInput{EnableDirectAccess: false})
+	c, err := NewClient(
+		context.Background(), "p", "i", "ap", "", metrics.NoopMetricsProvider{}, ff, nil,
+		option.WithEndpoint(lis.Addr().String()),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+	)
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	defer c.Close()
+
+	if got := int(fakeSrv.calls.Load()); got < defaultSessionChannelPoolSize {
+		t.Errorf("GetClientConfiguration call count = %d, want >= %d (all initial channels primed)", got, defaultSessionChannelPoolSize)
+	}
+	sc := c.(*sessionClient)
+	snap := sc.ChannelPool().ChannelPoolSnapshot()
+	if len(snap.Channels) != defaultSessionChannelPoolSize {
+		t.Fatalf("channel count = %d, want %d", len(snap.Channels), defaultSessionChannelPoolSize)
+	}
+	for i, ch := range snap.Channels {
+		if ch.IPProtocol == "unknown" {
+			t.Errorf("channel[%d] IPProtocol = %q, want resolved peer protocol from GetClientConfiguration prime", i, ch.IPProtocol)
+		}
+	}
 }
 
 func TestNewClient_DirectAccessProbeSendsRoutingHeaders(t *testing.T) {

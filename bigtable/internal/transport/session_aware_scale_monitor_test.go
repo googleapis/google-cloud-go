@@ -71,96 +71,337 @@ func TestComputeTarget_HeadroomMatchesConstant(t *testing.T) {
 	}
 }
 
-// scaleDecisionRecorder is a stand-in for the pool's mutation side.
-// It exposes the same "have vs target -> grow/shrink delta" contract
-// the monitor drives, but records the decision instead of dialing.
-type scaleDecisionRecorder struct {
-	have    atomic.Int32
-	adds    atomic.Int32
-	removes atomic.Int32
-	lastAdd atomic.Int32
-	lastRem atomic.Int32
+// fakeSessionScalePool implements sessionScalePool for deterministic unit
+// tests of SessionAwareScaleMonitor.tick() without dialing network sockets.
+type fakeSessionScalePool struct {
+	have          int
+	activeStreams int
+	draining      int
+	addCalls      int
+	removeCalls   int
+	lastAddDelta  int
+	lastAddMax    int
+	lastRemDelta  int
+	lastRemMin    int
+	lastRemCap    int
 }
 
-// reconcile mirrors SessionAwareScaleMonitor.tick's grow/shrink branch
-// so we can assert what the monitor would drive without wiring a
-// real pool. Reads ComputeTarget for the pure formula.
-func (r *scaleDecisionRecorder) reconcile(sessions, softMax, minConns, maxConns int) {
-	target := ComputeTarget(sessions, softMax, minConns, maxConns)
-	if target <= 0 {
-		return
+func (f *fakeSessionScalePool) ActiveStreamCount() int { return f.activeStreams }
+func (f *fakeSessionScalePool) DrainingCount() int     { return f.draining }
+func (f *fakeSessionScalePool) Num() int               { return f.have }
+
+func (f *fakeSessionScalePool) addConnections(increaseDelta, maxConns int) bool {
+	f.addCalls++
+	f.lastAddDelta = increaseDelta
+	f.lastAddMax = maxConns
+	capped := min(increaseDelta, maxConns-f.have)
+	if capped <= 0 {
+		return false
 	}
-	have := int(r.have.Load())
-	switch {
-	case target > have:
-		delta := target - have
-		r.adds.Add(1)
-		r.lastAdd.Store(int32(delta))
-		r.have.Store(int32(target))
-	case target < have:
-		delta := have - target
-		r.removes.Add(1)
-		r.lastRem.Store(int32(delta))
-		r.have.Store(int32(target))
+	f.have += capped
+	return true
+}
+
+func (f *fakeSessionScalePool) removeLeastStreamedConnections(decreaseDelta, minConns, maxRemoveConns int) bool {
+	f.removeCalls++
+	f.lastRemDelta = decreaseDelta
+	f.lastRemMin = minConns
+	f.lastRemCap = maxRemoveConns
+	capped := min(maxRemoveConns, min(decreaseDelta, f.have-minConns))
+	if capped <= 0 {
+		return false
 	}
+	f.have -= capped
+	return true
 }
 
 // TestSessionAwareScaleMonitor_ScaleUpOnSessionRamp drives session count
-// upward and asserts the recorder observes growth deltas that would
-// bring the pool from min to max on a big-enough ramp. Uses
-// scaleDecisionRecorder (not a real pool) so the test is
-// deterministic and doesn't dial network.
+// upward through SessionAwareScaleMonitor.TickForTest and asserts the pool
+// reaches maxServerCount immediately as sessions grow.
 func TestSessionAwareScaleMonitor_ScaleUpOnSessionRamp(t *testing.T) {
-	r := &scaleDecisionRecorder{}
-	r.have.Store(2) // start at min
+	fp := &fakeSessionScalePool{have: 2}
+	m := newSessionAwareScaleMonitorForTest(fp)
+	if err := m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount:        2,
+		MaxServerCount:        8,
+		PerServerSessionCount: 4,
+	}); err != nil {
+		t.Fatalf("OnConfig: %v", err)
+	}
 
 	// softMax=4 min=2 max=8. Ramp session count 0..32 and assert the
 	// pool reaches 8 (ceiling) by ramp end.
 	for sessions := 0; sessions <= 32; sessions += 4 {
-		r.reconcile(sessions, 4, 2, 8)
+		fp.activeStreams = sessions
+		m.TickForTest()
 	}
-	if got := r.have.Load(); got != 8 {
-		t.Errorf("final pool size = %d, want 8 (should reach max)", got)
+	if fp.have != 8 {
+		t.Errorf("final pool size = %d, want 8 (should reach max)", fp.have)
 	}
-	if got := r.adds.Load(); got == 0 {
-		t.Error("adds counter = 0, want > 0 (never grew)")
+	if fp.addCalls == 0 {
+		t.Error("addCalls = 0, want > 0 (never grew)")
 	}
 }
 
-// TestSessionAwareScaleMonitor_ScaleDownOnSessionRetire drives session
-// count downward from a saturated state and asserts the recorder
-// shrinks back to the floor.
+// TestSessionAwareScaleMonitor_ScaleDownOnSessionRetire drives session count
+// downward from a saturated state and asserts gradual downscaling back to the
+// floor once enough consecutive downscale ticks accumulate.
 func TestSessionAwareScaleMonitor_ScaleDownOnSessionRetire(t *testing.T) {
-	r := &scaleDecisionRecorder{}
-	r.have.Store(8) // start at max
+	fp := &fakeSessionScalePool{have: 8}
+	m := newSessionAwareScaleMonitorForTest(fp)
+	if err := m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount:        2,
+		MaxServerCount:        8,
+		PerServerSessionCount: 4,
+	}); err != nil {
+		t.Fatalf("OnConfig: %v", err)
+	}
 
-	for sessions := 32; sessions >= 0; sessions -= 4 {
-		r.reconcile(sessions, 4, 2, 8)
+	// Drive sessions down to 0 and tick enough times for 3 steps of 2 removals
+	// (each requiring defaultDownscaleTicksRequired consecutive ticks).
+	fp.activeStreams = 0
+	for i := 0; i < 3*defaultDownscaleTicksRequired; i++ {
+		m.TickForTest()
 	}
-	if got := r.have.Load(); got != 2 {
-		t.Errorf("final pool size = %d, want 2 (should reach min floor)", got)
+	if fp.have != 2 {
+		t.Errorf("final pool size = %d, want 2 (should reach min floor)", fp.have)
 	}
-	if got := r.removes.Load(); got == 0 {
-		t.Error("removes counter = 0, want > 0 (never shrunk)")
+	if fp.removeCalls != 3 {
+		t.Errorf("removeCalls = %d, want 3 (8->6->4->2 capped at 2/step)", fp.removeCalls)
 	}
 }
 
 // TestSessionAwareScaleMonitor_ConfigUpdateResizes fixes session count
-// and changes softMax mid-run; the next reconcile must retarget.
+// and changes softMax mid-run; growth fires immediately while shrinking obeys
+// downscale hysteresis and per-tick removal cap.
 func TestSessionAwareScaleMonitor_ConfigUpdateResizes(t *testing.T) {
-	r := &scaleDecisionRecorder{}
-	r.have.Store(2)
+	fp := &fakeSessionScalePool{have: 2, activeStreams: 20}
+	m := newSessionAwareScaleMonitorForTest(fp)
 
 	// sessions=20, softMax=4 -> target=ceil(40/4)=10, clamped to max=8.
-	r.reconcile(20, 4, 2, 8)
-	if got := r.have.Load(); got != 8 {
-		t.Fatalf("after first reconcile: pool=%d, want 8", got)
+	if err := m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount:        2,
+		MaxServerCount:        8,
+		PerServerSessionCount: 4,
+	}); err != nil {
+		t.Fatalf("OnConfig: %v", err)
+	}
+	m.TickForTest()
+	if fp.have != 8 {
+		t.Fatalf("after first tick: pool=%d, want 8", fp.have)
 	}
 
-	// softMax doubles to 8 -> target=ceil(40/8)=5. Pool should shrink.
-	r.reconcile(20, 8, 2, 8)
-	if got := r.have.Load(); got != 5 {
-		t.Errorf("after softMax bump: pool=%d, want 5", got)
+	// softMax doubles to 8 -> target=ceil(40/8)=5. Shrinking from 8->5 takes
+	// two downscale steps (8->6 capped at 2, then 6->5), 3 ticks each.
+	if err := m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount:        2,
+		MaxServerCount:        8,
+		PerServerSessionCount: 8,
+	}); err != nil {
+		t.Fatalf("OnConfig(bump): %v", err)
+	}
+	for i := 0; i < defaultDownscaleTicksRequired-1; i++ {
+		m.TickForTest()
+		if fp.have != 8 {
+			t.Fatalf("tick %d: shrunk prematurely to %d, want 8", i+1, fp.have)
+		}
+	}
+	m.TickForTest()
+	if fp.have != 6 {
+		t.Fatalf("after first shrink step: pool=%d, want 6", fp.have)
+	}
+	for i := 0; i < defaultDownscaleTicksRequired; i++ {
+		m.TickForTest()
+	}
+	if fp.have != 5 {
+		t.Errorf("after second shrink step: pool=%d, want 5", fp.have)
+	}
+}
+
+// TestSessionAwareScaleMonitor_TransientDipsDoNotShrink verifies that 1–2 tick
+// dips below the current pool size do not trigger channel removal, and that
+// returning to target >= have resets the downscale streak to 0.
+func TestSessionAwareScaleMonitor_TransientDipsDoNotShrink(t *testing.T) {
+	fp := &fakeSessionScalePool{have: 6}
+	m := newSessionAwareScaleMonitorForTest(fp)
+	if err := m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount:        2,
+		MaxServerCount:        8,
+		PerServerSessionCount: 4,
+	}); err != nil {
+		t.Fatalf("OnConfig: %v", err)
+	}
+
+	// 2 consecutive ticks with target=2 < have=6 -> must NOT shrink.
+	fp.activeStreams = 0
+	m.TickForTest()
+	m.TickForTest()
+	if fp.have != 6 || fp.removeCalls != 0 {
+		t.Fatalf("after 2-tick dip: have=%d removeCalls=%d, want 6 and 0", fp.have, fp.removeCalls)
+	}
+
+	// Load recovers so target == have (12*2/4 = 6) -> streak must reset to 0.
+	fp.activeStreams = 12
+	m.TickForTest()
+	if fp.have != 6 || fp.removeCalls != 0 {
+		t.Fatalf("after recovery tick: have=%d removeCalls=%d, want 6 and 0", fp.have, fp.removeCalls)
+	}
+
+	// Another 2-tick dip must again NOT shrink because the streak reset.
+	fp.activeStreams = 0
+	m.TickForTest()
+	m.TickForTest()
+	if fp.have != 6 || fp.removeCalls != 0 {
+		t.Fatalf("after second 2-tick dip: have=%d removeCalls=%d, want 6 and 0", fp.have, fp.removeCalls)
+	}
+
+	// Growth tick (target=8 > have=6) also resets streak to 0.
+	fp.activeStreams = 16
+	m.TickForTest()
+	if fp.have != 8 {
+		t.Fatalf("after growth tick: have=%d, want 8", fp.have)
+	}
+	fp.activeStreams = 0
+	m.TickForTest()
+	m.TickForTest()
+	if fp.have != 8 || fp.removeCalls != 0 {
+		t.Fatalf("after growth + 2-tick dip: have=%d removeCalls=%d, want 8 and 0", fp.have, fp.removeCalls)
+	}
+}
+
+// TestSessionAwareScaleMonitor_DownscaleCappedAtMaxRemovePerTick verifies that
+// 3 consecutive downscale ticks shrink by at most maxRemovePerTick (2), and
+// further shrinking requires another 3 consecutive ticks.
+func TestSessionAwareScaleMonitor_DownscaleCappedAtMaxRemovePerTick(t *testing.T) {
+	fp := &fakeSessionScalePool{have: 8, activeStreams: 0}
+	m := newSessionAwareScaleMonitorForTest(fp)
+	if err := m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount:        2,
+		MaxServerCount:        8,
+		PerServerSessionCount: 4,
+	}); err != nil {
+		t.Fatalf("OnConfig: %v", err)
+	}
+
+	// Ticks 1 & 2: pending.
+	m.TickForTest()
+	m.TickForTest()
+	if fp.have != 8 || fp.removeCalls != 0 {
+		t.Fatalf("ticks 1-2: have=%d removeCalls=%d, want 8 and 0", fp.have, fp.removeCalls)
+	}
+
+	// Tick 3: shrink fires, capped at 2 (8 -> 6).
+	m.TickForTest()
+	if fp.have != 6 || fp.removeCalls != 1 || fp.lastRemCap != maxRemovePerTick {
+		t.Fatalf("tick 3: have=%d removeCalls=%d lastRemCap=%d, want 6, 1, %d",
+			fp.have, fp.removeCalls, fp.lastRemCap, maxRemovePerTick)
+	}
+
+	// Ticks 4 & 5: streak restarted, still 6.
+	m.TickForTest()
+	m.TickForTest()
+	if fp.have != 6 || fp.removeCalls != 1 {
+		t.Fatalf("ticks 4-5: have=%d removeCalls=%d, want 6 and 1", fp.have, fp.removeCalls)
+	}
+
+	// Tick 6: shrink fires again, capped at 2 (6 -> 4).
+	m.TickForTest()
+	if fp.have != 4 || fp.removeCalls != 2 {
+		t.Fatalf("tick 6: have=%d removeCalls=%d, want 4 and 2", fp.have, fp.removeCalls)
+	}
+}
+
+// TestSessionAwareScaleMonitor_DrainingCapAndMinFloor verifies growth caps
+// when draining connections exist: active + draining never exceeds
+// maxServerCount, growth-capped ticks do not shrink, and active pool still
+// recovers to minFloor even if all channels are draining.
+func TestSessionAwareScaleMonitor_DrainingCapAndMinFloor(t *testing.T) {
+	cases := []struct {
+		name          string
+		have          int
+		draining      int
+		activeStreams int
+		wantHave      int
+		wantAdds      int
+		wantRemoves   int
+	}{
+		{
+			name:          "at_physical_cap_no_overdial_and_no_shrink",
+			have:          4,
+			draining:      2,
+			activeStreams: 12, // target=6 > have=4, but have+draining == max=6
+			wantHave:      4,
+			wantAdds:      0,
+			wantRemoves:   0,
+		},
+		{
+			name:          "over_physical_cap_high_demand_no_overdial_and_no_shrink",
+			have:          4,
+			draining:      3,
+			activeStreams: 12, // target=6 > have=4, growCap=3 < have=4 -> must not shrink
+			wantHave:      4,
+			wantAdds:      0,
+			wantRemoves:   0,
+		},
+		{
+			name:          "partial_headroom_grows_up_to_max_minus_draining",
+			have:          3,
+			draining:      2,
+			activeStreams: 12, // target=6, growCap=4 -> dials 1 so active+draining == 6
+			wantHave:      4,
+			wantAdds:      1,
+			wantRemoves:   0,
+		},
+		{
+			name:          "all_draining_still_ensures_min_floor",
+			have:          0,
+			draining:      6,
+			activeStreams: 0, // target=2, max-draining=0 -> growCap floors at min=2
+			wantHave:      2,
+			wantAdds:      1,
+			wantRemoves:   0,
+		},
+		{
+			name:          "all_draining_high_demand_caps_at_min_floor",
+			have:          1,
+			draining:      6,
+			activeStreams: 20, // target=6, max-draining=0 -> growCap floors at min=2
+			wantHave:      2,
+			wantAdds:      1,
+			wantRemoves:   0,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			fp := &fakeSessionScalePool{
+				have:          tc.have,
+				draining:      tc.draining,
+				activeStreams: tc.activeStreams,
+			}
+			m := newSessionAwareScaleMonitorForTest(fp)
+			if err := m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+				MinServerCount:        2,
+				MaxServerCount:        6,
+				PerServerSessionCount: 4,
+			}); err != nil {
+				t.Fatalf("OnConfig: %v", err)
+			}
+
+			// Run multiple ticks to verify grow-capped never accumulates a downscale streak.
+			for i := 0; i < defaultDownscaleTicksRequired; i++ {
+				m.TickForTest()
+			}
+			if fp.have != tc.wantHave {
+				t.Errorf("have = %d, want %d", fp.have, tc.wantHave)
+			}
+			if fp.addCalls != tc.wantAdds {
+				t.Errorf("addCalls = %d, want %d", fp.addCalls, tc.wantAdds)
+			}
+			if fp.removeCalls != tc.wantRemoves {
+				t.Errorf("removeCalls = %d, want %d", fp.removeCalls, tc.wantRemoves)
+			}
+		})
 	}
 }
 
@@ -358,11 +599,29 @@ func TestSessionAwareScaleMonitor_RealPoolScaleUpAndDown(t *testing.T) {
 		t.Fatalf("after scale-up tick: pool.Num() = %d, want 6", got)
 	}
 
-	// Clear all streams -> 0 streams -> target = min = 2 -> shrinks pool from 6 to 2.
+	// Clear all streams -> 0 streams -> target = min = 2.
+	// Downscale requires defaultDownscaleTicksRequired consecutive ticks and
+	// removes at most maxRemovePerTick (2) per shrink step: 6 -> 4 -> 2.
 	setConnLoads(pool.getConns(), 0, 0)
+	for i := 0; i < defaultDownscaleTicksRequired-1; i++ {
+		m.TickForTest()
+		if got := pool.Num(); got != 6 {
+			t.Fatalf("downscale tick %d: pool.Num() = %d, want 6 (hysteresis)", i+1, got)
+		}
+	}
+	m.TickForTest()
+	if got := pool.Num(); got != 4 {
+		t.Fatalf("after first scale-down step: pool.Num() = %d, want 4", got)
+	}
+	for i := 0; i < defaultDownscaleTicksRequired-1; i++ {
+		m.TickForTest()
+		if got := pool.Num(); got != 4 {
+			t.Fatalf("second downscale step tick %d: pool.Num() = %d, want 4", i+1, got)
+		}
+	}
 	m.TickForTest()
 	if got := pool.Num(); got != 2 {
-		t.Fatalf("after scale-down tick: pool.Num() = %d, want 2", got)
+		t.Fatalf("after second scale-down step: pool.Num() = %d, want 2", got)
 	}
 }
 
@@ -407,13 +666,16 @@ func TestSessionAwareScaleMonitor_ShrinkPrefersIdleAndLeastStreamedConns(t *test
 	defer m.Stop()
 
 	// total streams = 4, perServerSessionCount = 4 -> target = ceil(4*2 / 4) = 2.
-	// Shrinking from 4 -> 2 must drain the 2 idle connections and keep the 2 busy ones.
+	// Shrinking from 4 -> 2 after defaultDownscaleTicksRequired ticks must drain
+	// the 2 idle connections and keep the 2 busy ones.
 	m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
 		MinServerCount:        2,
 		MaxServerCount:        6,
 		PerServerSessionCount: 4,
 	})
-	m.TickForTest()
+	for i := 0; i < defaultDownscaleTicksRequired; i++ {
+		m.TickForTest()
+	}
 
 	remaining := pool.getConns()
 	if len(remaining) != 2 {
@@ -431,6 +693,105 @@ func TestSessionAwareScaleMonitor_ShrinkPrefersIdleAndLeastStreamedConns(t *test
 	// Reset simulated loads so pool.Close() drains cleanly without waiting on phantom streams.
 	busyOldest.streamingLoad.Store(0)
 	busySecond.streamingLoad.Store(0)
+}
+
+// TestSessionAwareScaleMonitor_RealPoolDrainingStreamsDoNotCauseOverDial
+// verifies end-to-end against a real BigtableChannelPool that streams riding
+// draining connections neither inflate ActiveStreamCount nor allow dialing
+// physical connections past maxServerCount while draining channels remain live.
+func TestSessionAwareScaleMonitor_RealPoolDrainingStreamsDoNotCauseOverDial(t *testing.T) {
+	addr := setupTestServer(t, &fakeService{})
+	dial := func() (*BigtableConn, error) { return dialBigtableserver(addr) }
+
+	pool, err := NewBigtableChannelPool(
+		context.Background(),
+		6,
+		btopt.RoundRobin,
+		dial,
+		time.Now(),
+		WithChannelPrimer(NoOpChannelPrimer{}),
+		WithDirectAccessChecker(newDisabledDirectAccessChecker(nil, nil)),
+		WithDrainWaitUntilIdle(),
+	)
+	if err != nil {
+		t.Fatalf("NewBigtableChannelPool: %v", err)
+	}
+	defer pool.Close()
+
+	conns := pool.getConns()
+	// 10 total streams across 6 conns -> target = ceil(10*2 / 4) = 5.
+	loads := []int32{2, 2, 2, 2, 1, 1}
+	for i, c := range conns {
+		c.streamingLoad.Store(loads[i])
+	}
+	drainingConn := conns[4] // least-streamed oldest (1 stream)
+
+	m := NewSessionAwareScaleMonitorForTest(pool)
+	m.Start(context.Background())
+	defer m.Stop()
+	if err := m.OnConfig(&spb.SessionClientConfiguration_ChannelPoolConfiguration{
+		MinServerCount:        2,
+		MaxServerCount:        6,
+		PerServerSessionCount: 4,
+	}); err != nil {
+		t.Fatalf("OnConfig: %v", err)
+	}
+
+	// 3 consecutive ticks shrink 6 -> 5, moving a 1-stream channel to drainingConns.
+	for i := 0; i < defaultDownscaleTicksRequired; i++ {
+		m.TickForTest()
+	}
+	if got := pool.Num(); got != 5 {
+		t.Fatalf("pool.Num() after shrink = %d, want 5", got)
+	}
+	if got := pool.DrainingCount(); got != 1 {
+		t.Fatalf("pool.DrainingCount() after shrink = %d, want 1", got)
+	}
+	if got := pool.ActiveStreamCount(); got != 9 {
+		t.Fatalf("pool.ActiveStreamCount() = %d, want 9", got)
+	}
+	if got := pool.TotalStreamCount(); got != 10 {
+		t.Fatalf("pool.TotalStreamCount() = %d, want 10", got)
+	}
+
+	// Add 1 active stream (active=10, draining=1, total=11). Previously
+	// TotalStreamCount=11 drove target=ceil(22/4)=6 and dialed a 7th physical
+	// connection. With ActiveStreamCount=10, target=5 == have -> no over-dial.
+	pool.getConns()[0].streamingLoad.Add(1)
+	m.TickForTest()
+	if got := pool.Num(); got != 5 {
+		t.Fatalf("pool.Num() with 10 active + 1 draining stream = %d, want 5 (no over-dial)", got)
+	}
+
+	// Even when active demand rises to 12 streams (target=6), have+draining is
+	// already at maxServerCount=6 so no extra physical connection may be dialed.
+	pool.getConns()[0].streamingLoad.Add(2)
+	m.TickForTest()
+	if got := pool.Num(); got != 5 {
+		t.Fatalf("pool.Num() at physical cap (5 active + 1 draining == max 6) = %d, want 5", got)
+	}
+
+	// Once the draining connection finishes its stream and closes, the monitor
+	// can grow the active pool to 6 without exceeding maxServerCount.
+	if !drainingConn.isDraining() {
+		// Tie-breaking by createdAt may pick conns[4] or conns[5]; clear whichever drained.
+		drainingConn = conns[5]
+	}
+	drainingConn.streamingLoad.Store(0)
+	deadline := time.Now().Add(2 * time.Second)
+	for pool.DrainingCount() > 0 {
+		if time.Now().After(deadline) {
+			t.Fatalf("DrainingCount still %d after draining stream finished", pool.DrainingCount())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	m.TickForTest()
+	if got := pool.Num(); got != 6 {
+		t.Fatalf("pool.Num() after draining finished = %d, want 6", got)
+	}
+
+	setConnLoads(pool.getConns(), 0, 0)
 }
 
 // TestTotalStreamCount_IncludesDrainingConnections verifies that connections
@@ -477,6 +838,12 @@ func TestTotalStreamCount_IncludesDrainingConnections(t *testing.T) {
 	}
 	if got := pool.TotalStreamCount(); got != 9 {
 		t.Fatalf("TotalStreamCount while connection is draining = %d, want 9 (must include 2 draining streams)", got)
+	}
+	if got := pool.ActiveStreamCount(); got != 7 {
+		t.Fatalf("ActiveStreamCount while connection is draining = %d, want 7 (must exclude 2 draining streams)", got)
+	}
+	if got := pool.DrainingCount(); got != 1 {
+		t.Fatalf("DrainingCount while connection is draining = %d, want 1", got)
 	}
 
 	// Finish the 2 streams on the draining connection and wait for

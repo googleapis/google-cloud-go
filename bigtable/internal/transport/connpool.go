@@ -141,6 +141,17 @@ func WithLogger(logger *log.Logger) BigtableChannelPoolOption {
 	}
 }
 
+// WithDrainWaitUntilIdle configures waitForDrainAndClose to wait until a
+// draining connection's in-flight load reaches zero (or the pool is closed),
+// rather than force-closing active streams after maxDrainingTimeout. Session
+// channel pools enable this so long-lived Bigtable sessions drain naturally
+// instead of being severed on a fixed timer.
+func WithDrainWaitUntilIdle() BigtableChannelPoolOption {
+	return func(p *BigtableChannelPool) {
+		p.drainWaitUntilIdle = true
+	}
+}
+
 const (
 	primeRPCTimeout = 10 * time.Second
 )
@@ -378,13 +389,23 @@ func (e *connEntry) markAsDraining() bool {
 func (p *BigtableChannelPool) waitForDrainAndClose(entry *connEntry) {
 	defer p.finishDraining(entry)
 
-	// Create a context with a drain timeout
-	timeout := p.drainTimeout
-	if timeout <= 0 {
-		timeout = maxDrainingTimeout
+	if entry.calculateConnLoad() == 0 {
+		btopt.Debugf(p.logger, "bigtable_connpool: Draining connection is idle, closing now.")
+		entry.conn.Close()
+		return
 	}
-	ctx, cancel := context.WithTimeout(p.poolCtx, timeout)
-	defer cancel()
+
+	ctx := p.poolCtx
+	var timeout time.Duration
+	if !p.drainWaitUntilIdle {
+		timeout = p.drainTimeout
+		if timeout <= 0 {
+			timeout = maxDrainingTimeout
+		}
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(p.poolCtx, timeout)
+		defer cancel()
+	}
 
 	ticker := time.NewTicker(250 * time.Millisecond) // 250ms tick
 	defer ticker.Stop()
@@ -400,7 +421,7 @@ func (p *BigtableChannelPool) waitForDrainAndClose(entry *connEntry) {
 				return
 			}
 		case <-ctx.Done():
-			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			if !p.drainWaitUntilIdle && errors.Is(ctx.Err(), context.DeadlineExceeded) {
 				btopt.Debugf(p.logger, "bigtable_connpool: Draining connection timed out after %v with load %d. Force closing.", timeout, entry.calculateConnLoad())
 			} else {
 				btopt.Debugf(p.logger, "bigtable_connpool: Draining connection canceled (%v) with load %d. Closing.", ctx.Err(), entry.calculateConnLoad())
@@ -448,6 +469,10 @@ type BigtableChannelPool struct {
 	drainingConns map[*connEntry]struct{}
 	// drainTimeout overrides maxDrainingTimeout for this pool when > 0.
 	drainTimeout time.Duration
+	// drainWaitUntilIdle disables the drain timeout in waitForDrainAndClose so
+	// draining connections stay open until their in-flight load reaches zero or
+	// poolCtx is canceled.
+	drainWaitUntilIdle bool
 
 	poolCtx    context.Context    // Context for the pool's background tasks
 	poolCancel context.CancelFunc // Function to cancel the poolCtx
@@ -701,15 +726,38 @@ func (p *BigtableChannelPool) finishDraining(entry *connEntry) {
 	p.drainingMu.Unlock()
 }
 
+// ActiveStreamCount returns the number of in-flight streaming RPCs across
+// active (non-draining) connections currently in p.conns. Streams still riding
+// draining connections are excluded so sizing decisions reflect demand on the
+// active pool rather than double-counting traffic that is already draining off
+// evicted channels.
+func (p *BigtableChannelPool) ActiveStreamCount() int {
+	conns := p.getConns()
+	total := 0
+	for _, entry := range conns {
+		if entry != nil && !entry.isDraining() {
+			total += int(entry.streamingLoad.Load())
+		}
+	}
+	return total
+}
+
+// DrainingCount returns the number of connections currently draining (removed
+// from active rotation and awaiting in-flight requests/streams to finish before
+// closing).
+func (p *BigtableChannelPool) DrainingCount() int {
+	p.drainingMu.Lock()
+	defer p.drainingMu.Unlock()
+	return len(p.drainingConns)
+}
+
 // TotalStreamCount returns the total number of in-flight streaming RPCs
 // across every channel in the pool — the sum of each connEntry's
 // streamingLoad across both active (p.conns) and draining connections
 // that have already been removed from p.conns while awaiting graceful
 // close. Sessions are bidi streams (one streaming RPC per open session),
 // so on session-mode traffic this equals the total session count riding
-// on the pool. SessionAwareScaleMonitor uses this as its input signal,
-// avoiding the need to reach across the session pool boundary to sum
-// per-resource session counts.
+// on the pool.
 func (p *BigtableChannelPool) TotalStreamCount() int {
 	p.drainingMu.Lock()
 	defer p.drainingMu.Unlock()
