@@ -46,6 +46,7 @@ import (
 	"google.golang.org/grpc/connectivity"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/resolver"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -366,9 +367,9 @@ func startMockOpaqueServer(t *testing.T, username string, password []byte, final
 
 	oprfSeed := []byte("oprf-seed-32-bytes-long-1234567")
 	argon2Params := &HashParameters_Argon2IdParameters{
-		IterationCount: 3,
-		MemoryUsage:    64 * 1024,
-		Parallelism:    4,
+		IterationCount: 1,
+		MemoryUsage:    8,
+		Parallelism:    1,
 		HashSize:       32,
 	}
 	oprfSeedKey, err := expand(oprfSeed, []byte(username+"OprfKey"), 32)
@@ -675,9 +676,6 @@ func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
 			})
 			defer cleanup()
 
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-
 			opts := []option.ClientOption{
 				option.WithEndpoint("passthrough:///bufnet"),
 				option.WithGRPCDialOption(grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
@@ -687,7 +685,7 @@ func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
 			}
 			opts = append(opts, tt.extraOpts...)
 
-			ts := NewTokenSource(ctx, "admin", []byte("secret"), opts)
+			ts := NewTokenSource(t.Context(), "admin", []byte("secret"), opts)
 			_, err := ts.Token()
 			if err == nil {
 				t.Fatal("ts.Token() expected error for insecure transport, got nil")
@@ -704,10 +702,9 @@ func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
 }
 
 func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
-	t.Skip("test expectations broken - https://github.com/googleapis/google-cloud-go/issues/21103")
 	t.Parallel()
 
-	tests := []struct {
+	secCases := []struct {
 		name  string
 		creds credentials.TransportCredentials
 	}{
@@ -737,6 +734,61 @@ func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
 		},
 	}
 
+	type testCase struct {
+		name      string
+		creds     credentials.TransportCredentials
+		optFunc   func(*grpc.ClientConn) option.ClientOption
+		extraOpts []option.ClientOption
+	}
+	var tests []testCase
+	for _, sc := range secCases {
+		tests = append(tests,
+			testCase{
+				name:    sc.name,
+				creds:   sc.creds,
+				optFunc: option.WithGRPCConn,
+			},
+			testCase{
+				name:      sc.name + " (new auth)",
+				creds:     sc.creds,
+				optFunc:   option.WithGRPCConn,
+				extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+			},
+		)
+	}
+	tests = append(tests,
+		testCase{
+			name:  "insecure WithConnPool",
+			creds: insecure.NewCredentials(),
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(singleConnPool{ClientConn: conn})
+			},
+		},
+		testCase{
+			name:  "insecure WithConnPool (new auth)",
+			creds: insecure.NewCredentials(),
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(singleConnPool{ClientConn: conn})
+			},
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+		testCase{
+			name:  "insecure WithConnPool nil Conn",
+			creds: insecure.NewCredentials(),
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(nilConnPool{ClientConn: conn})
+			},
+		},
+		testCase{
+			name:  "insecure WithConnPool nil Conn (new auth)",
+			creds: insecure.NewCredentials(),
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(nilConnPool{ClientConn: conn})
+			},
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+	)
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
@@ -760,12 +812,8 @@ func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
 			}
 			defer conn.Close()
 
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-
-			ts := NewTokenSource(ctx, "admin", []byte("secret"), []option.ClientOption{
-				option.WithGRPCConn(conn),
-			})
+			opts := append([]option.ClientOption{tt.optFunc(conn)}, tt.extraOpts...)
+			ts := NewTokenSource(t.Context(), "admin", []byte("secret"), opts)
 			_, err = ts.Token()
 			if err == nil {
 				t.Fatalf("ts.Token() expected error for %s, got nil", tt.name)
@@ -787,13 +835,22 @@ type singleConnPool struct {
 func (p singleConnPool) Conn() *grpc.ClientConn { return p.ClientConn }
 func (p singleConnPool) Num() int               { return 1 }
 
+// nilConnPool implements gtransport.ConnPool with Conn() returning nil while
+// delegating ClientConnInterface RPCs to the embedded ClientConn.
+type nilConnPool struct {
+	*grpc.ClientConn
+}
+
+func (p nilConnPool) Conn() *grpc.ClientConn { return nil }
+func (p nilConnPool) Num() int               { return 1 }
+
 func TestTokenSource_PreservesPreDialedTLSConn(t *testing.T) {
-	t.Skip("test expectations broken - https://github.com/googleapis/google-cloud-go/issues/21104")
 	t.Parallel()
 
 	tests := []struct {
-		name    string
-		optFunc func(*grpc.ClientConn) option.ClientOption
+		name      string
+		optFunc   func(*grpc.ClientConn) option.ClientOption
+		extraOpts []option.ClientOption
 	}{
 		{
 			name: "WithGRPCConn",
@@ -802,10 +859,37 @@ func TestTokenSource_PreservesPreDialedTLSConn(t *testing.T) {
 			},
 		},
 		{
+			name: "WithGRPCConn (new auth)",
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return option.WithGRPCConn(conn)
+			},
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+		{
 			name: "WithConnPool",
 			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
 				return gtransport.WithConnPool(singleConnPool{ClientConn: conn})
 			},
+		},
+		{
+			name: "WithConnPool (new auth)",
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(singleConnPool{ClientConn: conn})
+			},
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+		{
+			name: "WithConnPool nil Conn",
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(nilConnPool{ClientConn: conn})
+			},
+		},
+		{
+			name: "WithConnPool nil Conn (new auth)",
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(nilConnPool{ClientConn: conn})
+			},
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
 		},
 	}
 
@@ -822,8 +906,7 @@ func TestTokenSource_PreservesPreDialedTLSConn(t *testing.T) {
 			})
 			defer cleanup()
 
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
+			ctx := t.Context()
 
 			conn, err := gtransport.Dial(ctx, append([]option.ClientOption{option.WithoutAuthentication()}, opts...)...)
 			if err != nil {
@@ -831,9 +914,8 @@ func TestTokenSource_PreservesPreDialedTLSConn(t *testing.T) {
 			}
 			defer conn.Close()
 
-			ts := NewTokenSource(ctx, username, password, []option.ClientOption{
-				tt.optFunc(conn),
-			})
+			tsOpts := append([]option.ClientOption{tt.optFunc(conn)}, tt.extraOpts...)
+			ts := NewTokenSource(ctx, username, password, tsOpts)
 
 			if _, err := ts.Token(); err != nil {
 				t.Fatalf("first ts.Token() failed: %v", err)
@@ -850,6 +932,161 @@ func TestTokenSource_PreservesPreDialedTLSConn(t *testing.T) {
 			}
 			if w, g := int32(2), streamCount.Load(); w != g {
 				t.Fatalf("login stream count mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+		})
+	}
+}
+
+type countingResolverBuilder struct {
+	scheme string
+	builds *atomic.Int32
+	closes *atomic.Int32
+}
+
+func (b *countingResolverBuilder) Build(target resolver.Target, cc resolver.ClientConn, _ resolver.BuildOptions) (resolver.Resolver, error) {
+	b.builds.Add(1)
+	if err := cc.UpdateState(resolver.State{
+		Addresses: []resolver.Address{{Addr: target.Endpoint()}},
+	}); err != nil {
+		return nil, err
+	}
+	return countingResolver{closes: b.closes}, nil
+}
+
+func (b *countingResolverBuilder) Scheme() string { return b.scheme }
+
+type countingResolver struct {
+	closes *atomic.Int32
+}
+
+func (countingResolver) ResolveNow(resolver.ResolveNowOptions) {}
+func (r countingResolver) Close()                              { r.closes.Add(1) }
+
+func TestTokenSource_UsesSingleConnectionDespitePoolSizeOption(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		extraOpts []option.ClientOption
+	}{
+		{
+			name: "default_auth",
+		},
+		{
+			name:      "new_auth",
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			username := "admin"
+			password := []byte("admin1234")
+
+			baseOpts, _, cleanup := startMockOpaqueServer(t, username, password, &AccessToken{
+				Signature:      []byte("mock-signature"),
+				ExpirationTime: timestamppb.New(time.Now().Add(1 * time.Hour)),
+			})
+			defer cleanup()
+
+			var resolverBuilds, resolverCloses atomic.Int32
+			rb := &countingResolverBuilder{
+				scheme: "counting",
+				builds: &resolverBuilds,
+				closes: &resolverCloses,
+			}
+
+			tsOpts := append(append([]option.ClientOption(nil), baseOpts...),
+				option.WithEndpoint("counting:///localhost:443"),
+				option.WithGRPCDialOption(grpc.WithResolvers(rb)),
+				option.WithGRPCConnectionPool(4),
+			)
+			tsOpts = append(tsOpts, tt.extraOpts...)
+
+			ts := NewTokenSource(t.Context(), username, password, tsOpts)
+			tok, err := ts.Token()
+			if err != nil {
+				t.Fatalf("ts.Token() failed: %v", err)
+			}
+			if tok == nil || tok.AccessToken == "" {
+				t.Fatalf("ts.Token() returned empty token: %v", tok)
+			}
+			if w, g := int32(1), resolverBuilds.Load(); w != g {
+				t.Errorf("resolver build count mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if w, g := int32(1), resolverCloses.Load(); w != g {
+				t.Errorf("resolver close count after ts.Token() mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+		})
+	}
+}
+
+func TestTokenSource_PreDialedConnTakesPrecedenceOverEndpoint(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		extraOpts []option.ClientOption
+	}{
+		{
+			name: "default_auth",
+		},
+		{
+			name:      "new_auth",
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			username := "admin"
+			password := []byte("admin1234")
+
+			opts, streamCount, cleanup := startMockOpaqueServer(t, username, password, &AccessToken{
+				Signature:      []byte("mock-signature"),
+				ExpirationTime: timestamppb.New(time.Now().Add(1 * time.Hour)),
+			})
+			defer cleanup()
+
+			ctx := t.Context()
+
+			conn, err := gtransport.Dial(ctx, append([]option.ClientOption{option.WithoutAuthentication()}, opts...)...)
+			if err != nil {
+				t.Fatalf("gtransport.Dial() unexpected error: %v", err)
+			}
+			defer conn.Close()
+
+			var dialerTrapCalls atomic.Int32
+			tsOpts := []option.ClientOption{
+				option.WithGRPCConn(conn),
+				option.WithEndpoint("localhost:443"),
+				option.WithGRPCDialOption(grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
+					dialerTrapCalls.Add(1)
+					return nil, errors.New("unexpected dial when WithGRPCConn is provided")
+				})),
+			}
+			tsOpts = append(tsOpts, tt.extraOpts...)
+
+			ts := NewTokenSource(ctx, username, password, tsOpts)
+			tok, err := ts.Token()
+			if err != nil {
+				t.Fatalf("ts.Token() failed: %v", err)
+			}
+			if tok == nil || tok.AccessToken == "" {
+				t.Fatalf("ts.Token() returned empty token: %v", tok)
+			}
+			if w, g := int32(0), dialerTrapCalls.Load(); w != g {
+				t.Errorf("dialer trap invocation count mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if w, g := int32(1), streamCount.Load(); w != g {
+				t.Errorf("login stream count mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if g := conn.GetState(); g == connectivity.Shutdown {
+				t.Fatalf("pre-dialed conn state after ts.Token():\n Want: not %v\n  Got: %v", connectivity.Shutdown, g)
 			}
 		})
 	}
