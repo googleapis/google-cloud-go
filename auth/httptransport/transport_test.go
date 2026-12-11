@@ -15,8 +15,13 @@
 package httptransport
 
 import (
+	"context"
+	"io"
+	"net/http"
+	"strings"
 	"testing"
 
+	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/internal"
 )
 
@@ -61,6 +66,110 @@ func TestAuthTransport_GetClientUniverseDomain(t *testing.T) {
 			got := at.getClientUniverseDomain()
 			if got != tt.want {
 				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+type countingTP struct {
+	calls int
+}
+
+func (tp *countingTP) Token(context.Context) (*auth.Token, error) {
+	tp.calls++
+	return &auth.Token{Value: "fake-token"}, nil
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func TestAuthTransport_RoundTrip_ValidatesUniverseDomainBeforeToken(t *testing.T) {
+	tests := []struct {
+		name                 string
+		clientUniverseDomain string
+		envUniverseDomain    string
+		credUniverseDomain   string
+		skipValidation       bool
+		wantErr              bool
+		wantTokenCalls       int
+	}{
+		{
+			name:                 "mismatch via client option fails before Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   "",
+			wantErr:              true,
+			wantTokenCalls:       0,
+		},
+		{
+			name:               "mismatch via env var fails before Token",
+			envUniverseDomain:  "example.com",
+			credUniverseDomain: "",
+			wantErr:            true,
+			wantTokenCalls:     0,
+		},
+		{
+			name:                 "matching non-default universe calls Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   "example.com",
+			wantErr:              false,
+			wantTokenCalls:       1,
+		},
+		{
+			name:                 "skip validation calls Token on mismatch",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   "",
+			skipValidation:       true,
+			wantErr:              false,
+			wantTokenCalls:       1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, tt.envUniverseDomain)
+			tp := &countingTP{}
+			var udp auth.CredentialsPropertyProvider
+			if tt.credUniverseDomain != "" {
+				udp = internal.StaticCredentialsProperty(tt.credUniverseDomain)
+			}
+			var baseCalls int
+			at := &authTransport{
+				creds: auth.NewCredentials(&auth.CredentialsOptions{
+					TokenProvider:          tp,
+					UniverseDomainProvider: udp,
+				}),
+				base: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+					baseCalls++
+					return &http.Response{
+						StatusCode: http.StatusOK,
+						Body:       io.NopCloser(strings.NewReader("")),
+						Request:    req,
+					}, nil
+				}),
+				clientUniverseDomain:         tt.clientUniverseDomain,
+				skipUniverseDomainValidation: tt.skipValidation,
+			}
+			req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "https://example.com", nil)
+			if err != nil {
+				t.Fatalf("http.NewRequestWithContext() = %v", err)
+			}
+			resp, err := at.RoundTrip(req)
+			if resp != nil && resp.Body != nil {
+				resp.Body.Close()
+			}
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("RoundTrip() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if tt.wantErr && !strings.Contains(err.Error(), "does not match the universe domain") {
+				t.Errorf("RoundTrip() error = %q, want universe domain mismatch error", err.Error())
+			}
+			if tp.calls != tt.wantTokenCalls {
+				t.Errorf("Token() called %d times, want %d", tp.calls, tt.wantTokenCalls)
+			}
+			if baseCalls != tt.wantTokenCalls {
+				t.Errorf("base.RoundTrip() called %d times, want %d", baseCalls, tt.wantTokenCalls)
 			}
 		})
 	}
