@@ -29,6 +29,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"cloud.google.com/go/auth"
@@ -50,6 +51,7 @@ import (
 	"google.golang.org/protobuf/protoadapt"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/testing/protocmp"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func TestBytesCodecV2(t *testing.T) {
@@ -1071,96 +1073,509 @@ func TestVerifyChecksums(t *testing.T) {
 }
 
 func TestBidiReadStreamSessionGracefulShutdown(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	session := &bidiReadStreamSession{
-		reqC:   make(chan *storagepb.BidiReadObjectRequest, 5),
-		ctx:    ctx,
-		cancel: cancel,
+	wireMsg, err := proto.Marshal(&storagepb.BidiReadObjectResponse{
+		ObjectDataRanges: []*storagepb.ObjectRangeData{{
+			ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, 4096)},
+			ReadRange:       &storagepb.ReadRange{ReadId: 1, ReadLength: 4096},
+		}},
+	})
+	if err != nil {
+		t.Fatalf("proto.Marshal: %v", err)
 	}
 
-	// Initial shutdown should close reqC and set manualShutdown.
-	session.Shutdown()
+	t.Run("DrainsInFlightMessages", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
 
-	if !session.manualShutdown {
-		t.Errorf("expected session.manualShutdown to be true")
-	}
-
-	select {
-	case _, ok := <-session.reqC:
-		if ok {
-			t.Errorf("expected reqC to be closed")
+		var pool testBufferPool
+		fakeStream := &fakeBidiReadObjectClient{
+			closeSendCh:   make(chan struct{}),
+			msgsBeforeEOF: 2,
+			msgPayload:    wireMsg,
+			bufferPool:    &pool,
+			streamCtx:     ctx,
 		}
-	default:
-		t.Errorf("expected reqC to be closed and readable")
-	}
+		session := &bidiReadStreamSession{
+			reqC:       make(chan *storagepb.BidiReadObjectRequest, 5),
+			shutdownC:  make(chan struct{}),
+			ctx:        ctx,
+			managerCtx: ctx,
+			cancel:     cancel,
+			stream:     fakeStream,
+			params:     &newMultiRangeDownloaderParams{disableMRDReadChecksum: true},
+		}
+		session.wg.Add(2)
+		go session.sendLoop()
+		go session.receiveLoop()
 
-	// Calling Shutdown again should be idempotent and not panic.
-	session.Shutdown()
+		// Initial shutdown should close shutdownC, set manualShutdown, and drain
+		// remaining messages on the stream until EOF before cancelling ctx.
+		session.Shutdown()
+
+		if !session.manualShutdown {
+			t.Errorf("got session.manualShutdown = false, want true")
+		}
+		if !fakeStream.closeSendCalled {
+			t.Errorf("got fakeStream.closeSendCalled = false, want true")
+		}
+		if got, want := fakeStream.recvCount, 3; got != want {
+			t.Errorf("got fakeStream.recvCount = %d, want %d (2 in-flight messages + EOF)", got, want)
+		}
+		if !fakeStream.eofBeforeCancel {
+			t.Errorf("got fakeStream.eofBeforeCancel = false, want true")
+		}
+		if allocs, frees := pool.getAllocsAndFrees(); allocs == 0 || frees != allocs {
+			t.Errorf("got testBufferPool allocs=%d frees=%d, want allocs>0 and frees==allocs", allocs, frees)
+		}
+
+		select {
+		case <-session.shutdownC:
+		default:
+			t.Errorf("got shutdownC open, want closed")
+		}
+
+		// SendRequest and repeated Shutdown after shutdown should be safe no-ops.
+		session.SendRequest(&storagepb.BidiReadObjectRequest{})
+		session.Shutdown()
+	})
+
+	t.Run("UnblocksReceiveLoopBlockedOnRespC", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+
+			var pool testBufferPool
+			firstMsgDelivered := make(chan struct{})
+			fakeStream := &fakeBidiReadObjectClient{
+				closeSendCh:                 make(chan struct{}),
+				firstMsgDelivered:           firstMsgDelivered,
+				deliverFirstBeforeCloseSend: true,
+				msgsBeforeEOF:               2,
+				msgPayload:                  wireMsg,
+				bufferPool:                  &pool,
+				streamCtx:                   ctx,
+			}
+			// Unbuffered respC with no reader simulates Shutdown running on the event
+			// loop while receiveLoop is blocked trying to send on sessionResps.
+			session := &bidiReadStreamSession{
+				reqC:       make(chan *storagepb.BidiReadObjectRequest, 5),
+				respC:      make(chan mrdSessionResult),
+				shutdownC:  make(chan struct{}),
+				ctx:        ctx,
+				managerCtx: ctx,
+				cancel:     cancel,
+				stream:     fakeStream,
+				params:     &newMultiRangeDownloaderParams{disableMRDReadChecksum: true},
+			}
+			session.wg.Add(2)
+			go session.sendLoop()
+			go session.receiveLoop()
+
+			<-firstMsgDelivered
+			synctest.Wait()
+
+			session.Shutdown()
+
+			if got, want := fakeStream.recvCount, 3; got != want {
+				t.Errorf("got fakeStream.recvCount = %d, want %d (receiveLoop should unblock from respC and drain to EOF)", got, want)
+			}
+			if !fakeStream.eofBeforeCancel {
+				t.Errorf("got fakeStream.eofBeforeCancel = false, want true")
+			}
+			if allocs, frees := pool.getAllocsAndFrees(); allocs == 0 || frees != allocs {
+				t.Errorf("got testBufferPool allocs=%d frees=%d, want allocs>0 and frees==allocs", allocs, frees)
+			}
+		})
+	})
+
+	t.Run("UnblocksErrorDeliveryBlockedOnRespC", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			managerCtx := t.Context()
+			ctx, cancel := context.WithCancel(managerCtx)
+			defer cancel()
+
+			firstMsgDelivered := make(chan struct{})
+			fakeStream := &fakeBidiReadObjectClient{
+				firstMsgDelivered: firstMsgDelivered,
+				recvErr:           status.Error(codes.Unavailable, "stream error"),
+				streamCtx:         ctx,
+			}
+			// Unbuffered respC with distinct uncanceled managerCtx verifies
+			// receiveLoop unblocks error delivery via shutdownC during Shutdown.
+			session := &bidiReadStreamSession{
+				reqC:       make(chan *storagepb.BidiReadObjectRequest, 5),
+				respC:      make(chan mrdSessionResult),
+				shutdownC:  make(chan struct{}),
+				ctx:        ctx,
+				managerCtx: managerCtx,
+				cancel:     cancel,
+				stream:     fakeStream,
+				params:     &newMultiRangeDownloaderParams{disableMRDReadChecksum: true},
+			}
+			session.wg.Add(2)
+			go session.sendLoop()
+			go session.receiveLoop()
+
+			<-firstMsgDelivered
+			synctest.Wait()
+
+			session.Shutdown()
+
+			if !fakeStream.closeSendCalled {
+				t.Errorf("got fakeStream.closeSendCalled = false, want true")
+			}
+		})
+	})
+}
+
+type fakeRangeReadServer struct {
+	storagepb.UnimplementedStorageServer
+	data             []byte
+	omitContentRange bool
+	omitMetadata     bool
+	unfinalized      bool
+	reportedSize     int64
+	chunkSize        int
+}
+
+func (s *fakeRangeReadServer) metadata() *storagepb.Object {
+	if s.omitMetadata {
+		return nil
+	}
+	sz := int64(len(s.data))
+	if s.reportedSize > 0 {
+		sz = s.reportedSize
+	}
+	obj := &storagepb.Object{Size: sz}
+	if !s.unfinalized {
+		obj.FinalizeTime = timestamppb.Now()
+	}
+	return obj
+}
+
+func (s *fakeRangeReadServer) sliceRange(offset, limit int64) (start, end int64, slice []byte) {
+	end = int64(len(s.data))
+	start = offset
+	if start < 0 {
+		start = max(end+start, 0)
+	}
+	if limit > 0 && start+limit < end {
+		end = start + limit
+	}
+	return start, end, s.data[start:end]
+}
+
+func (s *fakeRangeReadServer) ReadObject(req *storagepb.ReadObjectRequest, stream storagepb.Storage_ReadObjectServer) error {
+	start, end, slice := s.sliceRange(req.GetReadOffset(), req.GetReadLimit())
+	var cr *storagepb.ContentRange
+	if !s.omitContentRange {
+		cr = &storagepb.ContentRange{Start: start, End: end, CompleteLength: int64(len(s.data))}
+	}
+	return stream.Send(&storagepb.ReadObjectResponse{
+		ChecksummedData: &storagepb.ChecksummedData{Content: slice},
+		ContentRange:    cr,
+		Metadata:        s.metadata(),
+	})
+}
+
+func (s *fakeRangeReadServer) BidiReadObject(stream storagepb.Storage_BidiReadObjectServer) error {
+	req, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	rr := req.GetReadRanges()[0]
+	start, _, slice := s.sliceRange(rr.GetReadOffset(), rr.GetReadLength())
+	step := len(slice)
+	if s.chunkSize > 0 && s.chunkSize < step {
+		step = s.chunkSize
+	}
+	for off := 0; ; off += step {
+		chunkEnd := min(off+step, len(slice))
+		isLast := chunkEnd == len(slice)
+		resp := &storagepb.BidiReadObjectResponse{
+			ObjectDataRanges: []*storagepb.ObjectRangeData{{
+				ChecksummedData: &storagepb.ChecksummedData{Content: slice[off:chunkEnd]},
+				ReadRange:       &storagepb.ReadRange{ReadOffset: start + int64(off), ReadLength: int64(chunkEnd - off), ReadId: rr.GetReadId()},
+				RangeEnd:        isLast,
+			}},
+		}
+		if off == 0 {
+			resp.Metadata = s.metadata()
+		}
+		if err := stream.Send(resp); err != nil {
+			return err
+		}
+		if isLast {
+			return nil
+		}
+	}
+}
+
+type rangeDrainTestCase struct {
+	name             string
+	offset           int64
+	length           int64
+	readBytes        int
+	omitContentRange bool
+	omitMetadata     bool
+	reportedSize     int64
+	chunkSize        int
+	wantDrained      bool
+}
+
+var rangeDrainTestCases = []rangeDrainTestCase{
+	{name: "full read", offset: 0, length: -1, readBytes: 100, wantDrained: true},
+	{name: "completed partial range read", offset: 20, length: 10, readBytes: 10, wantDrained: true},
+	{name: "multi-chunk completed bounded range read", offset: 10, length: 50, readBytes: 50, chunkSize: 20, wantDrained: true},
+	{name: "open-ended range from offset", offset: 20, length: -1, readBytes: 80, wantDrained: true},
+	{name: "negative-offset suffix range", offset: -15, length: -1, readBytes: 15, wantDrained: true},
+	{name: "negative-offset larger than object size", offset: -150, length: -1, readBytes: 100, wantDrained: true},
+	{name: "range length past object end", offset: 80, length: 50, readBytes: 20, wantDrained: true},
+	{name: "incomplete partial range read", offset: 20, length: 10, readBytes: 4, wantDrained: false},
 }
 
 func TestGRPCReaderCloseDrainOnCompletion(t *testing.T) {
-	var canceled bool
-	mockCancel := func() {
-		canceled = true
-	}
+	data := bytes.Repeat([]byte("0123456789"), 10) // 100 bytes
+	srv := &fakeRangeReadServer{data: data}
+	c := newBufconnGRPCClient(t, srv).tc.(*grpcStorageClient)
 
-	fakeStream := &fakeBidiReadObjectClient{}
-	r := &gRPCReader{
-		size:      100,
-		seen:      100,
+	for _, unfinalized := range []bool{false, true} {
+		mode := "finalized"
+		cases := slices.Clone(rangeDrainTestCases)
+		if unfinalized {
+			mode = "unfinalized"
+			cases = append(cases,
+				rangeDrainTestCase{
+					name:         "bounded range read with stale smaller metadata size",
+					offset:       10,
+					length:       30,
+					readBytes:    30,
+					reportedSize: 10,
+					wantDrained:  true,
+				},
+				rangeDrainTestCase{
+					name:        "multi-chunk completed open-ended read",
+					offset:      0,
+					length:      -1,
+					readBytes:   100,
+					chunkSize:   25,
+					wantDrained: true,
+				},
+				rangeDrainTestCase{
+					name:        "multi-chunk incomplete open-ended read",
+					offset:      0,
+					length:      -1,
+					readBytes:   25,
+					chunkSize:   25,
+					wantDrained: false,
+				},
+				rangeDrainTestCase{
+					name:         "negative-offset suffix read without metadata",
+					offset:       -15,
+					length:       -1,
+					readBytes:    15,
+					omitMetadata: true,
+					wantDrained:  true,
+				},
+			)
+		}
+		t.Run(mode, func(t *testing.T) {
+			for _, tc := range cases {
+				t.Run(tc.name, func(t *testing.T) {
+					srv.unfinalized = unfinalized
+					srv.reportedSize = tc.reportedSize
+					srv.chunkSize = tc.chunkSize
+					srv.omitMetadata = tc.omitMetadata
+					r, err := c.NewRangeReader(t.Context(), &newRangeReaderParams{
+						bucket: "b",
+						object: "o",
+						gen:    -1,
+						offset: tc.offset,
+						length: tc.length,
+					})
+					if err != nil {
+						t.Fatalf("NewRangeReader: %v", err)
+					}
+					gr := r.reader.(*gRPCReader)
+					if !tc.omitMetadata {
+						metaSize := int64(len(data))
+						if tc.reportedSize > 0 {
+							metaSize = tc.reportedSize
+						}
+						wantStart := tc.offset
+						if wantStart < 0 {
+							wantStart = max(metaSize+wantStart, 0)
+						}
+						if r.Attrs.StartOffset != wantStart {
+							t.Errorf("got StartOffset = %d, want %d", r.Attrs.StartOffset, wantStart)
+						}
+						wantSize := rangeReaderRemain(metaSize, wantStart, tc.length)
+						if unfinalized && tc.offset >= 0 && tc.length > 0 {
+							wantSize = tc.length
+						}
+						if gr.size != wantSize {
+							t.Errorf("got gr.size = %d, want %d", gr.size, wantSize)
+						}
+					}
+
+					if _, err := io.ReadFull(r, make([]byte, tc.readBytes)); err != nil {
+						t.Fatalf("io.ReadFull: %v", err)
+					}
+					fakeStream := &fakeBidiReadObjectClient{ClientStream: gr.stream}
+					gr.stream = fakeStream
+					var canceled atomic.Bool
+					origCancel := gr.cancel
+					gr.cancel = func() {
+						canceled.Store(true)
+						origCancel()
+					}
+
+					if gr.hasKnownSize() && gr.seen == gr.size {
+						n, err := r.Read(make([]byte, 1))
+						if n != 0 || err != io.EOF {
+							t.Errorf("follow-up Read = (%d, %v), want (0, io.EOF)", n, err)
+						}
+						if fakeStream.recvd {
+							t.Errorf("follow-up Read called RecvMsg after reaching known size")
+						}
+					}
+
+					if err := r.Close(); err != nil {
+						t.Fatalf("r.Close: %v", err)
+					}
+					if got := fakeStream.recvd; got != tc.wantDrained {
+						t.Errorf("got stream drained = %v, want %v", got, tc.wantDrained)
+					}
+					if !canceled.Load() {
+						t.Errorf("got canceled = false, want true")
+					}
+					if gr.stream != nil {
+						t.Errorf("got gr.stream = %v, want nil after Close", gr.stream)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestGRPCReaderReopenStreamRestoresRangeEnd(t *testing.T) {
+	oldStream := &fakeBidiReadObjectClient{}
+	var oldCanceled bool
+	newStream := &fakeBidiReadObjectClient{}
+	gr := &gRPCReader{
+		stream:    oldStream,
+		cancel:    func() { oldCanceled = true },
+		size:      10,
+		seen:      10,
 		finalized: true,
-		cancel:    mockCancel,
-		stream:    fakeStream,
-		settings:  &settings{},
+		rangeEnd:  true,
+		reopen: func(seen int64) (*readStreamResponse, context.CancelFunc, error) {
+			return &readStreamResponse{
+				stream: newStream,
+				decoder: &readResponseDecoder{
+					msg: &storagepb.BidiReadObjectResponse{
+						ObjectDataRanges: []*storagepb.ObjectRangeData{{
+							ReadRange: &storagepb.ReadRange{ReadId: defaultReadID},
+							RangeEnd:  true,
+						}},
+					},
+				},
+			}, func() {}, nil
+		},
 	}
 
-	if err := r.Close(); err != nil {
-		t.Fatalf("r.Close(): %v", err)
+	if err := gr.reopenStream(); err != nil {
+		t.Fatalf("reopenStream: %v", err)
 	}
-
-	if !fakeStream.recvd {
-		t.Errorf("expected stream.RecvMsg to be drained on completed read Close")
+	if !oldCanceled {
+		t.Errorf("got oldCanceled = false, want true")
 	}
-	if !canceled {
-		t.Errorf("expected cancel to be called")
+	if oldStream.recvd {
+		t.Errorf("got oldStream.recvd = true, want false (reopen should not drain)")
 	}
-	if r.stream != nil {
-		t.Errorf("expected r.stream to be nil after Close")
+	if !gr.rangeEnd {
+		t.Errorf("got gr.rangeEnd = false, want true from reopened response")
 	}
 }
 
 func TestGRPCReadObjectReaderCloseDrainOnCompletion(t *testing.T) {
-	var canceled bool
-	mockCancel := func() {
-		canceled = true
-	}
+	data := bytes.Repeat([]byte("0123456789"), 10) // 100 bytes
+	srv := &fakeRangeReadServer{data: data}
+	c := newBufconnGRPCClient(t, srv).tc.(*grpcStorageClient)
 
-	fakeStream := &fakeReadObjectClient{}
-	r := &gRPCReadObjectReader{
-		size:     100,
-		seen:     100,
-		cancel:   mockCancel,
-		stream:   fakeStream,
-		settings: &settings{},
-	}
+	cases := slices.Clone(rangeDrainTestCases)
+	cases = append(cases, rangeDrainTestCase{
+		name:             "completed partial range read without ContentRange",
+		offset:           20,
+		length:           10,
+		readBytes:        10,
+		omitContentRange: true,
+		wantDrained:      true,
+	})
 
-	if err := r.Close(); err != nil {
-		t.Fatalf("r.Close(): %v", err)
-	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			srv.omitContentRange = tc.omitContentRange
+			r, err := c.NewRangeReaderReadObject(t.Context(), &newRangeReaderParams{
+				bucket: "b",
+				object: "o",
+				gen:    -1,
+				offset: tc.offset,
+				length: tc.length,
+			})
+			if err != nil {
+				t.Fatalf("NewRangeReaderReadObject: %v", err)
+			}
+			wantStart := tc.offset
+			if wantStart < 0 {
+				wantStart = max(int64(len(data))+wantStart, 0)
+			}
+			if r.Attrs.StartOffset != wantStart {
+				t.Errorf("got StartOffset = %d, want %d", r.Attrs.StartOffset, wantStart)
+			}
+			if _, err := io.ReadFull(r, make([]byte, tc.readBytes)); err != nil {
+				t.Fatalf("io.ReadFull: %v", err)
+			}
+			gr := r.reader.(*gRPCReadObjectReader)
+			fakeStream := &fakeReadObjectClient{ClientStream: gr.stream}
+			gr.stream = fakeStream
+			var canceled atomic.Bool
+			origCancel := gr.cancel
+			gr.cancel = func() {
+				canceled.Store(true)
+				origCancel()
+			}
 
-	if !fakeStream.recvd {
-		t.Errorf("expected stream.RecvMsg to be drained on completed read Close")
-	}
-	if !canceled {
-		t.Errorf("expected cancel to be called")
+			if err := r.Close(); err != nil {
+				t.Fatalf("r.Close: %v", err)
+			}
+			if got := fakeStream.recvd; got != tc.wantDrained {
+				t.Errorf("got stream drained = %v, want %v", got, tc.wantDrained)
+			}
+			if !canceled.Load() {
+				t.Errorf("got canceled = false, want true")
+			}
+			if gr.stream != nil {
+				t.Errorf("got gr.stream = %v, want nil after Close", gr.stream)
+			}
+		})
 	}
 }
 
 type fakeBidiReadObjectClient struct {
 	grpc.ClientStream
-	recvd bool
+	recvd                       bool
+	recvCount                   int
+	msgsBeforeEOF               int
+	msgPayload                  []byte
+	bufferPool                  mem.BufferPool
+	recvErr                     error
+	closeSendCh                 chan struct{}
+	firstMsgDelivered           chan struct{}
+	deliverFirstBeforeCloseSend bool
+	closeSendCalled             bool
+	eofBeforeCancel             bool
+	streamCtx                   context.Context
 }
 
 func (f *fakeBidiReadObjectClient) Context() context.Context {
@@ -1169,6 +1584,30 @@ func (f *fakeBidiReadObjectClient) Context() context.Context {
 
 func (f *fakeBidiReadObjectClient) RecvMsg(m interface{}) error {
 	f.recvd = true
+	if f.closeSendCh != nil && (!f.deliverFirstBeforeCloseSend || f.recvCount > 0) {
+		<-f.closeSendCh
+	}
+	f.recvCount++
+	if f.recvCount == 1 && f.firstMsgDelivered != nil {
+		close(f.firstMsgDelivered)
+	}
+	if f.recvErr != nil {
+		return f.recvErr
+	}
+	if f.recvCount <= f.msgsBeforeEOF {
+		if bufs, ok := m.(*mem.BufferSlice); ok && len(f.msgPayload) > 0 && f.bufferPool != nil {
+			b := f.bufferPool.Get(len(f.msgPayload))
+			copy(*b, f.msgPayload)
+			*bufs = append(*bufs, mem.NewBuffer(b, f.bufferPool))
+		}
+		return nil
+	}
+	if f.streamCtx != nil && f.streamCtx.Err() == nil {
+		f.eofBeforeCancel = true
+	}
+	if f.ClientStream != nil {
+		return f.ClientStream.RecvMsg(m)
+	}
 	return io.EOF
 }
 
@@ -1182,6 +1621,15 @@ func (f *fakeBidiReadObjectClient) Recv() (*storagepb.BidiReadObjectResponse, er
 }
 
 func (f *fakeBidiReadObjectClient) CloseSend() error {
+	if !f.closeSendCalled {
+		f.closeSendCalled = true
+		if f.closeSendCh != nil {
+			close(f.closeSendCh)
+		}
+	}
+	if f.ClientStream != nil {
+		return f.ClientStream.CloseSend()
+	}
 	return nil
 }
 
@@ -1197,6 +1645,9 @@ func (f *fakeReadObjectClient) Context() context.Context {
 
 func (f *fakeReadObjectClient) RecvMsg(m interface{}) error {
 	f.recvd = true
+	if f.ClientStream != nil {
+		return f.ClientStream.RecvMsg(m)
+	}
 	if len(f.msgs) > 0 {
 		dst, ok := m.(*mem.BufferSlice)
 		if !ok {
