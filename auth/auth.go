@@ -74,6 +74,23 @@ var (
 	timeNow = time.Now
 )
 
+func init() {
+	internal.RegisterStaticUniverseDomain(func(creds any) (string, bool) {
+		c, ok := creds.(*Credentials)
+		if !ok || c == nil {
+			return "", false
+		}
+		sp, ok := c.universeDomain.(internal.StaticProperty)
+		if !ok {
+			return "", false
+		}
+		if sp == "" {
+			return universeDomainDefault, true
+		}
+		return string(sp), true
+	})
+}
+
 // TokenProvider specifies an interface for anything that can return a token.
 type TokenProvider interface {
 	// Token returns a Token or an error.

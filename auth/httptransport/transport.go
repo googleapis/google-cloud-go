@@ -530,11 +530,20 @@ func (t *authTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 			}
 		}()
 	}
+	validatedUD := false
+	if !t.skipUniverseDomainValidation {
+		if credentialsUniverseDomain, ok := internal.StaticUniverseDomain(t.creds); ok {
+			if err := transport.ValidateUniverseDomain(t.getClientUniverseDomain(), credentialsUniverseDomain); err != nil {
+				return nil, err
+			}
+			validatedUD = true
+		}
+	}
 	token, err := t.creds.Token(req.Context())
 	if err != nil {
 		return nil, err
 	}
-	if !t.skipUniverseDomainValidation && token.MetadataString("auth.google.tokenSource") != "compute-metadata" {
+	if !t.skipUniverseDomainValidation && !validatedUD && token.MetadataString("auth.google.tokenSource") != "compute-metadata" {
 		credentialsUniverseDomain, err := t.creds.UniverseDomain(req.Context())
 		if err != nil {
 			return nil, err

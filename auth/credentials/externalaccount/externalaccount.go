@@ -333,16 +333,17 @@ func NewCredentials(opts *Options) (*auth.Credentials, error) {
 		return nil, err
 	}
 
-	var udp, qpp auth.CredentialsPropertyProvider
-	if opts.UniverseDomain != "" {
-		udp = internal.StaticCredentialsProperty(opts.UniverseDomain)
+	ud := opts.UniverseDomain
+	if ud == "" {
+		ud = internal.DefaultUniverseDomain
 	}
+	var qpp auth.CredentialsPropertyProvider
 	if opts.QuotaProjectID != "" {
 		qpp = internal.StaticCredentialsProperty(opts.QuotaProjectID)
 	}
 	return auth.NewCredentials(&auth.CredentialsOptions{
 		TokenProvider:          auth.NewCachedTokenProvider(tp, nil),
-		UniverseDomainProvider: udp,
+		UniverseDomainProvider: internal.StaticCredentialsProperty(ud),
 		QuotaProjectIDProvider: qpp,
 	}), nil
 }

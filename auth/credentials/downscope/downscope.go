@@ -131,6 +131,10 @@ func NewCredentials(opts *Options) (*auth.Credentials, error) {
 			return nil, fmt.Errorf("downscope: all rules must provide at least one permission")
 		}
 	}
+	var udp auth.CredentialsPropertyProvider = auth.CredentialsPropertyFunc(opts.Credentials.UniverseDomain)
+	if ud, ok := internal.StaticUniverseDomain(opts.Credentials); ok {
+		udp = internal.StaticCredentialsProperty(ud)
+	}
 	return auth.NewCredentials(&auth.CredentialsOptions{
 		TokenProvider: &downscopedTokenProvider{
 			Options:        opts,
@@ -140,7 +144,7 @@ func NewCredentials(opts *Options) (*auth.Credentials, error) {
 		},
 		ProjectIDProvider:      auth.CredentialsPropertyFunc(opts.Credentials.ProjectID),
 		QuotaProjectIDProvider: auth.CredentialsPropertyFunc(opts.Credentials.QuotaProjectID),
-		UniverseDomainProvider: auth.CredentialsPropertyFunc(opts.Credentials.UniverseDomain),
+		UniverseDomainProvider: udp,
 	}), nil
 }
 

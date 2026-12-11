@@ -19,10 +19,15 @@ import (
 	"errors"
 	"log"
 	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
 	"testing"
 
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/credentials"
+	"cloud.google.com/go/auth/credentials/externalaccount"
 	echo "cloud.google.com/go/auth/grpctransport/testdata"
 	"cloud.google.com/go/auth/internal"
 	"github.com/google/go-cmp/cmp"
@@ -495,4 +500,99 @@ type fakeEchoService struct {
 
 func (s *fakeEchoService) Echo(c context.Context, r *echo.EchoRequest) (*echo.EchoReply, error) {
 	return s.Fn(c, r)
+}
+
+type spyTokenProvider struct {
+	calls atomic.Int32
+	tok   *auth.Token
+	err   error
+}
+
+func (s *spyTokenProvider) Token(context.Context) (*auth.Token, error) {
+	s.calls.Add(1)
+	if s.err != nil {
+		return nil, s.err
+	}
+	return s.tok, nil
+}
+
+type staticSubjectTokenProvider string
+
+func (s staticSubjectTokenProvider) SubjectToken(context.Context, *externalaccount.RequestOptions) (string, error) {
+	return string(s), nil
+}
+
+func TestGrpcCredentialsProvider_ValidateUniverseDomainBeforeToken(t *testing.T) {
+	t.Run("static creds mismatch fails before Token", func(t *testing.T) {
+		tp := &spyTokenProvider{tok: &auth.Token{Value: "tok"}}
+		creds := auth.NewCredentials(&auth.CredentialsOptions{
+			TokenProvider:          tp,
+			UniverseDomainProvider: internal.StaticCredentialsProperty(internal.DefaultUniverseDomain),
+		})
+		cp := &grpcCredentialsProvider{
+			creds:                creds,
+			clientUniverseDomain: "apis-tpclp.goog",
+		}
+		if _, err := cp.GetRequestMetadata(context.Background()); err == nil || !strings.Contains(err.Error(), "does not match") {
+			t.Fatalf("GetRequestMetadata() err = %v, want universe mismatch error", err)
+		}
+		if got := tp.calls.Load(); got != 0 {
+			t.Errorf("Token() called %d times, want 0", got)
+		}
+	})
+
+	t.Run("externalaccount creds with env var mismatch fails before STS exchange", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "apis-tpclp.goog")
+		var stsCalls atomic.Int32
+		stsSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			stsCalls.Add(1)
+			http.Error(w, "unexpected STS request", http.StatusInternalServerError)
+		}))
+		defer stsSrv.Close()
+
+		creds, err := externalaccount.NewCredentials(&externalaccount.Options{
+			Audience:             "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/p/providers/pr",
+			SubjectTokenType:     "urn:ietf:params:oauth:token-type:jwt",
+			TokenURL:             stsSrv.URL,
+			SubjectTokenProvider: staticSubjectTokenProvider("secret-subject-token"),
+		})
+		if err != nil {
+			t.Fatalf("externalaccount.NewCredentials() = %v", err)
+		}
+
+		cp := &grpcCredentialsProvider{creds: creds}
+		if _, err := cp.GetRequestMetadata(context.Background()); err == nil || !strings.Contains(err.Error(), "does not match") {
+			t.Fatalf("GetRequestMetadata() err = %v, want universe mismatch error", err)
+		}
+		if got := stsCalls.Load(); got != 0 {
+			t.Errorf("STS server called %d times, want 0", got)
+		}
+	})
+
+	t.Run("compute-metadata skips dynamic universe domain lookup", func(t *testing.T) {
+		var udCalls atomic.Int32
+		tp := &spyTokenProvider{
+			tok: &auth.Token{
+				Value:    "mds-tok",
+				Metadata: map[string]interface{}{"auth.google.tokenSource": "compute-metadata"},
+			},
+		}
+		creds := auth.NewCredentials(&auth.CredentialsOptions{
+			TokenProvider: tp,
+			UniverseDomainProvider: auth.CredentialsPropertyFunc(func(context.Context) (string, error) {
+				udCalls.Add(1)
+				return "", errors.New("MDS universe endpoint unavailable")
+			}),
+		})
+		cp := &grpcCredentialsProvider{
+			creds:                creds,
+			clientUniverseDomain: "apis-tpclp.goog",
+		}
+		if _, err := cp.GetRequestMetadata(context.Background()); err != nil {
+			t.Fatalf("GetRequestMetadata() = %v, want nil", err)
+		}
+		if got := udCalls.Load(); got != 0 {
+			t.Errorf("UniverseDomainProvider called %d times, want 0", got)
+		}
+	})
 }

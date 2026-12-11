@@ -151,6 +151,9 @@ func transportOpts(opts *CredentialsOptions, creds *auth.Credentials, logger *sl
 // is separately configured for the client.
 func resolveUniverseDomainProvider(creds *auth.Credentials) auth.CredentialsPropertyProvider {
 	if creds != nil {
+		if ud, ok := internal.StaticUniverseDomain(creds); ok {
+			return internal.StaticCredentialsProperty(ud)
+		}
 		return auth.CredentialsPropertyFunc(creds.UniverseDomain)
 	}
 	return internal.StaticCredentialsProperty(internal.DefaultUniverseDomain)
