@@ -367,9 +367,9 @@ func startMockOpaqueServer(t *testing.T, username string, password []byte, final
 
 	oprfSeed := []byte("oprf-seed-32-bytes-long-1234567")
 	argon2Params := &HashParameters_Argon2IdParameters{
-		IterationCount: 3,
-		MemoryUsage:    64 * 1024,
-		Parallelism:    4,
+		IterationCount: 1,
+		MemoryUsage:    8,
+		Parallelism:    1,
 		HashSize:       32,
 	}
 	oprfSeedKey, err := expand(oprfSeed, []byte(username+"OprfKey"), 32)
@@ -676,9 +676,6 @@ func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
 			})
 			defer cleanup()
 
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-
 			opts := []option.ClientOption{
 				option.WithEndpoint("passthrough:///bufnet"),
 				option.WithGRPCDialOption(grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
@@ -688,7 +685,7 @@ func TestTokenSource_RejectsInsecureTransport(t *testing.T) {
 			}
 			opts = append(opts, tt.extraOpts...)
 
-			ts := NewTokenSource(ctx, "admin", []byte("secret"), opts)
+			ts := NewTokenSource(t.Context(), "admin", []byte("secret"), opts)
 			_, err := ts.Token()
 			if err == nil {
 				t.Fatal("ts.Token() expected error for insecure transport, got nil")
@@ -740,22 +737,57 @@ func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
 	type testCase struct {
 		name      string
 		creds     credentials.TransportCredentials
+		optFunc   func(*grpc.ClientConn) option.ClientOption
 		extraOpts []option.ClientOption
 	}
 	var tests []testCase
 	for _, sc := range secCases {
 		tests = append(tests,
 			testCase{
-				name:  sc.name,
-				creds: sc.creds,
+				name:    sc.name,
+				creds:   sc.creds,
+				optFunc: option.WithGRPCConn,
 			},
 			testCase{
 				name:      sc.name + " (new auth)",
 				creds:     sc.creds,
+				optFunc:   option.WithGRPCConn,
 				extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
 			},
 		)
 	}
+	tests = append(tests,
+		testCase{
+			name:  "insecure WithConnPool",
+			creds: insecure.NewCredentials(),
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(singleConnPool{ClientConn: conn})
+			},
+		},
+		testCase{
+			name:  "insecure WithConnPool (new auth)",
+			creds: insecure.NewCredentials(),
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(singleConnPool{ClientConn: conn})
+			},
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+		testCase{
+			name:  "insecure WithConnPool nil Conn",
+			creds: insecure.NewCredentials(),
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(nilConnPool{ClientConn: conn})
+			},
+		},
+		testCase{
+			name:  "insecure WithConnPool nil Conn (new auth)",
+			creds: insecure.NewCredentials(),
+			optFunc: func(conn *grpc.ClientConn) option.ClientOption {
+				return gtransport.WithConnPool(nilConnPool{ClientConn: conn})
+			},
+			extraOpts: []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+	)
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -780,11 +812,8 @@ func TestTokenSource_RejectsInsufficientSecurityLevel(t *testing.T) {
 			}
 			defer conn.Close()
 
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-
-			opts := append([]option.ClientOption{option.WithGRPCConn(conn)}, tt.extraOpts...)
-			ts := NewTokenSource(ctx, "admin", []byte("secret"), opts)
+			opts := append([]option.ClientOption{tt.optFunc(conn)}, tt.extraOpts...)
+			ts := NewTokenSource(t.Context(), "admin", []byte("secret"), opts)
 			_, err = ts.Token()
 			if err == nil {
 				t.Fatalf("ts.Token() expected error for %s, got nil", tt.name)
@@ -877,8 +906,7 @@ func TestTokenSource_PreservesPreDialedTLSConn(t *testing.T) {
 			})
 			defer cleanup()
 
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
+			ctx := t.Context()
 
 			conn, err := gtransport.Dial(ctx, append([]option.ClientOption{option.WithoutAuthentication()}, opts...)...)
 			if err != nil {
@@ -977,10 +1005,7 @@ func TestTokenSource_UsesSingleConnectionDespitePoolSizeOption(t *testing.T) {
 			)
 			tsOpts = append(tsOpts, tt.extraOpts...)
 
-			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
-			defer cancel()
-
-			ts := NewTokenSource(ctx, username, password, tsOpts)
+			ts := NewTokenSource(t.Context(), username, password, tsOpts)
 			tok, err := ts.Token()
 			if err != nil {
 				t.Fatalf("ts.Token() failed: %v", err)
@@ -1027,8 +1052,7 @@ func TestTokenSource_PreDialedConnTakesPrecedenceOverEndpoint(t *testing.T) {
 			})
 			defer cleanup()
 
-			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
-			defer cancel()
+			ctx := t.Context()
 
 			conn, err := gtransport.Dial(ctx, append([]option.ClientOption{option.WithoutAuthentication()}, opts...)...)
 			if err != nil {
