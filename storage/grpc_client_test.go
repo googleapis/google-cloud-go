@@ -1463,12 +1463,12 @@ func TestGRPCReaderReopenStreamRestoresRangeEnd(t *testing.T) {
 	var oldCanceled bool
 	newStream := &fakeBidiReadObjectClient{}
 	gr := &gRPCReader{
-		stream:   oldStream,
-		cancel:   func() { oldCanceled = true },
-		size:     10,
-		seen:     10,
+		stream:    oldStream,
+		cancel:    func() { oldCanceled = true },
+		size:      10,
+		seen:      10,
 		finalized: true,
-		rangeEnd: true,
+		rangeEnd:  true,
 		reopen: func(seen int64) (*readStreamResponse, context.CancelFunc, error) {
 			return &readStreamResponse{
 				stream: newStream,
