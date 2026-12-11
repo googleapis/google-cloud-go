@@ -722,11 +722,11 @@ func (w *gRPCWriter) parkDormant(sender appendIdleReopenSender, err error) {
 // handleIdleStreamEnd parks an idle, resumable appendable writer dormant on
 // clean EOF, idle eviction, or idle redirect, defers other idle errors to
 // writerRetryConfig() so custom retry hooks run once with run()'s RetryContext,
-// and remaps nil or idle-eviction errors to ctx.Err() if ctx has already ended.
+// and remaps clean EOF or idle-eviction errors to ctx.Err() if ctx has already ended.
 func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error {
 	err := w.streamSender.err()
 	if ctx.Err() != nil {
-		if err == nil || isIdleStreamEvictedError(err) {
+		if err == nil || errors.Is(err, io.EOF) || isIdleStreamEvictedError(err) {
 			return ctx.Err()
 		}
 		return err
@@ -737,13 +737,16 @@ func (w *gRPCWriter) handleIdleStreamEnd(ctx, attemptCtx context.Context) error 
 		!ok || !sender.hasWriteHandle() {
 		return w.streamEndErr()
 	}
-	hasUnackedQuantum := w.bufUnsentIdx > w.bufFlushedIdx
-	if isIdleStreamEvictedError(err) || (!hasUnackedQuantum && (err == nil || errors.Is(err, io.EOF) || errors.Is(err, bidiWriteObjectRedirectionError{}))) {
+	if isIdleStreamEvictedError(err) {
 		w.parkDormant(sender, err)
 		return nil
 	}
-	if hasUnackedQuantum {
+	if w.bufUnsentIdx > w.bufFlushedIdx {
 		return w.streamEndErr()
+	}
+	if err == nil || errors.Is(err, io.EOF) || errors.Is(err, bidiWriteObjectRedirectionError{}) {
+		w.parkDormant(sender, err)
+		return nil
 	}
 	w.idleRetryCandidate = true
 	return err
@@ -1460,6 +1463,9 @@ func (c *gRPCWriterCommandFlush) handle(w *gRPCWriter, cs gRPCWriterCommandHandl
 			needAck = false
 		}
 	}
+	if c.waitForAck {
+		w.budget.recordProgress(w.isActive())
+	}
 	// handleCompletion has cleared w.buf and updated w.bufUnsentIdx by now.
 	c.done <- flushTarget
 	return nil
@@ -2147,7 +2153,7 @@ func (s *gRPCAppendBidiWriteBufferSender) canResumeSession() bool {
 
 // hasWriteHandle reports whether AppendObjectSpec carries non-empty handle
 // bytes and a non-zero generation (stricter than canResumeSession, because GCS
-// rejects empty handles or generation 0 on resume).
+// rejects generation 0 on resume and treats an empty write handle as a takeover).
 func (s *gRPCAppendBidiWriteBufferSender) hasWriteHandle() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()

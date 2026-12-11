@@ -4601,6 +4601,7 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 			streamErr, wantErr                                             error
 		}{
 			{name: "ctx_canceled_with_nil_error", cancelCtx: true, streamErr: nil, wantErr: context.Canceled},
+			{name: "ctx_canceled_with_eof", cancelCtx: true, streamErr: io.EOF, wantErr: context.Canceled},
 			{name: "ctx_canceled_with_idle_error", cancelCtx: true, streamErr: idleErr, wantErr: context.Canceled},
 			{name: "attempt_ctx_canceled", cancelAttempt: true, streamErr: idleErr, wantErr: idleErr},
 			{name: "awaiting_first_ack_blocks_dormancy", awaitingFirstAck: true, streamErr: idleErr, wantErr: idleErr},
@@ -4774,6 +4775,33 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 		}
 		if err := w.writeLoop(t.Context()); !errors.Is(err, errInvalidPersistedSize) || len(flushCmd.done) != 0 {
 			t.Errorf("writeLoop() = (%v, flushDone=%d), want (%v, 0)", err, len(flushCmd.done), errInvalidPersistedSize)
+		}
+	})
+
+	t.Run("empty_flush_waitForAck_records_progress", func(t *testing.T) {
+		stopErr := errors.New("stop after flush")
+		flushCmd := &gRPCWriterCommandFlush{done: make(chan int64, 1), waitForAck: true}
+		w := &gRPCWriter{
+			preRunCtx: t.Context(), settings: &settings{}, append: true, flushSupported: true,
+			chunkSize: 8, writeQuantum: 4, sendableUnits: 2, bufBaseOffset: 6, maxSentOffset: 6,
+			budget: testBudget(newFakeClock(), 10*time.Second),
+			streamSender: &appendFuncSender{funcSender: &funcSender{connectFn: func(_ context.Context, cs gRPCBufSenderChans) error {
+				<-cs.requests
+				cs.completions <- gRPCBidiWriteCompletion{flushOffset: 6, resource: &storagepb.Object{Size: 6}}
+				for range cs.requests {
+				}
+				return nil
+			}}},
+			currentCommand: flushCmd,
+			writesChan:     make(chan gRPCWriterCommand, 1), donec: make(chan struct{}),
+			setObj: func(*ObjectAttrs) {}, setSize: func(int64) {}, progress: func(int64) {},
+		}
+		w.budget.attempts = 2
+		w.writesChan <- &gRPCWriterCommandClose{err: stopErr}
+		err := w.writeLoop(t.Context())
+		progressed := w.budget.consumeProgress()
+		if !errors.Is(err, stopErr) || len(flushCmd.done) != 1 || <-flushCmd.done != 6 || w.budget.attempts != 0 || !progressed {
+			t.Errorf("writeLoop() = (err=%v, attempts=%d, progressed=%v), want (%v, 0, true)", err, w.budget.attempts, progressed, stopErr)
 		}
 	})
 
@@ -5204,6 +5232,7 @@ func TestGRPCWriter_AppendIdleEviction_DormantClose(t *testing.T) {
 		name                 string
 		takeover             bool
 		finalizeOnClose      bool
+		zeroChunkSize        bool
 		omitResourceOnStream int32
 		bufferBeforeEviction string
 		zeroWriteWhileParked bool
@@ -5214,7 +5243,7 @@ func TestGRPCWriter_AppendIdleEviction_DormantClose(t *testing.T) {
 		wantContent          string
 		wantErr              error
 	}{
-		{name: "unfinalized_empty_and_zero_write_skips_reconnect", zeroWriteWhileParked: true, wantStreams: 1, wantContent: "hello "},
+		{name: "unfinalized_empty_and_zero_write_skips_reconnect", zeroChunkSize: true, zeroWriteWhileParked: true, wantStreams: 1, wantContent: "hello "},
 		{name: "unfinalized_without_resource_reconnects", takeover: true, omitResourceOnStream: 1, wantStreams: 2, wantContent: "hello "},
 		{name: "finalizing_empty_reconnects", finalizeOnClose: true, wantStreams: 2, wantFinishWrite: true, wantContent: "hello "},
 		{name: "unfinalized_buffered_reconnects", bufferBeforeEviction: "world", wantStreams: 2, wantContent: "hello world"},
@@ -5239,7 +5268,12 @@ func TestGRPCWriter_AppendIdleEviction_DormantClose(t *testing.T) {
 					t.Fatalf("NewWriterFromAppendableObject() failed: %v", err)
 				}
 			} else {
-				w = openFlushedAppendWriter(ctx, t, srv, nil, func(w *Writer) { w.FinalizeOnClose = tc.finalizeOnClose })
+				w = openFlushedAppendWriter(ctx, t, srv, nil, func(w *Writer) {
+					w.FinalizeOnClose = tc.finalizeOnClose
+					if tc.zeroChunkSize {
+						w.ChunkSize = 0
+					}
+				})
 			}
 			if tc.bufferBeforeEviction != "" {
 				if _, err := w.Write([]byte(tc.bufferBeforeEviction)); err != nil {
