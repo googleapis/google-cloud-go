@@ -17,17 +17,21 @@ package idtoken
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/credentials"
 	"cloud.google.com/go/auth/credentials/internal/impersonate"
 	"cloud.google.com/go/auth/internal"
@@ -98,7 +102,7 @@ func TestNewCredentials_ServiceAccount(t *testing.T) {
 	creds, err := NewCredentials(&Options{
 		Audience:        "aud",
 		CredentialsJSON: b,
-		CustomClaims: map[string]interface{}{
+		CustomClaims: map[string]any{
 			"foo": "bar",
 		},
 	})
@@ -257,7 +261,7 @@ func TestNewCredentials_ImpersonatedAndExternal(t *testing.T) {
 
 			opts := &Options{
 				Audience: "aud",
-				CustomClaims: map[string]interface{}{
+				CustomClaims: map[string]any{
 					"foo": "bar",
 				},
 				Client: client,
@@ -393,6 +397,184 @@ func TestNewCredentials_UserCredentials_ADC_Unsupported(t *testing.T) {
 	wantErrMsg := "idtoken: unsupported credentials type: authorized_user"
 	if !strings.Contains(err.Error(), wantErrMsg) {
 		t.Errorf("got error message %q, want error message containing %q", err.Error(), wantErrMsg)
+	}
+}
+
+func TestNewCredentials_ServiceAccount_CustomClient(t *testing.T) {
+	ctx := context.Background()
+	wantTok, _ := createRS256JWT(t)
+	b := readTestFile(t, "../../internal/testdata/sa.json")
+	f, err := credsfile.ParseServiceAccount(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.TokenURL = "https://oauth2.example.invalid/token"
+	b, err = json.Marshal(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var customClientCalled bool
+	client := &http.Client{
+		Transport: RoundTripFn(func(req *http.Request) *http.Response {
+			customClientCalled = true
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": []string{"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(fmt.Sprintf(`{"id_token": %q}`, wantTok))),
+			}
+		}),
+	}
+
+	creds, err := NewCredentials(&Options{
+		Audience:        "aud",
+		CredentialsJSON: b,
+		Client:          client,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tok, err := creds.Token(ctx)
+	if err != nil {
+		t.Fatalf("creds.Token() = %v", err)
+	}
+	if !customClientCalled {
+		t.Error("expected custom HTTP client to be used for 2LO token exchange")
+	}
+	if tok.Value != wantTok {
+		t.Errorf("got %q, want %q", tok.Value, wantTok)
+	}
+}
+
+func TestNewCredentials_NoClient_AuthenticatesIAMRequests(t *testing.T) {
+	t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
+	wantTok, _ := createRS256JWT(t)
+	var gotAuthHeader string
+	var gotHost string
+	ts := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/v1/token") {
+			w.Header().Set("Content-Type", "application/json")
+			w.Write([]byte(`{"access_token":"sts-access-token","token_type":"Bearer","expires_in":3600}`))
+			return
+		}
+		if strings.Contains(r.URL.Path, "generateIdToken") {
+			gotAuthHeader = r.Header.Get("Authorization")
+			gotHost = r.Host
+			if !strings.HasPrefix(gotAuthHeader, "Bearer ") || len(gotAuthHeader) <= len("Bearer ") {
+				w.WriteHeader(http.StatusUnauthorized)
+				w.Write([]byte(`{"error":{"code":401,"message":"missing bearer token"}}`))
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.Write([]byte(fmt.Sprintf(`{"token": %q}`, wantTok)))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer ts.Close()
+
+	// Route default HTTP transport traffic to the local TLS test server so
+	// NewCredentials runs with opts.Client == nil end-to-end.
+	origTransport := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = origTransport })
+	dialer := &net.Dialer{}
+	tr := ts.Client().Transport.(*http.Transport).Clone()
+	tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	tr.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
+		return dialer.DialContext(ctx, network, ts.Listener.Addr().String())
+	}
+	http.DefaultTransport = tr
+
+	tokenFile := filepath.Join(t.TempDir(), "subject-token")
+	if err := os.WriteFile(tokenFile, []byte("subject-token-value"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	extAccountJSON, err := json.Marshal(map[string]any{
+		"type":                              "external_account",
+		"audience":                          "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/provider",
+		"subject_token_type":                "urn:ietf:params:oauth:token-type:jwt",
+		"token_url":                         "https://sts.googleapis.com/v1/token",
+		"service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/target@fake_project.iam.gserviceaccount.com:generateAccessToken",
+		"credential_source": map[string]any{
+			"file": tokenFile,
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name           string
+		credType       credentials.CredType
+		useFromJSON    bool
+		credsJSON      []byte
+		universeDomain string
+		wantHost       string
+		wantAuthExact  string
+	}{
+		{
+			name:      "impersonated_service_account",
+			credsJSON: readTestFile(t, "../../internal/testdata/imp.json"),
+			wantHost:  "iamcredentials.googleapis.com",
+		},
+		{
+			name:          "external_account",
+			credsJSON:     extAccountJSON,
+			wantHost:      "iamcredentials.googleapis.com",
+			wantAuthExact: "Bearer sts-access-token",
+		},
+		{
+			name:           "non_gdu_service_account",
+			credsJSON:      readTestFile(t, "../../internal/testdata/sa_universe_domain.json"),
+			universeDomain: "example.com",
+			wantHost:       "iamcredentials.example.com",
+		},
+		{
+			name:           "non_gdu_service_account_from_json",
+			credType:       credentials.ServiceAccount,
+			useFromJSON:    true,
+			credsJSON:      readTestFile(t, "../../internal/testdata/sa_universe_domain.json"),
+			universeDomain: "example.com",
+			wantHost:       "iamcredentials.example.com",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			gotAuthHeader = ""
+			gotHost = ""
+
+			var creds *auth.Credentials
+			var err error
+			if tc.useFromJSON {
+				creds, err = NewCredentialsFromJSON(tc.credType, tc.credsJSON, &Options{
+					Audience:       "aud",
+					UniverseDomain: tc.universeDomain,
+				})
+			} else {
+				creds, err = NewCredentials(&Options{
+					Audience:        "aud",
+					CredentialsJSON: tc.credsJSON,
+					UniverseDomain:  tc.universeDomain,
+				})
+			}
+			if err != nil {
+				t.Fatalf("NewCredentials() = %v", err)
+			}
+			tok, err := creds.Token(context.Background())
+			if err != nil {
+				t.Fatalf("creds.Token() = %v", err)
+			}
+			if tok.Value != wantTok {
+				t.Errorf("got token %q, want %q", tok.Value, wantTok)
+			}
+			if gotHost != tc.wantHost {
+				t.Errorf("got host %q, want %q", gotHost, tc.wantHost)
+			}
+			if tc.wantAuthExact != "" && gotAuthHeader != tc.wantAuthExact {
+				t.Errorf("got Authorization %q, want %q", gotAuthHeader, tc.wantAuthExact)
+			}
+		})
 	}
 }
 

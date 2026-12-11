@@ -47,18 +47,40 @@ var newSessionControllerClientHook clientHook
 
 // SessionControllerCallOptions contains the retry settings for each method of SessionControllerClient.
 type SessionControllerCallOptions struct {
-	CreateSession      []gax.CallOption
-	GetSession         []gax.CallOption
-	ListSessions       []gax.CallOption
-	TerminateSession   []gax.CallOption
-	DeleteSession      []gax.CallOption
-	GetIamPolicy       []gax.CallOption
-	SetIamPolicy       []gax.CallOption
-	TestIamPermissions []gax.CallOption
-	CancelOperation    []gax.CallOption
-	DeleteOperation    []gax.CallOption
-	GetOperation       []gax.CallOption
-	ListOperations     []gax.CallOption
+	CreateSession                                       []gax.CallOption
+	GetSession                                          []gax.CallOption
+	ListSessions                                        []gax.CallOption
+	TerminateSession                                    []gax.CallOption
+	DeleteSession                                       []gax.CallOption
+	SearchSessionSparkApplications                      []gax.CallOption
+	AccessSessionSparkApplication                       []gax.CallOption
+	SearchSessionSparkApplicationJobs                   []gax.CallOption
+	AccessSessionSparkApplicationJob                    []gax.CallOption
+	SearchSessionSparkApplicationStages                 []gax.CallOption
+	SearchSessionSparkApplicationStageAttempts          []gax.CallOption
+	AccessSessionSparkApplicationStageAttempt           []gax.CallOption
+	SearchSessionSparkApplicationStageAttemptTasks      []gax.CallOption
+	SearchSessionSparkApplicationExecutors              []gax.CallOption
+	SearchSessionSparkApplicationExecutorStageSummary   []gax.CallOption
+	SearchSessionSparkApplicationSqlQueries             []gax.CallOption
+	AccessSessionSparkApplicationSqlQuery               []gax.CallOption
+	AccessSessionSparkApplicationSqlSparkPlanGraph      []gax.CallOption
+	AccessSessionSparkApplicationStageRddOperationGraph []gax.CallOption
+	AccessSessionSparkApplicationEnvironmentInfo        []gax.CallOption
+	SummarizeSessionSparkApplicationJobs                []gax.CallOption
+	SummarizeSessionSparkApplicationStages              []gax.CallOption
+	SummarizeSessionSparkApplicationStageAttemptTasks   []gax.CallOption
+	SummarizeSessionSparkApplicationExecutors           []gax.CallOption
+	SearchSessionSparkApplicationNativeSqlQueries       []gax.CallOption
+	AccessSessionSparkApplicationNativeSqlQuery         []gax.CallOption
+	AccessSessionSparkApplicationNativeBuildInfo        []gax.CallOption
+	GetIamPolicy                                        []gax.CallOption
+	SetIamPolicy                                        []gax.CallOption
+	TestIamPermissions                                  []gax.CallOption
+	CancelOperation                                     []gax.CallOption
+	DeleteOperation                                     []gax.CallOption
+	GetOperation                                        []gax.CallOption
+	ListOperations                                      []gax.CallOption
 }
 
 func defaultSessionControllerGRPCClientOptions() []option.ClientOption {
@@ -78,11 +100,33 @@ func defaultSessionControllerGRPCClientOptions() []option.ClientOption {
 
 func defaultSessionControllerCallOptions() *SessionControllerCallOptions {
 	return &SessionControllerCallOptions{
-		CreateSession:      []gax.CallOption{},
-		GetSession:         []gax.CallOption{},
-		ListSessions:       []gax.CallOption{},
-		TerminateSession:   []gax.CallOption{},
-		DeleteSession:      []gax.CallOption{},
+		CreateSession:                                       []gax.CallOption{},
+		GetSession:                                          []gax.CallOption{},
+		ListSessions:                                        []gax.CallOption{},
+		TerminateSession:                                    []gax.CallOption{},
+		DeleteSession:                                       []gax.CallOption{},
+		SearchSessionSparkApplications:                      []gax.CallOption{},
+		AccessSessionSparkApplication:                       []gax.CallOption{},
+		SearchSessionSparkApplicationJobs:                   []gax.CallOption{},
+		AccessSessionSparkApplicationJob:                    []gax.CallOption{},
+		SearchSessionSparkApplicationStages:                 []gax.CallOption{},
+		SearchSessionSparkApplicationStageAttempts:          []gax.CallOption{},
+		AccessSessionSparkApplicationStageAttempt:           []gax.CallOption{},
+		SearchSessionSparkApplicationStageAttemptTasks:      []gax.CallOption{},
+		SearchSessionSparkApplicationExecutors:              []gax.CallOption{},
+		SearchSessionSparkApplicationExecutorStageSummary:   []gax.CallOption{},
+		SearchSessionSparkApplicationSqlQueries:             []gax.CallOption{},
+		AccessSessionSparkApplicationSqlQuery:               []gax.CallOption{},
+		AccessSessionSparkApplicationSqlSparkPlanGraph:      []gax.CallOption{},
+		AccessSessionSparkApplicationStageRddOperationGraph: []gax.CallOption{},
+		AccessSessionSparkApplicationEnvironmentInfo:        []gax.CallOption{},
+		SummarizeSessionSparkApplicationJobs:                []gax.CallOption{},
+		SummarizeSessionSparkApplicationStages:              []gax.CallOption{},
+		SummarizeSessionSparkApplicationStageAttemptTasks:   []gax.CallOption{},
+		SummarizeSessionSparkApplicationExecutors:           []gax.CallOption{},
+		SearchSessionSparkApplicationNativeSqlQueries:       []gax.CallOption{},
+		AccessSessionSparkApplicationNativeSqlQuery:         []gax.CallOption{},
+		AccessSessionSparkApplicationNativeBuildInfo:        []gax.CallOption{},
 		GetIamPolicy:       []gax.CallOption{},
 		SetIamPolicy:       []gax.CallOption{},
 		TestIamPermissions: []gax.CallOption{},
@@ -95,11 +139,33 @@ func defaultSessionControllerCallOptions() *SessionControllerCallOptions {
 
 func defaultSessionControllerRESTCallOptions() *SessionControllerCallOptions {
 	return &SessionControllerCallOptions{
-		CreateSession:      []gax.CallOption{},
-		GetSession:         []gax.CallOption{},
-		ListSessions:       []gax.CallOption{},
-		TerminateSession:   []gax.CallOption{},
-		DeleteSession:      []gax.CallOption{},
+		CreateSession:                                       []gax.CallOption{},
+		GetSession:                                          []gax.CallOption{},
+		ListSessions:                                        []gax.CallOption{},
+		TerminateSession:                                    []gax.CallOption{},
+		DeleteSession:                                       []gax.CallOption{},
+		SearchSessionSparkApplications:                      []gax.CallOption{},
+		AccessSessionSparkApplication:                       []gax.CallOption{},
+		SearchSessionSparkApplicationJobs:                   []gax.CallOption{},
+		AccessSessionSparkApplicationJob:                    []gax.CallOption{},
+		SearchSessionSparkApplicationStages:                 []gax.CallOption{},
+		SearchSessionSparkApplicationStageAttempts:          []gax.CallOption{},
+		AccessSessionSparkApplicationStageAttempt:           []gax.CallOption{},
+		SearchSessionSparkApplicationStageAttemptTasks:      []gax.CallOption{},
+		SearchSessionSparkApplicationExecutors:              []gax.CallOption{},
+		SearchSessionSparkApplicationExecutorStageSummary:   []gax.CallOption{},
+		SearchSessionSparkApplicationSqlQueries:             []gax.CallOption{},
+		AccessSessionSparkApplicationSqlQuery:               []gax.CallOption{},
+		AccessSessionSparkApplicationSqlSparkPlanGraph:      []gax.CallOption{},
+		AccessSessionSparkApplicationStageRddOperationGraph: []gax.CallOption{},
+		AccessSessionSparkApplicationEnvironmentInfo:        []gax.CallOption{},
+		SummarizeSessionSparkApplicationJobs:                []gax.CallOption{},
+		SummarizeSessionSparkApplicationStages:              []gax.CallOption{},
+		SummarizeSessionSparkApplicationStageAttemptTasks:   []gax.CallOption{},
+		SummarizeSessionSparkApplicationExecutors:           []gax.CallOption{},
+		SearchSessionSparkApplicationNativeSqlQueries:       []gax.CallOption{},
+		AccessSessionSparkApplicationNativeSqlQuery:         []gax.CallOption{},
+		AccessSessionSparkApplicationNativeBuildInfo:        []gax.CallOption{},
 		GetIamPolicy:       []gax.CallOption{},
 		SetIamPolicy:       []gax.CallOption{},
 		TestIamPermissions: []gax.CallOption{},
@@ -123,6 +189,28 @@ type internalSessionControllerClient interface {
 	TerminateSessionOperation(name string) *TerminateSessionOperation
 	DeleteSession(context.Context, *dataprocpb.DeleteSessionRequest, ...gax.CallOption) (*DeleteSessionOperation, error)
 	DeleteSessionOperation(name string) *DeleteSessionOperation
+	SearchSessionSparkApplications(context.Context, *dataprocpb.SearchSessionSparkApplicationsRequest, ...gax.CallOption) *SparkApplicationIterator
+	AccessSessionSparkApplication(context.Context, *dataprocpb.AccessSessionSparkApplicationRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationResponse, error)
+	SearchSessionSparkApplicationJobs(context.Context, *dataprocpb.SearchSessionSparkApplicationJobsRequest, ...gax.CallOption) *JobDataIterator
+	AccessSessionSparkApplicationJob(context.Context, *dataprocpb.AccessSessionSparkApplicationJobRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationJobResponse, error)
+	SearchSessionSparkApplicationStages(context.Context, *dataprocpb.SearchSessionSparkApplicationStagesRequest, ...gax.CallOption) *StageDataIterator
+	SearchSessionSparkApplicationStageAttempts(context.Context, *dataprocpb.SearchSessionSparkApplicationStageAttemptsRequest, ...gax.CallOption) *StageDataIterator
+	AccessSessionSparkApplicationStageAttempt(context.Context, *dataprocpb.AccessSessionSparkApplicationStageAttemptRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationStageAttemptResponse, error)
+	SearchSessionSparkApplicationStageAttemptTasks(context.Context, *dataprocpb.SearchSessionSparkApplicationStageAttemptTasksRequest, ...gax.CallOption) *TaskDataIterator
+	SearchSessionSparkApplicationExecutors(context.Context, *dataprocpb.SearchSessionSparkApplicationExecutorsRequest, ...gax.CallOption) *ExecutorSummaryIterator
+	SearchSessionSparkApplicationExecutorStageSummary(context.Context, *dataprocpb.SearchSessionSparkApplicationExecutorStageSummaryRequest, ...gax.CallOption) *ExecutorStageSummaryIterator
+	SearchSessionSparkApplicationSqlQueries(context.Context, *dataprocpb.SearchSessionSparkApplicationSqlQueriesRequest, ...gax.CallOption) *SqlExecutionUiDataIterator
+	AccessSessionSparkApplicationSqlQuery(context.Context, *dataprocpb.AccessSessionSparkApplicationSqlQueryRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationSqlQueryResponse, error)
+	AccessSessionSparkApplicationSqlSparkPlanGraph(context.Context, *dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphResponse, error)
+	AccessSessionSparkApplicationStageRddOperationGraph(context.Context, *dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphResponse, error)
+	AccessSessionSparkApplicationEnvironmentInfo(context.Context, *dataprocpb.AccessSessionSparkApplicationEnvironmentInfoRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationEnvironmentInfoResponse, error)
+	SummarizeSessionSparkApplicationJobs(context.Context, *dataprocpb.SummarizeSessionSparkApplicationJobsRequest, ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationJobsResponse, error)
+	SummarizeSessionSparkApplicationStages(context.Context, *dataprocpb.SummarizeSessionSparkApplicationStagesRequest, ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationStagesResponse, error)
+	SummarizeSessionSparkApplicationStageAttemptTasks(context.Context, *dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksRequest, ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksResponse, error)
+	SummarizeSessionSparkApplicationExecutors(context.Context, *dataprocpb.SummarizeSessionSparkApplicationExecutorsRequest, ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationExecutorsResponse, error)
+	SearchSessionSparkApplicationNativeSqlQueries(context.Context, *dataprocpb.SearchSessionSparkApplicationNativeSqlQueriesRequest, ...gax.CallOption) *NativeSqlExecutionUiDataIterator
+	AccessSessionSparkApplicationNativeSqlQuery(context.Context, *dataprocpb.AccessSessionSparkApplicationNativeSqlQueryRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationNativeSqlQueryResponse, error)
+	AccessSessionSparkApplicationNativeBuildInfo(context.Context, *dataprocpb.AccessSessionSparkApplicationNativeBuildInfoRequest, ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationNativeBuildInfoResponse, error)
 	GetIamPolicy(context.Context, *iampb.GetIamPolicyRequest, ...gax.CallOption) (*iampb.Policy, error)
 	SetIamPolicy(context.Context, *iampb.SetIamPolicyRequest, ...gax.CallOption) (*iampb.Policy, error)
 	TestIamPermissions(context.Context, *iampb.TestIamPermissionsRequest, ...gax.CallOption) (*iampb.TestIamPermissionsResponse, error)
@@ -214,6 +302,124 @@ func (c *SessionControllerClient) DeleteSession(ctx context.Context, req *datapr
 // The name must be that of a previously created DeleteSessionOperation, possibly from a different process.
 func (c *SessionControllerClient) DeleteSessionOperation(name string) *DeleteSessionOperation {
 	return c.internalClient.DeleteSessionOperation(name)
+}
+
+// SearchSessionSparkApplications obtain high level information and list of Spark Applications corresponding
+// to a session
+func (c *SessionControllerClient) SearchSessionSparkApplications(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationsRequest, opts ...gax.CallOption) *SparkApplicationIterator {
+	return c.internalClient.SearchSessionSparkApplications(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplication obtain high level information corresponding to a single Spark Application.
+func (c *SessionControllerClient) AccessSessionSparkApplication(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationResponse, error) {
+	return c.internalClient.AccessSessionSparkApplication(ctx, req, opts...)
+}
+
+// SearchSessionSparkApplicationJobs obtain list of spark jobs corresponding to a Spark Application.
+func (c *SessionControllerClient) SearchSessionSparkApplicationJobs(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationJobsRequest, opts ...gax.CallOption) *JobDataIterator {
+	return c.internalClient.SearchSessionSparkApplicationJobs(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplicationJob obtain data corresponding to a spark job for a Spark Application.
+func (c *SessionControllerClient) AccessSessionSparkApplicationJob(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationJobRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationJobResponse, error) {
+	return c.internalClient.AccessSessionSparkApplicationJob(ctx, req, opts...)
+}
+
+// SearchSessionSparkApplicationStages obtain data corresponding to stages for a Spark Application.
+func (c *SessionControllerClient) SearchSessionSparkApplicationStages(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStagesRequest, opts ...gax.CallOption) *StageDataIterator {
+	return c.internalClient.SearchSessionSparkApplicationStages(ctx, req, opts...)
+}
+
+// SearchSessionSparkApplicationStageAttempts obtain data corresponding to a spark stage attempts for a Spark
+// Application.
+func (c *SessionControllerClient) SearchSessionSparkApplicationStageAttempts(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStageAttemptsRequest, opts ...gax.CallOption) *StageDataIterator {
+	return c.internalClient.SearchSessionSparkApplicationStageAttempts(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplicationStageAttempt obtain data corresponding to a spark stage attempt for a Spark Application.
+func (c *SessionControllerClient) AccessSessionSparkApplicationStageAttempt(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationStageAttemptRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationStageAttemptResponse, error) {
+	return c.internalClient.AccessSessionSparkApplicationStageAttempt(ctx, req, opts...)
+}
+
+// SearchSessionSparkApplicationStageAttemptTasks obtain data corresponding to tasks for a spark stage attempt for a Spark
+// Application.
+func (c *SessionControllerClient) SearchSessionSparkApplicationStageAttemptTasks(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStageAttemptTasksRequest, opts ...gax.CallOption) *TaskDataIterator {
+	return c.internalClient.SearchSessionSparkApplicationStageAttemptTasks(ctx, req, opts...)
+}
+
+// SearchSessionSparkApplicationExecutors obtain data corresponding to executors for a Spark Application.
+func (c *SessionControllerClient) SearchSessionSparkApplicationExecutors(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationExecutorsRequest, opts ...gax.CallOption) *ExecutorSummaryIterator {
+	return c.internalClient.SearchSessionSparkApplicationExecutors(ctx, req, opts...)
+}
+
+// SearchSessionSparkApplicationExecutorStageSummary obtain executor summary with respect to a spark stage attempt.
+func (c *SessionControllerClient) SearchSessionSparkApplicationExecutorStageSummary(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationExecutorStageSummaryRequest, opts ...gax.CallOption) *ExecutorStageSummaryIterator {
+	return c.internalClient.SearchSessionSparkApplicationExecutorStageSummary(ctx, req, opts...)
+}
+
+// SearchSessionSparkApplicationSqlQueries obtain data corresponding to SQL Queries for a Spark Application.
+func (c *SessionControllerClient) SearchSessionSparkApplicationSqlQueries(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationSqlQueriesRequest, opts ...gax.CallOption) *SqlExecutionUiDataIterator {
+	return c.internalClient.SearchSessionSparkApplicationSqlQueries(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplicationSqlQuery obtain data corresponding to a particular SQL Query for a Spark
+// Application.
+func (c *SessionControllerClient) AccessSessionSparkApplicationSqlQuery(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationSqlQueryRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationSqlQueryResponse, error) {
+	return c.internalClient.AccessSessionSparkApplicationSqlQuery(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplicationSqlSparkPlanGraph obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+// the number of clusters returned as part of the graph to 10000.
+func (c *SessionControllerClient) AccessSessionSparkApplicationSqlSparkPlanGraph(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphResponse, error) {
+	return c.internalClient.AccessSessionSparkApplicationSqlSparkPlanGraph(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplicationStageRddOperationGraph obtain RDD operation graph for a Spark Application Stage. Limits
+// the number of clusters returned as part of the graph to 10000.
+func (c *SessionControllerClient) AccessSessionSparkApplicationStageRddOperationGraph(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphResponse, error) {
+	return c.internalClient.AccessSessionSparkApplicationStageRddOperationGraph(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplicationEnvironmentInfo obtain environment details for a Spark Application
+func (c *SessionControllerClient) AccessSessionSparkApplicationEnvironmentInfo(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationEnvironmentInfoRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationEnvironmentInfoResponse, error) {
+	return c.internalClient.AccessSessionSparkApplicationEnvironmentInfo(ctx, req, opts...)
+}
+
+// SummarizeSessionSparkApplicationJobs obtain summary of Jobs for a Spark Application
+func (c *SessionControllerClient) SummarizeSessionSparkApplicationJobs(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationJobsRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationJobsResponse, error) {
+	return c.internalClient.SummarizeSessionSparkApplicationJobs(ctx, req, opts...)
+}
+
+// SummarizeSessionSparkApplicationStages obtain summary of Stages for a Spark Application
+func (c *SessionControllerClient) SummarizeSessionSparkApplicationStages(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationStagesRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationStagesResponse, error) {
+	return c.internalClient.SummarizeSessionSparkApplicationStages(ctx, req, opts...)
+}
+
+// SummarizeSessionSparkApplicationStageAttemptTasks obtain summary of Tasks for a Spark Application Stage Attempt
+func (c *SessionControllerClient) SummarizeSessionSparkApplicationStageAttemptTasks(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksResponse, error) {
+	return c.internalClient.SummarizeSessionSparkApplicationStageAttemptTasks(ctx, req, opts...)
+}
+
+// SummarizeSessionSparkApplicationExecutors obtain summary of Executor Summary for a Spark Application
+func (c *SessionControllerClient) SummarizeSessionSparkApplicationExecutors(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationExecutorsRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationExecutorsResponse, error) {
+	return c.internalClient.SummarizeSessionSparkApplicationExecutors(ctx, req, opts...)
+}
+
+// SearchSessionSparkApplicationNativeSqlQueries obtain data corresponding to Native SQL Queries for a Spark Application.
+func (c *SessionControllerClient) SearchSessionSparkApplicationNativeSqlQueries(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationNativeSqlQueriesRequest, opts ...gax.CallOption) *NativeSqlExecutionUiDataIterator {
+	return c.internalClient.SearchSessionSparkApplicationNativeSqlQueries(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplicationNativeSqlQuery obtain data corresponding to a particular Native SQL Query for a Spark
+// Application.
+func (c *SessionControllerClient) AccessSessionSparkApplicationNativeSqlQuery(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationNativeSqlQueryRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationNativeSqlQueryResponse, error) {
+	return c.internalClient.AccessSessionSparkApplicationNativeSqlQuery(ctx, req, opts...)
+}
+
+// AccessSessionSparkApplicationNativeBuildInfo obtain data corresponding to Native Build Information for a Spark
+// Application.
+func (c *SessionControllerClient) AccessSessionSparkApplicationNativeBuildInfo(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationNativeBuildInfoRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationNativeBuildInfoResponse, error) {
+	return c.internalClient.AccessSessionSparkApplicationNativeBuildInfo(ctx, req, opts...)
 }
 
 // GetIamPolicy gets the access control policy for a resource. Returns an empty policy
@@ -346,6 +552,28 @@ func NewSessionControllerClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.ListSessions = append(client.CallOptions.ListSessions, gax.WithClientMetrics(metrics))
 		client.CallOptions.TerminateSession = append(client.CallOptions.TerminateSession, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteSession = append(client.CallOptions.DeleteSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplications = append(client.CallOptions.SearchSessionSparkApplications, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplication = append(client.CallOptions.AccessSessionSparkApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplicationJobs = append(client.CallOptions.SearchSessionSparkApplicationJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplicationJob = append(client.CallOptions.AccessSessionSparkApplicationJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplicationStages = append(client.CallOptions.SearchSessionSparkApplicationStages, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplicationStageAttempts = append(client.CallOptions.SearchSessionSparkApplicationStageAttempts, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplicationStageAttempt = append(client.CallOptions.AccessSessionSparkApplicationStageAttempt, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplicationStageAttemptTasks = append(client.CallOptions.SearchSessionSparkApplicationStageAttemptTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplicationExecutors = append(client.CallOptions.SearchSessionSparkApplicationExecutors, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplicationExecutorStageSummary = append(client.CallOptions.SearchSessionSparkApplicationExecutorStageSummary, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplicationSqlQueries = append(client.CallOptions.SearchSessionSparkApplicationSqlQueries, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplicationSqlQuery = append(client.CallOptions.AccessSessionSparkApplicationSqlQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplicationSqlSparkPlanGraph = append(client.CallOptions.AccessSessionSparkApplicationSqlSparkPlanGraph, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplicationStageRddOperationGraph = append(client.CallOptions.AccessSessionSparkApplicationStageRddOperationGraph, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplicationEnvironmentInfo = append(client.CallOptions.AccessSessionSparkApplicationEnvironmentInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeSessionSparkApplicationJobs = append(client.CallOptions.SummarizeSessionSparkApplicationJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeSessionSparkApplicationStages = append(client.CallOptions.SummarizeSessionSparkApplicationStages, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeSessionSparkApplicationStageAttemptTasks = append(client.CallOptions.SummarizeSessionSparkApplicationStageAttemptTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeSessionSparkApplicationExecutors = append(client.CallOptions.SummarizeSessionSparkApplicationExecutors, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSessionSparkApplicationNativeSqlQueries = append(client.CallOptions.SearchSessionSparkApplicationNativeSqlQueries, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplicationNativeSqlQuery = append(client.CallOptions.AccessSessionSparkApplicationNativeSqlQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSessionSparkApplicationNativeBuildInfo = append(client.CallOptions.AccessSessionSparkApplicationNativeBuildInfo, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
 		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
@@ -370,6 +598,28 @@ func NewSessionControllerClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.ListSessions = append(client.CallOptions.ListSessions, gax.WithClientTracing(tracing))
 		client.CallOptions.TerminateSession = append(client.CallOptions.TerminateSession, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteSession = append(client.CallOptions.DeleteSession, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplications = append(client.CallOptions.SearchSessionSparkApplications, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplication = append(client.CallOptions.AccessSessionSparkApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplicationJobs = append(client.CallOptions.SearchSessionSparkApplicationJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplicationJob = append(client.CallOptions.AccessSessionSparkApplicationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplicationStages = append(client.CallOptions.SearchSessionSparkApplicationStages, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplicationStageAttempts = append(client.CallOptions.SearchSessionSparkApplicationStageAttempts, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplicationStageAttempt = append(client.CallOptions.AccessSessionSparkApplicationStageAttempt, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplicationStageAttemptTasks = append(client.CallOptions.SearchSessionSparkApplicationStageAttemptTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplicationExecutors = append(client.CallOptions.SearchSessionSparkApplicationExecutors, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplicationExecutorStageSummary = append(client.CallOptions.SearchSessionSparkApplicationExecutorStageSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplicationSqlQueries = append(client.CallOptions.SearchSessionSparkApplicationSqlQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplicationSqlQuery = append(client.CallOptions.AccessSessionSparkApplicationSqlQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplicationSqlSparkPlanGraph = append(client.CallOptions.AccessSessionSparkApplicationSqlSparkPlanGraph, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplicationStageRddOperationGraph = append(client.CallOptions.AccessSessionSparkApplicationStageRddOperationGraph, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplicationEnvironmentInfo = append(client.CallOptions.AccessSessionSparkApplicationEnvironmentInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeSessionSparkApplicationJobs = append(client.CallOptions.SummarizeSessionSparkApplicationJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeSessionSparkApplicationStages = append(client.CallOptions.SummarizeSessionSparkApplicationStages, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeSessionSparkApplicationStageAttemptTasks = append(client.CallOptions.SummarizeSessionSparkApplicationStageAttemptTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeSessionSparkApplicationExecutors = append(client.CallOptions.SummarizeSessionSparkApplicationExecutors, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSessionSparkApplicationNativeSqlQueries = append(client.CallOptions.SearchSessionSparkApplicationNativeSqlQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplicationNativeSqlQuery = append(client.CallOptions.AccessSessionSparkApplicationNativeSqlQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSessionSparkApplicationNativeBuildInfo = append(client.CallOptions.AccessSessionSparkApplicationNativeBuildInfo, gax.WithClientTracing(tracing))
 		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
 		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
 		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
@@ -395,6 +645,28 @@ func NewSessionControllerClient(ctx context.Context, opts ...option.ClientOption
 		client.CallOptions.ListSessions = append(client.CallOptions.ListSessions, gax.WithClientLogging(logging))
 		client.CallOptions.TerminateSession = append(client.CallOptions.TerminateSession, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteSession = append(client.CallOptions.DeleteSession, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplications = append(client.CallOptions.SearchSessionSparkApplications, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplication = append(client.CallOptions.AccessSessionSparkApplication, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplicationJobs = append(client.CallOptions.SearchSessionSparkApplicationJobs, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplicationJob = append(client.CallOptions.AccessSessionSparkApplicationJob, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplicationStages = append(client.CallOptions.SearchSessionSparkApplicationStages, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplicationStageAttempts = append(client.CallOptions.SearchSessionSparkApplicationStageAttempts, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplicationStageAttempt = append(client.CallOptions.AccessSessionSparkApplicationStageAttempt, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplicationStageAttemptTasks = append(client.CallOptions.SearchSessionSparkApplicationStageAttemptTasks, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplicationExecutors = append(client.CallOptions.SearchSessionSparkApplicationExecutors, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplicationExecutorStageSummary = append(client.CallOptions.SearchSessionSparkApplicationExecutorStageSummary, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplicationSqlQueries = append(client.CallOptions.SearchSessionSparkApplicationSqlQueries, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplicationSqlQuery = append(client.CallOptions.AccessSessionSparkApplicationSqlQuery, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplicationSqlSparkPlanGraph = append(client.CallOptions.AccessSessionSparkApplicationSqlSparkPlanGraph, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplicationStageRddOperationGraph = append(client.CallOptions.AccessSessionSparkApplicationStageRddOperationGraph, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplicationEnvironmentInfo = append(client.CallOptions.AccessSessionSparkApplicationEnvironmentInfo, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeSessionSparkApplicationJobs = append(client.CallOptions.SummarizeSessionSparkApplicationJobs, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeSessionSparkApplicationStages = append(client.CallOptions.SummarizeSessionSparkApplicationStages, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeSessionSparkApplicationStageAttemptTasks = append(client.CallOptions.SummarizeSessionSparkApplicationStageAttemptTasks, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeSessionSparkApplicationExecutors = append(client.CallOptions.SummarizeSessionSparkApplicationExecutors, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSessionSparkApplicationNativeSqlQueries = append(client.CallOptions.SearchSessionSparkApplicationNativeSqlQueries, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplicationNativeSqlQuery = append(client.CallOptions.AccessSessionSparkApplicationNativeSqlQuery, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSessionSparkApplicationNativeBuildInfo = append(client.CallOptions.AccessSessionSparkApplicationNativeBuildInfo, gax.WithClientLogging(logging))
 		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
 		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
 		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
@@ -406,7 +678,11 @@ func NewSessionControllerClient(ctx context.Context, opts ...option.ClientOption
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -513,6 +789,28 @@ func NewSessionControllerRESTClient(ctx context.Context, opts ...option.ClientOp
 		callOpts.ListSessions = append(callOpts.ListSessions, gax.WithClientMetrics(metrics))
 		callOpts.TerminateSession = append(callOpts.TerminateSession, gax.WithClientMetrics(metrics))
 		callOpts.DeleteSession = append(callOpts.DeleteSession, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplications = append(callOpts.SearchSessionSparkApplications, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplication = append(callOpts.AccessSessionSparkApplication, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplicationJobs = append(callOpts.SearchSessionSparkApplicationJobs, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplicationJob = append(callOpts.AccessSessionSparkApplicationJob, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplicationStages = append(callOpts.SearchSessionSparkApplicationStages, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplicationStageAttempts = append(callOpts.SearchSessionSparkApplicationStageAttempts, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplicationStageAttempt = append(callOpts.AccessSessionSparkApplicationStageAttempt, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplicationStageAttemptTasks = append(callOpts.SearchSessionSparkApplicationStageAttemptTasks, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplicationExecutors = append(callOpts.SearchSessionSparkApplicationExecutors, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplicationExecutorStageSummary = append(callOpts.SearchSessionSparkApplicationExecutorStageSummary, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplicationSqlQueries = append(callOpts.SearchSessionSparkApplicationSqlQueries, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplicationSqlQuery = append(callOpts.AccessSessionSparkApplicationSqlQuery, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplicationSqlSparkPlanGraph = append(callOpts.AccessSessionSparkApplicationSqlSparkPlanGraph, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplicationStageRddOperationGraph = append(callOpts.AccessSessionSparkApplicationStageRddOperationGraph, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplicationEnvironmentInfo = append(callOpts.AccessSessionSparkApplicationEnvironmentInfo, gax.WithClientMetrics(metrics))
+		callOpts.SummarizeSessionSparkApplicationJobs = append(callOpts.SummarizeSessionSparkApplicationJobs, gax.WithClientMetrics(metrics))
+		callOpts.SummarizeSessionSparkApplicationStages = append(callOpts.SummarizeSessionSparkApplicationStages, gax.WithClientMetrics(metrics))
+		callOpts.SummarizeSessionSparkApplicationStageAttemptTasks = append(callOpts.SummarizeSessionSparkApplicationStageAttemptTasks, gax.WithClientMetrics(metrics))
+		callOpts.SummarizeSessionSparkApplicationExecutors = append(callOpts.SummarizeSessionSparkApplicationExecutors, gax.WithClientMetrics(metrics))
+		callOpts.SearchSessionSparkApplicationNativeSqlQueries = append(callOpts.SearchSessionSparkApplicationNativeSqlQueries, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplicationNativeSqlQuery = append(callOpts.AccessSessionSparkApplicationNativeSqlQuery, gax.WithClientMetrics(metrics))
+		callOpts.AccessSessionSparkApplicationNativeBuildInfo = append(callOpts.AccessSessionSparkApplicationNativeBuildInfo, gax.WithClientMetrics(metrics))
 		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
 		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
 		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
@@ -537,6 +835,28 @@ func NewSessionControllerRESTClient(ctx context.Context, opts ...option.ClientOp
 		callOpts.ListSessions = append(callOpts.ListSessions, gax.WithClientTracing(tracing))
 		callOpts.TerminateSession = append(callOpts.TerminateSession, gax.WithClientTracing(tracing))
 		callOpts.DeleteSession = append(callOpts.DeleteSession, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplications = append(callOpts.SearchSessionSparkApplications, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplication = append(callOpts.AccessSessionSparkApplication, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplicationJobs = append(callOpts.SearchSessionSparkApplicationJobs, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplicationJob = append(callOpts.AccessSessionSparkApplicationJob, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplicationStages = append(callOpts.SearchSessionSparkApplicationStages, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplicationStageAttempts = append(callOpts.SearchSessionSparkApplicationStageAttempts, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplicationStageAttempt = append(callOpts.AccessSessionSparkApplicationStageAttempt, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplicationStageAttemptTasks = append(callOpts.SearchSessionSparkApplicationStageAttemptTasks, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplicationExecutors = append(callOpts.SearchSessionSparkApplicationExecutors, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplicationExecutorStageSummary = append(callOpts.SearchSessionSparkApplicationExecutorStageSummary, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplicationSqlQueries = append(callOpts.SearchSessionSparkApplicationSqlQueries, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplicationSqlQuery = append(callOpts.AccessSessionSparkApplicationSqlQuery, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplicationSqlSparkPlanGraph = append(callOpts.AccessSessionSparkApplicationSqlSparkPlanGraph, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplicationStageRddOperationGraph = append(callOpts.AccessSessionSparkApplicationStageRddOperationGraph, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplicationEnvironmentInfo = append(callOpts.AccessSessionSparkApplicationEnvironmentInfo, gax.WithClientTracing(tracing))
+		callOpts.SummarizeSessionSparkApplicationJobs = append(callOpts.SummarizeSessionSparkApplicationJobs, gax.WithClientTracing(tracing))
+		callOpts.SummarizeSessionSparkApplicationStages = append(callOpts.SummarizeSessionSparkApplicationStages, gax.WithClientTracing(tracing))
+		callOpts.SummarizeSessionSparkApplicationStageAttemptTasks = append(callOpts.SummarizeSessionSparkApplicationStageAttemptTasks, gax.WithClientTracing(tracing))
+		callOpts.SummarizeSessionSparkApplicationExecutors = append(callOpts.SummarizeSessionSparkApplicationExecutors, gax.WithClientTracing(tracing))
+		callOpts.SearchSessionSparkApplicationNativeSqlQueries = append(callOpts.SearchSessionSparkApplicationNativeSqlQueries, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplicationNativeSqlQuery = append(callOpts.AccessSessionSparkApplicationNativeSqlQuery, gax.WithClientTracing(tracing))
+		callOpts.AccessSessionSparkApplicationNativeBuildInfo = append(callOpts.AccessSessionSparkApplicationNativeBuildInfo, gax.WithClientTracing(tracing))
 		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
 		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
 		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
@@ -562,6 +882,28 @@ func NewSessionControllerRESTClient(ctx context.Context, opts ...option.ClientOp
 		callOpts.ListSessions = append(callOpts.ListSessions, gax.WithClientLogging(logging))
 		callOpts.TerminateSession = append(callOpts.TerminateSession, gax.WithClientLogging(logging))
 		callOpts.DeleteSession = append(callOpts.DeleteSession, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplications = append(callOpts.SearchSessionSparkApplications, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplication = append(callOpts.AccessSessionSparkApplication, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplicationJobs = append(callOpts.SearchSessionSparkApplicationJobs, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplicationJob = append(callOpts.AccessSessionSparkApplicationJob, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplicationStages = append(callOpts.SearchSessionSparkApplicationStages, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplicationStageAttempts = append(callOpts.SearchSessionSparkApplicationStageAttempts, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplicationStageAttempt = append(callOpts.AccessSessionSparkApplicationStageAttempt, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplicationStageAttemptTasks = append(callOpts.SearchSessionSparkApplicationStageAttemptTasks, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplicationExecutors = append(callOpts.SearchSessionSparkApplicationExecutors, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplicationExecutorStageSummary = append(callOpts.SearchSessionSparkApplicationExecutorStageSummary, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplicationSqlQueries = append(callOpts.SearchSessionSparkApplicationSqlQueries, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplicationSqlQuery = append(callOpts.AccessSessionSparkApplicationSqlQuery, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplicationSqlSparkPlanGraph = append(callOpts.AccessSessionSparkApplicationSqlSparkPlanGraph, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplicationStageRddOperationGraph = append(callOpts.AccessSessionSparkApplicationStageRddOperationGraph, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplicationEnvironmentInfo = append(callOpts.AccessSessionSparkApplicationEnvironmentInfo, gax.WithClientLogging(logging))
+		callOpts.SummarizeSessionSparkApplicationJobs = append(callOpts.SummarizeSessionSparkApplicationJobs, gax.WithClientLogging(logging))
+		callOpts.SummarizeSessionSparkApplicationStages = append(callOpts.SummarizeSessionSparkApplicationStages, gax.WithClientLogging(logging))
+		callOpts.SummarizeSessionSparkApplicationStageAttemptTasks = append(callOpts.SummarizeSessionSparkApplicationStageAttemptTasks, gax.WithClientLogging(logging))
+		callOpts.SummarizeSessionSparkApplicationExecutors = append(callOpts.SummarizeSessionSparkApplicationExecutors, gax.WithClientLogging(logging))
+		callOpts.SearchSessionSparkApplicationNativeSqlQueries = append(callOpts.SearchSessionSparkApplicationNativeSqlQueries, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplicationNativeSqlQuery = append(callOpts.AccessSessionSparkApplicationNativeSqlQuery, gax.WithClientLogging(logging))
+		callOpts.AccessSessionSparkApplicationNativeBuildInfo = append(callOpts.AccessSessionSparkApplicationNativeBuildInfo, gax.WithClientLogging(logging))
 		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
 		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
 		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
@@ -574,6 +916,7 @@ func NewSessionControllerRESTClient(ctx context.Context, opts ...option.ClientOp
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -770,6 +1113,720 @@ func (c *sessionControllerGRPCClient) DeleteSession(ctx context.Context, req *da
 	return &DeleteSessionOperation{
 		lro: lro,
 	}, nil
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplications(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationsRequest, opts ...gax.CallOption) *SparkApplicationIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplications")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplications[0:len((*c.CallOptions).SearchSessionSparkApplications):len((*c.CallOptions).SearchSessionSparkApplications)], opts...)
+	it := &SparkApplicationIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.SparkApplication, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplications, req, settings.GRPC, c.logger, "SearchSessionSparkApplications")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplications(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplication(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplication")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplication[0:len((*c.CallOptions).AccessSessionSparkApplication):len((*c.CallOptions).AccessSessionSparkApplication)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplication, req, settings.GRPC, c.logger, "AccessSessionSparkApplication")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplicationJobs(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationJobsRequest, opts ...gax.CallOption) *JobDataIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationJobs")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplicationJobs[0:len((*c.CallOptions).SearchSessionSparkApplicationJobs):len((*c.CallOptions).SearchSessionSparkApplicationJobs)], opts...)
+	it := &JobDataIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.JobData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationJobsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplicationJobs, req, settings.GRPC, c.logger, "SearchSessionSparkApplicationJobs")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplicationJobs(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplicationJob(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationJobRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationJobResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationJob")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationJob[0:len((*c.CallOptions).AccessSessionSparkApplicationJob):len((*c.CallOptions).AccessSessionSparkApplicationJob)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationJobResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplicationJob, req, settings.GRPC, c.logger, "AccessSessionSparkApplicationJob")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplicationStages(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStagesRequest, opts ...gax.CallOption) *StageDataIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStages")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplicationStages[0:len((*c.CallOptions).SearchSessionSparkApplicationStages):len((*c.CallOptions).SearchSessionSparkApplicationStages)], opts...)
+	it := &StageDataIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.StageData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationStagesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplicationStages, req, settings.GRPC, c.logger, "SearchSessionSparkApplicationStages")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplicationStages(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplicationStageAttempts(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStageAttemptsRequest, opts ...gax.CallOption) *StageDataIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStageAttempts")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplicationStageAttempts[0:len((*c.CallOptions).SearchSessionSparkApplicationStageAttempts):len((*c.CallOptions).SearchSessionSparkApplicationStageAttempts)], opts...)
+	it := &StageDataIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.StageData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationStageAttemptsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplicationStageAttempts, req, settings.GRPC, c.logger, "SearchSessionSparkApplicationStageAttempts")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplicationStageAttempts(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplicationStageAttempt(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationStageAttemptRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationStageAttemptResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationStageAttempt")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationStageAttempt[0:len((*c.CallOptions).AccessSessionSparkApplicationStageAttempt):len((*c.CallOptions).AccessSessionSparkApplicationStageAttempt)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationStageAttemptResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplicationStageAttempt, req, settings.GRPC, c.logger, "AccessSessionSparkApplicationStageAttempt")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplicationStageAttemptTasks(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStageAttemptTasksRequest, opts ...gax.CallOption) *TaskDataIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStageAttemptTasks")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplicationStageAttemptTasks[0:len((*c.CallOptions).SearchSessionSparkApplicationStageAttemptTasks):len((*c.CallOptions).SearchSessionSparkApplicationStageAttemptTasks)], opts...)
+	it := &TaskDataIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.TaskData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationStageAttemptTasksResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplicationStageAttemptTasks, req, settings.GRPC, c.logger, "SearchSessionSparkApplicationStageAttemptTasks")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplicationStageAttemptTasks(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplicationExecutors(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationExecutorsRequest, opts ...gax.CallOption) *ExecutorSummaryIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationExecutors")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplicationExecutors[0:len((*c.CallOptions).SearchSessionSparkApplicationExecutors):len((*c.CallOptions).SearchSessionSparkApplicationExecutors)], opts...)
+	it := &ExecutorSummaryIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.ExecutorSummary, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationExecutorsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplicationExecutors, req, settings.GRPC, c.logger, "SearchSessionSparkApplicationExecutors")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplicationExecutors(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplicationExecutorStageSummary(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationExecutorStageSummaryRequest, opts ...gax.CallOption) *ExecutorStageSummaryIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationExecutorStageSummary")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplicationExecutorStageSummary[0:len((*c.CallOptions).SearchSessionSparkApplicationExecutorStageSummary):len((*c.CallOptions).SearchSessionSparkApplicationExecutorStageSummary)], opts...)
+	it := &ExecutorStageSummaryIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.ExecutorStageSummary, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationExecutorStageSummaryResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplicationExecutorStageSummary, req, settings.GRPC, c.logger, "SearchSessionSparkApplicationExecutorStageSummary")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplicationStageExecutors(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplicationSqlQueries(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationSqlQueriesRequest, opts ...gax.CallOption) *SqlExecutionUiDataIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationSqlQueries")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplicationSqlQueries[0:len((*c.CallOptions).SearchSessionSparkApplicationSqlQueries):len((*c.CallOptions).SearchSessionSparkApplicationSqlQueries)], opts...)
+	it := &SqlExecutionUiDataIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.SqlExecutionUiData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationSqlQueriesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplicationSqlQueries, req, settings.GRPC, c.logger, "SearchSessionSparkApplicationSqlQueries")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplicationSqlQueries(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplicationSqlQuery(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationSqlQueryRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationSqlQueryResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationSqlQuery")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationSqlQuery[0:len((*c.CallOptions).AccessSessionSparkApplicationSqlQuery):len((*c.CallOptions).AccessSessionSparkApplicationSqlQuery)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationSqlQueryResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplicationSqlQuery, req, settings.GRPC, c.logger, "AccessSessionSparkApplicationSqlQuery")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplicationSqlSparkPlanGraph(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationSqlSparkPlanGraph")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationSqlSparkPlanGraph[0:len((*c.CallOptions).AccessSessionSparkApplicationSqlSparkPlanGraph):len((*c.CallOptions).AccessSessionSparkApplicationSqlSparkPlanGraph)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplicationSqlSparkPlanGraph, req, settings.GRPC, c.logger, "AccessSessionSparkApplicationSqlSparkPlanGraph")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplicationStageRddOperationGraph(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationStageRddOperationGraph")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationStageRddOperationGraph[0:len((*c.CallOptions).AccessSessionSparkApplicationStageRddOperationGraph):len((*c.CallOptions).AccessSessionSparkApplicationStageRddOperationGraph)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplicationStageRddOperationGraph, req, settings.GRPC, c.logger, "AccessSessionSparkApplicationStageRddOperationGraph")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplicationEnvironmentInfo(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationEnvironmentInfoRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationEnvironmentInfoResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationEnvironmentInfo")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationEnvironmentInfo[0:len((*c.CallOptions).AccessSessionSparkApplicationEnvironmentInfo):len((*c.CallOptions).AccessSessionSparkApplicationEnvironmentInfo)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationEnvironmentInfoResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplicationEnvironmentInfo, req, settings.GRPC, c.logger, "AccessSessionSparkApplicationEnvironmentInfo")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) SummarizeSessionSparkApplicationJobs(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationJobsRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationJobsResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationJobs")
+	}
+	opts = append((*c.CallOptions).SummarizeSessionSparkApplicationJobs[0:len((*c.CallOptions).SummarizeSessionSparkApplicationJobs):len((*c.CallOptions).SummarizeSessionSparkApplicationJobs)], opts...)
+	var resp *dataprocpb.SummarizeSessionSparkApplicationJobsResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.SummarizeSessionSparkApplicationJobs, req, settings.GRPC, c.logger, "SummarizeSessionSparkApplicationJobs")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) SummarizeSessionSparkApplicationStages(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationStagesRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationStagesResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationStages")
+	}
+	opts = append((*c.CallOptions).SummarizeSessionSparkApplicationStages[0:len((*c.CallOptions).SummarizeSessionSparkApplicationStages):len((*c.CallOptions).SummarizeSessionSparkApplicationStages)], opts...)
+	var resp *dataprocpb.SummarizeSessionSparkApplicationStagesResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.SummarizeSessionSparkApplicationStages, req, settings.GRPC, c.logger, "SummarizeSessionSparkApplicationStages")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) SummarizeSessionSparkApplicationStageAttemptTasks(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationStageAttemptTasks")
+	}
+	opts = append((*c.CallOptions).SummarizeSessionSparkApplicationStageAttemptTasks[0:len((*c.CallOptions).SummarizeSessionSparkApplicationStageAttemptTasks):len((*c.CallOptions).SummarizeSessionSparkApplicationStageAttemptTasks)], opts...)
+	var resp *dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.SummarizeSessionSparkApplicationStageAttemptTasks, req, settings.GRPC, c.logger, "SummarizeSessionSparkApplicationStageAttemptTasks")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) SummarizeSessionSparkApplicationExecutors(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationExecutorsRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationExecutorsResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationExecutors")
+	}
+	opts = append((*c.CallOptions).SummarizeSessionSparkApplicationExecutors[0:len((*c.CallOptions).SummarizeSessionSparkApplicationExecutors):len((*c.CallOptions).SummarizeSessionSparkApplicationExecutors)], opts...)
+	var resp *dataprocpb.SummarizeSessionSparkApplicationExecutorsResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.SummarizeSessionSparkApplicationExecutors, req, settings.GRPC, c.logger, "SummarizeSessionSparkApplicationExecutors")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) SearchSessionSparkApplicationNativeSqlQueries(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationNativeSqlQueriesRequest, opts ...gax.CallOption) *NativeSqlExecutionUiDataIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationNativeSqlQueries")
+	}
+	opts = append((*c.CallOptions).SearchSessionSparkApplicationNativeSqlQueries[0:len((*c.CallOptions).SearchSessionSparkApplicationNativeSqlQueries):len((*c.CallOptions).SearchSessionSparkApplicationNativeSqlQueries)], opts...)
+	it := &NativeSqlExecutionUiDataIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.NativeSqlExecutionUiData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationNativeSqlQueriesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.sessionControllerClient.SearchSessionSparkApplicationNativeSqlQueries, req, settings.GRPC, c.logger, "SearchSessionSparkApplicationNativeSqlQueries")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSparkApplicationNativeSqlQueries(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplicationNativeSqlQuery(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationNativeSqlQueryRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationNativeSqlQueryResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationNativeSqlQuery")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationNativeSqlQuery[0:len((*c.CallOptions).AccessSessionSparkApplicationNativeSqlQuery):len((*c.CallOptions).AccessSessionSparkApplicationNativeSqlQuery)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationNativeSqlQueryResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplicationNativeSqlQuery, req, settings.GRPC, c.logger, "AccessSessionSparkApplicationNativeSqlQuery")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *sessionControllerGRPCClient) AccessSessionSparkApplicationNativeBuildInfo(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationNativeBuildInfoRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationNativeBuildInfoResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationNativeBuildInfo")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationNativeBuildInfo[0:len((*c.CallOptions).AccessSessionSparkApplicationNativeBuildInfo):len((*c.CallOptions).AccessSessionSparkApplicationNativeBuildInfo)], opts...)
+	var resp *dataprocpb.AccessSessionSparkApplicationNativeBuildInfoResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.sessionControllerClient.AccessSessionSparkApplicationNativeBuildInfo, req, settings.GRPC, c.logger, "AccessSessionSparkApplicationNativeBuildInfo")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
 }
 
 func (c *sessionControllerGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIamPolicyRequest, opts ...gax.CallOption) (*iampb.Policy, error) {
@@ -1301,6 +2358,1630 @@ func (c *sessionControllerRESTClient) DeleteSession(ctx context.Context, req *da
 		lro:      lro,
 		pollPath: override,
 	}, nil
+}
+
+// SearchSessionSparkApplications obtain high level information and list of Spark Applications corresponding
+// to a session
+func (c *sessionControllerRESTClient) SearchSessionSparkApplications(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationsRequest, opts ...gax.CallOption) *SparkApplicationIterator {
+	it := &SparkApplicationIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.SparkApplication, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/sparkApplications:search", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplications")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplications(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// AccessSessionSparkApplication obtain high level information corresponding to a single Spark Application.
+func (c *sessionControllerRESTClient) AccessSessionSparkApplication(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:access", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplication")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:access")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplication[0:len((*c.CallOptions).AccessSessionSparkApplication):len((*c.CallOptions).AccessSessionSparkApplication)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplication")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// SearchSessionSparkApplicationJobs obtain list of spark jobs corresponding to a Spark Application.
+func (c *sessionControllerRESTClient) SearchSessionSparkApplicationJobs(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationJobsRequest, opts ...gax.CallOption) *JobDataIterator {
+	it := &JobDataIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.JobData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationJobsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:searchJobs", req.GetName())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if items := req.GetJobIds(); len(items) > 0 {
+			for _, item := range items {
+				params.Add("jobIds", fmt.Sprintf("%v", item))
+			}
+		}
+		if req != nil && req.JobStatus != nil {
+			params.Add("jobStatus", fmt.Sprintf("%v", int32(req.GetJobStatus())))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplicationJobs")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplicationJobs(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// AccessSessionSparkApplicationJob obtain data corresponding to a spark job for a Spark Application.
+func (c *sessionControllerRESTClient) AccessSessionSparkApplicationJob(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationJobRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationJobResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:accessJob", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("jobId", fmt.Sprintf("%v", req.GetJobId()))
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationJob")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessJob")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationJob[0:len((*c.CallOptions).AccessSessionSparkApplicationJob):len((*c.CallOptions).AccessSessionSparkApplicationJob)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationJobResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplicationJob")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// SearchSessionSparkApplicationStages obtain data corresponding to stages for a Spark Application.
+func (c *sessionControllerRESTClient) SearchSessionSparkApplicationStages(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStagesRequest, opts ...gax.CallOption) *StageDataIterator {
+	it := &StageDataIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.StageData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationStagesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:searchStages", req.GetName())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+		if items := req.GetStageIds(); len(items) > 0 {
+			for _, item := range items {
+				params.Add("stageIds", fmt.Sprintf("%v", item))
+			}
+		}
+		if req.GetStageStatus() != 0 {
+			params.Add("stageStatus", fmt.Sprintf("%v", int32(req.GetStageStatus())))
+		}
+		if req.GetSummaryMetricsMask() != nil {
+			field, err := protojson.Marshal(req.GetSummaryMetricsMask())
+			if err != nil {
+				return nil, "", err
+			}
+			params.Add("summaryMetricsMask", string(field[1:len(field)-1]))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplicationStages")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplicationStages(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// SearchSessionSparkApplicationStageAttempts obtain data corresponding to a spark stage attempts for a Spark
+// Application.
+func (c *sessionControllerRESTClient) SearchSessionSparkApplicationStageAttempts(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStageAttemptsRequest, opts ...gax.CallOption) *StageDataIterator {
+	it := &StageDataIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.StageData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationStageAttemptsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:searchStageAttempts", req.GetName())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+		params.Add("stageId", fmt.Sprintf("%v", req.GetStageId()))
+		if req.GetSummaryMetricsMask() != nil {
+			field, err := protojson.Marshal(req.GetSummaryMetricsMask())
+			if err != nil {
+				return nil, "", err
+			}
+			params.Add("summaryMetricsMask", string(field[1:len(field)-1]))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplicationStageAttempts")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplicationStageAttempts(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// AccessSessionSparkApplicationStageAttempt obtain data corresponding to a spark stage attempt for a Spark Application.
+func (c *sessionControllerRESTClient) AccessSessionSparkApplicationStageAttempt(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationStageAttemptRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationStageAttemptResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:accessStageAttempt", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+	params.Add("stageAttemptId", fmt.Sprintf("%v", req.GetStageAttemptId()))
+	params.Add("stageId", fmt.Sprintf("%v", req.GetStageId()))
+	if req.GetSummaryMetricsMask() != nil {
+		field, err := protojson.Marshal(req.GetSummaryMetricsMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("summaryMetricsMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationStageAttempt")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessStageAttempt")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationStageAttempt[0:len((*c.CallOptions).AccessSessionSparkApplicationStageAttempt):len((*c.CallOptions).AccessSessionSparkApplicationStageAttempt)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationStageAttemptResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplicationStageAttempt")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// SearchSessionSparkApplicationStageAttemptTasks obtain data corresponding to tasks for a spark stage attempt for a Spark
+// Application.
+func (c *sessionControllerRESTClient) SearchSessionSparkApplicationStageAttemptTasks(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationStageAttemptTasksRequest, opts ...gax.CallOption) *TaskDataIterator {
+	it := &TaskDataIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.TaskData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationStageAttemptTasksResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:searchStageAttemptTasks", req.GetName())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+		params.Add("stageAttemptId", fmt.Sprintf("%v", req.GetStageAttemptId()))
+		params.Add("stageId", fmt.Sprintf("%v", req.GetStageId()))
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplicationStageAttemptTasks")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplicationStageAttemptTasks(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// SearchSessionSparkApplicationExecutors obtain data corresponding to executors for a Spark Application.
+func (c *sessionControllerRESTClient) SearchSessionSparkApplicationExecutors(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationExecutorsRequest, opts ...gax.CallOption) *ExecutorSummaryIterator {
+	it := &ExecutorSummaryIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.ExecutorSummary, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationExecutorsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:searchExecutors", req.GetName())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetExecutorStatus() != 0 {
+			params.Add("executorStatus", fmt.Sprintf("%v", int32(req.GetExecutorStatus())))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplicationExecutors")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplicationExecutors(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// SearchSessionSparkApplicationExecutorStageSummary obtain executor summary with respect to a spark stage attempt.
+func (c *sessionControllerRESTClient) SearchSessionSparkApplicationExecutorStageSummary(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationExecutorStageSummaryRequest, opts ...gax.CallOption) *ExecutorStageSummaryIterator {
+	it := &ExecutorStageSummaryIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.ExecutorStageSummary, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationExecutorStageSummaryResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:searchExecutorStageSummary", req.GetName())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+		params.Add("stageAttemptId", fmt.Sprintf("%v", req.GetStageAttemptId()))
+		params.Add("stageId", fmt.Sprintf("%v", req.GetStageId()))
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplicationExecutorStageSummary")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplicationStageExecutors(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// SearchSessionSparkApplicationSqlQueries obtain data corresponding to SQL Queries for a Spark Application.
+func (c *sessionControllerRESTClient) SearchSessionSparkApplicationSqlQueries(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationSqlQueriesRequest, opts ...gax.CallOption) *SqlExecutionUiDataIterator {
+	it := &SqlExecutionUiDataIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.SqlExecutionUiData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationSqlQueriesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:searchSqlQueries", req.GetName())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetDetails() {
+			params.Add("details", fmt.Sprintf("%v", req.GetDetails()))
+		}
+		if items := req.GetOperationIds(); len(items) > 0 {
+			for _, item := range items {
+				params.Add("operationIds", fmt.Sprintf("%v", item))
+			}
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+		if req.GetPlanDescription() {
+			params.Add("planDescription", fmt.Sprintf("%v", req.GetPlanDescription()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplicationSqlQueries")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplicationSqlQueries(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// AccessSessionSparkApplicationSqlQuery obtain data corresponding to a particular SQL Query for a Spark
+// Application.
+func (c *sessionControllerRESTClient) AccessSessionSparkApplicationSqlQuery(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationSqlQueryRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationSqlQueryResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:accessSqlQuery", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetDetails() {
+		params.Add("details", fmt.Sprintf("%v", req.GetDetails()))
+	}
+	params.Add("executionId", fmt.Sprintf("%v", req.GetExecutionId()))
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+	if req.GetPlanDescription() {
+		params.Add("planDescription", fmt.Sprintf("%v", req.GetPlanDescription()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationSqlQuery")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessSqlQuery")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationSqlQuery[0:len((*c.CallOptions).AccessSessionSparkApplicationSqlQuery):len((*c.CallOptions).AccessSessionSparkApplicationSqlQuery)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationSqlQueryResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplicationSqlQuery")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// AccessSessionSparkApplicationSqlSparkPlanGraph obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+// the number of clusters returned as part of the graph to 10000.
+func (c *sessionControllerRESTClient) AccessSessionSparkApplicationSqlSparkPlanGraph(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:accessSqlPlan", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("executionId", fmt.Sprintf("%v", req.GetExecutionId()))
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationSqlSparkPlanGraph")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessSqlPlan")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationSqlSparkPlanGraph[0:len((*c.CallOptions).AccessSessionSparkApplicationSqlSparkPlanGraph):len((*c.CallOptions).AccessSessionSparkApplicationSqlSparkPlanGraph)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationSqlSparkPlanGraphResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplicationSqlSparkPlanGraph")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// AccessSessionSparkApplicationStageRddOperationGraph obtain RDD operation graph for a Spark Application Stage. Limits
+// the number of clusters returned as part of the graph to 10000.
+func (c *sessionControllerRESTClient) AccessSessionSparkApplicationStageRddOperationGraph(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:accessStageRddGraph", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+	params.Add("stageId", fmt.Sprintf("%v", req.GetStageId()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationStageRddOperationGraph")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessStageRddGraph")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationStageRddOperationGraph[0:len((*c.CallOptions).AccessSessionSparkApplicationStageRddOperationGraph):len((*c.CallOptions).AccessSessionSparkApplicationStageRddOperationGraph)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationStageRddOperationGraphResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplicationStageRddOperationGraph")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// AccessSessionSparkApplicationEnvironmentInfo obtain environment details for a Spark Application
+func (c *sessionControllerRESTClient) AccessSessionSparkApplicationEnvironmentInfo(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationEnvironmentInfoRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationEnvironmentInfoResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:accessEnvironmentInfo", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationEnvironmentInfo")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessEnvironmentInfo")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationEnvironmentInfo[0:len((*c.CallOptions).AccessSessionSparkApplicationEnvironmentInfo):len((*c.CallOptions).AccessSessionSparkApplicationEnvironmentInfo)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationEnvironmentInfoResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplicationEnvironmentInfo")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// SummarizeSessionSparkApplicationJobs obtain summary of Jobs for a Spark Application
+func (c *sessionControllerRESTClient) SummarizeSessionSparkApplicationJobs(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationJobsRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationJobsResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:summarizeJobs", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if items := req.GetJobIds(); len(items) > 0 {
+		for _, item := range items {
+			params.Add("jobIds", fmt.Sprintf("%v", item))
+		}
+	}
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeJobs")
+	}
+	opts = append((*c.CallOptions).SummarizeSessionSparkApplicationJobs[0:len((*c.CallOptions).SummarizeSessionSparkApplicationJobs):len((*c.CallOptions).SummarizeSessionSparkApplicationJobs)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.SummarizeSessionSparkApplicationJobsResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SummarizeSessionSparkApplicationJobs")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// SummarizeSessionSparkApplicationStages obtain summary of Stages for a Spark Application
+func (c *sessionControllerRESTClient) SummarizeSessionSparkApplicationStages(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationStagesRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationStagesResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:summarizeStages", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+	if items := req.GetStageIds(); len(items) > 0 {
+		for _, item := range items {
+			params.Add("stageIds", fmt.Sprintf("%v", item))
+		}
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationStages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeStages")
+	}
+	opts = append((*c.CallOptions).SummarizeSessionSparkApplicationStages[0:len((*c.CallOptions).SummarizeSessionSparkApplicationStages):len((*c.CallOptions).SummarizeSessionSparkApplicationStages)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.SummarizeSessionSparkApplicationStagesResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SummarizeSessionSparkApplicationStages")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// SummarizeSessionSparkApplicationStageAttemptTasks obtain summary of Tasks for a Spark Application Stage Attempt
+func (c *sessionControllerRESTClient) SummarizeSessionSparkApplicationStageAttemptTasks(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:summarizeStageAttemptTasks", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+	params.Add("stageAttemptId", fmt.Sprintf("%v", req.GetStageAttemptId()))
+	params.Add("stageId", fmt.Sprintf("%v", req.GetStageId()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationStageAttemptTasks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeStageAttemptTasks")
+	}
+	opts = append((*c.CallOptions).SummarizeSessionSparkApplicationStageAttemptTasks[0:len((*c.CallOptions).SummarizeSessionSparkApplicationStageAttemptTasks):len((*c.CallOptions).SummarizeSessionSparkApplicationStageAttemptTasks)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.SummarizeSessionSparkApplicationStageAttemptTasksResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SummarizeSessionSparkApplicationStageAttemptTasks")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// SummarizeSessionSparkApplicationExecutors obtain summary of Executor Summary for a Spark Application
+func (c *sessionControllerRESTClient) SummarizeSessionSparkApplicationExecutors(ctx context.Context, req *dataprocpb.SummarizeSessionSparkApplicationExecutorsRequest, opts ...gax.CallOption) (*dataprocpb.SummarizeSessionSparkApplicationExecutorsResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:summarizeExecutors", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationExecutors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeExecutors")
+	}
+	opts = append((*c.CallOptions).SummarizeSessionSparkApplicationExecutors[0:len((*c.CallOptions).SummarizeSessionSparkApplicationExecutors):len((*c.CallOptions).SummarizeSessionSparkApplicationExecutors)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.SummarizeSessionSparkApplicationExecutorsResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SummarizeSessionSparkApplicationExecutors")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// SearchSessionSparkApplicationNativeSqlQueries obtain data corresponding to Native SQL Queries for a Spark Application.
+func (c *sessionControllerRESTClient) SearchSessionSparkApplicationNativeSqlQueries(ctx context.Context, req *dataprocpb.SearchSessionSparkApplicationNativeSqlQueriesRequest, opts ...gax.CallOption) *NativeSqlExecutionUiDataIterator {
+	it := &NativeSqlExecutionUiDataIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*dataprocpb.NativeSqlExecutionUiData, string, error) {
+		resp := &dataprocpb.SearchSessionSparkApplicationNativeSqlQueriesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v:searchNativeSqlQueries", req.GetName())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+		params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSessionSparkApplicationNativeSqlQueries")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSparkApplicationNativeSqlQueries(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// AccessSessionSparkApplicationNativeSqlQuery obtain data corresponding to a particular Native SQL Query for a Spark
+// Application.
+func (c *sessionControllerRESTClient) AccessSessionSparkApplicationNativeSqlQuery(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationNativeSqlQueryRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationNativeSqlQueryResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:accessNativeSqlQuery", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("executionId", fmt.Sprintf("%v", req.GetExecutionId()))
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationNativeSqlQuery")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessNativeSqlQuery")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationNativeSqlQuery[0:len((*c.CallOptions).AccessSessionSparkApplicationNativeSqlQuery):len((*c.CallOptions).AccessSessionSparkApplicationNativeSqlQuery)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationNativeSqlQueryResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplicationNativeSqlQuery")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// AccessSessionSparkApplicationNativeBuildInfo obtain data corresponding to Native Build Information for a Spark
+// Application.
+func (c *sessionControllerRESTClient) AccessSessionSparkApplicationNativeBuildInfo(ctx context.Context, req *dataprocpb.AccessSessionSparkApplicationNativeBuildInfoRequest, opts ...gax.CallOption) (*dataprocpb.AccessSessionSparkApplicationNativeBuildInfoResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:accessNativeBuildInfo", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("parent", fmt.Sprintf("%v", req.GetParent()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationNativeBuildInfo")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessNativeBuildInfo")
+	}
+	opts = append((*c.CallOptions).AccessSessionSparkApplicationNativeBuildInfo[0:len((*c.CallOptions).AccessSessionSparkApplicationNativeBuildInfo):len((*c.CallOptions).AccessSessionSparkApplicationNativeBuildInfo)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &dataprocpb.AccessSessionSparkApplicationNativeBuildInfoResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AccessSessionSparkApplicationNativeBuildInfo")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
 }
 
 // GetIamPolicy gets the access control policy for a resource. Returns an empty policy

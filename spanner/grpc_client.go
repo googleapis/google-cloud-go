@@ -20,7 +20,6 @@ import (
 	"context"
 	"sync"
 	"sync/atomic"
-	"time"
 
 	vkit "cloud.google.com/go/spanner/apiv1"
 	"cloud.google.com/go/spanner/apiv1/spannerpb"
@@ -213,16 +212,15 @@ func setSpanAttributes[T any](span oteltrace.Span, req T) {
 	span.SetAttributes(attrs...)
 }
 
-func setGFEAndAFESpanAttributes(span oteltrace.Span, latencyMap map[string]time.Duration) {
+func setGFEAndAFESpanAttributes(span oteltrace.Span, st transport.ServerTiming) {
 	if !span.IsRecording() {
 		return
 	}
-	for t, v := range latencyMap {
-		if t == gfeTimingHeader || t == afeTimingHeader {
-			span.SetAttributes(
-				attribute.Float64(t[:3]+".latency_ms", float64(v.Nanoseconds())/1e6),
-			)
-		}
+	if st.HasGFELatency {
+		span.SetAttributes(attribute.Float64("gfe.latency_ms", st.GFELatencyMs))
+	}
+	if st.HasAFELatency {
+		span.SetAttributes(attribute.Float64("afe.latency_ms", st.AFELatencyMs))
 	}
 }
 
@@ -265,12 +263,12 @@ func captureStreamServerTiming(span oteltrace.Span, mt *builtinMetricsTracer, cl
 		return
 	}
 	md, _ := client.Header()
-	latencyMap := parseServerTimingHeader(md)
+	st := transport.ParseServerTimingHeaders(md)
 	if recording {
-		setGFEAndAFESpanAttributes(span, latencyMap)
+		setGFEAndAFESpanAttributes(span, st)
 	}
 	if hasAttempt {
-		mt.currOp.currAttempt.setServerTimingMetrics(latencyMap)
+		mt.currOp.currAttempt.setServerTiming(st)
 		mt.currOp.currAttempt.setDirectPathUsed(client.Context())
 	}
 }

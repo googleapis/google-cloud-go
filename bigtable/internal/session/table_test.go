@@ -879,3 +879,51 @@ func TestSessionTable_PostCloseAfterLazyOpenReturnsErrClientClosed(t *testing.T)
 		t.Errorf("writeInv calls = %d, want 1 (post-Close MutateRow must not invoke cached pool)", got)
 	}
 }
+
+func TestSessionTable_DisabledMetricsZeroTracerAllocs(t *testing.T) {
+	disabledFactory := &metrics.Factory{Enabled: false}
+	for _, tc := range []struct {
+		name    string
+		factory *metrics.Factory
+	}{
+		{name: "nil_factory", factory: nil},
+		{name: "disabled_factory", factory: disabledFactory},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			inv := &fakeInvoker{result: btransport.InvokeResult{Response: &btpb.SessionReadRowResponse{}}}
+			tbl := newSessionTable(
+				"test-table",
+				func() (Invoker, error) { return inv, nil },
+				nil, nil, nil, nil, nil, nil,
+				tc.factory,
+			)
+			ctx := context.Background()
+			res := btransport.InvokeResult{
+				ClusterInfo: &btpb.ClusterInformation{ClusterId: "c1", ZoneId: "z1"},
+				SentAt:      time.Now(),
+			}
+
+			allocs := testing.AllocsPerRun(100, func() {
+				outCtx, mt, owned := tbl.ensureTracer(ctx, "ReadRow")
+				if owned {
+					t.Fatal("ensureTracer owned = true on disabled factory, want false")
+				}
+				if mt != nil {
+					t.Fatalf("ensureTracer returned %p, want nil when metrics disabled", mt)
+				}
+				if metrics.FromContextOrNil(outCtx) != nil {
+					t.Fatal("ensureTracer unexpectedly attached a tracer to ctx when disabled")
+				}
+				stampAttempt(outCtx, res)
+			})
+			if allocs != 0 {
+				t.Errorf("ensureTracer + stampAttempt with disabled metrics allocs = %v, want 0", allocs)
+			}
+
+			// Verify end-to-end ReadRow still succeeds with disabled factory.
+			if _, err := tbl.ReadRow(ctx, &btpb.SessionReadRowRequest{Key: []byte("k")}); err != nil {
+				t.Fatalf("ReadRow with disabled factory: %v", err)
+			}
+		})
+	}
+}

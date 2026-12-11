@@ -359,8 +359,7 @@ type Policy struct {
 	ClusterAdmissionRules map[string]*AdmissionRule `protobuf:"bytes,3,rep,name=cluster_admission_rules,json=clusterAdmissionRules,proto3" json:"cluster_admission_rules,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Per-kubernetes-namespace admission rules. K8s namespace spec
 	// format:
-	//
-	//	`[a-z.-]+`, e.g. `some-namespace`
+	//   `[a-z.-]+`, e.g. `some-namespace`
 	KubernetesNamespaceAdmissionRules map[string]*AdmissionRule `protobuf:"bytes,10,rep,name=kubernetes_namespace_admission_rules,json=kubernetesNamespaceAdmissionRules,proto3" json:"kubernetes_namespace_admission_rules,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Per-kubernetes-service-account admission rules. Service account
 	// spec format: `namespace:serviceaccount`. e.g. `test-ns:default`

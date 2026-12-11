@@ -145,8 +145,9 @@ func (c *HostProjectRegistrationClient) Connection() *grpc.ClientConn {
 // CreateHostProjectRegistration create a host project registration.
 // A Google cloud project can be registered as a host project if it is not
 // attached as a runtime project to another host project.
-// A project can be registered as a host project only once. Subsequent
-// register calls for the same project will fail.
+// A project can have only one host project registration at a time.
+// Subsequent register calls for the same project will fail until the
+// existing registration is deleted.
 func (c *HostProjectRegistrationClient) CreateHostProjectRegistration(ctx context.Context, req *apihubpb.CreateHostProjectRegistrationRequest, opts ...gax.CallOption) (*apihubpb.HostProjectRegistration, error) {
 	return c.internalClient.CreateHostProjectRegistration(ctx, req, opts...)
 }
@@ -167,6 +168,21 @@ func (c *HostProjectRegistrationClient) GetLocation(ctx context.Context, req *lo
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *HostProjectRegistrationClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	return c.internalClient.ListLocations(ctx, req, opts...)
 }
@@ -347,8 +363,9 @@ func (c *hostProjectRegistrationRESTClient) Connection() *grpc.ClientConn {
 // CreateHostProjectRegistration create a host project registration.
 // A Google cloud project can be registered as a host project if it is not
 // attached as a runtime project to another host project.
-// A project can be registered as a host project only once. Subsequent
-// register calls for the same project will fail.
+// A project can have only one host project registration at a time.
+// Subsequent register calls for the same project will fail until the
+// existing registration is deleted.
 func (c *hostProjectRegistrationRESTClient) CreateHostProjectRegistration(ctx context.Context, req *apihubpb.CreateHostProjectRegistrationRequest, opts ...gax.CallOption) (*apihubpb.HostProjectRegistration, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetHostProjectRegistration()
@@ -623,6 +640,21 @@ func (c *hostProjectRegistrationRESTClient) GetLocation(ctx context.Context, req
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *hostProjectRegistrationRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)

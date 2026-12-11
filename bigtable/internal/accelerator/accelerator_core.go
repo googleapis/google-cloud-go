@@ -191,11 +191,14 @@ type Channel struct {
 	scopePrefix   string
 	sessionTables *session.TableCache
 
-	mu        sync.RWMutex
-	clients   map[clientKey]session.Client
-	diverters map[clientKey]*btransport.Diverter
-	loading   map[clientKey]*clientLoadState
-	closed    bool
+	mu            sync.RWMutex
+	clients       map[clientKey]session.Client
+	diverters     map[clientKey]*btransport.Diverter
+	loading       map[clientKey]*clientLoadState
+	closedClients map[clientKey]struct{}
+	closed        bool
+	closedCh      chan struct{}
+	closeWG       sync.WaitGroup
 }
 
 // NewChannel constructs a Channel scoped to project (and optionally instance
@@ -251,6 +254,7 @@ func NewChannel(
 		clients:       make(map[clientKey]session.Client),
 		diverters:     make(map[clientKey]*btransport.Diverter),
 		loading:       make(map[clientKey]*clientLoadState),
+		closedCh:      make(chan struct{}),
 	}
 	if instance != "" {
 		sc, err := newSessionClient(ctx, project, instance, appProfile, clientName, opts...)
@@ -270,17 +274,21 @@ func NewChannel(
 // getOrCreateSessionClient returns the session.Client for (instanceID, appProfile),
 // dialing and caching a new one if needed using per-key single-flight
 // coordination so warm clients return immediately without waiting on cold dials.
-func (c *Channel) getOrCreateSessionClient(instanceID, appProfile string) (session.Client, error) {
-	sc, _, err := c.getOrCreateSessionClientAndDiverter(instanceID, appProfile)
+func (c *Channel) getOrCreateSessionClient(ctx context.Context, instanceID, appProfile string) (session.Client, error) {
+	sc, _, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
 	return sc, err
 }
 
-func (c *Channel) getOrCreateSessionClientAndDiverter(instanceID, appProfile string) (session.Client, *btransport.Diverter, error) {
+func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, instanceID, appProfile string) (session.Client, *btransport.Diverter, error) {
 	key := clientKey{instance: instanceID, appProfile: appProfile}
 	c.mu.RLock()
 	if c.closed {
 		c.mu.RUnlock()
 		return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+	}
+	if c.isClientClosedLocked(key) {
+		c.mu.RUnlock()
+		return nil, nil, status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
 	}
 	if sc, ok := c.clients[key]; ok {
 		d := c.diverters[key]
@@ -295,6 +303,10 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(instanceID, appProfile str
 			c.mu.Unlock()
 			return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
 		}
+		if c.isClientClosedLocked(key) {
+			c.mu.Unlock()
+			return nil, nil, status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
+		}
 		if sc, ok := c.clients[key]; ok {
 			d := c.diverters[key]
 			c.mu.Unlock()
@@ -304,9 +316,16 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(instanceID, appProfile str
 			c.loading = make(map[clientKey]*clientLoadState)
 		}
 		if ls, ok := c.loading[key]; ok {
+			closedCh := c.closedCh
 			c.mu.Unlock()
-			<-ls.ready
-			continue
+			select {
+			case <-ls.ready:
+				continue
+			case <-ctx.Done():
+				return nil, nil, status.FromContextError(ctx.Err()).Err()
+			case <-closedCh:
+				return nil, nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+			}
 		}
 		ls := &clientLoadState{ready: make(chan struct{})}
 		c.loading[key] = ls
@@ -345,6 +364,14 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(instanceID, appProfile str
 				err = status.Error(codes.Unavailable, "accelerator: channel is closed")
 				return
 			}
+			if c.isClientClosedLocked(key) {
+				c.mu.Unlock()
+				_ = sc.Close()
+				sc = nil
+				d = nil
+				err = status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
+				return
+			}
 			if c.clients == nil && c.diverters == nil {
 				c.clients = make(map[clientKey]session.Client)
 				c.diverters = make(map[clientKey]*btransport.Diverter)
@@ -366,25 +393,148 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(instanceID, appProfile str
 
 // useSessionForMethod reports whether the next RPC for (instanceID, reqAppProfile, methodScope)
 // should be routed to the session data path according to its server-driven
-// per-scope SessionLoad ratio. Returns true when c is nil or instanceID is empty
-// (letting downstream resource validation surface any malformed name error).
-// If resolving the session client or diverter fails, records a debug tag and
-// returns false so FallbackChannel routes the traffic to classic.
-func (c *Channel) useSessionForMethod(instanceID, reqAppProfile, methodScope string) bool {
+// per-scope SessionLoad ratio. Returns (true, nil) when c is nil or instanceID
+// is empty (letting downstream resource validation surface any malformed name
+// error). Context cancellation/deadline and closed-channel errors are returned
+// directly so FallbackChannel does not fall through to a cold classic dial.
+// Other diverter/dial errors record a debug tag and return (false, nil) so
+// FallbackChannel routes the traffic to classic.
+func (c *Channel) useSessionForMethod(ctx context.Context, instanceID, reqAppProfile, methodScope string) (bool, error) {
 	if c == nil || instanceID == "" {
-		return true
+		return true, nil
 	}
 	appProfile, err := c.resolveAppProfile(reqAppProfile)
 	if err != nil {
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
-		return false
+		return false, nil
 	}
-	_, d, err := c.getOrCreateSessionClientAndDiverter(instanceID, appProfile)
-	if err != nil || d == nil {
+	key := clientKey{instance: instanceID, appProfile: appProfile}
+	if c.isClientClosed(key) {
+		return false, nil
+	}
+	_, d, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
+	if err != nil {
+		if ctx.Err() != nil || c.isClosed() {
+			return false, err
+		}
+		if c.isClientClosed(key) {
+			return false, nil
+		}
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
+		return false, nil
+	}
+	if d == nil {
+		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
+		return false, nil
+	}
+	return d.UseSessionForMethod(methodScope), nil
+}
+
+func (c *Channel) isClosed() bool {
+	c.mu.RLock()
+	closed := c.closed
+	c.mu.RUnlock()
+	return closed
+}
+
+func (c *Channel) isClientClosedLocked(key clientKey) bool {
+	_, ok := c.closedClients[key]
+	return ok
+}
+
+func (c *Channel) isClientClosed(key clientKey) bool {
+	if c == nil || key.instance == "" {
 		return false
 	}
-	return d.UseSessionForMethod(methodScope)
+	c.mu.RLock()
+	closed := c.isClientClosedLocked(key)
+	c.mu.RUnlock()
+	return closed
+}
+
+// closeClient permanently disables session routing for (instanceID, appProfile)
+// on this Channel, evicts its cached TableHandles, and closes its cached
+// session.Client without affecting other app profiles on the same instance.
+// Concurrent single-flight dials for the same key close their freshly-dialed
+// client before returning.
+func (c *Channel) closeClient(instanceID, appProfile string) {
+	if c == nil || instanceID == "" {
+		return
+	}
+	key := clientKey{instance: instanceID, appProfile: appProfile}
+	c.mu.Lock()
+	if c.closed || c.isClientClosedLocked(key) {
+		c.mu.Unlock()
+		return
+	}
+	if c.closedClients == nil {
+		c.closedClients = make(map[clientKey]struct{})
+	}
+	c.closedClients[key] = struct{}{}
+	sc := c.clients[key]
+	delete(c.clients, key)
+	delete(c.diverters, key)
+	c.closeWG.Add(1)
+	c.mu.Unlock()
+
+	var detached []*session.TableHandle
+	if c.sessionTables != nil && c.project != "" {
+		prefix := "projects/" + c.project + "/instances/" + instanceID + "/"
+		detached = c.sessionTables.DetachMatching(func(k string) bool {
+			if !strings.HasPrefix(k, prefix) {
+				return false
+			}
+			_, ap, _ := strings.Cut(k, "\x00")
+			return ap == appProfile
+		})
+	}
+	go func() {
+		defer c.closeWG.Done()
+		for _, h := range detached {
+			_ = h.Close()
+		}
+		if sc != nil {
+			_ = sc.Close()
+		}
+	}()
+}
+
+// closeAsync marks the channel closed and detaches all cached clients
+// synchronously under c.mu, then tears down TableCache and session.Client
+// instances in a closeWG-tracked goroutine (joined by Close).
+func (c *Channel) closeAsync() {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return
+	}
+	c.closed = true
+	if c.closedCh != nil {
+		close(c.closedCh)
+	}
+	clients := make([]session.Client, 0, len(c.clients))
+	for _, sc := range c.clients {
+		if sc != nil {
+			clients = append(clients, sc)
+		}
+	}
+	c.clients = nil
+	c.diverters = nil
+	c.closeWG.Add(1)
+	c.mu.Unlock()
+
+	go func() {
+		defer c.closeWG.Done()
+		if c.sessionTables != nil {
+			c.sessionTables.Close()
+		}
+		for _, sc := range clients {
+			_ = sc.Close()
+		}
+	}()
 }
 
 // resolveAppProfile returns the effective app profile for an RPC, checking
@@ -401,6 +551,32 @@ func (c *Channel) resolveAppProfile(reqAppProfile string) (string, error) {
 	return reqAppProfile, nil
 }
 
+// validateResource validates the resource name, project/instance scope, leaf
+// format, and app profile, returning the resolved (instanceID, appProfile).
+// Called by FallbackChannel before useSessionForMethod so invalid or
+// out-of-scope requests fail fast without dialing a session.Client pool.
+func (c *Channel) validateResource(res adapters.Resource) (string, string, error) {
+	appProfile, err := c.resolveAppProfile(res.AppProfile)
+	if err != nil {
+		return "", "", err
+	}
+	var instanceID string
+	switch res.Kind {
+	case adapters.ResourceTable:
+		instanceID, _, err = c.parseTableName(res.Name)
+	case adapters.ResourceAuthorizedView:
+		instanceID, _, _, err = c.parseAuthorizedViewName(res.Name)
+	case adapters.ResourceMaterializedView:
+		instanceID, _, err = c.parseMaterializedViewName(res.Name)
+	default:
+		return "", "", status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
+	}
+	if err != nil {
+		return "", "", err
+	}
+	return instanceID, appProfile, nil
+}
+
 // openHandle resolves an extracted resource to a per-resource, cached
 // session.TableAPI based on its kind. The adapter already determined the kind
 // from the populated V2 name field; here the full name is validated against
@@ -414,7 +590,7 @@ func (c *Channel) resolveAppProfile(reqAppProfile string) (string, error) {
 // TableCache keyed by the full V2 name and effective app profile, so repeated
 // RPCs to the same resource share one warm handle; the cache's sweeper evicts
 // idle handles (releasing their pools) on TTL.
-func (c *Channel) openHandle(res adapters.Resource) (session.TableAPI, error) {
+func (c *Channel) openHandle(ctx context.Context, res adapters.Resource) (session.TableAPI, error) {
 	appProfile, err := c.resolveAppProfile(res.AppProfile)
 	if err != nil {
 		return nil, err
@@ -452,7 +628,7 @@ func (c *Channel) openHandle(res adapters.Resource) (session.TableAPI, error) {
 		return nil, status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
 	}
 
-	sc, err := c.getOrCreateSessionClient(instanceID, appProfile)
+	sc, err := c.getOrCreateSessionClient(ctx, instanceID, appProfile)
 	if err != nil {
 		return nil, err
 	}
@@ -465,11 +641,22 @@ func (c *Channel) openHandle(res adapters.Resource) (session.TableAPI, error) {
 	if appProfile != "" {
 		cacheKey = res.Name + "\x00" + appProfile
 	}
+	key := clientKey{instance: instanceID, appProfile: appProfile}
 	tbl := c.sessionTables.GetOrOpen(cacheKey, func() session.TableAPI {
+		if c.isClientClosed(key) {
+			return nil
+		}
 		return openWith(sc)
 	})
 	if tbl == nil {
+		if c.isClientClosed(key) {
+			return nil, status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
+		}
 		return nil, status.Error(codes.Unavailable, "accelerator: channel is closed")
+	}
+	if c.isClientClosed(key) {
+		_ = tbl.Close()
+		return nil, status.Errorf(codes.Unimplemented, "accelerator: session disabled for instance %q app profile %q", instanceID, appProfile)
 	}
 	return tbl, nil
 }
@@ -510,7 +697,7 @@ func (c *Channel) mutateRowImpl(ctx context.Context, args, reply interface{}) er
 	// Resolve a cached handle for the resource, routed to a table or authorized
 	// view by the resource kind; repeated calls to the same resource reuse one
 	// warm handle from the TableCache.
-	tbl, err := c.openHandle(resource)
+	tbl, err := c.openHandle(ctx, resource)
 	if err != nil {
 		return err
 	}
@@ -559,9 +746,13 @@ func (c *Channel) Close() error {
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
+		c.closeWG.Wait()
 		return nil
 	}
 	c.closed = true
+	if c.closedCh != nil {
+		close(c.closedCh)
+	}
 	clients := make([]session.Client, 0, len(c.clients))
 	for _, sc := range c.clients {
 		if sc != nil {
@@ -581,6 +772,7 @@ func (c *Channel) Close() error {
 			errs = append(errs, err)
 		}
 	}
+	c.closeWG.Wait()
 	return errors.Join(errs...)
 }
 
@@ -668,7 +860,7 @@ func (s *readRowsClientStream) RecvMsg(m any) error {
 
 	// Routed to a table, authorized view, or materialized view by the
 	// resource kind the adapter extracted.
-	tbl, err := s.c.openHandle(resource)
+	tbl, err := s.c.openHandle(s.ctx, resource)
 	if err != nil {
 		return s.terminate(err)
 	}
@@ -744,8 +936,8 @@ func validateSingleRowReadRequest(req *v2pb.ReadRowsRequest) error {
 }
 
 // validateSingleRowRange accepts only a closed-closed range whose start and
-// end bounds are byte-equal — the only range shape that pins to exactly one
-// row.
+// end bounds are non-empty and byte-equal — the only range shape that pins to
+// exactly one row (empty bounds denote an unbounded Bigtable scan).
 func validateSingleRowRange(r *v2pb.RowRange) error {
 	if r == nil {
 		return status.Error(codes.Unimplemented, "accelerator: nil RowRange")
@@ -757,6 +949,9 @@ func validateSingleRowRange(r *v2pb.RowRange) error {
 	end, ok := r.EndKey.(*v2pb.RowRange_EndKeyClosed)
 	if !ok {
 		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange must use end_key_closed")
+	}
+	if len(start.StartKeyClosed) == 0 {
+		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange bounds must be non-empty")
 	}
 	if !bytes.Equal(start.StartKeyClosed, end.EndKeyClosed) {
 		return status.Error(codes.Unimplemented, "accelerator: ReadRows RowRange must have equal start and end bounds")

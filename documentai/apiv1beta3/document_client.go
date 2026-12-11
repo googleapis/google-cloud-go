@@ -407,7 +407,11 @@ func NewDocumentClient(ctx context.Context, opts ...option.ClientOption) (*Docum
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -575,6 +579,7 @@ func NewDocumentRESTClient(ctx context.Context, opts ...option.ClientOption) (*D
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1152,7 +1157,7 @@ func (c *documentRESTClient) GetDocument(ctx context.Context, req *documentaipb.
 		params.Add("documentId.revisionRef.latestProcessorVersion", fmt.Sprintf("%v", req.GetDocumentId().GetRevisionRef().GetLatestProcessorVersion()))
 	}
 	if req.GetDocumentId().GetRevisionRef().GetRevisionCase() != 0 {
-		params.Add("documentId.revisionRef.revisionCase", fmt.Sprintf("%v", req.GetDocumentId().GetRevisionRef().GetRevisionCase()))
+		params.Add("documentId.revisionRef.revisionCase", fmt.Sprintf("%v", int32(req.GetDocumentId().GetRevisionRef().GetRevisionCase())))
 	}
 	if req.GetDocumentId().GetRevisionRef().GetRevisionId() != "" {
 		params.Add("documentId.revisionRef.revisionId", fmt.Sprintf("%v", req.GetDocumentId().GetRevisionRef().GetRevisionId()))

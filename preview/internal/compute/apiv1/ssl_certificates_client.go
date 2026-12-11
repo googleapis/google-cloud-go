@@ -306,6 +306,7 @@ func NewSslCertificatesRESTClient(ctx context.Context, opts ...option.ClientOpti
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -545,6 +546,13 @@ func (c *sslCertificatesRESTClient) FetchEncryptionKey(ctx context.Context, req 
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/compute/v1/projects/%v/global/sslCertificates/encryptionKey", req.GetProject())
+
+	params := url.Values{}
+	if req != nil && req.Name != nil {
+		params.Add("name", fmt.Sprintf("%v", req.GetName()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
 
 	// Build HTTP headers from client and context metadata.
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}

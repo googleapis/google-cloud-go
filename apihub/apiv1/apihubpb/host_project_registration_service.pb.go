@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -188,12 +188,12 @@ type ListHostProjectRegistrationsRequest struct {
 	// The following fields in the `HostProjectRegistration` are eligible for
 	// filtering:
 	//
-	//   - `name` - The name of the HostProjectRegistration.
-	//   - `create_time` - The time at which the HostProjectRegistration was
-	//     created. The value should be in the
-	//     (RFC3339)[https://tools.ietf.org/html/rfc3339] format.
-	//   - `gcp_project` - The Google cloud project associated with the
-	//     HostProjectRegistration.
+	//   * `name` - The name of the HostProjectRegistration.
+	//   * `create_time` - The time at which the HostProjectRegistration was
+	//   created. The value should be in the
+	//   (RFC3339)[https://tools.ietf.org/html/rfc3339] format.
+	//   * `gcp_project` - The Google cloud project associated with the
+	//   HostProjectRegistration.
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Hint for how to order the results.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -426,11 +426,11 @@ const file_google_cloud_apihub_v1_host_project_registration_service_proto_rawDes
 	"gcpProject\x12A\n" +
 	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime:\xc4\x01\xeaA\xc0\x01\n" +
-	"-apihub.googleapis.com/HostProjectRegistration\x12\\projects/{project}/locations/{location}/hostProjectRegistrations/{host_project_registration}*\x18hostProjectRegistrations2\x17hostProjectRegistration2\xe1\x06\n" +
+	"-apihub.googleapis.com/HostProjectRegistration\x12\\projects/{project}/locations/{location}/hostProjectRegistrations/{host_project_registration}*\x18hostProjectRegistrations2\x17hostProjectRegistration2\xc4\a\n" +
 	"\x1eHostProjectRegistrationService\x12\xb0\x02\n" +
 	"\x1dCreateHostProjectRegistration\x12<.google.cloud.apihub.v1.CreateHostProjectRegistrationRequest\x1a/.google.cloud.apihub.v1.HostProjectRegistration\"\x9f\x01\xdaA=parent,host_project_registration,host_project_registration_id\x82\xd3\xe4\x93\x02Y:\x19host_project_registration\"</v1/{parent=projects/*/locations/*}/hostProjectRegistrations\x12\xd5\x01\n" +
 	"\x1aGetHostProjectRegistration\x129.google.cloud.apihub.v1.GetHostProjectRegistrationRequest\x1a/.google.cloud.apihub.v1.HostProjectRegistration\"K\xdaA\x04name\x82\xd3\xe4\x93\x02>\x12</v1/{name=projects/*/locations/*/hostProjectRegistrations/*}\x12\xe8\x01\n" +
-	"\x1cListHostProjectRegistrations\x12;.google.cloud.apihub.v1.ListHostProjectRegistrationsRequest\x1a<.google.cloud.apihub.v1.ListHostProjectRegistrationsResponse\"M\xdaA\x06parent\x82\xd3\xe4\x93\x02>\x12</v1/{parent=projects/*/locations/*}/hostProjectRegistrations\x1aI\xcaA\x15apihub.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xc5\x01\n" +
+	"\x1cListHostProjectRegistrations\x12;.google.cloud.apihub.v1.ListHostProjectRegistrationsRequest\x1a<.google.cloud.apihub.v1.ListHostProjectRegistrationsResponse\"M\xdaA\x06parent\x82\xd3\xe4\x93\x02>\x12</v1/{parent=projects/*/locations/*}/hostProjectRegistrations\x1a\xab\x01\xcaA\x15apihub.googleapis.com\xd2A\x8f\x01https://www.googleapis.com/auth/apihub.readonly,https://www.googleapis.com/auth/apihub.readwrite,https://www.googleapis.com/auth/cloud-platformB\xc5\x01\n" +
 	"\x1acom.google.cloud.apihub.v1B#HostProjectRegistrationServiceProtoP\x01Z2cloud.google.com/go/apihub/apiv1/apihubpb;apihubpb\xaa\x02\x16Google.Cloud.ApiHub.V1\xca\x02\x16Google\\Cloud\\ApiHub\\V1\xea\x02\x19Google::Cloud::ApiHub::V1b\x06proto3"
 
 var (

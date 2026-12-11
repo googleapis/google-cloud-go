@@ -84,8 +84,8 @@ type DocumentsClient interface {
 	//
 	// - `metadata`:
 	// [KnowledgeOperationMetadata][google.cloud.dialogflow.v2.KnowledgeOperationMetadata]
-	//   - `response`: An [Empty
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
+	// - `response`: An [Empty
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
 	DeleteDocument(ctx context.Context, in *DeleteDocumentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Updates the specified document.
 	//
@@ -245,8 +245,8 @@ type DocumentsServer interface {
 	//
 	// - `metadata`:
 	// [KnowledgeOperationMetadata][google.cloud.dialogflow.v2.KnowledgeOperationMetadata]
-	//   - `response`: An [Empty
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
+	// - `response`: An [Empty
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
 	DeleteDocument(context.Context, *DeleteDocumentRequest) (*longrunningpb.Operation, error)
 	// Updates the specified document.
 	//

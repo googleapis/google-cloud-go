@@ -178,9 +178,9 @@ type ListAttachmentsRequest struct {
 	// Optional. An expression for filtering the results of the request. Filter
 	// rules are case insensitive. The fields eligible for filtering are:
 	//
-	//   - `target`
-	//   - `type`
-	//   - `attachment_namespace`
+	//   * `target`
+	//   * `type`
+	//   * `attachment_namespace`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of attachments to return. Maximum page size is 1,000.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`

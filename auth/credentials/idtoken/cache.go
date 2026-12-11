@@ -113,8 +113,8 @@ func (c *cachingClient) set(url string, resp *certResponse, headers http.Header)
 // to set the cache to expire now.
 func (c *cachingClient) calculateExpireTime(headers http.Header) time.Time {
 	var maxAge int
-	cc := strings.Split(headers.Get("cache-control"), ",")
-	for _, v := range cc {
+	cc := strings.SplitSeq(headers.Get("cache-control"), ",")
+	for v := range cc {
 		if strings.Contains(v, "max-age") {
 			ss := strings.Split(v, "=")
 			if len(ss) < 2 {

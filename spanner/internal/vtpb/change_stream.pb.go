@@ -350,9 +350,8 @@ type ChangeStreamRecord_DataChangeRecord struct {
 	// server_transaction_id.
 	ServerTransactionId string `protobuf:"bytes,3,opt,name=server_transaction_id,json=serverTransactionId,proto3" json:"server_transaction_id,omitempty"`
 	// Indicates whether this is the last record for a transaction in the
-	//
-	//	current partition. Clients can use this field to determine when all
-	//	records for a transaction in the current partition have been received.
+	//  current partition. Clients can use this field to determine when all
+	//  records for a transaction in the current partition have been received.
 	IsLastRecordInTransactionInPartition bool `protobuf:"varint,4,opt,name=is_last_record_in_transaction_in_partition,json=isLastRecordInTransactionInPartition,proto3" json:"is_last_record_in_transaction_in_partition,omitempty"`
 	// Name of the table affected by the change.
 	Table string `protobuf:"bytes,5,opt,name=table,proto3" json:"table,omitempty"`
@@ -760,36 +759,36 @@ type ChangeStreamRecord_PartitionEventRecord struct {
 	//
 	// The PartitionEventRecord returned in P1 will reflect the move as:
 	//
-	//	PartitionEventRecord {
-	//	  commit_timestamp: T
-	//	  partition_token: "P1"
-	//	  move_in_events {
-	//	    source_partition_token: "P2"
-	//	  }
-	//	  move_in_events {
-	//	    source_partition_token: "P3"
-	//	  }
-	//	}
+	// PartitionEventRecord {
+	//   commit_timestamp: T
+	//   partition_token: "P1"
+	//   move_in_events {
+	//     source_partition_token: "P2"
+	//   }
+	//   move_in_events {
+	//     source_partition_token: "P3"
+	//   }
+	// }
 	//
 	// The PartitionEventRecord returned in P2 will reflect the move as:
 	//
-	//	PartitionEventRecord {
-	//	  commit_timestamp: T
-	//	  partition_token: "P2"
-	//	  move_out_events {
-	//	    destination_partition_token: "P1"
-	//	  }
-	//	}
+	// PartitionEventRecord {
+	//   commit_timestamp: T
+	//   partition_token: "P2"
+	//   move_out_events {
+	//     destination_partition_token: "P1"
+	//   }
+	// }
 	//
 	// The PartitionEventRecord returned in P3 will reflect the move as:
 	//
-	//	PartitionEventRecord {
-	//	  commit_timestamp: T
-	//	  partition_token: "P3"
-	//	  move_out_events {
-	//	    destination_partition_token: "P1"
-	//	  }
-	//	}
+	// PartitionEventRecord {
+	//   commit_timestamp: T
+	//   partition_token: "P3"
+	//   move_out_events {
+	//     destination_partition_token: "P1"
+	//   }
+	// }
 	MoveInEvents []*ChangeStreamRecord_PartitionEventRecord_MoveInEvent `protobuf:"bytes,4,rep,name=move_in_events,json=moveInEvents,proto3" json:"move_in_events,omitempty"`
 	// Set when one or more key ranges are moved out of the change stream
 	// partition identified by
@@ -800,36 +799,36 @@ type ChangeStreamRecord_PartitionEventRecord struct {
 	//
 	// The PartitionEventRecord returned in P1 will reflect the move as:
 	//
-	//	PartitionEventRecord {
-	//	  commit_timestamp: T
-	//	  partition_token: "P1"
-	//	  move_out_events {
-	//	    destination_partition_token: "P2"
-	//	  }
-	//	  move_out_events {
-	//	    destination_partition_token: "P3"
-	//	  }
-	//	}
+	// PartitionEventRecord {
+	//   commit_timestamp: T
+	//   partition_token: "P1"
+	//   move_out_events {
+	//     destination_partition_token: "P2"
+	//   }
+	//   move_out_events {
+	//     destination_partition_token: "P3"
+	//   }
+	// }
 	//
 	// The PartitionEventRecord returned in P2 will reflect the move as:
 	//
-	//	PartitionEventRecord {
-	//	  commit_timestamp: T
-	//	  partition_token: "P2"
-	//	  move_in_events {
-	//	    source_partition_token: "P1"
-	//	  }
-	//	}
+	// PartitionEventRecord {
+	//   commit_timestamp: T
+	//   partition_token: "P2"
+	//   move_in_events {
+	//     source_partition_token: "P1"
+	//   }
+	// }
 	//
 	// The PartitionEventRecord returned in P3 will reflect the move as:
 	//
-	//	PartitionEventRecord {
-	//	  commit_timestamp: T
-	//	  partition_token: "P3"
-	//	  move_in_events {
-	//	    source_partition_token: "P1"
-	//	  }
-	//	}
+	// PartitionEventRecord {
+	//   commit_timestamp: T
+	//   partition_token: "P3"
+	//   move_in_events {
+	//     source_partition_token: "P1"
+	//   }
+	// }
 	MoveOutEvents []*ChangeStreamRecord_PartitionEventRecord_MoveOutEvent `protobuf:"bytes,5,rep,name=move_out_events,json=moveOutEvents,proto3" json:"move_out_events,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

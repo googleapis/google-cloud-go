@@ -428,7 +428,7 @@ type DataQualityRuleResult struct {
 	//
 	// This field is only valid for row-level type rules.
 	//
-	// # Evaluated count can be configured to either
+	// Evaluated count can be configured to either
 	//
 	// * include all rows (default) - with `null` rows automatically failing rule
 	// evaluation, or

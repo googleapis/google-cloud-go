@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/oracledatabase/apiv1",
-    "version": "1.8.0"
+    "version": "1.9.0"
   },
   "snippets": [
     {
@@ -239,6 +239,52 @@
         }
       ],
       "title": "oracledatabase CreateCloudVmCluster Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.CreateDatabaseConnection",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.CreateDatabaseConnection",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "CreateDatabaseConnection"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.CreateDatabaseConnectionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "CreateDatabaseConnectionOperation",
+        "shortName": "CreateDatabaseConnection"
+      },
+      "description": "CreateDatabaseConnection creates a new DatabaseConnection in a given project and location.",
+      "file": "Client/CreateDatabaseConnection/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_CreateDatabaseConnection_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase CreateDatabaseConnection Sample"
     },
     {
       "clientMethod": {
@@ -798,6 +844,52 @@
           "fullName": "google.cloud.oracledatabase.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.oracledatabase.v1.Client.DeleteDatabaseConnection",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.DeleteDatabaseConnection",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "DeleteDatabaseConnection"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.DeleteDatabaseConnectionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DeleteDatabaseConnectionOperation",
+        "shortName": "DeleteDatabaseConnection"
+      },
+      "description": "DeleteDatabaseConnection deletes a single DatabaseConnection.",
+      "file": "Client/DeleteDatabaseConnection/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_DeleteDatabaseConnection_sync",
+      "segments": [
+        {
+          "end": 58,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase DeleteDatabaseConnection Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.oracledatabase.v1.Client.DeleteDbSystem",
         "method": {
           "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.DeleteDbSystem",
@@ -1257,6 +1349,236 @@
           "fullName": "google.cloud.oracledatabase.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.oracledatabase.v1.Client.DisableCloudVmClusterIdentityConnector",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.DisableCloudVmClusterIdentityConnector",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "DisableCloudVmClusterIdentityConnector"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.DisableCloudVmClusterIdentityConnectorRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DisableCloudVmClusterIdentityConnectorOperation",
+        "shortName": "DisableCloudVmClusterIdentityConnector"
+      },
+      "description": "DisableCloudVmClusterIdentityConnector disables the Workload Identity Connector for a Cloud VM Cluster.",
+      "file": "Client/DisableCloudVmClusterIdentityConnector/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_DisableCloudVmClusterIdentityConnector_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase DisableCloudVmClusterIdentityConnector Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.DisableExadbVmClusterIdentityConnector",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.DisableExadbVmClusterIdentityConnector",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "DisableExadbVmClusterIdentityConnector"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.DisableExadbVmClusterIdentityConnectorRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DisableExadbVmClusterIdentityConnectorOperation",
+        "shortName": "DisableExadbVmClusterIdentityConnector"
+      },
+      "description": "DisableExadbVmClusterIdentityConnector disables the Workload Identity Connector for an Exadb VM Cluster.",
+      "file": "Client/DisableExadbVmClusterIdentityConnector/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_DisableExadbVmClusterIdentityConnector_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase DisableExadbVmClusterIdentityConnector Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.EnableCloudVmClusterIdentityConnector",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.EnableCloudVmClusterIdentityConnector",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "EnableCloudVmClusterIdentityConnector"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.EnableCloudVmClusterIdentityConnectorRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "EnableCloudVmClusterIdentityConnectorOperation",
+        "shortName": "EnableCloudVmClusterIdentityConnector"
+      },
+      "description": "EnableCloudVmClusterIdentityConnector enables the Workload Identity Connector for a Cloud VM Cluster.",
+      "file": "Client/EnableCloudVmClusterIdentityConnector/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_EnableCloudVmClusterIdentityConnector_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase EnableCloudVmClusterIdentityConnector Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.EnableExadbVmClusterIdentityConnector",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.EnableExadbVmClusterIdentityConnector",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "EnableExadbVmClusterIdentityConnector"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.EnableExadbVmClusterIdentityConnectorRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "EnableExadbVmClusterIdentityConnectorOperation",
+        "shortName": "EnableExadbVmClusterIdentityConnector"
+      },
+      "description": "EnableExadbVmClusterIdentityConnector enables the Workload Identity Connector for an Exadb VM Cluster.",
+      "file": "Client/EnableExadbVmClusterIdentityConnector/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_EnableExadbVmClusterIdentityConnector_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase EnableExadbVmClusterIdentityConnector Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.ExecuteSql",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.ExecuteSql",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "ExecuteSql"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.ExecuteSqlRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*oracledatabasepb.ExecuteSqlResponse",
+        "shortName": "ExecuteSql"
+      },
+      "description": "ExecuteSql executes a SQL statement on a DatabaseConnection.",
+      "file": "Client/ExecuteSql/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_ExecuteSql_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase ExecuteSql Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.oracledatabase.v1.Client.FailoverAutonomousDatabase",
         "method": {
           "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.FailoverAutonomousDatabase",
@@ -1572,6 +1894,52 @@
         }
       ],
       "title": "oracledatabase GetDatabase Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.GetDatabaseConnection",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.GetDatabaseConnection",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "GetDatabaseConnection"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.GetDatabaseConnectionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*oracledatabasepb.DatabaseConnection",
+        "shortName": "GetDatabaseConnection"
+      },
+      "description": "GetDatabaseConnection gets details of a single DatabaseConnection.",
+      "file": "Client/GetDatabaseConnection/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_GetDatabaseConnection_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase GetDatabaseConnection Sample"
     },
     {
       "clientMethod": {
@@ -2453,6 +2821,52 @@
           "fullName": "google.cloud.oracledatabase.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.oracledatabase.v1.Client.ListDatabaseConnections",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.ListDatabaseConnections",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "ListDatabaseConnections"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.ListDatabaseConnectionsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DatabaseConnectionIterator",
+        "shortName": "ListDatabaseConnections"
+      },
+      "description": "ListDatabaseConnections lists DatabaseConnections in a given project and location.",
+      "file": "Client/ListDatabaseConnections/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_ListDatabaseConnections_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase ListDatabaseConnections Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.oracledatabase.v1.Client.ListDatabases",
         "method": {
           "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.ListDatabases",
@@ -2584,6 +2998,52 @@
         }
       ],
       "title": "oracledatabase ListDbServers Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.ListDbSystemComputePerformances",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemComputePerformances",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "ListDbSystemComputePerformances"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.ListDbSystemComputePerformancesRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "DbSystemComputePerformanceIterator",
+        "shortName": "ListDbSystemComputePerformances"
+      },
+      "description": "ListDbSystemComputePerformances lists all the DbSystemComputePerformances for the given project and\nlocation.",
+      "file": "Client/ListDbSystemComputePerformances/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_ListDbSystemComputePerformances_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase ListDbSystemComputePerformances Sample"
     },
     {
       "clientMethod": {
@@ -2906,6 +3366,52 @@
         }
       ],
       "title": "oracledatabase ListExascaleDbStorageVaults Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.ListFlexComponents",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.ListFlexComponents",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "ListFlexComponents"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.ListFlexComponentsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "FlexComponentIterator",
+        "shortName": "ListFlexComponents"
+      },
+      "description": "ListFlexComponents lists Flex Components in a given project and location.",
+      "file": "Client/ListFlexComponents/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_ListFlexComponents_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase ListFlexComponents Sample"
     },
     {
       "clientMethod": {
@@ -4017,6 +4523,52 @@
           "fullName": "google.cloud.oracledatabase.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.oracledatabase.v1.Client.TestDatabaseConnection",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.TestDatabaseConnection",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "TestDatabaseConnection"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.TestDatabaseConnectionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*oracledatabasepb.TestDatabaseConnectionResponse",
+        "shortName": "TestDatabaseConnection"
+      },
+      "description": "TestDatabaseConnection tests connectivity of a DatabaseConnection.",
+      "file": "Client/TestDatabaseConnection/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_TestDatabaseConnection_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase TestDatabaseConnection Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.oracledatabase.v1.Client.TestGoldengateConnectionAssignment",
         "method": {
           "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.TestGoldengateConnectionAssignment",
@@ -4109,6 +4661,190 @@
           "fullName": "google.cloud.oracledatabase.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateCloudExadataInfrastructure",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateCloudExadataInfrastructure",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateCloudExadataInfrastructure"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateCloudExadataInfrastructureRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateCloudExadataInfrastructureOperation",
+        "shortName": "UpdateCloudExadataInfrastructure"
+      },
+      "description": "UpdateCloudExadataInfrastructure updates the parameters of a single Exadata Infrastructure.",
+      "file": "Client/UpdateCloudExadataInfrastructure/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateCloudExadataInfrastructure_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateCloudExadataInfrastructure Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateCloudVmCluster",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateCloudVmCluster",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateCloudVmCluster"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateCloudVmClusterRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateCloudVmClusterOperation",
+        "shortName": "UpdateCloudVmCluster"
+      },
+      "description": "UpdateCloudVmCluster updates the parameters of a single Vm Cluster.",
+      "file": "Client/UpdateCloudVmCluster/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateCloudVmCluster_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateCloudVmCluster Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateDatabaseConnection",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateDatabaseConnection",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateDatabaseConnection"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateDatabaseConnectionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateDatabaseConnectionOperation",
+        "shortName": "UpdateDatabaseConnection"
+      },
+      "description": "UpdateDatabaseConnection updates the parameters of a single DatabaseConnection.",
+      "file": "Client/UpdateDatabaseConnection/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateDatabaseConnection_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateDatabaseConnection Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateDbSystem",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateDbSystem",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateDbSystem"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateDbSystemRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateDbSystemOperation",
+        "shortName": "UpdateDbSystem"
+      },
+      "description": "UpdateDbSystem updates the `labels` of a single DbSystem.",
+      "file": "Client/UpdateDbSystem/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateDbSystem_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateDbSystem Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.oracledatabase.v1.Client.UpdateExadbVmCluster",
         "method": {
           "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateExadbVmCluster",
@@ -4148,6 +4884,328 @@
         }
       ],
       "title": "oracledatabase UpdateExadbVmCluster Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateExascaleDbStorageVault",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateExascaleDbStorageVault",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateExascaleDbStorageVault"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateExascaleDbStorageVaultRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateExascaleDbStorageVaultOperation",
+        "shortName": "UpdateExascaleDbStorageVault"
+      },
+      "description": "UpdateExascaleDbStorageVault updates the `labels` of a single ExascaleDbStorageVault.",
+      "file": "Client/UpdateExascaleDbStorageVault/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateExascaleDbStorageVault_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateExascaleDbStorageVault Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateGoldengateConnection",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateConnection",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateGoldengateConnection"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateGoldengateConnectionRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateGoldengateConnectionOperation",
+        "shortName": "UpdateGoldengateConnection"
+      },
+      "description": "UpdateGoldengateConnection updates the `labels` of a single GoldengateConnection.",
+      "file": "Client/UpdateGoldengateConnection/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateConnection_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateGoldengateConnection Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateGoldengateConnectionAssignment",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateConnectionAssignment",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateGoldengateConnectionAssignment"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateGoldengateConnectionAssignmentRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateGoldengateConnectionAssignmentOperation",
+        "shortName": "UpdateGoldengateConnectionAssignment"
+      },
+      "description": "UpdateGoldengateConnectionAssignment updates the `labels` of a single GoldengateConnectionAssignment.",
+      "file": "Client/UpdateGoldengateConnectionAssignment/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateConnectionAssignment_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateGoldengateConnectionAssignment Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateGoldengateDeployment",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateDeployment",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateGoldengateDeployment"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateGoldengateDeploymentRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateGoldengateDeploymentOperation",
+        "shortName": "UpdateGoldengateDeployment"
+      },
+      "description": "UpdateGoldengateDeployment updates the `labels` of a single GoldengateDeployment.",
+      "file": "Client/UpdateGoldengateDeployment/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateDeployment_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateGoldengateDeployment Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateOdbDnsZone",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbDnsZone",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateOdbDnsZone"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateOdbDnsZoneRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateOdbDnsZoneOperation",
+        "shortName": "UpdateOdbDnsZone"
+      },
+      "description": "UpdateOdbDnsZone updates the `labels` of a single ODB DNS Zone.",
+      "file": "Client/UpdateOdbDnsZone/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateOdbDnsZone_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateOdbDnsZone Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateOdbNetwork",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbNetwork",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateOdbNetwork"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateOdbNetworkRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateOdbNetworkOperation",
+        "shortName": "UpdateOdbNetwork"
+      },
+      "description": "UpdateOdbNetwork updates the `labels` and `service_connectivity_config` of a single\nOdbNetwork.",
+      "file": "Client/UpdateOdbNetwork/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateOdbNetwork_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateOdbNetwork Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.oracledatabase.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.oracledatabase.v1.Client.UpdateOdbSubnet",
+        "method": {
+          "fullName": "google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbSubnet",
+          "service": {
+            "fullName": "google.cloud.oracledatabase.v1.OracleDatabase",
+            "shortName": "OracleDatabase"
+          },
+          "shortName": "UpdateOdbSubnet"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "oracledatabasepb.UpdateOdbSubnetRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "UpdateOdbSubnetOperation",
+        "shortName": "UpdateOdbSubnet"
+      },
+      "description": "UpdateOdbSubnet updates the `labels` of a single ODB Subnet.",
+      "file": "Client/UpdateOdbSubnet/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "oracledatabase_v1_generated_OracleDatabase_UpdateOdbSubnet_sync",
+      "segments": [
+        {
+          "end": 60,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "oracledatabase UpdateOdbSubnet Sample"
     }
   ]
 }

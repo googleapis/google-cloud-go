@@ -312,6 +312,7 @@ func NewFolderZoneVmExtensionPoliciesRESTClient(ctx context.Context, opts ...opt
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewZoneFolderOperationsRESTClient(ctx, o...)
 	if err != nil {

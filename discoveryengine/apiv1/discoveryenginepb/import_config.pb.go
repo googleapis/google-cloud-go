@@ -248,20 +248,17 @@ type GcsSource struct {
 	// * `document` (default): One JSON
 	// [Document][google.cloud.discoveryengine.v1.Document] per line. Each
 	// document must
-	//
-	//	have a valid [Document.id][google.cloud.discoveryengine.v1.Document.id].
-	//   - `content`: Unstructured data (e.g. PDF, HTML). Each file matched by
-	//     `input_uris` becomes a document, with the ID set to the first 128
-	//     bits of SHA256(URI) encoded as a hex string.
-	//   - `custom`: One custom data JSON per row in arbitrary format that conforms
-	//     to the defined [Schema][google.cloud.discoveryengine.v1.Schema] of the
-	//     data store. This can only be used by the GENERIC Data Store vertical.
-	//   - `csv`: A CSV file with header conforming to the defined
-	//
+	//   have a valid [Document.id][google.cloud.discoveryengine.v1.Document.id].
+	// * `content`: Unstructured data (e.g. PDF, HTML). Each file matched by
+	//   `input_uris` becomes a document, with the ID set to the first 128
+	//   bits of SHA256(URI) encoded as a hex string.
+	// * `custom`: One custom data JSON per row in arbitrary format that conforms
+	//   to the defined [Schema][google.cloud.discoveryengine.v1.Schema] of the
+	//   data store. This can only be used by the GENERIC Data Store vertical.
+	// * `csv`: A CSV file with header conforming to the defined
 	// [Schema][google.cloud.discoveryengine.v1.Schema] of the
-	//
-	//	data store. Each entry after the header is imported as a Document.
-	//	This can only be used by the GENERIC Data Store vertical.
+	//   data store. Each entry after the header is imported as a Document.
+	//   This can only be used by the GENERIC Data Store vertical.
 	//
 	// Supported values for user event imports:
 	//
@@ -351,15 +348,14 @@ type BigQuerySource struct {
 	//
 	// * `document` (default): One
 	// [Document][google.cloud.discoveryengine.v1.Document] format per
-	//
-	//	row. Each document must have a valid
-	//	[Document.id][google.cloud.discoveryengine.v1.Document.id] and one of
-	//	[Document.json_data][google.cloud.discoveryengine.v1.Document.json_data]
-	//	or
-	//	[Document.struct_data][google.cloud.discoveryengine.v1.Document.struct_data].
-	//   - `custom`: One custom data per row in arbitrary format that conforms to
-	//     the defined [Schema][google.cloud.discoveryengine.v1.Schema] of the data
-	//     store. This can only be used by the GENERIC Data Store vertical.
+	//   row. Each document must have a valid
+	//   [Document.id][google.cloud.discoveryengine.v1.Document.id] and one of
+	//   [Document.json_data][google.cloud.discoveryengine.v1.Document.json_data]
+	//   or
+	//   [Document.struct_data][google.cloud.discoveryengine.v1.Document.struct_data].
+	// * `custom`: One custom data per row in arbitrary format that conforms to
+	//   the defined [Schema][google.cloud.discoveryengine.v1.Schema] of the data
+	//   store. This can only be used by the GENERIC Data Store vertical.
 	DataSchema    string `protobuf:"bytes,6,opt,name=data_schema,json=dataSchema,proto3" json:"data_schema,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

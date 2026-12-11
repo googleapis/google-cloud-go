@@ -87,6 +87,7 @@ func (e errUnexpectedAggregationKind) Error() string {
 type monitoringExporter struct {
 	shutdown     chan struct{}
 	client       *monitoring.MetricClient
+	ownsClient   bool
 	shutdownOnce sync.Once
 	projectID    string
 
@@ -106,11 +107,20 @@ func newMonitoringExporter(ctx context.Context, project string, opts ...option.C
 	if err != nil {
 		return nil, err
 	}
+	me := newMonitoringExporterWithClient(project, client)
+	me.ownsClient = true
+	return me, nil
+}
+
+// newMonitoringExporterWithClient constructs a built-in monitoringExporter
+// backed by a caller-owned MetricClient (ownsClient is false; the caller is
+// responsible for closing client after Shutdown completes).
+func newMonitoringExporterWithClient(project string, client *monitoring.MetricClient) *monitoringExporter {
 	return &monitoringExporter{
 		client:    client,
 		shutdown:  make(chan struct{}),
 		projectID: project,
-	}, nil
+	}
 }
 
 // newResourceMonitoringExporter returns a Cloud Monitoring exporter that
@@ -134,6 +144,28 @@ func newResourceMonitoringExporter(
 	client, err := monitoring.NewMetricClient(ctx, opts...)
 	if err != nil {
 		return nil, err
+	}
+	me, err := newResourceMonitoringExporterWithClient(project, formatter, mrType, mrLabels, client)
+	if err != nil {
+		_ = client.Close()
+		return nil, err
+	}
+	me.ownsClient = true
+	return me, nil
+}
+
+// newResourceMonitoringExporterWithClient constructs a resource-mapped
+// monitoringExporter backed by a caller-owned MetricClient (ownsClient is
+// false; the caller is responsible for closing client after Shutdown completes).
+func newResourceMonitoringExporterWithClient(
+	project string,
+	formatter func(otelmetricdata.Metrics) string,
+	mrType string,
+	mrLabels []string,
+	client *monitoring.MetricClient,
+) (*monitoringExporter, error) {
+	if strings.TrimSpace(project) == "" {
+		return nil, errBlankProjectID
 	}
 	labelSet := make(map[string]struct{}, len(mrLabels))
 	for _, l := range mrLabels {
@@ -164,12 +196,16 @@ func (me *monitoringExporter) ForceFlush(ctx context.Context) error {
 	return wrapMetricsError(ctx.Err())
 }
 
-// Shutdown shuts down the client connections.
+// Shutdown shuts down the exporter and closes the MetricClient if owned.
 func (me *monitoringExporter) Shutdown(ctx context.Context) error {
 	err := errShutdown
 	me.shutdownOnce.Do(func() {
 		close(me.shutdown)
-		err = errors.Join(ctx.Err(), me.client.Close())
+		var closeErr error
+		if me.ownsClient && me.client != nil {
+			closeErr = me.client.Close()
+		}
+		err = errors.Join(ctx.Err(), closeErr)
 	})
 	return wrapMetricsError(err)
 }
@@ -205,39 +241,34 @@ func (me *monitoringExporter) exportTimeSeries(ctx context.Context, rm *otelmetr
 
 	name := fmt.Sprintf("projects/%s", me.projectID)
 
-	var wg sync.WaitGroup
-	errs := make(chan error, len(tss)/sendBatchSize+1)
+	var (
+		wg        sync.WaitGroup
+		mu        sync.Mutex
+		allErrors []error
+	)
 	if err != nil {
-		errs <- err
-	}
-
-	for i := 0; i < len(tss); i += sendBatchSize {
-		j := i + sendBatchSize
-		if j > len(tss) {
-			j = len(tss)
-		}
-
-		wg.Add(1)
-		go func(i, j int) {
-			defer wg.Done()
-			req := &monitoringpb.CreateTimeSeriesRequest{
-				Name:       name,
-				TimeSeries: tss[i:j],
-			}
-			if err := me.client.CreateServiceTimeSeries(ctx, req); err != nil {
-				errs <- err
-			}
-		}(i, j)
-	}
-
-	wg.Wait()
-	close(errs)
-
-	var allErrors []error
-	for err := range errs {
 		allErrors = append(allErrors, err)
 	}
 
+	for i := 0; i < len(tss); i += sendBatchSize {
+		j := min(i+sendBatchSize, len(tss))
+
+		wg.Add(1)
+		go func(batch []*monitoringpb.TimeSeries) {
+			defer wg.Done()
+			req := &monitoringpb.CreateTimeSeriesRequest{
+				Name:       name,
+				TimeSeries: batch,
+			}
+			if err := me.client.CreateServiceTimeSeries(ctx, req); err != nil {
+				mu.Lock()
+				allErrors = append(allErrors, err)
+				mu.Unlock()
+			}
+		}(tss[i:j])
+	}
+
+	wg.Wait()
 	return errors.Join(allErrors...)
 }
 

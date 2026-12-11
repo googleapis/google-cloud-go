@@ -21,6 +21,7 @@ package session
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -710,5 +711,34 @@ func TestTableCache_GetOrOpenSkipsAlreadyEvictedMapEntry(t *testing.T) {
 	}
 	if got := opens.Load(); got != 2 {
 		t.Errorf("opens = %d, want 2", got)
+	}
+}
+
+func TestTableCache_EvictMatching(t *testing.T) {
+	var nilCache *TableCache
+	nilCache.EvictMatching(func(string) bool { return true })
+
+	clock := newFakeClock(time.Unix(1_700_000_000, 0))
+	c := newTestTableCache(t, 1*time.Hour, clock)
+
+	var cDefault, cAP1, cAP2, cOtherInst atomic.Int32
+	c.GetOrOpen("projects/p/instances/inst/tables/a", func() TableAPI { return &closeCountingTable{counter: &cDefault} })
+	c.GetOrOpen("projects/p/instances/inst/tables/a\x00ap1", func() TableAPI { return &closeCountingTable{counter: &cAP1} })
+	c.GetOrOpen("projects/p/instances/inst/tables/a\x00ap2", func() TableAPI { return &closeCountingTable{counter: &cAP2} })
+	c.GetOrOpen("projects/p/instances/inst-2/tables/a\x00ap1", func() TableAPI { return &closeCountingTable{counter: &cOtherInst} })
+
+	c.EvictMatching(nil)
+	if cDefault.Load() != 0 || cAP1.Load() != 0 || cAP2.Load() != 0 || cOtherInst.Load() != 0 {
+		t.Fatalf("nil predicate evicted entries unexpectedly")
+	}
+
+	c.EvictMatching(func(k string) bool {
+		return strings.HasPrefix(k, "projects/p/instances/inst/") && strings.HasSuffix(k, "\x00ap1")
+	})
+	if cAP1.Load() != 1 {
+		t.Errorf("ap1 closes = %d, want 1", cAP1.Load())
+	}
+	if cDefault.Load() != 0 || cAP2.Load() != 0 || cOtherInst.Load() != 0 {
+		t.Errorf("unrelated handles closed = (%d, %d, %d), want (0, 0, 0)", cDefault.Load(), cAP2.Load(), cOtherInst.Load())
 	}
 }

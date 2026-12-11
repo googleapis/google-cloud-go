@@ -81,15 +81,15 @@ type PrivilegedAccessManagerClient interface {
 	//
 	// The following fields are not supported for updates:
 	//
-	//   - All immutable fields
-	//   - Entitlement name
-	//   - Resource name
-	//   - Resource type
-	//   - Adding an approval workflow in an entitlement which previously had no
-	//     approval workflow.
-	//   - Deleting the approval workflow from an entitlement.
-	//   - Adding or deleting a step in the approval workflow (only one step is
-	//     supported)
+	//  * All immutable fields
+	//  * Entitlement name
+	//  * Resource name
+	//  * Resource type
+	//  * Adding an approval workflow in an entitlement which previously had no
+	//    approval workflow.
+	//  * Deleting the approval workflow from an entitlement.
+	//  * Adding or deleting a step in the approval workflow (only one step is
+	//    supported)
 	//
 	// Note that updates are allowed on the list of approvers in an approval
 	// workflow step.
@@ -281,15 +281,15 @@ type PrivilegedAccessManagerServer interface {
 	//
 	// The following fields are not supported for updates:
 	//
-	//   - All immutable fields
-	//   - Entitlement name
-	//   - Resource name
-	//   - Resource type
-	//   - Adding an approval workflow in an entitlement which previously had no
-	//     approval workflow.
-	//   - Deleting the approval workflow from an entitlement.
-	//   - Adding or deleting a step in the approval workflow (only one step is
-	//     supported)
+	//  * All immutable fields
+	//  * Entitlement name
+	//  * Resource name
+	//  * Resource type
+	//  * Adding an approval workflow in an entitlement which previously had no
+	//    approval workflow.
+	//  * Deleting the approval workflow from an entitlement.
+	//  * Adding or deleting a step in the approval workflow (only one step is
+	//    supported)
 	//
 	// Note that updates are allowed on the list of approvers in an approval
 	// workflow step.

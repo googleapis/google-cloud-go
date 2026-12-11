@@ -25,7 +25,7 @@
 // Each client includes the API version identifier mentioned below in their API calls.
 // Navigate to the product documentation to learn more about the API versions used in this package.
 //
-// All clients in this package use version 2026-09-01 of their service interface.
+// All clients in this package use version 2026-11-01 of their service interface.
 //
 // # General documentation
 //

@@ -1060,9 +1060,7 @@ type RuntimeEnvironment struct {
 	Network string `protobuf:"bytes,8,opt,name=network,proto3" json:"network,omitempty"`
 	// Optional. Subnetwork to which VMs will be assigned, if desired. You can
 	// specify a subnetwork using either a complete URL or an abbreviated path.
-	//
-	//	Expected to be of the form
-	//
+	//  Expected to be of the form
 	// "https://www.googleapis.com/compute/v1/projects/HOST_PROJECT_ID/regions/REGION/subnetworks/SUBNETWORK"
 	// or "regions/REGION/subnetworks/SUBNETWORK". If the subnetwork is located in
 	// a Shared VPC network, you must use the complete URL.

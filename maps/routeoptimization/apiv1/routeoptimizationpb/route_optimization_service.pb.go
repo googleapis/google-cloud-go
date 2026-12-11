@@ -313,10 +313,10 @@ const (
 	// In this mode, two shipments with incompatible types can never be on the
 	// same vehicle at the same time:
 	//
-	//   - They can share the same vehicle only if one is delivered before the
-	//     other is picked up.
-	//   - When both shipments are pickups-only (no deliveries) or deliveries-only
-	//     (no pickups), they can't share the same vehicle at all.
+	// * They can share the same vehicle only if one is delivered before the
+	//   other is picked up.
+	// * When both shipments are pickups-only (no deliveries) or deliveries-only
+	//   (no pickups), they can't share the same vehicle at all.
 	ShipmentTypeIncompatibility_NOT_IN_SAME_VEHICLE_SIMULTANEOUSLY ShipmentTypeIncompatibility_IncompatibilityMode = 2
 )
 
@@ -376,10 +376,10 @@ const (
 	//
 	// A "dependent" shipment pickup must therefore have either:
 	//
-	//   - A delivery-only "required" shipment delivered on the route after, or
-	//   - A "required" shipment picked up on the route before it, and if the
-	//     "required" shipment has a delivery, this delivery must be performed
-	//     after the "dependent" shipment's pickup.
+	// * A delivery-only "required" shipment delivered on the route after, or
+	// * A "required" shipment picked up on the route before it, and if the
+	//   "required" shipment has a delivery, this delivery must be performed
+	//   after the "dependent" shipment's pickup.
 	ShipmentTypeRequirement_IN_SAME_VEHICLE_AT_PICKUP_TIME ShipmentTypeRequirement_RequirementMode = 2
 	// Same as before, except the "dependent" shipments need to have a
 	// "required" shipment on their vehicle at the time of their *delivery*.
@@ -1237,18 +1237,18 @@ type OptimizeToursRequest struct {
 	//
 	// The solution must satisfy some basic validity assumptions:
 	//
-	//   - for all routes, `vehicle_index` must be in range and not be duplicated.
-	//   - for all visits, `shipment_index` and `visit_request_index` must be
+	//   * for all routes, `vehicle_index` must be in range and not be duplicated.
+	//   * for all visits, `shipment_index` and `visit_request_index` must be
 	//     in range.
-	//   - a shipment may only be referenced on one route.
-	//   - the pickup of a pickup-delivery shipment must be performed before
+	//   * a shipment may only be referenced on one route.
+	//   * the pickup of a pickup-delivery shipment must be performed before
 	//     the delivery.
-	//   - no more than one pickup alternative or delivery alternative of
+	//   * no more than one pickup alternative or delivery alternative of
 	//     a shipment may be performed.
-	//   - for all routes, times are increasing (i.e., `vehicle_start_time
+	//   * for all routes, times are increasing (i.e., `vehicle_start_time
 	//     <= visits[0].start_time <= visits[1].start_time ...
 	//     <= vehicle_end_time`).
-	//   - a shipment may only be performed on a vehicle that is allowed. A
+	//   * a shipment may only be performed on a vehicle that is allowed. A
 	//     vehicle is allowed if
 	//     [Shipment.allowed_vehicle_indices][google.maps.routeoptimization.v1.Shipment.allowed_vehicle_indices]
 	//     is empty or its `vehicle_index` is included in
@@ -1286,9 +1286,9 @@ type OptimizeToursRequest struct {
 	RefreshDetailsRoutes []*ShipmentRoute `protobuf:"bytes,9,rep,name=refresh_details_routes,json=refreshDetailsRoutes,proto3" json:"refresh_details_routes,omitempty"`
 	// If true:
 	//
-	//   - uses
-	//     [ShipmentRoute.vehicle_label][google.maps.routeoptimization.v1.ShipmentRoute.vehicle_label]
-	//     instead of `vehicle_index` to
+	//   * uses
+	//   [ShipmentRoute.vehicle_label][google.maps.routeoptimization.v1.ShipmentRoute.vehicle_label]
+	//   instead of `vehicle_index` to
 	//     match routes in an injected solution with vehicles in the request;
 	//     reuses the mapping of original
 	//     [ShipmentRoute.vehicle_index][google.maps.routeoptimization.v1.ShipmentRoute.vehicle_index]
@@ -1298,15 +1298,15 @@ type OptimizeToursRequest struct {
 	//     [ConstraintRelaxation.vehicle_indices][google.maps.routeoptimization.v1.InjectedSolutionConstraint.ConstraintRelaxation.vehicle_indices]
 	//     if non-empty, but the mapping must be unambiguous (i.e., multiple
 	//     `ShipmentRoute`s must not share the same original `vehicle_index`).
-	//   - uses
-	//     [ShipmentRoute.Visit.shipment_label][google.maps.routeoptimization.v1.ShipmentRoute.Visit.shipment_label]
-	//     instead of `shipment_index`
+	//   * uses
+	//   [ShipmentRoute.Visit.shipment_label][google.maps.routeoptimization.v1.ShipmentRoute.Visit.shipment_label]
+	//   instead of `shipment_index`
 	//     to match visits in an injected solution with shipments in the request;
-	//   - uses
-	//     [SkippedShipment.label][google.maps.routeoptimization.v1.SkippedShipment.label]
-	//     instead of
-	//     [SkippedShipment.index][google.maps.routeoptimization.v1.SkippedShipment.index]
-	//     to
+	//   * uses
+	//   [SkippedShipment.label][google.maps.routeoptimization.v1.SkippedShipment.label]
+	//   instead of
+	//   [SkippedShipment.index][google.maps.routeoptimization.v1.SkippedShipment.index]
+	//   to
 	//     match skipped shipments in the injected solution with request
 	//     shipments.
 	//
@@ -1319,12 +1319,12 @@ type OptimizeToursRequest struct {
 	// If true, labels in the following categories must appear at most once in
 	// their category:
 	//
-	//   - [Vehicle.label][google.maps.routeoptimization.v1.Vehicle.label] in the
-	//     request;
-	//   - [Shipment.label][google.maps.routeoptimization.v1.Shipment.label] in
-	//     the request;
-	//   - [ShipmentRoute.vehicle_label][google.maps.routeoptimization.v1.ShipmentRoute.vehicle_label] in the injected solution;
-	//   - [SkippedShipment.label][google.maps.routeoptimization.v1.SkippedShipment.label] and [ShipmentRoute.Visit.shipment_label][google.maps.routeoptimization.v1.ShipmentRoute.Visit.shipment_label] in
+	//   * [Vehicle.label][google.maps.routeoptimization.v1.Vehicle.label] in the
+	//   request;
+	//   * [Shipment.label][google.maps.routeoptimization.v1.Shipment.label] in
+	//   the request;
+	//   * [ShipmentRoute.vehicle_label][google.maps.routeoptimization.v1.ShipmentRoute.vehicle_label] in the injected solution;
+	//   * [SkippedShipment.label][google.maps.routeoptimization.v1.SkippedShipment.label] and [ShipmentRoute.Visit.shipment_label][google.maps.routeoptimization.v1.ShipmentRoute.Visit.shipment_label] in
 	//     the injected solution (except pickup/delivery visit pairs, whose
 	//     `shipment_label` must appear twice).
 	//
@@ -1714,81 +1714,77 @@ type ShipmentModel struct {
 	// * 1 pickup visit request at locB.
 	//
 	// ```
-	//
-	//	model {
-	//	  vehicles { start_tags: "locA"  end_tags: "locA" }
-	//	  shipments { pickups { tags: "locB" } }
-	//	  duration_distance_matrix_src_tags: "locA"
-	//	  duration_distance_matrix_src_tags: "locB"
-	//	  duration_distance_matrix_dst_tags: "locA"
-	//	  duration_distance_matrix_dst_tags: "locB"
-	//	  duration_distance_matrices {
-	//	    rows {  # from: locA
-	//	      durations { seconds: 0 }   meters: 0    # to: locA
-	//	      durations { seconds: 100 } meters: 1000 # to: locB
-	//	    }
-	//	    rows {  # from: locB
-	//	      durations { seconds: 102 } meters: 990 # to: locA
-	//	      durations { seconds: 0 }   meters: 0   # to: locB
-	//	    }
-	//	  }
-	//	}
-	//
+	// model {
+	//   vehicles { start_tags: "locA"  end_tags: "locA" }
+	//   shipments { pickups { tags: "locB" } }
+	//   duration_distance_matrix_src_tags: "locA"
+	//   duration_distance_matrix_src_tags: "locB"
+	//   duration_distance_matrix_dst_tags: "locA"
+	//   duration_distance_matrix_dst_tags: "locB"
+	//   duration_distance_matrices {
+	//     rows {  # from: locA
+	//       durations { seconds: 0 }   meters: 0    # to: locA
+	//       durations { seconds: 100 } meters: 1000 # to: locB
+	//     }
+	//     rows {  # from: locB
+	//       durations { seconds: 102 } meters: 990 # to: locA
+	//       durations { seconds: 0 }   meters: 0   # to: locB
+	//     }
+	//   }
+	// }
 	// ```
 	//
-	//   - There are three locations: locA, locB and locC.
-	//   - 1 vehicle starting its route at locA and ending it at locB, using
-	//     matrix "fast".
-	//   - 1 vehicle starting its route at locB and ending it at locB, using
-	//     matrix "slow".
-	//   - 1 vehicle starting its route at locB and ending it at locB, using
-	//     matrix "fast".
-	//   - 1 pickup visit request at locC.
+	// * There are three locations: locA, locB and locC.
+	// * 1 vehicle starting its route at locA and ending it at locB, using
+	//   matrix "fast".
+	// * 1 vehicle starting its route at locB and ending it at locB, using
+	//   matrix "slow".
+	// * 1 vehicle starting its route at locB and ending it at locB, using
+	//   matrix "fast".
+	// * 1 pickup visit request at locC.
 	//
 	// ```
-	//
-	//	model {
-	//	  vehicles { start_tags: "locA" end_tags: "locB" start_tags: "fast" }
-	//	  vehicles { start_tags: "locB" end_tags: "locB" start_tags: "slow" }
-	//	  vehicles { start_tags: "locB" end_tags: "locB" start_tags: "fast" }
-	//	  shipments { pickups { tags: "locC" } }
-	//	  duration_distance_matrix_src_tags: "locA"
-	//	  duration_distance_matrix_src_tags: "locB"
-	//	  duration_distance_matrix_src_tags: "locC"
-	//	  duration_distance_matrix_dst_tags: "locB"
-	//	  duration_distance_matrix_dst_tags: "locC"
-	//	  duration_distance_matrices {
-	//	    vehicle_start_tag: "fast"
-	//	    rows {  # from: locA
-	//	      durations { seconds: 1000 } meters: 2000 # to: locB
-	//	      durations { seconds: 600 }  meters: 1000 # to: locC
-	//	    }
-	//	    rows {  # from: locB
-	//	      durations { seconds: 0 }   meters: 0    # to: locB
-	//	      durations { seconds: 700 } meters: 1200 # to: locC
-	//	    }
-	//	    rows {  # from: locC
-	//	      durations { seconds: 702 } meters: 1190 # to: locB
-	//	      durations { seconds: 0 }   meters: 0    # to: locC
-	//	    }
-	//	  }
-	//	  duration_distance_matrices {
-	//	    vehicle_start_tag: "slow"
-	//	    rows {  # from: locA
-	//	      durations { seconds: 1800 } meters: 2001 # to: locB
-	//	      durations { seconds: 900 }  meters: 1002 # to: locC
-	//	    }
-	//	    rows {  # from: locB
-	//	      durations { seconds: 0 }    meters: 0    # to: locB
-	//	      durations { seconds: 1000 } meters: 1202 # to: locC
-	//	    }
-	//	    rows {  # from: locC
-	//	      durations { seconds: 1001 } meters: 1195 # to: locB
-	//	      durations { seconds: 0 }    meters: 0    # to: locC
-	//	    }
-	//	  }
-	//	}
-	//
+	// model {
+	//   vehicles { start_tags: "locA" end_tags: "locB" start_tags: "fast" }
+	//   vehicles { start_tags: "locB" end_tags: "locB" start_tags: "slow" }
+	//   vehicles { start_tags: "locB" end_tags: "locB" start_tags: "fast" }
+	//   shipments { pickups { tags: "locC" } }
+	//   duration_distance_matrix_src_tags: "locA"
+	//   duration_distance_matrix_src_tags: "locB"
+	//   duration_distance_matrix_src_tags: "locC"
+	//   duration_distance_matrix_dst_tags: "locB"
+	//   duration_distance_matrix_dst_tags: "locC"
+	//   duration_distance_matrices {
+	//     vehicle_start_tag: "fast"
+	//     rows {  # from: locA
+	//       durations { seconds: 1000 } meters: 2000 # to: locB
+	//       durations { seconds: 600 }  meters: 1000 # to: locC
+	//     }
+	//     rows {  # from: locB
+	//       durations { seconds: 0 }   meters: 0    # to: locB
+	//       durations { seconds: 700 } meters: 1200 # to: locC
+	//     }
+	//     rows {  # from: locC
+	//       durations { seconds: 702 } meters: 1190 # to: locB
+	//       durations { seconds: 0 }   meters: 0    # to: locC
+	//     }
+	//   }
+	//   duration_distance_matrices {
+	//     vehicle_start_tag: "slow"
+	//     rows {  # from: locA
+	//       durations { seconds: 1800 } meters: 2001 # to: locB
+	//       durations { seconds: 900 }  meters: 1002 # to: locC
+	//     }
+	//     rows {  # from: locB
+	//       durations { seconds: 0 }    meters: 0    # to: locB
+	//       durations { seconds: 1000 } meters: 1202 # to: locC
+	//     }
+	//     rows {  # from: locC
+	//       durations { seconds: 1001 } meters: 1195 # to: locB
+	//       durations { seconds: 0 }    meters: 0    # to: locC
+	//     }
+	//   }
+	// }
 	// ```
 	DurationDistanceMatrices []*ShipmentModel_DurationDistanceMatrix `protobuf:"bytes,8,rep,name=duration_distance_matrices,json=durationDistanceMatrices,proto3" json:"duration_distance_matrices,omitempty"`
 	// Tags defining the sources of the duration and distance matrices;
@@ -2006,10 +2002,10 @@ type Shipment struct {
 	// Specifies the cost that is incurred when this shipment is delivered by each
 	// vehicle. If specified, it must have EITHER:
 	//
-	//   - the same number of elements as `costs_per_vehicle_indices`.
+	//   * the same number of elements as `costs_per_vehicle_indices`.
 	//     `costs_per_vehicle[i]` corresponds to vehicle
 	//     `costs_per_vehicle_indices[i]` of the model.
-	//   - the same number of elements as there are vehicles in the model. The
+	//   * the same number of elements as there are vehicles in the model. The
 	//     i-th element corresponds to vehicle #i of the model.
 	//
 	// These costs must be in the same unit as `penalty_cost` and must not be
@@ -2859,10 +2855,8 @@ type TimeWindow struct {
 	// before soft_start_time, computed as:
 	//
 	// ```
-	//
-	//	max(0, soft_start_time - t.seconds)
-	//	                       * cost_per_hour_before_soft_start_time / 3600,
-	//
+	//    max(0, soft_start_time - t.seconds)
+	//                           * cost_per_hour_before_soft_start_time / 3600,
 	// t being the time of the event.
 	// ```
 	//
@@ -2873,10 +2867,8 @@ type TimeWindow struct {
 	// `soft_end_time`, computed as:
 	//
 	// ```
-	//
-	//	max(0, t.seconds - soft_end_time.seconds)
-	//	                 * cost_per_hour_after_soft_end_time / 3600,
-	//
+	//    max(0, t.seconds - soft_end_time.seconds)
+	//                     * cost_per_hour_after_soft_end_time / 3600,
 	// t being the time of the event.
 	// ```
 	//
@@ -2979,10 +2971,8 @@ type DistanceLimit struct {
 	// Cost per kilometer incurred, increasing up to `soft_max_meters`, with
 	// formula:
 	// ```
-	//
-	//	min(distance_meters, soft_max_meters) / 1000.0 *
-	//	cost_per_kilometer_below_soft_max.
-	//
+	//   min(distance_meters, soft_max_meters) / 1000.0 *
+	//   cost_per_kilometer_below_soft_max.
 	// ```
 	// This cost is not supported in `route_distance_limit`.
 	CostPerKilometerBelowSoftMax *float64 `protobuf:"fixed64,4,opt,name=cost_per_kilometer_below_soft_max,json=costPerKilometerBelowSoftMax,proto3,oneof" json:"cost_per_kilometer_below_soft_max,omitempty"`
@@ -2990,10 +2980,8 @@ type DistanceLimit struct {
 	// The additional cost is 0 if the distance is under the limit, otherwise the
 	// formula used to compute the cost is the following:
 	// ```
-	//
-	//	(distance_meters - soft_max_meters) / 1000.0 *
-	//	cost_per_kilometer_above_soft_max.
-	//
+	//   (distance_meters - soft_max_meters) / 1000.0 *
+	//   cost_per_kilometer_above_soft_max.
 	// ```
 	// The cost must be nonnegative.
 	CostPerKilometerAboveSoftMax *float64 `protobuf:"fixed64,3,opt,name=cost_per_kilometer_above_soft_max,json=costPerKilometerAboveSoftMax,proto3,oneof" json:"cost_per_kilometer_above_soft_max,omitempty"`
@@ -3563,10 +3551,8 @@ type ShipmentRoute struct {
 	// still satisfying the visit and vehicle time windows. For example,
 	//
 	// ```
-	//
-	//	start_time(previous_visit) + duration(previous_visit) +
-	//	travel_duration(previous_visit, next_visit) > start_time(next_visit)
-	//
+	//   start_time(previous_visit) + duration(previous_visit) +
+	//   travel_duration(previous_visit, next_visit) > start_time(next_visit)
 	// ```
 	//
 	// Arrival at next_visit will likely happen later than its current
@@ -5418,9 +5404,7 @@ type Vehicle_DurationLimit struct {
 	// The additional cost is 0 if the duration is under the threshold,
 	// otherwise the cost depends on the duration as follows:
 	// ```
-	//
-	//	cost_per_hour_after_soft_max * (duration - soft_max_duration)
-	//
+	//   cost_per_hour_after_soft_max * (duration - soft_max_duration)
 	// ```
 	// The cost must be nonnegative.
 	CostPerHourAfterSoftMax *float64 `protobuf:"fixed64,3,opt,name=cost_per_hour_after_soft_max,json=costPerHourAfterSoftMax,proto3,oneof" json:"cost_per_hour_after_soft_max,omitempty"`
@@ -5431,10 +5415,10 @@ type Vehicle_DurationLimit struct {
 	// If `quadratic_soft_max_duration` is set, the following conditions must be
 	// met:
 	//
-	//   - It must be non-negative.
-	//   - `max_duration` must be defined.
-	//   - `quadratic_soft_max_duration` must be less than `max_duration`.
-	//   - The difference must be no more than one day:
+	// *   It must be non-negative.
+	// *   `max_duration` must be defined.
+	// *   `quadratic_soft_max_duration` must be less than `max_duration`.
+	// *   The difference must be no more than one day:
 	//     `max_duration - quadratic_soft_max_duration <= 86400 seconds`
 	QuadraticSoftMaxDuration *durationpb.Duration `protobuf:"bytes,4,opt,name=quadratic_soft_max_duration,json=quadraticSoftMaxDuration,proto3" json:"quadratic_soft_max_duration,omitempty"`
 	// Cost per square hour incurred if the
@@ -5444,10 +5428,8 @@ type Vehicle_DurationLimit struct {
 	// otherwise the cost depends on the duration as follows:
 	//
 	// ```
-	//
-	//	cost_per_square_hour_after_quadratic_soft_max *
-	//	(duration - quadratic_soft_max_duration)^2
-	//
+	//   cost_per_square_hour_after_quadratic_soft_max *
+	//   (duration - quadratic_soft_max_duration)^2
 	// ```
 	//
 	// The cost must be nonnegative.

@@ -444,35 +444,35 @@ type Engine struct {
 	// Optional. Feature config for the engine to opt in or opt out of features.
 	// Supported keys:
 	//
-	//   - `*`: all features, if it's present, all other feature state settings are
-	//     ignored.
-	//   - `agent-gallery`
-	//   - `no-code-agent-builder`
-	//   - `prompt-gallery`
-	//   - `model-selector`
-	//   - `notebook-lm`
-	//   - `people-search`
-	//   - `people-search-org-chart`
-	//   - `bi-directional-audio`
-	//   - `feedback`
-	//   - `session-sharing`
-	//   - `personalization-memory`
-	//   - `personalization-suggested-highlights`
-	//   - `mobile-app-access`
-	//   - `disable-agent-sharing`
-	//   - `disable-image-generation`
-	//   - `disable-video-generation`
-	//   - `disable-onedrive-upload`
-	//   - `disable-talk-to-content`
-	//   - `disable-google-drive-upload`
-	//   - `disable-welcome-emails`
-	//   - `disable-canvas`
-	//   - `disable-canvas-workspace`
-	//   - `disable-skills`
-	//   - `enable-end-user-sharing-with-groups`
-	//   - `single-agent-orchestration`
-	//   - `multi-agent-orchestration`
-	//   - `cross-product-intelligence`
+	// * `*`: all features, if it's present, all other feature state settings are
+	//        ignored.
+	// * `agent-gallery`
+	// * `no-code-agent-builder`
+	// * `prompt-gallery`
+	// * `model-selector`
+	// * `notebook-lm`
+	// * `people-search`
+	// * `people-search-org-chart`
+	// * `bi-directional-audio`
+	// * `feedback`
+	// * `session-sharing`
+	// * `personalization-memory`
+	// * `personalization-suggested-highlights`
+	// * `mobile-app-access`
+	// * `disable-agent-sharing`
+	// * `disable-image-generation`
+	// * `disable-video-generation`
+	// * `disable-onedrive-upload`
+	// * `disable-talk-to-content`
+	// * `disable-google-drive-upload`
+	// * `disable-welcome-emails`
+	// * `disable-canvas`
+	// * `disable-canvas-workspace`
+	// * `disable-skills`
+	// * `enable-end-user-sharing-with-groups`
+	// * `single-agent-orchestration`
+	// * `multi-agent-orchestration`
+	// * `cross-product-intelligence`
 	Features map[string]Engine_FeatureState `protobuf:"bytes,30,rep,name=features,proto3" json:"features,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value,enum=google.cloud.discoveryengine.v1beta.Engine_FeatureState"`
 	// Output only. CMEK-related information for the Engine.
 	CmekConfig *CmekConfig `protobuf:"bytes,32,opt,name=cmek_config,json=cmekConfig,proto3" json:"cmek_config,omitempty"`
@@ -871,8 +871,7 @@ type Engine_MediaRecommendationEngineConfig struct {
 	// Currently supported
 	// values: `ctr`, `cvr`.
 	//
-	//	If not specified, we choose default based on engine type.
-	//
+	//  If not specified, we choose default based on engine type.
 	// Default depends on type of recommendation:
 	//
 	// `recommended-for-you` => `ctr`

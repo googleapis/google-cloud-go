@@ -119,17 +119,17 @@ type Job struct {
 	// The job name. For example:
 	// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
 	//
-	//   - `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
-	//     hyphens (-), colons (:), or periods (.).
-	//     For more information, see
-	//     [Identifying
-	//     projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
-	//   - `LOCATION_ID` is the canonical ID for the job's location.
-	//     The list of available locations can be obtained by calling
-	//     [ListLocations][google.cloud.location.Locations.ListLocations].
-	//     For more information, see https://cloud.google.com/about/locations/.
-	//   - `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]),
-	//     hyphens (-), or underscores (_). The maximum length is 500 characters.
+	// * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
+	//    hyphens (-), colons (:), or periods (.).
+	//    For more information, see
+	//    [Identifying
+	//    projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
+	// * `LOCATION_ID` is the canonical ID for the job's location.
+	//    The list of available locations can be obtained by calling
+	//    [ListLocations][google.cloud.location.Locations.ListLocations].
+	//    For more information, see https://cloud.google.com/about/locations/.
+	// * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]),
+	//    hyphens (-), or underscores (_). The maximum length is 500 characters.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optionally caller-specified in
 	// [CreateJob][google.cloud.scheduler.v1beta1.CloudScheduler.CreateJob] or

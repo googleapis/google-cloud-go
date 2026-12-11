@@ -169,7 +169,9 @@ func ExampleQuery_Read_accelerated() {
 		// TODO: Handle error.
 	}
 
-	// Enable Storage API usage for fetching data
+	// Enable Storage API usage for fetching data.  Like NewClient, it accepts variadic
+	// options of type https://pkg.go.dev/google.golang.org/api/option#ClientOption for
+	// advanced configuration.
 	err = client.EnableStorageReadClient(ctx)
 	if err != nil {
 		// TODO: Handle error.

@@ -27,7 +27,7 @@ func (f *Factory) ClientAttributes() []attribute.KeyValue {
 
 // AdditionalAttrs exposes the per-metric additional label list. Read-only.
 func (m metricInfo) AdditionalAttrs() []string {
-	return m.additionalAttrs
+	return shapeAdditionalAttrs[m.shape]
 }
 
 // ToOtelMetricAttrs is the exported form of toOtelMetricAttrs, offered

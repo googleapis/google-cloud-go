@@ -956,7 +956,7 @@ func (c *caseRESTClient) ListCases(ctx context.Context, req *supportpb.ListCases
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req != nil && req.ProductLine != nil {
-			params.Add("productLine", fmt.Sprintf("%v", req.GetProductLine()))
+			params.Add("productLine", fmt.Sprintf("%v", int32(req.GetProductLine())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -1411,7 +1411,7 @@ func (c *caseRESTClient) SearchCaseClassifications(ctx context.Context, req *sup
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetProduct().GetProductLine() != 0 {
-			params.Add("product.productLine", fmt.Sprintf("%v", req.GetProduct().GetProductLine()))
+			params.Add("product.productLine", fmt.Sprintf("%v", int32(req.GetProduct().GetProductLine())))
 		}
 		if req.GetQuery() != "" {
 			params.Add("query", fmt.Sprintf("%v", req.GetQuery()))

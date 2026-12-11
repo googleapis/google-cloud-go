@@ -32,51 +32,6 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func TestCheckDirectPathEndPoint(t *testing.T) {
-	for _, testcase := range []struct {
-		name     string
-		endpoint string
-		want     bool
-	}{
-		{
-			name:     "empty endpoint are disallowed",
-			endpoint: "",
-			want:     false,
-		},
-		{
-			name:     "dns schemes are allowed",
-			endpoint: "dns:///foo",
-			want:     true,
-		},
-		{
-			name:     "host without no prefix are allowed",
-			endpoint: "foo",
-			want:     true,
-		},
-		{
-			name:     "host with port are allowed",
-			endpoint: "foo:1234",
-			want:     true,
-		},
-		{
-			name:     "google-c2p schemes are allowed",
-			endpoint: "google-c2p:///storage-direct.googleapis.com?force-xds",
-			want:     true,
-		},
-		{
-			name:     "non-dns schemes are disallowed",
-			endpoint: "https://foo",
-			want:     false,
-		},
-	} {
-		t.Run(testcase.name, func(t *testing.T) {
-			if got := checkDirectPathEndPoint(testcase.endpoint); got != testcase.want {
-				t.Fatalf("got %v, want %v", got, testcase.want)
-			}
-		})
-	}
-}
-
 func TestDial_FailsValidation(t *testing.T) {
 	tests := []struct {
 		name string
@@ -375,7 +330,7 @@ func TestGrpcCredentialsProvider_GetRequestMetadata_Context(t *testing.T) {
 			TokenProvider: &staticTP{
 				tok: &auth.Token{
 					Value: "token",
-					Metadata: map[string]interface{}{
+					Metadata: map[string]any{
 						"regionalaccessboundary.ProviderKey": rabProvider,
 					},
 				},

@@ -487,10 +487,10 @@ func (c *completionRESTClient) CompleteQuery(ctx context.Context, req *talentpb.
 	params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
 	params.Add("query", fmt.Sprintf("%v", req.GetQuery()))
 	if req.GetScope() != 0 {
-		params.Add("scope", fmt.Sprintf("%v", req.GetScope()))
+		params.Add("scope", fmt.Sprintf("%v", int32(req.GetScope())))
 	}
 	if req.GetType() != 0 {
-		params.Add("type", fmt.Sprintf("%v", req.GetType()))
+		params.Add("type", fmt.Sprintf("%v", int32(req.GetType())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

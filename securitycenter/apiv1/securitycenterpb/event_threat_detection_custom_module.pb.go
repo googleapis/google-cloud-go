@@ -107,9 +107,9 @@ type EventThreatDetectionCustomModule struct {
 	//
 	// Its format is:
 	//
-	//   - `organizations/{organization}/eventThreatDetectionSettings/customModules/{module}`.
-	//   - `folders/{folder}/eventThreatDetectionSettings/customModules/{module}`.
-	//   - `projects/{project}/eventThreatDetectionSettings/customModules/{module}`.
+	//   * `organizations/{organization}/eventThreatDetectionSettings/customModules/{module}`.
+	//   * `folders/{folder}/eventThreatDetectionSettings/customModules/{module}`.
+	//   * `projects/{project}/eventThreatDetectionSettings/customModules/{module}`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Config for the module. For the resident module, its config value is defined
 	// at this level. For the inherited module, its config value is inherited from

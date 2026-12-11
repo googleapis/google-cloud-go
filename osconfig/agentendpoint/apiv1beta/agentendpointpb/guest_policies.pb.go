@@ -902,17 +902,12 @@ type SoftwareRecipe struct {
 	// recipe.
 	//
 	// INSTALLED: The software recipe is installed on the instance but won't be
-	//
-	//	updated to new versions.
-	//
+	//                         updated to new versions.
 	// UPDATED: The software recipe is installed on the instance. The recipe is
-	//
-	//	updated to a higher version, if a higher version of
-	//	the recipe is assigned to this instance.
-	//
+	//                         updated to a higher version, if a higher version of
+	//                         the recipe is assigned to this instance.
 	// REMOVE: Remove is unsupported for software recipes and attempts to
-	//
-	//	create or update a recipe to the REMOVE state is rejected.
+	//         create or update a recipe to the REMOVE state is rejected.
 	DesiredState  DesiredState `protobuf:"varint,6,opt,name=desired_state,json=desiredState,proto3,enum=google.cloud.osconfig.agentendpoint.v1beta.DesiredState" json:"desired_state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1152,9 +1147,7 @@ type SoftwareRecipe_Artifact struct {
 	// based on the artifact type:
 	//
 	// Remote: A checksum must be specified, and only protocols with
-	//
-	//	transport-layer security are permitted.
-	//
+	//         transport-layer security are permitted.
 	// GCS:    An object generation number must be specified.
 	AllowInsecure bool `protobuf:"varint,4,opt,name=allow_insecure,json=allowInsecure,proto3" json:"allow_insecure,omitempty"`
 	unknownFields protoimpl.UnknownFields

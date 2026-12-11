@@ -42,8 +42,7 @@ type GatewayRouteView struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. Identifier. Full path name of the GatewayRouteView resource.
 	// Format:
-	//
-	//	projects/{project_number}/locations/{location}/gateways/{gateway}/routeViews/{route_view}
+	//   projects/{project_number}/locations/{location}/gateways/{gateway}/routeViews/{route_view}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. Project number where the route exists.
 	RouteProjectNumber int64 `protobuf:"varint,2,opt,name=route_project_number,json=routeProjectNumber,proto3" json:"route_project_number,omitempty"`
@@ -127,8 +126,7 @@ type MeshRouteView struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. Identifier. Full path name of the MeshRouteView resource.
 	// Format:
-	//
-	//	projects/{project}/locations/{location}/meshes/{mesh}/routeViews/{route_view}
+	//   projects/{project}/locations/{location}/meshes/{mesh}/routeViews/{route_view}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. Project number where the route exists.
 	RouteProjectNumber int64 `protobuf:"varint,2,opt,name=route_project_number,json=routeProjectNumber,proto3" json:"route_project_number,omitempty"`
@@ -212,8 +210,7 @@ type GetGatewayRouteViewRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the GatewayRouteView resource.
 	// Formats:
-	//
-	//	projects/{project}/locations/{location}/gateways/{gateway}/routeViews/{route_view}
+	//   projects/{project}/locations/{location}/gateways/{gateway}/routeViews/{route_view}
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -261,8 +258,7 @@ type GetMeshRouteViewRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the MeshRouteView resource.
 	// Format:
-	//
-	//	projects/{project}/locations/{location}/meshes/{mesh}/routeViews/{route_view}
+	//   projects/{project}/locations/{location}/meshes/{mesh}/routeViews/{route_view}
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -310,8 +306,7 @@ type ListGatewayRouteViewsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The Gateway to which a Route is associated.
 	// Formats:
-	//
-	//	projects/{project}/locations/{location}/gateways/{gateway}
+	//   projects/{project}/locations/{location}/gateways/{gateway}
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Maximum number of GatewayRouteViews to return per call.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -379,8 +374,7 @@ type ListMeshRouteViewsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The Mesh to which a Route is associated.
 	// Format:
-	//
-	//	projects/{project}/locations/{location}/meshes/{mesh}
+	//   projects/{project}/locations/{location}/meshes/{mesh}
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Maximum number of MeshRouteViews to return per call.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`

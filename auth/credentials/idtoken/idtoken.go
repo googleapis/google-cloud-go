@@ -74,7 +74,7 @@ type Options struct {
 	ComputeTokenFormat ComputeTokenFormat
 	// CustomClaims specifies private non-standard claims for an ID token.
 	// Optional.
-	CustomClaims map[string]interface{}
+	CustomClaims map[string]any
 
 	// CredentialsFile sources a JSON credential file from the provided
 	// filepath. If provided, do not provide CredentialsJSON. Optional.
@@ -239,7 +239,7 @@ func NewCredentialsFromJSON(credType credentials.CredType, b []byte, opts *Optio
 	// universe domain, which is validated against opts.UniverseDomain in credsFromDefault.
 	creds, err := credentials.NewCredentialsFromJSON(credType, b, &credentials.DetectOptions{
 		Scopes:           defaultScopes,
-		Client:           opts.client(),
+		Client:           opts.Client,
 		Logger:           opts.Logger,
 		UseSelfSignedJWT: true,
 	})

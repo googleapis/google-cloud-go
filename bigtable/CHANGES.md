@@ -1,5 +1,111 @@
 # Changes
 
+## [1.60.0](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.59.0...bigtable/v1.60.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#21123](https://github.com/googleapis/google-cloud-go/issues/21123)) ([f29bf15](https://github.com/googleapis/google-cloud-go/commit/f29bf15bfd8482e3692f4cc5c837f89763fe1996))
+
+
+### Bug Fixes
+
+* **bigtable:** Close tripped session clients in accelerator FallbackChannel ([#21120](https://github.com/googleapis/google-cloud-go/issues/21120)) ([677fff6](https://github.com/googleapis/google-cloud-go/commit/677fff629497311920456d0fa54fc786c5ee84f3))
+* **bigtable:** Defer non-positive LimitRows in TableShim.ReadRow ([#20900](https://github.com/googleapis/google-cloud-go/issues/20900)) ([8d96421](https://github.com/googleapis/google-cloud-go/commit/8d96421d4d754345955c4ecff8dd43204b94b960))
+* **bigtable:** Encode MergeBytesToCell input using bytes_value ([#21137](https://github.com/googleapis/google-cloud-go/issues/21137)) ([242ad88](https://github.com/googleapis/google-cloud-go/commit/242ad88d3ef2455bbd66f962602bc03504e8f6b6))
+* **bigtable:** Include retired session RPC counts in recordTimeSeries rate deltas ([#20904](https://github.com/googleapis/google-cloud-go/issues/20904)) ([b8584b4](https://github.com/googleapis/google-cloud-go/commit/b8584b4e8c9b02dbe5c85c88caad6d2e7204845a))
+
+
+### Performance Improvements
+
+* **bigtable:** Eliminate per-RPC metrics allocations and share metrics.Factory ([#21118](https://github.com/googleapis/google-cloud-go/issues/21118)) ([bd7e2b9](https://github.com/googleapis/google-cloud-go/commit/bd7e2b9b65c9260a18bdb73dc640992875ca9b84)), refs [#21121](https://github.com/googleapis/google-cloud-go/issues/21121)
+
+## [1.59.0](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.58.0...bigtable/v1.59.0) (2026-12-04)
+
+
+### Features
+
+* **bigtable:** Add classic-path fallback to accelerator daemon ([#20598](https://github.com/googleapis/google-cloud-go/issues/20598)) ([9b5aebf](https://github.com/googleapis/google-cloud-go/commit/9b5aebf41b5f3d24c9176af4a410583de1efbc89))
+* **bigtable:** Add session vRPC support for CheckAndMutateRow ([#20763](https://github.com/googleapis/google-cloud-go/issues/20763)) ([ff73329](https://github.com/googleapis/google-cloud-go/commit/ff733297efc969bf5027b4f6cec853ec06d6e3cf))
+* **bigtable:** Add session vRPC support for ReadModifyWriteRow ([#20764](https://github.com/googleapis/google-cloud-go/issues/20764)) ([e005421](https://github.com/googleapis/google-cloud-go/commit/e0054214cfb465af8bc26716e25c70a851d9b873))
+* **bigtable:** Add support for per-scope session load for method scope ([#20761](https://github.com/googleapis/google-cloud-go/issues/20761)) ([7b44bc4](https://github.com/googleapis/google-cloud-go/commit/7b44bc4d5c44873fb4178e034e0d18085c157f0d))
+* **bigtable:** Add support for READ_WRITE session permission ([#20762](https://github.com/googleapis/google-cloud-go/issues/20762)) ([be3feab](https://github.com/googleapis/google-cloud-go/commit/be3feabd57f4d7cd6c5d7d7b389d4981ca0bc07d))
+* **bigtable:** Expose Metadata on PreparedStatement for 0-row queries ([#20825](https://github.com/googleapis/google-cloud-go/issues/20825)) ([719cfa3](https://github.com/googleapis/google-cloud-go/commit/719cfa333dab86aa3666f2b473078bc73e7833c6))
+* **bigtable:** Handle session load and unimplemented fallback in accelerator daemon ([#20882](https://github.com/googleapis/google-cloud-go/issues/20882)) ([b780840](https://github.com/googleapis/google-cloud-go/commit/b7808407970c4943f32d7d0357e1b7225a1bc730))
+* **bigtable:** SessionAwareScaleMonitor — size channel pool from live session count ([#20278](https://github.com/googleapis/google-cloud-go/issues/20278)) ([d4ffb33](https://github.com/googleapis/google-cloud-go/commit/d4ffb339a569581d6a02f9bb654b6b94c42a9b78))
+* **bigtable:** Support multi-instance and per-RPC app profiles in accelerator daemon ([#20881](https://github.com/googleapis/google-cloud-go/issues/20881)) ([e933ba4](https://github.com/googleapis/google-cloud-go/commit/e933ba4a5284047c00efcee4309e4b6d639f37bd))
+* Update API sources and regenerate ([#20607](https://github.com/googleapis/google-cloud-go/issues/20607)) ([395fc59](https://github.com/googleapis/google-cloud-go/commit/395fc59e067ed2576a1c8c961edf3f749633520c))
+* Update API sources and regenerate ([#20646](https://github.com/googleapis/google-cloud-go/issues/20646)) ([4ad5d50](https://github.com/googleapis/google-cloud-go/commit/4ad5d50aaf4392d19fd391ee71eec1c5029ecd1d))
+* Update API sources and regenerate ([#20728](https://github.com/googleapis/google-cloud-go/issues/20728)) ([ab1da9d](https://github.com/googleapis/google-cloud-go/commit/ab1da9d200416594ae18fa7a2944961f1c92c928))
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+* **bigtable/accelerator:** Align FallbackChannel resource extraction … ([#21085](https://github.com/googleapis/google-cloud-go/issues/21085)) ([493433c](https://github.com/googleapis/google-cloud-go/commit/493433c975b27239d51b2c572c73ad7376be32e8))
+* **bigtable/accelerator:** Reject empty closed-closed RowRange as Uni… ([#21083](https://github.com/googleapis/google-cloud-go/issues/21083)) ([913b4cc](https://github.com/googleapis/google-cloud-go/commit/913b4cc29711dc6efbabcea5d14d1a5c071f5fa2))
+* **bigtable:** Align accelerator fallback and checkout error codes ([#20853](https://github.com/googleapis/google-cloud-go/issues/20853)) ([cfa4d42](https://github.com/googleapis/google-cloud-go/commit/cfa4d42a9b3819cc19fc9058fb7c8e5cc1a9d2f1))
+* **bigtable:** Allow unnamed struct fields in StructSQLType.typeProto ([#20823](https://github.com/googleapis/google-cloud-go/issues/20823)) ([d085338](https://github.com/googleapis/google-cloud-go/commit/d085338d003514c64a457aca5046d06032721b8a))
+* **bigtable:** Avoid starting and caching closed pool when sessionClient.Close races createSessionPool ([#20912](https://github.com/googleapis/google-cloud-go/issues/20912)) ([e8fb998](https://github.com/googleapis/google-cloud-go/commit/e8fb998b0c1573d3d69a3d10d4e03c9de0a96ec1))
+* **bigtable:** Block ApplyBulk retry when group has non-idempotent mutations ([#20682](https://github.com/googleapis/google-cloud-go/issues/20682)) ([2d443cc](https://github.com/googleapis/google-cloud-go/commit/2d443ccef10c0c135757197c7bcaae1a96f73a1f))
+* **bigtable:** Bound afePickCounts map growth and gate checkout failure debug work ([#20812](https://github.com/googleapis/google-cloud-go/issues/20812)) ([1ba24ef](https://github.com/googleapis/google-cloud-go/commit/1ba24ef17a7696adc74664df402953cfeda3c903))
+* **bigtable:** Cancel per-session stream ctx on ForceClose and preserve Start Unimplemented code ([#20905](https://github.com/googleapis/google-cloud-go/issues/20905)) ([c5f42af](https://github.com/googleapis/google-cloud-go/commit/c5f42afb086277971a1696cdf59ecb339b0e40e3))
+* **bigtable:** Check isConditional when rejecting nested conditional mutations ([#20901](https://github.com/googleapis/google-cloud-go/issues/20901)) ([5036e77](https://github.com/googleapis/google-cloud-go/commit/5036e77df36d09a0a7e280e0c82315eacfb34b2a))
+* **bigtable:** Check sessionTable.closed in dispatch after lazyPool is warmed ([#20913](https://github.com/googleapis/google-cloud-go/issues/20913)) ([4495830](https://github.com/googleapis/google-cloud-go/commit/4495830ea18810f3bd534635aefa16fe426588a7))
+* **bigtable:** Cherry pick [#21000](https://github.com/googleapis/google-cloud-go/issues/21000) and [#21005](https://github.com/googleapis/google-cloud-go/issues/21005) ([#21030](https://github.com/googleapis/google-cloud-go/issues/21030)) ([be6137f](https://github.com/googleapis/google-cloud-go/commit/be6137fc9cd0e5395f3704cc272bbcbd45b9f750))
+* **bigtable:** Close TableCache eviction and mid-call self-heal races ([#20914](https://github.com/googleapis/google-cloud-go/issues/20914)) ([2ecf7dc](https://github.com/googleapis/google-cloud-go/commit/2ecf7dcbe35b32c57031a5d16e9c4ce4e6c036af))
+* **bigtable:** Disable connection recycler in all channel pools ([#21092](https://github.com/googleapis/google-cloud-go/issues/21092)) ([67ffa06](https://github.com/googleapis/google-cloud-go/commit/67ffa06d6268ab8bc295186279a7630bad954e0f))
+* **bigtable:** Distinguish cancel from timeout in waitForDrainAndClose debug log ([#21089](https://github.com/googleapis/google-cloud-go/issues/21089)) ([8bfa1c5](https://github.com/googleapis/google-cloud-go/commit/8bfa1c5c988ff165bfd13d5268db6e4b72d8b23d))
+* **bigtable:** Do not retry non-idempotent AddToCell and MergeToCell … ([#21075](https://github.com/googleapis/google-cloud-go/issues/21075)) ([3bb4c7c](https://github.com/googleapis/google-cloud-go/commit/3bb4c7c19d275dd46a7866b2c6f300fbebe167d9))
+* **bigtable:** Enforce monotonic sequence ordering on ClientConfigurationManager listeners ([#20911](https://github.com/googleapis/google-cloud-go/issues/20911)) ([7f2c0ec](https://github.com/googleapis/google-cloud-go/commit/7f2c0ece3c24f8282d26bbbe2d9fe87757ac393a))
+* **bigtable:** Enforce strict Int64SQLType conversions and fix ArraySQLType nil/element validation ([#20877](https://github.com/googleapis/google-cloud-go/issues/20877)) ([8b670cc](https://github.com/googleapis/google-cloud-go/commit/8b670cc5ab9ed675f39c46fedf9a0440ff990040))
+* **bigtable:** Fix PreparedStatement plan refresh concurrency, locking, and expiry handling ([#20834](https://github.com/googleapis/google-cloud-go/issues/20834)) ([eab6a56](https://github.com/googleapis/google-cloud-go/commit/eab6a56fd990180fb16a8a39ac8a4f9fac217e58))
+* **bigtable:** Fix ResultRow map conversion, nested BYTES map keys, and NULL STRUCT decoding ([#20878](https://github.com/googleapis/google-cloud-go/issues/20878)) ([8a272c9](https://github.com/googleapis/google-cloud-go/commit/8a272c95c950b9577f1a2f2d08517a7315fc0917))
+* **bigtable:** Fix SQL OpenTelemetry metrics and per-attempt metadata isolation ([#20879](https://github.com/googleapis/google-cloud-go/issues/20879)) ([64b3939](https://github.com/googleapis/google-cloud-go/commit/64b39391d2eb9cb178fe3ad8266e63b8864ef9ae))
+* **bigtable:** Guard onSlotDrained on drainSlot success in Session.Invoke Send-error path ([#20908](https://github.com/googleapis/google-cloud-go/issues/20908)) ([e90d43e](https://github.com/googleapis/google-cloud-go/commit/e90d43e751b1b7f43f826478b1610460f30eba13))
+* **bigtable:** Guard RowList.retainRowsBefore against empty lastRowKey on reverse scan retry ([#20681](https://github.com/googleapis/google-cloud-go/issues/20681)) ([594b9b4](https://github.com/googleapis/google-cloud-go/commit/594b9b4888eaae69177b7b0ecf8e6e296c28f38b))
+* **bigtable:** Hold session budget slot until OpenSession handshake c… ([#20688](https://github.com/googleapis/google-cloud-go/issues/20688)) ([a9a05e0](https://github.com/googleapis/google-cloud-go/commit/a9a05e0dc5b806d7aceddb2a54a9848d778eb074))
+* **bigtable:** Honor ClientConfigurationManager validUntil lease expiry on poll timeouts and StopPolling ([#20898](https://github.com/googleapis/google-cloud-go/issues/20898)) ([39367fe](https://github.com/googleapis/google-cloud-go/commit/39367feec2058e6b07f9a519b7d5ec0a23c48c30))
+* **bigtable:** Initialize query metadata on prepare and refresh ([#20803](https://github.com/googleapis/google-cloud-go/issues/20803)) ([f5a4667](https://github.com/googleapis/google-cloud-go/commit/f5a4667e5751807127f628254d5abddd6ae5cbb3))
+* **bigtable:** Log newly added connection count in addConnections ([#21088](https://github.com/googleapis/google-cloud-go/issues/21088)) ([29cc2aa](https://github.com/googleapis/google-cloud-go/commit/29cc2aa75102601958e3c8c165cabd0a5f389d69))
+* **bigtable:** Only mark old connection draining in replaceConnection after replacement succeeds ([#20924](https://github.com/googleapis/google-cloud-go/issues/20924)) ([a6f5fb0](https://github.com/googleapis/google-cloud-go/commit/a6f5fb0871570e50346825f10ae5f93db2d5b7ec))
+* **bigtable:** Only surface partial cluster failure in UpdateInstanceAndSyncClusters when relevant ([#20629](https://github.com/googleapis/google-cloud-go/issues/20629)) ([7660eab](https://github.com/googleapis/google-cloud-go/commit/7660eabfab30f7a9c8216694568da14fd5d6f64a))
+* **bigtable:** Pass ResumeToken on ExecuteQuery retries and detect mid-batch EOF ([#20826](https://github.com/googleapis/google-cloud-go/issues/20826)) ([8aa1b70](https://github.com/googleapis/google-cloud-go/commit/8aa1b7010fe4fc8b6a47c8c060c97524fec002bc))
+* **bigtable:** Pass routing headers in configMD to NewSessionClientDirectAccessChecker ([#20899](https://github.com/googleapis/google-cloud-go/issues/20899)) ([52a798a](https://github.com/googleapis/google-cloud-go/commit/52a798a7331223d43392b9b94166ac107f606ad6))
+* **bigtable:** Populate transport_type on startup_time metric ([#21086](https://github.com/googleapis/google-cloud-go/issues/21086)) ([c64fb5d](https://github.com/googleapis/google-cloud-go/commit/c64fb5d3fc0e28c8769fed94332316f4b3d47b48))
+* **bigtable:** Preserve PoolSizer bounds and throttler penalty on partial SessionPoolConfiguration ([#20896](https://github.com/googleapis/google-cloud-go/issues/20896)) ([ad303ba](https://github.com/googleapis/google-cloud-go/commit/ad303ba591edca816abd4a2609baec0a538fbec7))
+* **bigtable:** Prevent errs channel deadlock in monitoringExporter.exportTimeSeries ([#21098](https://github.com/googleapis/google-cloud-go/issues/21098)) ([1a3b58f](https://github.com/googleapis/google-cloud-go/commit/1a3b58f93fad7e799754076b347937571d4e0563))
+* **bigtable:** Prevent principalFromCreds GCE fallthrough on non-email JSON ([#20787](https://github.com/googleapis/google-cloud-go/issues/20787)) ([2769188](https://github.com/googleapis/google-cloud-go/commit/27691888bf916082f498776659cbe092df30a983))
+* **bigtable:** Propagate session cluster/zone to operation metrics and record Internal on nil payload ([#20915](https://github.com/googleapis/google-cloud-go/issues/20915)) ([d7cc9fd](https://github.com/googleapis/google-cloud-go/commit/d7cc9fd85a0a143a3b4d58b176f5e77d02e1e488))
+* **bigtable:** Raise the accelerator's gRPC message size limits to match the classic client ([#20723](https://github.com/googleapis/google-cloud-go/issues/20723)) ([a279d2a](https://github.com/googleapis/google-cloud-go/commit/a279d2a0101b61aa498c87c4187cefafd0a1dbd6))
+* **bigtable:** Record OK status on session.durations for clean io.EOF close ([#21087](https://github.com/googleapis/google-cloud-go/issues/21087)) ([173c2e2](https://github.com/googleapis/google-cloud-go/commit/173c2e2fc163b54f2c6c926784815c5e35c26e5e))
+* **bigtable:** Reject classic MaterializedView writes locally and preserve breaker on ErrWriteNotSupported ([#20894](https://github.com/googleapis/google-cloud-go/issues/20894)) ([bdd0e43](https://github.com/googleapis/google-cloud-go/commit/bdd0e43644e4e0088cf9f60829aefdb582c87b10))
+* **bigtable:** Replace deprecated OTel metric exporter with internal Cloud Monitoring exporter ([#21058](https://github.com/googleapis/google-cloud-go/issues/21058)) ([55b6bb3](https://github.com/googleapis/google-cloud-go/commit/55b6bb3d5e8f4329a8a6d71a1e152f3b96fc7109))
+* **bigtable:** Respect ctx.Done and Close in accelerator single-fligh… ([#21097](https://github.com/googleapis/google-cloud-go/issues/21097)) ([fd07f48](https://github.com/googleapis/google-cloud-go/commit/fd07f48358ca1a87ed8ba8c14fb98b97d900a6cf))
+* **bigtable:** Serialize BigtableChannelPool.Close with dialMu to prevent connection leaks ([#20910](https://github.com/googleapis/google-cloud-go/issues/20910)) ([69203e6](https://github.com/googleapis/google-cloud-go/commit/69203e62de44c55d69fa467a29ac0d8e530cc5fc))
+* **bigtable:** Support SQL NULL keys in MAP result columns ([#20824](https://github.com/googleapis/google-cloud-go/issues/20824)) ([f83b3c0](https://github.com/googleapis/google-cloud-go/commit/f83b3c064ecb50f5adeec683098a3ed7c2fe6914))
+* **bigtable:** Temporarily disable Direct Access failure investigation ([#20966](https://github.com/googleapis/google-cloud-go/issues/20966)) ([47c50cd](https://github.com/googleapis/google-cloud-go/commit/47c50cd38b9985aa0879ac19b862dce022f7a568))
+* **bigtable:** Transition Session.Close to StateWaitServerClose before sending CloseSessionRequest ([#20897](https://github.com/googleapis/google-cloud-go/issues/20897)) ([9d485d8](https://github.com/googleapis/google-cloud-go/commit/9d485d840046f168b90bb5859325faa39fb08151))
+* **bigtable:** Update session client Direct Access checker ([#20968](https://github.com/googleapis/google-cloud-go/issues/20968)) ([bbc01ef](https://github.com/googleapis/google-cloud-go/commit/bbc01ef717b8a3327016fd2df8f0ae32310e22cb))
+* **bigtable:** Use nil-safe proto getters in makeFullReadStats ([#20895](https://github.com/googleapis/google-cloud-go/issues/20895)) ([93a00c3](https://github.com/googleapis/google-cloud-go/commit/93a00c3a53857a6e41d74ab2bdf45b104aef7abb))
+* **bigtable:** Validate LastScannedRowKey order in chunkReader and ignore empty slices ([#20890](https://github.com/googleapis/google-cloud-go/issues/20890)) ([60d1499](https://github.com/googleapis/google-cloud-go/commit/60d1499bf8056d3635d1326fe62db48d52cf8bcc))
+* **bigtable:** Validate resource scope before dialing session client … ([#21096](https://github.com/googleapis/google-cloud-go/issues/21096)) ([1efc5e1](https://github.com/googleapis/google-cloud-go/commit/1efc5e1c5055aac80224afa396c3a59d5241febd))
+* **bigtable:** Verify StateReady under slotMu in Session.claimSlot ([#20907](https://github.com/googleapis/google-cloud-go/issues/20907)) ([80be0f1](https://github.com/googleapis/google-cloud-go/commit/80be0f18ce3a7c0ec2b8f20aac69b049aaed980d))
+* **bigtable:** Write credential type to accelerator identity.json ([#20801](https://github.com/googleapis/google-cloud-go/issues/20801)) ([af5a24c](https://github.com/googleapis/google-cloud-go/commit/af5a24cb2df3eb31220970d85fa81da8572a8aa3))
+
+
+### Performance Improvements
+
+* **bigtable:** Avoid unconditional atomic Store(0) in UnimplementedBreaker.ShouldFallback ([#20889](https://github.com/googleapis/google-cloud-go/issues/20889)) ([b86511d](https://github.com/googleapis/google-cloud-go/commit/b86511d0d0cde93f200cce3ba899e9c401a90fa4))
+* **bigtable:** Make CheckoutSession AFE pick+dequeue atomic under sl.mu ([#20884](https://github.com/googleapis/google-cloud-go/issues/20884)) ([c231d0a](https://github.com/googleapis/google-cloud-go/commit/c231d0a8069a27bdebf8604847dfc449607463c0))
+
+
+### Miscellaneous Chores
+
+* **bigtable:** Release bigtable 1.58.3 ([#21057](https://github.com/googleapis/google-cloud-go/issues/21057)) ([23014e6](https://github.com/googleapis/google-cloud-go/commit/23014e6a330d24c60730bb038eb878d0450349f9))
+* **bigtable:** Release bigtable 1.59.0 ([#21074](https://github.com/googleapis/google-cloud-go/issues/21074)) ([49bda6d](https://github.com/googleapis/google-cloud-go/commit/49bda6dc454ae57dbcbc8639382d7070cbcf6ce7))
+
 ## [1.58.2](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.58.1...bigtable/v1.58.2) (2026-11-25)
 
 
