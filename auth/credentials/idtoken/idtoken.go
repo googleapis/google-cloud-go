@@ -238,9 +238,11 @@ func NewCredentialsFromJSON(credType credentials.CredType, b []byte, opts *Optio
 	}
 	// Use credentials.NewCredentialsFromJSON to validate type and create base credentials.
 	creds, err := credentials.NewCredentialsFromJSON(credType, b, &credentials.DetectOptions{
-		Client:         opts.Client,
-		Logger:         opts.Logger,
-		UniverseDomain: opts.UniverseDomain,
+		Scopes:           defaultScopes,
+		Client:           opts.Client,
+		Logger:           opts.Logger,
+		UniverseDomain:   opts.UniverseDomain,
+		UseSelfSignedJWT: true,
 	})
 	if err != nil {
 		return nil, err
