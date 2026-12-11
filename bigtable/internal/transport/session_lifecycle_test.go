@@ -804,7 +804,7 @@ func TestClose_FastServerEOFDuringSendMarksWaitServerClose(t *testing.T) {
 	}
 }
 
-func TestClose_SendFailureStillCountsAbnormalClose(t *testing.T) {
+func TestClose_SendFailureRollsBackToClosing(t *testing.T) {
 	p := newTestPool(t, 1, 10)
 	sendErr := status.Error(codes.Unavailable, "broken pipe")
 	stream := newFakeStream()
@@ -832,7 +832,7 @@ func TestClose_SendFailureStillCountsAbnormalClose(t *testing.T) {
 	stream.recv <- recvOp{resp: &spb.SessionResponse{
 		Payload: &spb.SessionResponse_OpenSession{OpenSession: &spb.OpenSessionResponse{}},
 	}}
-	waitFor(t, time.Second, func() bool { return s.State() == StateReady }, "StateReady")
+	waitFor(t, time.Second, func() bool { return s.State() == StateReady && sh.activated.Load() }, "StateReady")
 
 	if err := s.Close(context.Background(), &spb.CloseSessionRequest{
 		Reason: spb.CloseSessionRequest_CLOSE_SESSION_REASON_USER,
@@ -842,8 +842,14 @@ func TestClose_SendFailureStillCountsAbnormalClose(t *testing.T) {
 	stream.Close()
 	s.WaitGoroutines()
 
-	if got := p.consecutiveFailures.Load(); got != 1 {
-		t.Errorf("consecutiveFailures = %d, want 1 after CloseSessionRequest send error", got)
+	if got := State(s.prevStateAtClose.Load()); got != StateClosing {
+		t.Errorf("prevStateAtClose = %v, want %v after CloseSessionRequest send error", got, StateClosing)
+	}
+	if !errors.Is(s.closeError(), sendErr) {
+		t.Errorf("closeError() = %v, want %v", s.closeError(), sendErr)
+	}
+	if got := p.consecutiveFailures.Load(); got != 0 {
+		t.Errorf("consecutiveFailures = %d, want 0 (established session close failure must not trip open-failure breaker)", got)
 	}
 }
 
