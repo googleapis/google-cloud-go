@@ -1,5 +1,5 @@
 {
-  "agentplatform": "0.23.0",
+  "agentplatform": "0.23.1",
   "bigtable": "1.60.0",
   "chronicle": "1.6.1",
   "pubsub": "1.52.0",
