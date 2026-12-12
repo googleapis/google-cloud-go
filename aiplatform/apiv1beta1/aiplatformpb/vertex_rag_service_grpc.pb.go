@@ -49,8 +49,7 @@ type VertexRagServiceClient interface {
 	// Retrieves relevant contexts for a query.
 	RetrieveContexts(ctx context.Context, in *RetrieveContextsRequest, opts ...grpc.CallOption) (*RetrieveContextsResponse, error)
 	// Given an input prompt, it returns augmented prompt from vertex rag store
-	//
-	//	to guide LLM towards generating grounded responses.
+	//  to guide LLM towards generating grounded responses.
 	AugmentPrompt(ctx context.Context, in *AugmentPromptRequest, opts ...grpc.CallOption) (*AugmentPromptResponse, error)
 	// Given an input text, it returns a score that evaluates the factuality of
 	// the text. It also extracts and returns claims from the text and provides
@@ -122,8 +121,7 @@ type VertexRagServiceServer interface {
 	// Retrieves relevant contexts for a query.
 	RetrieveContexts(context.Context, *RetrieveContextsRequest) (*RetrieveContextsResponse, error)
 	// Given an input prompt, it returns augmented prompt from vertex rag store
-	//
-	//	to guide LLM towards generating grounded responses.
+	//  to guide LLM towards generating grounded responses.
 	AugmentPrompt(context.Context, *AugmentPromptRequest) (*AugmentPromptResponse, error)
 	// Given an input text, it returns a score that evaluates the factuality of
 	// the text. It also extracts and returns claims from the text and provides

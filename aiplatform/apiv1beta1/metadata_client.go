@@ -33,6 +33,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -377,7 +378,7 @@ type MetadataClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *MetadataClient) Close() error {
 	return c.internalClient.Close()
@@ -808,10 +809,123 @@ func NewMetadataClient(ctx context.Context, opts ...option.ClientOption) (*Metad
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMetadataStore = append(client.CallOptions.CreateMetadataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMetadataStore = append(client.CallOptions.GetMetadataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMetadataStores = append(client.CallOptions.ListMetadataStores, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMetadataStore = append(client.CallOptions.DeleteMetadataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateArtifact = append(client.CallOptions.CreateArtifact, gax.WithClientTracing(tracing))
+		client.CallOptions.GetArtifact = append(client.CallOptions.GetArtifact, gax.WithClientTracing(tracing))
+		client.CallOptions.ListArtifacts = append(client.CallOptions.ListArtifacts, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateArtifact = append(client.CallOptions.UpdateArtifact, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteArtifact = append(client.CallOptions.DeleteArtifact, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeArtifacts = append(client.CallOptions.PurgeArtifacts, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateContext = append(client.CallOptions.CreateContext, gax.WithClientTracing(tracing))
+		client.CallOptions.GetContext = append(client.CallOptions.GetContext, gax.WithClientTracing(tracing))
+		client.CallOptions.ListContexts = append(client.CallOptions.ListContexts, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateContext = append(client.CallOptions.UpdateContext, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteContext = append(client.CallOptions.DeleteContext, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeContexts = append(client.CallOptions.PurgeContexts, gax.WithClientTracing(tracing))
+		client.CallOptions.AddContextArtifactsAndExecutions = append(client.CallOptions.AddContextArtifactsAndExecutions, gax.WithClientTracing(tracing))
+		client.CallOptions.AddContextChildren = append(client.CallOptions.AddContextChildren, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveContextChildren = append(client.CallOptions.RemoveContextChildren, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryContextLineageSubgraph = append(client.CallOptions.QueryContextLineageSubgraph, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExecution = append(client.CallOptions.CreateExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExecution = append(client.CallOptions.GetExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExecutions = append(client.CallOptions.ListExecutions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExecution = append(client.CallOptions.UpdateExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExecution = append(client.CallOptions.DeleteExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeExecutions = append(client.CallOptions.PurgeExecutions, gax.WithClientTracing(tracing))
+		client.CallOptions.AddExecutionEvents = append(client.CallOptions.AddExecutionEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryExecutionInputsAndOutputs = append(client.CallOptions.QueryExecutionInputsAndOutputs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMetadataSchema = append(client.CallOptions.CreateMetadataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMetadataSchema = append(client.CallOptions.GetMetadataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMetadataSchemas = append(client.CallOptions.ListMetadataSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryArtifactLineageSubgraph = append(client.CallOptions.QueryArtifactLineageSubgraph, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateMetadataStore = append(client.CallOptions.CreateMetadataStore, gax.WithClientLogging(logging))
+		client.CallOptions.GetMetadataStore = append(client.CallOptions.GetMetadataStore, gax.WithClientLogging(logging))
+		client.CallOptions.ListMetadataStores = append(client.CallOptions.ListMetadataStores, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMetadataStore = append(client.CallOptions.DeleteMetadataStore, gax.WithClientLogging(logging))
+		client.CallOptions.CreateArtifact = append(client.CallOptions.CreateArtifact, gax.WithClientLogging(logging))
+		client.CallOptions.GetArtifact = append(client.CallOptions.GetArtifact, gax.WithClientLogging(logging))
+		client.CallOptions.ListArtifacts = append(client.CallOptions.ListArtifacts, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateArtifact = append(client.CallOptions.UpdateArtifact, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteArtifact = append(client.CallOptions.DeleteArtifact, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeArtifacts = append(client.CallOptions.PurgeArtifacts, gax.WithClientLogging(logging))
+		client.CallOptions.CreateContext = append(client.CallOptions.CreateContext, gax.WithClientLogging(logging))
+		client.CallOptions.GetContext = append(client.CallOptions.GetContext, gax.WithClientLogging(logging))
+		client.CallOptions.ListContexts = append(client.CallOptions.ListContexts, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateContext = append(client.CallOptions.UpdateContext, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteContext = append(client.CallOptions.DeleteContext, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeContexts = append(client.CallOptions.PurgeContexts, gax.WithClientLogging(logging))
+		client.CallOptions.AddContextArtifactsAndExecutions = append(client.CallOptions.AddContextArtifactsAndExecutions, gax.WithClientLogging(logging))
+		client.CallOptions.AddContextChildren = append(client.CallOptions.AddContextChildren, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveContextChildren = append(client.CallOptions.RemoveContextChildren, gax.WithClientLogging(logging))
+		client.CallOptions.QueryContextLineageSubgraph = append(client.CallOptions.QueryContextLineageSubgraph, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExecution = append(client.CallOptions.CreateExecution, gax.WithClientLogging(logging))
+		client.CallOptions.GetExecution = append(client.CallOptions.GetExecution, gax.WithClientLogging(logging))
+		client.CallOptions.ListExecutions = append(client.CallOptions.ListExecutions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExecution = append(client.CallOptions.UpdateExecution, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExecution = append(client.CallOptions.DeleteExecution, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeExecutions = append(client.CallOptions.PurgeExecutions, gax.WithClientLogging(logging))
+		client.CallOptions.AddExecutionEvents = append(client.CallOptions.AddExecutionEvents, gax.WithClientLogging(logging))
+		client.CallOptions.QueryExecutionInputsAndOutputs = append(client.CallOptions.QueryExecutionInputsAndOutputs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMetadataSchema = append(client.CallOptions.CreateMetadataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.GetMetadataSchema = append(client.CallOptions.GetMetadataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ListMetadataSchemas = append(client.CallOptions.ListMetadataSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.QueryArtifactLineageSubgraph = append(client.CallOptions.QueryArtifactLineageSubgraph, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -844,7 +958,7 @@ func (c *metadataGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *metadataGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -956,10 +1070,120 @@ func NewMetadataRESTClient(ctx context.Context, opts ...option.ClientOption) (*M
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateMetadataStore = append(callOpts.CreateMetadataStore, gax.WithClientTracing(tracing))
+		callOpts.GetMetadataStore = append(callOpts.GetMetadataStore, gax.WithClientTracing(tracing))
+		callOpts.ListMetadataStores = append(callOpts.ListMetadataStores, gax.WithClientTracing(tracing))
+		callOpts.DeleteMetadataStore = append(callOpts.DeleteMetadataStore, gax.WithClientTracing(tracing))
+		callOpts.CreateArtifact = append(callOpts.CreateArtifact, gax.WithClientTracing(tracing))
+		callOpts.GetArtifact = append(callOpts.GetArtifact, gax.WithClientTracing(tracing))
+		callOpts.ListArtifacts = append(callOpts.ListArtifacts, gax.WithClientTracing(tracing))
+		callOpts.UpdateArtifact = append(callOpts.UpdateArtifact, gax.WithClientTracing(tracing))
+		callOpts.DeleteArtifact = append(callOpts.DeleteArtifact, gax.WithClientTracing(tracing))
+		callOpts.PurgeArtifacts = append(callOpts.PurgeArtifacts, gax.WithClientTracing(tracing))
+		callOpts.CreateContext = append(callOpts.CreateContext, gax.WithClientTracing(tracing))
+		callOpts.GetContext = append(callOpts.GetContext, gax.WithClientTracing(tracing))
+		callOpts.ListContexts = append(callOpts.ListContexts, gax.WithClientTracing(tracing))
+		callOpts.UpdateContext = append(callOpts.UpdateContext, gax.WithClientTracing(tracing))
+		callOpts.DeleteContext = append(callOpts.DeleteContext, gax.WithClientTracing(tracing))
+		callOpts.PurgeContexts = append(callOpts.PurgeContexts, gax.WithClientTracing(tracing))
+		callOpts.AddContextArtifactsAndExecutions = append(callOpts.AddContextArtifactsAndExecutions, gax.WithClientTracing(tracing))
+		callOpts.AddContextChildren = append(callOpts.AddContextChildren, gax.WithClientTracing(tracing))
+		callOpts.RemoveContextChildren = append(callOpts.RemoveContextChildren, gax.WithClientTracing(tracing))
+		callOpts.QueryContextLineageSubgraph = append(callOpts.QueryContextLineageSubgraph, gax.WithClientTracing(tracing))
+		callOpts.CreateExecution = append(callOpts.CreateExecution, gax.WithClientTracing(tracing))
+		callOpts.GetExecution = append(callOpts.GetExecution, gax.WithClientTracing(tracing))
+		callOpts.ListExecutions = append(callOpts.ListExecutions, gax.WithClientTracing(tracing))
+		callOpts.UpdateExecution = append(callOpts.UpdateExecution, gax.WithClientTracing(tracing))
+		callOpts.DeleteExecution = append(callOpts.DeleteExecution, gax.WithClientTracing(tracing))
+		callOpts.PurgeExecutions = append(callOpts.PurgeExecutions, gax.WithClientTracing(tracing))
+		callOpts.AddExecutionEvents = append(callOpts.AddExecutionEvents, gax.WithClientTracing(tracing))
+		callOpts.QueryExecutionInputsAndOutputs = append(callOpts.QueryExecutionInputsAndOutputs, gax.WithClientTracing(tracing))
+		callOpts.CreateMetadataSchema = append(callOpts.CreateMetadataSchema, gax.WithClientTracing(tracing))
+		callOpts.GetMetadataSchema = append(callOpts.GetMetadataSchema, gax.WithClientTracing(tracing))
+		callOpts.ListMetadataSchemas = append(callOpts.ListMetadataSchemas, gax.WithClientTracing(tracing))
+		callOpts.QueryArtifactLineageSubgraph = append(callOpts.QueryArtifactLineageSubgraph, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateMetadataStore = append(callOpts.CreateMetadataStore, gax.WithClientLogging(logging))
+		callOpts.GetMetadataStore = append(callOpts.GetMetadataStore, gax.WithClientLogging(logging))
+		callOpts.ListMetadataStores = append(callOpts.ListMetadataStores, gax.WithClientLogging(logging))
+		callOpts.DeleteMetadataStore = append(callOpts.DeleteMetadataStore, gax.WithClientLogging(logging))
+		callOpts.CreateArtifact = append(callOpts.CreateArtifact, gax.WithClientLogging(logging))
+		callOpts.GetArtifact = append(callOpts.GetArtifact, gax.WithClientLogging(logging))
+		callOpts.ListArtifacts = append(callOpts.ListArtifacts, gax.WithClientLogging(logging))
+		callOpts.UpdateArtifact = append(callOpts.UpdateArtifact, gax.WithClientLogging(logging))
+		callOpts.DeleteArtifact = append(callOpts.DeleteArtifact, gax.WithClientLogging(logging))
+		callOpts.PurgeArtifacts = append(callOpts.PurgeArtifacts, gax.WithClientLogging(logging))
+		callOpts.CreateContext = append(callOpts.CreateContext, gax.WithClientLogging(logging))
+		callOpts.GetContext = append(callOpts.GetContext, gax.WithClientLogging(logging))
+		callOpts.ListContexts = append(callOpts.ListContexts, gax.WithClientLogging(logging))
+		callOpts.UpdateContext = append(callOpts.UpdateContext, gax.WithClientLogging(logging))
+		callOpts.DeleteContext = append(callOpts.DeleteContext, gax.WithClientLogging(logging))
+		callOpts.PurgeContexts = append(callOpts.PurgeContexts, gax.WithClientLogging(logging))
+		callOpts.AddContextArtifactsAndExecutions = append(callOpts.AddContextArtifactsAndExecutions, gax.WithClientLogging(logging))
+		callOpts.AddContextChildren = append(callOpts.AddContextChildren, gax.WithClientLogging(logging))
+		callOpts.RemoveContextChildren = append(callOpts.RemoveContextChildren, gax.WithClientLogging(logging))
+		callOpts.QueryContextLineageSubgraph = append(callOpts.QueryContextLineageSubgraph, gax.WithClientLogging(logging))
+		callOpts.CreateExecution = append(callOpts.CreateExecution, gax.WithClientLogging(logging))
+		callOpts.GetExecution = append(callOpts.GetExecution, gax.WithClientLogging(logging))
+		callOpts.ListExecutions = append(callOpts.ListExecutions, gax.WithClientLogging(logging))
+		callOpts.UpdateExecution = append(callOpts.UpdateExecution, gax.WithClientLogging(logging))
+		callOpts.DeleteExecution = append(callOpts.DeleteExecution, gax.WithClientLogging(logging))
+		callOpts.PurgeExecutions = append(callOpts.PurgeExecutions, gax.WithClientLogging(logging))
+		callOpts.AddExecutionEvents = append(callOpts.AddExecutionEvents, gax.WithClientLogging(logging))
+		callOpts.QueryExecutionInputsAndOutputs = append(callOpts.QueryExecutionInputsAndOutputs, gax.WithClientLogging(logging))
+		callOpts.CreateMetadataSchema = append(callOpts.CreateMetadataSchema, gax.WithClientLogging(logging))
+		callOpts.GetMetadataSchema = append(callOpts.GetMetadataSchema, gax.WithClientLogging(logging))
+		callOpts.ListMetadataSchemas = append(callOpts.ListMetadataSchemas, gax.WithClientLogging(logging))
+		callOpts.QueryArtifactLineageSubgraph = append(callOpts.QueryArtifactLineageSubgraph, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -993,7 +1217,7 @@ func (c *metadataRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *metadataRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -1012,9 +1236,6 @@ func (c *metadataGRPCClient) CreateMetadataStore(ctx context.Context, req *aipla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateMetadataStore")
 	}
@@ -1028,8 +1249,12 @@ func (c *metadataGRPCClient) CreateMetadataStore(ctx context.Context, req *aipla
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateMetadataStoreOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateMetadataStoreOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1038,9 +1263,6 @@ func (c *metadataGRPCClient) GetMetadataStore(ctx context.Context, req *aiplatfo
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetMetadataStore")
 	}
@@ -1062,15 +1284,12 @@ func (c *metadataGRPCClient) ListMetadataStores(ctx context.Context, req *aiplat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListMetadataStores")
 	}
 	opts = append((*c.CallOptions).ListMetadataStores[0:len((*c.CallOptions).ListMetadataStores):len((*c.CallOptions).ListMetadataStores)], opts...)
 	it := &MetadataStoreIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListMetadataStoresRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.MetadataStore, string, error) {
 		resp := &aiplatformpb.ListMetadataStoresResponse{}
 		if pageToken != "" {
@@ -1114,9 +1333,6 @@ func (c *metadataGRPCClient) DeleteMetadataStore(ctx context.Context, req *aipla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteMetadataStore")
 	}
@@ -1130,8 +1346,12 @@ func (c *metadataGRPCClient) DeleteMetadataStore(ctx context.Context, req *aipla
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteMetadataStoreOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteMetadataStoreOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1140,9 +1360,6 @@ func (c *metadataGRPCClient) CreateArtifact(ctx context.Context, req *aiplatform
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateArtifact")
 	}
@@ -1164,9 +1381,6 @@ func (c *metadataGRPCClient) GetArtifact(ctx context.Context, req *aiplatformpb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetArtifact")
 	}
@@ -1188,15 +1402,12 @@ func (c *metadataGRPCClient) ListArtifacts(ctx context.Context, req *aiplatformp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListArtifacts")
 	}
 	opts = append((*c.CallOptions).ListArtifacts[0:len((*c.CallOptions).ListArtifacts):len((*c.CallOptions).ListArtifacts)], opts...)
 	it := &ArtifactIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListArtifactsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.Artifact, string, error) {
 		resp := &aiplatformpb.ListArtifactsResponse{}
 		if pageToken != "" {
@@ -1261,9 +1472,6 @@ func (c *metadataGRPCClient) DeleteArtifact(ctx context.Context, req *aiplatform
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteArtifact")
 	}
@@ -1277,8 +1485,12 @@ func (c *metadataGRPCClient) DeleteArtifact(ctx context.Context, req *aiplatform
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteArtifactOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteArtifactOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1287,9 +1499,6 @@ func (c *metadataGRPCClient) PurgeArtifacts(ctx context.Context, req *aiplatform
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeArtifacts")
 	}
@@ -1303,8 +1512,12 @@ func (c *metadataGRPCClient) PurgeArtifacts(ctx context.Context, req *aiplatform
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.PurgeArtifactsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PurgeArtifactsOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1313,9 +1526,6 @@ func (c *metadataGRPCClient) CreateContext(ctx context.Context, req *aiplatformp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateContext")
 	}
@@ -1337,9 +1547,6 @@ func (c *metadataGRPCClient) GetContext(ctx context.Context, req *aiplatformpb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetContext")
 	}
@@ -1361,15 +1568,12 @@ func (c *metadataGRPCClient) ListContexts(ctx context.Context, req *aiplatformpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListContexts")
 	}
 	opts = append((*c.CallOptions).ListContexts[0:len((*c.CallOptions).ListContexts):len((*c.CallOptions).ListContexts)], opts...)
 	it := &ContextIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListContextsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.Context, string, error) {
 		resp := &aiplatformpb.ListContextsResponse{}
 		if pageToken != "" {
@@ -1434,9 +1638,6 @@ func (c *metadataGRPCClient) DeleteContext(ctx context.Context, req *aiplatformp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteContext")
 	}
@@ -1450,8 +1651,12 @@ func (c *metadataGRPCClient) DeleteContext(ctx context.Context, req *aiplatformp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteContextOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteContextOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1460,9 +1665,6 @@ func (c *metadataGRPCClient) PurgeContexts(ctx context.Context, req *aiplatformp
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeContexts")
 	}
@@ -1476,8 +1678,12 @@ func (c *metadataGRPCClient) PurgeContexts(ctx context.Context, req *aiplatformp
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.PurgeContextsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PurgeContextsOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1486,9 +1692,6 @@ func (c *metadataGRPCClient) AddContextArtifactsAndExecutions(ctx context.Contex
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetContext()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/AddContextArtifactsAndExecutions")
 	}
@@ -1510,9 +1713,6 @@ func (c *metadataGRPCClient) AddContextChildren(ctx context.Context, req *aiplat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetContext()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/AddContextChildren")
 	}
@@ -1534,9 +1734,6 @@ func (c *metadataGRPCClient) RemoveContextChildren(ctx context.Context, req *aip
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetContext()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/RemoveContextChildren")
 	}
@@ -1558,9 +1755,6 @@ func (c *metadataGRPCClient) QueryContextLineageSubgraph(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetContext()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/QueryContextLineageSubgraph")
 	}
@@ -1582,9 +1776,6 @@ func (c *metadataGRPCClient) CreateExecution(ctx context.Context, req *aiplatfor
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateExecution")
 	}
@@ -1606,9 +1797,6 @@ func (c *metadataGRPCClient) GetExecution(ctx context.Context, req *aiplatformpb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetExecution")
 	}
@@ -1630,15 +1818,12 @@ func (c *metadataGRPCClient) ListExecutions(ctx context.Context, req *aiplatform
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListExecutions")
 	}
 	opts = append((*c.CallOptions).ListExecutions[0:len((*c.CallOptions).ListExecutions):len((*c.CallOptions).ListExecutions)], opts...)
 	it := &ExecutionIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListExecutionsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.Execution, string, error) {
 		resp := &aiplatformpb.ListExecutionsResponse{}
 		if pageToken != "" {
@@ -1703,9 +1888,6 @@ func (c *metadataGRPCClient) DeleteExecution(ctx context.Context, req *aiplatfor
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteExecution")
 	}
@@ -1719,8 +1901,12 @@ func (c *metadataGRPCClient) DeleteExecution(ctx context.Context, req *aiplatfor
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteExecutionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteExecutionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1729,9 +1915,6 @@ func (c *metadataGRPCClient) PurgeExecutions(ctx context.Context, req *aiplatfor
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeExecutions")
 	}
@@ -1745,8 +1928,12 @@ func (c *metadataGRPCClient) PurgeExecutions(ctx context.Context, req *aiplatfor
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.PurgeExecutionsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PurgeExecutionsOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1755,9 +1942,6 @@ func (c *metadataGRPCClient) AddExecutionEvents(ctx context.Context, req *aiplat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetExecution()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/AddExecutionEvents")
 	}
@@ -1779,9 +1963,6 @@ func (c *metadataGRPCClient) QueryExecutionInputsAndOutputs(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetExecution()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/QueryExecutionInputsAndOutputs")
 	}
@@ -1803,9 +1984,6 @@ func (c *metadataGRPCClient) CreateMetadataSchema(ctx context.Context, req *aipl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateMetadataSchema")
 	}
@@ -1827,9 +2005,6 @@ func (c *metadataGRPCClient) GetMetadataSchema(ctx context.Context, req *aiplatf
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetMetadataSchema")
 	}
@@ -1851,15 +2026,12 @@ func (c *metadataGRPCClient) ListMetadataSchemas(ctx context.Context, req *aipla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListMetadataSchemas")
 	}
 	opts = append((*c.CallOptions).ListMetadataSchemas[0:len((*c.CallOptions).ListMetadataSchemas):len((*c.CallOptions).ListMetadataSchemas)], opts...)
 	it := &MetadataSchemaIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListMetadataSchemasRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.MetadataSchema, string, error) {
 		resp := &aiplatformpb.ListMetadataSchemasResponse{}
 		if pageToken != "" {
@@ -1903,9 +2075,6 @@ func (c *metadataGRPCClient) QueryArtifactLineageSubgraph(ctx context.Context, r
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetArtifact()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/QueryArtifactLineageSubgraph")
 	}
@@ -1953,7 +2122,7 @@ func (c *metadataGRPCClient) ListLocations(ctx context.Context, req *locationpb.
 	}
 	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
-	req = proto.Clone(req).(*locationpb.ListLocationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*locationpb.Location, string, error) {
 		resp := &locationpb.ListLocationsResponse{}
 		if pageToken != "" {
@@ -1997,9 +2166,6 @@ func (c *metadataGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.GetIam
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -2021,9 +2187,6 @@ func (c *metadataGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.SetIam
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -2045,9 +2208,6 @@ func (c *metadataGRPCClient) TestIamPermissions(ctx context.Context, req *iampb.
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -2129,7 +2289,7 @@ func (c *metadataGRPCClient) ListOperations(ctx context.Context, req *longrunnin
 	}
 	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
-	req = proto.Clone(req).(*longrunningpb.ListOperationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*longrunningpb.Operation, string, error) {
 		resp := &longrunningpb.ListOperationsResponse{}
 		if pageToken != "" {
@@ -2202,6 +2362,11 @@ func (c *metadataRESTClient) CreateMetadataStore(ctx context.Context, req *aipla
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/metadataStores", req.GetParent())
 
 	params := url.Values{}
@@ -2218,9 +2383,6 @@ func (c *metadataRESTClient) CreateMetadataStore(ctx context.Context, req *aipla
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateMetadataStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/metadataStores")
@@ -2253,8 +2415,12 @@ func (c *metadataRESTClient) CreateMetadataStore(ctx context.Context, req *aipla
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateMetadataStoreOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateMetadataStoreOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2263,6 +2429,11 @@ func (c *metadataRESTClient) CreateMetadataStore(ctx context.Context, req *aipla
 func (c *metadataRESTClient) GetMetadataStore(ctx context.Context, req *aiplatformpb.GetMetadataStoreRequest, opts ...gax.CallOption) (*aiplatformpb.MetadataStore, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -2278,9 +2449,6 @@ func (c *metadataRESTClient) GetMetadataStore(ctx context.Context, req *aiplatfo
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetMetadataStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*}")
@@ -2319,7 +2487,7 @@ func (c *metadataRESTClient) GetMetadataStore(ctx context.Context, req *aiplatfo
 // ListMetadataStores lists MetadataStores for a Location.
 func (c *metadataRESTClient) ListMetadataStores(ctx context.Context, req *aiplatformpb.ListMetadataStoresRequest, opts ...gax.CallOption) *MetadataStoreIterator {
 	it := &MetadataStoreIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListMetadataStoresRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.MetadataStore, string, error) {
 		resp := &aiplatformpb.ListMetadataStoresResponse{}
@@ -2333,6 +2501,11 @@ func (c *metadataRESTClient) ListMetadataStores(ctx context.Context, req *aiplat
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/metadataStores", req.GetParent())
@@ -2401,6 +2574,11 @@ func (c *metadataRESTClient) DeleteMetadataStore(ctx context.Context, req *aipla
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2417,9 +2595,6 @@ func (c *metadataRESTClient) DeleteMetadataStore(ctx context.Context, req *aipla
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteMetadataStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*}")
@@ -2452,8 +2627,12 @@ func (c *metadataRESTClient) DeleteMetadataStore(ctx context.Context, req *aipla
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteMetadataStoreOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteMetadataStoreOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2469,6 +2648,11 @@ func (c *metadataRESTClient) CreateArtifact(ctx context.Context, req *aiplatform
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/artifacts", req.GetParent())
@@ -2487,9 +2671,6 @@ func (c *metadataRESTClient) CreateArtifact(ctx context.Context, req *aiplatform
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateArtifact")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/artifacts")
@@ -2531,6 +2712,11 @@ func (c *metadataRESTClient) GetArtifact(ctx context.Context, req *aiplatformpb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2544,9 +2730,6 @@ func (c *metadataRESTClient) GetArtifact(ctx context.Context, req *aiplatformpb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetArtifact")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/artifacts/*}")
@@ -2585,7 +2768,7 @@ func (c *metadataRESTClient) GetArtifact(ctx context.Context, req *aiplatformpb.
 // ListArtifacts lists Artifacts in the MetadataStore.
 func (c *metadataRESTClient) ListArtifacts(ctx context.Context, req *aiplatformpb.ListArtifactsRequest, opts ...gax.CallOption) *ArtifactIterator {
 	it := &ArtifactIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListArtifactsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.Artifact, string, error) {
 		resp := &aiplatformpb.ListArtifactsResponse{}
@@ -2599,6 +2782,11 @@ func (c *metadataRESTClient) ListArtifacts(ctx context.Context, req *aiplatformp
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/artifacts", req.GetParent())
@@ -2679,6 +2867,11 @@ func (c *metadataRESTClient) UpdateArtifact(ctx context.Context, req *aiplatform
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetArtifact().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetArtifact().GetName())
 
 	params := url.Values{}
@@ -2743,6 +2936,11 @@ func (c *metadataRESTClient) DeleteArtifact(ctx context.Context, req *aiplatform
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2759,9 +2957,6 @@ func (c *metadataRESTClient) DeleteArtifact(ctx context.Context, req *aiplatform
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteArtifact")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/artifacts/*}")
@@ -2794,8 +2989,12 @@ func (c *metadataRESTClient) DeleteArtifact(ctx context.Context, req *aiplatform
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteArtifactOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteArtifactOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2812,6 +3011,11 @@ func (c *metadataRESTClient) PurgeArtifacts(ctx context.Context, req *aiplatform
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/artifacts:purge", req.GetParent())
 
 	params := url.Values{}
@@ -2825,9 +3029,6 @@ func (c *metadataRESTClient) PurgeArtifacts(ctx context.Context, req *aiplatform
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeArtifacts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/artifacts:purge")
@@ -2860,8 +3061,12 @@ func (c *metadataRESTClient) PurgeArtifacts(ctx context.Context, req *aiplatform
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.PurgeArtifactsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PurgeArtifactsOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2877,6 +3082,11 @@ func (c *metadataRESTClient) CreateContext(ctx context.Context, req *aiplatformp
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/contexts", req.GetParent())
@@ -2895,9 +3105,6 @@ func (c *metadataRESTClient) CreateContext(ctx context.Context, req *aiplatformp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateContext")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/contexts")
@@ -2939,6 +3146,11 @@ func (c *metadataRESTClient) GetContext(ctx context.Context, req *aiplatformpb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2952,9 +3164,6 @@ func (c *metadataRESTClient) GetContext(ctx context.Context, req *aiplatformpb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetContext")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/contexts/*}")
@@ -2993,7 +3202,7 @@ func (c *metadataRESTClient) GetContext(ctx context.Context, req *aiplatformpb.G
 // ListContexts lists Contexts on the MetadataStore.
 func (c *metadataRESTClient) ListContexts(ctx context.Context, req *aiplatformpb.ListContextsRequest, opts ...gax.CallOption) *ContextIterator {
 	it := &ContextIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListContextsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.Context, string, error) {
 		resp := &aiplatformpb.ListContextsResponse{}
@@ -3007,6 +3216,11 @@ func (c *metadataRESTClient) ListContexts(ctx context.Context, req *aiplatformpb
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/contexts", req.GetParent())
@@ -3087,6 +3301,11 @@ func (c *metadataRESTClient) UpdateContext(ctx context.Context, req *aiplatformp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetContext().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetContext().GetName())
 
 	params := url.Values{}
@@ -3151,6 +3370,11 @@ func (c *metadataRESTClient) DeleteContext(ctx context.Context, req *aiplatformp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3170,9 +3394,6 @@ func (c *metadataRESTClient) DeleteContext(ctx context.Context, req *aiplatformp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteContext")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/contexts/*}")
@@ -3205,8 +3426,12 @@ func (c *metadataRESTClient) DeleteContext(ctx context.Context, req *aiplatformp
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteContextOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteContextOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3223,6 +3448,11 @@ func (c *metadataRESTClient) PurgeContexts(ctx context.Context, req *aiplatformp
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/contexts:purge", req.GetParent())
 
 	params := url.Values{}
@@ -3236,9 +3466,6 @@ func (c *metadataRESTClient) PurgeContexts(ctx context.Context, req *aiplatformp
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeContexts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/contexts:purge")
@@ -3271,8 +3498,12 @@ func (c *metadataRESTClient) PurgeContexts(ctx context.Context, req *aiplatformp
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.PurgeContextsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PurgeContextsOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3291,6 +3522,11 @@ func (c *metadataRESTClient) AddContextArtifactsAndExecutions(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetContext(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:addContextArtifactsAndExecutions", req.GetContext())
 
 	params := url.Values{}
@@ -3304,9 +3540,6 @@ func (c *metadataRESTClient) AddContextArtifactsAndExecutions(ctx context.Contex
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetContext()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/AddContextArtifactsAndExecutions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{context=projects/*/locations/*/metadataStores/*/contexts/*}:addContextArtifactsAndExecutions")
@@ -3358,6 +3591,11 @@ func (c *metadataRESTClient) AddContextChildren(ctx context.Context, req *aiplat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetContext(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:addContextChildren", req.GetContext())
 
 	params := url.Values{}
@@ -3371,9 +3609,6 @@ func (c *metadataRESTClient) AddContextChildren(ctx context.Context, req *aiplat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetContext()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/AddContextChildren")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{context=projects/*/locations/*/metadataStores/*/contexts/*}:addContextChildren")
@@ -3423,6 +3658,11 @@ func (c *metadataRESTClient) RemoveContextChildren(ctx context.Context, req *aip
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetContext(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:removeContextChildren", req.GetContext())
 
 	params := url.Values{}
@@ -3436,9 +3676,6 @@ func (c *metadataRESTClient) RemoveContextChildren(ctx context.Context, req *aip
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetContext()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/RemoveContextChildren")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{context=projects/*/locations/*/metadataStores/*/contexts/*}:removeContextChildren")
@@ -3481,6 +3718,11 @@ func (c *metadataRESTClient) QueryContextLineageSubgraph(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetContext(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:queryContextLineageSubgraph", req.GetContext())
 
 	params := url.Values{}
@@ -3494,9 +3736,6 @@ func (c *metadataRESTClient) QueryContextLineageSubgraph(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetContext()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/QueryContextLineageSubgraph")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{context=projects/*/locations/*/metadataStores/*/contexts/*}:queryContextLineageSubgraph")
@@ -3545,6 +3784,11 @@ func (c *metadataRESTClient) CreateExecution(ctx context.Context, req *aiplatfor
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/executions", req.GetParent())
 
 	params := url.Values{}
@@ -3561,9 +3805,6 @@ func (c *metadataRESTClient) CreateExecution(ctx context.Context, req *aiplatfor
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateExecution")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/executions")
@@ -3605,6 +3846,11 @@ func (c *metadataRESTClient) GetExecution(ctx context.Context, req *aiplatformpb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3618,9 +3864,6 @@ func (c *metadataRESTClient) GetExecution(ctx context.Context, req *aiplatformpb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetExecution")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/executions/*}")
@@ -3659,7 +3902,7 @@ func (c *metadataRESTClient) GetExecution(ctx context.Context, req *aiplatformpb
 // ListExecutions lists Executions in the MetadataStore.
 func (c *metadataRESTClient) ListExecutions(ctx context.Context, req *aiplatformpb.ListExecutionsRequest, opts ...gax.CallOption) *ExecutionIterator {
 	it := &ExecutionIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListExecutionsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.Execution, string, error) {
 		resp := &aiplatformpb.ListExecutionsResponse{}
@@ -3673,6 +3916,11 @@ func (c *metadataRESTClient) ListExecutions(ctx context.Context, req *aiplatform
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/executions", req.GetParent())
@@ -3753,6 +4001,11 @@ func (c *metadataRESTClient) UpdateExecution(ctx context.Context, req *aiplatfor
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetExecution().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetExecution().GetName())
 
 	params := url.Values{}
@@ -3817,6 +4070,11 @@ func (c *metadataRESTClient) DeleteExecution(ctx context.Context, req *aiplatfor
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3833,9 +4091,6 @@ func (c *metadataRESTClient) DeleteExecution(ctx context.Context, req *aiplatfor
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteExecution")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/executions/*}")
@@ -3868,8 +4123,12 @@ func (c *metadataRESTClient) DeleteExecution(ctx context.Context, req *aiplatfor
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteExecutionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteExecutionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3886,6 +4145,11 @@ func (c *metadataRESTClient) PurgeExecutions(ctx context.Context, req *aiplatfor
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/executions:purge", req.GetParent())
 
 	params := url.Values{}
@@ -3899,9 +4163,6 @@ func (c *metadataRESTClient) PurgeExecutions(ctx context.Context, req *aiplatfor
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeExecutions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/executions:purge")
@@ -3934,8 +4195,12 @@ func (c *metadataRESTClient) PurgeExecutions(ctx context.Context, req *aiplatfor
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.PurgeExecutionsOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &PurgeExecutionsOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3955,6 +4220,11 @@ func (c *metadataRESTClient) AddExecutionEvents(ctx context.Context, req *aiplat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetExecution(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:addExecutionEvents", req.GetExecution())
 
 	params := url.Values{}
@@ -3968,9 +4238,6 @@ func (c *metadataRESTClient) AddExecutionEvents(ctx context.Context, req *aiplat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetExecution()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/AddExecutionEvents")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{execution=projects/*/locations/*/metadataStores/*/executions/*}:addExecutionEvents")
@@ -4014,6 +4281,11 @@ func (c *metadataRESTClient) QueryExecutionInputsAndOutputs(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetExecution(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:queryExecutionInputsAndOutputs", req.GetExecution())
 
 	params := url.Values{}
@@ -4027,9 +4299,6 @@ func (c *metadataRESTClient) QueryExecutionInputsAndOutputs(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetExecution()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/QueryExecutionInputsAndOutputs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{execution=projects/*/locations/*/metadataStores/*/executions/*}:queryExecutionInputsAndOutputs")
@@ -4078,6 +4347,11 @@ func (c *metadataRESTClient) CreateMetadataSchema(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/metadataSchemas", req.GetParent())
 
 	params := url.Values{}
@@ -4094,9 +4368,6 @@ func (c *metadataRESTClient) CreateMetadataSchema(ctx context.Context, req *aipl
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateMetadataSchema")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/metadataSchemas")
@@ -4138,6 +4409,11 @@ func (c *metadataRESTClient) GetMetadataSchema(ctx context.Context, req *aiplatf
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -4151,9 +4427,6 @@ func (c *metadataRESTClient) GetMetadataSchema(ctx context.Context, req *aiplatf
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/GetMetadataSchema")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/metadataSchemas/*}")
@@ -4192,7 +4465,7 @@ func (c *metadataRESTClient) GetMetadataSchema(ctx context.Context, req *aiplatf
 // ListMetadataSchemas lists MetadataSchemas.
 func (c *metadataRESTClient) ListMetadataSchemas(ctx context.Context, req *aiplatformpb.ListMetadataSchemasRequest, opts ...gax.CallOption) *MetadataSchemaIterator {
 	it := &MetadataSchemaIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListMetadataSchemasRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.MetadataSchema, string, error) {
 		resp := &aiplatformpb.ListMetadataSchemasResponse{}
@@ -4206,6 +4479,11 @@ func (c *metadataRESTClient) ListMetadataSchemas(ctx context.Context, req *aipla
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/metadataSchemas", req.GetParent())
@@ -4277,6 +4555,11 @@ func (c *metadataRESTClient) QueryArtifactLineageSubgraph(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetArtifact(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:queryArtifactLineageSubgraph", req.GetArtifact())
 
 	params := url.Values{}
@@ -4296,9 +4579,6 @@ func (c *metadataRESTClient) QueryArtifactLineageSubgraph(ctx context.Context, r
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetArtifact()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/QueryArtifactLineageSubgraph")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{artifact=projects/*/locations/*/metadataStores/*/artifacts/*}:queryArtifactLineageSubgraph")
@@ -4338,6 +4618,11 @@ func (c *metadataRESTClient) QueryArtifactLineageSubgraph(ctx context.Context, r
 func (c *metadataRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
@@ -4391,7 +4676,7 @@ func (c *metadataRESTClient) GetLocation(ctx context.Context, req *locationpb.Ge
 // ListLocations lists information about the supported locations for this service.
 func (c *metadataRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
-	req = proto.Clone(req).(*locationpb.ListLocationsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*locationpb.Location, string, error) {
 		resp := &locationpb.ListLocationsResponse{}
@@ -4405,6 +4690,11 @@ func (c *metadataRESTClient) ListLocations(ctx context.Context, req *locationpb.
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/ui/%v/locations", req.GetName())
@@ -4482,6 +4772,11 @@ func (c *metadataRESTClient) GetIamPolicy(ctx context.Context, req *iampb.GetIam
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -4495,9 +4790,6 @@ func (c *metadataRESTClient) GetIamPolicy(ctx context.Context, req *iampb.GetIam
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:getIamPolicy")
@@ -4549,6 +4841,11 @@ func (c *metadataRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetIam
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -4562,9 +4859,6 @@ func (c *metadataRESTClient) SetIamPolicy(ctx context.Context, req *iampb.SetIam
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:setIamPolicy")
@@ -4618,6 +4912,11 @@ func (c *metadataRESTClient) TestIamPermissions(ctx context.Context, req *iampb.
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -4631,9 +4930,6 @@ func (c *metadataRESTClient) TestIamPermissions(ctx context.Context, req *iampb.
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:testIamPermissions")
@@ -4675,6 +4971,11 @@ func (c *metadataRESTClient) CancelOperation(ctx context.Context, req *longrunni
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -4714,6 +5015,11 @@ func (c *metadataRESTClient) DeleteOperation(ctx context.Context, req *longrunni
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
 
 	params := url.Values{}
@@ -4751,6 +5057,11 @@ func (c *metadataRESTClient) DeleteOperation(ctx context.Context, req *longrunni
 func (c *metadataRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
@@ -4804,7 +5115,7 @@ func (c *metadataRESTClient) GetOperation(ctx context.Context, req *longrunningp
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *metadataRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
 	it := &OperationIterator{}
-	req = proto.Clone(req).(*longrunningpb.ListOperationsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*longrunningpb.Operation, string, error) {
 		resp := &longrunningpb.ListOperationsResponse{}
@@ -4818,6 +5129,11 @@ func (c *metadataRESTClient) ListOperations(ctx context.Context, req *longrunnin
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/ui/%v/operations", req.GetName())
@@ -4891,6 +5207,11 @@ func (c *metadataRESTClient) WaitOperation(ctx context.Context, req *longrunning
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v:wait", req.GetName())
 
 	params := url.Values{}
@@ -4950,7 +5271,7 @@ func (c *metadataRESTClient) WaitOperation(ctx context.Context, req *longrunning
 // The name must be that of a previously created CreateMetadataStoreOperation, possibly from a different process.
 func (c *metadataGRPCClient) CreateMetadataStoreOperation(name string) *CreateMetadataStoreOperation {
 	return &CreateMetadataStoreOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateMetadataStoreOperation"),
 	}
 }
 
@@ -4959,7 +5280,7 @@ func (c *metadataGRPCClient) CreateMetadataStoreOperation(name string) *CreateMe
 func (c *metadataRESTClient) CreateMetadataStoreOperation(name string) *CreateMetadataStoreOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &CreateMetadataStoreOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateMetadataStoreOperation"),
 		pollPath: override,
 	}
 }
@@ -4968,7 +5289,7 @@ func (c *metadataRESTClient) CreateMetadataStoreOperation(name string) *CreateMe
 // The name must be that of a previously created DeleteArtifactOperation, possibly from a different process.
 func (c *metadataGRPCClient) DeleteArtifactOperation(name string) *DeleteArtifactOperation {
 	return &DeleteArtifactOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteArtifactOperation"),
 	}
 }
 
@@ -4977,7 +5298,7 @@ func (c *metadataGRPCClient) DeleteArtifactOperation(name string) *DeleteArtifac
 func (c *metadataRESTClient) DeleteArtifactOperation(name string) *DeleteArtifactOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteArtifactOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteArtifactOperation"),
 		pollPath: override,
 	}
 }
@@ -4986,7 +5307,7 @@ func (c *metadataRESTClient) DeleteArtifactOperation(name string) *DeleteArtifac
 // The name must be that of a previously created DeleteContextOperation, possibly from a different process.
 func (c *metadataGRPCClient) DeleteContextOperation(name string) *DeleteContextOperation {
 	return &DeleteContextOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteContextOperation"),
 	}
 }
 
@@ -4995,7 +5316,7 @@ func (c *metadataGRPCClient) DeleteContextOperation(name string) *DeleteContextO
 func (c *metadataRESTClient) DeleteContextOperation(name string) *DeleteContextOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteContextOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteContextOperation"),
 		pollPath: override,
 	}
 }
@@ -5004,7 +5325,7 @@ func (c *metadataRESTClient) DeleteContextOperation(name string) *DeleteContextO
 // The name must be that of a previously created DeleteExecutionOperation, possibly from a different process.
 func (c *metadataGRPCClient) DeleteExecutionOperation(name string) *DeleteExecutionOperation {
 	return &DeleteExecutionOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteExecutionOperation"),
 	}
 }
 
@@ -5013,7 +5334,7 @@ func (c *metadataGRPCClient) DeleteExecutionOperation(name string) *DeleteExecut
 func (c *metadataRESTClient) DeleteExecutionOperation(name string) *DeleteExecutionOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteExecutionOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteExecutionOperation"),
 		pollPath: override,
 	}
 }
@@ -5022,7 +5343,7 @@ func (c *metadataRESTClient) DeleteExecutionOperation(name string) *DeleteExecut
 // The name must be that of a previously created DeleteMetadataStoreOperation, possibly from a different process.
 func (c *metadataGRPCClient) DeleteMetadataStoreOperation(name string) *DeleteMetadataStoreOperation {
 	return &DeleteMetadataStoreOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteMetadataStoreOperation"),
 	}
 }
 
@@ -5031,7 +5352,7 @@ func (c *metadataGRPCClient) DeleteMetadataStoreOperation(name string) *DeleteMe
 func (c *metadataRESTClient) DeleteMetadataStoreOperation(name string) *DeleteMetadataStoreOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteMetadataStoreOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteMetadataStoreOperation"),
 		pollPath: override,
 	}
 }
@@ -5040,7 +5361,7 @@ func (c *metadataRESTClient) DeleteMetadataStoreOperation(name string) *DeleteMe
 // The name must be that of a previously created PurgeArtifactsOperation, possibly from a different process.
 func (c *metadataGRPCClient) PurgeArtifactsOperation(name string) *PurgeArtifactsOperation {
 	return &PurgeArtifactsOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.PurgeArtifactsOperation"),
 	}
 }
 
@@ -5049,7 +5370,7 @@ func (c *metadataGRPCClient) PurgeArtifactsOperation(name string) *PurgeArtifact
 func (c *metadataRESTClient) PurgeArtifactsOperation(name string) *PurgeArtifactsOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &PurgeArtifactsOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.PurgeArtifactsOperation"),
 		pollPath: override,
 	}
 }
@@ -5058,7 +5379,7 @@ func (c *metadataRESTClient) PurgeArtifactsOperation(name string) *PurgeArtifact
 // The name must be that of a previously created PurgeContextsOperation, possibly from a different process.
 func (c *metadataGRPCClient) PurgeContextsOperation(name string) *PurgeContextsOperation {
 	return &PurgeContextsOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.PurgeContextsOperation"),
 	}
 }
 
@@ -5067,7 +5388,7 @@ func (c *metadataGRPCClient) PurgeContextsOperation(name string) *PurgeContextsO
 func (c *metadataRESTClient) PurgeContextsOperation(name string) *PurgeContextsOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &PurgeContextsOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.PurgeContextsOperation"),
 		pollPath: override,
 	}
 }
@@ -5076,7 +5397,7 @@ func (c *metadataRESTClient) PurgeContextsOperation(name string) *PurgeContextsO
 // The name must be that of a previously created PurgeExecutionsOperation, possibly from a different process.
 func (c *metadataGRPCClient) PurgeExecutionsOperation(name string) *PurgeExecutionsOperation {
 	return &PurgeExecutionsOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.PurgeExecutionsOperation"),
 	}
 }
 
@@ -5085,7 +5406,7 @@ func (c *metadataGRPCClient) PurgeExecutionsOperation(name string) *PurgeExecuti
 func (c *metadataRESTClient) PurgeExecutionsOperation(name string) *PurgeExecutionsOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &PurgeExecutionsOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.PurgeExecutionsOperation"),
 		pollPath: override,
 	}
 }

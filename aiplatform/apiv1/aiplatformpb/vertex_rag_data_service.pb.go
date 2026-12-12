@@ -1100,8 +1100,7 @@ type ImportRagFilesOperationMetadata struct {
 	ImportRagFilesConfig *ImportRagFilesConfig `protobuf:"bytes,3,opt,name=import_rag_files_config,json=importRagFilesConfig,proto3" json:"import_rag_files_config,omitempty"`
 	// The progress percentage of the operation. Value is in the range [0, 100].
 	// This percentage is calculated as follows:
-	//
-	//	progress_percentage = 100 * (successes + failures + skips) / total
+	//    progress_percentage = 100 * (successes + failures + skips) / total
 	ProgressPercentage int32 `protobuf:"varint,4,opt,name=progress_percentage,json=progressPercentage,proto3" json:"progress_percentage,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -1266,81 +1265,81 @@ var File_google_cloud_aiplatform_v1_vertex_rag_data_service_proto protoreflect.F
 
 const file_google_cloud_aiplatform_v1_vertex_rag_data_service_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/aiplatform/v1/vertex_rag_data_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a0google/cloud/aiplatform/v1/vertex_rag_data.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x17google/rpc/status.proto\"\xa6\x01\n" +
-	"\x16CreateRagCorpusRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12I\n" +
+	"8google/cloud/aiplatform/v1/vertex_rag_data_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a0google/cloud/aiplatform/v1/vertex_rag_data.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x17google/rpc/status.proto\"\xa8\x01\n" +
+	"\x16CreateRagCorpusRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12J\n" +
 	"\n" +
-	"rag_corpus\x18\x02 \x01(\v2%.google.cloud.aiplatform.v1.RagCorpusB\x03\xe0A\x02R\tragCorpus\"V\n" +
-	"\x13GetRagCorpusRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/RagCorpusR\x04name\"\xa0\x01\n" +
-	"\x15ListRagCorporaRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"rag_corpus\x18\x02 \x01(\v2%.google.cloud.aiplatform.v1.RagCorpusB\x04\xe2A\x01\x02R\tragCorpus\"W\n" +
+	"\x13GetRagCorpusRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/RagCorpusR\x04name\"\xa3\x01\n" +
+	"\x15ListRagCorporaRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x88\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x88\x01\n" +
 	"\x16ListRagCorporaResponse\x12F\n" +
 	"\vrag_corpora\x18\x01 \x03(\v2%.google.cloud.aiplatform.v1.RagCorpusR\n" +
 	"ragCorpora\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"t\n" +
-	"\x16DeleteRagCorpusRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/RagCorpusR\x04name\x12\x19\n" +
-	"\x05force\x18\x02 \x01(\bB\x03\xe0A\x01R\x05force\"\x8b\x02\n" +
-	"\x14UploadRagFileRequest\x12C\n" +
-	"\x06parent\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/RagCorpusR\x06parent\x12C\n" +
-	"\brag_file\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.RagFileB\x03\xe0A\x02R\aragFile\x12i\n" +
-	"\x16upload_rag_file_config\x18\x05 \x01(\v2/.google.cloud.aiplatform.v1.UploadRagFileConfigB\x03\xe0A\x02R\x13uploadRagFileConfig\"\x8f\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"v\n" +
+	"\x16DeleteRagCorpusRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/RagCorpusR\x04name\x12\x1a\n" +
+	"\x05force\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x05force\"\x8e\x02\n" +
+	"\x14UploadRagFileRequest\x12D\n" +
+	"\x06parent\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/RagCorpusR\x06parent\x12D\n" +
+	"\brag_file\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.RagFileB\x04\xe2A\x01\x02R\aragFile\x12j\n" +
+	"\x16upload_rag_file_config\x18\x05 \x01(\v2/.google.cloud.aiplatform.v1.UploadRagFileConfigB\x04\xe2A\x01\x02R\x13uploadRagFileConfig\"\x8f\x01\n" +
 	"\x15UploadRagFileResponse\x12@\n" +
 	"\brag_file\x18\x01 \x01(\v2#.google.cloud.aiplatform.v1.RagFileH\x00R\aragFile\x12*\n" +
 	"\x05error\x18\x04 \x01(\v2\x12.google.rpc.StatusH\x00R\x05errorB\b\n" +
-	"\x06result\"\xca\x01\n" +
-	"\x15ImportRagFilesRequest\x12C\n" +
-	"\x06parent\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/RagCorpusR\x06parent\x12l\n" +
-	"\x17import_rag_files_config\x18\x02 \x01(\v20.google.cloud.aiplatform.v1.ImportRagFilesConfigB\x03\xe0A\x02R\x14importRagFilesConfig\"\xdb\x02\n" +
+	"\x06result\"\xcc\x01\n" +
+	"\x15ImportRagFilesRequest\x12D\n" +
+	"\x06parent\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/RagCorpusR\x06parent\x12m\n" +
+	"\x17import_rag_files_config\x18\x02 \x01(\v20.google.cloud.aiplatform.v1.ImportRagFilesConfigB\x04\xe2A\x01\x02R\x14importRagFilesConfig\"\xdb\x02\n" +
 	"\x16ImportRagFilesResponse\x12;\n" +
 	"\x19partial_failures_gcs_path\x18\x04 \x01(\tH\x00R\x16partialFailuresGcsPath\x12G\n" +
 	"\x1fpartial_failures_bigquery_table\x18\x05 \x01(\tH\x00R\x1cpartialFailuresBigqueryTable\x127\n" +
 	"\x18imported_rag_files_count\x18\x01 \x01(\x03R\x15importedRagFilesCount\x123\n" +
 	"\x16failed_rag_files_count\x18\x02 \x01(\x03R\x13failedRagFilesCount\x125\n" +
 	"\x17skipped_rag_files_count\x18\x03 \x01(\x03R\x14skippedRagFilesCountB\x16\n" +
-	"\x14partial_failure_sink\"R\n" +
-	"\x11GetRagFileRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/RagFileR\x04name\"\xa0\x01\n" +
-	"\x13ListRagFilesRequest\x12C\n" +
-	"\x06parent\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/RagCorpusR\x06parent\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x14partial_failure_sink\"S\n" +
+	"\x11GetRagFileRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/RagFileR\x04name\"\xa3\x01\n" +
+	"\x13ListRagFilesRequest\x12D\n" +
+	"\x06parent\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/RagCorpusR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"\x80\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x80\x01\n" +
 	"\x14ListRagFilesResponse\x12@\n" +
 	"\trag_files\x18\x01 \x03(\v2#.google.cloud.aiplatform.v1.RagFileR\bragFiles\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"U\n" +
-	"\x14DeleteRagFileRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"V\n" +
+	"\x14DeleteRagFileRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!aiplatform.googleapis.com/RagFileR\x04name\"\x83\x01\n" +
 	" CreateRagCorpusOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"b\n" +
-	"\x19GetRagEngineConfigRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/RagEngineConfigR\x04name\"c\n" +
-	"\x16UpdateRagCorpusRequest\x12I\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"c\n" +
+	"\x19GetRagEngineConfigRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/RagEngineConfigR\x04name\"d\n" +
+	"\x16UpdateRagCorpusRequest\x12J\n" +
 	"\n" +
-	"rag_corpus\x18\x01 \x01(\v2%.google.cloud.aiplatform.v1.RagCorpusB\x03\xe0A\x02R\tragCorpus\"\x83\x01\n" +
+	"rag_corpus\x18\x01 \x01(\v2%.google.cloud.aiplatform.v1.RagCorpusB\x04\xe2A\x01\x02R\tragCorpus\"\x83\x01\n" +
 	" UpdateRagCorpusOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\xc5\x02\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\xc6\x02\n" +
 	"\x1fImportRagFilesOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\x12\"\n" +
-	"\rrag_corpus_id\x18\x02 \x01(\x03R\vragCorpusId\x12l\n" +
-	"\x17import_rag_files_config\x18\x03 \x01(\v20.google.cloud.aiplatform.v1.ImportRagFilesConfigB\x03\xe0A\x03R\x14importRagFilesConfig\x12/\n" +
-	"\x13progress_percentage\x18\x04 \x01(\x05R\x12progressPercentage\"|\n" +
-	"\x1cUpdateRagEngineConfigRequest\x12\\\n" +
-	"\x11rag_engine_config\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1.RagEngineConfigB\x03\xe0A\x02R\x0fragEngineConfig\"\x89\x01\n" +
+	"\rrag_corpus_id\x18\x02 \x01(\x03R\vragCorpusId\x12m\n" +
+	"\x17import_rag_files_config\x18\x03 \x01(\v20.google.cloud.aiplatform.v1.ImportRagFilesConfigB\x04\xe2A\x01\x03R\x14importRagFilesConfig\x12/\n" +
+	"\x13progress_percentage\x18\x04 \x01(\x05R\x12progressPercentage\"}\n" +
+	"\x1cUpdateRagEngineConfigRequest\x12]\n" +
+	"\x11rag_engine_config\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1.RagEngineConfigB\x04\xe2A\x01\x02R\x0fragEngineConfig\"\x89\x01\n" +
 	"&UpdateRagEngineConfigOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata2\xb0\x15\n" +
 	"\x14VertexRagDataService\x12\xed\x01\n" +

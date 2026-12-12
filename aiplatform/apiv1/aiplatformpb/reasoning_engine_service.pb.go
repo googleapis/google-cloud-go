@@ -497,36 +497,36 @@ var File_google_cloud_aiplatform_v1_reasoning_engine_service_proto protoreflect.
 
 const file_google_cloud_aiplatform_v1_reasoning_engine_service_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/aiplatform/v1/reasoning_engine_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a1google/cloud/aiplatform/v1/reasoning_engine.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xbe\x01\n" +
-	"\x1cCreateReasoningEngineRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12[\n" +
-	"\x10reasoning_engine\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1.ReasoningEngineB\x03\xe0A\x02R\x0freasoningEngine\"\x89\x01\n" +
+	"9google/cloud/aiplatform/v1/reasoning_engine_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a1google/cloud/aiplatform/v1/reasoning_engine.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xc0\x01\n" +
+	"\x1cCreateReasoningEngineRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\\\n" +
+	"\x10reasoning_engine\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1.ReasoningEngineB\x04\xe2A\x01\x02R\x0freasoningEngine\"\x89\x01\n" +
 	"&CreateReasoningEngineOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"b\n" +
-	"\x19GetReasoningEngineRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x04name\"\xbd\x01\n" +
-	"\x1cUpdateReasoningEngineRequest\x12[\n" +
-	"\x10reasoning_engine\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1.ReasoningEngineB\x03\xe0A\x02R\x0freasoningEngine\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"c\n" +
+	"\x19GetReasoningEngineRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x04name\"\xbf\x01\n" +
+	"\x1cUpdateReasoningEngineRequest\x12\\\n" +
+	"\x10reasoning_engine\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1.ReasoningEngineB\x04\xe2A\x01\x02R\x0freasoningEngine\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
 	"updateMask\"\x89\x01\n" +
 	"&UpdateReasoningEngineOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\xc3\x01\n" +
-	"\x1bListReasoningEnginesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\xc7\x01\n" +
+	"\x1bListReasoningEnginesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xa0\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xa0\x01\n" +
 	"\x1cListReasoningEnginesResponse\x12X\n" +
 	"\x11reasoning_engines\x18\x01 \x03(\v2+.google.cloud.aiplatform.v1.ReasoningEngineR\x10reasoningEngines\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x80\x01\n" +
-	"\x1cDeleteReasoningEngineRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x12\x19\n" +
-	"\x05force\x18\x02 \x01(\bB\x03\xe0A\x01R\x05force2\xaf\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x82\x01\n" +
+	"\x1cDeleteReasoningEngineRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x12\x1a\n" +
+	"\x05force\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x05force2\xaf\n" +
 	"\n" +
 	"\x16ReasoningEngineService\x12\x97\x02\n" +
 	"\x15CreateReasoningEngine\x128.google.cloud.aiplatform.v1.CreateReasoningEngineRequest\x1a\x1d.google.longrunning.Operation\"\xa4\x01\xcaA9\n" +

@@ -244,20 +244,20 @@ var File_google_cloud_aiplatform_v1beta1_usage_metadata_proto protoreflect.FileD
 
 const file_google_cloud_aiplatform_v1beta1_usage_metadata_proto_rawDesc = "" +
 	"\n" +
-	"4google/cloud/aiplatform/v1beta1/usage_metadata.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\"\xe5\a\n" +
+	"4google/cloud/aiplatform/v1beta1/usage_metadata.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\"\xed\a\n" +
 	"\rUsageMetadata\x12,\n" +
 	"\x12prompt_token_count\x18\x01 \x01(\x05R\x10promptTokenCount\x124\n" +
 	"\x16candidates_token_count\x18\x02 \x01(\x05R\x14candidatesTokenCount\x12*\n" +
-	"\x11total_token_count\x18\x03 \x01(\x05R\x0ftotalTokenCount\x12A\n" +
-	"\x1btool_use_prompt_token_count\x18\r \x01(\x05B\x03\xe0A\x03R\x17toolUsePromptTokenCount\x125\n" +
-	"\x14thoughts_token_count\x18\x0e \x01(\x05B\x03\xe0A\x03R\x12thoughtsTokenCount\x12@\n" +
-	"\x1acached_content_token_count\x18\x05 \x01(\x05B\x03\xe0A\x03R\x17cachedContentTokenCount\x12l\n" +
-	"\x15prompt_tokens_details\x18\t \x03(\v23.google.cloud.aiplatform.v1beta1.ModalityTokenCountB\x03\xe0A\x03R\x13promptTokensDetails\x12j\n" +
+	"\x11total_token_count\x18\x03 \x01(\x05R\x0ftotalTokenCount\x12B\n" +
+	"\x1btool_use_prompt_token_count\x18\r \x01(\x05B\x04\xe2A\x01\x03R\x17toolUsePromptTokenCount\x126\n" +
+	"\x14thoughts_token_count\x18\x0e \x01(\x05B\x04\xe2A\x01\x03R\x12thoughtsTokenCount\x12A\n" +
+	"\x1acached_content_token_count\x18\x05 \x01(\x05B\x04\xe2A\x01\x03R\x17cachedContentTokenCount\x12m\n" +
+	"\x15prompt_tokens_details\x18\t \x03(\v23.google.cloud.aiplatform.v1beta1.ModalityTokenCountB\x04\xe2A\x01\x03R\x13promptTokensDetails\x12k\n" +
 	"\x14cache_tokens_details\x18\n" +
-	" \x03(\v23.google.cloud.aiplatform.v1beta1.ModalityTokenCountB\x03\xe0A\x03R\x12cacheTokensDetails\x12t\n" +
-	"\x19candidates_tokens_details\x18\v \x03(\v23.google.cloud.aiplatform.v1beta1.ModalityTokenCountB\x03\xe0A\x03R\x17candidatesTokensDetails\x12|\n" +
-	"\x1etool_use_prompt_tokens_details\x18\f \x03(\v23.google.cloud.aiplatform.v1beta1.ModalityTokenCountB\x03\xe0A\x03R\x1atoolUsePromptTokensDetails\x12b\n" +
-	"\ftraffic_type\x18\b \x01(\x0e2:.google.cloud.aiplatform.v1beta1.UsageMetadata.TrafficTypeB\x03\xe0A\x03R\vtrafficType\"V\n" +
+	" \x03(\v23.google.cloud.aiplatform.v1beta1.ModalityTokenCountB\x04\xe2A\x01\x03R\x12cacheTokensDetails\x12u\n" +
+	"\x19candidates_tokens_details\x18\v \x03(\v23.google.cloud.aiplatform.v1beta1.ModalityTokenCountB\x04\xe2A\x01\x03R\x17candidatesTokensDetails\x12}\n" +
+	"\x1etool_use_prompt_tokens_details\x18\f \x03(\v23.google.cloud.aiplatform.v1beta1.ModalityTokenCountB\x04\xe2A\x01\x03R\x1atoolUsePromptTokensDetails\x12c\n" +
+	"\ftraffic_type\x18\b \x01(\x0e2:.google.cloud.aiplatform.v1beta1.UsageMetadata.TrafficTypeB\x04\xe2A\x01\x03R\vtrafficType\"V\n" +
 	"\vTrafficType\x12\x1c\n" +
 	"\x18TRAFFIC_TYPE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tON_DEMAND\x10\x01\x12\x1a\n" +

@@ -62,12 +62,12 @@ type ModelMonitoringJob struct {
 	// recently.
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// Output only. The state of the monitoring job.
-	//   - When the job is still creating, the state will be 'JOB_STATE_PENDING'.
-	//   - Once the job is successfully created, the state will be
-	//     'JOB_STATE_RUNNING'.
-	//   - Once the job is finished, the state will be one of
-	//     'JOB_STATE_FAILED', 'JOB_STATE_SUCCEEDED',
-	//     'JOB_STATE_PARTIALLY_SUCCEEDED'.
+	//  * When the job is still creating, the state will be 'JOB_STATE_PENDING'.
+	//  * Once the job is successfully created, the state will be
+	//    'JOB_STATE_RUNNING'.
+	//  * Once the job is finished, the state will be one of
+	//    'JOB_STATE_FAILED', 'JOB_STATE_SUCCEEDED',
+	//    'JOB_STATE_PARTIALLY_SUCCEEDED'.
 	State JobState `protobuf:"varint,6,opt,name=state,proto3,enum=google.cloud.aiplatform.v1beta1.JobState" json:"state,omitempty"`
 	// Output only. Schedule resource name. It will only appear when this job is
 	// triggered by a schedule.
@@ -307,20 +307,20 @@ var File_google_cloud_aiplatform_v1beta1_model_monitoring_job_proto protoreflect
 
 const file_google_cloud_aiplatform_v1beta1_model_monitoring_job_proto_rawDesc = "" +
 	"\n" +
-	":google/cloud/aiplatform/v1beta1/model_monitoring_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a;google/cloud/aiplatform/v1beta1/model_monitoring_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\x1a\x1agoogle/type/interval.proto\"\xb4\x06\n" +
-	"\x12ModelMonitoringJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12!\n" +
+	":google/cloud/aiplatform/v1beta1/model_monitoring_job.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/job_state.proto\x1a;google/cloud/aiplatform/v1beta1/model_monitoring_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\x1a\x1agoogle/type/interval.proto\"\xbb\x06\n" +
+	"\x12ModelMonitoringJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12h\n" +
-	"\x15model_monitoring_spec\x18\x03 \x01(\v24.google.cloud.aiplatform.v1beta1.ModelMonitoringSpecR\x13modelMonitoringSpec\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12D\n" +
-	"\x05state\x18\x06 \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x03\xe0A\x03R\x05state\x12F\n" +
-	"\bschedule\x18\a \x01(\tB*\xe0A\x03\xfaA$\n" +
-	"\"aiplatform.googleapis.com/ScheduleR\bschedule\x12y\n" +
-	"\x14job_execution_detail\x18\b \x01(\v2B.google.cloud.aiplatform.v1beta1.ModelMonitoringJobExecutionDetailB\x03\xe0A\x03R\x12jobExecutionDetail\x12D\n" +
-	"\rschedule_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\fscheduleTime:\xa4\x01\xeaA\xa0\x01\n" +
+	"\x15model_monitoring_spec\x18\x03 \x01(\v24.google.cloud.aiplatform.v1beta1.ModelMonitoringSpecR\x13modelMonitoringSpec\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12E\n" +
+	"\x05state\x18\x06 \x01(\x0e2).google.cloud.aiplatform.v1beta1.JobStateB\x04\xe2A\x01\x03R\x05state\x12G\n" +
+	"\bschedule\x18\a \x01(\tB+\xe2A\x01\x03\xfaA$\n" +
+	"\"aiplatform.googleapis.com/ScheduleR\bschedule\x12z\n" +
+	"\x14job_execution_detail\x18\b \x01(\v2B.google.cloud.aiplatform.v1beta1.ModelMonitoringJobExecutionDetailB\x04\xe2A\x01\x03R\x12jobExecutionDetail\x12E\n" +
+	"\rschedule_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\fscheduleTime:\xa4\x01\xeaA\xa0\x01\n" +
 	",aiplatform.googleapis.com/ModelMonitoringJob\x12pprojects/{project}/locations/{location}/modelMonitors/{model_monitor}/modelMonitoringJobs/{model_monitoring_job}\"\x91\x05\n" +
 	"!ModelMonitoringJobExecutionDetail\x12\x80\x01\n" +
 	"\x11baseline_datasets\x18\x01 \x03(\v2S.google.cloud.aiplatform.v1beta1.ModelMonitoringJobExecutionDetail.ProcessedDatasetR\x10baselineDatasets\x12|\n" +

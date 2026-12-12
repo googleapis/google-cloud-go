@@ -367,6 +367,7 @@ type Model struct {
 	// [InputConfig][google.cloud.aiplatform.v1beta1.BatchPredictionJob.InputConfig]
 	// object.
 	//
+	//
 	// If this Model doesn't support any of these formats it means it cannot be
 	// used with a
 	// [BatchPredictionJob][google.cloud.aiplatform.v1beta1.BatchPredictionJob].
@@ -403,6 +404,7 @@ type Model struct {
 	// Each prediction is a single row in a BigQuery table, uses
 	// [BigQueryDestination][google.cloud.aiplatform.v1beta1.BatchPredictionJob.OutputConfig.bigquery_destination]
 	// .
+	//
 	//
 	// If this Model doesn't support any of these formats it means it cannot be
 	// used with a
@@ -1133,16 +1135,14 @@ type ModelContainerSpec struct {
 	//
 	// ```json
 	// [
-	//
-	//	{
-	//	  "name": "VAR_1",
-	//	  "value": "foo"
-	//	},
-	//	{
-	//	  "name": "VAR_2",
-	//	  "value": "$(VAR_1) bar"
-	//	}
-	//
+	//   {
+	//     "name": "VAR_1",
+	//     "value": "foo"
+	//   },
+	//   {
+	//     "name": "VAR_2",
+	//     "value": "$(VAR_1) bar"
+	//   }
 	// ]
 	// ```
 	//
@@ -1164,11 +1164,9 @@ type ModelContainerSpec struct {
 	//
 	// ```json
 	// [
-	//
-	//	{
-	//	  "containerPort": 8080
-	//	}
-	//
+	//   {
+	//     "containerPort": 8080
+	//   }
 	// ]
 	// ```
 	//
@@ -1195,19 +1193,18 @@ type ModelContainerSpec struct {
 	// <code>/v1/endpoints/<var>ENDPOINT</var>/deployedModels/<var>DEPLOYED_MODEL</var>:predict</code>
 	// The placeholders in this value are replaced as follows:
 	//
-	//   - <var>ENDPOINT</var>: The last segment (following `endpoints/`)of the
-	//     Endpoint.name][] field of the Endpoint where this Model has been
-	//     deployed. (Vertex AI makes this value available to your container code
-	//     as the [`AIP_ENDPOINT_ID` environment
-	//     variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
+	// * <var>ENDPOINT</var>: The last segment (following `endpoints/`)of the
+	//   Endpoint.name][] field of the Endpoint where this Model has been
+	//   deployed. (Vertex AI makes this value available to your container code
+	//   as the [`AIP_ENDPOINT_ID` environment
+	//  variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
 	//
 	// * <var>DEPLOYED_MODEL</var>:
 	// [DeployedModel.id][google.cloud.aiplatform.v1beta1.DeployedModel.id] of the
 	// `DeployedModel`.
-	//
-	//	(Vertex AI makes this value available to your container code
-	//	as the [`AIP_DEPLOYED_MODEL_ID` environment
-	//	variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
+	//   (Vertex AI makes this value available to your container code
+	//   as the [`AIP_DEPLOYED_MODEL_ID` environment
+	//   variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
 	PredictRoute string `protobuf:"bytes,6,opt,name=predict_route,json=predictRoute,proto3" json:"predict_route,omitempty"`
 	// Immutable. HTTP path on the container to send health checks to. Vertex AI
 	// intermittently sends GET requests to this path on the container's IP
@@ -1226,19 +1223,18 @@ type ModelContainerSpec struct {
 	// <code>/v1/endpoints/<var>ENDPOINT</var>/deployedModels/<var>DEPLOYED_MODEL</var>:predict</code>
 	// The placeholders in this value are replaced as follows:
 	//
-	//   - <var>ENDPOINT</var>: The last segment (following `endpoints/`)of the
-	//     Endpoint.name][] field of the Endpoint where this Model has been
-	//     deployed. (Vertex AI makes this value available to your container code
-	//     as the [`AIP_ENDPOINT_ID` environment
-	//     variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
+	// * <var>ENDPOINT</var>: The last segment (following `endpoints/`)of the
+	//   Endpoint.name][] field of the Endpoint where this Model has been
+	//   deployed. (Vertex AI makes this value available to your container code
+	//   as the [`AIP_ENDPOINT_ID` environment
+	//   variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
 	//
 	// * <var>DEPLOYED_MODEL</var>:
 	// [DeployedModel.id][google.cloud.aiplatform.v1beta1.DeployedModel.id] of the
 	// `DeployedModel`.
-	//
-	//	(Vertex AI makes this value available to your container code as the
-	//	[`AIP_DEPLOYED_MODEL_ID` environment
-	//	variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
+	//   (Vertex AI makes this value available to your container code as the
+	//   [`AIP_DEPLOYED_MODEL_ID` environment
+	//   variable](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).)
 	HealthRoute string `protobuf:"bytes,7,opt,name=health_route,json=healthRoute,proto3" json:"health_route,omitempty"`
 	// Immutable. Invoke route prefix for the custom container. "/*" is the only
 	// supported value right now. By setting this field, any non-root route on
@@ -2277,55 +2273,55 @@ var File_google_cloud_aiplatform_v1beta1_model_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1beta1_model_proto_rawDesc = "" +
 	"\n" +
-	"+google/cloud/aiplatform/v1beta1/model.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a8google/cloud/aiplatform/v1beta1/deployed_model_ref.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a-google/cloud/aiplatform/v1beta1/env_var.proto\x1a1google/cloud/aiplatform/v1beta1/explanation.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf2\x18\n" +
+	"+google/cloud/aiplatform/v1beta1/model.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a8google/cloud/aiplatform/v1beta1/deployed_model_ref.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a-google/cloud/aiplatform/v1beta1/env_var.proto\x1a1google/cloud/aiplatform/v1beta1/explanation.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x88\x19\n" +
 	"\x05Model\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12$\n" +
 	"\n" +
-	"version_id\x18\x1c \x01(\tB\x06\xe0A\x05\xe0A\x03R\tversionId\x12'\n" +
-	"\x0fversion_aliases\x18\x1d \x03(\tR\x0eversionAliases\x12O\n" +
-	"\x13version_create_time\x18\x1f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x11versionCreateTime\x12O\n" +
-	"\x13version_update_time\x18  \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x11versionUpdateTime\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12 \n" +
+	"version_id\x18\x1c \x01(\tB\x05\xe2A\x02\x05\x03R\tversionId\x12'\n" +
+	"\x0fversion_aliases\x18\x1d \x03(\tR\x0eversionAliases\x12P\n" +
+	"\x13version_create_time\x18\x1f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x11versionCreateTime\x12P\n" +
+	"\x13version_update_time\x18  \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x11versionUpdateTime\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12/\n" +
 	"\x13version_description\x18\x1e \x01(\tR\x12versionDescription\x122\n" +
 	"\x15default_checkpoint_id\x185 \x01(\tR\x13defaultCheckpointId\x12[\n" +
-	"\x10predict_schemata\x18\x04 \x01(\v20.google.cloud.aiplatform.v1beta1.PredictSchemataR\x0fpredictSchemata\x123\n" +
-	"\x13metadata_schema_uri\x18\x05 \x01(\tB\x03\xe0A\x05R\x11metadataSchemaUri\x127\n" +
-	"\bmetadata\x18\x06 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x05R\bmetadata\x12r\n" +
-	"\x18supported_export_formats\x18\x14 \x03(\v23.google.cloud.aiplatform.v1beta1.Model.ExportFormatB\x03\xe0A\x03R\x16supportedExportFormats\x12_\n" +
-	"\x11training_pipeline\x18\a \x01(\tB2\xe0A\x03\xfaA,\n" +
-	"*aiplatform.googleapis.com/TrainingPipelineR\x10trainingPipeline\x12_\n" +
-	"\x0econtainer_spec\x18\t \x01(\v23.google.cloud.aiplatform.v1beta1.ModelContainerSpecB\x03\xe0A\x04R\rcontainerSpec\x12&\n" +
-	"\fartifact_uri\x18\x1a \x01(\tB\x03\xe0A\x05R\vartifactUri\x12\x94\x01\n" +
+	"\x10predict_schemata\x18\x04 \x01(\v20.google.cloud.aiplatform.v1beta1.PredictSchemataR\x0fpredictSchemata\x124\n" +
+	"\x13metadata_schema_uri\x18\x05 \x01(\tB\x04\xe2A\x01\x05R\x11metadataSchemaUri\x128\n" +
+	"\bmetadata\x18\x06 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x05R\bmetadata\x12s\n" +
+	"\x18supported_export_formats\x18\x14 \x03(\v23.google.cloud.aiplatform.v1beta1.Model.ExportFormatB\x04\xe2A\x01\x03R\x16supportedExportFormats\x12`\n" +
+	"\x11training_pipeline\x18\a \x01(\tB3\xe2A\x01\x03\xfaA,\n" +
+	"*aiplatform.googleapis.com/TrainingPipelineR\x10trainingPipeline\x12`\n" +
+	"\x0econtainer_spec\x18\t \x01(\v23.google.cloud.aiplatform.v1beta1.ModelContainerSpecB\x04\xe2A\x01\x04R\rcontainerSpec\x12'\n" +
+	"\fartifact_uri\x18\x1a \x01(\tB\x04\xe2A\x01\x05R\vartifactUri\x12\x95\x01\n" +
 	"$supported_deployment_resources_types\x18\n" +
-	" \x03(\x0e2>.google.cloud.aiplatform.v1beta1.Model.DeploymentResourcesTypeB\x03\xe0A\x03R!supportedDeploymentResourcesTypes\x12J\n" +
-	"\x1fsupported_input_storage_formats\x18\v \x03(\tB\x03\xe0A\x03R\x1csupportedInputStorageFormats\x12L\n" +
-	" supported_output_storage_formats\x18\f \x03(\tB\x03\xe0A\x03R\x1dsupportedOutputStorageFormats\x12@\n" +
-	"\vcreate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12_\n" +
-	"\x0fdeployed_models\x18\x0f \x03(\v21.google.cloud.aiplatform.v1beta1.DeployedModelRefB\x03\xe0A\x03R\x0edeployedModels\x12[\n" +
+	" \x03(\x0e2>.google.cloud.aiplatform.v1beta1.Model.DeploymentResourcesTypeB\x04\xe2A\x01\x03R!supportedDeploymentResourcesTypes\x12K\n" +
+	"\x1fsupported_input_storage_formats\x18\v \x03(\tB\x04\xe2A\x01\x03R\x1csupportedInputStorageFormats\x12M\n" +
+	" supported_output_storage_formats\x18\f \x03(\tB\x04\xe2A\x01\x03R\x1dsupportedOutputStorageFormats\x12A\n" +
+	"\vcreate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12`\n" +
+	"\x0fdeployed_models\x18\x0f \x03(\v21.google.cloud.aiplatform.v1beta1.DeployedModelRefB\x04\xe2A\x01\x03R\x0edeployedModels\x12[\n" +
 	"\x10explanation_spec\x18\x17 \x01(\v20.google.cloud.aiplatform.v1beta1.ExplanationSpecR\x0fexplanationSpec\x12\x12\n" +
 	"\x04etag\x18\x10 \x01(\tR\x04etag\x12J\n" +
 	"\x06labels\x18\x11 \x03(\v22.google.cloud.aiplatform.v1beta1.Model.LabelsEntryR\x06labels\x12X\n" +
-	"\x0fencryption_spec\x18\x18 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12a\n" +
-	"\x11model_source_info\x18& \x01(\v20.google.cloud.aiplatform.v1beta1.ModelSourceInfoB\x03\xe0A\x03R\x0fmodelSourceInfo\x12m\n" +
-	"\x13original_model_info\x18\" \x01(\v28.google.cloud.aiplatform.v1beta1.Model.OriginalModelInfoB\x03\xe0A\x03R\x11originalModelInfo\x120\n" +
-	"\x11metadata_artifact\x18, \x01(\tB\x03\xe0A\x03R\x10metadataArtifact\x12g\n" +
-	"\x11base_model_source\x182 \x01(\v26.google.cloud.aiplatform.v1beta1.Model.BaseModelSourceB\x03\xe0A\x01R\x0fbaseModelSource\x12(\n" +
-	"\rsatisfies_pzs\x183 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x184 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x12U\n" +
-	"\vcheckpoints\x189 \x03(\v2+.google.cloud.aiplatform.v1beta1.CheckpointB\x06\xe0A\x03\xe0A\x01R\vcheckpoints\x1a\xf2\x01\n" +
-	"\fExportFormat\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x03R\x02id\x12{\n" +
-	"\x13exportable_contents\x18\x02 \x03(\x0e2E.google.cloud.aiplatform.v1beta1.Model.ExportFormat.ExportableContentB\x03\xe0A\x03R\x12exportableContents\"P\n" +
+	"\x0fencryption_spec\x18\x18 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12b\n" +
+	"\x11model_source_info\x18& \x01(\v20.google.cloud.aiplatform.v1beta1.ModelSourceInfoB\x04\xe2A\x01\x03R\x0fmodelSourceInfo\x12n\n" +
+	"\x13original_model_info\x18\" \x01(\v28.google.cloud.aiplatform.v1beta1.Model.OriginalModelInfoB\x04\xe2A\x01\x03R\x11originalModelInfo\x121\n" +
+	"\x11metadata_artifact\x18, \x01(\tB\x04\xe2A\x01\x03R\x10metadataArtifact\x12h\n" +
+	"\x11base_model_source\x182 \x01(\v26.google.cloud.aiplatform.v1beta1.Model.BaseModelSourceB\x04\xe2A\x01\x01R\x0fbaseModelSource\x12)\n" +
+	"\rsatisfies_pzs\x183 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x184 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x12T\n" +
+	"\vcheckpoints\x189 \x03(\v2+.google.cloud.aiplatform.v1beta1.CheckpointB\x05\xe2A\x02\x03\x01R\vcheckpoints\x1a\xf4\x01\n" +
+	"\fExportFormat\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12|\n" +
+	"\x13exportable_contents\x18\x02 \x03(\x0e2E.google.cloud.aiplatform.v1beta1.Model.ExportFormat.ExportableContentB\x04\xe2A\x01\x03R\x12exportableContents\"P\n" +
 	"\x11ExportableContent\x12\"\n" +
 	"\x1eEXPORTABLE_CONTENT_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bARTIFACT\x10\x01\x12\t\n" +
-	"\x05IMAGE\x10\x02\x1aR\n" +
-	"\x11OriginalModelInfo\x12=\n" +
-	"\x05model\x18\x01 \x01(\tB'\xe0A\x03\xfaA!\n" +
+	"\x05IMAGE\x10\x02\x1aS\n" +
+	"\x11OriginalModelInfo\x12>\n" +
+	"\x05model\x18\x01 \x01(\tB(\xe2A\x01\x03\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/ModelR\x05model\x1a\xd4\x01\n" +
 	"\x0fBaseModelSource\x12d\n" +
 	"\x13model_garden_source\x18\x01 \x01(\v22.google.cloud.aiplatform.v1beta1.ModelGardenSourceH\x00R\x11modelGardenSource\x12Q\n" +
@@ -2339,37 +2335,37 @@ const file_google_cloud_aiplatform_v1beta1_model_proto_rawDesc = "" +
 	"\x13DEDICATED_RESOURCES\x10\x01\x12\x17\n" +
 	"\x13AUTOMATIC_RESOURCES\x10\x02\x12\x14\n" +
 	"\x10SHARED_RESOURCES\x10\x03:\\\xeaAY\n" +
-	"\x1faiplatform.googleapis.com/Model\x126projects/{project}/locations/{location}/models/{model}\".\n" +
-	"\x13LargeModelReference\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\"\x9c\x01\n" +
-	"\x11ModelGardenSource\x12/\n" +
-	"\x11public_model_name\x18\x01 \x01(\tB\x03\xe0A\x02R\x0fpublicModelName\x12\"\n" +
+	"\x1faiplatform.googleapis.com/Model\x126projects/{project}/locations/{location}/models/{model}\"/\n" +
+	"\x13LargeModelReference\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\"\x9f\x01\n" +
+	"\x11ModelGardenSource\x120\n" +
+	"\x11public_model_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0fpublicModelName\x12#\n" +
 	"\n" +
-	"version_id\x18\x03 \x01(\tB\x03\xe0A\x01R\tversionId\x122\n" +
-	"\x13skip_hf_model_cache\x18\x04 \x01(\bB\x03\xe0A\x01R\x10skipHfModelCache\"8\n" +
-	"\vGenieSource\x12)\n" +
-	"\x0ebase_model_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\fbaseModelUri\"\xb8\x01\n" +
-	"\x0fPredictSchemata\x123\n" +
-	"\x13instance_schema_uri\x18\x01 \x01(\tB\x03\xe0A\x05R\x11instanceSchemaUri\x127\n" +
-	"\x15parameters_schema_uri\x18\x02 \x01(\tB\x03\xe0A\x05R\x13parametersSchemaUri\x127\n" +
-	"\x15prediction_schema_uri\x18\x03 \x01(\tB\x03\xe0A\x05R\x13predictionSchemaUri\"\xc2\x06\n" +
-	"\x12ModelContainerSpec\x12#\n" +
-	"\timage_uri\x18\x01 \x01(\tB\x06\xe0A\x02\xe0A\x05R\bimageUri\x12\x1d\n" +
-	"\acommand\x18\x02 \x03(\tB\x03\xe0A\x05R\acommand\x12\x17\n" +
-	"\x04args\x18\x03 \x03(\tB\x03\xe0A\x05R\x04args\x12>\n" +
-	"\x03env\x18\x04 \x03(\v2'.google.cloud.aiplatform.v1beta1.EnvVarB\x03\xe0A\x05R\x03env\x12@\n" +
-	"\x05ports\x18\x05 \x03(\v2%.google.cloud.aiplatform.v1beta1.PortB\x03\xe0A\x05R\x05ports\x12(\n" +
-	"\rpredict_route\x18\x06 \x01(\tB\x03\xe0A\x05R\fpredictRoute\x12&\n" +
-	"\fhealth_route\x18\a \x01(\tB\x03\xe0A\x05R\vhealthRoute\x123\n" +
-	"\x13invoke_route_prefix\x18\x0f \x01(\tB\x03\xe0A\x05R\x11invokeRoutePrefix\x12I\n" +
+	"version_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tversionId\x123\n" +
+	"\x13skip_hf_model_cache\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x10skipHfModelCache\"9\n" +
+	"\vGenieSource\x12*\n" +
+	"\x0ebase_model_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\fbaseModelUri\"\xbb\x01\n" +
+	"\x0fPredictSchemata\x124\n" +
+	"\x13instance_schema_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x11instanceSchemaUri\x128\n" +
+	"\x15parameters_schema_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x05R\x13parametersSchemaUri\x128\n" +
+	"\x15prediction_schema_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x05R\x13predictionSchemaUri\"\xce\x06\n" +
+	"\x12ModelContainerSpec\x12\"\n" +
+	"\timage_uri\x18\x01 \x01(\tB\x05\xe2A\x02\x02\x05R\bimageUri\x12\x1e\n" +
+	"\acommand\x18\x02 \x03(\tB\x04\xe2A\x01\x05R\acommand\x12\x18\n" +
+	"\x04args\x18\x03 \x03(\tB\x04\xe2A\x01\x05R\x04args\x12?\n" +
+	"\x03env\x18\x04 \x03(\v2'.google.cloud.aiplatform.v1beta1.EnvVarB\x04\xe2A\x01\x05R\x03env\x12A\n" +
+	"\x05ports\x18\x05 \x03(\v2%.google.cloud.aiplatform.v1beta1.PortB\x04\xe2A\x01\x05R\x05ports\x12)\n" +
+	"\rpredict_route\x18\x06 \x01(\tB\x04\xe2A\x01\x05R\fpredictRoute\x12'\n" +
+	"\fhealth_route\x18\a \x01(\tB\x04\xe2A\x01\x05R\vhealthRoute\x124\n" +
+	"\x13invoke_route_prefix\x18\x0f \x01(\tB\x04\xe2A\x01\x05R\x11invokeRoutePrefix\x12J\n" +
 	"\n" +
-	"grpc_ports\x18\t \x03(\v2%.google.cloud.aiplatform.v1beta1.PortB\x03\xe0A\x05R\tgrpcPorts\x12M\n" +
+	"grpc_ports\x18\t \x03(\v2%.google.cloud.aiplatform.v1beta1.PortB\x04\xe2A\x01\x05R\tgrpcPorts\x12N\n" +
 	"\x12deployment_timeout\x18\n" +
-	" \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x05R\x11deploymentTimeout\x126\n" +
-	"\x15shared_memory_size_mb\x18\v \x01(\x03B\x03\xe0A\x05R\x12sharedMemorySizeMb\x12P\n" +
-	"\rstartup_probe\x18\f \x01(\v2&.google.cloud.aiplatform.v1beta1.ProbeB\x03\xe0A\x05R\fstartupProbe\x12N\n" +
-	"\fhealth_probe\x18\r \x01(\v2&.google.cloud.aiplatform.v1beta1.ProbeB\x03\xe0A\x05R\vhealthProbe\x12R\n" +
-	"\x0eliveness_probe\x18\x0e \x01(\v2&.google.cloud.aiplatform.v1beta1.ProbeB\x03\xe0A\x05R\rlivenessProbe\"-\n" +
+	" \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x05R\x11deploymentTimeout\x127\n" +
+	"\x15shared_memory_size_mb\x18\v \x01(\x03B\x04\xe2A\x01\x05R\x12sharedMemorySizeMb\x12Q\n" +
+	"\rstartup_probe\x18\f \x01(\v2&.google.cloud.aiplatform.v1beta1.ProbeB\x04\xe2A\x01\x05R\fstartupProbe\x12O\n" +
+	"\fhealth_probe\x18\r \x01(\v2&.google.cloud.aiplatform.v1beta1.ProbeB\x04\xe2A\x01\x05R\vhealthProbe\x12S\n" +
+	"\x0eliveness_probe\x18\x0e \x01(\v2&.google.cloud.aiplatform.v1beta1.ProbeB\x04\xe2A\x01\x05R\rlivenessProbe\"-\n" +
 	"\x04Port\x12%\n" +
 	"\x0econtainer_port\x18\x03 \x01(\x05R\rcontainerPort\"\xaa\x02\n" +
 	"\x0fModelSourceInfo\x12a\n" +

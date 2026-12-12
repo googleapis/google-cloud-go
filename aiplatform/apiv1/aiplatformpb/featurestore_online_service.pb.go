@@ -1093,25 +1093,25 @@ var File_google_cloud_aiplatform_v1_featurestore_online_service_proto protorefle
 
 const file_google_cloud_aiplatform_v1_featurestore_online_service_proto_rawDesc = "" +
 	"\n" +
-	"<google/cloud/aiplatform/v1/featurestore_online_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a1google/cloud/aiplatform/v1/feature_selector.proto\x1a&google/cloud/aiplatform/v1/types.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\x01\n" +
-	"\x19WriteFeatureValuesRequest\x12M\n" +
-	"\ventity_type\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"<google/cloud/aiplatform/v1/featurestore_online_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a1google/cloud/aiplatform/v1/feature_selector.proto\x1a&google/cloud/aiplatform/v1/types.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc4\x01\n" +
+	"\x19WriteFeatureValuesRequest\x12N\n" +
+	"\ventity_type\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$aiplatform.googleapis.com/EntityTypeR\n" +
-	"entityType\x12V\n" +
-	"\bpayloads\x18\x02 \x03(\v25.google.cloud.aiplatform.v1.WriteFeatureValuesPayloadB\x03\xe0A\x02R\bpayloads\"\x9f\x02\n" +
-	"\x19WriteFeatureValuesPayload\x12 \n" +
-	"\tentity_id\x18\x01 \x01(\tB\x03\xe0A\x02R\bentityId\x12t\n" +
-	"\x0efeature_values\x18\x02 \x03(\v2H.google.cloud.aiplatform.v1.WriteFeatureValuesPayload.FeatureValuesEntryB\x03\xe0A\x02R\rfeatureValues\x1aj\n" +
+	"entityType\x12W\n" +
+	"\bpayloads\x18\x02 \x03(\v25.google.cloud.aiplatform.v1.WriteFeatureValuesPayloadB\x04\xe2A\x01\x02R\bpayloads\"\xa1\x02\n" +
+	"\x19WriteFeatureValuesPayload\x12!\n" +
+	"\tentity_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bentityId\x12u\n" +
+	"\x0efeature_values\x18\x02 \x03(\v2H.google.cloud.aiplatform.v1.WriteFeatureValuesPayload.FeatureValuesEntryB\x04\xe2A\x01\x02R\rfeatureValues\x1aj\n" +
 	"\x12FeatureValuesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12>\n" +
 	"\x05value\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1.FeatureValueR\x05value:\x028\x01\"\x1c\n" +
-	"\x1aWriteFeatureValuesResponse\"\xe8\x01\n" +
-	"\x18ReadFeatureValuesRequest\x12M\n" +
-	"\ventity_type\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"\x1aWriteFeatureValuesResponse\"\xeb\x01\n" +
+	"\x18ReadFeatureValuesRequest\x12N\n" +
+	"\ventity_type\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$aiplatform.googleapis.com/EntityTypeR\n" +
-	"entityType\x12 \n" +
-	"\tentity_id\x18\x02 \x01(\tB\x03\xe0A\x02R\bentityId\x12[\n" +
-	"\x10feature_selector\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1.FeatureSelectorB\x03\xe0A\x02R\x0ffeatureSelector\"\xec\x05\n" +
+	"entityType\x12!\n" +
+	"\tentity_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\bentityId\x12\\\n" +
+	"\x10feature_selector\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1.FeatureSelectorB\x04\xe2A\x01\x02R\x0ffeatureSelector\"\xec\x05\n" +
 	"\x19ReadFeatureValuesResponse\x12T\n" +
 	"\x06header\x18\x01 \x01(\v2<.google.cloud.aiplatform.v1.ReadFeatureValuesResponse.HeaderR\x06header\x12a\n" +
 	"\ventity_view\x18\x02 \x01(\v2@.google.cloud.aiplatform.v1.ReadFeatureValuesResponse.EntityViewR\n" +
@@ -1130,14 +1130,14 @@ const file_google_cloud_aiplatform_v1_featurestore_online_service_proto_rawDesc 
 	"\x04Data\x12@\n" +
 	"\x05value\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1.FeatureValueH\x00R\x05value\x12F\n" +
 	"\x06values\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1.FeatureValueListH\x00R\x06valuesB\x06\n" +
-	"\x04data\"\xf3\x01\n" +
-	"!StreamingReadFeatureValuesRequest\x12M\n" +
-	"\ventity_type\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"\x04data\"\xf6\x01\n" +
+	"!StreamingReadFeatureValuesRequest\x12N\n" +
+	"\ventity_type\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$aiplatform.googleapis.com/EntityTypeR\n" +
-	"entityType\x12\"\n" +
+	"entityType\x12#\n" +
 	"\n" +
-	"entity_ids\x18\x02 \x03(\tB\x03\xe0A\x02R\tentityIds\x12[\n" +
-	"\x10feature_selector\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1.FeatureSelectorB\x03\xe0A\x02R\x0ffeatureSelector\"\x8d\x06\n" +
+	"entity_ids\x18\x02 \x03(\tB\x04\xe2A\x01\x02R\tentityIds\x12\\\n" +
+	"\x10feature_selector\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1.FeatureSelectorB\x04\xe2A\x01\x02R\x0ffeatureSelector\"\x8d\x06\n" +
 	"\fFeatureValue\x12\x1f\n" +
 	"\n" +
 	"bool_value\x18\x01 \x01(\bH\x00R\tboolValue\x12#\n" +

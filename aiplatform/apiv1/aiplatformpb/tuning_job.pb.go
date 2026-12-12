@@ -1460,86 +1460,86 @@ var File_google_cloud_aiplatform_v1_tuning_job_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1_tuning_job_proto_rawDesc = "" +
 	"\n" +
-	"+google/cloud/aiplatform/v1/tuning_job.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a3google/cloud/aiplatform/v1/evaluation_service.proto\x1a*google/cloud/aiplatform/v1/job_state.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xe7\v\n" +
+	"+google/cloud/aiplatform/v1/tuning_job.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a3google/cloud/aiplatform/v1/evaluation_service.proto\x1a*google/cloud/aiplatform/v1/job_state.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xf3\v\n" +
 	"\tTuningJob\x12\x1f\n" +
 	"\n" +
 	"base_model\x18\x04 \x01(\tH\x00R\tbaseModel\x12S\n" +
 	"\x0fpre_tuned_model\x18\x1f \x01(\v2).google.cloud.aiplatform.v1.PreTunedModelH\x00R\rpreTunedModel\x12h\n" +
-	"\x16supervised_tuning_spec\x18\x05 \x01(\v20.google.cloud.aiplatform.v1.SupervisedTuningSpecH\x01R\x14supervisedTuningSpec\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xe0A\b\xe0A\x03R\x04name\x12<\n" +
-	"\x18tuned_model_display_name\x18\x02 \x01(\tB\x03\xe0A\x01R\x15tunedModelDisplayName\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x01R\vdescription\x12?\n" +
-	"\x05state\x18\x06 \x01(\x0e2$.google.cloud.aiplatform.v1.JobStateB\x03\xe0A\x03R\x05state\x12@\n" +
-	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	"\x16supervised_tuning_spec\x18\x05 \x01(\v20.google.cloud.aiplatform.v1.SupervisedTuningSpecH\x01R\x14supervisedTuningSpec\x12\x19\n" +
+	"\x04name\x18\x01 \x01(\tB\x05\xe2A\x02\b\x03R\x04name\x12=\n" +
+	"\x18tuned_model_display_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x15tunedModelDisplayName\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12@\n" +
+	"\x05state\x18\x06 \x01(\x0e2$.google.cloud.aiplatform.v1.JobStateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
 	"\n" +
-	"start_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12@\n" +
+	"start_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12A\n" +
 	"\vupdate_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12-\n" +
-	"\x05error\x18\v \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12N\n" +
-	"\x06labels\x18\f \x03(\v21.google.cloud.aiplatform.v1.TuningJob.LabelsEntryB\x03\xe0A\x01R\x06labels\x12I\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12.\n" +
+	"\x05error\x18\v \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12O\n" +
+	"\x06labels\x18\f \x03(\v21.google.cloud.aiplatform.v1.TuningJob.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12J\n" +
 	"\n" +
-	"experiment\x18\r \x01(\tB)\xe0A\x03\xfaA#\n" +
+	"experiment\x18\r \x01(\tB*\xe2A\x01\x03\xfaA#\n" +
 	"!aiplatform.googleapis.com/ContextR\n" +
-	"experiment\x12L\n" +
-	"\vtuned_model\x18\x0e \x01(\v2&.google.cloud.aiplatform.v1.TunedModelB\x03\xe0A\x03R\n" +
-	"tunedModel\x12\\\n" +
-	"\x11tuning_data_stats\x18\x0f \x01(\v2+.google.cloud.aiplatform.v1.TuningDataStatsB\x03\xe0A\x03R\x0ftuningDataStats\x12S\n" +
+	"experiment\x12M\n" +
+	"\vtuned_model\x18\x0e \x01(\v2&.google.cloud.aiplatform.v1.TunedModelB\x04\xe2A\x01\x03R\n" +
+	"tunedModel\x12]\n" +
+	"\x11tuning_data_stats\x18\x0f \x01(\v2+.google.cloud.aiplatform.v1.TuningDataStatsB\x04\xe2A\x01\x03R\x0ftuningDataStats\x12S\n" +
 	"\x0fencryption_spec\x18\x10 \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12'\n" +
-	"\x0fservice_account\x18\x16 \x01(\tR\x0eserviceAccount\x12g\n" +
-	"\x15evaluate_dataset_runs\x18  \x03(\v2..google.cloud.aiplatform.v1.EvaluateDatasetRunB\x03\xe0A\x03R\x13evaluateDatasetRuns\x1a9\n" +
+	"\x0fservice_account\x18\x16 \x01(\tR\x0eserviceAccount\x12h\n" +
+	"\x15evaluate_dataset_runs\x18  \x03(\v2..google.cloud.aiplatform.v1.EvaluateDatasetRunB\x04\xe2A\x01\x03R\x13evaluateDatasetRuns\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x80\x01\xeaA}\n" +
 	"#aiplatform.googleapis.com/TuningJob\x12?projects/{project}/locations/{location}/tuningJobs/{tuning_job}*\n" +
 	"tuningJobs2\ttuningJobB\x0e\n" +
 	"\fsource_modelB\r\n" +
-	"\vtuning_spec\"\xec\x01\n" +
+	"\vtuning_spec\"\xef\x01\n" +
 	"\n" +
-	"TunedModel\x12=\n" +
-	"\x05model\x18\x01 \x01(\tB'\xe0A\x03\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model\x12F\n" +
-	"\bendpoint\x18\x02 \x01(\tB*\xe0A\x03\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12W\n" +
-	"\vcheckpoints\x18\x03 \x03(\v20.google.cloud.aiplatform.v1.TunedModelCheckpointB\x03\xe0A\x03R\vcheckpoints\"\xc2\x03\n" +
-	"#SupervisedTuningDatasetDistribution\x12\x15\n" +
-	"\x03sum\x18\x01 \x01(\x03B\x03\xe0A\x03R\x03sum\x12&\n" +
-	"\fbillable_sum\x18\t \x01(\x03B\x03\xe0A\x03R\vbillableSum\x12\x15\n" +
-	"\x03min\x18\x02 \x01(\x01B\x03\xe0A\x03R\x03min\x12\x15\n" +
-	"\x03max\x18\x03 \x01(\x01B\x03\xe0A\x03R\x03max\x12\x17\n" +
-	"\x04mean\x18\x04 \x01(\x01B\x03\xe0A\x03R\x04mean\x12\x1b\n" +
-	"\x06median\x18\x05 \x01(\x01B\x03\xe0A\x03R\x06median\x12\x13\n" +
-	"\x02p5\x18\x06 \x01(\x01B\x03\xe0A\x03R\x02p5\x12\x15\n" +
-	"\x03p95\x18\a \x01(\x01B\x03\xe0A\x03R\x03p95\x12l\n" +
-	"\abuckets\x18\b \x03(\v2M.google.cloud.aiplatform.v1.SupervisedTuningDatasetDistribution.DatasetBucketB\x03\xe0A\x03R\abuckets\x1a^\n" +
-	"\rDatasetBucket\x12\x19\n" +
-	"\x05count\x18\x01 \x01(\x01B\x03\xe0A\x03R\x05count\x12\x17\n" +
-	"\x04left\x18\x02 \x01(\x01B\x03\xe0A\x03R\x04left\x12\x19\n" +
-	"\x05right\x18\x03 \x01(\x01B\x03\xe0A\x03R\x05right\"\xb9\b\n" +
-	"\x19SupervisedTuningDataStats\x12D\n" +
-	"\x1ctuning_dataset_example_count\x18\x01 \x01(\x03B\x03\xe0A\x03R\x19tuningDatasetExampleCount\x12D\n" +
-	"\x1ctotal_tuning_character_count\x18\x02 \x01(\x03B\x03\xe0A\x03R\x19totalTuningCharacterCount\x12J\n" +
-	"\x1etotal_billable_character_count\x18\x03 \x01(\x03B\x05\xe0A\x03\x18\x01R\x1btotalBillableCharacterCount\x12@\n" +
-	"\x1atotal_billable_token_count\x18\t \x01(\x03B\x03\xe0A\x03R\x17totalBillableTokenCount\x12/\n" +
-	"\x11tuning_step_count\x18\x04 \x01(\x03B\x03\xe0A\x03R\x0ftuningStepCount\x12\x87\x01\n" +
-	"\x1duser_input_token_distribution\x18\x05 \x01(\v2?.google.cloud.aiplatform.v1.SupervisedTuningDatasetDistributionB\x03\xe0A\x03R\x1auserInputTokenDistribution\x12\x89\x01\n" +
-	"\x1euser_output_token_distribution\x18\x06 \x01(\v2?.google.cloud.aiplatform.v1.SupervisedTuningDatasetDistributionB\x03\xe0A\x03R\x1buserOutputTokenDistribution\x12\x96\x01\n" +
-	"%user_message_per_example_distribution\x18\a \x01(\v2?.google.cloud.aiplatform.v1.SupervisedTuningDatasetDistributionB\x03\xe0A\x03R!userMessagePerExampleDistribution\x12\\\n" +
-	"\x15user_dataset_examples\x18\b \x03(\v2#.google.cloud.aiplatform.v1.ContentB\x03\xe0A\x03R\x13userDatasetExamples\x12F\n" +
+	"TunedModel\x12>\n" +
+	"\x05model\x18\x01 \x01(\tB(\xe2A\x01\x03\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model\x12G\n" +
+	"\bendpoint\x18\x02 \x01(\tB+\xe2A\x01\x03\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12X\n" +
+	"\vcheckpoints\x18\x03 \x03(\v20.google.cloud.aiplatform.v1.TunedModelCheckpointB\x04\xe2A\x01\x03R\vcheckpoints\"\xce\x03\n" +
+	"#SupervisedTuningDatasetDistribution\x12\x16\n" +
+	"\x03sum\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\x03sum\x12'\n" +
+	"\fbillable_sum\x18\t \x01(\x03B\x04\xe2A\x01\x03R\vbillableSum\x12\x16\n" +
+	"\x03min\x18\x02 \x01(\x01B\x04\xe2A\x01\x03R\x03min\x12\x16\n" +
+	"\x03max\x18\x03 \x01(\x01B\x04\xe2A\x01\x03R\x03max\x12\x18\n" +
+	"\x04mean\x18\x04 \x01(\x01B\x04\xe2A\x01\x03R\x04mean\x12\x1c\n" +
+	"\x06median\x18\x05 \x01(\x01B\x04\xe2A\x01\x03R\x06median\x12\x14\n" +
+	"\x02p5\x18\x06 \x01(\x01B\x04\xe2A\x01\x03R\x02p5\x12\x16\n" +
+	"\x03p95\x18\a \x01(\x01B\x04\xe2A\x01\x03R\x03p95\x12m\n" +
+	"\abuckets\x18\b \x03(\v2M.google.cloud.aiplatform.v1.SupervisedTuningDatasetDistribution.DatasetBucketB\x04\xe2A\x01\x03R\abuckets\x1aa\n" +
+	"\rDatasetBucket\x12\x1a\n" +
+	"\x05count\x18\x01 \x01(\x01B\x04\xe2A\x01\x03R\x05count\x12\x18\n" +
+	"\x04left\x18\x02 \x01(\x01B\x04\xe2A\x01\x03R\x04left\x12\x1a\n" +
+	"\x05right\x18\x03 \x01(\x01B\x04\xe2A\x01\x03R\x05right\"\xc5\b\n" +
+	"\x19SupervisedTuningDataStats\x12E\n" +
+	"\x1ctuning_dataset_example_count\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\x19tuningDatasetExampleCount\x12E\n" +
+	"\x1ctotal_tuning_character_count\x18\x02 \x01(\x03B\x04\xe2A\x01\x03R\x19totalTuningCharacterCount\x12K\n" +
+	"\x1etotal_billable_character_count\x18\x03 \x01(\x03B\x06\xe2A\x01\x03\x18\x01R\x1btotalBillableCharacterCount\x12A\n" +
+	"\x1atotal_billable_token_count\x18\t \x01(\x03B\x04\xe2A\x01\x03R\x17totalBillableTokenCount\x120\n" +
+	"\x11tuning_step_count\x18\x04 \x01(\x03B\x04\xe2A\x01\x03R\x0ftuningStepCount\x12\x88\x01\n" +
+	"\x1duser_input_token_distribution\x18\x05 \x01(\v2?.google.cloud.aiplatform.v1.SupervisedTuningDatasetDistributionB\x04\xe2A\x01\x03R\x1auserInputTokenDistribution\x12\x8a\x01\n" +
+	"\x1euser_output_token_distribution\x18\x06 \x01(\v2?.google.cloud.aiplatform.v1.SupervisedTuningDatasetDistributionB\x04\xe2A\x01\x03R\x1buserOutputTokenDistribution\x12\x97\x01\n" +
+	"%user_message_per_example_distribution\x18\a \x01(\v2?.google.cloud.aiplatform.v1.SupervisedTuningDatasetDistributionB\x04\xe2A\x01\x03R!userMessagePerExampleDistribution\x12]\n" +
+	"\x15user_dataset_examples\x18\b \x03(\v2#.google.cloud.aiplatform.v1.ContentB\x04\xe2A\x01\x03R\x13userDatasetExamples\x12G\n" +
 	"\x1dtotal_truncated_example_count\x18\n" +
-	" \x01(\x03B\x03\xe0A\x03R\x1atotalTruncatedExampleCount\x12?\n" +
-	"\x19truncated_example_indices\x18\v \x03(\x03B\x03\xe0A\x03R\x17truncatedExampleIndices\x12;\n" +
-	"\x17dropped_example_reasons\x18\f \x03(\tB\x03\xe0A\x03R\x15droppedExampleReasons\"\xa0\x01\n" +
+	" \x01(\x03B\x04\xe2A\x01\x03R\x1atotalTruncatedExampleCount\x12@\n" +
+	"\x19truncated_example_indices\x18\v \x03(\x03B\x04\xe2A\x01\x03R\x17truncatedExampleIndices\x12<\n" +
+	"\x17dropped_example_reasons\x18\f \x03(\tB\x04\xe2A\x01\x03R\x15droppedExampleReasons\"\xa0\x01\n" +
 	"\x0fTuningDataStats\x12x\n" +
 	"\x1csupervised_tuning_data_stats\x18\x01 \x01(\v25.google.cloud.aiplatform.v1.SupervisedTuningDataStatsH\x00R\x19supervisedTuningDataStatsB\x13\n" +
-	"\x11tuning_data_stats\"\xab\x03\n" +
-	"\x19SupervisedHyperParameters\x12$\n" +
-	"\vepoch_count\x18\x01 \x01(\x03B\x03\xe0A\x01R\n" +
-	"epochCount\x12=\n" +
-	"\x18learning_rate_multiplier\x18\x02 \x01(\x01B\x03\xe0A\x01R\x16learningRateMultiplier\x12i\n" +
-	"\fadapter_size\x18\x03 \x01(\x0e2A.google.cloud.aiplatform.v1.SupervisedHyperParameters.AdapterSizeB\x03\xe0A\x01R\vadapterSize\"\xbd\x01\n" +
+	"\x11tuning_data_stats\"\xae\x03\n" +
+	"\x19SupervisedHyperParameters\x12%\n" +
+	"\vepoch_count\x18\x01 \x01(\x03B\x04\xe2A\x01\x01R\n" +
+	"epochCount\x12>\n" +
+	"\x18learning_rate_multiplier\x18\x02 \x01(\x01B\x04\xe2A\x01\x01R\x16learningRateMultiplier\x12j\n" +
+	"\fadapter_size\x18\x03 \x01(\x0e2A.google.cloud.aiplatform.v1.SupervisedHyperParameters.AdapterSizeB\x04\xe2A\x01\x01R\vadapterSize\"\xbd\x01\n" +
 	"\vAdapterSize\x12\x1c\n" +
 	"\x18ADAPTER_SIZE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10ADAPTER_SIZE_ONE\x10\x01\x12\x14\n" +
@@ -1547,13 +1547,13 @@ const file_google_cloud_aiplatform_v1_tuning_job_proto_rawDesc = "" +
 	"\x11ADAPTER_SIZE_FOUR\x10\x02\x12\x16\n" +
 	"\x12ADAPTER_SIZE_EIGHT\x10\x03\x12\x18\n" +
 	"\x14ADAPTER_SIZE_SIXTEEN\x10\x04\x12\x1b\n" +
-	"\x17ADAPTER_SIZE_THIRTY_TWO\x10\x05\"\x93\x03\n" +
-	"\x14SupervisedTuningSpec\x125\n" +
-	"\x14training_dataset_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x12trainingDatasetUri\x129\n" +
-	"\x16validation_dataset_uri\x18\x02 \x01(\tB\x03\xe0A\x01R\x14validationDatasetUri\x12e\n" +
-	"\x10hyper_parameters\x18\x03 \x01(\v25.google.cloud.aiplatform.v1.SupervisedHyperParametersB\x03\xe0A\x01R\x0fhyperParameters\x12B\n" +
-	"\x1bexport_last_checkpoint_only\x18\x06 \x01(\bB\x03\xe0A\x01R\x18exportLastCheckpointOnly\x12^\n" +
-	"\x11evaluation_config\x18\x05 \x01(\v2,.google.cloud.aiplatform.v1.EvaluationConfigB\x03\xe0A\x01R\x10evaluationConfig\"\x87\x02\n" +
+	"\x17ADAPTER_SIZE_THIRTY_TWO\x10\x05\"\x98\x03\n" +
+	"\x14SupervisedTuningSpec\x126\n" +
+	"\x14training_dataset_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x12trainingDatasetUri\x12:\n" +
+	"\x16validation_dataset_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x14validationDatasetUri\x12f\n" +
+	"\x10hyper_parameters\x18\x03 \x01(\v25.google.cloud.aiplatform.v1.SupervisedHyperParametersB\x04\xe2A\x01\x01R\x0fhyperParameters\x12C\n" +
+	"\x1bexport_last_checkpoint_only\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\x18exportLastCheckpointOnly\x12_\n" +
+	"\x11evaluation_config\x18\x05 \x01(\v2,.google.cloud.aiplatform.v1.EvaluationConfigB\x04\xe2A\x01\x01R\x10evaluationConfig\"\x87\x02\n" +
 	"\rTunedModelRef\x12G\n" +
 	"\vtuned_model\x18\x01 \x01(\tB$\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/ModelH\x00R\n" +
@@ -1563,29 +1563,29 @@ const file_google_cloud_aiplatform_v1_tuning_job_proto_rawDesc = "" +
 	"#aiplatform.googleapis.com/TuningJobH\x00R\ttuningJob\x12O\n" +
 	"\fpipeline_job\x18\x03 \x01(\tB*\xfaA'\n" +
 	"%aiplatform.googleapis.com/PipelineJobH\x00R\vpipelineJobB\x11\n" +
-	"\x0ftuned_model_ref\"\xf9\x02\n" +
-	"\x10EvaluationConfig\x12A\n" +
-	"\ametrics\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.MetricB\x03\xe0A\x02R\ametrics\x12R\n" +
-	"\routput_config\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1.OutputConfigB\x03\xe0A\x02R\foutputConfig\x12[\n" +
-	"\x10autorater_config\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1.AutoraterConfigB\x03\xe0A\x01R\x0fautoraterConfig\x12q\n" +
-	"\x1binference_generation_config\x18\x05 \x01(\v2,.google.cloud.aiplatform.v1.GenerationConfigB\x03\xe0A\x01R\x19inferenceGenerationConfig\"\xbd\x02\n" +
-	"\x12EvaluateDatasetRun\x12,\n" +
-	"\x0eoperation_name\x18\x01 \x01(\tB\x05\xe0A\x03\x18\x01R\roperationName\x12*\n" +
-	"\x0eevaluation_run\x18\x05 \x01(\tB\x03\xe0A\x03R\revaluationRun\x12(\n" +
-	"\rcheckpoint_id\x18\x02 \x01(\tB\x03\xe0A\x03R\fcheckpointId\x12t\n" +
-	"\x19evaluate_dataset_response\x18\x03 \x01(\v23.google.cloud.aiplatform.v1.EvaluateDatasetResponseB\x03\xe0A\x03R\x17evaluateDatasetResponse\x12-\n" +
-	"\x05error\x18\x04 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\"\x81\x01\n" +
+	"\x0ftuned_model_ref\"\xfd\x02\n" +
+	"\x10EvaluationConfig\x12B\n" +
+	"\ametrics\x18\x01 \x03(\v2\".google.cloud.aiplatform.v1.MetricB\x04\xe2A\x01\x02R\ametrics\x12S\n" +
+	"\routput_config\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1.OutputConfigB\x04\xe2A\x01\x02R\foutputConfig\x12\\\n" +
+	"\x10autorater_config\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1.AutoraterConfigB\x04\xe2A\x01\x01R\x0fautoraterConfig\x12r\n" +
+	"\x1binference_generation_config\x18\x05 \x01(\v2,.google.cloud.aiplatform.v1.GenerationConfigB\x04\xe2A\x01\x01R\x19inferenceGenerationConfig\"\xc2\x02\n" +
+	"\x12EvaluateDatasetRun\x12-\n" +
+	"\x0eoperation_name\x18\x01 \x01(\tB\x06\xe2A\x01\x03\x18\x01R\roperationName\x12+\n" +
+	"\x0eevaluation_run\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\revaluationRun\x12)\n" +
+	"\rcheckpoint_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\fcheckpointId\x12u\n" +
+	"\x19evaluate_dataset_response\x18\x03 \x01(\v23.google.cloud.aiplatform.v1.EvaluateDatasetResponseB\x04\xe2A\x01\x03R\x17evaluateDatasetResponse\x12.\n" +
+	"\x05error\x18\x04 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\"\x81\x01\n" +
 	"\x14TunedModelCheckpoint\x12#\n" +
 	"\rcheckpoint_id\x18\x01 \x01(\tR\fcheckpointId\x12\x14\n" +
 	"\x05epoch\x18\x02 \x01(\x03R\x05epoch\x12\x12\n" +
 	"\x04step\x18\x03 \x01(\x03R\x04step\x12\x1a\n" +
-	"\bendpoint\x18\x04 \x01(\tR\bendpoint\"\xad\x01\n" +
+	"\bendpoint\x18\x04 \x01(\tR\bendpoint\"\xaf\x01\n" +
 	"\rPreTunedModel\x12N\n" +
 	"\x10tuned_model_name\x18\x01 \x01(\tB$\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x0etunedModelName\x12(\n" +
-	"\rcheckpoint_id\x18\x02 \x01(\tB\x03\xe0A\x01R\fcheckpointId\x12\"\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x0etunedModelName\x12)\n" +
+	"\rcheckpoint_id\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\fcheckpointId\x12#\n" +
 	"\n" +
-	"base_model\x18\x03 \x01(\tB\x03\xe0A\x03R\tbaseModelB\xcc\x01\n" +
+	"base_model\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\tbaseModelB\xcc\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x0eTuningJobProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 
 var (
@@ -1603,31 +1603,31 @@ func file_google_cloud_aiplatform_v1_tuning_job_proto_rawDescGZIP() []byte {
 var file_google_cloud_aiplatform_v1_tuning_job_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_google_cloud_aiplatform_v1_tuning_job_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_google_cloud_aiplatform_v1_tuning_job_proto_goTypes = []any{
-	(SupervisedHyperParameters_AdapterSize)(0),  // 0: google.cloud.aiplatform.v1.SupervisedHyperParameters.AdapterSize
-	(*TuningJob)(nil),                           // 1: google.cloud.aiplatform.v1.TuningJob
-	(*TunedModel)(nil),                          // 2: google.cloud.aiplatform.v1.TunedModel
-	(*SupervisedTuningDatasetDistribution)(nil), // 3: google.cloud.aiplatform.v1.SupervisedTuningDatasetDistribution
-	(*SupervisedTuningDataStats)(nil),           // 4: google.cloud.aiplatform.v1.SupervisedTuningDataStats
-	(*TuningDataStats)(nil),                     // 5: google.cloud.aiplatform.v1.TuningDataStats
-	(*SupervisedHyperParameters)(nil),           // 6: google.cloud.aiplatform.v1.SupervisedHyperParameters
-	(*SupervisedTuningSpec)(nil),                // 7: google.cloud.aiplatform.v1.SupervisedTuningSpec
-	(*TunedModelRef)(nil),                       // 8: google.cloud.aiplatform.v1.TunedModelRef
-	(*EvaluationConfig)(nil),                    // 9: google.cloud.aiplatform.v1.EvaluationConfig
-	(*EvaluateDatasetRun)(nil),                  // 10: google.cloud.aiplatform.v1.EvaluateDatasetRun
-	(*TunedModelCheckpoint)(nil),                // 11: google.cloud.aiplatform.v1.TunedModelCheckpoint
-	(*PreTunedModel)(nil),                       // 12: google.cloud.aiplatform.v1.PreTunedModel
-	nil,                                         // 13: google.cloud.aiplatform.v1.TuningJob.LabelsEntry
+	(SupervisedHyperParameters_AdapterSize)(0),                // 0: google.cloud.aiplatform.v1.SupervisedHyperParameters.AdapterSize
+	(*TuningJob)(nil),                                         // 1: google.cloud.aiplatform.v1.TuningJob
+	(*TunedModel)(nil),                                        // 2: google.cloud.aiplatform.v1.TunedModel
+	(*SupervisedTuningDatasetDistribution)(nil),               // 3: google.cloud.aiplatform.v1.SupervisedTuningDatasetDistribution
+	(*SupervisedTuningDataStats)(nil),                         // 4: google.cloud.aiplatform.v1.SupervisedTuningDataStats
+	(*TuningDataStats)(nil),                                   // 5: google.cloud.aiplatform.v1.TuningDataStats
+	(*SupervisedHyperParameters)(nil),                         // 6: google.cloud.aiplatform.v1.SupervisedHyperParameters
+	(*SupervisedTuningSpec)(nil),                              // 7: google.cloud.aiplatform.v1.SupervisedTuningSpec
+	(*TunedModelRef)(nil),                                     // 8: google.cloud.aiplatform.v1.TunedModelRef
+	(*EvaluationConfig)(nil),                                  // 9: google.cloud.aiplatform.v1.EvaluationConfig
+	(*EvaluateDatasetRun)(nil),                                // 10: google.cloud.aiplatform.v1.EvaluateDatasetRun
+	(*TunedModelCheckpoint)(nil),                              // 11: google.cloud.aiplatform.v1.TunedModelCheckpoint
+	(*PreTunedModel)(nil),                                     // 12: google.cloud.aiplatform.v1.PreTunedModel
+	nil,                                                       // 13: google.cloud.aiplatform.v1.TuningJob.LabelsEntry
 	(*SupervisedTuningDatasetDistribution_DatasetBucket)(nil), // 14: google.cloud.aiplatform.v1.SupervisedTuningDatasetDistribution.DatasetBucket
-	(JobState)(0),                   // 15: google.cloud.aiplatform.v1.JobState
-	(*timestamppb.Timestamp)(nil),   // 16: google.protobuf.Timestamp
-	(*status.Status)(nil),           // 17: google.rpc.Status
-	(*EncryptionSpec)(nil),          // 18: google.cloud.aiplatform.v1.EncryptionSpec
-	(*Content)(nil),                 // 19: google.cloud.aiplatform.v1.Content
-	(*Metric)(nil),                  // 20: google.cloud.aiplatform.v1.Metric
-	(*OutputConfig)(nil),            // 21: google.cloud.aiplatform.v1.OutputConfig
-	(*AutoraterConfig)(nil),         // 22: google.cloud.aiplatform.v1.AutoraterConfig
-	(*GenerationConfig)(nil),        // 23: google.cloud.aiplatform.v1.GenerationConfig
-	(*EvaluateDatasetResponse)(nil), // 24: google.cloud.aiplatform.v1.EvaluateDatasetResponse
+	(JobState)(0),                                             // 15: google.cloud.aiplatform.v1.JobState
+	(*timestamppb.Timestamp)(nil),                             // 16: google.protobuf.Timestamp
+	(*status.Status)(nil),                                     // 17: google.rpc.Status
+	(*EncryptionSpec)(nil),                                    // 18: google.cloud.aiplatform.v1.EncryptionSpec
+	(*Content)(nil),                                           // 19: google.cloud.aiplatform.v1.Content
+	(*Metric)(nil),                                            // 20: google.cloud.aiplatform.v1.Metric
+	(*OutputConfig)(nil),                                      // 21: google.cloud.aiplatform.v1.OutputConfig
+	(*AutoraterConfig)(nil),                                   // 22: google.cloud.aiplatform.v1.AutoraterConfig
+	(*GenerationConfig)(nil),                                  // 23: google.cloud.aiplatform.v1.GenerationConfig
+	(*EvaluateDatasetResponse)(nil),                           // 24: google.cloud.aiplatform.v1.EvaluateDatasetResponse
 }
 var file_google_cloud_aiplatform_v1_tuning_job_proto_depIdxs = []int32{
 	12, // 0: google.cloud.aiplatform.v1.TuningJob.pre_tuned_model:type_name -> google.cloud.aiplatform.v1.PreTunedModel

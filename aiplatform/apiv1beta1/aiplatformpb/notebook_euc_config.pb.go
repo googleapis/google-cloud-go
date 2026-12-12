@@ -104,10 +104,10 @@ var File_google_cloud_aiplatform_v1beta1_notebook_euc_config_proto protoreflect.
 
 const file_google_cloud_aiplatform_v1beta1_notebook_euc_config_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/aiplatform/v1beta1/notebook_euc_config.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"n\n" +
-	"\x11NotebookEucConfig\x12&\n" +
-	"\feuc_disabled\x18\x01 \x01(\bB\x03\xe0A\x04R\veucDisabled\x121\n" +
-	"\x12bypass_actas_check\x18\x02 \x01(\bB\x03\xe0A\x03R\x10bypassActasCheckB\xed\x01\n" +
+	"9google/cloud/aiplatform/v1beta1/notebook_euc_config.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"p\n" +
+	"\x11NotebookEucConfig\x12'\n" +
+	"\feuc_disabled\x18\x01 \x01(\bB\x04\xe2A\x01\x04R\veucDisabled\x122\n" +
+	"\x12bypass_actas_check\x18\x02 \x01(\bB\x04\xe2A\x01\x03R\x10bypassActasCheckB\xed\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x16NotebookEucConfigProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (

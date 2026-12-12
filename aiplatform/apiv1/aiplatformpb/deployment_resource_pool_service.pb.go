@@ -649,36 +649,36 @@ var File_google_cloud_aiplatform_v1_deployment_resource_pool_service_proto proto
 
 const file_google_cloud_aiplatform_v1_deployment_resource_pool_service_proto_rawDesc = "" +
 	"\n" +
-	"Agoogle/cloud/aiplatform/v1/deployment_resource_pool_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/aiplatform/v1/deployed_model_ref.proto\x1a9google/cloud/aiplatform/v1/deployment_resource_pool.proto\x1a)google/cloud/aiplatform/v1/endpoint.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x9f\x02\n" +
-	"#CreateDeploymentResourcePoolRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12q\n" +
-	"\x18deployment_resource_pool\x18\x02 \x01(\v22.google.cloud.aiplatform.v1.DeploymentResourcePoolB\x03\xe0A\x02R\x16deploymentResourcePool\x12B\n" +
-	"\x1bdeployment_resource_pool_id\x18\x03 \x01(\tB\x03\xe0A\x02R\x18deploymentResourcePoolId\"\x90\x01\n" +
+	"Agoogle/cloud/aiplatform/v1/deployment_resource_pool_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/aiplatform/v1/deployed_model_ref.proto\x1a9google/cloud/aiplatform/v1/deployment_resource_pool.proto\x1a)google/cloud/aiplatform/v1/endpoint.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xa2\x02\n" +
+	"#CreateDeploymentResourcePoolRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12r\n" +
+	"\x18deployment_resource_pool\x18\x02 \x01(\v22.google.cloud.aiplatform.v1.DeploymentResourcePoolB\x04\xe2A\x01\x02R\x16deploymentResourcePool\x12C\n" +
+	"\x1bdeployment_resource_pool_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x18deploymentResourcePoolId\"\x90\x01\n" +
 	"-CreateDeploymentResourcePoolOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"p\n" +
-	" GetDeploymentResourcePoolRequest\x12L\n" +
-	"\x04name\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
-	"0aiplatform.googleapis.com/DeploymentResourcePoolR\x04name\"\xa3\x01\n" +
-	"\"ListDeploymentResourcePoolsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\x12!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"q\n" +
+	" GetDeploymentResourcePoolRequest\x12M\n" +
+	"\x04name\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
+	"0aiplatform.googleapis.com/DeploymentResourcePoolR\x04name\"\xa4\x01\n" +
+	"\"ListDeploymentResourcePoolsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\x12!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\xbd\x01\n" +
 	"#ListDeploymentResourcePoolsResponse\x12n\n" +
 	"\x19deployment_resource_pools\x18\x01 \x03(\v22.google.cloud.aiplatform.v1.DeploymentResourcePoolR\x17deploymentResourcePools\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xda\x01\n" +
-	"#UpdateDeploymentResourcePoolRequest\x12q\n" +
-	"\x18deployment_resource_pool\x18\x01 \x01(\v22.google.cloud.aiplatform.v1.DeploymentResourcePoolB\x03\xe0A\x02R\x16deploymentResourcePool\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xdc\x01\n" +
+	"#UpdateDeploymentResourcePoolRequest\x12r\n" +
+	"\x18deployment_resource_pool\x18\x01 \x01(\v22.google.cloud.aiplatform.v1.DeploymentResourcePoolB\x04\xe2A\x01\x02R\x16deploymentResourcePool\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
 	"updateMask\"\x90\x01\n" +
 	"-UpdateDeploymentResourcePoolOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"s\n" +
-	"#DeleteDeploymentResourcePoolRequest\x12L\n" +
-	"\x04name\x18\x01 \x01(\tB8\xe0A\x02\xfaA2\n" +
-	"0aiplatform.googleapis.com/DeploymentResourcePoolR\x04name\"\x97\x01\n" +
-	"\x1aQueryDeployedModelsRequest\x12=\n" +
-	"\x18deployment_resource_pool\x18\x01 \x01(\tB\x03\xe0A\x02R\x16deploymentResourcePool\x12\x1b\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"t\n" +
+	"#DeleteDeploymentResourcePoolRequest\x12M\n" +
+	"\x04name\x18\x01 \x01(\tB9\xe2A\x01\x02\xfaA2\n" +
+	"0aiplatform.googleapis.com/DeploymentResourcePoolR\x04name\"\x98\x01\n" +
+	"\x1aQueryDeployedModelsRequest\x12>\n" +
+	"\x18deployment_resource_pool\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x16deploymentResourcePool\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"\xea\x02\n" +

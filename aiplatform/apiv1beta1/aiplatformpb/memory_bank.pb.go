@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -38,6 +39,180 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// The type of Memory.
+type MemoryType int32
+
+const (
+	// Represents an unspecified memory type. This value should not be used.
+	MemoryType_MEMORY_TYPE_UNSPECIFIED MemoryType = 0
+	// Indicates belonging to a collection of natural language memories.
+	MemoryType_NATURAL_LANGUAGE_COLLECTION MemoryType = 1
+	// Indicates belonging to a structured profile.
+	MemoryType_STRUCTURED_PROFILE MemoryType = 3
+)
+
+// Enum value maps for MemoryType.
+var (
+	MemoryType_name = map[int32]string{
+		0: "MEMORY_TYPE_UNSPECIFIED",
+		1: "NATURAL_LANGUAGE_COLLECTION",
+		3: "STRUCTURED_PROFILE",
+	}
+	MemoryType_value = map[string]int32{
+		"MEMORY_TYPE_UNSPECIFIED":     0,
+		"NATURAL_LANGUAGE_COLLECTION": 1,
+		"STRUCTURED_PROFILE":          3,
+	}
+)
+
+func (x MemoryType) Enum() *MemoryType {
+	p := new(MemoryType)
+	*p = x
+	return p
+}
+
+func (x MemoryType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MemoryType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_enumTypes[0].Descriptor()
+}
+
+func (MemoryType) Type() protoreflect.EnumType {
+	return &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_enumTypes[0]
+}
+
+func (x MemoryType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MemoryType.Descriptor instead.
+func (MemoryType) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{0}
+}
+
+// Represents managed topics.
+type MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum int32
+
+const (
+	// Represents an unspecified topic. This value should not be used.
+	MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_MANAGED_TOPIC_ENUM_UNSPECIFIED MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum = 0
+	// Represents significant personal information about the User like first
+	// names, relationships, hobbies, important dates.
+	MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_USER_PERSONAL_INFO MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum = 1
+	// Represents stated or implied likes, dislikes, preferred styles, or
+	// patterns.
+	MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_USER_PREFERENCES MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum = 2
+	// Represents important milestones or conclusions within the dialogue.
+	MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_KEY_CONVERSATION_DETAILS MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum = 3
+	// Represents information that the user explicitly requested to remember
+	// or forget.
+	MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_EXPLICIT_INSTRUCTIONS MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum = 4
+)
+
+// Enum value maps for MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum.
+var (
+	MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum_name = map[int32]string{
+		0: "MANAGED_TOPIC_ENUM_UNSPECIFIED",
+		1: "USER_PERSONAL_INFO",
+		2: "USER_PREFERENCES",
+		3: "KEY_CONVERSATION_DETAILS",
+		4: "EXPLICIT_INSTRUCTIONS",
+	}
+	MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum_value = map[string]int32{
+		"MANAGED_TOPIC_ENUM_UNSPECIFIED": 0,
+		"USER_PERSONAL_INFO":             1,
+		"USER_PREFERENCES":               2,
+		"KEY_CONVERSATION_DETAILS":       3,
+		"EXPLICIT_INSTRUCTIONS":          4,
+	}
+)
+
+func (x MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum) Enum() *MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum {
+	p := new(MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum)
+	*p = x
+	return p
+}
+
+func (x MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_enumTypes[1].Descriptor()
+}
+
+func (MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum) Type() protoreflect.EnumType {
+	return &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_enumTypes[1]
+}
+
+func (x MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum.Descriptor instead.
+func (MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 0, 1, 0}
+}
+
+// Represents the operator to apply to the filter.
+type MemoryFilter_Operator int32
+
+const (
+	// Represents an unspecified operator. Defaults to EQUAL.
+	MemoryFilter_OPERATOR_UNSPECIFIED MemoryFilter_Operator = 0
+	// Equal to.
+	MemoryFilter_EQUAL MemoryFilter_Operator = 1
+	// Greater than.
+	MemoryFilter_GREATER_THAN MemoryFilter_Operator = 2
+	// Less than.
+	MemoryFilter_LESS_THAN MemoryFilter_Operator = 3
+)
+
+// Enum value maps for MemoryFilter_Operator.
+var (
+	MemoryFilter_Operator_name = map[int32]string{
+		0: "OPERATOR_UNSPECIFIED",
+		1: "EQUAL",
+		2: "GREATER_THAN",
+		3: "LESS_THAN",
+	}
+	MemoryFilter_Operator_value = map[string]int32{
+		"OPERATOR_UNSPECIFIED": 0,
+		"EQUAL":                1,
+		"GREATER_THAN":         2,
+		"LESS_THAN":            3,
+	}
+)
+
+func (x MemoryFilter_Operator) Enum() *MemoryFilter_Operator {
+	p := new(MemoryFilter_Operator)
+	*p = x
+	return p
+}
+
+func (x MemoryFilter_Operator) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MemoryFilter_Operator) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_enumTypes[2].Descriptor()
+}
+
+func (MemoryFilter_Operator) Type() protoreflect.EnumType {
+	return &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_enumTypes[2]
+}
+
+func (x MemoryFilter_Operator) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MemoryFilter_Operator.Descriptor instead.
+func (MemoryFilter_Operator) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{8, 0}
+}
 
 // A memory.
 type Memory struct {
@@ -50,24 +225,54 @@ type Memory struct {
 	//	*Memory_ExpireTime
 	//	*Memory_Ttl
 	Expiration isMemory_Expiration `protobuf_oneof:"expiration"`
-	// Identifier. The resource name of the Memory.
+	// (Input-only) The expiration of the Memory Revision created as a result of
+	// this request. If not set, Memory Bank will defer to
+	// `MemoryBankConfig.memory_revision_default_ttl` or the global default, 365
+	// days.
+	//
+	// Types that are valid to be assigned to RevisionExpiration:
+	//
+	//	*Memory_RevisionExpireTime
+	//	*Memory_RevisionTtl
+	//	*Memory_DisableMemoryRevisions
+	RevisionExpiration isMemory_RevisionExpiration `protobuf_oneof:"revision_expiration"`
+	// Identifier. Represents the resource name of the Memory.
 	// Format:
 	// `projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. Display name of the Memory.
+	// Optional. Represents the display name of the Memory.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// Optional. Description of the Memory.
+	// Optional. Represents the description of the Memory.
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	// Output only. Timestamp when this Memory was created.
+	// Output only. Represents the timestamp when this Memory was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// Output only. Timestamp when this Memory was most recently updated.
+	// Output only. Represents the timestamp when this Memory was most recently
+	// updated.
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
-	// Required. Semantic knowledge extracted from the source content.
+	// Optional. Represents semantic knowledge extracted from the source content.
 	Fact string `protobuf:"bytes,10,opt,name=fact,proto3" json:"fact,omitempty"`
-	// Required. Immutable. The scope of the Memory. Memories are isolated
-	// within their scope. The scope is defined when creating or generating
-	// memories. Scope values cannot contain the wildcard character '*'.
-	Scope         map[string]string `protobuf:"bytes,11,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Required. Immutable. Represents the scope of the Memory. Memories are
+	// isolated within their scope. The scope is defined when creating or
+	// generating memories. Scope values cannot contain the wildcard character
+	// '*'.
+	Scope map[string]string `protobuf:"bytes,11,rep,name=scope,proto3" json:"scope,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Optional. Represents the Topics of the Memory.
+	Topics []*MemoryTopicId `protobuf:"bytes,15,rep,name=topics,proto3" json:"topics,omitempty"`
+	// Optional. Input only. Represents the labels to apply to the Memory Revision
+	// created as a result of this request.
+	RevisionLabels map[string]string `protobuf:"bytes,19,rep,name=revision_labels,json=revisionLabels,proto3" json:"revision_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Optional. Represents user-provided metadata for the Memory. This
+	// information was provided when creating, updating, or generating the Memory.
+	// It was not generated by Memory Bank.
+	Metadata map[string]*MemoryMetadataValue `protobuf:"bytes,21,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Optional. Represents the type of the memory. If not set, the
+	// `NATURAL_LANGUAGE_COLLECTION` type is used. If `STRUCTURED_COLLECTION` or
+	// `STRUCTURED_PROFILE` is used, then `structured_data` must be provided.
+	MemoryType MemoryType `protobuf:"varint,22,opt,name=memory_type,json=memoryType,proto3,enum=google.cloud.aiplatform.v1beta1.MemoryType" json:"memory_type,omitempty"`
+	// Optional. Represents the structured content of the memory.
+	StructuredContent *Memory_StructuredContent `protobuf:"bytes,24,opt,name=structured_content,json=structuredContent,proto3" json:"structured_content,omitempty"`
+	// Optional. Represents the context of the memory.
+	Context       string `protobuf:"bytes,25,opt,name=context,proto3" json:"context,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -127,6 +332,40 @@ func (x *Memory) GetTtl() *durationpb.Duration {
 	return nil
 }
 
+func (x *Memory) GetRevisionExpiration() isMemory_RevisionExpiration {
+	if x != nil {
+		return x.RevisionExpiration
+	}
+	return nil
+}
+
+func (x *Memory) GetRevisionExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		if x, ok := x.RevisionExpiration.(*Memory_RevisionExpireTime); ok {
+			return x.RevisionExpireTime
+		}
+	}
+	return nil
+}
+
+func (x *Memory) GetRevisionTtl() *durationpb.Duration {
+	if x != nil {
+		if x, ok := x.RevisionExpiration.(*Memory_RevisionTtl); ok {
+			return x.RevisionTtl
+		}
+	}
+	return nil
+}
+
+func (x *Memory) GetDisableMemoryRevisions() bool {
+	if x != nil {
+		if x, ok := x.RevisionExpiration.(*Memory_DisableMemoryRevisions); ok {
+			return x.DisableMemoryRevisions
+		}
+	}
+	return false
+}
+
 func (x *Memory) GetName() string {
 	if x != nil {
 		return x.Name
@@ -176,20 +415,62 @@ func (x *Memory) GetScope() map[string]string {
 	return nil
 }
 
+func (x *Memory) GetTopics() []*MemoryTopicId {
+	if x != nil {
+		return x.Topics
+	}
+	return nil
+}
+
+func (x *Memory) GetRevisionLabels() map[string]string {
+	if x != nil {
+		return x.RevisionLabels
+	}
+	return nil
+}
+
+func (x *Memory) GetMetadata() map[string]*MemoryMetadataValue {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *Memory) GetMemoryType() MemoryType {
+	if x != nil {
+		return x.MemoryType
+	}
+	return MemoryType_MEMORY_TYPE_UNSPECIFIED
+}
+
+func (x *Memory) GetStructuredContent() *Memory_StructuredContent {
+	if x != nil {
+		return x.StructuredContent
+	}
+	return nil
+}
+
+func (x *Memory) GetContext() string {
+	if x != nil {
+		return x.Context
+	}
+	return ""
+}
+
 type isMemory_Expiration interface {
 	isMemory_Expiration()
 }
 
 type Memory_ExpireTime struct {
-	// Optional. Timestamp of when this resource is considered expired.
-	// This is *always* provided on output, regardless of what `expiration` was
-	// sent on input.
+	// Optional. Represents the timestamp of when this resource is considered
+	// expired. This is *always* provided on output when `expiration` is set on
+	// input, regardless of whether `expire_time` or `ttl` was provided.
 	ExpireTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=expire_time,json=expireTime,proto3,oneof"`
 }
 
 type Memory_Ttl struct {
-	// Optional. Input only. The TTL for this resource. The expiration time is
-	// computed: now + TTL.
+	// Optional. Input only. Represents the TTL for this resource. The
+	// expiration time is computed: now + TTL.
 	Ttl *durationpb.Duration `protobuf:"bytes,14,opt,name=ttl,proto3,oneof"`
 }
 
@@ -197,32 +478,1724 @@ func (*Memory_ExpireTime) isMemory_Expiration() {}
 
 func (*Memory_Ttl) isMemory_Expiration() {}
 
+type isMemory_RevisionExpiration interface {
+	isMemory_RevisionExpiration()
+}
+
+type Memory_RevisionExpireTime struct {
+	// Optional. Input only. Represents the timestamp of when the revision is
+	// considered expired. If not set, the memory revision will be kept until
+	// manually deleted.
+	RevisionExpireTime *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=revision_expire_time,json=revisionExpireTime,proto3,oneof"`
+}
+
+type Memory_RevisionTtl struct {
+	// Optional. Input only. Represents the TTL for the revision. The expiration
+	// time is computed: now + TTL.
+	RevisionTtl *durationpb.Duration `protobuf:"bytes,17,opt,name=revision_ttl,json=revisionTtl,proto3,oneof"`
+}
+
+type Memory_DisableMemoryRevisions struct {
+	// Optional. Input only. Indicates whether no revision will be created for
+	// this request.
+	DisableMemoryRevisions bool `protobuf:"varint,18,opt,name=disable_memory_revisions,json=disableMemoryRevisions,proto3,oneof"`
+}
+
+func (*Memory_RevisionExpireTime) isMemory_RevisionExpiration() {}
+
+func (*Memory_RevisionTtl) isMemory_RevisionExpiration() {}
+
+func (*Memory_DisableMemoryRevisions) isMemory_RevisionExpiration() {}
+
+// A memory topic identifier.
+// This will be used to label a Memory and to restrict which topics are eligible
+// for generation or retrieval.
+type MemoryTopicId struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Represents a topic identifier.
+	//
+	// Types that are valid to be assigned to TopicId:
+	//
+	//	*MemoryTopicId_CustomMemoryTopicLabel
+	//	*MemoryTopicId_ManagedMemoryTopic
+	TopicId       isMemoryTopicId_TopicId `protobuf_oneof:"topic_id"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryTopicId) Reset() {
+	*x = MemoryTopicId{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryTopicId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryTopicId) ProtoMessage() {}
+
+func (x *MemoryTopicId) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryTopicId.ProtoReflect.Descriptor instead.
+func (*MemoryTopicId) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *MemoryTopicId) GetTopicId() isMemoryTopicId_TopicId {
+	if x != nil {
+		return x.TopicId
+	}
+	return nil
+}
+
+func (x *MemoryTopicId) GetCustomMemoryTopicLabel() string {
+	if x != nil {
+		if x, ok := x.TopicId.(*MemoryTopicId_CustomMemoryTopicLabel); ok {
+			return x.CustomMemoryTopicLabel
+		}
+	}
+	return ""
+}
+
+func (x *MemoryTopicId) GetManagedMemoryTopic() MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum {
+	if x != nil {
+		if x, ok := x.TopicId.(*MemoryTopicId_ManagedMemoryTopic); ok {
+			return x.ManagedMemoryTopic
+		}
+	}
+	return MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_MANAGED_TOPIC_ENUM_UNSPECIFIED
+}
+
+type isMemoryTopicId_TopicId interface {
+	isMemoryTopicId_TopicId()
+}
+
+type MemoryTopicId_CustomMemoryTopicLabel struct {
+	// Optional. Represents the custom memory topic label.
+	CustomMemoryTopicLabel string `protobuf:"bytes,1,opt,name=custom_memory_topic_label,json=customMemoryTopicLabel,proto3,oneof"`
+}
+
+type MemoryTopicId_ManagedMemoryTopic struct {
+	// Optional. Represents the managed memory topic.
+	ManagedMemoryTopic MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum `protobuf:"varint,2,opt,name=managed_memory_topic,json=managedMemoryTopic,proto3,enum=google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum,oneof"`
+}
+
+func (*MemoryTopicId_CustomMemoryTopicLabel) isMemoryTopicId_TopicId() {}
+
+func (*MemoryTopicId_ManagedMemoryTopic) isMemoryTopicId_TopicId() {}
+
+// Represents configuration for organizing natural language memories for a
+// particular scope.
+type MemoryBankCustomizationConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Represents the scope keys (i.e. 'user_id') for which to use this
+	// config. A request's scope must include all of the provided keys for the
+	// config to be used (order does not matter). If empty, then the config will
+	// be used for all requests that do not have a more specific config. Only one
+	// default config is allowed per Memory Bank.
+	ScopeKeys []string `protobuf:"bytes,1,rep,name=scope_keys,json=scopeKeys,proto3" json:"scope_keys,omitempty"`
+	// Optional. Represents topics of information that should be extracted from
+	// conversations and stored as memories. If not set, then Memory Bank's
+	// default topics will be used.
+	MemoryTopics []*MemoryBankCustomizationConfig_MemoryTopic `protobuf:"bytes,2,rep,name=memory_topics,json=memoryTopics,proto3" json:"memory_topics,omitempty"`
+	// Optional. Provides examples of how to generate memories for a particular
+	// scope.
+	GenerateMemoriesExamples []*MemoryBankCustomizationConfig_GenerateMemoriesExample `protobuf:"bytes,3,rep,name=generate_memories_examples,json=generateMemoriesExamples,proto3" json:"generate_memories_examples,omitempty"`
+	// Optional. Indicates whether the memories will be generated in the third
+	// person (i.e. "The user generates memories with Memory Bank."). By default,
+	// the memories will be generated in the first person (i.e. "I generate
+	// memories with Memory Bank.")
+	EnableThirdPersonMemories bool `protobuf:"varint,4,opt,name=enable_third_person_memories,json=enableThirdPersonMemories,proto3" json:"enable_third_person_memories,omitempty"`
+	// Optional. Represents configuration for customizing how memories are
+	// consolidated together.
+	ConsolidationConfig *MemoryBankCustomizationConfig_ConsolidationConfig `protobuf:"bytes,5,opt,name=consolidation_config,json=consolidationConfig,proto3" json:"consolidation_config,omitempty"`
+	// Optional. Indicates whether natural language memory generation should be
+	// disabled for all requests. By default, natural language memory generation
+	// is enabled. Set this to `true` when you only want to generate structured
+	// memories.
+	DisableNaturalLanguageMemories bool `protobuf:"varint,6,opt,name=disable_natural_language_memories,json=disableNaturalLanguageMemories,proto3" json:"disable_natural_language_memories,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig) Reset() {
+	*x = MemoryBankCustomizationConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig) ProtoMessage() {}
+
+func (x *MemoryBankCustomizationConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *MemoryBankCustomizationConfig) GetScopeKeys() []string {
+	if x != nil {
+		return x.ScopeKeys
+	}
+	return nil
+}
+
+func (x *MemoryBankCustomizationConfig) GetMemoryTopics() []*MemoryBankCustomizationConfig_MemoryTopic {
+	if x != nil {
+		return x.MemoryTopics
+	}
+	return nil
+}
+
+func (x *MemoryBankCustomizationConfig) GetGenerateMemoriesExamples() []*MemoryBankCustomizationConfig_GenerateMemoriesExample {
+	if x != nil {
+		return x.GenerateMemoriesExamples
+	}
+	return nil
+}
+
+func (x *MemoryBankCustomizationConfig) GetEnableThirdPersonMemories() bool {
+	if x != nil {
+		return x.EnableThirdPersonMemories
+	}
+	return false
+}
+
+func (x *MemoryBankCustomizationConfig) GetConsolidationConfig() *MemoryBankCustomizationConfig_ConsolidationConfig {
+	if x != nil {
+		return x.ConsolidationConfig
+	}
+	return nil
+}
+
+func (x *MemoryBankCustomizationConfig) GetDisableNaturalLanguageMemories() bool {
+	if x != nil {
+		return x.DisableNaturalLanguageMemories
+	}
+	return false
+}
+
+// Represents configuration for organizing structured memories for a particular
+// scope.
+type StructuredMemoryConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Represents the scope keys (i.e. 'user_id') for which to use this
+	// config. A request's scope must include all of the provided keys for the
+	// config to be used (order does not matter). If empty, then the config will
+	// be used for all requests that do not have a more specific config. Only one
+	// default config is allowed per Memory Bank.
+	ScopeKeys []string `protobuf:"bytes,1,rep,name=scope_keys,json=scopeKeys,proto3" json:"scope_keys,omitempty"`
+	// Optional. Represents configuration of the structured memories' schemas.
+	SchemaConfigs []*StructuredMemoryConfig_SchemaConfig `protobuf:"bytes,2,rep,name=schema_configs,json=schemaConfigs,proto3" json:"schema_configs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StructuredMemoryConfig) Reset() {
+	*x = StructuredMemoryConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StructuredMemoryConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StructuredMemoryConfig) ProtoMessage() {}
+
+func (x *StructuredMemoryConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StructuredMemoryConfig.ProtoReflect.Descriptor instead.
+func (*StructuredMemoryConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *StructuredMemoryConfig) GetScopeKeys() []string {
+	if x != nil {
+		return x.ScopeKeys
+	}
+	return nil
+}
+
+func (x *StructuredMemoryConfig) GetSchemaConfigs() []*StructuredMemoryConfig_SchemaConfig {
+	if x != nil {
+		return x.SchemaConfigs
+	}
+	return nil
+}
+
+// A revision of a Memory.
+type MemoryRevision struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifier. Represents the resource name of the Memory Revision.
+	// Format:
+	// `projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Output only. Represents the timestamp when this Memory Revision was
+	// created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Output only. Represents the timestamp of when this resource is considered
+	// expired.
+	ExpireTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
+	// Output only. Represents the fact of the Memory Revision. This corresponds
+	// to the `fact` field of the parent Memory at the time of revision creation.
+	Fact string `protobuf:"bytes,4,opt,name=fact,proto3" json:"fact,omitempty"`
+	// Output only. Represents the labels of the Memory Revision. These labels are
+	// applied to the MemoryRevision when it is created based on
+	// `GenerateMemoriesRequest.revision_labels`.
+	Labels map[string]string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Output only. Represents the extracted memories from the source content
+	// before consolidation when the memory was updated via GenerateMemories. This
+	// information was used to modify an existing Memory via Consolidation.
+	ExtractedMemories []*IntermediateExtractedMemory `protobuf:"bytes,6,rep,name=extracted_memories,json=extractedMemories,proto3" json:"extracted_memories,omitempty"`
+	// Output only. Represents the structured value of the memory at the time of
+	// revision creation.
+	StructuredData *structpb.Struct `protobuf:"bytes,7,opt,name=structured_data,json=structuredData,proto3" json:"structured_data,omitempty"`
+	// Output only. Represents the context of the Memory Revision. The context may
+	// include context from both the historical revisions and the extracted
+	// content.
+	Context       string `protobuf:"bytes,8,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryRevision) Reset() {
+	*x = MemoryRevision{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryRevision) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryRevision) ProtoMessage() {}
+
+func (x *MemoryRevision) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryRevision.ProtoReflect.Descriptor instead.
+func (*MemoryRevision) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *MemoryRevision) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *MemoryRevision) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *MemoryRevision) GetExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireTime
+	}
+	return nil
+}
+
+func (x *MemoryRevision) GetFact() string {
+	if x != nil {
+		return x.Fact
+	}
+	return ""
+}
+
+func (x *MemoryRevision) GetLabels() map[string]string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *MemoryRevision) GetExtractedMemories() []*IntermediateExtractedMemory {
+	if x != nil {
+		return x.ExtractedMemories
+	}
+	return nil
+}
+
+func (x *MemoryRevision) GetStructuredData() *structpb.Struct {
+	if x != nil {
+		return x.StructuredData
+	}
+	return nil
+}
+
+func (x *MemoryRevision) GetContext() string {
+	if x != nil {
+		return x.Context
+	}
+	return ""
+}
+
+// An extracted memory that is the intermediate result before consolidation.
+type IntermediateExtractedMemory struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Represents the fact of the extracted memory.
+	Fact string `protobuf:"bytes,1,opt,name=fact,proto3" json:"fact,omitempty"`
+	// Output only. Represents the structured value of the extracted memory.
+	StructuredData *structpb.Struct `protobuf:"bytes,3,opt,name=structured_data,json=structuredData,proto3" json:"structured_data,omitempty"`
+	// Output only. Represents the explanation of why the information was
+	// extracted from the source content.
+	Context       string `protobuf:"bytes,4,opt,name=context,proto3" json:"context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IntermediateExtractedMemory) Reset() {
+	*x = IntermediateExtractedMemory{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IntermediateExtractedMemory) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IntermediateExtractedMemory) ProtoMessage() {}
+
+func (x *IntermediateExtractedMemory) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IntermediateExtractedMemory.ProtoReflect.Descriptor instead.
+func (*IntermediateExtractedMemory) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *IntermediateExtractedMemory) GetFact() string {
+	if x != nil {
+		return x.Fact
+	}
+	return ""
+}
+
+func (x *IntermediateExtractedMemory) GetStructuredData() *structpb.Struct {
+	if x != nil {
+		return x.StructuredData
+	}
+	return nil
+}
+
+func (x *IntermediateExtractedMemory) GetContext() string {
+	if x != nil {
+		return x.Context
+	}
+	return ""
+}
+
+// Memory metadata.
+type MemoryMetadataValue struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Represents the value of the metadata.
+	//
+	// Types that are valid to be assigned to Value:
+	//
+	//	*MemoryMetadataValue_StringValue
+	//	*MemoryMetadataValue_DoubleValue
+	//	*MemoryMetadataValue_BoolValue
+	//	*MemoryMetadataValue_TimestampValue
+	Value         isMemoryMetadataValue_Value `protobuf_oneof:"value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryMetadataValue) Reset() {
+	*x = MemoryMetadataValue{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryMetadataValue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryMetadataValue) ProtoMessage() {}
+
+func (x *MemoryMetadataValue) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryMetadataValue.ProtoReflect.Descriptor instead.
+func (*MemoryMetadataValue) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *MemoryMetadataValue) GetValue() isMemoryMetadataValue_Value {
+	if x != nil {
+		return x.Value
+	}
+	return nil
+}
+
+func (x *MemoryMetadataValue) GetStringValue() string {
+	if x != nil {
+		if x, ok := x.Value.(*MemoryMetadataValue_StringValue); ok {
+			return x.StringValue
+		}
+	}
+	return ""
+}
+
+func (x *MemoryMetadataValue) GetDoubleValue() float64 {
+	if x != nil {
+		if x, ok := x.Value.(*MemoryMetadataValue_DoubleValue); ok {
+			return x.DoubleValue
+		}
+	}
+	return 0
+}
+
+func (x *MemoryMetadataValue) GetBoolValue() bool {
+	if x != nil {
+		if x, ok := x.Value.(*MemoryMetadataValue_BoolValue); ok {
+			return x.BoolValue
+		}
+	}
+	return false
+}
+
+func (x *MemoryMetadataValue) GetTimestampValue() *timestamppb.Timestamp {
+	if x != nil {
+		if x, ok := x.Value.(*MemoryMetadataValue_TimestampValue); ok {
+			return x.TimestampValue
+		}
+	}
+	return nil
+}
+
+type isMemoryMetadataValue_Value interface {
+	isMemoryMetadataValue_Value()
+}
+
+type MemoryMetadataValue_StringValue struct {
+	// Represents a string value.
+	StringValue string `protobuf:"bytes,1,opt,name=string_value,json=stringValue,proto3,oneof"`
+}
+
+type MemoryMetadataValue_DoubleValue struct {
+	// Represents a double value.
+	DoubleValue float64 `protobuf:"fixed64,2,opt,name=double_value,json=doubleValue,proto3,oneof"`
+}
+
+type MemoryMetadataValue_BoolValue struct {
+	// Represents a boolean value.
+	BoolValue bool `protobuf:"varint,3,opt,name=bool_value,json=boolValue,proto3,oneof"`
+}
+
+type MemoryMetadataValue_TimestampValue struct {
+	// Represents a timestamp value. When filtering on timestamp values, only
+	// the seconds field will be compared.
+	TimestampValue *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=timestamp_value,json=timestampValue,proto3,oneof"`
+}
+
+func (*MemoryMetadataValue_StringValue) isMemoryMetadataValue_Value() {}
+
+func (*MemoryMetadataValue_DoubleValue) isMemoryMetadataValue_Value() {}
+
+func (*MemoryMetadataValue_BoolValue) isMemoryMetadataValue_Value() {}
+
+func (*MemoryMetadataValue_TimestampValue) isMemoryMetadataValue_Value() {}
+
+// A conjunction of filters that will be combined using AND logic.
+type MemoryConjunctionFilter struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Represents filters that will be combined using AND logic.
+	Filters       []*MemoryFilter `protobuf:"bytes,1,rep,name=filters,proto3" json:"filters,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryConjunctionFilter) Reset() {
+	*x = MemoryConjunctionFilter{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryConjunctionFilter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryConjunctionFilter) ProtoMessage() {}
+
+func (x *MemoryConjunctionFilter) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryConjunctionFilter.ProtoReflect.Descriptor instead.
+func (*MemoryConjunctionFilter) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *MemoryConjunctionFilter) GetFilters() []*MemoryFilter {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
+}
+
+// Filter to apply when retrieving memories.
+type MemoryFilter struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Represents the key of the filter. For example, "author" would apply to
+	// `metadata` entries with the key "author".
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Represents the operator to apply to the filter. If not set, then EQUAL
+	// will be used.
+	Op MemoryFilter_Operator `protobuf:"varint,2,opt,name=op,proto3,enum=google.cloud.aiplatform.v1beta1.MemoryFilter_Operator" json:"op,omitempty"`
+	// Represents the value to compare to.
+	Value *MemoryMetadataValue `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
+	// Indicates whether the filter will be negated.
+	Negate        bool `protobuf:"varint,4,opt,name=negate,proto3" json:"negate,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryFilter) Reset() {
+	*x = MemoryFilter{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryFilter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryFilter) ProtoMessage() {}
+
+func (x *MemoryFilter) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryFilter.ProtoReflect.Descriptor instead.
+func (*MemoryFilter) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *MemoryFilter) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *MemoryFilter) GetOp() MemoryFilter_Operator {
+	if x != nil {
+		return x.Op
+	}
+	return MemoryFilter_OPERATOR_UNSPECIFIED
+}
+
+func (x *MemoryFilter) GetValue() *MemoryMetadataValue {
+	if x != nil {
+		return x.Value
+	}
+	return nil
+}
+
+func (x *MemoryFilter) GetNegate() bool {
+	if x != nil {
+		return x.Negate
+	}
+	return false
+}
+
+// Represents configuration for triggering generation.
+type MemoryGenerationTriggerConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Represents the active rule that determines when to flush the
+	// buffer. If not set, then the stream will be force flushed immediately.
+	GenerationRule *MemoryGenerationTriggerConfig_GenerationTriggerRule `protobuf:"bytes,1,opt,name=generation_rule,json=generationRule,proto3" json:"generation_rule,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MemoryGenerationTriggerConfig) Reset() {
+	*x = MemoryGenerationTriggerConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryGenerationTriggerConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryGenerationTriggerConfig) ProtoMessage() {}
+
+func (x *MemoryGenerationTriggerConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryGenerationTriggerConfig.ProtoReflect.Descriptor instead.
+func (*MemoryGenerationTriggerConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *MemoryGenerationTriggerConfig) GetGenerationRule() *MemoryGenerationTriggerConfig_GenerationTriggerRule {
+	if x != nil {
+		return x.GenerationRule
+	}
+	return nil
+}
+
+// A memory profile.
+type MemoryProfile struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Represents the ID of the schema. This ID corresponds to the `schema_id`
+	// defined inside the SchemaConfig, under StructuredMemoryCustomizationConfig.
+	SchemaId string `protobuf:"bytes,1,opt,name=schema_id,json=schemaId,proto3" json:"schema_id,omitempty"`
+	// Represents the profile data.
+	Profile       *structpb.Struct `protobuf:"bytes,2,opt,name=profile,proto3" json:"profile,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryProfile) Reset() {
+	*x = MemoryProfile{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryProfile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryProfile) ProtoMessage() {}
+
+func (x *MemoryProfile) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryProfile.ProtoReflect.Descriptor instead.
+func (*MemoryProfile) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *MemoryProfile) GetSchemaId() string {
+	if x != nil {
+		return x.SchemaId
+	}
+	return ""
+}
+
+func (x *MemoryProfile) GetProfile() *structpb.Struct {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
+// Represents the structured value of the memory.
+type Memory_StructuredContent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Represents the structured value of the memory.
+	Data *structpb.Struct `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
+	// Required. Represents the schema ID for which this structured memory
+	// belongs to.
+	SchemaId      string `protobuf:"bytes,2,opt,name=schema_id,json=schemaId,proto3" json:"schema_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Memory_StructuredContent) Reset() {
+	*x = Memory_StructuredContent{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Memory_StructuredContent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Memory_StructuredContent) ProtoMessage() {}
+
+func (x *Memory_StructuredContent) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Memory_StructuredContent.ProtoReflect.Descriptor instead.
+func (*Memory_StructuredContent) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{0, 0}
+}
+
+func (x *Memory_StructuredContent) GetData() *structpb.Struct {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *Memory_StructuredContent) GetSchemaId() string {
+	if x != nil {
+		return x.SchemaId
+	}
+	return ""
+}
+
+// A topic of information that should be extracted from conversations and
+// stored as memories.
+type MemoryBankCustomizationConfig_MemoryTopic struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Represents the type of the topic.
+	//
+	// Types that are valid to be assigned to TopicType:
+	//
+	//	*MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic_
+	//	*MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_
+	TopicType     isMemoryBankCustomizationConfig_MemoryTopic_TopicType `protobuf_oneof:"topic_type"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic) Reset() {
+	*x = MemoryBankCustomizationConfig_MemoryTopic{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig_MemoryTopic) ProtoMessage() {}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_MemoryTopic.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig_MemoryTopic) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 0}
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic) GetTopicType() isMemoryBankCustomizationConfig_MemoryTopic_TopicType {
+	if x != nil {
+		return x.TopicType
+	}
+	return nil
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic) GetCustomMemoryTopic() *MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic {
+	if x != nil {
+		if x, ok := x.TopicType.(*MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic_); ok {
+			return x.CustomMemoryTopic
+		}
+	}
+	return nil
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic) GetManagedMemoryTopic() *MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic {
+	if x != nil {
+		if x, ok := x.TopicType.(*MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_); ok {
+			return x.ManagedMemoryTopic
+		}
+	}
+	return nil
+}
+
+type isMemoryBankCustomizationConfig_MemoryTopic_TopicType interface {
+	isMemoryBankCustomizationConfig_MemoryTopic_TopicType()
+}
+
+type MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic_ struct {
+	// A custom memory topic defined by the developer.
+	CustomMemoryTopic *MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic `protobuf:"bytes,3,opt,name=custom_memory_topic,json=customMemoryTopic,proto3,oneof"`
+}
+
+type MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ struct {
+	// A managed memory topic defined by Memory Bank.
+	ManagedMemoryTopic *MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic `protobuf:"bytes,4,opt,name=managed_memory_topic,json=managedMemoryTopic,proto3,oneof"`
+}
+
+func (*MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic_) isMemoryBankCustomizationConfig_MemoryTopic_TopicType() {
+}
+
+func (*MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_) isMemoryBankCustomizationConfig_MemoryTopic_TopicType() {
+}
+
+// An example of how to generate memories for a particular scope.
+type MemoryBankCustomizationConfig_GenerateMemoriesExample struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Represents the input source for the example.
+	//
+	// Types that are valid to be assigned to Source:
+	//
+	//	*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_
+	Source isMemoryBankCustomizationConfig_GenerateMemoriesExample_Source `protobuf_oneof:"source"`
+	// Optional. Represents the memories that are expected to be generated from
+	// the input conversation. An empty list indicates that no memories are
+	// expected to be generated for the input conversation.
+	GeneratedMemories []*MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory `protobuf:"bytes,4,rep,name=generated_memories,json=generatedMemories,proto3" json:"generated_memories,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample) Reset() {
+	*x = MemoryBankCustomizationConfig_GenerateMemoriesExample{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample) ProtoMessage() {}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_GenerateMemoriesExample.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 1}
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample) GetSource() isMemoryBankCustomizationConfig_GenerateMemoriesExample_Source {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample) GetConversationSource() *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource {
+	if x != nil {
+		if x, ok := x.Source.(*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_); ok {
+			return x.ConversationSource
+		}
+	}
+	return nil
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample) GetGeneratedMemories() []*MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory {
+	if x != nil {
+		return x.GeneratedMemories
+	}
+	return nil
+}
+
+type isMemoryBankCustomizationConfig_GenerateMemoriesExample_Source interface {
+	isMemoryBankCustomizationConfig_GenerateMemoriesExample_Source()
+}
+
+type MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_ struct {
+	// A conversation source for the example.
+	ConversationSource *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource `protobuf:"bytes,3,opt,name=conversation_source,json=conversationSource,proto3,oneof"`
+}
+
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_) isMemoryBankCustomizationConfig_GenerateMemoriesExample_Source() {
+}
+
+// Represents configuration for customizing how memories are consolidated.
+type MemoryBankCustomizationConfig_ConsolidationConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Represents the maximum number of revisions to consider for each
+	// candidate memory. If not set, then the default value (1) will be used,
+	// which means that only the latest revision will be considered.
+	RevisionsPerCandidateCount int32 `protobuf:"varint,1,opt,name=revisions_per_candidate_count,json=revisionsPerCandidateCount,proto3" json:"revisions_per_candidate_count,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig_ConsolidationConfig) Reset() {
+	*x = MemoryBankCustomizationConfig_ConsolidationConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig_ConsolidationConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig_ConsolidationConfig) ProtoMessage() {}
+
+func (x *MemoryBankCustomizationConfig_ConsolidationConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_ConsolidationConfig.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig_ConsolidationConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 2}
+}
+
+func (x *MemoryBankCustomizationConfig_ConsolidationConfig) GetRevisionsPerCandidateCount() int32 {
+	if x != nil {
+		return x.RevisionsPerCandidateCount
+	}
+	return 0
+}
+
+// A custom memory topic defined by the developer.
+type MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Represents the label of the topic.
+	Label string `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
+	// Required. Represents the description of the memory topic. This should
+	// explain what information should be extracted for this topic.
+	Description   string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic) Reset() {
+	*x = MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic) ProtoMessage() {}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 0, 0}
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+// A managed memory topic defined by the system.
+type MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Represents the managed topic.
+	ManagedTopicEnum MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum `protobuf:"varint,1,opt,name=managed_topic_enum,json=managedTopicEnum,proto3,enum=google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum" json:"managed_topic_enum,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic) Reset() {
+	*x = MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic) ProtoMessage() {}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 0, 1}
+}
+
+func (x *MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic) GetManagedTopicEnum() MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum {
+	if x != nil {
+		return x.ManagedTopicEnum
+	}
+	return MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_MANAGED_TOPIC_ENUM_UNSPECIFIED
+}
+
+// A conversation source for the example. This is similar to
+// `DirectContentsSource`.
+type MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Represents the input conversation events for the example.
+	Events        []*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource) Reset() {
+	*x = MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource) ProtoMessage() {}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 1, 0}
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource) GetEvents() []*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+// A memory generated by the operation.
+type MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Represents the fact to generate a memory from.
+	Fact string `protobuf:"bytes,1,opt,name=fact,proto3" json:"fact,omitempty"`
+	// Optional. Represents the list of topics that the memory should be
+	// associated with. For example, use `custom_memory_topic_label =
+	// "jargon"` if the extracted memory is an example of memory extraction
+	// for the custom topic `jargon`.
+	Topics        []*MemoryTopicId `protobuf:"bytes,2,rep,name=topics,proto3" json:"topics,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory) Reset() {
+	*x = MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory) ProtoMessage() {}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 1, 1}
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory) GetFact() string {
+	if x != nil {
+		return x.Fact
+	}
+	return ""
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory) GetTopics() []*MemoryTopicId {
+	if x != nil {
+		return x.Topics
+	}
+	return nil
+}
+
+// A single conversation event.
+type MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Represents the content of the event.
+	Content       *Content `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event) Reset() {
+	*x = MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event) ProtoMessage() {
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event.ProtoReflect.Descriptor instead.
+func (*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{2, 1, 0, 0}
+}
+
+func (x *MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event) GetContent() *Content {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+// Schema configuration for structured memories.
+type StructuredMemoryConfig_SchemaConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Represents the ID of the schema. Must be 1-63 characters, start
+	// with a lowercase letter, and consist of lowercase letters, numbers, and
+	// hyphens.
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Required. Represents the OpenAPI schema of the structured memories. The
+	// schema `type` cannot be `ARRAY` when `memory_type` is
+	// `STRUCTURED_PROFILE`.
+	Schema *Schema `protobuf:"bytes,2,opt,name=schema,proto3" json:"schema,omitempty"`
+	// Optional. Represents the type of the structured memories associated with
+	// the schema. If not set, then `STRUCTURED_PROFILE` will be used.
+	MemoryType MemoryType `protobuf:"varint,3,opt,name=memory_type,json=memoryType,proto3,enum=google.cloud.aiplatform.v1beta1.MemoryType" json:"memory_type,omitempty"`
+	// Optional. Represents the JSON Schema of the structured memories.
+	JsonSchema    *structpb.Value `protobuf:"bytes,5,opt,name=json_schema,json=jsonSchema,proto3" json:"json_schema,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StructuredMemoryConfig_SchemaConfig) Reset() {
+	*x = StructuredMemoryConfig_SchemaConfig{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StructuredMemoryConfig_SchemaConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StructuredMemoryConfig_SchemaConfig) ProtoMessage() {}
+
+func (x *StructuredMemoryConfig_SchemaConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StructuredMemoryConfig_SchemaConfig.ProtoReflect.Descriptor instead.
+func (*StructuredMemoryConfig_SchemaConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{3, 0}
+}
+
+func (x *StructuredMemoryConfig_SchemaConfig) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *StructuredMemoryConfig_SchemaConfig) GetSchema() *Schema {
+	if x != nil {
+		return x.Schema
+	}
+	return nil
+}
+
+func (x *StructuredMemoryConfig_SchemaConfig) GetMemoryType() MemoryType {
+	if x != nil {
+		return x.MemoryType
+	}
+	return MemoryType_MEMORY_TYPE_UNSPECIFIED
+}
+
+func (x *StructuredMemoryConfig_SchemaConfig) GetJsonSchema() *structpb.Value {
+	if x != nil {
+		return x.JsonSchema
+	}
+	return nil
+}
+
+// Represents the active rule that determines when to flush the buffer.
+type MemoryGenerationTriggerConfig_GenerationTriggerRule struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Represents the time based condition that triggers generation.
+	//
+	// Types that are valid to be assigned to TimeBasedCondition:
+	//
+	//	*MemoryGenerationTriggerConfig_GenerationTriggerRule_IdleDuration
+	//	*MemoryGenerationTriggerConfig_GenerationTriggerRule_FixedInterval
+	TimeBasedCondition isMemoryGenerationTriggerConfig_GenerationTriggerRule_TimeBasedCondition `protobuf_oneof:"time_based_condition"`
+	// Specifies how much context to carry over from one generation window into
+	// the next, so that memories stay coherent across GenerateMemories calls.
+	// Carried-over events do not count toward the trigger rule.
+	//
+	// Types that are valid to be assigned to OverlapWindow:
+	//
+	//	*MemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapEventCount
+	OverlapWindow isMemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapWindow `protobuf_oneof:"overlap_window"`
+	// Optional. Specifies to trigger generation when the event count reaches
+	// this limit.
+	EventCount    int32 `protobuf:"varint,4,opt,name=event_count,json=eventCount,proto3" json:"event_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) Reset() {
+	*x = MemoryGenerationTriggerConfig_GenerationTriggerRule{}
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryGenerationTriggerConfig_GenerationTriggerRule) ProtoMessage() {}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryGenerationTriggerConfig_GenerationTriggerRule.ProtoReflect.Descriptor instead.
+func (*MemoryGenerationTriggerConfig_GenerationTriggerRule) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP(), []int{9, 0}
+}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) GetTimeBasedCondition() isMemoryGenerationTriggerConfig_GenerationTriggerRule_TimeBasedCondition {
+	if x != nil {
+		return x.TimeBasedCondition
+	}
+	return nil
+}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) GetIdleDuration() *durationpb.Duration {
+	if x != nil {
+		if x, ok := x.TimeBasedCondition.(*MemoryGenerationTriggerConfig_GenerationTriggerRule_IdleDuration); ok {
+			return x.IdleDuration
+		}
+	}
+	return nil
+}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) GetFixedInterval() *durationpb.Duration {
+	if x != nil {
+		if x, ok := x.TimeBasedCondition.(*MemoryGenerationTriggerConfig_GenerationTriggerRule_FixedInterval); ok {
+			return x.FixedInterval
+		}
+	}
+	return nil
+}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) GetOverlapWindow() isMemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapWindow {
+	if x != nil {
+		return x.OverlapWindow
+	}
+	return nil
+}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) GetOverlapEventCount() int32 {
+	if x != nil {
+		if x, ok := x.OverlapWindow.(*MemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapEventCount); ok {
+			return x.OverlapEventCount
+		}
+	}
+	return 0
+}
+
+func (x *MemoryGenerationTriggerConfig_GenerationTriggerRule) GetEventCount() int32 {
+	if x != nil {
+		return x.EventCount
+	}
+	return 0
+}
+
+type isMemoryGenerationTriggerConfig_GenerationTriggerRule_TimeBasedCondition interface {
+	isMemoryGenerationTriggerConfig_GenerationTriggerRule_TimeBasedCondition()
+}
+
+type MemoryGenerationTriggerConfig_GenerationTriggerRule_IdleDuration struct {
+	// Optional. Specifies to trigger generation if the stream is inactive for
+	// the specified duration after the most recent event. The duration must
+	// have a minute-level granularity.
+	IdleDuration *durationpb.Duration `protobuf:"bytes,1,opt,name=idle_duration,json=idleDuration,proto3,oneof"`
+}
+
+type MemoryGenerationTriggerConfig_GenerationTriggerRule_FixedInterval struct {
+	// Optional. Specifies to trigger generation at a fixed interval. The
+	// duration must have a minute-level granularity.
+	FixedInterval *durationpb.Duration `protobuf:"bytes,2,opt,name=fixed_interval,json=fixedInterval,proto3,oneof"`
+}
+
+func (*MemoryGenerationTriggerConfig_GenerationTriggerRule_IdleDuration) isMemoryGenerationTriggerConfig_GenerationTriggerRule_TimeBasedCondition() {
+}
+
+func (*MemoryGenerationTriggerConfig_GenerationTriggerRule_FixedInterval) isMemoryGenerationTriggerConfig_GenerationTriggerRule_TimeBasedCondition() {
+}
+
+type isMemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapWindow interface {
+	isMemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapWindow()
+}
+
+type MemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapEventCount struct {
+	// Optional. Re-include the last N already-processed events in the next
+	// window.
+	OverlapEventCount int32 `protobuf:"varint,5,opt,name=overlap_event_count,json=overlapEventCount,proto3,oneof"`
+}
+
+func (*MemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapEventCount) isMemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapWindow() {
+}
+
 var File_google_cloud_aiplatform_v1beta1_memory_bank_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1beta1/memory_bank.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb6\x05\n" +
-	"\x06Memory\x12B\n" +
-	"\vexpire_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01H\x00R\n" +
-	"expireTime\x122\n" +
-	"\x03ttl\x18\x0e \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x01H\x00R\x03ttl\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x01R\vdisplayName\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x01R\vdescription\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
+	"1google/cloud/aiplatform/v1beta1/memory_bank.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a-google/cloud/aiplatform/v1beta1/openapi.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\x0e\n" +
+	"\x06Memory\x12C\n" +
+	"\vexpire_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01H\x00R\n" +
+	"expireTime\x123\n" +
+	"\x03ttl\x18\x0e \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01H\x00R\x03ttl\x12U\n" +
+	"\x14revision_expire_time\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\x05\xe2A\x02\x01\x04H\x01R\x12revisionExpireTime\x12E\n" +
+	"\frevision_ttl\x18\x11 \x01(\v2\x19.google.protobuf.DurationB\x05\xe2A\x02\x01\x04H\x01R\vrevisionTtl\x12A\n" +
+	"\x18disable_memory_revisions\x18\x12 \x01(\bB\x05\xe2A\x02\x01\x04H\x01R\x16disableMemoryRevisions\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
 	"\x04fact\x18\n" +
-	" \x01(\tB\x03\xe0A\x02R\x04fact\x12M\n" +
-	"\x05scope\x18\v \x03(\v22.google.cloud.aiplatform.v1beta1.Memory.ScopeEntryB\x03\xe0A\x02R\x05scope\x1a8\n" +
+	" \x01(\tB\x04\xe2A\x01\x01R\x04fact\x12N\n" +
+	"\x05scope\x18\v \x03(\v22.google.cloud.aiplatform.v1beta1.Memory.ScopeEntryB\x04\xe2A\x01\x02R\x05scope\x12L\n" +
+	"\x06topics\x18\x0f \x03(\v2..google.cloud.aiplatform.v1beta1.MemoryTopicIdB\x04\xe2A\x01\x01R\x06topics\x12k\n" +
+	"\x0frevision_labels\x18\x13 \x03(\v2;.google.cloud.aiplatform.v1beta1.Memory.RevisionLabelsEntryB\x05\xe2A\x02\x01\x04R\x0erevisionLabels\x12W\n" +
+	"\bmetadata\x18\x15 \x03(\v25.google.cloud.aiplatform.v1beta1.Memory.MetadataEntryB\x04\xe2A\x01\x01R\bmetadata\x12R\n" +
+	"\vmemory_type\x18\x16 \x01(\x0e2+.google.cloud.aiplatform.v1beta1.MemoryTypeB\x04\xe2A\x01\x01R\n" +
+	"memoryType\x12n\n" +
+	"\x12structured_content\x18\x18 \x01(\v29.google.cloud.aiplatform.v1beta1.Memory.StructuredContentB\x04\xe2A\x01\x01R\x11structuredContent\x12\x1e\n" +
+	"\acontext\x18\x19 \x01(\tB\x04\xe2A\x01\x01R\acontext\x1ai\n" +
+	"\x11StructuredContent\x121\n" +
+	"\x04data\x18\x01 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x02R\x04data\x12!\n" +
+	"\tschema_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\bschemaId\x1a8\n" +
 	"\n" +
 	"ScopeEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x97\x01\xeaA\x93\x01\n" +
-	" aiplatform.googleapis.com/Memory\x12]projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}*\bmemories2\x06memoryB\f\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aA\n" +
+	"\x13RevisionLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aq\n" +
+	"\rMetadataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12J\n" +
+	"\x05value\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.MemoryMetadataValueR\x05value:\x028\x01:\xec\x01\xeaA\xe8\x01\n" +
+	" aiplatform.googleapis.com/Memory\x12]projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}\x12Sprojects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}*\bmemories2\x06memoryB\f\n" +
 	"\n" +
-	"expirationB\xe6\x01\n" +
+	"expirationB\x15\n" +
+	"\x13revision_expiration\"\x89\x02\n" +
+	"\rMemoryTopicId\x12A\n" +
+	"\x19custom_memory_topic_label\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\x16customMemoryTopicLabel\x12\xa8\x01\n" +
+	"\x14managed_memory_topic\x18\x02 \x01(\x0e2n.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopic.ManagedTopicEnumB\x04\xe2A\x01\x01H\x00R\x12managedMemoryTopicB\n" +
+	"\n" +
+	"\btopic_id\"\xae\x11\n" +
+	"\x1dMemoryBankCustomizationConfig\x12#\n" +
+	"\n" +
+	"scope_keys\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\tscopeKeys\x12u\n" +
+	"\rmemory_topics\x18\x02 \x03(\v2J.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopicB\x04\xe2A\x01\x01R\fmemoryTopics\x12\x9a\x01\n" +
+	"\x1agenerate_memories_examples\x18\x03 \x03(\v2V.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExampleB\x04\xe2A\x01\x01R\x18generateMemoriesExamples\x12E\n" +
+	"\x1cenable_third_person_memories\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x19enableThirdPersonMemories\x12\x8b\x01\n" +
+	"\x14consolidation_config\x18\x05 \x01(\v2R.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.ConsolidationConfigB\x04\xe2A\x01\x01R\x13consolidationConfig\x12O\n" +
+	"!disable_natural_language_memories\x18\x06 \x01(\bB\x04\xe2A\x01\x01R\x1edisableNaturalLanguageMemories\x1a\xf5\x05\n" +
+	"\vMemoryTopic\x12\x8e\x01\n" +
+	"\x13custom_memory_topic\x18\x03 \x01(\v2\\.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.CustomMemoryTopicH\x00R\x11customMemoryTopic\x12\x91\x01\n" +
+	"\x14managed_memory_topic\x18\x04 \x01(\v2].google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopicH\x00R\x12managedMemoryTopic\x1aW\n" +
+	"\x11CustomMemoryTopic\x12\x1a\n" +
+	"\x05label\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05label\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdescription\x1a\xd9\x02\n" +
+	"\x12ManagedMemoryTopic\x12\xa2\x01\n" +
+	"\x12managed_topic_enum\x18\x01 \x01(\x0e2n.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopic.ManagedTopicEnumB\x04\xe2A\x01\x02R\x10managedTopicEnum\"\x9d\x01\n" +
+	"\x10ManagedTopicEnum\x12\"\n" +
+	"\x1eMANAGED_TOPIC_ENUM_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12USER_PERSONAL_INFO\x10\x01\x12\x14\n" +
+	"\x10USER_PREFERENCES\x10\x02\x12\x1c\n" +
+	"\x18KEY_CONVERSATION_DETAILS\x10\x03\x12\x19\n" +
+	"\x15EXPLICIT_INSTRUCTIONS\x10\x04B\f\n" +
+	"\n" +
+	"topic_type\x1a\xd5\x05\n" +
+	"\x17GenerateMemoriesExample\x12\x9c\x01\n" +
+	"\x13conversation_source\x18\x03 \x01(\v2i.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.ConversationSourceH\x00R\x12conversationSource\x12\x9b\x01\n" +
+	"\x12generated_memories\x18\x04 \x03(\v2f.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.GeneratedMemoryB\x04\xe2A\x01\x01R\x11generatedMemories\x1a\xf7\x01\n" +
+	"\x12ConversationSource\x12\x8d\x01\n" +
+	"\x06events\x18\x01 \x03(\v2o.google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.ConversationSource.EventB\x04\xe2A\x01\x01R\x06events\x1aQ\n" +
+	"\x05Event\x12H\n" +
+	"\acontent\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x02R\acontent\x1ay\n" +
+	"\x0fGeneratedMemory\x12\x18\n" +
+	"\x04fact\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04fact\x12L\n" +
+	"\x06topics\x18\x02 \x03(\v2..google.cloud.aiplatform.v1beta1.MemoryTopicIdB\x04\xe2A\x01\x01R\x06topicsB\b\n" +
+	"\x06source\x1a^\n" +
+	"\x13ConsolidationConfig\x12G\n" +
+	"\x1drevisions_per_candidate_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\x1arevisionsPerCandidateCount\"\xb1\x03\n" +
+	"\x16StructuredMemoryConfig\x12#\n" +
+	"\n" +
+	"scope_keys\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\tscopeKeys\x12q\n" +
+	"\x0eschema_configs\x18\x02 \x03(\v2D.google.cloud.aiplatform.v1beta1.StructuredMemoryConfig.SchemaConfigB\x04\xe2A\x01\x01R\rschemaConfigs\x1a\xfe\x01\n" +
+	"\fSchemaConfig\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x02id\x12E\n" +
+	"\x06schema\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x04\xe2A\x01\x02R\x06schema\x12R\n" +
+	"\vmemory_type\x18\x03 \x01(\x0e2+.google.cloud.aiplatform.v1beta1.MemoryTypeB\x04\xe2A\x01\x01R\n" +
+	"memoryType\x12=\n" +
+	"\vjson_schema\x18\x05 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01R\n" +
+	"jsonSchema\"\xf9\x06\n" +
+	"\x0eMemoryRevision\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vexpire_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"expireTime\x12\x18\n" +
+	"\x04fact\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x04fact\x12Y\n" +
+	"\x06labels\x18\x05 \x03(\v2;.google.cloud.aiplatform.v1beta1.MemoryRevision.LabelsEntryB\x04\xe2A\x01\x03R\x06labels\x12q\n" +
+	"\x12extracted_memories\x18\x06 \x03(\v2<.google.cloud.aiplatform.v1beta1.IntermediateExtractedMemoryB\x04\xe2A\x01\x03R\x11extractedMemories\x12F\n" +
+	"\x0fstructured_data\x18\a \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x03R\x0estructuredData\x12\x1e\n" +
+	"\acontext\x18\b \x01(\tB\x04\xe2A\x01\x03R\acontext\x1a9\n" +
+	"\vLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xbb\x02\xeaA\xb7\x02\n" +
+	"(aiplatform.googleapis.com/MemoryRevision\x12yprojects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}\x12oprojects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}/revisions/{memory_revision}*\x0fmemoryRevisions2\x0ememoryRevision\"\x9f\x01\n" +
+	"\x1bIntermediateExtractedMemory\x12\x18\n" +
+	"\x04fact\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04fact\x12F\n" +
+	"\x0fstructured_data\x18\x03 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x03R\x0estructuredData\x12\x1e\n" +
+	"\acontext\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\acontext\"\xd0\x01\n" +
+	"\x13MemoryMetadataValue\x12#\n" +
+	"\fstring_value\x18\x01 \x01(\tH\x00R\vstringValue\x12#\n" +
+	"\fdouble_value\x18\x02 \x01(\x01H\x00R\vdoubleValue\x12\x1f\n" +
+	"\n" +
+	"bool_value\x18\x03 \x01(\bH\x00R\tboolValue\x12E\n" +
+	"\x0ftimestamp_value\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\x0etimestampValueB\a\n" +
+	"\x05value\"b\n" +
+	"\x17MemoryConjunctionFilter\x12G\n" +
+	"\afilters\x18\x01 \x03(\v2-.google.cloud.aiplatform.v1beta1.MemoryFilterR\afilters\"\x9e\x02\n" +
+	"\fMemoryFilter\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12F\n" +
+	"\x02op\x18\x02 \x01(\x0e26.google.cloud.aiplatform.v1beta1.MemoryFilter.OperatorR\x02op\x12J\n" +
+	"\x05value\x18\x03 \x01(\v24.google.cloud.aiplatform.v1beta1.MemoryMetadataValueR\x05value\x12\x16\n" +
+	"\x06negate\x18\x04 \x01(\bR\x06negate\"P\n" +
+	"\bOperator\x12\x18\n" +
+	"\x14OPERATOR_UNSPECIFIED\x10\x00\x12\t\n" +
+	"\x05EQUAL\x10\x01\x12\x10\n" +
+	"\fGREATER_THAN\x10\x02\x12\r\n" +
+	"\tLESS_THAN\x10\x03\"\xda\x03\n" +
+	"\x1dMemoryGenerationTriggerConfig\x12\x83\x01\n" +
+	"\x0fgeneration_rule\x18\x01 \x01(\v2T.google.cloud.aiplatform.v1beta1.MemoryGenerationTriggerConfig.GenerationTriggerRuleB\x04\xe2A\x01\x01R\x0egenerationRule\x1a\xb2\x02\n" +
+	"\x15GenerationTriggerRule\x12F\n" +
+	"\ridle_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01H\x00R\fidleDuration\x12H\n" +
+	"\x0efixed_interval\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01H\x00R\rfixedInterval\x126\n" +
+	"\x13overlap_event_count\x18\x05 \x01(\x05B\x04\xe2A\x01\x01H\x01R\x11overlapEventCount\x12%\n" +
+	"\vevent_count\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\n" +
+	"eventCountB\x16\n" +
+	"\x14time_based_conditionB\x10\n" +
+	"\x0eoverlap_window\"_\n" +
+	"\rMemoryProfile\x12\x1b\n" +
+	"\tschema_id\x18\x01 \x01(\tR\bschemaId\x121\n" +
+	"\aprofile\x18\x02 \x01(\v2\x17.google.protobuf.StructR\aprofile*b\n" +
+	"\n" +
+	"MemoryType\x12\x1b\n" +
+	"\x17MEMORY_TYPE_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bNATURAL_LANGUAGE_COLLECTION\x10\x01\x12\x16\n" +
+	"\x12STRUCTURED_PROFILE\x10\x03B\xe6\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x0fMemoryBankProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (
@@ -237,24 +2210,95 @@ func file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescGZIP() []byte
 	return file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDescData
 }
 
-var file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_google_cloud_aiplatform_v1beta1_memory_bank_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_google_cloud_aiplatform_v1beta1_memory_bank_proto_goTypes = []any{
-	(*Memory)(nil),                // 0: google.cloud.aiplatform.v1beta1.Memory
-	nil,                           // 1: google.cloud.aiplatform.v1beta1.Memory.ScopeEntry
-	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),   // 3: google.protobuf.Duration
+	(MemoryType)(0), // 0: google.cloud.aiplatform.v1beta1.MemoryType
+	(MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_ManagedTopicEnum)(0), // 1: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopic.ManagedTopicEnum
+	(MemoryFilter_Operator)(0),            // 2: google.cloud.aiplatform.v1beta1.MemoryFilter.Operator
+	(*Memory)(nil),                        // 3: google.cloud.aiplatform.v1beta1.Memory
+	(*MemoryTopicId)(nil),                 // 4: google.cloud.aiplatform.v1beta1.MemoryTopicId
+	(*MemoryBankCustomizationConfig)(nil), // 5: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig
+	(*StructuredMemoryConfig)(nil),        // 6: google.cloud.aiplatform.v1beta1.StructuredMemoryConfig
+	(*MemoryRevision)(nil),                // 7: google.cloud.aiplatform.v1beta1.MemoryRevision
+	(*IntermediateExtractedMemory)(nil),   // 8: google.cloud.aiplatform.v1beta1.IntermediateExtractedMemory
+	(*MemoryMetadataValue)(nil),           // 9: google.cloud.aiplatform.v1beta1.MemoryMetadataValue
+	(*MemoryConjunctionFilter)(nil),       // 10: google.cloud.aiplatform.v1beta1.MemoryConjunctionFilter
+	(*MemoryFilter)(nil),                  // 11: google.cloud.aiplatform.v1beta1.MemoryFilter
+	(*MemoryGenerationTriggerConfig)(nil), // 12: google.cloud.aiplatform.v1beta1.MemoryGenerationTriggerConfig
+	(*MemoryProfile)(nil),                 // 13: google.cloud.aiplatform.v1beta1.MemoryProfile
+	(*Memory_StructuredContent)(nil),      // 14: google.cloud.aiplatform.v1beta1.Memory.StructuredContent
+	nil,                                   // 15: google.cloud.aiplatform.v1beta1.Memory.ScopeEntry
+	nil,                                   // 16: google.cloud.aiplatform.v1beta1.Memory.RevisionLabelsEntry
+	nil,                                   // 17: google.cloud.aiplatform.v1beta1.Memory.MetadataEntry
+	(*MemoryBankCustomizationConfig_MemoryTopic)(nil),                                      // 18: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic
+	(*MemoryBankCustomizationConfig_GenerateMemoriesExample)(nil),                          // 19: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample
+	(*MemoryBankCustomizationConfig_ConsolidationConfig)(nil),                              // 20: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.ConsolidationConfig
+	(*MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic)(nil),                    // 21: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.CustomMemoryTopic
+	(*MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic)(nil),                   // 22: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopic
+	(*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource)(nil),       // 23: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.ConversationSource
+	(*MemoryBankCustomizationConfig_GenerateMemoriesExample_GeneratedMemory)(nil),          // 24: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.GeneratedMemory
+	(*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_Event)(nil), // 25: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.ConversationSource.Event
+	(*StructuredMemoryConfig_SchemaConfig)(nil),                                            // 26: google.cloud.aiplatform.v1beta1.StructuredMemoryConfig.SchemaConfig
+	nil, // 27: google.cloud.aiplatform.v1beta1.MemoryRevision.LabelsEntry
+	(*MemoryGenerationTriggerConfig_GenerationTriggerRule)(nil), // 28: google.cloud.aiplatform.v1beta1.MemoryGenerationTriggerConfig.GenerationTriggerRule
+	(*timestamppb.Timestamp)(nil),                               // 29: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                                 // 30: google.protobuf.Duration
+	(*structpb.Struct)(nil),                                     // 31: google.protobuf.Struct
+	(*Content)(nil),                                             // 32: google.cloud.aiplatform.v1beta1.Content
+	(*Schema)(nil),                                              // 33: google.cloud.aiplatform.v1beta1.Schema
+	(*structpb.Value)(nil),                                      // 34: google.protobuf.Value
 }
 var file_google_cloud_aiplatform_v1beta1_memory_bank_proto_depIdxs = []int32{
-	2, // 0: google.cloud.aiplatform.v1beta1.Memory.expire_time:type_name -> google.protobuf.Timestamp
-	3, // 1: google.cloud.aiplatform.v1beta1.Memory.ttl:type_name -> google.protobuf.Duration
-	2, // 2: google.cloud.aiplatform.v1beta1.Memory.create_time:type_name -> google.protobuf.Timestamp
-	2, // 3: google.cloud.aiplatform.v1beta1.Memory.update_time:type_name -> google.protobuf.Timestamp
-	1, // 4: google.cloud.aiplatform.v1beta1.Memory.scope:type_name -> google.cloud.aiplatform.v1beta1.Memory.ScopeEntry
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	29, // 0: google.cloud.aiplatform.v1beta1.Memory.expire_time:type_name -> google.protobuf.Timestamp
+	30, // 1: google.cloud.aiplatform.v1beta1.Memory.ttl:type_name -> google.protobuf.Duration
+	29, // 2: google.cloud.aiplatform.v1beta1.Memory.revision_expire_time:type_name -> google.protobuf.Timestamp
+	30, // 3: google.cloud.aiplatform.v1beta1.Memory.revision_ttl:type_name -> google.protobuf.Duration
+	29, // 4: google.cloud.aiplatform.v1beta1.Memory.create_time:type_name -> google.protobuf.Timestamp
+	29, // 5: google.cloud.aiplatform.v1beta1.Memory.update_time:type_name -> google.protobuf.Timestamp
+	15, // 6: google.cloud.aiplatform.v1beta1.Memory.scope:type_name -> google.cloud.aiplatform.v1beta1.Memory.ScopeEntry
+	4,  // 7: google.cloud.aiplatform.v1beta1.Memory.topics:type_name -> google.cloud.aiplatform.v1beta1.MemoryTopicId
+	16, // 8: google.cloud.aiplatform.v1beta1.Memory.revision_labels:type_name -> google.cloud.aiplatform.v1beta1.Memory.RevisionLabelsEntry
+	17, // 9: google.cloud.aiplatform.v1beta1.Memory.metadata:type_name -> google.cloud.aiplatform.v1beta1.Memory.MetadataEntry
+	0,  // 10: google.cloud.aiplatform.v1beta1.Memory.memory_type:type_name -> google.cloud.aiplatform.v1beta1.MemoryType
+	14, // 11: google.cloud.aiplatform.v1beta1.Memory.structured_content:type_name -> google.cloud.aiplatform.v1beta1.Memory.StructuredContent
+	1,  // 12: google.cloud.aiplatform.v1beta1.MemoryTopicId.managed_memory_topic:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopic.ManagedTopicEnum
+	18, // 13: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.memory_topics:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic
+	19, // 14: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.generate_memories_examples:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample
+	20, // 15: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.consolidation_config:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.ConsolidationConfig
+	26, // 16: google.cloud.aiplatform.v1beta1.StructuredMemoryConfig.schema_configs:type_name -> google.cloud.aiplatform.v1beta1.StructuredMemoryConfig.SchemaConfig
+	29, // 17: google.cloud.aiplatform.v1beta1.MemoryRevision.create_time:type_name -> google.protobuf.Timestamp
+	29, // 18: google.cloud.aiplatform.v1beta1.MemoryRevision.expire_time:type_name -> google.protobuf.Timestamp
+	27, // 19: google.cloud.aiplatform.v1beta1.MemoryRevision.labels:type_name -> google.cloud.aiplatform.v1beta1.MemoryRevision.LabelsEntry
+	8,  // 20: google.cloud.aiplatform.v1beta1.MemoryRevision.extracted_memories:type_name -> google.cloud.aiplatform.v1beta1.IntermediateExtractedMemory
+	31, // 21: google.cloud.aiplatform.v1beta1.MemoryRevision.structured_data:type_name -> google.protobuf.Struct
+	31, // 22: google.cloud.aiplatform.v1beta1.IntermediateExtractedMemory.structured_data:type_name -> google.protobuf.Struct
+	29, // 23: google.cloud.aiplatform.v1beta1.MemoryMetadataValue.timestamp_value:type_name -> google.protobuf.Timestamp
+	11, // 24: google.cloud.aiplatform.v1beta1.MemoryConjunctionFilter.filters:type_name -> google.cloud.aiplatform.v1beta1.MemoryFilter
+	2,  // 25: google.cloud.aiplatform.v1beta1.MemoryFilter.op:type_name -> google.cloud.aiplatform.v1beta1.MemoryFilter.Operator
+	9,  // 26: google.cloud.aiplatform.v1beta1.MemoryFilter.value:type_name -> google.cloud.aiplatform.v1beta1.MemoryMetadataValue
+	28, // 27: google.cloud.aiplatform.v1beta1.MemoryGenerationTriggerConfig.generation_rule:type_name -> google.cloud.aiplatform.v1beta1.MemoryGenerationTriggerConfig.GenerationTriggerRule
+	31, // 28: google.cloud.aiplatform.v1beta1.MemoryProfile.profile:type_name -> google.protobuf.Struct
+	31, // 29: google.cloud.aiplatform.v1beta1.Memory.StructuredContent.data:type_name -> google.protobuf.Struct
+	9,  // 30: google.cloud.aiplatform.v1beta1.Memory.MetadataEntry.value:type_name -> google.cloud.aiplatform.v1beta1.MemoryMetadataValue
+	21, // 31: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.custom_memory_topic:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.CustomMemoryTopic
+	22, // 32: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.managed_memory_topic:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopic
+	23, // 33: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.conversation_source:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.ConversationSource
+	24, // 34: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.generated_memories:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.GeneratedMemory
+	1,  // 35: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopic.managed_topic_enum:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.MemoryTopic.ManagedMemoryTopic.ManagedTopicEnum
+	25, // 36: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.ConversationSource.events:type_name -> google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.ConversationSource.Event
+	4,  // 37: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.GeneratedMemory.topics:type_name -> google.cloud.aiplatform.v1beta1.MemoryTopicId
+	32, // 38: google.cloud.aiplatform.v1beta1.MemoryBankCustomizationConfig.GenerateMemoriesExample.ConversationSource.Event.content:type_name -> google.cloud.aiplatform.v1beta1.Content
+	33, // 39: google.cloud.aiplatform.v1beta1.StructuredMemoryConfig.SchemaConfig.schema:type_name -> google.cloud.aiplatform.v1beta1.Schema
+	0,  // 40: google.cloud.aiplatform.v1beta1.StructuredMemoryConfig.SchemaConfig.memory_type:type_name -> google.cloud.aiplatform.v1beta1.MemoryType
+	34, // 41: google.cloud.aiplatform.v1beta1.StructuredMemoryConfig.SchemaConfig.json_schema:type_name -> google.protobuf.Value
+	30, // 42: google.cloud.aiplatform.v1beta1.MemoryGenerationTriggerConfig.GenerationTriggerRule.idle_duration:type_name -> google.protobuf.Duration
+	30, // 43: google.cloud.aiplatform.v1beta1.MemoryGenerationTriggerConfig.GenerationTriggerRule.fixed_interval:type_name -> google.protobuf.Duration
+	44, // [44:44] is the sub-list for method output_type
+	44, // [44:44] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_aiplatform_v1beta1_memory_bank_proto_init() }
@@ -262,22 +2306,50 @@ func file_google_cloud_aiplatform_v1beta1_memory_bank_proto_init() {
 	if File_google_cloud_aiplatform_v1beta1_memory_bank_proto != nil {
 		return
 	}
+	file_google_cloud_aiplatform_v1beta1_content_proto_init()
+	file_google_cloud_aiplatform_v1beta1_openapi_proto_init()
 	file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[0].OneofWrappers = []any{
 		(*Memory_ExpireTime)(nil),
 		(*Memory_Ttl)(nil),
+		(*Memory_RevisionExpireTime)(nil),
+		(*Memory_RevisionTtl)(nil),
+		(*Memory_DisableMemoryRevisions)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[1].OneofWrappers = []any{
+		(*MemoryTopicId_CustomMemoryTopicLabel)(nil),
+		(*MemoryTopicId_ManagedMemoryTopic)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[6].OneofWrappers = []any{
+		(*MemoryMetadataValue_StringValue)(nil),
+		(*MemoryMetadataValue_DoubleValue)(nil),
+		(*MemoryMetadataValue_BoolValue)(nil),
+		(*MemoryMetadataValue_TimestampValue)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[15].OneofWrappers = []any{
+		(*MemoryBankCustomizationConfig_MemoryTopic_CustomMemoryTopic_)(nil),
+		(*MemoryBankCustomizationConfig_MemoryTopic_ManagedMemoryTopic_)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[16].OneofWrappers = []any{
+		(*MemoryBankCustomizationConfig_GenerateMemoriesExample_ConversationSource_)(nil),
+	}
+	file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes[25].OneofWrappers = []any{
+		(*MemoryGenerationTriggerConfig_GenerationTriggerRule_IdleDuration)(nil),
+		(*MemoryGenerationTriggerConfig_GenerationTriggerRule_FixedInterval)(nil),
+		(*MemoryGenerationTriggerConfig_GenerationTriggerRule_OverlapEventCount)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDesc), len(file_google_cloud_aiplatform_v1beta1_memory_bank_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   2,
+			NumEnums:      3,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_google_cloud_aiplatform_v1beta1_memory_bank_proto_goTypes,
 		DependencyIndexes: file_google_cloud_aiplatform_v1beta1_memory_bank_proto_depIdxs,
+		EnumInfos:         file_google_cloud_aiplatform_v1beta1_memory_bank_proto_enumTypes,
 		MessageInfos:      file_google_cloud_aiplatform_v1beta1_memory_bank_proto_msgTypes,
 	}.Build()
 	File_google_cloud_aiplatform_v1beta1_memory_bank_proto = out.File

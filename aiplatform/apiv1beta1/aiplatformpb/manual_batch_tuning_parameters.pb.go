@@ -93,10 +93,10 @@ var File_google_cloud_aiplatform_v1beta1_manual_batch_tuning_parameters_proto pr
 
 const file_google_cloud_aiplatform_v1beta1_manual_batch_tuning_parameters_proto_rawDesc = "" +
 	"\n" +
-	"Dgoogle/cloud/aiplatform/v1beta1/manual_batch_tuning_parameters.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"A\n" +
-	"\x1bManualBatchTuningParameters\x12\"\n" +
+	"Dgoogle/cloud/aiplatform/v1beta1/manual_batch_tuning_parameters.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"B\n" +
+	"\x1bManualBatchTuningParameters\x12#\n" +
 	"\n" +
-	"batch_size\x18\x01 \x01(\x05B\x03\xe0A\x05R\tbatchSizeB\xf7\x01\n" +
+	"batch_size\x18\x01 \x01(\x05B\x04\xe2A\x01\x05R\tbatchSizeB\xf7\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B ManualBatchTuningParametersProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (

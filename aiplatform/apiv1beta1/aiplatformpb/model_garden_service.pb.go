@@ -1663,121 +1663,121 @@ var File_google_cloud_aiplatform_v1beta1_model_garden_service_proto protoreflect
 
 const file_google_cloud_aiplatform_v1beta1_model_garden_service_proto_rawDesc = "" +
 	"\n" +
-	":google/cloud/aiplatform/v1beta1/model_garden_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1a+google/cloud/aiplatform/v1beta1/model.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a5google/cloud/aiplatform/v1beta1/publisher_model.proto\x1a8google/cloud/aiplatform/v1beta1/service_networking.proto\x1a#google/longrunning/operations.proto\"\xbe\x03\n" +
-	"\x18GetPublisherModelRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(aiplatform.googleapis.com/PublisherModelR\x04name\x12(\n" +
-	"\rlanguage_code\x18\x02 \x01(\tB\x03\xe0A\x01R\flanguageCode\x12L\n" +
-	"\x04view\x18\x03 \x01(\x0e23.google.cloud.aiplatform.v1beta1.PublisherModelViewB\x03\xe0A\x01R\x04view\x126\n" +
-	"\x15is_hugging_face_model\x18\x05 \x01(\bB\x03\xe0A\x01R\x12isHuggingFaceModel\x121\n" +
-	"\x12hugging_face_token\x18\x06 \x01(\tB\x03\xe0A\x01R\x10huggingFaceToken\x12y\n" +
-	"8include_equivalent_model_garden_model_deployment_configs\x18\a \x01(\bB\x03\xe0A\x01R2includeEquivalentModelGardenModelDeploymentConfigs\"\xe5\x02\n" +
-	"\x1aListPublisherModelsRequest\x12\x1b\n" +
-	"\x06parent\x18\x01 \x01(\tB\x03\xe0A\x02R\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	":google/cloud/aiplatform/v1beta1/model_garden_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1a+google/cloud/aiplatform/v1beta1/model.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a5google/cloud/aiplatform/v1beta1/publisher_model.proto\x1a8google/cloud/aiplatform/v1beta1/service_networking.proto\x1a#google/longrunning/operations.proto\"\xc4\x03\n" +
+	"\x18GetPublisherModelRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(aiplatform.googleapis.com/PublisherModelR\x04name\x12)\n" +
+	"\rlanguage_code\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\flanguageCode\x12M\n" +
+	"\x04view\x18\x03 \x01(\x0e23.google.cloud.aiplatform.v1beta1.PublisherModelViewB\x04\xe2A\x01\x01R\x04view\x127\n" +
+	"\x15is_hugging_face_model\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\x12isHuggingFaceModel\x122\n" +
+	"\x12hugging_face_token\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\x10huggingFaceToken\x12z\n" +
+	"8include_equivalent_model_garden_model_deployment_configs\x18\a \x01(\bB\x04\xe2A\x01\x01R2includeEquivalentModelGardenModelDeploymentConfigs\"\xed\x02\n" +
+	"\x1aListPublisherModelsRequest\x12\x1c\n" +
+	"\x06parent\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12L\n" +
-	"\x04view\x18\x05 \x01(\x0e23.google.cloud.aiplatform.v1beta1.PublisherModelViewB\x03\xe0A\x01R\x04view\x12\x1e\n" +
-	"\border_by\x18\x06 \x01(\tB\x03\xe0A\x01R\aorderBy\x12(\n" +
-	"\rlanguage_code\x18\a \x01(\tB\x03\xe0A\x01R\flanguageCode\x12/\n" +
-	"\x11list_all_versions\x18\b \x01(\bB\x03\xe0A\x01R\x0flistAllVersions\"\xa1\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12M\n" +
+	"\x04view\x18\x05 \x01(\x0e23.google.cloud.aiplatform.v1beta1.PublisherModelViewB\x04\xe2A\x01\x01R\x04view\x12\x1f\n" +
+	"\border_by\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\x12)\n" +
+	"\rlanguage_code\x18\a \x01(\tB\x04\xe2A\x01\x01R\flanguageCode\x120\n" +
+	"\x11list_all_versions\x18\b \x01(\bB\x04\xe2A\x01\x01R\x0flistAllVersions\"\xa1\x01\n" +
 	"\x1bListPublisherModelsResponse\x12Z\n" +
 	"\x10publisher_models\x18\x01 \x03(\v2/.google.cloud.aiplatform.v1beta1.PublisherModelR\x0fpublisherModels\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xca\x0e\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xdb\x0e\n" +
 	"\rDeployRequest\x12a\n" +
 	"\x14publisher_model_name\x18\x01 \x01(\tB-\xfaA*\n" +
 	"(aiplatform.googleapis.com/PublisherModelH\x00R\x12publisherModelName\x123\n" +
 	"\x15hugging_face_model_id\x18\x02 \x01(\tH\x00R\x12huggingFaceModelId\x12_\n" +
-	"\fcustom_model\x18\x03 \x01(\v2:.google.cloud.aiplatform.v1beta1.DeployRequest.CustomModelH\x00R\vcustomModel\x12K\n" +
-	"\vdestination\x18\x04 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\vdestination\x12b\n" +
-	"\fmodel_config\x18\x05 \x01(\v2:.google.cloud.aiplatform.v1beta1.DeployRequest.ModelConfigB\x03\xe0A\x01R\vmodelConfig\x12k\n" +
-	"\x0fendpoint_config\x18\x06 \x01(\v2=.google.cloud.aiplatform.v1beta1.DeployRequest.EndpointConfigB\x03\xe0A\x01R\x0eendpointConfig\x12e\n" +
-	"\rdeploy_config\x18\a \x01(\v2;.google.cloud.aiplatform.v1beta1.DeployRequest.DeployConfigB\x03\xe0A\x01R\fdeployConfig\x1a=\n" +
-	"\vCustomModel\x12\x1e\n" +
-	"\agcs_uri\x18\x02 \x01(\tB\x03\xe0A\x05H\x00R\x06gcsUriB\x0e\n" +
-	"\fmodel_source\x1a\xf2\x02\n" +
-	"\vModelConfig\x12$\n" +
-	"\vaccept_eula\x18\x01 \x01(\bB\x03\xe0A\x01R\n" +
-	"acceptEula\x12>\n" +
-	"\x19hugging_face_access_token\x18\x02 \x01(\tB\x03\xe0A\x01R\x16huggingFaceAccessToken\x12@\n" +
-	"\x1ahugging_face_cache_enabled\x18\x03 \x01(\bB\x03\xe0A\x01R\x17huggingFaceCacheEnabled\x121\n" +
-	"\x12model_display_name\x18\x04 \x01(\tB\x03\xe0A\x01R\x10modelDisplayName\x12_\n" +
-	"\x0econtainer_spec\x18\x05 \x01(\v23.google.cloud.aiplatform.v1beta1.ModelContainerSpecB\x03\xe0A\x01R\rcontainerSpec\x12'\n" +
-	"\rmodel_user_id\x18\x06 \x01(\tB\x03\xe0A\x01R\vmodelUserId\x1a\x8e\x03\n" +
-	"\x0eEndpointConfig\x127\n" +
-	"\x15endpoint_display_name\x18\x01 \x01(\tB\x03\xe0A\x01R\x13endpointDisplayName\x12C\n" +
-	"\x1adedicated_endpoint_enabled\x18\x02 \x01(\bB\x05\xe0A\x01\x18\x01R\x18dedicatedEndpointEnabled\x12C\n" +
-	"\x1bdedicated_endpoint_disabled\x18\x04 \x01(\bB\x03\xe0A\x01R\x19dedicatedEndpointDisabled\x12\x86\x01\n" +
-	"\x1eprivate_service_connect_config\x18\x05 \x01(\v2<.google.cloud.aiplatform.v1beta1.PrivateServiceConnectConfigB\x03\xe0A\x01R\x1bprivateServiceConnectConfig\x120\n" +
-	"\x10endpoint_user_id\x18\x03 \x01(\tB\x06\xe0A\x05\xe0A\x01R\x0eendpointUserId\x1a\xe8\x02\n" +
-	"\fDeployConfig\x12i\n" +
-	"\x13dedicated_resources\x18\x01 \x01(\v23.google.cloud.aiplatform.v1beta1.DedicatedResourcesB\x03\xe0A\x01R\x12dedicatedResources\x123\n" +
-	"\x13fast_tryout_enabled\x18\x02 \x01(\bB\x03\xe0A\x01R\x11fastTryoutEnabled\x12w\n" +
-	"\rsystem_labels\x18\x03 \x03(\v2M.google.cloud.aiplatform.v1beta1.DeployRequest.DeployConfig.SystemLabelsEntryB\x03\xe0A\x01R\fsystemLabels\x1a?\n" +
+	"\fcustom_model\x18\x03 \x01(\v2:.google.cloud.aiplatform.v1beta1.DeployRequest.CustomModelH\x00R\vcustomModel\x12L\n" +
+	"\vdestination\x18\x04 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\vdestination\x12c\n" +
+	"\fmodel_config\x18\x05 \x01(\v2:.google.cloud.aiplatform.v1beta1.DeployRequest.ModelConfigB\x04\xe2A\x01\x01R\vmodelConfig\x12l\n" +
+	"\x0fendpoint_config\x18\x06 \x01(\v2=.google.cloud.aiplatform.v1beta1.DeployRequest.EndpointConfigB\x04\xe2A\x01\x01R\x0eendpointConfig\x12f\n" +
+	"\rdeploy_config\x18\a \x01(\v2;.google.cloud.aiplatform.v1beta1.DeployRequest.DeployConfigB\x04\xe2A\x01\x01R\fdeployConfig\x1a>\n" +
+	"\vCustomModel\x12\x1f\n" +
+	"\agcs_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x05H\x00R\x06gcsUriB\x0e\n" +
+	"\fmodel_source\x1a\xf8\x02\n" +
+	"\vModelConfig\x12%\n" +
+	"\vaccept_eula\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\n" +
+	"acceptEula\x12?\n" +
+	"\x19hugging_face_access_token\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x16huggingFaceAccessToken\x12A\n" +
+	"\x1ahugging_face_cache_enabled\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x17huggingFaceCacheEnabled\x122\n" +
+	"\x12model_display_name\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x10modelDisplayName\x12`\n" +
+	"\x0econtainer_spec\x18\x05 \x01(\v23.google.cloud.aiplatform.v1beta1.ModelContainerSpecB\x04\xe2A\x01\x01R\rcontainerSpec\x12(\n" +
+	"\rmodel_user_id\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\vmodelUserId\x1a\x91\x03\n" +
+	"\x0eEndpointConfig\x128\n" +
+	"\x15endpoint_display_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x13endpointDisplayName\x12D\n" +
+	"\x1adedicated_endpoint_enabled\x18\x02 \x01(\bB\x06\xe2A\x01\x01\x18\x01R\x18dedicatedEndpointEnabled\x12D\n" +
+	"\x1bdedicated_endpoint_disabled\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x19dedicatedEndpointDisabled\x12\x87\x01\n" +
+	"\x1eprivate_service_connect_config\x18\x05 \x01(\v2<.google.cloud.aiplatform.v1beta1.PrivateServiceConnectConfigB\x04\xe2A\x01\x01R\x1bprivateServiceConnectConfig\x12/\n" +
+	"\x10endpoint_user_id\x18\x03 \x01(\tB\x05\xe2A\x02\x05\x01R\x0eendpointUserId\x1a\xeb\x02\n" +
+	"\fDeployConfig\x12j\n" +
+	"\x13dedicated_resources\x18\x01 \x01(\v23.google.cloud.aiplatform.v1beta1.DedicatedResourcesB\x04\xe2A\x01\x01R\x12dedicatedResources\x124\n" +
+	"\x13fast_tryout_enabled\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x11fastTryoutEnabled\x12x\n" +
+	"\rsystem_labels\x18\x03 \x03(\v2M.google.cloud.aiplatform.v1beta1.DeployRequest.DeployConfig.SystemLabelsEntryB\x04\xe2A\x01\x01R\fsystemLabels\x1a?\n" +
 	"\x11SystemLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
-	"\tartifacts\"\xc6\x03\n" +
-	"\x1bDeployPublisherModelRequest\x12\x19\n" +
-	"\x05model\x18\x01 \x01(\tB\x03\xe0A\x02R\x05model\x12K\n" +
-	"\vdestination\x18\x02 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\vdestination\x127\n" +
-	"\x15endpoint_display_name\x18\x03 \x01(\tB\x03\xe0A\x01R\x13endpointDisplayName\x12i\n" +
-	"\x13dedicated_resources\x18\x04 \x01(\v23.google.cloud.aiplatform.v1beta1.DedicatedResourcesB\x03\xe0A\x01R\x12dedicatedResources\x121\n" +
-	"\x12model_display_name\x18\x05 \x01(\tB\x03\xe0A\x01R\x10modelDisplayName\x12>\n" +
-	"\x19hugging_face_access_token\x18\x06 \x01(\tB\x03\xe0A\x01R\x16huggingFaceAccessToken\x12$\n" +
-	"\vaccept_eula\x18\a \x01(\bB\x03\xe0A\x01R\n" +
-	"acceptEula:\x02\x18\x01\"\xf2\x01\n" +
-	"\x0eDeployResponse\x12Y\n" +
-	"\x0fpublisher_model\x18\x01 \x01(\tB0\xe0A\x03\xfaA*\n" +
-	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\x12F\n" +
-	"\bendpoint\x18\x02 \x01(\tB*\xe0A\x03\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12=\n" +
-	"\x05model\x18\x03 \x01(\tB'\xe0A\x03\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model\"\x84\x02\n" +
-	"\x1cDeployPublisherModelResponse\x12Y\n" +
-	"\x0fpublisher_model\x18\x01 \x01(\tB0\xe0A\x03\xfaA*\n" +
-	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\x12F\n" +
-	"\bendpoint\x18\x02 \x01(\tB*\xe0A\x03\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12=\n" +
-	"\x05model\x18\x03 \x01(\tB'\xe0A\x03\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model:\x02\x18\x01\"\xf3\x02\n" +
+	"\tartifacts\"\xcd\x03\n" +
+	"\x1bDeployPublisherModelRequest\x12\x1a\n" +
+	"\x05model\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05model\x12L\n" +
+	"\vdestination\x18\x02 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\vdestination\x128\n" +
+	"\x15endpoint_display_name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x13endpointDisplayName\x12j\n" +
+	"\x13dedicated_resources\x18\x04 \x01(\v23.google.cloud.aiplatform.v1beta1.DedicatedResourcesB\x04\xe2A\x01\x01R\x12dedicatedResources\x122\n" +
+	"\x12model_display_name\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x10modelDisplayName\x12?\n" +
+	"\x19hugging_face_access_token\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\x16huggingFaceAccessToken\x12%\n" +
+	"\vaccept_eula\x18\a \x01(\bB\x04\xe2A\x01\x01R\n" +
+	"acceptEula:\x02\x18\x01\"\xf5\x01\n" +
+	"\x0eDeployResponse\x12Z\n" +
+	"\x0fpublisher_model\x18\x01 \x01(\tB1\xe2A\x01\x03\xfaA*\n" +
+	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\x12G\n" +
+	"\bendpoint\x18\x02 \x01(\tB+\xe2A\x01\x03\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12>\n" +
+	"\x05model\x18\x03 \x01(\tB(\xe2A\x01\x03\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model\"\x87\x02\n" +
+	"\x1cDeployPublisherModelResponse\x12Z\n" +
+	"\x0fpublisher_model\x18\x01 \x01(\tB1\xe2A\x01\x03\xfaA*\n" +
+	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\x12G\n" +
+	"\bendpoint\x18\x02 \x01(\tB+\xe2A\x01\x03\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12>\n" +
+	"\x05model\x18\x03 \x01(\tB(\xe2A\x01\x03\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model:\x02\x18\x01\"\xf7\x02\n" +
 	"\x17DeployOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12Y\n" +
-	"\x0fpublisher_model\x18\x02 \x01(\tB0\xe0A\x03\xfaA*\n" +
-	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\x12K\n" +
-	"\vdestination\x18\x03 \x01(\tB)\xe0A\x03\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\vdestination\x12*\n" +
-	"\x0eproject_number\x18\x04 \x01(\x03B\x03\xe0A\x03R\rprojectNumber\x12\x1e\n" +
-	"\bmodel_id\x18\x05 \x01(\tB\x03\xe0A\x03R\amodelId\"\xe5\x02\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12Z\n" +
+	"\x0fpublisher_model\x18\x02 \x01(\tB1\xe2A\x01\x03\xfaA*\n" +
+	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\x12L\n" +
+	"\vdestination\x18\x03 \x01(\tB*\xe2A\x01\x03\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\vdestination\x12+\n" +
+	"\x0eproject_number\x18\x04 \x01(\x03B\x04\xe2A\x01\x03R\rprojectNumber\x12\x1f\n" +
+	"\bmodel_id\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\amodelId\"\xe8\x02\n" +
 	"%DeployPublisherModelOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12Y\n" +
-	"\x0fpublisher_model\x18\x02 \x01(\tB0\xe0A\x03\xfaA*\n" +
-	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\x12K\n" +
-	"\vdestination\x18\x03 \x01(\tB)\xe0A\x03\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\vdestination\x12*\n" +
-	"\x0eproject_number\x18\x04 \x01(\x03B\x03\xe0A\x03R\rprojectNumber:\x02\x18\x01\"p\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12Z\n" +
+	"\x0fpublisher_model\x18\x02 \x01(\tB1\xe2A\x01\x03\xfaA*\n" +
+	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\x12L\n" +
+	"\vdestination\x18\x03 \x01(\tB*\xe2A\x01\x03\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\vdestination\x12+\n" +
+	"\x0eproject_number\x18\x04 \x01(\x03B\x04\xe2A\x01\x03R\rprojectNumber:\x02\x18\x01\"p\n" +
 	"\x1cExportPublisherModelResponse\x12'\n" +
 	"\x0fpublisher_model\x18\x01 \x01(\tR\x0epublisherModel\x12'\n" +
 	"\x0fdestination_uri\x18\x02 \x01(\tR\x0edestinationUri\"\x8d\x01\n" +
 	"%ExportPublisherModelOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xd1\x01\n" +
-	"\x1bExportPublisherModelRequest\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12V\n" +
-	"\vdestination\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationB\x03\xe0A\x02R\vdestination\x12A\n" +
-	"\x06parent\x18\x03 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\"\xd2\x01\n" +
-	"(CheckPublisherModelEulaAcceptanceRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+cloudresourcemanager.googleapis.com/ProjectR\x06parent\x12Y\n" +
-	"\x0fpublisher_model\x18\x02 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\"\xc9\x01\n" +
-	"\x1fAcceptPublisherModelEulaRequest\x12K\n" +
-	"\x06parent\x18\x01 \x01(\tB3\xe0A\x02\xfaA-\n" +
-	"+cloudresourcemanager.googleapis.com/ProjectR\x06parent\x12Y\n" +
-	"\x0fpublisher_model\x18\x02 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xd4\x01\n" +
+	"\x1bExportPublisherModelRequest\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12W\n" +
+	"\vdestination\x18\x02 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationB\x04\xe2A\x01\x02R\vdestination\x12B\n" +
+	"\x06parent\x18\x03 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\"\xd4\x01\n" +
+	"(CheckPublisherModelEulaAcceptanceRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+cloudresourcemanager.googleapis.com/ProjectR\x06parent\x12Z\n" +
+	"\x0fpublisher_model\x18\x02 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\"\xcb\x01\n" +
+	"\x1fAcceptPublisherModelEulaRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+cloudresourcemanager.googleapis.com/ProjectR\x06parent\x12Z\n" +
+	"\x0fpublisher_model\x18\x02 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(aiplatform.googleapis.com/PublisherModelR\x0epublisherModel\"\xab\x01\n" +
 	"\x1cPublisherModelEulaAcceptance\x12%\n" +
 	"\x0eproject_number\x18\x01 \x01(\x03R\rprojectNumber\x12'\n" +

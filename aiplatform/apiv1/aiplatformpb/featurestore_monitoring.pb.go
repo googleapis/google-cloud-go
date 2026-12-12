@@ -255,18 +255,14 @@ type FeaturestoreMonitoringConfig_SnapshotAnalysis struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The monitoring schedule for snapshot analysis.
 	// For EntityType-level config:
-	//
-	//	unset / disabled = true indicates disabled by
-	//	default for Features under it; otherwise by default enable snapshot
-	//	analysis monitoring with monitoring_interval for Features under it.
-	//
+	//   unset / disabled = true indicates disabled by
+	//   default for Features under it; otherwise by default enable snapshot
+	//   analysis monitoring with monitoring_interval for Features under it.
 	// Feature-level config:
-	//
-	//	disabled = true indicates disabled regardless of the EntityType-level
-	//	config; unset monitoring_interval indicates going with EntityType-level
-	//	config; otherwise run snapshot analysis monitoring with
-	//	monitoring_interval regardless of the EntityType-level config.
-	//
+	//   disabled = true indicates disabled regardless of the EntityType-level
+	//   config; unset monitoring_interval indicates going with EntityType-level
+	//   config; otherwise run snapshot analysis monitoring with
+	//   monitoring_interval regardless of the EntityType-level config.
 	// Explicitly Disable the snapshot analysis based monitoring.
 	Disabled bool `protobuf:"varint,1,opt,name=disabled,proto3" json:"disabled,omitempty"`
 	// Configuration of the snapshot analysis based monitoring pipeline
