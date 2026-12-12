@@ -13,6 +13,13 @@
 
 * update README to reflect Gemini Enterprise Agent Platform ([541569e](https://github.com/googleapis/google-cloud-go/commit/541569e80c1154b8742f147fa9667b6794be84eb))
 
+## [0.23.1](https://github.com/googleapis/google-cloud-go/compare/agentplatform/v0.23.0...agentplatform/v0.23.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **agentplatform:** Resolve endpoints using GOOGLE_CLOUD_UNIVERSE_DOMAIN ([#21061](https://github.com/googleapis/google-cloud-go/issues/21061)) ([8ac3d27](https://github.com/googleapis/google-cloud-go/commit/8ac3d2768689a4e4544a8534a888a08932cded03))
+
 ## [0.23.0](https://github.com/googleapis/google-cloud-go/compare/agentplatform/v0.22.1...agentplatform/v0.23.0) (2026-11-05)
 
 
