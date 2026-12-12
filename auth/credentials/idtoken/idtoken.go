@@ -185,7 +185,10 @@ func NewCredentials(opts *Options) (*auth.Credentials, error) {
 	if err := opts.validate(); err != nil {
 		return nil, err
 	}
-	b := opts.jsonBytes()
+	b, err := opts.jsonBytes()
+	if err != nil {
+		return nil, err
+	}
 	if b == nil && metadata.OnGCE() {
 		return computeCredentials(opts)
 	}
@@ -201,20 +204,15 @@ func NewCredentials(opts *Options) (*auth.Credentials, error) {
 	return credsFromDefault(creds, opts)
 }
 
-func (o *Options) jsonBytes() []byte {
+func (o *Options) jsonBytes() ([]byte, error) {
 	if len(o.CredentialsJSON) > 0 {
-		return o.CredentialsJSON
+		return o.CredentialsJSON, nil
 	}
-	var fnOverride string
-	if o != nil {
-		fnOverride = o.CredentialsFile
-	}
-	filename := credsfile.GetFileNameFromEnv(fnOverride)
+	filename := credsfile.GetFileNameFromEnv(o.CredentialsFile)
 	if filename != "" {
-		b, _ := os.ReadFile(filename)
-		return b
+		return os.ReadFile(filename)
 	}
-	return nil
+	return nil, nil
 }
 
 // NewCredentialsFromJSON creates a [cloud.google.com/go/auth.Credentials] that
@@ -237,11 +235,12 @@ func NewCredentialsFromJSON(credType credentials.CredType, b []byte, opts *Optio
 		return nil, err
 	}
 	// Use credentials.NewCredentialsFromJSON to validate type and create base credentials.
+	// Do not pass opts.UniverseDomain here so the credential keeps its intrinsic
+	// universe domain, which is validated against opts.UniverseDomain in credsFromDefault.
 	creds, err := credentials.NewCredentialsFromJSON(credType, b, &credentials.DetectOptions{
 		Scopes:           defaultScopes,
 		Client:           opts.Client,
 		Logger:           opts.Logger,
-		UniverseDomain:   opts.UniverseDomain,
 		UseSelfSignedJWT: true,
 	})
 	if err != nil {
