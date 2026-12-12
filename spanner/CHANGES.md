@@ -1,5 +1,36 @@
 # Changes
 
+## [1.97.0](https://github.com/googleapis/google-cloud-go/compare/spanner/v1.96.1...spanner/v1.97.0) (2026-12-12)
+
+
+### Features
+
+* **spanner/internal/requestid:** Add WithRequestID, Wrap.LogicalRequestKey, and last-wins resolution ([#20945](https://github.com/googleapis/google-cloud-go/issues/20945)) ([0aa74bd](https://github.com/googleapis/google-cloud-go/commit/0aa74bd8da216877c7df7f97f077435001491656))
+* **spanner/internal/sharedcore:** Add sharedcore Transport entrypoint ([#20940](https://github.com/googleapis/google-cloud-go/issues/20940)) ([ade2221](https://github.com/googleapis/google-cloud-go/commit/ade2221bab835c7b44c88e3c9107bb3aa1833644))
+* **spanner:** Add built-in channel_count and channel_load metrics for the dynamic channel pool ([#20923](https://github.com/googleapis/google-cloud-go/issues/20923)) ([136e644](https://github.com/googleapis/google-cloud-go/commit/136e644e1102f956c0a19350b8cd8d29a016ca6f))
+* **spanner:** Add built-in channel_count and channel_load metrics for the fixed channel pool ([#20999](https://github.com/googleapis/google-cloud-go/issues/20999)) ([b75d6f7](https://github.com/googleapis/google-cloud-go/commit/b75d6f733a92c14cacc4d0a07edb6238c6e5ee9d))
+* **spanner:** Move DirectPath fallback into the library with paired channel slots ([#20651](https://github.com/googleapis/google-cloud-go/issues/20651)) ([84b31d1](https://github.com/googleapis/google-cloud-go/commit/84b31d12ad7a5fb8917309a938030bdfbb1afe97))
+* **spanner:** Use a fixed-mode dynamic channel pool by default ([#20669](https://github.com/googleapis/google-cloud-go/issues/20669)) ([85fd07b](https://github.com/googleapis/google-cloud-go/commit/85fd07bd7a14625c4bb0c4052acd52de88d894ca))
+* Update API sources and regenerate ([#20728](https://github.com/googleapis/google-cloud-go/issues/20728)) ([ab1da9d](https://github.com/googleapis/google-cloud-go/commit/ab1da9d200416594ae18fa7a2944961f1c92c928))
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
+
+### Bug Fixes
+
+* Adds additional validation for REST RPC requests ([#20753](https://github.com/googleapis/google-cloud-go/issues/20753)) ([7827181](https://github.com/googleapis/google-cloud-go/commit/7827181e7cb653fb69645c538b162b2c7490b0bb))
+* **spanner/spansql:** Limit expression nesting depth to prevent stack overflow ([#20845](https://github.com/googleapis/google-cloud-go/issues/20845)) ([95c2bab](https://github.com/googleapis/google-cloud-go/commit/95c2bab67a52fbe3454c36ca40845d6f0bb5be12))
+* **spanner/spansql:** Quote and escape identifiers that are not plain names ([#21062](https://github.com/googleapis/google-cloud-go/issues/21062)) ([bf3468b](https://github.com/googleapis/google-cloud-go/commit/bf3468b414c868380a843b39f2a04d64d5ea5e28))
+* **spanner:** Bound background stream draining after Last=true ([#21044](https://github.com/googleapis/google-cloud-go/issues/21044)) ([669723f](https://github.com/googleapis/google-cloud-go/commit/669723f72ce1871bf60dcccf80f9d682f5a97aa4))
+* **spanner:** Disable built-in Cloud Monitoring export when WithoutAuthentication is configured ([#21038](https://github.com/googleapis/google-cloud-go/issues/21038)) ([da80413](https://github.com/googleapis/google-cloud-go/commit/da80413f2bcb54c22b094baaf5d9e44e8de59543))
+* **spanner:** Disable default Cloud Monitoring export for custom endpoints ([#21039](https://github.com/googleapis/google-cloud-go/issues/21039)) ([c69da2f](https://github.com/googleapis/google-cloud-go/commit/c69da2f148f45abfed14c77efef407aaab09f45b))
+* **spanner:** Handle non-mergeable boundaries when merging chunked PartialResultSet lists ([#21109](https://github.com/googleapis/google-cloud-go/issues/21109)) ([5ec53bb](https://github.com/googleapis/google-cloud-go/commit/5ec53bb698a90c1133bbc15c2ad5ec6d35ccb7bf))
+* **spanner:** Honor pre-dialed gRPC connections in omni token source ([#21145](https://github.com/googleapis/google-cloud-go/issues/21145)) ([704ddb6](https://github.com/googleapis/google-cloud-go/commit/704ddb606b4e192d9d8123caae5077cf6fc628f8)), refs [#21103](https://github.com/googleapis/google-cloud-go/issues/21103) [#21104](https://github.com/googleapis/google-cloud-go/issues/21104)
+* **spanner:** Redact raw cell values and struct dumps from decode errors ([#21052](https://github.com/googleapis/google-cloud-go/issues/21052)) ([169b18c](https://github.com/googleapis/google-cloud-go/commit/169b18c41d560d17387be266424768361489d86e))
+* **spanner:** Require TLS for Omni username/password authentication ([#21042](https://github.com/googleapis/google-cloud-go/issues/21042)) ([4349165](https://github.com/googleapis/google-cloud-go/commit/434916558cfe47dc56da01bef421e97a49108232))
+* **spanner:** Respect universe domain in built-in metrics exporter ([#20953](https://github.com/googleapis/google-cloud-go/issues/20953)) ([0cef765](https://github.com/googleapis/google-cloud-go/commit/0cef765579e87f03f16aa403de3b0bee9a13e491))
+* **spanner:** Skip client location detection when built-in metrics are disabled ([#21041](https://github.com/googleapis/google-cloud-go/issues/21041)) ([36dae8c](https://github.com/googleapis/google-cloud-go/commit/36dae8c87953245d12c0705169ccc96c808be3df))
+* **spanner:** Validate bounds and prevent integer overflow in ParseInterval ([#21043](https://github.com/googleapis/google-cloud-go/issues/21043)) ([4a5a713](https://github.com/googleapis/google-cloud-go/commit/4a5a7134987ad4c6506f4854699a3842375e634c))
+
 ## [1.96.1](https://github.com/googleapis/google-cloud-go/compare/spanner/v1.96.0...spanner/v1.96.1) (2026-10-08)
 
 
