@@ -202,7 +202,7 @@ libraries:
     apis:
       - path: google/cloud/auditmanager/v1
   - name: auth
-    version: 0.24.6
+    version: 0.24.7
     keep:
       - README.md
       - internal/version.go
