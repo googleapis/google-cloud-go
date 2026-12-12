@@ -25,7 +25,7 @@
   "asset": "1.30.1",
   "assuredworkloads": "1.21.1",
   "auditmanager": "1.8.0",
-  "auth": "0.24.6",
+  "auth": "0.24.7",
   "auth/oauth2adapt": "0.3.1",
   "automl": "1.23.1",
   "backstory": "0.2.0",
