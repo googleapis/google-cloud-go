@@ -19,8 +19,8 @@ sources:
     commit: 1c6496fb0cf9fa04a35e24e8af871c58298ae37e
     sha256: c3cd1ca564a28485970bdf348cac9bcde65d45792a5c2df1c179654d3ad8b877
   googleapis:
-    commit: 7fc226ea1398cc6fc87ec859e796d169ac945f7b
-    sha256: 2506ab85f6ee37a4e282e340b5681bc6fc143f758e119b4d95762ea705fb6fe5
+    commit: b958589b4265234f5052c120077ca729f9e372e7
+    sha256: f8361ad8c43f598666b787784d5411d953b1002f13f70f9252a5c2dea53da748
 tools:
   go:
     - name: github.com/googleapis/gapic-generator-go/cmd/protoc-gen-go_gapic

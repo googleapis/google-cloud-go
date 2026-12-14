@@ -337,6 +337,59 @@ func (Space_PredefinedPermissionSettings) EnumDescriptor() ([]byte, []int) {
 	return file_google_chat_v1_space_proto_rawDescGZIP(), []int{0, 3}
 }
 
+// Session state of the space.
+type Space_SpaceSessionState int32
+
+const (
+	// Unspecified. Don't use.
+	Space_SPACE_SESSION_STATE_UNSPECIFIED Space_SpaceSessionState = 0
+	// Space does not have session support.
+	Space_NOT_SUPPORTED Space_SpaceSessionState = 1
+	// Space supports session based on threads.
+	Space_THREAD Space_SpaceSessionState = 2
+)
+
+// Enum value maps for Space_SpaceSessionState.
+var (
+	Space_SpaceSessionState_name = map[int32]string{
+		0: "SPACE_SESSION_STATE_UNSPECIFIED",
+		1: "NOT_SUPPORTED",
+		2: "THREAD",
+	}
+	Space_SpaceSessionState_value = map[string]int32{
+		"SPACE_SESSION_STATE_UNSPECIFIED": 0,
+		"NOT_SUPPORTED":                   1,
+		"THREAD":                          2,
+	}
+)
+
+func (x Space_SpaceSessionState) Enum() *Space_SpaceSessionState {
+	p := new(Space_SpaceSessionState)
+	*p = x
+	return p
+}
+
+func (x Space_SpaceSessionState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Space_SpaceSessionState) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_chat_v1_space_proto_enumTypes[5].Descriptor()
+}
+
+func (Space_SpaceSessionState) Type() protoreflect.EnumType {
+	return &file_google_chat_v1_space_proto_enumTypes[5]
+}
+
+func (x Space_SpaceSessionState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Space_SpaceSessionState.Descriptor instead.
+func (Space_SpaceSessionState) EnumDescriptor() ([]byte, []int) {
+	return file_google_chat_v1_space_proto_rawDescGZIP(), []int{0, 4}
+}
+
 // Represents the access state of the space.
 type Space_AccessSettings_AccessState int32
 
@@ -383,11 +436,11 @@ func (x Space_AccessSettings_AccessState) String() string {
 }
 
 func (Space_AccessSettings_AccessState) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_chat_v1_space_proto_enumTypes[5].Descriptor()
+	return file_google_chat_v1_space_proto_enumTypes[6].Descriptor()
 }
 
 func (Space_AccessSettings_AccessState) Type() protoreflect.EnumType {
-	return &file_google_chat_v1_space_proto_enumTypes[5]
+	return &file_google_chat_v1_space_proto_enumTypes[6]
 }
 
 func (x Space_AccessSettings_AccessState) Number() protoreflect.EnumNumber {
@@ -515,6 +568,11 @@ type Space struct {
 	//	*Space_PredefinedPermissionSettings_
 	//	*Space_PermissionSettings_
 	SpacePermissionSettings isSpace_SpacePermissionSettings `protobuf_oneof:"space_permission_settings"`
+	// Output only. Session state of the space.
+	SessionState Space_SpaceSessionState `protobuf:"varint,29,opt,name=session_state,json=sessionState,proto3,enum=google.chat.v1.Space_SpaceSessionState" json:"session_state,omitempty"`
+	// Output only. Timestamp at which the space's session support status becomes
+	// supported. Unset if the space does not have session support enabled.
+	SessionEnableTime *timestamppb.Timestamp `protobuf:"bytes,30,opt,name=session_enable_time,json=sessionEnableTime,proto3" json:"session_enable_time,omitempty"`
 	// Output only. The time when the space will be automatically deleted by the
 	// system if it remains in import mode.
 	//
@@ -706,6 +764,20 @@ func (x *Space) GetPermissionSettings() *Space_PermissionSettings {
 		if x, ok := x.SpacePermissionSettings.(*Space_PermissionSettings_); ok {
 			return x.PermissionSettings
 		}
+	}
+	return nil
+}
+
+func (x *Space) GetSessionState() Space_SpaceSessionState {
+	if x != nil {
+		return x.SessionState
+	}
+	return Space_SPACE_SESSION_STATE_UNSPECIFIED
+}
+
+func (x *Space) GetSessionEnableTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SessionEnableTime
 	}
 	return nil
 }
@@ -2572,7 +2644,7 @@ var File_google_chat_v1_space_proto protoreflect.FileDescriptor
 
 const file_google_chat_v1_space_proto_rawDesc = "" +
 	"\n" +
-	"\x1agoogle/chat/v1/space.proto\x12\x0egoogle.chat.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1dgoogle/chat/v1/audience.proto\x1a\"google/chat/v1/history_state.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdd!\n" +
+	"\x1agoogle/chat/v1/space.proto\x12\x0egoogle.chat.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1dgoogle/chat/v1/audience.proto\x1a\"google/chat/v1/history_state.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdc#\n" +
 	"\x05Space\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x126\n" +
 	"\x04type\x18\x02 \x01(\x0e2\x1a.google.chat.v1.Space.TypeB\x06\xe2A\x01\x03\x18\x01R\x04type\x12D\n" +
@@ -2597,7 +2669,9 @@ const file_google_chat_v1_space_proto_rawDesc = "" +
 	"\bcustomer\x18\x18 \x01(\tB\x05\xe2A\x02\x05\x01H\x01R\bcustomer\x88\x01\x01\x12!\n" +
 	"\tspace_uri\x18\x19 \x01(\tB\x04\xe2A\x01\x03R\bspaceUri\x12\x81\x01\n" +
 	"\x1epredefined_permission_settings\x18\x1a \x01(\x0e22.google.chat.v1.Space.PredefinedPermissionSettingsB\x05\xe2A\x02\x04\x01H\x00R\x1cpredefinedPermissionSettings\x12a\n" +
-	"\x13permission_settings\x18\x1b \x01(\v2(.google.chat.v1.Space.PermissionSettingsB\x04\xe2A\x01\x01H\x00R\x12permissionSettings\x12W\n" +
+	"\x13permission_settings\x18\x1b \x01(\v2(.google.chat.v1.Space.PermissionSettingsB\x04\xe2A\x01\x01H\x00R\x12permissionSettings\x12R\n" +
+	"\rsession_state\x18\x1d \x01(\x0e2'.google.chat.v1.Space.SpaceSessionStateB\x04\xe2A\x01\x03R\fsessionState\x12P\n" +
+	"\x13session_enable_time\x18\x1e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x11sessionEnableTime\x12W\n" +
 	"\x17import_mode_expire_time\x18\x1c \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x14importModeExpireTime\x1a\\\n" +
 	"\fSpaceDetails\x12&\n" +
 	"\vdescription\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12$\n" +
@@ -2669,7 +2743,12 @@ const file_google_chat_v1_space_proto_rawDesc = "" +
 	"\x1cPredefinedPermissionSettings\x12.\n" +
 	"*PREDEFINED_PERMISSION_SETTINGS_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13COLLABORATION_SPACE\x10\x01\x12\x16\n" +
-	"\x12ANNOUNCEMENT_SPACE\x10\x02:.\xeaA+\n" +
+	"\x12ANNOUNCEMENT_SPACE\x10\x02\"W\n" +
+	"\x11SpaceSessionState\x12#\n" +
+	"\x1fSPACE_SESSION_STATE_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rNOT_SUPPORTED\x10\x01\x12\n" +
+	"\n" +
+	"\x06THREAD\x10\x02:.\xeaA+\n" +
 	"\x19chat.googleapis.com/Space\x12\x0espaces/{space}B\x1b\n" +
 	"\x19space_permission_settingsB\v\n" +
 	"\t_customer\"l\n" +
@@ -2749,7 +2828,7 @@ func file_google_chat_v1_space_proto_rawDescGZIP() []byte {
 	return file_google_chat_v1_space_proto_rawDescData
 }
 
-var file_google_chat_v1_space_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_google_chat_v1_space_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
 var file_google_chat_v1_space_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_google_chat_v1_space_proto_goTypes = []any{
 	(SpaceView)(0),                                 // 0: google.chat.v1.SpaceView
@@ -2757,79 +2836,82 @@ var file_google_chat_v1_space_proto_goTypes = []any{
 	(Space_SpaceType)(0),                           // 2: google.chat.v1.Space.SpaceType
 	(Space_SpaceThreadingState)(0),                 // 3: google.chat.v1.Space.SpaceThreadingState
 	(Space_PredefinedPermissionSettings)(0),        // 4: google.chat.v1.Space.PredefinedPermissionSettings
-	(Space_AccessSettings_AccessState)(0),          // 5: google.chat.v1.Space.AccessSettings.AccessState
-	(*Space)(nil),                                  // 6: google.chat.v1.Space
-	(*CreateSpaceRequest)(nil),                     // 7: google.chat.v1.CreateSpaceRequest
-	(*ListSpacesRequest)(nil),                      // 8: google.chat.v1.ListSpacesRequest
-	(*ListSpacesResponse)(nil),                     // 9: google.chat.v1.ListSpacesResponse
-	(*GetSpaceRequest)(nil),                        // 10: google.chat.v1.GetSpaceRequest
-	(*FindDirectMessageRequest)(nil),               // 11: google.chat.v1.FindDirectMessageRequest
-	(*FindGroupChatsRequest)(nil),                  // 12: google.chat.v1.FindGroupChatsRequest
-	(*FindGroupChatsResponse)(nil),                 // 13: google.chat.v1.FindGroupChatsResponse
-	(*UpdateSpaceRequest)(nil),                     // 14: google.chat.v1.UpdateSpaceRequest
-	(*SearchSpacesRequest)(nil),                    // 15: google.chat.v1.SearchSpacesRequest
-	(*SearchSpacesResponse)(nil),                   // 16: google.chat.v1.SearchSpacesResponse
-	(*DeleteSpaceRequest)(nil),                     // 17: google.chat.v1.DeleteSpaceRequest
-	(*CompleteImportSpaceRequest)(nil),             // 18: google.chat.v1.CompleteImportSpaceRequest
-	(*CompleteImportSpaceResponse)(nil),            // 19: google.chat.v1.CompleteImportSpaceResponse
-	(*Space_SpaceDetails)(nil),                     // 20: google.chat.v1.Space.SpaceDetails
-	(*Space_MembershipCount)(nil),                  // 21: google.chat.v1.Space.MembershipCount
-	(*Space_AccessSettings)(nil),                   // 22: google.chat.v1.Space.AccessSettings
-	(*Space_AccessPermissionSettings)(nil),         // 23: google.chat.v1.Space.AccessPermissionSettings
-	(*Space_AccessPermissionSetting)(nil),          // 24: google.chat.v1.Space.AccessPermissionSetting
-	(*Space_Principal)(nil),                        // 25: google.chat.v1.Space.Principal
-	(*Space_PermissionSettings)(nil),               // 26: google.chat.v1.Space.PermissionSettings
-	(*Space_PermissionSetting)(nil),                // 27: google.chat.v1.Space.PermissionSetting
-	(*SearchSpacesResponse_SearchSpaceResult)(nil), // 28: google.chat.v1.SearchSpacesResponse.SearchSpaceResult
-	(HistoryState)(0),                              // 29: google.chat.v1.HistoryState
-	(*timestamppb.Timestamp)(nil),                  // 30: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                  // 31: google.protobuf.FieldMask
-	(*Audience)(nil),                               // 32: google.chat.v1.Audience
+	(Space_SpaceSessionState)(0),                   // 5: google.chat.v1.Space.SpaceSessionState
+	(Space_AccessSettings_AccessState)(0),          // 6: google.chat.v1.Space.AccessSettings.AccessState
+	(*Space)(nil),                                  // 7: google.chat.v1.Space
+	(*CreateSpaceRequest)(nil),                     // 8: google.chat.v1.CreateSpaceRequest
+	(*ListSpacesRequest)(nil),                      // 9: google.chat.v1.ListSpacesRequest
+	(*ListSpacesResponse)(nil),                     // 10: google.chat.v1.ListSpacesResponse
+	(*GetSpaceRequest)(nil),                        // 11: google.chat.v1.GetSpaceRequest
+	(*FindDirectMessageRequest)(nil),               // 12: google.chat.v1.FindDirectMessageRequest
+	(*FindGroupChatsRequest)(nil),                  // 13: google.chat.v1.FindGroupChatsRequest
+	(*FindGroupChatsResponse)(nil),                 // 14: google.chat.v1.FindGroupChatsResponse
+	(*UpdateSpaceRequest)(nil),                     // 15: google.chat.v1.UpdateSpaceRequest
+	(*SearchSpacesRequest)(nil),                    // 16: google.chat.v1.SearchSpacesRequest
+	(*SearchSpacesResponse)(nil),                   // 17: google.chat.v1.SearchSpacesResponse
+	(*DeleteSpaceRequest)(nil),                     // 18: google.chat.v1.DeleteSpaceRequest
+	(*CompleteImportSpaceRequest)(nil),             // 19: google.chat.v1.CompleteImportSpaceRequest
+	(*CompleteImportSpaceResponse)(nil),            // 20: google.chat.v1.CompleteImportSpaceResponse
+	(*Space_SpaceDetails)(nil),                     // 21: google.chat.v1.Space.SpaceDetails
+	(*Space_MembershipCount)(nil),                  // 22: google.chat.v1.Space.MembershipCount
+	(*Space_AccessSettings)(nil),                   // 23: google.chat.v1.Space.AccessSettings
+	(*Space_AccessPermissionSettings)(nil),         // 24: google.chat.v1.Space.AccessPermissionSettings
+	(*Space_AccessPermissionSetting)(nil),          // 25: google.chat.v1.Space.AccessPermissionSetting
+	(*Space_Principal)(nil),                        // 26: google.chat.v1.Space.Principal
+	(*Space_PermissionSettings)(nil),               // 27: google.chat.v1.Space.PermissionSettings
+	(*Space_PermissionSetting)(nil),                // 28: google.chat.v1.Space.PermissionSetting
+	(*SearchSpacesResponse_SearchSpaceResult)(nil), // 29: google.chat.v1.SearchSpacesResponse.SearchSpaceResult
+	(HistoryState)(0),                              // 30: google.chat.v1.HistoryState
+	(*timestamppb.Timestamp)(nil),                  // 31: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                  // 32: google.protobuf.FieldMask
+	(*Audience)(nil),                               // 33: google.chat.v1.Audience
 }
 var file_google_chat_v1_space_proto_depIdxs = []int32{
 	1,  // 0: google.chat.v1.Space.type:type_name -> google.chat.v1.Space.Type
 	2,  // 1: google.chat.v1.Space.space_type:type_name -> google.chat.v1.Space.SpaceType
 	3,  // 2: google.chat.v1.Space.space_threading_state:type_name -> google.chat.v1.Space.SpaceThreadingState
-	20, // 3: google.chat.v1.Space.space_details:type_name -> google.chat.v1.Space.SpaceDetails
-	29, // 4: google.chat.v1.Space.space_history_state:type_name -> google.chat.v1.HistoryState
-	30, // 5: google.chat.v1.Space.create_time:type_name -> google.protobuf.Timestamp
-	30, // 6: google.chat.v1.Space.last_active_time:type_name -> google.protobuf.Timestamp
-	21, // 7: google.chat.v1.Space.membership_count:type_name -> google.chat.v1.Space.MembershipCount
-	22, // 8: google.chat.v1.Space.access_settings:type_name -> google.chat.v1.Space.AccessSettings
+	21, // 3: google.chat.v1.Space.space_details:type_name -> google.chat.v1.Space.SpaceDetails
+	30, // 4: google.chat.v1.Space.space_history_state:type_name -> google.chat.v1.HistoryState
+	31, // 5: google.chat.v1.Space.create_time:type_name -> google.protobuf.Timestamp
+	31, // 6: google.chat.v1.Space.last_active_time:type_name -> google.protobuf.Timestamp
+	22, // 7: google.chat.v1.Space.membership_count:type_name -> google.chat.v1.Space.MembershipCount
+	23, // 8: google.chat.v1.Space.access_settings:type_name -> google.chat.v1.Space.AccessSettings
 	4,  // 9: google.chat.v1.Space.predefined_permission_settings:type_name -> google.chat.v1.Space.PredefinedPermissionSettings
-	26, // 10: google.chat.v1.Space.permission_settings:type_name -> google.chat.v1.Space.PermissionSettings
-	30, // 11: google.chat.v1.Space.import_mode_expire_time:type_name -> google.protobuf.Timestamp
-	6,  // 12: google.chat.v1.CreateSpaceRequest.space:type_name -> google.chat.v1.Space
-	6,  // 13: google.chat.v1.ListSpacesResponse.spaces:type_name -> google.chat.v1.Space
-	0,  // 14: google.chat.v1.FindGroupChatsRequest.space_view:type_name -> google.chat.v1.SpaceView
-	6,  // 15: google.chat.v1.FindGroupChatsResponse.spaces:type_name -> google.chat.v1.Space
-	6,  // 16: google.chat.v1.UpdateSpaceRequest.space:type_name -> google.chat.v1.Space
-	31, // 17: google.chat.v1.UpdateSpaceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	6,  // 18: google.chat.v1.SearchSpacesResponse.spaces:type_name -> google.chat.v1.Space
-	28, // 19: google.chat.v1.SearchSpacesResponse.results:type_name -> google.chat.v1.SearchSpacesResponse.SearchSpaceResult
-	6,  // 20: google.chat.v1.CompleteImportSpaceResponse.space:type_name -> google.chat.v1.Space
-	5,  // 21: google.chat.v1.Space.AccessSettings.access_state:type_name -> google.chat.v1.Space.AccessSettings.AccessState
-	23, // 22: google.chat.v1.Space.AccessSettings.access_permission_settings:type_name -> google.chat.v1.Space.AccessPermissionSettings
-	24, // 23: google.chat.v1.Space.AccessPermissionSettings.discover_space_setting:type_name -> google.chat.v1.Space.AccessPermissionSetting
-	24, // 24: google.chat.v1.Space.AccessPermissionSettings.join_space_setting:type_name -> google.chat.v1.Space.AccessPermissionSetting
-	24, // 25: google.chat.v1.Space.AccessPermissionSettings.view_space_membership_setting:type_name -> google.chat.v1.Space.AccessPermissionSetting
-	25, // 26: google.chat.v1.Space.AccessPermissionSetting.principals:type_name -> google.chat.v1.Space.Principal
-	32, // 27: google.chat.v1.Space.Principal.audience:type_name -> google.chat.v1.Audience
-	27, // 28: google.chat.v1.Space.PermissionSettings.manage_members_and_groups:type_name -> google.chat.v1.Space.PermissionSetting
-	27, // 29: google.chat.v1.Space.PermissionSettings.modify_space_details:type_name -> google.chat.v1.Space.PermissionSetting
-	27, // 30: google.chat.v1.Space.PermissionSettings.toggle_history:type_name -> google.chat.v1.Space.PermissionSetting
-	27, // 31: google.chat.v1.Space.PermissionSettings.use_at_mention_all:type_name -> google.chat.v1.Space.PermissionSetting
-	27, // 32: google.chat.v1.Space.PermissionSettings.manage_apps:type_name -> google.chat.v1.Space.PermissionSetting
-	27, // 33: google.chat.v1.Space.PermissionSettings.manage_webhooks:type_name -> google.chat.v1.Space.PermissionSetting
-	27, // 34: google.chat.v1.Space.PermissionSettings.post_messages:type_name -> google.chat.v1.Space.PermissionSetting
-	27, // 35: google.chat.v1.Space.PermissionSettings.reply_messages:type_name -> google.chat.v1.Space.PermissionSetting
-	27, // 36: google.chat.v1.Space.PermissionSettings.view_space_membership:type_name -> google.chat.v1.Space.PermissionSetting
-	6,  // 37: google.chat.v1.SearchSpacesResponse.SearchSpaceResult.space:type_name -> google.chat.v1.Space
-	38, // [38:38] is the sub-list for method output_type
-	38, // [38:38] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	27, // 10: google.chat.v1.Space.permission_settings:type_name -> google.chat.v1.Space.PermissionSettings
+	5,  // 11: google.chat.v1.Space.session_state:type_name -> google.chat.v1.Space.SpaceSessionState
+	31, // 12: google.chat.v1.Space.session_enable_time:type_name -> google.protobuf.Timestamp
+	31, // 13: google.chat.v1.Space.import_mode_expire_time:type_name -> google.protobuf.Timestamp
+	7,  // 14: google.chat.v1.CreateSpaceRequest.space:type_name -> google.chat.v1.Space
+	7,  // 15: google.chat.v1.ListSpacesResponse.spaces:type_name -> google.chat.v1.Space
+	0,  // 16: google.chat.v1.FindGroupChatsRequest.space_view:type_name -> google.chat.v1.SpaceView
+	7,  // 17: google.chat.v1.FindGroupChatsResponse.spaces:type_name -> google.chat.v1.Space
+	7,  // 18: google.chat.v1.UpdateSpaceRequest.space:type_name -> google.chat.v1.Space
+	32, // 19: google.chat.v1.UpdateSpaceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	7,  // 20: google.chat.v1.SearchSpacesResponse.spaces:type_name -> google.chat.v1.Space
+	29, // 21: google.chat.v1.SearchSpacesResponse.results:type_name -> google.chat.v1.SearchSpacesResponse.SearchSpaceResult
+	7,  // 22: google.chat.v1.CompleteImportSpaceResponse.space:type_name -> google.chat.v1.Space
+	6,  // 23: google.chat.v1.Space.AccessSettings.access_state:type_name -> google.chat.v1.Space.AccessSettings.AccessState
+	24, // 24: google.chat.v1.Space.AccessSettings.access_permission_settings:type_name -> google.chat.v1.Space.AccessPermissionSettings
+	25, // 25: google.chat.v1.Space.AccessPermissionSettings.discover_space_setting:type_name -> google.chat.v1.Space.AccessPermissionSetting
+	25, // 26: google.chat.v1.Space.AccessPermissionSettings.join_space_setting:type_name -> google.chat.v1.Space.AccessPermissionSetting
+	25, // 27: google.chat.v1.Space.AccessPermissionSettings.view_space_membership_setting:type_name -> google.chat.v1.Space.AccessPermissionSetting
+	26, // 28: google.chat.v1.Space.AccessPermissionSetting.principals:type_name -> google.chat.v1.Space.Principal
+	33, // 29: google.chat.v1.Space.Principal.audience:type_name -> google.chat.v1.Audience
+	28, // 30: google.chat.v1.Space.PermissionSettings.manage_members_and_groups:type_name -> google.chat.v1.Space.PermissionSetting
+	28, // 31: google.chat.v1.Space.PermissionSettings.modify_space_details:type_name -> google.chat.v1.Space.PermissionSetting
+	28, // 32: google.chat.v1.Space.PermissionSettings.toggle_history:type_name -> google.chat.v1.Space.PermissionSetting
+	28, // 33: google.chat.v1.Space.PermissionSettings.use_at_mention_all:type_name -> google.chat.v1.Space.PermissionSetting
+	28, // 34: google.chat.v1.Space.PermissionSettings.manage_apps:type_name -> google.chat.v1.Space.PermissionSetting
+	28, // 35: google.chat.v1.Space.PermissionSettings.manage_webhooks:type_name -> google.chat.v1.Space.PermissionSetting
+	28, // 36: google.chat.v1.Space.PermissionSettings.post_messages:type_name -> google.chat.v1.Space.PermissionSetting
+	28, // 37: google.chat.v1.Space.PermissionSettings.reply_messages:type_name -> google.chat.v1.Space.PermissionSetting
+	28, // 38: google.chat.v1.Space.PermissionSettings.view_space_membership:type_name -> google.chat.v1.Space.PermissionSetting
+	7,  // 39: google.chat.v1.SearchSpacesResponse.SearchSpaceResult.space:type_name -> google.chat.v1.Space
+	40, // [40:40] is the sub-list for method output_type
+	40, // [40:40] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_google_chat_v1_space_proto_init() }
@@ -2853,7 +2935,7 @@ func file_google_chat_v1_space_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_chat_v1_space_proto_rawDesc), len(file_google_chat_v1_space_proto_rawDesc)),
-			NumEnums:      6,
+			NumEnums:      7,
 			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
