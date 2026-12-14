@@ -32,6 +32,10 @@ import (
 	"google.golang.org/api/option"
 )
 
+var TestCheckRedirectFn = func(req *http.Request, via []*http.Request) error {
+	return http.ErrUseLastResponse
+}
+
 func TestIndefiniteRetries(t *testing.T) {
 	uploadRoute := "/upload"
 
