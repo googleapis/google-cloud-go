@@ -124,6 +124,11 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 	}
 	s.clientOption = o
 
+	sourceOpts := s.clientOption
+	if len(s.monitoringSourceOption) > 0 {
+		sourceOpts = s.monitoringSourceOption
+	}
+
 	var clientMetrics *clientMetrics
 	var metricsCleanup func()
 	if isOtelMetricsEnabled(&config) || isOtelDebugMetricsEnabled(&config) {
@@ -133,11 +138,7 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 		} else if googleCreds != nil {
 			project = googleCreds.ProjectID
 		}
-		monSourceOpts := s.clientOption
-		if len(s.monitoringSourceOption) > 0 {
-			monSourceOpts = s.monitoringSourceOption
-		}
-		mOpts, exportOK := monitoringClientOptions(monSourceOpts, creds, googleCreds)
+		mOpts, exportOK := monitoringClientOptions(sourceOpts, creds, googleCreds)
 		if exportOK || config.meterProvider != nil || config.metricExporter != nil {
 			config.monitoringOpts = mOpts
 			clientMetrics, metricsCleanup = initClientMetrics(ctx, project, "JSON", &config)
@@ -151,8 +152,8 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 		}()
 	}
 
+	tracingEnabled := isOTelTracingDevEnabled()
 	if creds != nil {
-		tracingEnabled := isOTelTracingDevEnabled()
 		// Wrap in place: htransport.NewClient in NewClient already holds this
 		// pointer, so its transport must observe the wrapped TokenProvider.
 		if clientMetrics != nil {
@@ -183,8 +184,11 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 		metricsCleanup: metricsCleanup,
 	}
 
-	// Wrap transport to inject tracking headers and metrics.
+	// Wrap transport to inject tracking headers, tracing, and metrics.
 	transport := hc.Transport
+	if tracingEnabled {
+		transport = wrapHTTPTransportForTracing(transport, sourceOpts)
+	}
 	if clientMetrics != nil {
 		transport = &metricsRoundTripper{
 			base:    transport,

@@ -231,8 +231,8 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 	}
 	// RawService should be created with the chosen endpoint to take account of user override.
 	// Preserve other user-supplied options as well. Capture pre-transport options
-	// before appending internal WithHTTPClient(hc) so monitoringClientOptions only
-	// disables Cloud Monitoring export when the caller supplied WithHTTPClient.
+	// before appending internal WithHTTPClient(hc) so metrics export and
+	// custom-client tracing only treat caller-supplied WithHTTPClient as custom.
 	monitoringSourceOpts := opts[:len(opts):len(opts)]
 	opts = append(opts, option.WithEndpoint(ep), option.WithHTTPClient(hc))
 	rawService, err := raw.NewService(ctx, opts...)
