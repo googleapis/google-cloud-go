@@ -115,6 +115,7 @@ func TestIndefiniteRetries(t *testing.T) {
 		Transport: &oauth2.Transport{
 			Source: new(tokenSupplier),
 		},
+		CheckRedirect: TestCheckRedirectFn,
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
