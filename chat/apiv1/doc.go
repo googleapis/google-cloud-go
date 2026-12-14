@@ -58,11 +58,11 @@
 //
 // The following is an example of making an API call with the newly created client, mentioned above.
 //
-//	req := &chatpb.CompleteImportSpaceRequest{
+//	req := &chatpb.AppendStreamMessageContentRequest{
 //		// TODO: Fill request struct fields.
-//		// See https://pkg.go.dev/cloud.google.com/go/chat/apiv1/chatpb#CompleteImportSpaceRequest.
+//		// See https://pkg.go.dev/cloud.google.com/go/chat/apiv1/chatpb#AppendStreamMessageContentRequest.
 //	}
-//	resp, err := c.CompleteImportSpace(ctx, req)
+//	resp, err := c.AppendStreamMessageContent(ctx, req)
 //	if err != nil {
 //		// TODO: Handle error.
 //	}

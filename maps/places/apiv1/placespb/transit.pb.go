@@ -29,8 +29,6 @@ import (
 	localized_text "google.golang.org/genproto/googleapis/type/localized_text"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	_ "google.golang.org/protobuf/types/known/durationpb"
-	_ "google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const (
@@ -612,7 +610,7 @@ var File_google_maps_places_v1_transit_proto protoreflect.FileDescriptor
 
 const file_google_maps_places_v1_transit_proto_rawDesc = "" +
 	"\n" +
-	"#google/maps/places/v1/transit.proto\x12\x15google.maps.places.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18google/type/latlng.proto\x1a google/type/localized_text.proto\"\xcb\x01\n" +
+	"#google/maps/places/v1/transit.proto\x12\x15google.maps.places.v1\x1a\x18google/type/latlng.proto\x1a google/type/localized_text.proto\"\xcb\x01\n" +
 	"\x0eTransitStation\x12=\n" +
 	"\fdisplay_name\x18\x01 \x01(\v2\x1a.google.type.LocalizedTextR\vdisplayName\x12@\n" +
 	"\bagencies\x18\x02 \x03(\v2$.google.maps.places.v1.TransitAgencyR\bagencies\x128\n" +

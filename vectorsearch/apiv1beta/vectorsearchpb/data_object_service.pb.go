@@ -575,7 +575,7 @@ const file_google_cloud_vectorsearch_v1beta_data_object_service_proto_rawDesc = 
 	"\x1dBatchDeleteDataObjectsRequest\x12G\n" +
 	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&vectorsearch.googleapis.com/CollectionR\x06parent\x12[\n" +
-	"\brequests\x18\x03 \x03(\v29.google.cloud.vectorsearch.v1beta.DeleteDataObjectRequestB\x04\xe2A\x01\x02R\brequests2\xc0\r\n" +
+	"\brequests\x18\x03 \x03(\v29.google.cloud.vectorsearch.v1beta.DeleteDataObjectRequestB\x04\xe2A\x01\x02R\brequests2\xa5\x0e\n" +
 	"\x11DataObjectService\x12\xf7\x01\n" +
 	"\x10CreateDataObject\x129.google.cloud.vectorsearch.v1beta.CreateDataObjectRequest\x1a,.google.cloud.vectorsearch.v1beta.DataObject\"z\xdaA!parent,data_object,data_object_id\x82\xd3\xe4\x93\x02P:\vdata_object\"A/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects\x12\xf5\x01\n" +
 	"\x16BatchCreateDataObjects\x12?.google.cloud.vectorsearch.v1beta.BatchCreateDataObjectsRequest\x1a@.google.cloud.vectorsearch.v1beta.BatchCreateDataObjectsResponse\"X\x82\xd3\xe4\x93\x02R:\x01*\"M/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:batchCreate\x12\xc7\x01\n" +
@@ -583,7 +583,7 @@ const file_google_cloud_vectorsearch_v1beta_data_object_service_proto_rawDesc = 
 	"\x10UpdateDataObject\x129.google.cloud.vectorsearch.v1beta.UpdateDataObjectRequest\x1a,.google.cloud.vectorsearch.v1beta.DataObject\"|\xdaA\x17data_object,update_mask\x82\xd3\xe4\x93\x02\\:\vdata_object2M/v1beta/{data_object.name=projects/*/locations/*/collections/*/dataObjects/*}\x12\x87\x02\n" +
 	"\x16BatchUpdateDataObjects\x12?.google.cloud.vectorsearch.v1beta.BatchUpdateDataObjectsRequest\x1a@.google.cloud.vectorsearch.v1beta.BatchUpdateDataObjectsResponse\"j\xdaA\x0fparent,requests\x82\xd3\xe4\x93\x02R:\x01*\"M/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:batchUpdate\x12\xb7\x01\n" +
 	"\x10DeleteDataObject\x129.google.cloud.vectorsearch.v1beta.DeleteDataObjectRequest\x1a\x16.google.protobuf.Empty\"P\xdaA\x04name\x82\xd3\xe4\x93\x02C*A/v1beta/{name=projects/*/locations/*/collections/*/dataObjects/*}\x12\xdd\x01\n" +
-	"\x16BatchDeleteDataObjects\x12?.google.cloud.vectorsearch.v1beta.BatchDeleteDataObjectsRequest\x1a\x16.google.protobuf.Empty\"j\xdaA\x0fparent,requests\x82\xd3\xe4\x93\x02R:\x01*\"M/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:batchDelete\x1aO\xcaA\x1bvectorsearch.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xf6\x01\n" +
+	"\x16BatchDeleteDataObjects\x12?.google.cloud.vectorsearch.v1beta.BatchDeleteDataObjectsRequest\x1a\x16.google.protobuf.Empty\"j\xdaA\x0fparent,requests\x82\xd3\xe4\x93\x02R:\x01*\"M/v1beta/{parent=projects/*/locations/*/collections/*}/dataObjects:batchDelete\x1a\xb3\x01\xcaA\x1bvectorsearch.googleapis.com\xd2A\x91\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/vectorsearch,https://www.googleapis.com/auth/vectorsearch.readonlyB\xf6\x01\n" +
 	"$com.google.cloud.vectorsearch.v1betaB\x16DataObjectServiceProtoP\x01ZHcloud.google.com/go/vectorsearch/apiv1beta/vectorsearchpb;vectorsearchpb\xaa\x02 Google.Cloud.VectorSearch.V1Beta\xca\x02 Google\\Cloud\\VectorSearch\\V1beta\xea\x02#Google::Cloud::VectorSearch::V1betab\x06proto3"
 
 var (

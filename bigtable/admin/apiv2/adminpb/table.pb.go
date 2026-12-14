@@ -2083,8 +2083,9 @@ func (x *Table_ClusterState) GetEncryptionInfo() []*EncryptionInfo {
 // Defines an automated backup policy for a table
 type Table_AutomatedBackupPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. How long the automated backups should be retained. Values must
-	// be at least 3 days and at most 90 days.
+	// Optional. How long the automated backups should be retained. Values must
+	// be at least 3 days and at most 90 days. Required unless automated backups
+	// are disabled.
 	RetentionPeriod *durationpb.Duration `protobuf:"bytes,1,opt,name=retention_period,json=retentionPeriod,proto3" json:"retention_period,omitempty"`
 	// How frequently automated backups should occur. The only supported value
 	// at this time is 24 hours. An undefined frequency is treated as 24 hours.
@@ -2420,7 +2421,7 @@ const file_google_bigtable_admin_v2_table_proto_rawDesc = "" +
 	"\x05READY\x10\x04\x12\x14\n" +
 	"\x10READY_OPTIMIZING\x10\x05\x1a\xd5\x02\n" +
 	"\x15AutomatedBackupPolicy\x12J\n" +
-	"\x10retention_period\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x02R\x0fretentionPeriod\x127\n" +
+	"\x10retention_period\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\x0fretentionPeriod\x127\n" +
 	"\tfrequency\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\tfrequency\x12H\n" +
 	"\tlocations\x18\x03 \x03(\tB*\xe2A\x01\x01\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\tlocations\x12K\n" +

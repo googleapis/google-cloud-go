@@ -434,37 +434,42 @@ func (c *Client) Connection() *grpc.ClientConn {
 	return c.internalClient.Connection()
 }
 
-// ListReportConfigs lists ReportConfigs in a given project and location.
+// ListReportConfigs lists the inventory report configurations in a given project for a given
+// location.
 func (c *Client) ListReportConfigs(ctx context.Context, req *storageinsightspb.ListReportConfigsRequest, opts ...gax.CallOption) *ReportConfigIterator {
 	return c.internalClient.ListReportConfigs(ctx, req, opts...)
 }
 
-// GetReportConfig gets details of a single ReportConfig.
+// GetReportConfig gets the inventory report configuration in a given project for a given
+// location.
 func (c *Client) GetReportConfig(ctx context.Context, req *storageinsightspb.GetReportConfigRequest, opts ...gax.CallOption) (*storageinsightspb.ReportConfig, error) {
 	return c.internalClient.GetReportConfig(ctx, req, opts...)
 }
 
-// CreateReportConfig creates a new ReportConfig in a given project and location.
+// CreateReportConfig creates a new inventory report configuration in a given project for a given
+// location.
 func (c *Client) CreateReportConfig(ctx context.Context, req *storageinsightspb.CreateReportConfigRequest, opts ...gax.CallOption) (*storageinsightspb.ReportConfig, error) {
 	return c.internalClient.CreateReportConfig(ctx, req, opts...)
 }
 
-// UpdateReportConfig updates the parameters of a single ReportConfig.
+// UpdateReportConfig updates an existing inventory report configuration in a given project for a
+// given location.
 func (c *Client) UpdateReportConfig(ctx context.Context, req *storageinsightspb.UpdateReportConfigRequest, opts ...gax.CallOption) (*storageinsightspb.ReportConfig, error) {
 	return c.internalClient.UpdateReportConfig(ctx, req, opts...)
 }
 
-// DeleteReportConfig deletes a single ReportConfig.
+// DeleteReportConfig deletes an existing inventory report configuration in a given project for a
+// given location.
 func (c *Client) DeleteReportConfig(ctx context.Context, req *storageinsightspb.DeleteReportConfigRequest, opts ...gax.CallOption) error {
 	return c.internalClient.DeleteReportConfig(ctx, req, opts...)
 }
 
-// ListReportDetails lists ReportDetails in a given project and location.
+// ListReportDetails lists the inventory reports in a given project for a given location.
 func (c *Client) ListReportDetails(ctx context.Context, req *storageinsightspb.ListReportDetailsRequest, opts ...gax.CallOption) *ReportDetailIterator {
 	return c.internalClient.ListReportDetails(ctx, req, opts...)
 }
 
-// GetReportDetail gets details of a single ReportDetail.
+// GetReportDetail gets an existing inventory report in a given project for a given location.
 func (c *Client) GetReportDetail(ctx context.Context, req *storageinsightspb.GetReportDetailRequest, opts ...gax.CallOption) (*storageinsightspb.ReportDetail, error) {
 	return c.internalClient.GetReportDetail(ctx, req, opts...)
 }
@@ -541,6 +546,21 @@ func (c *Client) GetLocation(ctx context.Context, req *locationpb.GetLocationReq
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *Client) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	return c.internalClient.ListLocations(ctx, req, opts...)
 }
@@ -1555,7 +1575,8 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 	return it
 }
 
-// ListReportConfigs lists ReportConfigs in a given project and location.
+// ListReportConfigs lists the inventory report configurations in a given project for a given
+// location.
 func (c *restClient) ListReportConfigs(ctx context.Context, req *storageinsightspb.ListReportConfigsRequest, opts ...gax.CallOption) *ReportConfigIterator {
 	it := &ReportConfigIterator{}
 	req = proto.CloneOf(req)
@@ -1644,7 +1665,8 @@ func (c *restClient) ListReportConfigs(ctx context.Context, req *storageinsights
 	return it
 }
 
-// GetReportConfig gets details of a single ReportConfig.
+// GetReportConfig gets the inventory report configuration in a given project for a given
+// location.
 func (c *restClient) GetReportConfig(ctx context.Context, req *storageinsightspb.GetReportConfigRequest, opts ...gax.CallOption) (*storageinsightspb.ReportConfig, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -1703,7 +1725,8 @@ func (c *restClient) GetReportConfig(ctx context.Context, req *storageinsightspb
 	return resp, nil
 }
 
-// CreateReportConfig creates a new ReportConfig in a given project and location.
+// CreateReportConfig creates a new inventory report configuration in a given project for a given
+// location.
 func (c *restClient) CreateReportConfig(ctx context.Context, req *storageinsightspb.CreateReportConfigRequest, opts ...gax.CallOption) (*storageinsightspb.ReportConfig, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetReportConfig()
@@ -1772,7 +1795,8 @@ func (c *restClient) CreateReportConfig(ctx context.Context, req *storageinsight
 	return resp, nil
 }
 
-// UpdateReportConfig updates the parameters of a single ReportConfig.
+// UpdateReportConfig updates an existing inventory report configuration in a given project for a
+// given location.
 func (c *restClient) UpdateReportConfig(ctx context.Context, req *storageinsightspb.UpdateReportConfigRequest, opts ...gax.CallOption) (*storageinsightspb.ReportConfig, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetReportConfig()
@@ -1848,7 +1872,8 @@ func (c *restClient) UpdateReportConfig(ctx context.Context, req *storageinsight
 	return resp, nil
 }
 
-// DeleteReportConfig deletes a single ReportConfig.
+// DeleteReportConfig deletes an existing inventory report configuration in a given project for a
+// given location.
 func (c *restClient) DeleteReportConfig(ctx context.Context, req *storageinsightspb.DeleteReportConfigRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -1898,7 +1923,7 @@ func (c *restClient) DeleteReportConfig(ctx context.Context, req *storageinsight
 	}, opts...)
 }
 
-// ListReportDetails lists ReportDetails in a given project and location.
+// ListReportDetails lists the inventory reports in a given project for a given location.
 func (c *restClient) ListReportDetails(ctx context.Context, req *storageinsightspb.ListReportDetailsRequest, opts ...gax.CallOption) *ReportDetailIterator {
 	it := &ReportDetailIterator{}
 	req = proto.CloneOf(req)
@@ -1987,7 +2012,7 @@ func (c *restClient) ListReportDetails(ctx context.Context, req *storageinsights
 	return it
 }
 
-// GetReportDetail gets details of a single ReportDetail.
+// GetReportDetail gets an existing inventory report in a given project for a given location.
 func (c *restClient) GetReportDetail(ctx context.Context, req *storageinsightspb.GetReportDetailRequest, opts ...gax.CallOption) (*storageinsightspb.ReportDetail, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -2628,6 +2653,21 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
